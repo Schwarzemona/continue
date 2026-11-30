@@ -3,9 +3,17 @@ import { ToolExtras } from "../..";
 import { ContinueErrorReason } from "../../util/errors";
 import { grepSearchImpl } from "./grepSearch";
 
-function makeExtras(dirExists: (uri: string) => Promise<boolean>) {
+function makeExtras(
+  dirExists: (uri: string) => Promise<boolean>,
+  searchError?: string,
+) {
   const getSearchResults = vi.fn(
-    async (_query: string, _maxResults: number, _dirUri?: string) => "",
+    async (_query: string, _maxResults: number, _dirUri?: string) => {
+      if (searchError) {
+        throw new Error(searchError);
+      }
+      return "";
+    },
   );
   const extras = {
     ide: {
@@ -45,4 +53,42 @@ test("grepSearchImpl fails for an unresolvable dirPath", async () => {
     grepSearchImpl({ query: "foo", dirPath: "missing" }, extras),
   ).rejects.toMatchObject({ reason: ContinueErrorReason.DirectoryNotFound });
   expect(getSearchResults).not.toHaveBeenCalled();
+});
+
+test("grepSearchImpl fails for an absolute dirPath that does not exist", async () => {
+  const { extras, getSearchResults } = makeExtras(async () => false);
+
+  await expect(
+    grepSearchImpl({ query: "foo", dirPath: "~/missing" }, extras),
+  ).rejects.toMatchObject({ reason: ContinueErrorReason.DirectoryNotFound });
+  expect(getSearchResults).not.toHaveBeenCalled();
+});
+
+test("ripgrep regex parse errors are reported as an invalid pattern", async () => {
+  const { extras } = makeExtras(
+    async () => true,
+    "regex parse error:\n    (unclosed\nerror: unclosed group",
+  );
+
+  const results = await grepSearchImpl({ query: "(unclosed" }, extras);
+  expect(results[0].content).toContain("無効な正規表現パターン");
+});
+
+test("other ripgrep failures are not misreported as an invalid pattern", async () => {
+  const { extras } = makeExtras(
+    async () => true,
+    "rg: C:\\Users\\me: Permission denied (os error 5)",
+  );
+
+  await expect(grepSearchImpl({ query: "foo" }, extras)).rejects.toMatchObject({
+    reason: ContinueErrorReason.SearchExecutionFailed,
+    message: expect.stringContaining("Permission denied"),
+  });
+});
+
+test("query sanitization warnings reach the caller", async () => {
+  const { extras } = makeExtras(async () => true);
+
+  const results = await grepSearchImpl({ query: "foo\tbar" }, extras);
+  expect(results.some((item) => item.name === "クエリ警告")).toBe(true);
 });

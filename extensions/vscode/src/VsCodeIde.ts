@@ -1,5 +1,6 @@
 import * as child_process from "node:child_process";
 import { exec } from "node:child_process";
+import * as fs from "node:fs";
 
 import { Range } from "core";
 import { DEFAULT_IGNORES, defaultIgnoresGlob } from "core/indexing/ignore";
@@ -453,8 +454,18 @@ class VsCodeIde implements IDE {
       .map((t) => (t.input as vscode.TabInputText).uri.toString());
   }
 
-  runRipgrepQuery(dirUri: string, args: string[]) {
+  async runRipgrepQuery(dirUri: string, args: string[]) {
     const relativeDir = vscode.Uri.parse(dirUri).fsPath;
+    // ripgrep searches its cwd, so a missing or non-directory cwd surfaces as a
+    // misleading "spawn rg.exe ENOENT" from child_process
+    if (
+      !fs.existsSync(relativeDir) ||
+      !fs.statSync(relativeDir).isDirectory()
+    ) {
+      throw new Error(
+        `dirPath は存在するディレクトリである必要があります: ${relativeDir}`,
+      );
+    }
     const arch = process.env.npm_config_arch || process.arch;
     const binaryName = process.platform === "win32" ? "rg.exe" : "rg";
     const ripGrepUri = vscode.Uri.joinPath(
@@ -468,9 +479,14 @@ class VsCodeIde implements IDE {
       cwd: relativeDir,
     });
     let output = "";
+    let stderr = "";
 
     p.stdout.on("data", (data) => {
       output += data.toString();
+    });
+
+    p.stderr.on("data", (data) => {
+      stderr += data.toString();
     });
 
     return new Promise<string>((resolve, reject) => {
@@ -484,7 +500,10 @@ class VsCodeIde implements IDE {
             "No matches found. Build, secrets, etc. dirs and files are not included.",
           );
         } else {
-          reject(new Error(`Process exited with code ${code}`));
+          // ripgrep writes the actual failure (regex parse error, IO error, ...) to stderr
+          reject(
+            new Error(stderr.trim() || `Process exited with code ${code}`),
+          );
         }
       });
     });

@@ -47,7 +47,9 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
   const dirPath = args?.dirPath as string | undefined;
   if (dirPath) {
     const resolved = await resolveInputPath(extras.ide, dirPath);
-    if (!resolved) {
+    // resolveInputPath skips the existence check for absolute/tilde/file:// paths,
+    // and ripgrep then fails with an opaque spawn ENOENT on a missing cwd
+    if (!resolved || !(await extras.ide.fileExists(resolved.uri))) {
       throw new ContinueError(
         ContinueErrorReason.DirectoryNotFound,
         `ディレクトリ「${dirPath}」を解決できませんでした`,
@@ -68,8 +70,9 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
 
-    // Helpful error for common ripgrep exit code
-    if (errorMessage.includes("Process exited with code 2")) {
+    // ripgrep exits with 2 on any error, not only invalid patterns,
+    // so the regex diagnosis is made from its stderr rather than the exit code
+    if (errorMessage.includes("regex parse error")) {
       return [
         {
           name: "検索エラー",
@@ -90,6 +93,16 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
     DEFAULT_GREP_SEARCH_CHAR_LIMIT,
   );
 
+  const queryWarning: ContextItem[] = warning
+    ? [
+        {
+          name: "クエリ警告",
+          description: "",
+          content: `クエリを ripgrep 向けに調整しました: ${warning}`,
+        },
+      ]
+    : [];
+
   if (numResults === 0) {
     return [
       {
@@ -97,6 +110,7 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
         description: "Grep検索の結果",
         content: "検索の結果、一致する項目が見つかりませんでした",
       },
+      ...queryWarning,
     ];
   }
 
@@ -125,17 +139,6 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
     ];
   }
 
-  // Add warnings about query modifications or truncation
-  const warnings: string[] = [];
-  if (warning) {
-    warnings.push(warning);
-  }
-  if (truncationReasons.length > 0) {
-    warnings.push(
-      `結果は${truncationReasons.join("および")}のため切り詰められました`,
-    );
-  }
-
   if (truncationReasons.length > 0) {
     contextItems.push({
       name: "切り詰め警告",
@@ -143,5 +146,5 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
       content: `上記の検索結果は${truncationReasons.join("および")}のため切り詰められました`,
     });
   }
-  return contextItems;
+  return [...contextItems, ...queryWarning];
 };
