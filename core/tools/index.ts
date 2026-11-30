@@ -17,7 +17,6 @@ export const getBaseToolDefinitions = () => [
   toolDefinitions.grepSearchTool,
   toolDefinitions.grepFileTool,
   toolDefinitions.countLinesTool,
-  toolDefinitions.codebaseTool,
   toolDefinitions.runTerminalCommandTool,
   toolDefinitions.getErrorsTool,
   toolDefinitions.createRuleBlock,
@@ -36,6 +35,7 @@ export const getConfigDependentToolDefinitions = async (
       toolDefinitions.viewRepoMapTool,
       toolDefinitions.viewSubdirectoryTool,
       toolDefinitions.viewDiffTool,
+      toolDefinitions.codebaseTool,
       toolDefinitions.searchWebTool,
       toolDefinitions.fetchUrlContentTool,
     );

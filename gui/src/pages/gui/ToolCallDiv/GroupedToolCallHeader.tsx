@@ -30,7 +30,7 @@ export function GroupedToolCallHeader({
           onClick={onToggle}
         />
         {activeCalls.length}
-        {"つの行動を"}
+        {"つの行動が"}
         {getGroupActionVerb(toolCallStates)}
       </div>
     </div>

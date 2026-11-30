@@ -23,14 +23,12 @@ function getPreferredShell(): string {
   }
 }
 
-const PLATFORM_INFO = `${os.platform()}、${os.arch()}、およびシェル${getPreferredShell()}に最適化された端末コマンドとスクリプトを選択してください。`;
+const PLATFORM_INFO = `${getPreferredShell()}での実行結果を返します。環境は${os.platform()}の${os.arch()}です。`;
 
-const RUN_COMMAND_NOTES = `シェルはステートフルではなく、以前のコマンドを記憶しません。\
-特別な権限や管理者権限を必要とするコマンドと、\
-grep、find、locate、rg、ag、findstr、select-string、get-childitem、gci、ls、dirのファイル探索コマンド、\
-cat、less、more、head、tail、bat、open、xdg-open、type、start、get-content、gcのファイル表示コマンド、\
-sed、awk、set-content、add-content、out-file、scのファイル編集コマンドは実行できません。\
-${PLATFORM_INFO}`;
+const RUN_COMMAND_NOTES = `${PLATFORM_INFO}このツールはステートフルではなく、以前のコマンドを記憶しません。\
+特別な権限や管理者権限を必要とするコマンドは実行できません。\
+どこを編集するのかuserからわかりにくいことため、このツールでファイルの書き込みは行いません。\
+ファイル読み込みによって発火する仕組みがスキップされるため、このツールでファイル内容の読み込みは行いません。`;
 
 export const runTerminalCommandTool: Tool = {
   type: "function",
@@ -42,20 +40,20 @@ export const runTerminalCommandTool: Tool = {
   group: BUILT_IN_GROUP_NAME,
   function: {
     name: BuiltInToolNames.RunTerminalCommand,
-    description: `現在のディレクトリで端末コマンドを実行します。\n${RUN_COMMAND_NOTES}`,
+    description: `${RUN_COMMAND_NOTES}`,
     parameters: {
       type: "object",
       required: ["command"],
       properties: {
         command: {
           type: "string",
-          description: "実行するコマンド。これはIDEのシェルに直接渡されます。",
+          description: "入力する文字列。",
         },
-        waitForCompletion: {
-          type: "boolean",
-          description:
-            "コマンドの完了を待ってから戻るかどうか(デフォルトはtrue)。falseに設定するとコマンドをバックグラウンドで実行します。",
-        },
+        //waitForCompletion: {
+        //  type: "boolean",
+        //  description:
+        //    "コマンドの完了を待ってから戻るかどうか(デフォルトはtrue)。falseに設定するとコマンドをバックグラウンドで実行します。",
+        //},
       },
     },
   },

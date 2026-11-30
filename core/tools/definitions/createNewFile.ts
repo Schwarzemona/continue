@@ -22,12 +22,12 @@ export const createNewFileTool: Tool = {
       properties: {
         filepath: {
           type: "string",
-          description: "新しいファイルを作成するパス。",
+          description:
+            "新しいファイルを作成するパス。プロジェクトルートからの相対パス、絶対パス、チルダパス(~/...)、またはfile://URIが指定できます。",
         },
         contents: {
           type: "string",
-          description:
-            "新しいファイルに書き込む内容。プロジェクトルートからの相対パス、絶対パス、チルダパス(~/...)、またはfile://URIが指定できます。",
+          description: "新しいファイルに書き込む内容。",
         },
       },
     },
