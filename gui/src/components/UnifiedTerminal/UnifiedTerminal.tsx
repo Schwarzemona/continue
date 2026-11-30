@@ -2,8 +2,8 @@ import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import Anser, { AnserJsonEntry } from "anser";
 import { ToolCallState } from "core";
 import { escapeCarriageReturn } from "escape-carriage";
-import { useMemo, useState } from "react";
 import type { JSX } from "react";
+import { useMemo, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { useAppDispatch } from "../../redux/hooks";
 import { moveTerminalProcessToBackground } from "../../redux/thunks/moveTerminalProcessToBackground";
@@ -11,6 +11,10 @@ import { getFontSize } from "../../util";
 import { CopyButton } from "../StyledMarkdownPreview/StepContainerPreToolbar/CopyButton";
 import { RunInTerminalButton } from "../StyledMarkdownPreview/StepContainerPreToolbar/RunInTerminalButton";
 import { ButtonContent, SpoilerButton } from "../ui/SpoilerButton";
+import {
+  TERMINAL_BACKGROUND_STATUS,
+  TERMINAL_FAILED_STATUS,
+} from "./terminalStatus";
 
 const blinkCursor = keyframes`
   0%, 50% { opacity: 1; }
@@ -341,7 +345,7 @@ export function UnifiedTerminalCommand({
   statusMessage = "",
   toolCallState,
   toolCallId,
-  displayLines = 15,
+  displayLines = 5,
 }: UnifiedTerminalCommandProps) {
   const dispatch = useAppDispatch();
   const [isExpanded, setIsExpanded] = useState(true);
@@ -390,9 +394,9 @@ export function UnifiedTerminalCommand({
   let statusType: "running" | "completed" | "failed" | "background" = status;
   if (isRunning) {
     statusType = "running";
-  } else if (statusMessage?.includes("失敗")) {
+  } else if (TERMINAL_FAILED_STATUS.test(statusMessage)) {
     statusType = "failed";
-  } else if (statusMessage?.includes("バックグラウンド")) {
+  } else if (statusMessage?.includes(TERMINAL_BACKGROUND_STATUS)) {
     statusType = "background";
   }
 

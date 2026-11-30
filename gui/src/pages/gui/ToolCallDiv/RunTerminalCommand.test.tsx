@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { RunTerminalCommand } from "./RunTerminalCommand";
 import { ToolCallState } from "core";
+import { describe, expect, it, vi } from "vitest";
+import { RunTerminalCommand } from "./RunTerminalCommand";
 
 // Mock the UnifiedTerminalCommand component since it requires Redux
 vi.mock("../../../components/UnifiedTerminal/UnifiedTerminal", () => ({
@@ -268,4 +268,53 @@ describe("RunTerminalCommand", () => {
     const statusElement = screen.getByTestId("status");
     expect(statusElement.textContent).toBe("failed");
   });
+
+  const renderWithStatusMessage = (statusMessage: string) => {
+    const toolCallState: ToolCallState = {
+      toolCallId: "test-id",
+      toolCall: {
+        id: "test-id",
+        type: "function",
+        function: {
+          name: "runTerminalCommand",
+          arguments: JSON.stringify({ command: "npm run build" }),
+        },
+      },
+      status: "done",
+      parsedArgs: { command: "npm run build" },
+      output: [
+        {
+          name: "端末",
+          description: "端末コマンドの出力",
+          content: "build output",
+          status: statusMessage,
+          icon: "terminal",
+          hidden: false,
+        },
+      ],
+    };
+    render(
+      <RunTerminalCommand
+        command="npm run build"
+        toolCallState={toolCallState}
+        toolCallId="test-id"
+      />,
+    );
+    return screen.getByTestId("status").textContent;
+  };
+
+  const statusCases: [string, string][] = [
+    ["実行完了", "completed"],
+    ["コマンドが終了コード1で失敗", "failed"],
+    ["コマンドが10分でタイムアウトして停止", "failed"],
+    ["コマンドが信号 SIGTERM で停止", "failed"],
+    ["コマンドはバックグラウンドで実行中……", "background"],
+  ];
+
+  it.each(statusCases)(
+    "maps the core status message %s to %s",
+    (statusMessage, expected) => {
+      expect(renderWithStatusMessage(statusMessage)).toBe(expected);
+    },
+  );
 });

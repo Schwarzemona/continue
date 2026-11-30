@@ -16,6 +16,12 @@ import {
   updateProcessOutput,
 } from "./processTerminalStates";
 
+// killProcessTreeはWindowsでtaskkillを呼び出すため、テストが実プロセスを停止しないようモックする。
+// ツリー停止挙動自体は processTerminalStates.vitest.ts で検証する。
+jest.mock("node:child_process", () => ({
+  spawn: jest.fn(() => ({ once: jest.fn() })),
+}));
+
 // Mock ChildProcess
 const createMockProcess = (
   pid: number = 123,

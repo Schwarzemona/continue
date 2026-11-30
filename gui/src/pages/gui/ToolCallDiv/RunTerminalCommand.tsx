@@ -1,5 +1,9 @@
 import { ToolCallState } from "core";
 import { UnifiedTerminalCommand } from "../../../components/UnifiedTerminal/UnifiedTerminal";
+import {
+  TERMINAL_BACKGROUND_STATUS,
+  TERMINAL_FAILED_STATUS,
+} from "../../../components/UnifiedTerminal/terminalStatus";
 
 interface RunTerminalCommandToolCallProps {
   command: string;
@@ -24,9 +28,9 @@ export function RunTerminalCommand(props: RunTerminalCommandToolCallProps) {
     "completed";
   if (isRunning) {
     statusType = "running";
-  } else if (isErrored || statusMessage?.includes("failed")) {
+  } else if (isErrored || TERMINAL_FAILED_STATUS.test(statusMessage)) {
     statusType = "failed";
-  } else if (statusMessage?.includes("background")) {
+  } else if (statusMessage?.includes(TERMINAL_BACKGROUND_STATUS)) {
     statusType = "background";
   }
 

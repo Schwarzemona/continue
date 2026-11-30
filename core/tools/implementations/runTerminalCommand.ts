@@ -6,6 +6,43 @@ import { ContinueError, ContinueErrorReason } from "../../util/errors";
 // Default timeout for terminal commands (10 minutes)
 const DEFAULT_TOOL_TIMEOUT_MS = 600_000;
 
+// Node reports `code === null` when the shell was killed (timeout, user cancel).
+// GUI の status 判定は /失敗|タイムアウト|停止/ で failed に、バックグラウンド で background に分流する。
+type CommandCompletion = {
+  succeeded: boolean;
+  status: string;
+  reason: string;
+};
+
+function getCompletionStatus(
+  code: number | null,
+  signal: NodeJS.Signals | null,
+  timedOut: boolean,
+  stopped: boolean,
+): CommandCompletion {
+  if (timedOut) {
+    return {
+      succeeded: false,
+      status: `コマンドが${DEFAULT_TOOL_TIMEOUT_MS / 60_000}分でタイムアウトして停止`,
+      reason: "タイムアウトして停止",
+    };
+  }
+  if (code === null) {
+    const reason = `信号 ${signal ?? "不明"} で停止`;
+    return { succeeded: false, status: `コマンドが${reason}`, reason };
+  }
+  // Windowsではkill後も終了コードが返るため、停止依頼フラグで中止を判定する
+  if (stopped) {
+    const reason = "中止されて停止";
+    return { succeeded: false, status: `コマンドが${reason}`, reason };
+  }
+  if (code === 0) {
+    return { succeeded: true, status: "実行完了", reason: "完了" };
+  }
+  const reason = `終了コード${code}で失敗`;
+  return { succeeded: false, status: `コマンドが${reason}`, reason };
+}
+
 // Automatically decode the buffer according to the platform to avoid garbled Chinese
 function getDecodedOutput(data: Buffer): string {
   if (process.platform === "win32") {
@@ -40,6 +77,8 @@ import { fileURLToPath } from "node:url";
 import { ToolImpl } from ".";
 import {
   isProcessBackgrounded,
+  isStopRequested,
+  killProcessTree,
   markProcessAsRunning,
   removeBackgroundedProcess,
   removeRunningProcess,
@@ -124,6 +163,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
 
         return new Promise((resolve, reject) => {
           let terminalOutput = "";
+          let timedOut = false;
           let timeoutId: ReturnType<typeof setTimeout> | undefined;
           let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
@@ -171,6 +211,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           if (waitForCompletion) {
             timeoutId = setTimeout(() => {
               if (isRunning()) {
+                timedOut = true;
                 terminalOutput += "\n[タイムアウト: 10分経過しました]\n";
 
                 // Update UI with timeout message
@@ -189,12 +230,12 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                 }
 
                 // Try graceful termination first
-                childProc.kill("SIGTERM");
+                killProcessTree(childProc, "SIGTERM");
 
                 // Force kill after 5 seconds if still running
                 sigkillTimeoutId = setTimeout(() => {
                   if (isRunning()) {
-                    childProc.kill("SIGKILL");
+                    killProcessTree(childProc, "SIGKILL");
                   }
                 }, 5_000);
               }
@@ -272,7 +313,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             ]);
           }
 
-          childProc.on("close", (code) => {
+          childProc.on("close", (code, signal) => {
             // Clear timeout on normal completion
             if (timeoutId) {
               clearTimeout(timeoutId);
@@ -293,36 +334,27 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               removeRunningProcess(toolCallId);
             }
 
+            const completion = getCompletionStatus(
+              code,
+              signal,
+              timedOut,
+              childProc.killed || isStopRequested(childProc),
+            );
             if (waitForCompletion) {
-              // Normal completion, resolve now
-              if (!code || code === 0) {
-                const status = "実行完了";
-                resolve([
-                  {
-                    name: "端末",
-                    description: "端末コマンド出力",
-                    content: terminalOutput,
-                    status: status,
-                  },
-                ]);
-              } else {
-                const status = `コマンドが終了コード${code}で失敗`;
-                resolve([
-                  {
-                    name: "端末",
-                    description: "端末コマンド出力",
-                    content: terminalOutput,
-                    status: status,
-                  },
-                ]);
-              }
+              resolve([
+                {
+                  name: "端末",
+                  description: "端末コマンド出力",
+                  content: terminalOutput,
+                  status: completion.status,
+                },
+              ]);
             } else {
               // Already resolved, just update the UI with final output
               if (extras.onPartialOutput) {
-                const status =
-                  code === 0 || !code
-                    ? "\nバックグラウンド処理完了"
-                    : `\nバックグラウンド処理が終了コード${code}で失敗`;
+                const status = completion.succeeded
+                  ? "\nバックグラウンド処理完了"
+                  : `\nバックグラウンド処理が${completion.reason}`;
                 extras.onPartialOutput({
                   toolCallId,
                   contextItems: [
@@ -378,6 +410,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             getShellCommand(command);
           const output = await new Promise<{ stdout: string; stderr: string }>(
             (resolve, reject) => {
+              let timedOut = false;
               let timeoutId: ReturnType<typeof setTimeout> | undefined;
               let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
@@ -407,15 +440,16 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               // Set up timeout
               timeoutId = setTimeout(() => {
                 if (isRunning()) {
+                  timedOut = true;
                   stderr += "\n[タイムアウト: 10分経過しました]\n";
 
                   // Try graceful termination first
-                  childProc.kill("SIGTERM");
+                  killProcessTree(childProc, "SIGTERM");
 
                   // Force kill after 5 seconds if still running
                   sigkillTimeoutId = setTimeout(() => {
                     if (isRunning()) {
-                      childProc.kill("SIGKILL");
+                      killProcessTree(childProc, "SIGKILL");
                     }
                   }, 5_000);
                 }
@@ -429,7 +463,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                 stderr += getDecodedOutput(data);
               });
 
-              childProc.on("close", (code) => {
+              childProc.on("close", (code, signal) => {
                 // Clear outer timeout
                 if (timeoutId) {
                   clearTimeout(timeoutId);
@@ -445,12 +479,18 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                   removeRunningProcess(toolCallId);
                 }
 
-                if (code === 0) {
+                const completion = getCompletionStatus(
+                  code,
+                  signal,
+                  timedOut,
+                  childProc.killed || isStopRequested(childProc),
+                );
+                if (completion.succeeded) {
                   resolve({ stdout, stderr });
                 } else {
                   const error = new ContinueError(
                     ContinueErrorReason.CommandExecutionFailed,
-                    `コマンドが終了コード${code}で失敗`,
+                    completion.status,
                   );
                   (error as any).stderr = stderr;
                   reject(error);

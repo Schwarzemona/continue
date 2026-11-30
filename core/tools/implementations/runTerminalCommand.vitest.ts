@@ -286,15 +286,9 @@ describe("runTerminalCommandImpl", () => {
     expect(result[0].name).toBe("端末");
     expect(result[0].description).toBe("端末コマンドの出力");
 
-    // The exact error message varies by platform, but should contain error information
-    const errorContent = result[0].content;
-    console.log("DEBUG: errorContent =", errorContent);
-    expect(
-      errorContent.includes("Command failed") ||
-        errorContent.includes("not found") ||
-        errorContent.includes("recognized") ||
-        /error/i.test(errorContent),
-    ).toBe(true);
+    // The exact error message varies by platform and OS display language,
+    // so assert the echoed command name instead of shell wording.
+    expect(result[0].content).toContain("non-existent-command-xyz");
 
     // Verify status field indicates command failure
     expect(result[0].status).toContain("コマンドが失敗しました:");

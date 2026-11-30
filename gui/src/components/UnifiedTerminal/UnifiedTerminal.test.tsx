@@ -17,6 +17,8 @@ Test Results:
 const LONG_OUTPUT = Array.from({ length: 25 }, (_, i) => `Line ${i + 1}`).join(
   "\n",
 );
+// 既定値(displayLines)に依存せず全行を描画させるための値
+const MOCK_OUTPUT_LINES = MOCK_OUTPUT.split("\n").length;
 const MOCK_TOOL_CALL_ID = "terminal-call-123";
 
 const MOCK_ANSI_OUTPUT = `\u001b[32m✓\u001b[0m Test passed
@@ -65,6 +67,7 @@ describe("UnifiedTerminalCommand", () => {
         command={MOCK_COMMAND}
         output={MOCK_OUTPUT}
         status="completed"
+        displayLines={MOCK_OUTPUT_LINES}
       />,
     );
 
@@ -113,6 +116,7 @@ describe("UnifiedTerminalCommand", () => {
         command={MOCK_COMMAND}
         output={MOCK_OUTPUT}
         status="completed"
+        displayLines={MOCK_OUTPUT_LINES}
       />,
     );
 
@@ -216,6 +220,7 @@ describe("UnifiedTerminalCommand", () => {
         command={MOCK_COMMAND}
         output={MOCK_OUTPUT}
         status="completed"
+        displayLines={MOCK_OUTPUT_LINES}
       />,
     );
 

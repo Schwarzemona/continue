@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IDE, ToolExtras } from "../..";
+import { killTerminalProcess } from "../../util/processTerminalStates";
 import { runTerminalCommandImpl } from "./runTerminalCommand";
 
 // Hoist mock function so it can be referenced in vi.mock factory
@@ -143,6 +144,82 @@ describe("runTerminalCommand timeout functionality", () => {
     await vi.advanceTimersByTimeAsync(5_000);
     await vi.runAllTimersAsync();
     const result = await resultPromise;
+    expect(result[0].content).toContain("[タイムアウト: 10分経過しました]");
+  });
+
+  it("should report a timed-out command as stopped, not completed", async () => {
+    const extras = createMockExtras();
+    const args = { command: "sleep 300", waitForCompletion: true };
+    const resultPromise = runTerminalCommandImpl(args, extras);
+    await vi.runOnlyPendingTimersAsync();
+    await vi.runAllTimersAsync();
+    const result = await resultPromise;
+
+    expect(result[0].content).toContain("[タイムアウト: 10分経過しました]");
+    expect(result[0].status).toContain("タイムアウト");
+    expect(result[0].status).not.toBe("実行完了");
+  });
+
+  it("should report a killed command as stopped when it exits without a code", async () => {
+    const extras = createMockExtras();
+    const args = { command: "sleep 300", waitForCompletion: true };
+    const resultPromise = runTerminalCommandImpl(args, extras);
+
+    await vi.advanceTimersByTimeAsync(0);
+    mockChildProc.exitCode = null;
+    mockChildProc.signalCode = "SIGTERM";
+    mockChildProc.emit("close", null, "SIGTERM");
+
+    const result = await resultPromise;
+    expect(result[0].status).toContain("停止");
+    expect(result[0].status).not.toBe("実行完了");
+  });
+
+  it("should report a user-cancelled command as stopped", async () => {
+    const extras = createMockExtras();
+    const resultPromise = runTerminalCommandImpl(
+      {
+        cwd: undefined,
+        command: "sleep 30",
+        waitForCompletion: true,
+      },
+      extras,
+    );
+
+    // spawnとプロセス登録を待つ
+    await vi.advanceTimersByTimeAsync(1);
+
+    // GUIの停止ボタンと同じ経路で登録済みプロセスを止める
+    await killTerminalProcess("test-tool-call-id");
+    await vi.advanceTimersByTimeAsync(100); // mockのkillがcloseを発火させる遅延
+
+    const result = await resultPromise;
+    expect(result[0].status).toContain("停止");
+    expect(result[0].status).not.toBe("実行完了");
+  });
+
+  it("should not report a killed background command as completed", async () => {
+    const extras = createMockExtras();
+    const args = { command: "sleep 300", waitForCompletion: false };
+    await runTerminalCommandImpl(args, extras);
+
+    mockChildProc.exitCode = null;
+    mockChildProc.signalCode = "SIGTERM";
+    mockChildProc.emit("close", null, "SIGTERM");
+
+    const lastCall = mockOnPartialOutput.mock.calls.at(-1)?.[0] as any;
+    expect(lastCall.contextItems[0].status).toContain("停止");
+  });
+
+  it("should report timeout as a failure in the non-streaming path", async () => {
+    const extras = createMockExtras({ onPartialOutput: undefined });
+    const args = { command: "sleep 300", waitForCompletion: true };
+    const resultPromise = runTerminalCommandImpl(args, extras);
+    await vi.runOnlyPendingTimersAsync();
+    await vi.runAllTimersAsync();
+    const result = await resultPromise;
+
+    expect(result[0].status).toContain("タイムアウト");
     expect(result[0].content).toContain("[タイムアウト: 10分経過しました]");
   });
 
