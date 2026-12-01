@@ -107,10 +107,20 @@ export function selectCompactionCutoffIndex(params: {
     protectedStart = i;
   }
 
-  // 保護目処から後ろへ寄せ、表示可能で分断しない cutoff に落とす。
+  // 予算目処から**後ろへ**選べる cutoff を探す。沈黙作業では assistant+tool の連鎖が続くため、
+  // 前へ探すと保護末尾が膨らんで圧縮自体が中止になる。連鎖がある場合は末尾を詰める方向へ取る。
   let cutoffIndex = protectedStart - 1;
-  while (cutoffIndex >= 0 && !isSelectableCutoff(history, cutoffIndex)) {
-    cutoffIndex--;
+  while (
+    cutoffIndex < history.length - 1 &&
+    !isSelectableCutoff(history, cutoffIndex)
+  ) {
+    cutoffIndex++;
+  }
+  if (!isSelectableCutoff(history, cutoffIndex)) {
+    // 後ろに分断しない境界が無い場合のみ、前へ戻して探す
+    while (cutoffIndex >= 0 && !isSelectableCutoff(history, cutoffIndex)) {
+      cutoffIndex--;
+    }
   }
   if (cutoffIndex < 0) {
     // 圧縮対象が存在しない

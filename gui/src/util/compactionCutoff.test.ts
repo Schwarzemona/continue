@@ -95,16 +95,16 @@ describe("selectCompactionCutoffIndex", () => {
     expect(cutoff).toBeGreaterThan(0);
   });
 
-  it("保護末尾単体が過大なら圧縮利得なしで -1 を返す(toolCallStates 出力も計数)", () => {
+  it("末尾付近に巨大な tool 出力がある場合、cutoff を後ろへ取り出力ごと要約へ含める", () => {
     const withOutput = makeLongHistory(60, 100);
-    withOutput[withOutput.length - 1] = makeItem(withOutput.length - 1, 10, {
+    withOutput[58] = makeItem(58, 10, {
       message: {
         id: "assistant-big",
         role: "assistant",
         content: "",
         toolCalls: [
           {
-            id: "tc-last",
+            id: "tc-big",
             type: "function",
             function: { name: "run_terminal_command", arguments: "{}" },
           },
@@ -113,12 +113,14 @@ describe("selectCompactionCutoffIndex", () => {
       toolCallStates: [makeBigToolCallState(999, 3000)],
     });
 
-    expect(
-      selectCompactionCutoffIndex({
-        history: withOutput,
-        contextLength: 8000,
-      }),
-    ).toBe(-1);
+    // toolCallStates の出力を計数していれば 58 が予算境界になる(計数漏れなら 55 へ下がる)
+    const cutoff = selectCompactionCutoffIndex({
+      history: withOutput,
+      contextLength: 8000,
+    });
+    expect(cutoff).toBe(58);
+    // 保護末尾は巨大出力を含まない
+    expect(withOutput[cutoff + 1]?.message.role).toBe("assistant");
 
     // 同一規模でも末尾の tool 出力がなければ圧縮される
     const withoutOutput = makeLongHistory(60, 100);
@@ -173,6 +175,67 @@ describe("selectCompactionCutoffIndex", () => {
     expect(history[cutoff].message.role).toBe("assistant");
     // 保護末尾は assistant 連鎖を分断せず tool result を保持する
     expect(history[cutoff + 1]?.message.role).toBe("assistant");
+  });
+
+  it("沈黙作業で assistant+tool 連鎖が末尾まで続く場合、連鎖を抜けて直近 assistant を cutoff とする", () => {
+    const history = makeLongHistory(12, 30);
+    // 6..9 = assistant+tool の連鎖、10 = 直近 assistant、11 = 送信されたばかりの user
+    for (const i of [6, 8]) {
+      history[i] = makeItem(i, 30, {
+        message: {
+          id: `item-${i}`,
+          role: "assistant",
+          content: uniqueWords(i, 30),
+          toolCalls: [
+            {
+              id: `tc-${i}`,
+              type: "function",
+              function: { name: "run_terminal_command", arguments: "{}" },
+            },
+          ],
+        } as any,
+        toolCallStates: [makeBigToolCallState(i, 240)],
+      });
+    }
+    for (const i of [7, 9]) {
+      history[i] = {
+        ...makeItem(i, 1),
+        message: {
+          id: `item-${i}`,
+          role: "tool",
+          content: "tool output",
+          toolCallId: `tc-${i - 1}`,
+        } as any,
+      };
+    }
+    // 連鎖の終端は tool を伴わない assistant、その直後に送信された user が続く
+    history[10] = {
+      ...makeItem(10, 30),
+      message: {
+        id: "item-10",
+        role: "assistant",
+        content: uniqueWords(10, 30),
+      } as any,
+    };
+    history[11] = {
+      ...makeItem(11, 30),
+      message: {
+        id: "item-11",
+        role: "user",
+        content: uniqueWords(11, 30),
+      } as any,
+    };
+
+    const cutoff = selectCompactionCutoffIndex({
+      history,
+      contextLength: 6000,
+    });
+
+    // 予算目処(8)は連鎖の親なので、後ろへ進んで分断しない境界(10)を取る
+    expect(cutoff).toBe(10);
+    expect(history[cutoff].message.role).toBe("assistant");
+    // 直近の user メッセージは verbatim で保護される
+    expect(history[cutoff + 1]?.message.role).toBe("user");
   });
 
   it("項目数が 2 未満なら -1 を返す", () => {
