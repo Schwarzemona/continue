@@ -148,7 +148,7 @@ export function UserSettingsSection() {
                 <UserSetting
                   type="toggle"
                   title="会話の自動圧縮"
-                  description="送信前にコンテキスト使用率が75%に達している場合、会話履歴を自動で要約・圧縮します。"
+                  description="送信前にコンテキスト使用率が90%に達している場合、会話履歴を自動で要約・圧縮します。"
                   value={autoCompactConversation}
                   onChange={(value) =>
                     handleUpdate({ autoCompactConversation: value })

@@ -57,9 +57,24 @@ function historyItemTokens(item: ChatHistoryItem): number {
 }
 
 /**
+ * cutoff として選べるのは assistant の StepContainer 表示位置のみ(ConversationSummary が
+ * 乗るのは StepContainer だけ)。cutoff の item は summary キャリアとして次の context から
+ * 除外されるため、直後が tool result だと親 assistant と分断(orphan tool)する。
+ */
+function isSelectableCutoff(
+  history: ChatHistoryItem[],
+  index: number,
+): boolean {
+  return (
+    history[index]?.message.role === "assistant" &&
+    history[index + 1]?.message.role !== "tool"
+  );
+}
+
+/**
  * 自動圧縮_cutoff の history index_ を返す(-1 はスキップ意思表示)。
  * cutoff の item に summary が添付され、constructMessages の既存規則により
- * cutoff 以降の末尾のみが次のコンテキストへ採用される。
+ * cutoff より後の末尾のみが次のコンテキストへ採用される。
  */
 export function selectCompactionCutoffIndex(params: {
   history: ChatHistoryItem[];
@@ -79,25 +94,35 @@ export function selectCompactionCutoffIndex(params: {
     MIN_RESPONSE_TOKENS;
   const tailBudget = availableTokens * TAIL_BUDGET_RATIO;
 
-  // 末尾から逆順にトークンを積み、予算内の先頭項目までを保護対象とする。
+  // 末尾から逆順にトークンを積み、予算内の先頭項目までを保護対象の目処とする。
   // 最後の 1 項目は予算超過でも必ず保護する。
   let tailTokens = 0;
-  let firstRetainedIdx = history.length;
+  let protectedStart = history.length;
   for (let i = history.length - 1; i >= 0; i--) {
     const tokens = historyItemTokens(history[i]);
-    if (tailTokens + tokens > tailBudget && firstRetainedIdx < history.length) {
+    if (tailTokens + tokens > tailBudget && protectedStart < history.length) {
       break;
     }
     tailTokens += tokens;
-    firstRetainedIdx = i;
+    protectedStart = i;
   }
 
-  const cutoffIndex = firstRetainedIdx - 1;
+  // 保護目処から後ろへ寄せ、表示可能で分断しない cutoff に落とす。
+  let cutoffIndex = protectedStart - 1;
+  while (cutoffIndex >= 0 && !isSelectableCutoff(history, cutoffIndex)) {
+    cutoffIndex--;
+  }
   if (cutoffIndex < 0) {
     // 圧縮対象が存在しない
     return -1;
   }
-  if (tailTokens > availableTokens * MIN_USEFUL_COMPACT_RATIO) {
+
+  // 後方寄せで保護末尾は増えるため、実測の末尾トークンで利得を判定する。
+  let protectedTokens = 0;
+  for (let i = cutoffIndex + 1; i < history.length; i++) {
+    protectedTokens += historyItemTokens(history[i]);
+  }
+  if (protectedTokens > availableTokens * MIN_USEFUL_COMPACT_RATIO) {
     return -1;
   }
 

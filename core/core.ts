@@ -14,8 +14,8 @@ import { DataLogger } from "./data/log";
 import { CodebaseIndexer } from "./indexing/CodebaseIndexer";
 import DocsService from "./indexing/docs/DocsService";
 import { countTokens } from "./llm/countTokens";
-import Lemonade from "./llm/llms/Lemonade";
 import { fetchModels } from "./llm/fetchModels";
+import Lemonade from "./llm/llms/Lemonade";
 import Ollama from "./llm/llms/Ollama";
 import { EditAggregator } from "./nextEdit/context/aggregateEdits";
 import { createNewPromptFileV2 } from "./promptFiles/createNewPromptFile";
@@ -24,6 +24,7 @@ import { ChatDescriber } from "./util/chatDescriber";
 import { compactConversation } from "./util/conversationCompaction";
 import { GlobalContext } from "./util/GlobalContext";
 import historyManager from "./util/history";
+import { isAbortError } from "./util/isAbortError";
 import { editConfigFile, migrateV1DevDataFiles } from "./util/paths";
 
 import {
@@ -627,15 +628,20 @@ export class Core {
         throw new Error("No chat model selected");
       }
 
+      const abortController = this.addMessageAbortController(msg.messageId);
       try {
         await compactConversation({
           sessionId: msg.data.sessionId,
           index: msg.data.index,
           historyManager,
           currentModel,
+          signal: abortController.signal,
         });
         return undefined;
       } catch (error) {
+        if (isAbortError(error)) {
+          return undefined;
+        }
         Logger.error(`Error compacting conversation: ${error}`);
         return undefined;
       }

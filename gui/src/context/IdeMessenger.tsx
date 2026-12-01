@@ -40,6 +40,7 @@ export interface IIdeMessenger {
   request<T extends keyof FromWebviewProtocol>(
     messageType: T,
     data: FromWebviewProtocol[T][0],
+    signal?: AbortSignal,
   ): Promise<WebviewSingleProtocolMessage<T>>;
 
   streamRequest<T extends keyof FromWebviewProtocol>(
@@ -146,6 +147,7 @@ export class IdeMessenger implements IIdeMessenger {
   request<T extends keyof FromWebviewProtocol>(
     messageType: T,
     data: FromWebviewProtocol[T][0],
+    signal?: AbortSignal,
   ): Promise<WebviewSingleMessage<T>> {
     const messageId = uuidv4();
 
@@ -153,10 +155,16 @@ export class IdeMessenger implements IIdeMessenger {
       const handler = (event: any) => {
         if (event.data.messageId === messageId) {
           window.removeEventListener("message", handler);
+          signal?.removeEventListener("abort", handleAbort);
           resolve(event.data.data as WebviewSingleMessage<T>);
         }
       };
       window.addEventListener("message", handler);
+
+      const handleAbort = () => {
+        this.post("abort", undefined, messageId);
+      };
+      signal?.addEventListener("abort", handleAbort);
 
       this.post(messageType, data, messageId);
     });

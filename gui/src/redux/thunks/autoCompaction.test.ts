@@ -12,6 +12,7 @@ import {
 } from "../../util/compactionCutoff";
 import { createMockStore, getEmptyRootState } from "../../util/test/mockStore";
 import { RootState } from "../store";
+import { cancelStream } from "./cancelStream";
 import { streamNormalInput } from "./streamNormalInput";
 
 vi.mock("../util/getBaseSystemMessage", () => ({
@@ -29,10 +30,11 @@ const modelWithContextLength: ModelDescription = {
 };
 
 function makeHistory(count: number) {
+  // cutoff は assistant の StepContainer 位置のみ選べるため交互に置く
   return Array.from({ length: count }, (_, i) => ({
     message: {
       id: `msg-${i}`,
-      role: "user" as const,
+      role: i % 2 === 0 ? ("user" as const) : ("assistant" as const),
       content: Array.from(
         { length: 100 },
         (_, j) => `seed${i}chunk${j}abc`,
@@ -208,6 +210,96 @@ describe("streamNormalInput automatic compaction", () => {
     await store.dispatch(streamNormalInput({}) as any);
 
     expect(compactHandler).not.toHaveBeenCalled();
+  });
+
+  it("圧縮中は cutoff index で compactionLoading が有効化され、終了後に解除される", async () => {
+    const history = makeHistory(30);
+    const store = createMockStoreFor(history, modelWithContextLength);
+    const messenger = store.mockIdeMessenger;
+    const expectedCutoff = selectCompactionCutoffIndex({
+      history: history as any,
+      contextLength: modelWithContextLength.contextLength!,
+    });
+
+    let compileCount = 0;
+    messenger.responseHandlers["llm/compileChat"] = async () => {
+      compileCount++;
+      return {
+        compiledChatMessages: [{ role: "user", content: "compiled" }] as any,
+        didPrune: false,
+        contextPercentage:
+          compileCount === 1 ? AUTO_COMPACT_THRESHOLD + 0.05 : 0.3,
+      };
+    };
+
+    let loadingDuringCompact: boolean | undefined;
+    let compactIndex = -1;
+    messenger.responseHandlers["conversation/compact"] = vi.fn(
+      async (data: { index: number }) => {
+        compactIndex = data.index;
+        loadingDuringCompact = (store.getState() as RootState).session
+          .compactionLoading[data.index];
+        return undefined;
+      },
+    );
+    messenger.responseHandlers["history/load"] = async () => {
+      const compacted = (store.getState() as RootState).session.history.map(
+        (item) => ({ ...item }),
+      );
+      if (compactIndex >= 0 && compacted[compactIndex]) {
+        compacted[compactIndex].conversationSummary = "自動生成された要約";
+      }
+      return {
+        sessionId: SESSION_ID,
+        title: "Auto Compact Session",
+        workspaceDirectory: "file:///Users/user/workspace1",
+        history: compacted,
+        chatModelTitle: null,
+      } satisfies Session;
+    };
+    setupStreamingMock(messenger);
+
+    await store.dispatch(streamNormalInput({}) as any);
+
+    expect(loadingDuringCompact).toBe(true);
+    expect(
+      (store.getState() as RootState).session.compactionLoading[expectedCutoff],
+    ).toBeUndefined();
+  });
+
+  it("圧縮待機中に停止すると圧縮後の再コンパイルと回答生成は発動しない", async () => {
+    const history = makeHistory(30);
+    const store = createMockStoreFor(history, modelWithContextLength);
+    const messenger = store.mockIdeMessenger;
+
+    let compileCount = 0;
+    messenger.responseHandlers["llm/compileChat"] = async () => {
+      compileCount++;
+      return {
+        compiledChatMessages: [{ role: "user", content: "compiled" }] as any,
+        didPrune: false,
+        contextPercentage:
+          compileCount === 1 ? AUTO_COMPACT_THRESHOLD + 0.05 : 0.3,
+      };
+    };
+
+    const compactHandler = vi.fn(async () => {
+      // compact 待機中に停止をシミュレート(isStreaming=false + streamAborter abort)
+      store.dispatch(cancelStream() as any);
+      return undefined;
+    });
+    messenger.responseHandlers["conversation/compact"] = compactHandler;
+    setupStreamingMock(messenger);
+
+    await store.dispatch(streamNormalInput({}) as any);
+
+    // 圧縮は発動したが、中断後の再コンパイルは走らない
+    expect(compactHandler).toHaveBeenCalledTimes(1);
+    expect(compileCount).toBe(1);
+    // 停止済みの signal で llmStreamChat を発火すると core 側が中止できず
+    // API 要求が走り続けるため、回答生成自体を発火しない
+    expect(messenger.llmStreamChat).not.toHaveBeenCalled();
+    expect((store.getState() as RootState).session.isStreaming).toBe(false);
   });
 });
 

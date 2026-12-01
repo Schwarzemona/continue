@@ -4,8 +4,8 @@ import { ChatHistoryItem } from "core";
 import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { useDeleteCompaction } from "../../util/compactConversation";
-import { AnimatedEllipsis } from "../AnimatedEllipsis";
 import HeaderButtonWithToolTip from "../gui/HeaderButtonWithToolTip";
+import { GeneratingIndicator } from "../mainInput/Lump/LumpToolbar/GeneratingIndicator";
 import StyledMarkdownPreview from "../StyledMarkdownPreview";
 
 interface ConversationSummaryProps {
@@ -29,9 +29,11 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
     return (
       <div className="mx-1.5 mt-2 mb-4">
         <div className="bg-vsc-input-background rounded-md shadow-sm">
-          <div className="text-description flex items-center justify-start px-3 py-2">
-            <span>会話の要約を生成中</span>
-            <AnimatedEllipsis />
+          <div className="px-3 py-2">
+            <GeneratingIndicator
+              text="会話の要約を生成中"
+              testId="compaction-loading"
+            />
           </div>
         </div>
       </div>

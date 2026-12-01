@@ -51,6 +51,9 @@ export function LumpToolbar() {
   const ideMessenger = useContext(IdeMessengerContext);
   const ttsActive = useAppSelector((state) => state.ui.ttsActive);
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
+  const isCompactingConversation = useAppSelector((state) =>
+    Object.values(state.session.compactionLoading).some(Boolean),
+  );
   const isInEdit = useAppSelector((state) => state.session.isInEdit);
   const jetbrains = isJetBrains();
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
@@ -195,7 +198,14 @@ export function LumpToolbar() {
 
   // Regular streaming (non-terminal)
   if (isStreaming) {
-    return <StreamingToolbar onStop={() => dispatch(cancelStream())} />;
+    return (
+      <StreamingToolbar
+        onStop={() => dispatch(cancelStream())}
+        indicatorText={
+          isCompactingConversation ? "会話の要約を生成中" : undefined
+        }
+      />
+    );
   }
 
   if (pendingToolCalls.length > 0) {

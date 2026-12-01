@@ -7,6 +7,7 @@ export interface CompactionParams {
   index: number;
   historyManager: HistoryManager;
   currentModel: ILLM;
+  signal: AbortSignal;
 }
 
 /**
@@ -21,6 +22,7 @@ export async function compactConversation({
   index,
   historyManager,
   currentModel,
+  signal,
 }: CompactionParams): Promise<void> {
   // Get the current session
   const session = historyManager.load(sessionId);
@@ -92,11 +94,17 @@ export async function compactConversation({
   let generatedSummary = "";
   for await (const chunk of currentModel.streamChat(
     [...messages, compactionPrompt],
-    new AbortController().signal,
+    signal,
   )) {
     if (chunk.role === "assistant") {
       generatedSummary += stripImages(chunk.content);
     }
+  }
+
+  // signal は core.ts の abortById で abort される。中断時は partial な
+  // summary を永続化しない(streamChat が throw した場合は呼び出し側 catch で処理)
+  if (signal.aborted) {
+    return;
   }
 
   // Update the target message with the conversation summary

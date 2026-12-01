@@ -16,6 +16,7 @@ import {
   errorToolCall,
   setActive,
   setAppliedRulesAtIndex,
+  setCompactionLoading,
   setContextPercentage,
   setInactive,
   setInlineErrorMessage,
@@ -243,15 +244,27 @@ export const streamNormalInput = createAsyncThunk<
           generateTitle: false,
         }),
       );
+
+      // 手動圧縮と同じ「会話の要約を生成中」表示(cutoff index の ConversationSummary)を出す
+      dispatch(setCompactionLoading({ index: cutoffIndex, loading: true }));
       const compactRes = await extra.ideMessenger.request(
         "conversation/compact",
         { index: cutoffIndex, sessionId },
+        getState().session.streamAborter.signal,
       );
       if (compactRes.status === "error") {
         console.error(
           "Automatic conversation compaction failed:",
           compactRes.error,
         );
+      }
+      dispatch(setCompactionLoading({ index: cutoffIndex, loading: false }));
+
+      if (compactRes.status === "error") {
+        return false;
+      }
+      // 停止で streamAborter が abort されたら loadSession せず中断状態を維持する
+      if (!getState().session.isStreaming) {
         return false;
       }
       await dispatch(loadSession({ sessionId, saveCurrentSession: false }));
@@ -280,9 +293,15 @@ export const streamNormalInput = createAsyncThunk<
       dispatch(setActive());
     }
 
+    // 停止済みなら回答生成の API 要求自体を発火しない。
+    // abort 済み signal では IdeMessenger が "abort" を post できないため、
+    // 発火させると core 側の streamChat が走り続けて料金だけ発生する。
+    if (!getState().session.isStreaming) {
+      return;
+    }
+
     const { compiledChatMessages, appliedRules } = compiled;
 
-    const start = Date.now();
     // 自動圧縮時は loadSession が streamAborter を再生成するため最新を取得する
     const streamAborter = getState().session.streamAborter;
     try {

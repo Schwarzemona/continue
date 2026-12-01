@@ -12,7 +12,7 @@ export const IsApplyingToolbar = () => {
 
   return (
     <div className="flex w-full items-center justify-between">
-      <GeneratingIndicator text="Applying" testId={"notch-applying-text"} />
+      <GeneratingIndicator text="適用中" testId={"notch-applying-text"} />
       <div
         data-testid="notch-applying-cancel-button"
         className="text-description cursor-pointer p-0.5 pr-1 hover:brightness-125"

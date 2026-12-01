@@ -17,10 +17,11 @@ function makeItem(
   wordCount: number,
   extra: Partial<ChatHistoryItem> = {},
 ): ChatHistoryItem {
+  // cutoff は assistant の StepContainer 位置のみ選べるため、交互に user/assistant を置く
   return {
     message: {
       id: `item-${index}`,
-      role: "user",
+      role: index % 2 === 0 ? "user" : "assistant",
       content: uniqueWords(index, wordCount),
     } as any,
     contextItems: [],
@@ -121,12 +122,57 @@ describe("selectCompactionCutoffIndex", () => {
 
     // 同一規模でも末尾の tool 出力がなければ圧縮される
     const withoutOutput = makeLongHistory(60, 100);
-    expect(
-      selectCompactionCutoffIndex({
-        history: withoutOutput,
-        contextLength: 8000,
-      }),
-    ).toBeGreaterThan(0);
+    const withoutOutputCutoff = selectCompactionCutoffIndex({
+      history: withoutOutput,
+      contextLength: 8000,
+    });
+    expect(withoutOutputCutoff).toBeGreaterThan(0);
+    // cutoff は assistant で、直後が tool result でないこと(分断防止)
+    expect(withoutOutput[withoutOutputCutoff].message.role).toBe("assistant");
+    expect(withoutOutput[withoutOutputCutoff + 1]?.message.role).not.toBe(
+      "tool",
+    );
+  });
+
+  it("token 境界が assistant+tool 連鎖に落ちる場合、連鎖を保持して assistant 境界へ寄せる", () => {
+    const history = makeLongHistory(12, 100);
+    // index 10 = 大きい tool 呼び出し assistant、index 11 = その tool result。
+    // 末尾予算(1000)より大きく、保護末尾単体(2000)は利得判定(2400)以内。
+    history[10] = {
+      ...makeItem(10, 500),
+      message: {
+        id: "item-10",
+        role: "assistant",
+        content: uniqueWords(10, 500),
+        toolCalls: [
+          {
+            id: "tc-10",
+            type: "function",
+            function: { name: "run_terminal_command", arguments: "{}" },
+          },
+        ],
+      } as any,
+    };
+    history[11] = {
+      ...makeItem(11, 1),
+      message: {
+        id: "item-11",
+        role: "tool",
+        content: "tool output",
+        toolCallId: "tc-10",
+      } as any,
+    };
+
+    const cutoff = selectCompactionCutoffIndex({
+      history,
+      contextLength: 6000,
+    });
+
+    // cutoff は 10(assistant+tool 連鎖の親)ではなく、その手前の assistant 境界
+    expect(cutoff).toBe(9);
+    expect(history[cutoff].message.role).toBe("assistant");
+    // 保護末尾は assistant 連鎖を分断せず tool result を保持する
+    expect(history[cutoff + 1]?.message.role).toBe("assistant");
   });
 
   it("項目数が 2 未満なら -1 を返す", () => {
