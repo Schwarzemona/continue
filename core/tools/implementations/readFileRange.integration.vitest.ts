@@ -12,18 +12,18 @@ vi.mock("../../util/uri", () => ({
 }));
 
 vi.mock("./readFileLimit", () => ({
-  throwIfFileExceedsHalfOfContext: vi.fn(),
+  throwIfFileExceedsReadTokenLimit: vi.fn(),
 }));
 
 test("readFileRangeImpl handles out-of-bounds ranges gracefully", async () => {
   const { resolveRelativePathInDir } = await import("../../util/ideUtils");
   const { getUriPathBasename } = await import("../../util/uri");
-  const { throwIfFileExceedsHalfOfContext } = await import("./readFileLimit");
+  const { throwIfFileExceedsReadTokenLimit } = await import("./readFileLimit");
 
   // Mock the utility functions
   vi.mocked(resolveRelativePathInDir).mockResolvedValue("file:///test.txt");
   vi.mocked(getUriPathBasename).mockReturnValue("test.txt");
-  vi.mocked(throwIfFileExceedsHalfOfContext).mockResolvedValue(undefined);
+  vi.mocked(throwIfFileExceedsReadTokenLimit).mockResolvedValue(undefined);
 
   // Test case 1: Start line beyond end of file
   const mockIdeOutOfBounds = {
@@ -159,11 +159,11 @@ test("readFileRangeImpl validates line number constraints", async () => {
 test("readFileRangeImpl handles normal ranges correctly", async () => {
   const { resolveRelativePathInDir } = await import("../../util/ideUtils");
   const { getUriPathBasename } = await import("../../util/uri");
-  const { throwIfFileExceedsHalfOfContext } = await import("./readFileLimit");
+  const { throwIfFileExceedsReadTokenLimit } = await import("./readFileLimit");
 
   vi.mocked(resolveRelativePathInDir).mockResolvedValue("file:///test.txt");
   vi.mocked(getUriPathBasename).mockReturnValue("test.txt");
-  vi.mocked(throwIfFileExceedsHalfOfContext).mockResolvedValue(undefined);
+  vi.mocked(throwIfFileExceedsReadTokenLimit).mockResolvedValue(undefined);
 
   const mockIde = {
     readRangeInFile: vi.fn().mockResolvedValue("line2\nline3\nline4"),

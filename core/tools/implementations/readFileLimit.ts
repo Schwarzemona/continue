@@ -2,14 +2,14 @@ import { ILLM } from "../..";
 import { countTokensAsync } from "../../llm/countTokens";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 
-export async function throwIfFileExceedsHalfOfContext(
-  filepath: string,
+export async function throwIfFileExceedsReadTokenLimit(
   content: string,
   model: ILLM | null,
 ) {
   if (model) {
     const tokens = await countTokensAsync(content, model.title);
-    const tokenLimit = model.contextLength / 64;
+    // 読み取りは窓の 1/10 まで。自動圧縮の閾値(0.9)に対し、1 回の読みで逼迫させない上限
+    const tokenLimit = model.contextLength / 10;
     if (tokens > tokenLimit) {
       throw new ContinueError(
         ContinueErrorReason.FileTooLarge,

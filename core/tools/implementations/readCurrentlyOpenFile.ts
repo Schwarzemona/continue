@@ -2,15 +2,14 @@ import { getUriDescription } from "../../util/uri";
 
 import { ToolImpl } from ".";
 import { throwIfFileIsSecurityConcern } from "../../indexing/ignore";
-import { throwIfFileExceedsHalfOfContext } from "./readFileLimit";
+import { throwIfFileExceedsReadTokenLimit } from "./readFileLimit";
 
 export const readCurrentlyOpenFileImpl: ToolImpl = async (_, extras) => {
   const result = await extras.ide.getCurrentFile();
 
   if (result) {
     throwIfFileIsSecurityConcern(result.path);
-    await throwIfFileExceedsHalfOfContext(
-      result.path,
+    await throwIfFileExceedsReadTokenLimit(
       result.contents,
       extras.config.selectedModelByRole.chat,
     );
