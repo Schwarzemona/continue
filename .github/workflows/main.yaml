@@ -1,50 +1,394 @@
-name: Publish Extension
+name: CI & Release
 
+# PR チェックとリリースを単一ワークフローで管理する。
+# - pull_request: Branch_main 向けの PR で全チェックを実行（マージ前提条件）
+# - push(Branch_main): マージ後に全チェック → 成功した場合のみ
+#   extensions/vscode/package.json の patch を自動 bump し、
+#   v<M.m.<patch>-vscode タグを push して build → release まで自動実行
+# - workflow_dispatch: チェック + ビルドのみ（version bump・タグ push・
+#   リリース作成は行わないデバッグ用実行）
 on:
-  release:
-    types: [released]
+  pull_request:
+    branches:
+      - Branch_main
+
+  push:
+    branches:
+      - Branch_main
 
   workflow_dispatch:
-    inputs:
-      publish_build:
-        description: "Whether or not to publish the built extension to the VS Code marketplace"
-        required: true
-        default: "false"
+
+# 連続マージでの version 二重 bump（bump リース競合）を避けるため ref 単位で直列化
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  check_release_name:
+  track-rerun:
+    runs-on: ubuntu-latest
+    if: github.run_attempt > 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Track workflow rerun
+        uses: ./.github/actions/track-rerun
+
+  prettier-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      - uses: actions/cache@v6
+        id: root-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-root-node-modules-${{ hashFiles('package-lock.json') }}
+
+      - name: Install root dependencies
+        if: steps.root-cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Check code formatting with Prettier
+        run: npx prettier --check "**/*.{js,jsx,ts,tsx,json,css,md}" --ignore-path .gitignore --ignore-path .prettierignore
+
+  core-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Needed for git diff to work
+      - name: Setup packages
+        uses: ./.github/actions/setup-packages
+      - name: Setup core component
+        uses: ./.github/actions/setup-component
+        with:
+          component: core
+          include-root: true
+
+      - name: Check if LLM-related files changed
+        id: llm-changes
+        uses: ./.github/actions/check-llm-changes
+        with:
+          is_fork: ${{ github.event.pull_request.head.repo.fork == true }}
+          is_dependabot: ${{ github.actor == 'dependabot[bot]' }}
+
+      - name: Type check and lint
+        run: |
+          cd core
+          npx tsc --noEmit
+          npm run lint
+        env:
+          IGNORE_API_KEY_TESTS: true
+
+      - name: Run tests
+        run: |
+          cd core
+          npm test
+          npm run vitest
+        env:
+          IGNORE_API_KEY_TESTS: true
+
+  gui-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup packages
+        uses: ./.github/actions/setup-packages
+      - name: Setup core component
+        uses: ./.github/actions/setup-component
+        with:
+          component: core
+          include-root: true
+      - name: Setup gui component
+        uses: ./.github/actions/setup-component
+        with:
+          component: gui
+          include-packages: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+
+      - name: Type check and lint
+        run: |
+          cd gui
+          npx tsc --noEmit
+          npm run lint
+
+      - name: Run tests
+        run: |
+          cd gui
+          npm test
+
+  vscode-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup packages
+        uses: ./.github/actions/setup-packages
+      - name: Setup core component
+        uses: ./.github/actions/setup-component
+        with:
+          component: core
+          include-root: true
+      - name: Setup vscode component
+        uses: ./.github/actions/setup-component
+        with:
+          component: vscode
+          include-packages: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+
+      - name: Type check and lint
+        run: |
+          cd extensions/vscode
+          npm run write-build-timestamp
+          npx tsc --noEmit
+          npm run lint
+
+      - name: Run vitest tests
+        run: |
+          cd extensions/vscode
+          npm run vitest
+
+  get-packages-matrix:
     runs-on: ubuntu-latest
     outputs:
-      should_run: ${{ steps.check.outputs.should_run }}
+      packages: ${{ steps.get-packages.outputs.packages }}
     steps:
-      - id: check
-        working-directory: .
+      - uses: actions/checkout@v7
+      - name: Get package list
+        id: get-packages
         run: |
-          if [[ "${{ github.event.release.tag_name }}" == v1.2.*-vscode ]]; then
-            echo "should_run=true" >> $GITHUB_OUTPUT
-          else
-            echo "should_run=false" >> $GITHUB_OUTPUT
-          fi
+          packages=$(find packages/ -maxdepth 1 -type d -not -path packages/ -exec basename {} \; | sort | jq -R -s -c 'split("\n")[:-1]')
+          echo "packages=$packages" >> $GITHUB_OUTPUT
+          echo "Found packages: $packages"
 
+  packages-checks:
+    needs: get-packages-matrix
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: ${{ fromJson(needs.get-packages-matrix.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Needed for git diff to work
+      - name: Setup packages
+        uses: ./.github/actions/setup-packages
+
+      - name: Test and check ${{ matrix.package }}
+        run: |
+          cd packages/${{ matrix.package }}
+          npm ci
+          npm test
+        env:
+          IGNORE_API_KEY_TESTS: true
+
+  vscode-get-test-file-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      test_file_matrix: ${{ steps.vscode-get-test-file-matrix.outputs.test_file_matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Cache npm
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-cache-matrix-${{ hashFiles('core/package-lock.json', 'extensions/vscode/package-lock.json') }}
+
+      - name: Cache packages node_modules
+        uses: actions/cache@v6
+        with:
+          path: |
+            packages/*/node_modules
+          key: ${{ runner.os }}-packages-node-modules-${{ hashFiles('packages/*/package-lock.json') }}
+
+      - name: Cache core node modules
+        uses: actions/cache@v6
+        with:
+          path: core/node_modules
+          key: ${{ runner.os }}-core-node-modules-${{ hashFiles('core/package-lock.json') }}
+
+      - name: Cache vscode extension node modules
+        uses: actions/cache@v6
+        id: vscode-cache
+        with:
+          path: extensions/vscode/node_modules
+          key: ${{ runner.os }}-vscode-node-modules-${{ hashFiles('extensions/vscode/package-lock.json') }}
+
+      - name: Build packages and get test files
+        id: vscode-get-test-file-matrix
+        run: |
+          node ./scripts/build-packages.js
+          cd extensions/vscode
+          npm ci
+          npm run e2e:compile
+          if [[ "${{ github.event.pull_request.head.repo.fork }}" == "true" || "${{ github.actor }}" == "dependabot[bot]" ]]; then
+            # Exclude SSH tests for forks
+            FILES=$(ls -1 e2e/_output/tests/*.test.js | grep -v "SSH" | jq -R . | jq -s .)
+          else
+            # Include all tests for non-forks
+            FILES=$(ls -1 e2e/_output/tests/*.test.js | jq -R . | jq -s .)
+          fi
+          echo "test_file_matrix<<EOF" >> $GITHUB_OUTPUT
+          echo "$FILES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        env:
+          # https://github.com/microsoft/vscode-ripgrep/issues/9#issuecomment-643965333
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+
+      - name: Debug Outputs
+        run: |
+          echo "Test files: ${{ steps.vscode-get-test-file-matrix.outputs.test_file_matrix }}"
+
+  vscode-package-extension-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build VS Code extension
+        uses: ./.github/actions/build-vscode-extension
+        with:
+          platform: linux
+          arch: x64
+          npm_config_arch: x64
+          pre-release: false
+          commit-sha: ${{ github.sha }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscode-extension-build-Linux
+          path: extensions/vscode/build
+
+  vscode-e2e-tests:
+    name: ${{ matrix.test_file || 'unknown' }} (${{ matrix.command }})
+    needs: [vscode-get-test-file-matrix, vscode-package-extension-linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Tests requiring secrets need approval from maintainers
+    strategy:
+      fail-fast: false
+      matrix:
+        test_file: ${{ fromJson(needs.vscode-get-test-file-matrix.outputs.test_file_matrix) }}
+        command: ["e2e:ci:run", "e2e:ci:run-yaml"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run VS Code E2E test
+        uses: ./.github/actions/run-vscode-e2e-test
+        with:
+          test_file: ${{ matrix.test_file }}
+          command: ${{ matrix.command }}
+          ssh_key: ${{ secrets.GH_ACTIONS_SSH_TEST_KEY_PEM }}
+          ssh_host: ${{ secrets.GH_ACTIONS_SSH_TEST_DNS_NAME }}
+          is_fork: ${{ github.event.pull_request.head.repo.fork == true || github.actor == 'dependabot[bot]' }}
+          github_token: ${{ secrets.CI_GITHUB_TOKEN }}
+
+  # GitHub does not have a way of requiring that all checks pass (you must manually select each job)
+  # This action at least lets us manage the list of required tests via source control
+
+  # so that creators of new jobs can add them to this list
+  require-all-checks-to-pass:
+    if: always()
+    runs-on: ubuntu-latest
+    needs:
+      - track-rerun
+      - prettier-check
+      - core-checks
+      - gui-checks
+      - vscode-checks
+      - get-packages-matrix
+      - packages-checks
+      - vscode-get-test-file-matrix
+      - vscode-package-extension-linux
+      - vscode-e2e-tests
+
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        # 外部 action はリポジトリ移転・タグ書き換えの影響を受けないよう SHA で固定する
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1 (2026-08-21)
+        with:
+          jobs: ${{ toJSON(needs) }}
+
+  # versionCheck.js の不変条件（stable リリースで minor は偶数）を push 時に検証。
+  # 奇数 minor が Branch_main に入っていた場合、このジョブが失敗して
+  # bump-and-tag 以降が走らない。
   check-version:
+    needs: [require-all-checks-to-pass]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # This ensures all tags are fetched
-
-      - name: Checkout tag
-        run: git checkout ${GITHUB_REF#refs/tags/}
-
+      - uses: actions/checkout@v7
       - name: Make sure version isn't odd
         run: |
           cd extensions/vscode
           node scripts/versionCheck.js
 
+  # 全チェック成功後、extensions/vscode/package.json の patch を 1 つ進め、
+  # bump コミットへ v<M.m.<patch>-vscode タグを付けて Branch_main へ push する。
+  # commit message の [skip ci] により、この push がワークフローを再起動しない。
+  bump-and-tag:
+    needs: [check-version]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      tag: ${{ steps.bump.outputs.tag }}
+      commit_sha: ${{ steps.bump.outputs.commit_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # bump コミットを Branch_main の上に積むため履歴が必要
+          fetch-depth: 0
+
+      - name: Bump version and create tag
+        id: bump
+        env:
+          CI_GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          CURRENT="$(node -p "require('./extensions/vscode/package.json').version")"
+          NEXT="$(node -e 'const[m,M,p]=process.argv[1].split(".").map(Number);console.log(`${m}.${M}.${p+1}`)' "$CURRENT")"
+          TAG="v${NEXT}-vscode"
+
+          # "version" キーの最初の出現（トップレベル）のみを書き換え、
+          # package.json の整形（インデント・キー順・改行）を保持する
+          node -e '
+            const fs = require("fs");
+            const [file, next] = process.argv.slice(1);
+            const src = fs.readFileSync(file, "utf8");
+            const out = src.replace(/("version":\s*")[^"]*(")/, `$1${next}$2`);
+            if (out === src) throw new Error("version field not found");
+            fs.writeFileSync(file, out);
+          ' extensions/vscode/package.json "$NEXT"
+
+          git add extensions/vscode/package.json
+          git commit -m "chore(release): v${NEXT} [skip ci]"
+          git tag "$TAG"
+          git push "https://x-access-token:${CI_GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/${GITHUB_REF_NAME}" "refs/tags/${TAG}"
+
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "✅ Bumped $CURRENT -> $NEXT and pushed $TAG at $(git rev-parse --short HEAD)"
+
   build:
-    needs: [check_release_name, check-version]
-    if: needs.check_release_name.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+    needs: [bump-and-tag, require-all-checks-to-pass]
+    # bump-and-tag は push イベントのみで成功するため、これは
+    # 「push イベントで全チェックが通り bump も成功した」を意味する。
+    if: github.event_name == 'push'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -53,38 +397,40 @@ jobs:
             platform: win32
             arch: x64
             npm_config_arch: x64
-#          - os: windows-latest
-#            platform: win32
-#            arch: arm64
-#            npm_config_arch: arm
-#          - os: ubuntu-latest
-#            platform: linux
-#            arch: x64
-#            npm_config_arch: x64
-#          - os: ubuntu-latest
-#            platform: linux
-#            arch: arm64
-#            npm_config_arch: arm64
-#          - os: ubuntu-latest
-#            platform: linux
-#            arch: armhf
-#            npm_config_arch: arm
-#          - os: ubuntu-latest
-#            platform: alpine
-#            arch: x64
-#            npm_config_arch: x64
-#          - os: macos-latest
-#            platform: darwin
-#            arch: x64
-#            npm_config_arch: x64
-#          - os: macos-latest
-#            platform: darwin
-#            arch: arm64
-#            npm_config_arch: arm64
+    #          - os: windows-latest
+    #            platform: win32
+    #            arch: arm64
+    #            npm_config_arch: arm
+    #          - os: ubuntu-latest
+    #            platform: linux
+    #            arch: x64
+    #            npm_config_arch: x64
+    #          - os: ubuntu-latest
+    #            platform: linux
+    #            arch: arm64
+    #            npm_config_arch: arm64
+    #          - os: ubuntu-latest
+    #            platform: linux
+    #            arch: armhf
+    #            npm_config_arch: arm
+    #          - os: ubuntu-latest
+    #            platform: alpine
+    #            arch: x64
+    #            npm_config_arch: x64
+    #          - os: macos-latest
+    #            platform: darwin
+    #            arch: x64
+    #            npm_config_arch: x64
+    #          - os: macos-latest
+    #            platform: darwin
+    #            arch: arm64
+    #            npm_config_arch: arm64
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # bump コミット（=リリース対象）をビルドする
+          ref: ${{ needs.bump-and-tag.outputs.commit_sha }}
 
       - uses: actions/setup-node@v7
         with:
@@ -110,9 +456,13 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - build
+      - bump-and-tag
+    if: github.event_name == 'push'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.bump-and-tag.outputs.commit_sha }}
 
       - name: Set up Git
         run: |
@@ -130,7 +480,28 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ needs.bump-and-tag.outputs.tag }}
+          files: |
+            vsix-artifacts/*.vsix
+          token: ${{ secrets.CI_GITHUB_TOKEN }}
+          repository: Schwarzemona/continue
+
+      # 常に最新ビルドを指す floating タグ "latest" をリリース対象コミットへ強制移動する
+      - name: Move floating latest tag
+        run: |
+          git tag -f latest "${{ needs.bump-and-tag.outputs.commit_sha }}"
+          git push -f "https://x-access-token:${{ secrets.CI_GITHUB_TOKEN }}@github.com/Schwarzemona/continue.git" latest
+
+      # latest タグのローリングリリース。prerelease にして GitHub 既定の
+      # 「Latest release」ポインタ（stable 最新版）と衝突しないようにする。
+      # delete_assets で前回リリースのアセットを消し、常に最新のみを掲載する。
+      - name: Release as latest
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: latest
+          prerelease: true
+          delete_assets: true
+          body: "このリリースは常に最新の拡張ビルドを指す floating タグです。"
           files: |
             vsix-artifacts/*.vsix
           token: ${{ secrets.CI_GITHUB_TOKEN }}
@@ -140,7 +511,6 @@ jobs:
 #    runs-on: ubuntu-latest
 #    needs:
 #      - build
-#    if: github.event_name != 'workflow_dispatch' || github.event.inputs.publish_build == 'true'
 #    permissions:
 #      contents: write
 #    steps:
@@ -152,9 +522,6 @@ jobs:
 #        run: |
 #          git config --local user.email "action@github.com"
 #          git config --local user.name "GitHub Action"
-#
-#      - name: Pull latest changes from release
-#        run: git fetch origin ${{ github.ref }} && git checkout ${{ github.ref }}
 #
 #      # 1. Download the artifacts
 #      - uses: actions/download-artifact@v8
