@@ -27,7 +27,6 @@ import { getMCPToolName } from "../../tools/mcpToolName";
 import { GlobalContext } from "../../util/GlobalContext";
 import { getConfigJsonPath, getConfigYamlPath } from "../../util/paths";
 import { localPathOrUriToPath } from "../../util/pathToUri";
-import { IdeInfoService } from "../../util/IdeInfoService";
 import { TTS } from "../../util/tts";
 import { getWorkspaceContinueRuleDotFiles } from "../getWorkspaceContinueRuleDotFiles";
 import { loadContinueConfigFromJson } from "../load";
@@ -338,21 +337,6 @@ export default async function doLoadConfig(options: {
     }
   });
 
-  // VS Code has an IDE telemetry setting
-  // Since it's a security concern we use OR behavior on false
-  if (
-    newConfig.allowAnonymousTelemetry !== false &&
-    ideInfo.ideType === "vscode"
-  ) {
-    if ((await ide.isTelemetryEnabled()) === false) {
-      newConfig.allowAnonymousTelemetry = false;
-    }
-  }
-
-  // Setup IdeInfoService
-  IdeInfoService.setup(uniqueId, ideInfo);
-
-  // TODO: pass config to pre-load non-system TTS models
   await TTS.setup();
 
   return {

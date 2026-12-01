@@ -9,7 +9,6 @@ import {
 import Handlebars from "handlebars";
 
 import { DevDataSqliteDb } from "../data/devdataSqlite.js";
-import { DataLogger } from "../data/log.js";
 import {
   CacheBehavior,
   ChatMessage,
@@ -39,6 +38,7 @@ import { renderChatMessage } from "../util/messageContent.js";
 import { isOllamaInstalled } from "../util/ollamaHelper.js";
 import { withExponentialBackoff } from "../util/withExponentialBackoff.js";
 
+import { applyToolOverrides } from "../tools/applyToolOverrides.js";
 import {
   autodetectPromptTemplates,
   autodetectTemplateFunction,
@@ -66,7 +66,6 @@ import {
   toCompleteBody,
   toFimBody,
 } from "./openaiTypeConverters.js";
-import { applyToolOverrides } from "../tools/applyToolOverrides.js";
 
 export class LLMError extends Error {
   constructor(
@@ -356,16 +355,6 @@ export abstract class BaseLLM implements ILLM {
       promptTokens,
       generatedTokens,
     );
-
-    void DataLogger.getInstance().logDevData({
-      name: "tokensGenerated",
-      data: {
-        model: model,
-        provider: this.underlyingProviderName,
-        promptTokens: promptTokens,
-        generatedTokens: generatedTokens,
-      },
-    });
 
     if (typeof error === "undefined") {
       interaction?.logItem({

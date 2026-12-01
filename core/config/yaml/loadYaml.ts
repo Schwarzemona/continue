@@ -4,7 +4,6 @@ import {
   BLOCK_TYPES,
   ConfigResult,
   ConfigValidationError,
-  mergeConfigYamlRequestOptions,
   mergeUnrolledAssistants,
   ModelRole,
   PackageIdentifier,
@@ -143,7 +142,6 @@ function nonNullifyConfigYaml(
 ): AssistantUnrolledNonNullable {
   return {
     ...unrolledAssistant,
-    data: unrolledAssistant.data?.filter((k) => !!k),
     context: unrolledAssistant.context?.filter((k) => !!k),
     docs: unrolledAssistant.docs?.filter((k) => !!k),
     mcpServers: unrolledAssistant.mcpServers?.filter((k) => !!k),
@@ -200,19 +198,11 @@ export async function configYamlToContinueConfig(options: {
     continueConfig.rules.push(convertedRule);
   }
 
-  continueConfig.data = config.data?.map((d) => ({
-    ...d,
-    requestOptions: mergeConfigYamlRequestOptions(
-      d.requestOptions,
-      continueConfig.requestOptions,
-    ),
-  }));
   continueConfig.docs = config.docs?.map((doc) => ({
     title: doc.name,
     startUrl: doc.startUrl,
     rootUrl: doc.rootUrl,
     faviconUrl: doc.faviconUrl,
-    useLocalCrawling: doc.useLocalCrawling,
     sourceFile: doc.sourceFile,
   }));
 
@@ -434,9 +424,6 @@ export async function loadContinueConfigFromYaml(options: {
     continueConfig,
     sharedConfig,
   );
-  if (withShared.allowAnonymousTelemetry === undefined) {
-    withShared.allowAnonymousTelemetry = true;
-  }
 
   return {
     config: withShared,

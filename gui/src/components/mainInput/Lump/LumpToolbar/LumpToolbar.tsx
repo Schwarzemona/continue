@@ -10,11 +10,9 @@ import {
 import { cancelToolCall } from "../../../../redux/slices/sessionSlice";
 import { callToolById } from "../../../../redux/thunks/callToolById";
 import { cancelStream } from "../../../../redux/thunks/cancelStream";
-import { logToolUsage } from "../../../../redux/util";
 import { isJetBrains } from "../../../../util";
 import { useMainEditor } from "../../TipTapEditor";
 import { BlockSettingsTopToolbar } from "./BlockSettingsTopToolbar";
-import { EditOutcomeToolbar } from "./EditOutcomeToolbar";
 import { EditToolbar } from "./EditToolbar";
 import { IsApplyingToolbar } from "./IsApplyingToolbar";
 import { PendingApplyStatesToolbar } from "./PendingApplyStatesToolbar";
@@ -58,9 +56,6 @@ export function LumpToolbar() {
   const jetbrains = isJetBrains();
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
   const firstPendingToolCall = useAppSelector(selectFirstPendingToolCall);
-  const editApplyState = useAppSelector(
-    (state) => state.editModeState.applyState,
-  );
   const applyStates = useAppSelector(
     (state) => state.session.codeBlockApplyStates.states,
   );
@@ -97,8 +92,6 @@ export function LumpToolbar() {
             toolCallId: terminalCall.toolCallId,
           }),
         );
-
-        logToolUsage(terminalCall, false, true, ideMessenger);
       } catch (error) {
         console.error(
           `Failed to cancel terminal command ${terminalCall.toolCallId}:`,
@@ -154,7 +147,6 @@ export function LumpToolbar() {
               toolCallId: firstPendingToolCall.toolCallId,
             }),
           );
-          logToolUsage(firstPendingToolCall, false, true, ideMessenger);
         }
       }
     };
@@ -176,10 +168,6 @@ export function LumpToolbar() {
   }
 
   if (isInEdit) {
-    if (editApplyState.status === "done") {
-      return <EditOutcomeToolbar />;
-    }
-
     return <EditToolbar />;
   }
 

@@ -12,10 +12,7 @@ import { VsCodeWebviewProtocol } from "../../webviewProtocol";
 
 import { myersDiff } from "core/diff/myers";
 import { ApplyAbortManager } from "core/edit/applyAbortManager";
-import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
-import { stripImages } from "core/util/messageContent";
 import { getLastNPathParts } from "core/util/uri";
-import { editOutcomeTracker } from "../../extension/EditOutcomeTracker";
 import { VerticalDiffHandler, VerticalDiffHandlerOptions } from "./handler";
 import { getFirstChangedLine } from "./util";
 
@@ -567,12 +564,6 @@ export class VerticalDiffManager {
       }
 
       const fileAfterEdit = `${prefix}${streamedLines.join("\n")}${suffix}`;
-      await this.trackEditInteraction({
-        model: llm,
-        filepath: fileUri,
-        prompt: input,
-        fileAfterEdit,
-      });
 
       return fileAfterEdit;
     } catch (e) {
@@ -592,41 +583,5 @@ export class VerticalDiffManager {
         false,
       );
     }
-  }
-
-  async trackEditInteraction({
-    model,
-    filepath,
-    prompt,
-    fileAfterEdit,
-  }: {
-    model: ILLM;
-    filepath: string;
-    prompt: string;
-    fileAfterEdit: string | undefined;
-  }) {
-    // Get previous code content for outcome tracking
-    const previousCode = await this.ide.readFile(filepath);
-    const newCode = fileAfterEdit ?? "";
-    const previousCodeLines = previousCode.split("\n").length;
-    const newCodeLines = newCode.split("\n").length;
-    const lineChange = newCodeLines - previousCodeLines;
-
-    // Store pending edit data for outcome tracking
-    editOutcomeTracker.trackEditInteraction({
-      streamId: EDIT_MODE_STREAM_ID,
-      timestamp: new Date().toISOString(),
-      modelProvider: model.underlyingProviderName,
-      modelName: model.title ?? "",
-      modelTitle: model.title ?? "",
-      prompt: stripImages(prompt),
-      completion: newCode,
-      previousCode,
-      newCode,
-      filepath: filepath,
-      previousCodeLines,
-      newCodeLines,
-      lineChange,
-    });
   }
 }

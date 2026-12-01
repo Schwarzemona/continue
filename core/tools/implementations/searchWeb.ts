@@ -1,5 +1,8 @@
 import { ToolImpl } from ".";
-import { fetchSearchResults } from "../../context/providers/WebContextProvider";
+import {
+  fetchSearchResults,
+  getWebSearchUrl,
+} from "../../context/providers/WebContextProvider";
 import { getStringArg } from "../parseArgs";
 
 const DEFAULT_WEB_SEARCH_CHAR_LIMIT = 8000;
@@ -7,7 +10,14 @@ const DEFAULT_WEB_SEARCH_CHAR_LIMIT = 8000;
 export const searchWebImpl: ToolImpl = async (args, extras) => {
   const query = getStringArg(args, "query");
 
-  const webResults = await fetchSearchResults(query, 5, extras.fetch);
+  const url = getWebSearchUrl(extras.config);
+  if (!url) {
+    throw new Error(
+      "searchWebツールにはweb context providerのurl設定が必要です(自前で用意した検索サーバーのURLをparamsに指定してください)",
+    );
+  }
+
+  const webResults = await fetchSearchResults(query, url, extras.fetch);
 
   // Track truncated results
   const truncatedResults: string[] = [];

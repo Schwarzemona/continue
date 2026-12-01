@@ -10,7 +10,6 @@ import {
 import { ConfigHandler } from "./config/ConfigHandler";
 import { addModel, deleteModel } from "./config/util";
 import { DevDataSqliteDb } from "./data/devdataSqlite";
-import { DataLogger } from "./data/log";
 import { CodebaseIndexer } from "./indexing/CodebaseIndexer";
 import DocsService from "./indexing/docs/DocsService";
 import { countTokens } from "./llm/countTokens";
@@ -25,7 +24,7 @@ import { compactConversation } from "./util/conversationCompaction";
 import { GlobalContext } from "./util/GlobalContext";
 import historyManager from "./util/history";
 import { isAbortError } from "./util/isAbortError";
-import { editConfigFile, migrateV1DevDataFiles } from "./util/paths";
+import { editConfigFile } from "./util/paths";
 
 import {
   isProcessBackgrounded,
@@ -132,9 +131,6 @@ export class Core {
   ) {
     try {
       // Ensure .continue directory is created
-      migrateV1DevDataFiles();
-
-      const ideInfoPromise = messenger.request("getIdeInfo", undefined);
       const ideSettingsPromise = messenger.request("getIdeSettings", undefined);
       this.configHandler = new ConfigHandler(this.ide, this.llmLogger);
 
@@ -194,12 +190,6 @@ export class Core {
           }
         })();
       });
-
-      // Dev Data Logger
-      const dataLogger = DataLogger.getInstance();
-      dataLogger.core = this;
-      dataLogger.ideInfoPromise = ideInfoPromise;
-      dataLogger.ideSettingsPromise = ideSettingsPromise;
 
       void ideSettingsPromise.then((ideSettings) => {
         // Index on initialization
@@ -330,10 +320,6 @@ export class Core {
 
     on("history/clear", (msg) => {
       historyManager.clearAll();
-    });
-
-    on("devdata/log", async (msg) => {
-      void DataLogger.getInstance().logDevData(msg.data);
     });
 
     on("config/addModel", async (msg) => {

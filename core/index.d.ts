@@ -1,5 +1,4 @@
 import {
-  DataDestination,
   ModelRole,
   PromptTemplates,
   ToolOverrideConfig,
@@ -245,7 +244,6 @@ export interface SiteIndexingConfig {
   startUrl: string;
   maxDepth?: number;
   faviconUrl?: string;
-  useLocalCrawling?: boolean;
   sourceFile?: string;
 }
 
@@ -831,8 +829,6 @@ export interface IDE {
   getDiff(includeUnstaged: boolean): Promise<string[]>;
 
   getClipboardContent(): Promise<{ text: string; copiedAt: string }>;
-
-  isTelemetryEnabled(): Promise<boolean>;
 
   isWorkspaceRemote(): Promise<boolean>;
 
@@ -1710,12 +1706,6 @@ export interface ExperimentalConfig {
   autoCompactConversation?: boolean;
 }
 
-export interface AnalyticsConfig {
-  provider: string;
-  url?: string;
-  clientKey?: string;
-}
-
 export interface JSONModelDescription {
   title: string;
   provider: string;
@@ -1751,7 +1741,6 @@ export interface JSONModelDescription {
 // config.json
 export interface SerializedContinueConfig {
   env?: string[];
-  allowAnonymousTelemetry?: boolean;
   models: JSONModelDescription[];
   systemMessage?: string;
   completionOptions?: BaseCompletionOptions;
@@ -1768,9 +1757,8 @@ export interface SerializedContinueConfig {
   ui?: ContinueUIConfig;
   reranker?: RerankerDescription;
   experimental?: ExperimentalConfig;
-  analytics?: AnalyticsConfig;
+  experimental?: ExperimentalConfig;
   docs?: SiteIndexingConfig[];
-  data?: DataDestination[];
 }
 
 export type ConfigMergeType = "merge" | "overwrite";
@@ -1781,8 +1769,6 @@ export type ContinueRcJson = Partial<SerializedContinueConfig> & {
 
 // config.ts - give users simplified interfaces
 export interface Config {
-  /** If set to true, Continue will collect anonymous usage data to improve the product. If set to false, we will collect nothing. Read here to learn more: https://docs.continue.dev/telemetry */
-  allowAnonymousTelemetry?: boolean;
   /** Each entry in this array will originally be a JSONModelDescription, the same object from your config.json, but you may add CustomLLMs.
    * A CustomLLM requires you only to define an AsyncGenerator that calls the LLM and yields string updates. You can choose to define either `streamCompletion` or `streamChat` (or both).
    * Continue will do the rest of the work to construct prompt templates, handle context items, prune context, etc.
@@ -1819,15 +1805,11 @@ export interface Config {
   reranker?: RerankerDescription | ILLM;
   /** Experimental configuration */
   experimental?: ExperimentalConfig;
-  /** Analytics configuration */
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
-  data?: DataDestination[];
 }
 
 // in the actual Continue source code
 export interface ContinueConfig {
-  allowAnonymousTelemetry?: boolean;
   // systemMessage?: string;
   completionOptions?: BaseCompletionOptions;
   requestOptions?: RequestOptions;
@@ -1839,18 +1821,15 @@ export interface ContinueConfig {
   tabAutocompleteOptions?: Partial<TabAutocompleteOptions>;
   ui?: ContinueUIConfig;
   experimental?: ExperimentalConfig;
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
   tools: Tool[];
   mcpServerStatuses: MCPServerStatus[];
   rules: RuleWithSource[];
   modelsByRole: Record<ModelRole, ILLM[]>;
   selectedModelByRole: Record<ModelRole, ILLM | null>;
-  data?: DataDestination[];
 }
 
 export interface BrowserSerializedContinueConfig {
-  allowAnonymousTelemetry?: boolean;
   // systemMessage?: string;
   completionOptions?: BaseCompletionOptions;
   requestOptions?: RequestOptions;
@@ -1861,7 +1840,6 @@ export interface BrowserSerializedContinueConfig {
   userToken?: string;
   ui?: ContinueUIConfig;
   experimental?: ExperimentalConfig;
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
   tools: Omit<Tool, "preprocessArgs", "evaluateToolCallPolicy">[];
   mcpServerStatuses: MCPServerStatus[];

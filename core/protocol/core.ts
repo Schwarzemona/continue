@@ -1,9 +1,4 @@
-import {
-  BlockType,
-  ConfigResult,
-  DevDataLogEvent,
-  ModelRole,
-} from "@continuedev/config-yaml";
+import { BlockType, ConfigResult, ModelRole } from "@continuedev/config-yaml";
 import { ToolPolicy } from "@continuedev/terminal-security";
 
 import {
@@ -73,7 +68,6 @@ export type ToCoreFromIdeOrWebviewProtocol = {
   "history/save": [Session, void];
   "history/share": [{ id: string; outputDir?: string }, void];
   "history/clear": [undefined, void];
-  "devdata/log": [DevDataLogEvent, void];
   "config/addOpenAiKey": [string, void];
   "config/addModel": [
     {

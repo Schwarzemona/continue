@@ -84,16 +84,9 @@
     "configuration": {
       "title": "Continue",
       "properties": {
-        "continue.telemetryEnabled": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "Continueは、ユーザーの皆様のために製品を改善するため、個人を特定できる情報(PII)を削除した匿名の使用データを収集しています。詳細については [continue.dev › Telemetry](https://docs.continue.dev/telemetry) をご覧ください。",
-          "markdownDeprecationMessage": "この設定は非推奨となっており、後のバージョンで削除される予定です。拡張機能のユーザー設定ページにある「Telemetry > Allow Anonymous Telemetry」設定を使用してください。",
-          "deprecationMessage": "拡張機能のユーザー設定ページにある「Telemetry > Allow Anonymous Telemetry」設定を使用してください。"
-        },
         "continue.showInlineTip": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "description": "Continueのキーボードショートカット（例：「Cmd/Ctrl L でコードを選択、Cmd/Ctrl I で編集」）を使用するためのインライン提案を表示します。"
         },
         "continue.disableQuickFix": {
@@ -103,18 +96,18 @@
         },
         "continue.enableQuickActions": {
           "type": "boolean",
-          "default": false,
-          "markdownDescription": "実験的なクイックアクション機能を有効にします。設定方法やフィードバックの共有方法については、こちらのウォークスルーをご覧ください: [continue.dev › Walkthrough: Quick Actions (experimental)](https://docs.continue.dev/customize/deep-dives/vscode-actions#quick-actions)"
+          "default": true,
+          "markdownDescription": "[クイックアクション機能](https://docs.continue.dev/customize/deep-dives/vscode-actions#quick-actions)を有効にします。"
         },
         "continue.enableTabAutocomplete": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "Continueのタブ補完機能を有効にします。設定方法やフィードバックの共有方法については、こちらのウォークスルーをご覧ください: [continue.dev › Walkthrough: Tab Autocomplete (beta)](https://docs.continue.dev/features/tab-autocomplete)"
+          "default": false,
+          "markdownDescription": "Continueの[タブ補完機能](https://docs.continue.dev/ide-extensions/autocomplete/quick-start)を有効にします。"
         },
         "continue.enableNextEdit": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "Continueの次の編集候補機能を有効にします。設定方法やフィードバックの共有方法については、ドキュメントをご覧ください: [continue.dev › Features › Autocomplete › Next Edit (experimental)](https://docs.continue.dev/features/autocomplete/next-edit)"
+          "default": false,
+          "markdownDescription": "Continueの[次の編集候補機能](https://docs.continue.dev/ide-extensions/autocomplete/next-edit)を有効にします。"
         },
         "continue.pauseTabAutocompleteOnBattery": {
           "type": "boolean",
@@ -586,14 +579,12 @@
       ]
     },
     "viewsContainers": {
-      "activitybar": [
+      "panel": [
         {
           "id": "continue",
           "title": "Continue",
           "icon": "media/sidebar-icon.png"
-        }
-      ],
-      "panel": [
+        },
         {
           "id": "continueConsole",
           "title": "Continueコンソール",

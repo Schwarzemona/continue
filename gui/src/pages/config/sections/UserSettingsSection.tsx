@@ -47,11 +47,11 @@ export function UserSettingsSection() {
   const promptPath = config.experimental?.promptPath || "";
 
   // TODO defaults are in multiple places, should be consolidated and probably not explicit here
-  const showSessionTabs = config.ui?.showSessionTabs ?? false;
+  const showSessionTabs = config.ui?.showSessionTabs ?? true;
   const continueAfterToolRejection =
     config.ui?.continueAfterToolRejection ?? false;
-  const codeWrap = config.ui?.codeWrap ?? false;
-  const showChatScrollbar = config.ui?.showChatScrollbar ?? false;
+  const codeWrap = config.ui?.codeWrap ?? true;
+  const showChatScrollbar = config.ui?.showChatScrollbar ?? true;
   const readResponseTTS = config.experimental?.readResponseTTS ?? false;
   const displayRawMarkdown = config.ui?.displayRawMarkdown ?? false;
   const disableSessionTitles = config.disableSessionTitles ?? false;
@@ -65,7 +65,6 @@ export function UserSettingsSection() {
     config.experimental?.codebaseToolCallingOnly ?? false;
   const autoCompactConversation =
     config.experimental?.autoCompactConversation ?? true;
-  const allowAnonymousTelemetry = config.allowAnonymousTelemetry ?? true;
 
   const useAutocompleteMultilineCompletions =
     config.tabAutocompleteOptions?.multilineCompletions ?? "auto";
@@ -84,8 +83,6 @@ export function UserSettingsSection() {
         .filter((val) => !!val),
     });
   };
-
-  const disableTelemetryToggle = false;
 
   return (
     <div>

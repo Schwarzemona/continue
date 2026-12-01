@@ -143,9 +143,9 @@ export function validateConfig(config: SerializedContinueConfig) {
   const booleanFlags: Array<
     keyof Pick<
       SerializedContinueConfig,
-      "allowAnonymousTelemetry" | "disableIndexing" | "disableSessionTitles"
+      "disableIndexing" | "disableSessionTitles"
     >
-  > = ["allowAnonymousTelemetry", "disableIndexing", "disableSessionTitles"];
+  > = ["disableIndexing", "disableSessionTitles"];
 
   booleanFlags.forEach((flag) => {
     if (config[flag] !== undefined && typeof config[flag] !== "boolean") {

@@ -1,7 +1,5 @@
 import { COUNT_COMPLETION_REJECTED_AFTER } from "../util/parameters";
 
-import { DataLogger } from "../data/log";
-
 import { NextEditOutcome } from "./types";
 
 export class NextEditLoggingService {
@@ -92,7 +90,6 @@ export class NextEditLoggingService {
       const outcome = this._outcomes.get(completionId)!;
       outcome.accepted = true;
       outcome.aborted = false;
-      this.logNextEditOutcome(outcome);
       this._outcomes.delete(completionId);
       return outcome;
     }
@@ -110,7 +107,6 @@ export class NextEditLoggingService {
       const outcome = this._outcomes.get(completionId)!;
       outcome.accepted = false;
       outcome.aborted = false;
-      this.logNextEditOutcome(outcome);
       this._outcomes.delete(completionId);
       return outcome;
     }
@@ -142,7 +138,6 @@ export class NextEditLoggingService {
       // Wait 10 seconds, then assume it wasn't accepted
       outcome.accepted = false;
       outcome.aborted = false;
-      this.logNextEditOutcome(outcome);
       this._logRejectionTimeouts.delete(completionId);
       this._outcomes.delete(completionId);
     }, COUNT_COMPLETION_REJECTED_AFTER);
@@ -186,34 +181,15 @@ export class NextEditLoggingService {
       this._logRejectionTimeouts.delete(completionId);
     }
 
-    // Only log if the completion was displayed to the user.
-    // This aligns with Autocomplete behavior and prevents logging
-    // of cancelled requests that never reached the user.
+    // The outcome is only tracked once displayed to the user,
+    // so cancelled requests that never reached the user are skipped here.
     if (this._outcomes.has(completionId)) {
       const outcome = this._outcomes.get(completionId)!;
-      // outcome.accepted = false;
       outcome.aborted = true;
-      this.logNextEditOutcome(outcome);
       this._outcomes.delete(completionId);
     }
 
     // Clean up.
     this._pendingCompletions.delete(completionId);
-  }
-
-  private logNextEditOutcome(outcome: NextEditOutcome) {
-    if (outcome.aborted === undefined) {
-      outcome.aborted = false;
-    }
-
-    void DataLogger.getInstance().logDevData({
-      name: "nextEditOutcome",
-      data: outcome,
-      // data: {
-      //   ...outcome, // TODO: this is somehow getting messed up with autocomplete schema.
-      // },
-    });
-
-    // const { prompt, completion, prefix, suffix, ...restOfOutcome } = outcome;
   }
 }

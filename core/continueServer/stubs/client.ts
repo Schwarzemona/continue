@@ -87,7 +87,6 @@ export class ContinueServerClient implements IContinueServerClient {
           files: {},
         };
       }
-
       const data = await response.json();
       return data;
     } catch (e) {
@@ -96,24 +95,5 @@ export class ContinueServerClient implements IContinueServerClient {
         files: {},
       };
     }
-  }
-
-  public async sendFeedback(feedback: string, data: string): Promise<void> {
-    if (!this.url) {
-      return;
-    }
-
-    const url = new URL("feedback", this.url);
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${await this.userToken}`,
-      },
-      body: JSON.stringify({
-        feedback,
-        data,
-      }),
-    });
   }
 }

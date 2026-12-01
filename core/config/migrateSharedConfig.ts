@@ -3,7 +3,6 @@
  * that this is a one-time migration script. I'm expecting this
  * code to be removed in the future.
  */
-/* eslint-disable max-statements */
 
 import { IDE } from "..";
 import { deduplicateArray } from "../util";
@@ -24,16 +23,6 @@ export function migrateJsonSharedConfig(filepath: string, ide: IDE): void {
     const shareConfigUpdates: SharedConfigSchema = {};
 
     let effected = false;
-
-    const { allowAnonymousTelemetry, ...withoutAllowTelemetry } = config;
-    if (allowAnonymousTelemetry !== undefined) {
-      if (currentSharedConfig.allowAnonymousTelemetry !== false) {
-        // safe merge for security
-        shareConfigUpdates.allowAnonymousTelemetry = allowAnonymousTelemetry;
-      }
-      config = withoutAllowTelemetry;
-      effected = true;
-    }
 
     const { disableIndexing, ...withoutDisableIndexing } = config;
     if (disableIndexing !== undefined) {

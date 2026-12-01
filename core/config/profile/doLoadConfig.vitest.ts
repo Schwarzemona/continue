@@ -101,7 +101,6 @@ const mockIde = {
   getUniqueId: vi.fn().mockResolvedValue("test-id"),
   getIdeSettings: vi.fn().mockResolvedValue({}),
   showToast: vi.fn(),
-  isTelemetryEnabled: vi.fn().mockResolvedValue(true),
   isWorkspaceRemote: vi.fn().mockResolvedValue(true),
 } as any;
 
