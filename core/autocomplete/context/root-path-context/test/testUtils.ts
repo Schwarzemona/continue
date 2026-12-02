@@ -6,6 +6,7 @@ import { expect, vi } from "vitest";
 import { Point } from "web-tree-sitter";
 import { Position } from "../../../..";
 import { testIde } from "../../../../test/fixtures";
+import { localPathOrUriToPath } from "../../../../util/pathToUri";
 import { getAst, getTreePathAtCursor } from "../../../util/ast";
 import { ImportDefinitionsService } from "../../ImportDefinitionsService";
 import { RootPathContextService } from "../RootPathContextService";
@@ -55,7 +56,10 @@ export async function testRootPathContext(
     folderName,
   );
   const workspaceDir = (await ide.getWorkspaceDirs())[0];
-  const testFolderPath = path.join(workspaceDir, folderName);
+  const testFolderPath = path.join(
+    localPathOrUriToPath(workspaceDir),
+    folderName,
+  );
   fs.cpSync(folderPath, testFolderPath, {
     recursive: true,
     force: true,

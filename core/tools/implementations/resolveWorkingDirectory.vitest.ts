@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
 
 /**
  * Test suite for workspace directory resolution logic.
@@ -42,6 +42,9 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
     return "/tmp";
   }
 }
+
+// fileURLToPath rejects POSIX-style paths on Windows, so these cases apply to Unix only
+const itUnixOnly = it.runIf(process.platform !== "win32");
 
 describe("resolveWorkingDirectory", () => {
   describe("WSL remote URIs (vscode-remote://wsl+...)", () => {
@@ -100,12 +103,12 @@ describe("resolveWorkingDirectory", () => {
   });
 
   describe("file:// URIs (local workspaces)", () => {
-    it("should parse basic file:// URI on Unix", () => {
+    itUnixOnly("should parse basic file:// URI on Unix", () => {
       const result = resolveWorkingDirectory(["file:///home/user/project"]);
       expect(result).toBe("/home/user/project");
     });
 
-    it("should decode URL-encoded spaces in file:// URI", () => {
+    itUnixOnly("should decode URL-encoded spaces in file:// URI", () => {
       const result = resolveWorkingDirectory([
         "file:///home/user/my%20project",
       ]);
@@ -183,15 +186,18 @@ describe("resolveWorkingDirectory", () => {
   });
 
   describe("comparison with fileURLToPath behavior", () => {
-    it("should match fileURLToPath decoding for equivalent paths", () => {
-      const fileResult = fileURLToPath("file:///home/user/my%20project");
-      const wslResult = resolveWorkingDirectory([
-        "vscode-remote://wsl+Ubuntu/home/user/my%20project",
-      ]);
+    itUnixOnly(
+      "should match fileURLToPath decoding for equivalent paths",
+      () => {
+        const fileResult = fileURLToPath("file:///home/user/my%20project");
+        const wslResult = resolveWorkingDirectory([
+          "vscode-remote://wsl+Ubuntu/home/user/my%20project",
+        ]);
 
-      // Both should decode %20 to space
-      expect(fileResult).toBe("/home/user/my project");
-      expect(wslResult).toBe("/home/user/my project");
-    });
+        // Both should decode %20 to space
+        expect(fileResult).toBe("/home/user/my project");
+        expect(wslResult).toBe("/home/user/my project");
+      },
+    );
   });
 });
