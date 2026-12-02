@@ -101,12 +101,12 @@
         },
         "continue.enableTabAutocomplete": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "markdownDescription": "Continueの[タブ補完機能](https://docs.continue.dev/ide-extensions/autocomplete/quick-start)を有効にします。"
         },
         "continue.enableNextEdit": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "markdownDescription": "Continueの[次の編集候補機能](https://docs.continue.dev/ide-extensions/autocomplete/next-edit)を有効にします。"
         },
         "continue.pauseTabAutocompleteOnBattery": {
