@@ -13,6 +13,7 @@ import { cancelStream } from "../../../../redux/thunks/cancelStream";
 import { isJetBrains } from "../../../../util";
 import { useMainEditor } from "../../TipTapEditor";
 import { BlockSettingsTopToolbar } from "./BlockSettingsTopToolbar";
+import { EditOutcomeToolbar } from "./EditOutcomeToolbar";
 import { EditToolbar } from "./EditToolbar";
 import { IsApplyingToolbar } from "./IsApplyingToolbar";
 import { PendingApplyStatesToolbar } from "./PendingApplyStatesToolbar";
@@ -56,6 +57,9 @@ export function LumpToolbar() {
   const jetbrains = isJetBrains();
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
   const firstPendingToolCall = useAppSelector(selectFirstPendingToolCall);
+  const editApplyState = useAppSelector(
+    (state) => state.editModeState.applyState,
+  );
   const applyStates = useAppSelector(
     (state) => state.session.codeBlockApplyStates.states,
   );
@@ -168,6 +172,10 @@ export function LumpToolbar() {
   }
 
   if (isInEdit) {
+    if (editApplyState.status === "done") {
+      return <EditOutcomeToolbar />;
+    }
+
     return <EditToolbar />;
   }
 
