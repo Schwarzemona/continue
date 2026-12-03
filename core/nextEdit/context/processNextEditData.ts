@@ -42,27 +42,38 @@ export const processNextEditData = async ({
   workspaceDir,
   modelNameOrInstance,
 }: ProcessNextEditDataParams) => {
-  // To switch to the user's autocomplete model, uncomment the following lines
-  // const { config } = await configHandler.loadConfig();
-  // const autocompleteModel =
-  //   (modelNameOrInstance || config?.selectedModelByRole.autocomplete) ??
-  //   undefined;
+  // ユーザー設定のオートコンプリートモデルを使用する（ベースラインでは "Codestral" が
+  // ハードコードされており、モデル未設定時に例外となっていた）
+  const { config } = await configHandler.loadConfig();
+  const autocompleteModel =
+    modelNameOrInstance || config?.selectedModelByRole.autocomplete;
 
-  const modelName = "Codestral";
+  // モデルがまったく設定されていない場合は、コンテキスト生成をスキップする。
+  // 例外をスローすると nextEdit の編集ごとに unhandled rejection となり、
+  // 未捕捉エラー通知が氾濫する（問題5）
+  if (!autocompleteModel) {
+    return;
+  }
+
   const maxPromptTokens = randomNumberBetween(500, 12000);
 
-  const autocompleteContext = await getAutocompleteContext(
-    filePath,
-    cursorPosBeforeEdit,
-    ide,
-    configHandler,
-    getDefinitionsFromLsp,
-    recentlyEditedRanges,
-    recentlyVisitedRanges,
-    maxPromptTokens,
-    beforeContent,
-    modelName,
-  );
+  try {
+    const autocompleteContext = await getAutocompleteContext(
+      filePath,
+      cursorPosBeforeEdit,
+      ide,
+      configHandler,
+      getDefinitionsFromLsp,
+      recentlyEditedRanges,
+      recentlyVisitedRanges,
+      maxPromptTokens,
+      beforeContent,
+      autocompleteModel,
+    );
 
-  NextEditProvider.getInstance().addAutocompleteContext(autocompleteContext);
+    NextEditProvider.getInstance().addAutocompleteContext(autocompleteContext);
+  } catch (err) {
+    // コンテキスト収集は補助的処理であり、失敗しても編集フローを妨げない
+    console.warn("Failed to collect next edit context:", err);
+  }
 };
