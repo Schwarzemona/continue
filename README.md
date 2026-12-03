@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> このリポジトリは、推論および検索機能の強化のためにカスタマイズされた、オリジナルの[Continue](https://github.com/continuedev/continue)プロジェクトのフォークです。
+> このリポジトリは、日本語化およびカスタマイズされたオリジナルの[Continue](https://github.com/continuedev/continue)プロジェクトのフォークです。
 
 ## このフォークの主な機能
 
@@ -17,9 +17,11 @@
 
 ## 必要要件
 
-Visual Studio Code 1.70以上
-PowerShell 7
+- Visual Studio Code 1.70以上
+- PowerShell 7
 
 ## ライセンス
 
 Apache 2.0 © 2023-2026 Continue Dev, Inc.
+
+変更したファイルの一覧と通知方針は [FORK_CHANGES.md](./FORK_CHANGES.md) を参照してください（Apache License 2.0 第4条(b) に基づく通知）。
