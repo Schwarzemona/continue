@@ -1,6 +1,2 @@
-media
-**/*.tmLanguage
-models/**/*
-builtin-themes/
-**/textmate-syntaxes/
-**/*.scm
+!node_modules
+!out

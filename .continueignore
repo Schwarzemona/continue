@@ -1,12 +1,6 @@
-**/*.run.xml
-docs/docs/languages
-.changes/
-.idea/
-.vscode/
-.archive/
-**/*.scm
-**/*.diff
 !.continue/adrs/
 !.continue/knowledge/
 !.continue/logs/
 !.continue/themes/
+!node_modules
+!out
