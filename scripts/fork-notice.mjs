@@ -5,6 +5,9 @@
  * every source file modified in this fork relative to the upstream state it
  * carries, and regenerates the generated sections of FORK_CHANGES.md.
  *
+ * Only files that exist upstream were changed, so fork-authored files carry no
+ * marker and are covered by the added-files list instead.
+ *
  * The diff base defaults to `git merge-base HEAD origin/main` (the upstream
  * mirror branch), so it follows upstream syncs automatically.
  *
@@ -384,7 +387,11 @@ function main() {
     ...buckets.renamed,
   ].filter((file) => existsSync(file));
 
-  const targets = changedExisting.filter(
+  const markerCandidates = [...buckets.modified, ...buckets.renamed].filter(
+    (file) => existsSync(file),
+  );
+
+  const targets = markerCandidates.filter(
     (file) => isIncludedPath(file) && isCommentable(file),
   );
   const nonCommentable = changedExisting
@@ -447,7 +454,9 @@ function main() {
           buckets,
           nonCommentable,
           base,
-          typeof options.base === "string" ? String(options.base) : UPSTREAM_REF,
+          typeof options.base === "string"
+            ? String(options.base)
+            : UPSTREAM_REF,
         ),
       ),
       "utf-8",

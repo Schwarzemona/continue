@@ -21,6 +21,8 @@ carry prominent notices stating that You changed the files").
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 ```
 
+- 通知マーカーは**上流に対して変更したファイル**へ付与します。フォークが新規作成したファイルには上流に対応する
+  ファイルが存在しないため、マーカーを付けず、下記の一覧による通知のみとします。
 - `.css` ファイルでは `/* ... */` 形式で同じ文言を付与しています。
 - shebang（`#!`）があるファイルでは shebang 行の直後に挿入しています。
 - 第三者コード（`core/vendor/**`）とビルド生成物にはマーカーを付与せず、下記の一覧で通知しています。
