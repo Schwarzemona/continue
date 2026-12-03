@@ -302,14 +302,12 @@ interface CollapsibleOutputContainerProps {
   limitedContent: string;
   fullContent: string;
   isExpanded: boolean;
-  onToggle: () => void;
 }
 
 function CollapsibleOutputContainer({
   limitedContent,
   fullContent,
   isExpanded,
-  onToggle,
 }: CollapsibleOutputContainerProps) {
   return (
     <div className="relative">
@@ -318,12 +316,10 @@ function CollapsibleOutputContainer({
         <div className="from-editor pointer-events-none absolute top-0 right-0 left-0 z-[5] h-[100px] rounded-t-md bg-gradient-to-b to-transparent" />
       )}
 
-      <div onClick={onToggle} className="cursor-pointer">
-        <div>
-          <AnsiRenderer linkify>
-            {isExpanded ? fullContent : limitedContent}
-          </AnsiRenderer>
-        </div>
+      <div>
+        <AnsiRenderer linkify>
+          {isExpanded ? fullContent : limitedContent}
+        </AnsiRenderer>
       </div>
     </div>
   );
@@ -493,7 +489,6 @@ export function UnifiedTerminalCommand({
                           }
                           fullContent={processedTerminalContent.fullContent}
                           isExpanded={outputExpanded}
-                          onToggle={() => setOutputExpanded(!outputExpanded)}
                         />
                       ) : (
                         <div>
