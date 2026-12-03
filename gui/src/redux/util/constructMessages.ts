@@ -49,11 +49,14 @@ export function constructMessages(
   // Find the most recent conversation summary and filter history accordingly
   let summaryContent = "";
   let filteredHistory = history;
+  // filteredHistory の index を full history の index に戻すためのオフセット
+  let historyOffset = 0;
 
   for (let i = history.length - 1; i >= 0; i--) {
     const summary = history[i].conversationSummary;
     if (summary) {
       summaryContent = summary;
+      historyOffset = i + 1;
       // Only include messages that come AFTER the message with the summary
       filteredHistory = history.slice(i + 1);
       break;
@@ -77,7 +80,7 @@ export function constructMessages(
     }
 
     if (item.message.role === "user") {
-      appliedRuleIndex = index;
+      appliedRuleIndex = historyOffset + index;
       // Gather context items for user messages
       let content = normalizeToMessageParts(item.message);
 

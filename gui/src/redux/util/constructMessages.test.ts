@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
   AssistantChatMessage,
   ChatHistoryItem,
@@ -1062,5 +1063,39 @@ describe("constructMessages", () => {
         "This output should be ignored",
       );
     });
+  });
+
+  test("appliedRuleIndex should reference full history when a summary filters earlier messages", () => {
+    mockHistory = [
+      {
+        message: { role: "user", content: "Old question" } as UserChatMessage,
+        contextItems: [],
+      },
+      {
+        message: {
+          role: "assistant",
+          content: "Old answer",
+        } as AssistantChatMessage,
+        contextItems: [],
+        conversationSummary: "Summary of the first exchange",
+      },
+      {
+        message: { role: "user", content: "New question" } as UserChatMessage,
+        contextItems: [],
+      },
+    ];
+
+    const { messages, appliedRuleIndex } = constructMessages(
+      mockHistory,
+      "Base System Message",
+      mockRules,
+      {},
+    );
+
+    // With the summary, only the system message and the post-summary user message remain
+    expect(messages.length).toBe(2);
+    // The last user message is index 2 in full history, but index 0 in filteredHistory.
+    // setAppliedRulesAtIndex indexes into full history, so it must be 2
+    expect(appliedRuleIndex).toBe(2);
   });
 });
