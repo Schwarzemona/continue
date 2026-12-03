@@ -283,10 +283,10 @@ export function FindAndReplaceDisplay({
 
   return renderContainer(
     <div
-      className={`${config?.ui?.showChatScrollbar ? "thin-scrollbar" : "no-scrollbar"} max-h-72 overflow-auto`}
+      className={`${(config?.ui?.showChatScrollbar ?? true) ? "thin-scrollbar" : "no-scrollbar"} max-h-72 overflow-auto`}
     >
       <pre
-        className={`bg-editor m-0 w-fit min-w-full leading-tight ${config?.ui?.codeWrap ? "whitespace-pre-wrap" : "whitespace-pre"}`}
+        className={`bg-editor m-0 w-fit min-w-full leading-tight ${(config?.ui?.codeWrap ?? true) ? "whitespace-pre-wrap" : "whitespace-pre"}`}
       >
         {diffResult.diff?.map((part, index) => {
           if (part.removed) {

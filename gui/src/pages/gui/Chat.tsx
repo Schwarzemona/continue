@@ -377,11 +377,11 @@ export function Chat() {
     [sendInput, isLastUserInput, history, stepsOpen, isStreaming],
   );
 
-  const showScrollbar = showChatScrollbar ?? window.innerHeight > 5000;
+  const showScrollbar = showChatScrollbar ?? true;
 
   return (
     <>
-      {!!showSessionTabs && !isInEdit && <TabBar ref={tabsRef} />}
+      {(showSessionTabs ?? true) && !isInEdit && <TabBar ref={tabsRef} />}
       {widget}
 
       <StepsDiv
