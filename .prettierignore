@@ -33,3 +33,4 @@ coverage
 packages/continue-sdk
 .conductor
 extensions/vscode/NOTICE.txt
+FORK_CHANGES.md
