@@ -30,18 +30,21 @@ const modelWithContextLength: ModelDescription = {
 };
 
 function makeHistory(count: number) {
-  // cutoff は assistant の StepContainer 位置のみ選べるため交互に置く
+  // cutoff は role を問わないが、user/assistant 交互の履歴で検証する
   return Array.from({ length: count }, (_, i) => ({
     message: {
       id: `msg-${i}`,
       role: i % 2 === 0 ? ("user" as const) : ("assistant" as const),
-      content: Array.from(
-        { length: 100 },
-        (_, j) => `seed${i}chunk${j}abc`,
-      ).join(" "),
+      content: longContent(i),
     },
     contextItems: [],
   }));
+}
+
+function longContent(i: number): string {
+  return Array.from({ length: 100 }, (_, j) => `seed${i}chunk${j}abc`).join(
+    " ",
+  );
 }
 
 function createInitialState(
@@ -137,6 +140,119 @@ describe("streamNormalInput automatic compaction", () => {
     expect(compileCount).toBe(2);
     expect(messenger.llmStreamChat).toHaveBeenCalledTimes(1);
     expect((store.getState() as RootState).session.contextPercentage).toBe(0.3);
+  });
+
+  it("沈黙の tool ループ中も、tool 連鎖の切れ目で圧縮が発動する", async () => {
+    // [user, assistant(tc)+toolCallStates, tool] の連鎖が末尾まで続く歴史。
+    // role 制限前はこの形だと cutoff が見つからず圧縮がスキップされていた。
+    const chain: any[] = [
+      {
+        message: { id: "msg-0", role: "user", content: longContent(0) },
+        contextItems: [],
+      },
+    ];
+    for (let k = 1; k <= 10; k++) {
+      const callId = `tc-${k}`;
+      chain.push({
+        message: {
+          id: `msg-a-${k}`,
+          role: "assistant",
+          content: longContent(k),
+          toolCalls: [
+            {
+              id: callId,
+              type: "function",
+              function: { name: "read_file", arguments: "{}" },
+            },
+          ],
+        },
+        contextItems: [],
+        toolCallStates: [
+          {
+            toolCallId: callId,
+            toolCall: {
+              id: callId,
+              type: "function",
+              function: { name: "read_file", arguments: "{}" },
+            },
+            status: "done",
+            parsedArgs: {},
+            output: [
+              {
+                name: "Tool Result",
+                description: "mock",
+                content: longContent(100 + k),
+                icon: "code",
+              },
+            ],
+          },
+        ],
+      });
+      chain.push({
+        message: {
+          id: `msg-t-${k}`,
+          role: "tool",
+          content: "tool output",
+          toolCallId: callId,
+        },
+        contextItems: [],
+      });
+    }
+
+    const history = chain as ReturnType<typeof makeHistory>;
+    const store = createMockStoreFor(history, modelWithContextLength);
+    const messenger = store.mockIdeMessenger;
+
+    let compileCount = 0;
+    messenger.responseHandlers["llm/compileChat"] = async () => {
+      compileCount++;
+      return {
+        compiledChatMessages: [{ role: "user", content: "compiled" }] as any,
+        didPrune: false,
+        contextPercentage:
+          compileCount === 1 ? AUTO_COMPACT_THRESHOLD + 0.05 : 0.3,
+      };
+    };
+
+    let compactIndex = -1;
+    const compactHandler = vi.fn(async (data: { index: number }) => {
+      compactIndex = data.index;
+      return undefined;
+    });
+    messenger.responseHandlers["conversation/compact"] = compactHandler;
+    messenger.responseHandlers["history/load"] = async () => {
+      const compacted = (store.getState() as RootState).session.history.map(
+        (item) => ({ ...item }),
+      );
+      if (compactIndex >= 0 && compacted[compactIndex]) {
+        compacted[compactIndex].conversationSummary = "自動生成された要約";
+      }
+      return {
+        sessionId: SESSION_ID,
+        title: "Auto Compact Session",
+        workspaceDirectory: "file:///Users/user/workspace1",
+        history: compacted,
+        chatModelTitle: null,
+      } satisfies Session;
+    };
+    setupStreamingMock(messenger);
+
+    await store.dispatch(streamNormalInput({}) as any);
+
+    const expectedCutoff = selectCompactionCutoffIndex({
+      history: history as any,
+      contextLength: modelWithContextLength.contextLength!,
+    });
+
+    // cutoff は tool 連鎖の切れ目(tool 末尾)であり、分断しない assistant 境界
+    expect(expectedCutoff).toBeGreaterThan(0);
+    expect((history as any)[expectedCutoff].message.role).toBe("tool");
+    expect((history as any)[expectedCutoff + 1].message.role).toBe("assistant");
+    // tool ループ中でも圧縮が発動し、圧縮後再コンパイルで続行する
+    expect(compactHandler).toHaveBeenCalledTimes(1);
+    expect(compactIndex).toBe(expectedCutoff);
+    expect(compileCount).toBe(2);
+    expect(messenger.llmStreamChat).toHaveBeenCalledTimes(1);
   });
 
   it("contextPercentage が閾値未満なら圧縮を発動しない", async () => {

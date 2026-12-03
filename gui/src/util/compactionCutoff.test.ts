@@ -17,7 +17,7 @@ function makeItem(
   wordCount: number,
   extra: Partial<ChatHistoryItem> = {},
 ): ChatHistoryItem {
-  // cutoff は assistant の StepContainer 位置のみ選べるため、交互に user/assistant を置く
+  // cutoff は role を問わないが、user/assistant 交互の素直な履歴レイアウトで検証する
   return {
     message: {
       id: `item-${index}`,
@@ -177,7 +177,7 @@ describe("selectCompactionCutoffIndex", () => {
     expect(history[cutoff + 1]?.message.role).toBe("assistant");
   });
 
-  it("沈黙作業で assistant+tool 連鎖が末尾まで続く場合、連鎖を抜けて直近 assistant を cutoff とする", () => {
+  it("沈黙作業で assistant+tool 連鎖が末尾まで続く場合、連鎖の切れ目(tool 末尾)を cutoff とする", () => {
     const history = makeLongHistory(12, 30);
     // 6..9 = assistant+tool の連鎖、10 = 直近 assistant、11 = 送信されたばかりの user
     for (const i of [6, 8]) {
@@ -231,11 +231,12 @@ describe("selectCompactionCutoffIndex", () => {
       contextLength: 6000,
     });
 
-    // 予算目処(8)は連鎖の親なので、後ろへ進んで分断しない境界(10)を取る
-    expect(cutoff).toBe(10);
-    expect(history[cutoff].message.role).toBe("assistant");
-    // 直近の user メッセージは verbatim で保護される
-    expect(history[cutoff + 1]?.message.role).toBe("user");
+    // 予算目処(9)の直前(8)は連鎖の親なので、後ろへ進んで tool 連鎖の切れ目(9)を取る。
+    // role 制限は無いので tool 末尾がそのまま cutoff になり、連鎖(10 以降)は分断されない。
+    expect(cutoff).toBe(9);
+    expect(history[cutoff].message.role).toBe("tool");
+    // 保護末尾は assistant 連鎖を分断しない(直後は tool を伴わない assistant)
+    expect(history[cutoff + 1]?.message.role).toBe("assistant");
   });
 
   it("項目数が 2 未満なら -1 を返す", () => {

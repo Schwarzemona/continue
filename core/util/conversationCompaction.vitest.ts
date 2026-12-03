@@ -113,4 +113,31 @@ describe("compactConversation abort handling", () => {
 
     expect(save).not.toHaveBeenCalled();
   });
+
+  it("compactConversation は先頭に固定の system プロンプトを付けて要約を依頼する", async () => {
+    let received: Parameters<ILLM["streamChat"]>[0] | undefined;
+    const { historyManager, save } = makeHistoryManager([makeItem("hello")]);
+    const model = makeModel(async function* (messages): AsyncGenerator<
+      AssistantChatMessage,
+      PromptLog
+    > {
+      received = messages;
+      yield { role: "assistant", content: "まとめ本文" };
+      return EMPTY_LOG;
+    });
+
+    await compactConversation({
+      sessionId: SESSION_ID,
+      index: 0,
+      historyManager,
+      currentModel: model,
+      signal: new AbortController().signal,
+    });
+
+    expect(received?.[0].role).toBe("system");
+    expect(received?.[0].content).toContain("Continue の要約機能");
+    // 履歴本文と要約依頼(user)は system の後ろ
+    expect(received?.at(-1)?.role).toBe("user");
+    expect(save).toHaveBeenCalledTimes(1);
+  });
 });

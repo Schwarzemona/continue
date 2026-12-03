@@ -24,6 +24,7 @@ import ThinkingBlockPeek from "../../components/mainInput/belowMainInput/Thinkin
 import ContinueInputBox from "../../components/mainInput/ContinueInputBox";
 import { useOnboardingCard } from "../../components/OnboardingCard";
 import StepContainer from "../../components/StepContainer";
+import ConversationSummary from "../../components/StepContainer/ConversationSummary";
 import { TabBar } from "../../components/TabBar/TabBar";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useWebviewListener } from "../../hooks/useWebviewListener";
@@ -280,22 +281,28 @@ export function Chat() {
 
       if (message.role === "user") {
         return (
-          <ContinueInputBox
-            onEnter={(editorState, modifiers) =>
-              sendInput(editorState, modifiers, index)
-            }
-            isLastUserInput={isLastUserInput(index)}
-            isMainInput={false}
-            editorState={editorState ?? item.message.content}
-            contextItems={contextItems}
-            appliedRules={appliedRules}
-            inputId={message.id}
-          />
+          <>
+            <ContinueInputBox
+              onEnter={(editorState, modifiers) =>
+                sendInput(editorState, modifiers, index)
+              }
+              isLastUserInput={isLastUserInput(index)}
+              isMainInput={false}
+              editorState={editorState ?? item.message.content}
+              contextItems={contextItems}
+              appliedRules={appliedRules}
+              inputId={message.id}
+            />
+            {/* cutoff はどの role も取り得るため、summary キャリアなら描画する */}
+            <ConversationSummary item={item} index={index} />
+          </>
         );
       }
 
       if (message.role === "tool") {
-        return null;
+        // tool 内容は親 assistant の ToolCallDiv が描画するため、
+        // summary キャリアとなった場合のみ表示する
+        return <ConversationSummary item={item} index={index} />;
       }
 
       if (message.role === "assistant") {
@@ -337,19 +344,23 @@ export function Chat() {
       if (message.role === "thinking") {
         const thinkingContent = renderChatMessage(message);
         if (!thinkingContent?.trim()) {
-          return null;
+          // 中身が空でも summary キャリアにはなり得る
+          return <ConversationSummary item={item} index={index} />;
         }
         return (
-          <div className={isBeforeLatestSummary ? "opacity-50" : ""}>
-            <ThinkingBlockPeek
-              content={thinkingContent}
-              redactedThinking={message.redactedThinking}
-              index={index}
-              prevItem={index > 0 ? history[index - 1] : null}
-              inProgress={index === history.length - 1 && isStreaming}
-              signature={message.signature}
-            />
-          </div>
+          <>
+            <div className={isBeforeLatestSummary ? "opacity-50" : ""}>
+              <ThinkingBlockPeek
+                content={thinkingContent}
+                redactedThinking={message.redactedThinking}
+                index={index}
+                prevItem={index > 0 ? history[index - 1] : null}
+                inProgress={index === history.length - 1 && isStreaming}
+                signature={message.signature}
+              />
+            </div>
+            <ConversationSummary item={item} index={index} />
+          </>
         );
       }
 

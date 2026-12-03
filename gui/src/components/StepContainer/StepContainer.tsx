@@ -29,8 +29,6 @@ export default function StepContainer(props: StepContainerProps) {
   const latestSummaryIndex = props.latestSummaryIndex ?? -1;
   const isBeforeLatestSummary =
     latestSummaryIndex !== -1 && props.index <= latestSummaryIndex;
-  const isLatestSummary =
-    latestSummaryIndex !== -1 && props.index === latestSummaryIndex;
 
   const historyItemAfterThis = useAppSelector(
     (state) => state.session.history[props.index + 1],
@@ -117,17 +115,6 @@ export default function StepContainer(props: StepContainerProps) {
             item={props.item}
             isLast={props.isLast}
           />
-        </div>
-      )}
-
-      {/* Show compaction indicator for the latest summary */}
-      {isLatestSummary && (
-        <div className="mx-1.5 my-5">
-          <div className="flex items-center">
-            <div className="border-border flex-1 border-t border-solid"></div>
-            <span className="text-description mx-3">以前の会話を圧縮</span>
-            <div className="border-border flex-1 border-t border-solid"></div>
-          </div>
         </div>
       )}
 

@@ -57,16 +57,18 @@ function historyItemTokens(item: ChatHistoryItem): number {
 }
 
 /**
- * cutoff として選べるのは assistant の StepContainer 表示位置のみ(ConversationSummary が
- * 乗るのは StepContainer だけ)。cutoff の item は summary キャリアとして次の context から
- * 除外されるため、直後が tool result だと親 assistant と分断(orphan tool)する。
+ * cutoff の role は問わない(ConversationSummary は全 role で描画される)。
+ * cutoff の item は summary キャリアとして次の context から除外されるため、
+ * 直後が tool result だと親 assistant(toolCallStates 保持者)と分断され、
+ * 未包含の tool 出力が要約にも context にも残らず失われる。これのみ禁止する。
  */
 function isSelectableCutoff(
   history: ChatHistoryItem[],
   index: number,
 ): boolean {
   return (
-    history[index]?.message.role === "assistant" &&
+    history[index] !== undefined &&
+    index < history.length - 1 &&
     history[index + 1]?.message.role !== "tool"
   );
 }
