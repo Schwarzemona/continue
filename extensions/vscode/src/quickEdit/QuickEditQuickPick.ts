@@ -201,7 +201,7 @@ export class QuickEdit {
             await vscode.commands.executeCommand("continue.rejectDiff", path);
             const newPrompt = quickPick.value;
             appendToHistory(newPrompt, this.context);
-            this.handleUserPrompt(newPrompt, path);
+            void this.handleUserPrompt(newPrompt, path);
           }
           break;
         default:
@@ -334,7 +334,7 @@ export class QuickEdit {
     const model = await this.getCurModel();
 
     if (!model) {
-      this.ide.showToast(
+      void this.ide.showToast(
         "error",
         "Quick Editを使用するにはモデルを設定してください",
       );
@@ -510,7 +510,7 @@ export class QuickEdit {
         this.contextProviderStr = contextProviderVal ?? "";
 
         // Recurse back to let the user write their prompt
-        this.initiateNewQuickPick(editor, params);
+        void this.initiateNewQuickPick(editor, params);
 
         break;
 

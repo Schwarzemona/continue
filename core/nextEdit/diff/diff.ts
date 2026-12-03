@@ -257,8 +257,7 @@ export function applyCompletionToFile(
   const completionLines = completion.split("\n");
 
   // Determine how many lines to replace
-  const numLinesToReplace =
-    linesToReplace !== undefined ? linesToReplace : completionLines.length;
+  const numLinesToReplace = linesToReplace ?? completionLines.length;
 
   // Replace the lines
   const newLines = [

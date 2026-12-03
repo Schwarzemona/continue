@@ -135,7 +135,7 @@ export function History() {
 
             // start a new session
             dispatch(newSession());
-            navigate(ROUTES.HOME);
+            void navigate(ROUTES.HOME);
           }}
         />,
       ),

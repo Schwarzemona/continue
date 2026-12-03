@@ -17,11 +17,7 @@ import { ROUTES } from "../util/navigation";
 import { FatalErrorIndicator } from "./config/FatalErrorNotice";
 import TextDialog from "./dialogs";
 import { useMainEditor } from "./mainInput/TipTapEditor";
-import {
-  isNewUserOnboarding,
-  OnboardingCard,
-  useOnboardingCard,
-} from "./OnboardingCard";
+import { isNewUserOnboarding, useOnboardingCard } from "./OnboardingCard";
 import OSRContextMenu from "./OSRContextMenu";
 
 const LayoutTopDiv = styled(CustomScrollbarDiv)`
@@ -56,7 +52,7 @@ const Layout = () => {
   useWebviewListener(
     "newSession",
     async () => {
-      navigate(ROUTES.HOME);
+      void navigate(ROUTES.HOME);
       if (isInEdit) {
         await dispatch(exitEdit({}));
       } else {
@@ -83,7 +79,7 @@ const Layout = () => {
   useWebviewListener(
     "focusContinueInputWithNewSession",
     async () => {
-      navigate(ROUTES.HOME);
+      void navigate(ROUTES.HOME);
       if (isInEdit) {
         await dispatch(
           exitEdit({
@@ -106,7 +102,7 @@ const Layout = () => {
   useWebviewListener(
     "addModel",
     async () => {
-      navigate("/models");
+      void navigate("/models");
     },
     [navigate],
   );
@@ -115,9 +111,9 @@ const Layout = () => {
     "navigateTo",
     async (data) => {
       if (data.toggle && location.pathname === data.path) {
-        navigate("/");
+        void navigate("/");
       } else {
-        navigate(data.path);
+        void navigate(data.path);
       }
     },
     [location, navigate],

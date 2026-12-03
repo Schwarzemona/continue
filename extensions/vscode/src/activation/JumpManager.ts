@@ -376,7 +376,7 @@ export class JumpManager {
           console.debug(
             "deleteChain from JumpManager.ts: rejectJump and decoration visible",
           );
-          NextEditProvider.getInstance().deleteChain();
+          void NextEditProvider.getInstance().deleteChain();
           await this.clearJumpDecoration();
         }
       },

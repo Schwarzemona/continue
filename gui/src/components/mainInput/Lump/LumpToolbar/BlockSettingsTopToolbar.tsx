@@ -44,7 +44,7 @@ export function BlockSettingsTopToolbar() {
         id: selectedProfile.id,
       });
     }
-    navigate(CONFIG_ROUTES.RULES);
+    void navigate(CONFIG_ROUTES.RULES);
   };
 
   const handleToolsClick = () => {
@@ -54,7 +54,7 @@ export function BlockSettingsTopToolbar() {
         id: selectedProfile.id,
       });
     }
-    navigate(CONFIG_ROUTES.TOOLS);
+    void navigate(CONFIG_ROUTES.TOOLS);
   };
 
   const handleModelsClick = () => {
@@ -64,7 +64,7 @@ export function BlockSettingsTopToolbar() {
         id: selectedProfile.id,
       });
     }
-    navigate(CONFIG_ROUTES.MODELS);
+    void navigate(CONFIG_ROUTES.MODELS);
   };
 
   return (
@@ -79,7 +79,7 @@ export function BlockSettingsTopToolbar() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  navigate(CONFIG_ROUTES.CONFIGS);
+                  void navigate(CONFIG_ROUTES.CONFIGS);
                 }
               }}
               data-testid="block-settings-toolbar-icon-error"

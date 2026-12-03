@@ -19,7 +19,7 @@ export const FatalErrorIndicator = () => {
 
   const configLoading = useAppSelector((state) => state.config.loading);
   const showConfigPage = () => {
-    navigate(CONFIG_ROUTES.CONFIGS);
+    void navigate(CONFIG_ROUTES.CONFIGS);
   };
   const currentPath = `${location.pathname}${location.search}`;
 
@@ -58,7 +58,7 @@ export const FatalErrorIndicator = () => {
           <div
             className={`cursor-pointer underline`}
             onClick={() => {
-              refreshProfiles("Clicked reload in fatal indicator");
+              void refreshProfiles("Clicked reload in fatal indicator");
             }}
           >
             再読み込み

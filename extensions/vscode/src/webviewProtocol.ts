@@ -140,34 +140,36 @@ export class VsCodeWebviewProtocol implements IMessenger<
     retry: boolean = true,
   ): Promise<ToWebviewProtocol[T][1]> {
     const messageId = uuidv4();
-    return new Promise(async (resolve) => {
-      if (retry) {
-        let i = 0;
-        while (!this.webview) {
-          if (i >= 10) {
-            resolve(undefined);
-            return;
-          } else {
-            await new Promise((res) => setTimeout(res, i >= 5 ? 1000 : 500));
-            i++;
+    return new Promise((resolve) => {
+      void (async () => {
+        if (retry) {
+          let i = 0;
+          while (!this.webview) {
+            if (i >= 10) {
+              resolve(undefined);
+              return;
+            } else {
+              await new Promise((res) => setTimeout(res, i >= 5 ? 1000 : 500));
+              i++;
+            }
           }
         }
-      }
 
-      this.send(messageType, data, messageId);
+        this.send(messageType, data, messageId);
 
-      if (this.webview) {
-        const disposable = this.webview.onDidReceiveMessage(
-          (msg: Message<ToWebviewProtocol[T][1]>) => {
-            if (msg.messageId === messageId) {
-              resolve(msg.data);
-              disposable?.dispose();
-            }
-          },
-        );
-      } else if (!retry) {
-        resolve(undefined);
-      }
+        if (this.webview) {
+          const disposable = this.webview.onDidReceiveMessage(
+            (msg: Message<ToWebviewProtocol[T][1]>) => {
+              if (msg.messageId === messageId) {
+                resolve(msg.data);
+                disposable?.dispose();
+              }
+            },
+          );
+        } else if (!retry) {
+          resolve(undefined);
+        }
+      })();
     });
   }
 }

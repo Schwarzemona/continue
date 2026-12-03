@@ -3,11 +3,11 @@ import * as fs from "node:fs";
 import { ContextMenuConfig, ILLM, ModelInstaller } from "core";
 import { CompletionProvider } from "core/autocomplete/CompletionProvider";
 import { ConfigHandler } from "core/config/ConfigHandler";
-import { EXTENSION_NAME } from "core/util/constants";
 import { Core } from "core/core";
 import { walkDirAsync } from "core/indexing/walkDir";
 import { isModelInstaller } from "core/llm";
 import { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
+import { EXTENSION_NAME } from "core/util/constants";
 import { startLocalLemonade } from "core/util/lemonadeHelper";
 import { startLocalOllama } from "core/util/ollamaHelper";
 import {
@@ -193,10 +193,18 @@ const getCommandsMap: (
       );
     },
     "continue.acceptVerticalDiffBlock": (fileUri?: string, index?: number) => {
-      verticalDiffManager.acceptRejectVerticalDiffBlock(true, fileUri, index);
+      void verticalDiffManager.acceptRejectVerticalDiffBlock(
+        true,
+        fileUri,
+        index,
+      );
     },
     "continue.rejectVerticalDiffBlock": (fileUri?: string, index?: number) => {
-      verticalDiffManager.acceptRejectVerticalDiffBlock(false, fileUri, index);
+      void verticalDiffManager.acceptRejectVerticalDiffBlock(
+        false,
+        fileUri,
+        index,
+      );
     },
     "continue.quickFix": async (
       range: vscode.Range,
@@ -223,7 +231,7 @@ const getCommandsMap: (
       prompt: string,
       range: vscode.Range,
     ) => {
-      streamInlineEdit("docstring", prompt, range);
+      void streamInlineEdit("docstring", prompt, range);
     },
     "continue.codebaseForceReIndex": async () => {
       core.invoke("index/forceReIndex", undefined);
@@ -273,7 +281,7 @@ const getCommandsMap: (
         }
       } else {
         focusGUI();
-        sidebar.webviewProtocol?.request(
+        void sidebar.webviewProtocol?.request(
           "focusContinueInputWithNewSession",
           undefined,
           false,
@@ -304,7 +312,7 @@ const getCommandsMap: (
       } else {
         focusGUI();
 
-        sidebar.webviewProtocol?.request(
+        void sidebar.webviewProtocol?.request(
           "focusContinueInputWithoutClear",
           undefined,
         );
@@ -316,14 +324,14 @@ const getCommandsMap: (
     // until we update to new params specific to Edit
     "continue.focusEdit": async (args?: QuickEditShowParams) => {
       focusGUI();
-      sidebar.webviewProtocol?.request("focusEdit", undefined);
+      void sidebar.webviewProtocol?.request("focusEdit", undefined);
     },
     "continue.exitEditMode": async () => {
       editDecorationManager.clear();
       void sidebar.webviewProtocol?.request("exitEditMode", undefined);
     },
     "continue.writeCommentsForCode": async () => {
-      streamInlineEdit(
+      void streamInlineEdit(
         "comment",
         "このコードにコメントを書いてください。コード自体は変更しないでください。",
       );
@@ -335,16 +343,16 @@ const getCommandsMap: (
       );
     },
     "continue.fixCode": async () => {
-      streamInlineEdit(
+      void streamInlineEdit(
         "fix",
         "このコードを修正してください。もし既に100%正しい場合は、単にコードを書き直してください。",
       );
     },
     "continue.optimizeCode": async () => {
-      streamInlineEdit("optimize", "このコードを最適化してください");
+      void streamInlineEdit("optimize", "このコードを最適化してください");
     },
     "continue.fixGrammar": async () => {
-      streamInlineEdit(
+      void streamInlineEdit(
         "fixGrammar",
         "この文章に文法や綴りの間違いがあれば修正してください。それ以外の大きな変更はしないでください。",
       );
@@ -360,7 +368,7 @@ const getCommandsMap: (
 
       vscode.commands.executeCommand("schwarzemona.continueGUIView.focus");
 
-      sidebar.webviewProtocol?.request("userInput", {
+      void sidebar.webviewProtocol?.request("userInput", {
         input: `以下のエラーが発生しました。解決方法を説明してください。\n\n${terminalContents.trim()}`,
       });
     },
@@ -373,10 +381,10 @@ const getCommandsMap: (
     // Commands without keyboard shortcuts
     "continue.addModel": () => {
       vscode.commands.executeCommand("schwarzemona.continueGUIView.focus");
-      sidebar.webviewProtocol?.request("addModel", undefined);
+      void sidebar.webviewProtocol?.request("addModel", undefined);
     },
     "continue.newSession": () => {
-      sidebar.webviewProtocol?.request("newSession", undefined);
+      void sidebar.webviewProtocol?.request("newSession", undefined);
     },
 
     "continue.shareSession": async (sessionId: string | undefined) => {
@@ -633,14 +641,14 @@ const getCommandsMap: (
       quickPick.show();
     },
     "continue.navigateTo": (path: string, toggle: boolean) => {
-      sidebar.webviewProtocol?.request("navigateTo", { path, toggle });
+      void sidebar.webviewProtocol?.request("navigateTo", { path, toggle });
       focusGUI();
     },
     "continue.startLocalOllama": () => {
-      startLocalOllama(ide);
+      void startLocalOllama(ide);
     },
     "continue.startLocalLemonade": () => {
-      startLocalLemonade(ide);
+      void startLocalLemonade(ide);
     },
     "continue.installModel": async (
       modelName: string,

@@ -93,7 +93,7 @@ export function HistoryTableRow({
             }),
           );
         }
-        navigate("/");
+        void navigate("/");
       }}
     >
       <td className="flex-1 cursor-pointer space-y-1">

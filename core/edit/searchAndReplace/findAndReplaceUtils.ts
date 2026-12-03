@@ -9,7 +9,7 @@ export function validateSingleEdit(
   replaceAll: unknown,
   index?: number,
 ): { oldString: string; newString: string; replaceAll?: boolean } {
-  const context = index !== undefined ? `インデックス${index}: ` : "";
+  const context = index === undefined ? "" : `インデックス${index}: `;
 
   if (oldString === undefined || typeof oldString !== "string") {
     throw new ContinueError(

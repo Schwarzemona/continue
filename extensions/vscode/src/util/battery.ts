@@ -12,7 +12,9 @@ export class Battery implements Disposable {
   private readonly batteryStatsPromise = si.battery();
 
   constructor() {
-    this.updateTimeout = setInterval(() => this.update(), UPDATE_INTERVAL_MS);
+    this.updateTimeout = setInterval(() => {
+      void this.update();
+    }, UPDATE_INTERVAL_MS);
   }
 
   dispose() {

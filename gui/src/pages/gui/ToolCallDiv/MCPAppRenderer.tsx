@@ -304,7 +304,7 @@ export function McpAppRenderer({
     const bridge = appBridgeRef.current;
     if (!bridge || !isInitialized || !toolInput) return;
     try {
-      bridge.sendToolInput({ arguments: toolInput });
+      void bridge.sendToolInput({ arguments: toolInput });
     } catch (err) {
       console.warn("[McpAppRenderer] Failed to send tool input:", err);
       setError(err instanceof Error ? err : new Error(String(err)));
@@ -315,7 +315,7 @@ export function McpAppRenderer({
     const bridge = appBridgeRef.current;
     if (!bridge || !isInitialized || !toolResult) return;
     try {
-      bridge.sendToolResult({
+      void bridge.sendToolResult({
         content: toolResult.map((o) => ({
           type: "text" as const,
           text: o.content,

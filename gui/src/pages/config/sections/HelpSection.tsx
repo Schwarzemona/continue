@@ -218,7 +218,7 @@ export function HelpSection() {
                 description="クイックスタートとチュートリアルのファイルを開きます。"
                 icon={DocumentArrowUpIcon}
                 onClick={async () => {
-                  navigate("/");
+                  void navigate("/");
                   // Used to clear the chat panel before showing onboarding card
                   await dispatch(
                     saveCurrentSession({
@@ -242,7 +242,7 @@ export function HelpSection() {
                   description="Development page for testing themes"
                   icon={PaintBrushIcon}
                   onClick={async () => {
-                    navigate(ROUTES.THEME);
+                    void navigate(ROUTES.THEME);
                   }}
                 />
               )}

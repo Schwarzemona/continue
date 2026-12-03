@@ -76,7 +76,7 @@ function ModelOption({
 
   function handleConfigureClick(e: React.MouseEvent) {
     e.stopPropagation();
-    navigate(CONFIG_ROUTES.MODELS);
+    void navigate(CONFIG_ROUTES.MODELS);
   }
   const tinyFont = useFontSize(-2);
 
@@ -228,7 +228,7 @@ function ModelSelect() {
 
     closeDropDown(buttonRef.current);
 
-    navigate(CONFIG_ROUTES.MODELS);
+    void navigate(CONFIG_ROUTES.MODELS);
   }
 
   const hasNoModels = allModels?.length === 0;

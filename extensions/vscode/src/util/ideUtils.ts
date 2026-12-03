@@ -83,7 +83,7 @@ export class VsCodeIdeUtils {
   }
 
   showSuggestion(uri: vscode.Uri, range: Range, suggestion: string) {
-    showSuggestionInEditor(
+    void showSuggestionInEditor(
       uri,
       new vscode.Range(
         range.start.line,
@@ -270,7 +270,7 @@ export class VsCodeIdeUtils {
     if (accept) {
       acceptSuggestionCommand(key);
     } else {
-      rejectSuggestionCommand(key);
+      void rejectSuggestionCommand(key);
     }
   }
 

@@ -38,7 +38,7 @@ export function useOnboardingCard(): UseOnboardingCard {
   }
 
   async function open(tab?: OnboardingModes) {
-    navigate("/");
+    void navigate("/");
     dispatch(
       setOnboardingCard({
         show: true,

@@ -1,7 +1,6 @@
-import { useState, useEffect, useContext } from "react";
-import { isJetBrains } from "../util";
-import { useWebviewListener } from "./useWebviewListener";
+import { useContext, useEffect, useState } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
+import { isJetBrains } from "../util";
 
 export default function useIsOSREnabled() {
   const [isOSREnabled, setIsOSREnabled] = useState(false);
@@ -9,7 +8,7 @@ export default function useIsOSREnabled() {
 
   useEffect(() => {
     if (isJetBrains()) {
-      (async () => {
+      void (async () => {
         await ideMessenger
           .request("jetbrains/isOSREnabled", undefined)
           .then((result) => {

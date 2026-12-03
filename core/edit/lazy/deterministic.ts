@@ -2,7 +2,7 @@ import path from "path";
 
 import { distance } from "fastest-levenshtein";
 // web-tree-sitter 0.27 renamed `SyntaxNode` to `Node`.
-import { Node as SyntaxNode, Parser, Tree } from "web-tree-sitter";
+import { Parser, Node as SyntaxNode, Tree } from "web-tree-sitter";
 
 import { DiffLine } from "../..";
 import { LANGUAGES } from "../../autocomplete/constants/AutocompleteLanguageInfo";
@@ -164,17 +164,15 @@ export async function deterministicApplyLazyEdit({
   let reconstructedNewFile: string | undefined = undefined;
 
   if (onlyFullFileRewrite) {
-    if (!isLazyText(newTree.rootNode.text)) {
-      const diff = myersDiff(oldFile, newLazyFile);
-
-      if (shouldRejectDiff(diff)) {
-        return undefined;
-      }
-
-      return diff;
-    } else {
+    if (isLazyText(newTree.rootNode.text)) {
       return undefined;
     }
+
+    const diff = myersDiff(oldFile, newLazyFile);
+    if (shouldRejectDiff(diff)) {
+      return undefined;
+    }
+    return diff;
   }
 
   // If there is no lazy block anywhere, we add our own to the outsides

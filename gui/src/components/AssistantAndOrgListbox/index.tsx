@@ -49,7 +49,7 @@ export function AssistantAndOrgListbox({
   }
 
   function onConfigsConfig() {
-    navigate(CONFIG_ROUTES.CONFIGS);
+    void navigate(CONFIG_ROUTES.CONFIGS);
     close();
   }
 

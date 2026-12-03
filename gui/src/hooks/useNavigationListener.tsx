@@ -17,7 +17,7 @@ export const useNavigationListener = () => {
     useWebviewListener(
       messageType,
       async (data) => {
-        navigate("/");
+        void navigate("/");
         setTimeout(() => {
           window.postMessage(
             {

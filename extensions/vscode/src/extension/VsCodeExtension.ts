@@ -3,10 +3,10 @@ import path from "path";
 
 import { IContextProvider } from "core";
 import { ConfigHandler } from "core/config/ConfigHandler";
-import { EXTENSION_NAME } from "core/util/constants";
 import { Core } from "core/core";
 import { FromCoreProtocol, ToCoreProtocol } from "core/protocol";
 import { InProcessMessenger } from "core/protocol/messenger";
+import { EXTENSION_NAME } from "core/util/constants";
 import {
   getConfigJsonPath,
   getConfigTsPath,
@@ -307,25 +307,29 @@ export class VsCodeExtension {
     });
 
     this.configHandler.onConfigUpdate(
-      async ({ config: newConfig, configLoadInterrupted }) => {
-        const shouldUseFullFileDiff = await getUsingFullFileDiff();
-        this.completionProvider.updateUsingFullFileDiff(shouldUseFullFileDiff);
-        selectionManager.updateUsingFullFileDiff(shouldUseFullFileDiff);
-
-        await this.updateNextEditState(context);
-
-        if (configLoadInterrupted) {
-          // Show error in status bar
-          setupStatusBar(undefined, undefined, true);
-        } else if (newConfig) {
-          setupStatusBar(undefined, undefined, false);
-
-          registerAllCodeLensProviders(
-            context,
-            this.verticalDiffManager.fileUriToCodeLens,
-            newConfig,
+      ({ config: newConfig, configLoadInterrupted }) => {
+        void (async () => {
+          const shouldUseFullFileDiff = await getUsingFullFileDiff();
+          this.completionProvider.updateUsingFullFileDiff(
+            shouldUseFullFileDiff,
           );
-        }
+          selectionManager.updateUsingFullFileDiff(shouldUseFullFileDiff);
+
+          await this.updateNextEditState(context);
+
+          if (configLoadInterrupted) {
+            // Show error in status bar
+            setupStatusBar(undefined, undefined, true);
+          } else if (newConfig) {
+            setupStatusBar(undefined, undefined, false);
+
+            registerAllCodeLensProviders(
+              context,
+              this.verticalDiffManager.fileUriToCodeLens,
+              newConfig,
+            );
+          }
+        })();
       },
     );
 
@@ -418,27 +422,23 @@ export class VsCodeExtension {
 
     // Listen for file saving - use global file watcher so that changes
     // from outside the window are also caught
-    fs.watchFile(getConfigJsonPath(), { interval: 1000 }, async (stats) => {
+    fs.watchFile(getConfigJsonPath(), { interval: 1000 }, (stats) => {
       if (stats.size === 0) {
         return;
       }
-      await this.configHandler.reloadConfig(
+      void this.configHandler.reloadConfig(
         "Global JSON config updated - fs file watch",
       );
     });
 
-    fs.watchFile(
-      getConfigYamlPath("vscode"),
-      { interval: 1000 },
-      async (stats) => {
-        if (stats.size === 0) {
-          return;
-        }
-        await this.configHandler.reloadConfig(
-          "Global YAML config updated - fs file watch",
-        );
-      },
-    );
+    fs.watchFile(getConfigYamlPath("vscode"), { interval: 1000 }, (stats) => {
+      if (stats.size === 0) {
+        return;
+      }
+      void this.configHandler.reloadConfig(
+        "Global YAML config updated - fs file watch",
+      );
+    });
 
     fs.watchFile(getConfigTsPath(), { interval: 1000 }, (stats) => {
       if (stats.size === 0) {
@@ -540,7 +540,7 @@ export class VsCodeExtension {
     // When GitHub sign-in status changes, reload config
     vscode.authentication.onDidChangeSessions(async (e) => {
       if (e.provider.id === "github") {
-        this.configHandler.reloadConfig("Github sign-in status changed");
+        void this.configHandler.reloadConfig("Github sign-in status changed");
       }
     });
 
@@ -557,8 +557,8 @@ export class VsCodeExtension {
     });
 
     // Refresh index when branch is changed
-    void this.ide.getWorkspaceDirs().then((dirs) =>
-      dirs.forEach(async (dir) => {
+    void this.ide.getWorkspaceDirs().then(async (dirs) => {
+      for (const dir of dirs) {
         const repo = await this.ide.getRepo(dir);
         if (repo) {
           repo.state.onDidChange(() => {
@@ -578,8 +578,8 @@ export class VsCodeExtension {
             }
           });
         }
-      }),
-    );
+      }
+    });
 
     // Register a content provider for the readonly virtual documents
     const documentContentProvider = new (class

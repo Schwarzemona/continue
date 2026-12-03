@@ -1,10 +1,8 @@
 import { ArrowPathIcon, FlagIcon } from "@heroicons/react/24/outline";
-import { DISCUSSIONS_LINK, GITHUB_LINK } from "core/util/constants";
 import { useContext, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useRouteError } from "react-router-dom";
-import { Button, SecondaryButton } from "../components";
-import { GithubIcon } from "../components/svg/GithubIcon";
+import { Button } from "../components";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 import { newSession } from "../redux/slices/sessionSlice";
 
@@ -45,7 +43,7 @@ const ErrorPage: React.FC = () => {
           localStorage.removeItem("inputHistory_chat");
           // localStorage.removeItem("showTutorialCard");
           // localStorage.removeItem("onboardingStatus");
-          navigate("/");
+          void navigate("/");
         }}
       >
         {initialLoad ? (
