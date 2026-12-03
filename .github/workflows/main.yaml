@@ -301,7 +301,6 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     needs:
-      - track-rerun
       - prettier-check
       - core-checks
       - gui-checks
@@ -318,9 +317,6 @@ jobs:
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1 (2026-08-21)
         with:
           jobs: ${{ toJSON(needs) }}
-          # track-rerun は job レベルの if (github.run_attempt > 1) により
-          # 初回実行では常に skipped になる。skipped を red と数えないよう許可する。
-          allowed-skips: track-rerun
 
   # versionCheck.js の不変条件（stable リリースで minor は偶数）を push 時に検証。
   # 奇数 minor が Branch_main に入っていた場合、このジョブが失敗して
