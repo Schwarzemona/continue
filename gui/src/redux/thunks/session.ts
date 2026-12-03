@@ -235,8 +235,10 @@ export const saveCurrentSession = createAsyncThunk<
           }
         }
       }
-      // Fallbacks if above doesn't work out or session titles disabled
-      if (title === NEW_SESSION_TITLE) {
+      // Fallbacks if above doesn't work out or session titles disabled.
+      // generateTitle が false の保存(ツールループ中の自動圧縮前保存など)では
+      // 暫定タイトルを確定しない。後続の最終保存で正規のタイトルを生成させる
+      if (title === NEW_SESSION_TITLE && generateTitle) {
         title = getChatTitleFromMessage(session.history[0].message);
       }
     }
@@ -253,10 +255,17 @@ export const saveCurrentSession = createAsyncThunk<
       title = NEW_SESSION_TITLE;
     }
 
+    // 保存ごとに現在の窓から再計算すると、セッション開始後に履歴の
+    // フォルダ記載が窓の変化で書き換わる。既に保存済みならそれを維持する
+    const savedWorkspaceDirectory = session.allSessionMetadata.find(
+      (m) => m.sessionId === session.id,
+    )?.workspaceDirectory;
+
     const updatedSession: Session = {
       sessionId: session.id,
       title,
-      workspaceDirectory: window.workspacePaths?.[0] || "",
+      workspaceDirectory:
+        savedWorkspaceDirectory || window.workspacePaths?.[0] || "",
       history: session.history,
       mode: session.mode,
       chatModelTitle: selectedChatModel?.title ?? null,
