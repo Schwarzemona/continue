@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useCallback, useContext, useState } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 import { isJetBrains } from "../util";

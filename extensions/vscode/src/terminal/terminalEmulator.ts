@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /* Terminal emulator - commented because node-pty is causing problems. */
 
 import * as os from "node:os";

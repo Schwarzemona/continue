@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 exports named members.
 import { QueryMatch } from "web-tree-sitter";
 

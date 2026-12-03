@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Valid config tab names
 export type ConfigTab =
   "models" | "rules" | "tools" | "configs" | "indexing" | "settings" | "help";

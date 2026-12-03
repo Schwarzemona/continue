@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import styled from "styled-components";
 import { CloseButton, defaultBorderRadius, vscInputBackground } from ".";

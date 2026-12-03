@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { DeprecationBanner } from "../../components/DeprecationBanner";

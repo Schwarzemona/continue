@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export function parseHexColor(hexColor: string): {
   r: number;
   g: number;

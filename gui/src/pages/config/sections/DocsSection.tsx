@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useDispatch } from "react-redux";
 import AddDocsDialog from "../../../components/dialogs/AddDocsDialog";
 import { Card } from "../../../components/ui";

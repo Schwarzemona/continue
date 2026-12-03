@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Browser-compatible exports (excludes RegistryClient which uses Node.js APIs)
 export * from "./converter.js";
 export * from "./interfaces/index.js";

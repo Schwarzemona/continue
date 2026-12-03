@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { COUNT_COMPLETION_REJECTED_AFTER } from "../../util/parameters";
 
 import { AutocompleteOutcome } from "./types";

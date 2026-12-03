@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ctxItemToRifWithContents } from "core/commands/util";
 import { memo, useMemo, useRef } from "react";
 import Markdown, { type Components, type ExtraProps } from "react-markdown";

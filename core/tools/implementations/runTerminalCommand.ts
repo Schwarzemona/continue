@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import iconv from "iconv-lite";
 import childProcess from "node:child_process";
 import os from "node:os";

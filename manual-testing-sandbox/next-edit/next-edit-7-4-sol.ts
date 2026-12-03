@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Refactored event processing system with proper separation of concerns
 // Solution for next-edit-7-4.ts
 

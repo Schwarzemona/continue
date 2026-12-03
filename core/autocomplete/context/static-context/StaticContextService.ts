@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import path from "path";
 import { pathToFileURL } from "url";
 // web-tree-sitter 0.27 exports named members and renames `SyntaxNode` to `Node`.

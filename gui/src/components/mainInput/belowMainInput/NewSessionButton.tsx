@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import styled from "styled-components";
 import { defaultBorderRadius, lightGray, vscForeground } from "../..";
 import { getFontSize } from "../../../util";

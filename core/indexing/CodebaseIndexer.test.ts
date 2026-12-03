@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /* lint is not useful for test classes */
 import { jest } from "@jest/globals";
 import { execSync } from "node:child_process";

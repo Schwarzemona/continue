@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * This is an experimental copy of `prepackage.js` that will attempt to build the extension in a fully cross-platform way.
  * This is not what we use for real builds.

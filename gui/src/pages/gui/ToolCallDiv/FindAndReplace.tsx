@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { ApplyState } from "core";
 import { trimEmptyLines } from "core/edit/searchAndReplace/findAndReplaceUtils";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { cn } from "../../util/cn";
 
 interface CardProps extends React.ComponentProps<"div"> {

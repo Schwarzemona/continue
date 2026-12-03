@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export const DEFAULT_SYSTEM_MESSAGES_URL =
   "https://github.com/Schwarzemona/continue/blob/Branch_main/core/llm/defaultSystemMessages.ts";
 

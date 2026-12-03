@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EXTENSION_NAME } from "core/util/constants";
 // @ts-ignore
 import * as vscode from "vscode";

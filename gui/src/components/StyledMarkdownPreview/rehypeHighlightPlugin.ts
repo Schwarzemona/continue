@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Feel free to add more!
 // See gui/node_modules/highlight.js/lib/languages for the full available list
 import clojure from "highlight.js/lib/languages/clojure";

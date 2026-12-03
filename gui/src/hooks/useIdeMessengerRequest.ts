@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { FromWebviewProtocol } from "core/protocol";
 import type { SuccessWebviewSingleMessage } from "core/protocol/util";
 import { useContext, useEffect, useState } from "react";

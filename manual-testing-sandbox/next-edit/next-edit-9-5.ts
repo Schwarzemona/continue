@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // A messy e-commerce product management system with tangled responsibilities
 // Difficulty: 5/5
 

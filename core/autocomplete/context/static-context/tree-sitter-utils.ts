@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs/promises";
 // web-tree-sitter 0.27 exports named members, renames `SyntaxNode` to `Node`, and
 // exposes the parser's language through the `language` property.

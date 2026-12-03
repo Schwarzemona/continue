@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { distance } from "fastest-levenshtein";
 
 import { ChatMessage } from "../index.js";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { RenderOptions, RenderResult } from "@testing-library/react";
 import { act, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

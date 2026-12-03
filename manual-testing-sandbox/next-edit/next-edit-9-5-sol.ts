@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Clean implementation of e-commerce product management system
 // Following SOLID principles
 

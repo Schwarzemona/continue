@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { BlockType, ConfigResult, ModelRole } from "@continuedev/config-yaml";
 import { ToolPolicy } from "@continuedev/terminal-security";
 

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export enum BuiltInToolNames {
   ReadFile = "read_file",
   ReadFileRange = "read_file_range",

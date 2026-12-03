@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export { codebaseTool } from "./codebaseTool";
 export { countLinesTool } from "./countLines";
 export { createDirTool } from "./createDir";

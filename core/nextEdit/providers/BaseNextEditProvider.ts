@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as path from "path";
 import { v4 as uuidv4 } from "uuid";
 

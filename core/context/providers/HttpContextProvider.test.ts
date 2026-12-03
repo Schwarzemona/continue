@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Tests for HttpContextProvider - specifically testing the fix for v1.0.19
  * where missing or null uri fields in server responses caused TypeErrors.

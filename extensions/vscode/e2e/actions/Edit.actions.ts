@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { TextEditor, WebView } from "vscode-extension-tester";
 
 import { EditSelectors } from "../selectors/Edit.selectors";

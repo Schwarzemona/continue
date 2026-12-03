@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChevronDownIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { ToolTip } from "./gui/Tooltip";
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "./ui";

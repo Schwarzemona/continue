@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Tree } from "web-tree-sitter";
 import { DocumentHistoryTracker } from "./DocumentHistoryTracker";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { IndexingStatus } from "core";
 import { useMemo } from "react";
 import { useDispatch } from "react-redux";

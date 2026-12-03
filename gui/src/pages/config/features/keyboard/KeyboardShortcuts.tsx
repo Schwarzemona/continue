@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useMemo } from "react";
 import Shortcut from "../../../../components/gui/Shortcut";
 import { isJetBrains } from "../../../../util";

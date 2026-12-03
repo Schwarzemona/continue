@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * I'm disabling this rule for the entire file under the assumption
  * that this is a one-time migration script. I'm expecting this

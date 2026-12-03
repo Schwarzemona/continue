@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "@jest/globals";
 import { AssistantUnrolled } from "../schemas/index.js";
 import { mergeUnrolledAssistants } from "./merge.js";

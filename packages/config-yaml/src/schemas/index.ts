@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as z from "zod";
 import { commonModelSlugs } from "./commonSlugs.js";
 import { mcpServerSchema, partialMcpServerSchema } from "./mcp/index.js";
