@@ -12,6 +12,7 @@ import dotenv from "dotenv";
 import { IdeType, SerializedContinueConfig } from "../";
 import { defaultConfig } from "../config/default";
 import Types from "../config/types";
+import { localPathToUri } from "./pathToUri";
 
 dotenv.config();
 
@@ -411,9 +412,9 @@ export function readAllGlobalPromptFiles(
     if (stats.isDirectory()) {
       const nestedPromptFiles = readAllGlobalPromptFiles(filepath);
       promptFiles.push(...nestedPromptFiles);
-    } else if (file.endsWith(".prompt")) {
+    } else if (file.endsWith(".prompt") || file.endsWith(".md")) {
       const content = fs.readFileSync(filepath, "utf8");
-      promptFiles.push({ path: filepath, content });
+      promptFiles.push({ path: localPathToUri(filepath), content });
     }
   });
 
