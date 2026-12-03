@@ -131,6 +131,7 @@ core/autocomplete/util/AutocompleteLoggingService.ts
 core/config/ConfigHandler.ts
 core/config/load.ts
 core/config/loadContextProviders.vitest.ts
+core/config/markdown/loadMarkdownRules.ts
 core/config/migrateSharedConfig.ts
 core/config/profile/doLoadConfig.ts
 core/config/profile/doLoadConfig.vitest.ts
@@ -608,6 +609,7 @@ gui/src/redux/thunks/session.ts
 gui/src/redux/thunks/streamNormalInput.ts
 gui/src/redux/thunks/streamResponse_toolCalls.test.ts
 gui/src/redux/thunks/streamResponse.test.ts
+gui/src/redux/util/constructMessages.test.ts
 gui/src/redux/util/constructMessages.ts
 gui/src/redux/util/index.test.ts
 gui/src/redux/util/index.ts
@@ -709,8 +711,10 @@ SECURITY.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
 AGENTS.md
+core/config/markdown/loadMarkdownRules.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
 core/eslint.config.js
+core/promptFiles/getPromptFiles.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
 core/tools/definitions/getErrors.ts
@@ -742,6 +746,7 @@ gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/redux/thunks/autoCompaction.test.ts
+gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
 packages/continue-sdk/typescript/.gitignore
