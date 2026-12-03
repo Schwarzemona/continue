@@ -7,14 +7,20 @@ import { IdeMessengerContext } from "../context/IdeMessenger";
 /**
  * Generic hook for making IDE messenger requests with automatic error handling and refresh capability
  */
+// メッセージ種別+入力ごとの結果キャッシュ。コードブロックのツールバーのように
+// 再マウントされやすい場所で、前回結果を即座に復元して
+// ボタン(作成/適用)のちらつきを防ぐ
+const responseCache = new Map<string, unknown>();
+
 export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
   messageType: T,
   data: FromWebviewProtocol[T][0] | null,
 ) {
   const ideMessenger = useContext(IdeMessengerContext);
+  const cacheKey = `${String(messageType)}:${JSON.stringify(data ?? null)}`;
   const [result, setResult] = useState<
     SuccessWebviewSingleMessage<FromWebviewProtocol[T][1]>["content"] | null
-  >(null);
+  >(() => (responseCache.get(cacheKey) ?? null) as never);
   const [isLoading, setIsLoading] = useState(false);
 
   async function makeRequest() {
@@ -28,6 +34,7 @@ export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
       const response = await ideMessenger.request(messageType, data);
       if (response.status === "success") {
         setResult(response.content);
+        responseCache.set(cacheKey, response.content);
       } else {
         console.error(`Error in ${messageType} request:`, response.error);
         setResult(null);

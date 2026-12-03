@@ -245,6 +245,10 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
   }, [props.itemIndex, history, allSymbols]);
   const pastFileInfoRef = useUpdatingRef(pastFileInfo);
   const itemIndexRef = useUpdatingRef(props.itemIndex);
+  // components の閉環から最新の props を読むための参照。
+  // components の同一性を安定させ、ストリーミング中の再マウント
+  // (スクロール位置消失・ちらつき・再ハイライト)を防ぐ
+  const propsRef = useUpdatingRef(props);
 
   const codeblockStreamIds = useRef<string[]>([]);
 
@@ -255,103 +259,109 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
     [props.source],
   );
 
-  const components: Components = {
-    a: ({ ...aProps }) => {
-      return (
-        <ToolTip place="top" className="m-0 p-0" content={aProps.href}>
-          <a href={aProps.href} target="_blank" className="hover:underline">
-            {aProps.children}
-          </a>
-        </ToolTip>
-      );
-    },
-    // `data-*` は HTML 要素の既定 props 型に含まれないため、任意 props を
-    // 許容する型で受け取る（hast から hProperties 経由で渡される値）。
-    pre: (preProps: Record<string, any> & ExtraProps) => {
-      const codeBlockIndex = preProps["data-codeblockindex"];
-
-      const preChild = Array.isArray(preProps.children)
-        ? preProps.children[0]
-        : preProps.children;
-      const preChildProps = preChild?.props ?? {};
-      const { className, range } = preChildProps;
-
-      const relativeFilePath = preChildProps["data-relativefilepath"];
-      const codeBlockContent = preChildProps["data-codeblockcontent"];
-
-      if (!props.isRenderingInStepContainer) {
-        return <SyntaxHighlightedPre {...preProps} />;
-      }
-
-      const language = getLanguageFromClassName(className);
-
-      const isLastCodeblock = preChildProps["data-islastcodeblock"];
-
-      if (codeblockStreamIds.current[codeBlockIndex] === undefined) {
-        codeblockStreamIds.current[codeBlockIndex] = uuidv4();
-      }
-
-      return (
-        <StepContainerPreToolbar
-          showToolCallStatusIcon={props.showToolCallStatusIcon}
-          codeBlockContent={codeBlockContent}
-          codeBlockIndex={codeBlockIndex}
-          codeBlockStreamId={codeblockStreamIds.current[codeBlockIndex]} // ignored if toolCallId stream state is found
-          disableManualApply={props.disableManualApply}
-          expanded={props.expandCodeblocks}
-          forceToolCallId={props.toolCallId}
-          isLastCodeblock={isLastCodeblock}
-          itemIndex={itemIndexRef.current}
-          language={language}
-          range={range}
-          relativeFilepath={relativeFilePath}
-          collapsible={props.collapsible}
-        >
-          <SyntaxHighlightedPre {...preProps} />
-        </StepContainerPreToolbar>
-      );
-    },
-    code: ({ ...codeProps }) => {
-      const content = getCodeChildrenContent(codeProps.children);
-
-      if (content) {
-        const { symbols, rifs } = pastFileInfoRef.current;
-
-        const matchedSymbolOrFile = matchCodeToSymbolOrFile(
-          content,
-          symbols,
-          rifs,
+  // 同一性を安定させるため useMemo で包む。無造作に再生成すると
+  // react-markdown のカスタム型が変わり、ソース更新ごとに
+  // コードブロック全体が再マウントされる
+  const components: Components = useMemo(
+    () => ({
+      a: ({ ...aProps }) => {
+        return (
+          <ToolTip place="top" className="m-0 p-0" content={aProps.href}>
+            <a href={aProps.href} target="_blank" className="hover:underline">
+              {aProps.children}
+            </a>
+          </ToolTip>
         );
-        if (matchedSymbolOrFile) {
-          if (isSymbolNotRif(matchedSymbolOrFile)) {
-            return (
-              <SymbolLink content={content} symbol={matchedSymbolOrFile} />
-            );
-          } else {
-            return <FilenameLink rif={matchedSymbolOrFile} />;
+      },
+      // `data-*` は HTML 要素の既定 props 型に含まれないため、任意 props を
+      // 許容する型で受け取る（hast から hProperties 経由で渡される値）。
+      pre: (preProps: Record<string, any> & ExtraProps) => {
+        const codeBlockIndex = preProps["data-codeblockindex"];
+
+        const preChild = Array.isArray(preProps.children)
+          ? preProps.children[0]
+          : preProps.children;
+        const preChildProps = preChild?.props ?? {};
+        const { className, range } = preChildProps;
+
+        const relativeFilePath = preChildProps["data-relativefilepath"];
+        const codeBlockContent = preChildProps["data-codeblockcontent"];
+
+        if (!propsRef.current.isRenderingInStepContainer) {
+          return <SyntaxHighlightedPre {...preProps} />;
+        }
+
+        const language = getLanguageFromClassName(className);
+
+        const isLastCodeblock = preChildProps["data-islastcodeblock"];
+
+        if (codeblockStreamIds.current[codeBlockIndex] === undefined) {
+          codeblockStreamIds.current[codeBlockIndex] = uuidv4();
+        }
+
+        return (
+          <StepContainerPreToolbar
+            showToolCallStatusIcon={propsRef.current.showToolCallStatusIcon}
+            codeBlockContent={codeBlockContent}
+            codeBlockIndex={codeBlockIndex}
+            codeBlockStreamId={codeblockStreamIds.current[codeBlockIndex]} // ignored if toolCallId stream state is found
+            disableManualApply={propsRef.current.disableManualApply}
+            expanded={propsRef.current.expandCodeblocks}
+            forceToolCallId={propsRef.current.toolCallId}
+            isLastCodeblock={isLastCodeblock}
+            itemIndex={itemIndexRef.current}
+            language={language}
+            range={range}
+            relativeFilepath={relativeFilePath}
+            collapsible={propsRef.current.collapsible}
+          >
+            <SyntaxHighlightedPre {...preProps} />
+          </StepContainerPreToolbar>
+        );
+      },
+      code: ({ ...codeProps }) => {
+        const content = getCodeChildrenContent(codeProps.children);
+
+        if (content) {
+          const { symbols, rifs } = pastFileInfoRef.current;
+
+          const matchedSymbolOrFile = matchCodeToSymbolOrFile(
+            content,
+            symbols,
+            rifs,
+          );
+          if (matchedSymbolOrFile) {
+            if (isSymbolNotRif(matchedSymbolOrFile)) {
+              return (
+                <SymbolLink content={content} symbol={matchedSymbolOrFile} />
+              );
+            } else {
+              return <FilenameLink rif={matchedSymbolOrFile} />;
+            }
           }
         }
-      }
-      if (codeProps.className?.includes("language-mermaid")) {
-        const codeText = String(codeProps.children || "");
-        return <MermaidBlock code={codeText} />;
-      }
-      return <code {...codeProps}>{codeProps.children}</code>;
-    },
-    img: ({ ...imgProps }) => {
-      return (
-        <SecureImageComponent
-          src={imgProps.src}
-          alt={imgProps.alt}
-          title={imgProps.title}
-          className={imgProps.className}
-        />
-      );
-    },
-  };
+        if (codeProps.className?.includes("language-mermaid")) {
+          const codeText = String(codeProps.children || "");
+          return <MermaidBlock code={codeText} />;
+        }
+        return <code {...codeProps}>{codeProps.children}</code>;
+      },
+      img: ({ ...imgProps }) => {
+        return (
+          <SecureImageComponent
+            src={imgProps.src}
+            alt={imgProps.alt}
+            title={imgProps.title}
+            className={imgProps.className}
+          />
+        );
+      },
+    }),
+    [],
+  );
 
   const uiConfig = useAppSelector(selectUIConfig);
-  const codeWrapState = uiConfig?.codeWrap ? "pre-wrap" : "pre";
+  const codeWrapState = (uiConfig?.codeWrap ?? true) ? "pre-wrap" : "pre";
 
   return (
     <StyledMarkdown

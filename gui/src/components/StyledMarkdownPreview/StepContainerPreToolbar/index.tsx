@@ -267,7 +267,8 @@ export function StepContainerPreToolbar({
       return <RunInTerminalButton command={codeBlockContent} />;
     }
 
-    if (isLoadingFileExists) {
+    // 結果が未確定の間だけボタンを隠す。既知ならリマウント中の再取得でも描画を維持する
+    if (isLoadingFileExists && fileExists === null) {
       return null;
     }
 
