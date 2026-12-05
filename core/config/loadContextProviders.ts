@@ -4,12 +4,8 @@ import {
 } from "@continuedev/config-yaml";
 import { IContextProvider, IdeType } from "..";
 import { contextProviderClassFromName } from "../context/providers";
-import CurrentFileContextProvider from "../context/providers/CurrentFileContextProvider";
-import DiffContextProvider from "../context/providers/DiffContextProvider";
 import DocsContextProvider from "../context/providers/DocsContextProvider";
-import FileContextProvider from "../context/providers/FileContextProvider";
 import ProblemsContextProvider from "../context/providers/ProblemsContextProvider";
-import RulesContextProvider from "../context/providers/RulesContextProvider";
 import TerminalContextProvider from "../context/providers/TerminalContextProvider";
 
 /*
@@ -30,14 +26,7 @@ export function loadConfigContextProviders(
   const providers: IContextProvider[] = [];
   const errors: ConfigValidationError[] = [];
 
-  const defaultProviders: IContextProvider[] = [
-    new FileContextProvider({}),
-    new CurrentFileContextProvider({}),
-    new DiffContextProvider({}),
-    new TerminalContextProvider({}),
-    new ProblemsContextProvider({}),
-    new RulesContextProvider({}),
-  ];
+  const defaultProviders: IContextProvider[] = [];
 
   // Add from config
   if (configContext) {

@@ -165,12 +165,12 @@ export function getContextProviderDropdownOptions(
 
     if (contextProviderMatches.length) {
       contextProviderMatches.push({
-        title: "さらに多くのコンテキストプロバイダーを追加",
+        title: "追加方法",
         type: "action",
         action: () => {
           ideMessenger.post(
             "openUrl",
-            "https://docs.continue.dev/customization/context-providers#built-in-context-providers",
+            "https://docs.continue.dev/customize/deep-dives/custom-providers",
           );
         },
         description: "",

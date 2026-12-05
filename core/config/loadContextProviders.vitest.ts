@@ -1,12 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { contextProviderClassFromName } from "../context/providers";
-import CurrentFileContextProvider from "../context/providers/CurrentFileContextProvider";
-import DiffContextProvider from "../context/providers/DiffContextProvider";
-import FileContextProvider from "../context/providers/FileContextProvider";
-import ProblemsContextProvider from "../context/providers/ProblemsContextProvider";
-import RulesContextProvider from "../context/providers/RulesContextProvider";
-import TerminalContextProvider from "../context/providers/TerminalContextProvider";
 import { BaseContextProvider } from "../context";
 import { loadConfigContextProviders } from "./loadContextProviders";
 
@@ -15,43 +9,16 @@ vi.mock("../context/providers", () => ({
   contextProviderClassFromName: vi.fn(),
 }));
 
-// Mock all provider classes
-vi.mock("../context/providers/CurrentFileContextProvider", () => {
-  const MockCurrentFileContextProvider = vi.fn().mockImplementation(function (
+vi.mock("../context/providers/DocsContextProvider", () => {
+  const MockDocsContextProvider = vi.fn().mockImplementation(function (
     this: any,
     options: any,
   ) {
-    this.description = { title: "current-file" };
+    this.description = { title: "docs" };
     this.options = options;
   });
-  (MockCurrentFileContextProvider as any).description = {
-    title: "current-file",
-  };
-  return { default: MockCurrentFileContextProvider };
-});
-
-vi.mock("../context/providers/DiffContextProvider", () => {
-  const MockDiffContextProvider = vi.fn().mockImplementation(function (
-    this: any,
-    options: any,
-  ) {
-    this.description = { title: "diff" };
-    this.options = options;
-  });
-  (MockDiffContextProvider as any).description = { title: "diff" };
-  return { default: MockDiffContextProvider };
-});
-
-vi.mock("../context/providers/FileContextProvider", () => {
-  const MockFileContextProvider = vi.fn().mockImplementation(function (
-    this: any,
-    options: any,
-  ) {
-    this.description = { title: "file" };
-    this.options = options;
-  });
-  (MockFileContextProvider as any).description = { title: "file" };
-  return { default: MockFileContextProvider };
+  (MockDocsContextProvider as any).description = { title: "docs" };
+  return { default: MockDocsContextProvider };
 });
 
 vi.mock("../context/providers/ProblemsContextProvider", () => {
@@ -64,18 +31,6 @@ vi.mock("../context/providers/ProblemsContextProvider", () => {
   });
   (MockProblemsContextProvider as any).description = { title: "problems" };
   return { default: MockProblemsContextProvider };
-});
-
-vi.mock("../context/providers/RulesContextProvider", () => {
-  const MockRulesContextProvider = vi.fn().mockImplementation(function (
-    this: any,
-    options: any,
-  ) {
-    this.description = { title: "rules" };
-    this.options = options;
-  });
-  (MockRulesContextProvider as any).description = { title: "rules" };
-  return { default: MockRulesContextProvider };
 });
 
 vi.mock("../context/providers/TerminalContextProvider", () => {
@@ -102,97 +57,89 @@ const mockedContextProviderClassFromName = vi.mocked(
 const asProviderClass = (mock: unknown) =>
   mock as unknown as typeof BaseContextProvider;
 
+/** Helper that produces a mocked provider class with a fixed `description.title`. */
+function makeMockProviderClass(title: string) {
+  return vi.fn().mockImplementation(function (this: any, options: any) {
+    this.description = { title };
+    this.options = options;
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
 describe("loadConfigContextProviders", () => {
-  describe("with empty or undefined config", () => {
-    it("should return only default providers when config is undefined", () => {
-      const result = loadConfigContextProviders(undefined, false, "vscode");
+  it("returns no providers when config is undefined and hasDocs is false", () => {
+    const result = loadConfigContextProviders(undefined, false, "vscode");
 
-      expect(result.errors).toEqual([]);
-      expect(result.providers).toHaveLength(6);
-
-      // Verify all default providers are included
-      const providerTitles = result.providers.map((p) => p.description.title);
-      expect(providerTitles).toEqual(
-        expect.arrayContaining([
-          "file",
-          "current-file",
-          "diff",
-          "terminal",
-          "problems",
-          "rules",
-        ]),
-      );
-    });
-
-    it("should return only default providers when config is empty array", () => {
-      const result = loadConfigContextProviders([], false, "vscode");
-
-      expect(result.errors).toEqual([]);
-      expect(result.providers).toHaveLength(6);
-
-      const providerTitles = result.providers.map((p) => p.description.title);
-      expect(providerTitles).toEqual(
-        expect.arrayContaining([
-          "file",
-          "current-file",
-          "diff",
-          "terminal",
-          "problems",
-          "rules",
-        ]),
-      );
-    });
-
-    it("should exclude problems and terminal in jetbrains", () => {
-      const result = loadConfigContextProviders([], false, "jetbrains");
-
-      expect(result.errors).toEqual([]);
-      expect(result.providers).toHaveLength(4);
-
-      const providerTitles = result.providers.map((p) => p.description.title);
-      expect(providerTitles).toEqual(
-        expect.arrayContaining(["file", "current-file", "diff", "rules"]),
-      );
-    });
+    expect(result.errors).toEqual([]);
+    expect(result.providers).toHaveLength(0);
   });
 
-  it("should return default + docs when has docs is true", () => {
+  it("returns no providers when config is an empty array and hasDocs is false", () => {
+    const result = loadConfigContextProviders([], false, "vscode");
+
+    expect(result.errors).toEqual([]);
+    expect(result.providers).toHaveLength(0);
+  });
+
+  it("adds docs provider when hasDocs is true", () => {
     const result = loadConfigContextProviders([], true, "vscode");
 
     expect(result.errors).toEqual([]);
-    expect(result.providers).toHaveLength(7);
+    const titles = result.providers.map((p) => p.description.title);
+    expect(titles).toEqual(["docs"]);
+  });
 
-    const providerTitles = result.providers.map((p) => p.description.title);
-    expect(providerTitles).toEqual(
-      expect.arrayContaining([
-        "file",
-        "current-file",
-        "diff",
-        "terminal",
-        "problems",
-        "rules",
-        "docs",
-      ]),
+  it("does not duplicate docs when already present in config", () => {
+    const DocsClass = makeMockProviderClass("docs");
+    mockedContextProviderClassFromName.mockReturnValue(
+      asProviderClass(DocsClass),
     );
+
+    const config = [
+      { provider: "docs", name: "custom-docs", params: { someParam: 1 } },
+    ];
+
+    const result = loadConfigContextProviders(config, true, "vscode");
+
+    expect(result.errors).toEqual([]);
+    const docsProviders = result.providers.filter(
+      (p) => p.description.title === "docs",
+    );
+    expect(docsProviders).toHaveLength(1);
+    expect(DocsClass).toHaveBeenCalledWith({
+      name: "custom-docs",
+      someParam: 1,
+    });
+  });
+
+  it("excludes problems and terminal providers on jetbrains", () => {
+    mockedContextProviderClassFromName
+      .mockReturnValueOnce(asProviderClass(makeMockProviderClass("problems")))
+      .mockReturnValueOnce(asProviderClass(makeMockProviderClass("terminal")))
+      .mockReturnValueOnce(asProviderClass(makeMockProviderClass("diff")));
+
+    const config = [
+      { provider: "problems", name: "problems", params: {} },
+      { provider: "terminal", name: "terminal", params: {} },
+      { provider: "diff", name: "diff", params: {} },
+    ];
+
+    const result = loadConfigContextProviders(config, false, "jetbrains");
+
+    expect(result.errors).toEqual([]);
+    const titles = result.providers.map((p) => p.description.title);
+    expect(titles).toEqual(["diff"]);
   });
 });
 
-describe("with valid config", () => {
-  it("should load providers from config with correct parameters", () => {
-    const mockProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "custom-provider" };
-      this.options = options;
-    });
-
+describe("loadConfigContextProviders with valid config", () => {
+  it("instantiates a configured provider with its params", () => {
+    const MockProvider = makeMockProviderClass("custom-provider");
     mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockProvider),
+      asProviderClass(MockProvider),
     );
 
     const config = [
@@ -212,56 +159,38 @@ describe("with valid config", () => {
     expect(mockedContextProviderClassFromName).toHaveBeenCalledWith(
       "custom-provider",
     );
-    expect(mockProvider).toHaveBeenCalledWith({
+    expect(MockProvider).toHaveBeenCalledWith({
       name: "my-custom-provider",
       apiKey: "test-key",
       baseUrl: "https://api.example.com",
     });
 
-    // Should have custom provider + all defaults
-    expect(result.providers).toHaveLength(7);
-
-    const customProvider = result.providers.find(
-      (p) => p.description.title === "custom-provider",
-    );
-    expect(customProvider).toBeDefined();
-    expect((customProvider as any)?.options).toEqual({
+    expect(result.providers).toHaveLength(1);
+    const custom = result.providers[0] as any;
+    expect(custom.description.title).toBe("custom-provider");
+    expect(custom.options).toEqual({
       name: "my-custom-provider",
       apiKey: "test-key",
       baseUrl: "https://api.example.com",
     });
   });
 
-  it("should handle multiple providers in config", () => {
-    const mockProvider1 = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "provider-1" };
-      this.options = options;
-    });
-
-    const mockProvider2 = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "provider-2" };
-      this.options = options;
-    });
-
+  it("loads multiple configured providers in order", () => {
+    const P1 = makeMockProviderClass("provider-1");
+    const P2 = makeMockProviderClass("provider-2");
     mockedContextProviderClassFromName
-      .mockReturnValueOnce(asProviderClass(mockProvider1))
-      .mockReturnValueOnce(asProviderClass(mockProvider2));
+      .mockReturnValueOnce(asProviderClass(P1))
+      .mockReturnValueOnce(asProviderClass(P2));
 
     const config = [
       {
         provider: "provider-1",
-        name: "first-provider",
+        name: "first",
         params: { setting1: "value1" },
       },
       {
         provider: "provider-2",
-        name: "second-provider",
+        name: "second",
         params: { setting2: "value2" },
       },
     ];
@@ -269,36 +198,25 @@ describe("with valid config", () => {
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([]);
-    expect(result.providers).toHaveLength(8); // 2 custom + 6 defaults
-
-    expect(mockProvider1).toHaveBeenCalledWith({
-      name: "first-provider",
-      setting1: "value1",
-    });
-
-    expect(mockProvider2).toHaveBeenCalledWith({
-      name: "second-provider",
-      setting2: "value2",
-    });
+    expect(result.providers).toHaveLength(2);
+    expect(result.providers.map((p) => p.description.title)).toEqual([
+      "provider-1",
+      "provider-2",
+    ]);
+    expect(P1).toHaveBeenCalledWith({ name: "first", setting1: "value1" });
+    expect(P2).toHaveBeenCalledWith({ name: "second", setting2: "value2" });
   });
 
-  it("should handle config with empty params", () => {
-    const mockProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "no-params-provider" };
-      this.options = options;
-    });
-
+  it("passes empty options when config params are empty", () => {
+    const MockProvider = makeMockProviderClass("no-params-provider");
     mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockProvider),
+      asProviderClass(MockProvider),
     );
 
     const config = [
       {
         provider: "no-params-provider",
-        name: "simple-provider",
+        name: "simple",
         params: {},
       },
     ];
@@ -306,48 +224,35 @@ describe("with valid config", () => {
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([]);
-    expect(mockProvider).toHaveBeenCalledWith({
-      name: "simple-provider",
-    });
+    expect(MockProvider).toHaveBeenCalledWith({ name: "simple" });
   });
 
-  it("should handle config without params property", () => {
-    const mockProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "provider-without-params" };
-      this.options = options;
-    });
-
+  it("handles config without a params property", () => {
+    const MockProvider = makeMockProviderClass("provider-without-params");
     mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockProvider),
+      asProviderClass(MockProvider),
     );
 
     const config = [
       {
         provider: "provider-without-params",
-        name: "minimal-provider",
-      } as any, // Cast to bypass type checking for test
+        name: "minimal",
+      } as any,
     ];
 
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([]);
-    expect(mockProvider).toHaveBeenCalledWith({
-      name: "minimal-provider",
-    });
+    expect(MockProvider).toHaveBeenCalledWith({ name: "minimal" });
   });
-});
 
-describe("error handling", () => {
-  it("should add error for unknown provider", () => {
+  it("treats unknown configured provider as an error and skips it", () => {
     mockedContextProviderClassFromName.mockReturnValue(undefined);
 
     const config = [
       {
         provider: "unknown-provider",
-        name: "test-provider",
+        name: "test",
         params: {},
       },
     ];
@@ -360,57 +265,33 @@ describe("error handling", () => {
         message: "Unknown context provider unknown-provider",
       },
     ]);
-
-    // Should still have default providers
-    expect(result.providers).toHaveLength(6);
+    expect(result.providers).toHaveLength(0);
     expect(mockedContextProviderClassFromName).toHaveBeenCalledWith(
       "unknown-provider",
     );
   });
 
-  it("should handle multiple unknown providers", () => {
+  it("records an error for each unknown configured provider", () => {
     mockedContextProviderClassFromName.mockReturnValue(undefined);
 
     const config = [
-      {
-        provider: "unknown-1",
-        name: "test-1",
-        params: {},
-      },
-      {
-        provider: "unknown-2",
-        name: "test-2",
-        params: {},
-      },
+      { provider: "unknown-1", name: "a", params: {} },
+      { provider: "unknown-2", name: "b", params: {} },
     ];
 
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([
-      {
-        fatal: false,
-        message: "Unknown context provider unknown-1",
-      },
-      {
-        fatal: false,
-        message: "Unknown context provider unknown-2",
-      },
+      { fatal: false, message: "Unknown context provider unknown-1" },
+      { fatal: false, message: "Unknown context provider unknown-2" },
     ]);
-
-    expect(result.providers).toHaveLength(6); // Only defaults
+    expect(result.providers).toHaveLength(0);
   });
 
-  it("should handle mix of valid and invalid providers", () => {
-    const mockValidProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "valid-provider" };
-      this.options = options;
-    });
-
+  it("loads configured providers that resolve and skips unknown ones", () => {
+    const MockValid = makeMockProviderClass("valid-provider");
     mockedContextProviderClassFromName
-      .mockReturnValueOnce(asProviderClass(mockValidProvider))
+      .mockReturnValueOnce(asProviderClass(MockValid))
       .mockReturnValueOnce(undefined);
 
     const config = [
@@ -419,160 +300,31 @@ describe("error handling", () => {
         name: "valid",
         params: { key: "value" },
       },
-      {
-        provider: "invalid-provider",
-        name: "invalid",
-        params: {},
-      },
+      { provider: "invalid-provider", name: "invalid", params: {} },
     ];
 
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([
-      {
-        fatal: false,
-        message: "Unknown context provider invalid-provider",
-      },
+      { fatal: false, message: "Unknown context provider invalid-provider" },
     ]);
-
-    // Should have valid provider + defaults
-    expect(result.providers).toHaveLength(7);
-    expect(mockValidProvider).toHaveBeenCalledWith({
-      name: "valid",
-      key: "value",
-    });
+    expect(result.providers).toHaveLength(1);
+    expect(MockValid).toHaveBeenCalledWith({ name: "valid", key: "value" });
   });
 });
 
-describe("default provider merging", () => {
-  it("should not duplicate providers when config matches defaults", () => {
-    // Mock FileContextProvider to be returned by contextProviderClassFromName
-    mockedContextProviderClassFromName.mockReturnValue(FileContextProvider);
-
-    const config = [
-      {
-        provider: "file",
-        name: "custom-file-provider",
-        params: { maxFiles: 100 },
-      },
-    ];
-
-    const result = loadConfigContextProviders(config, false, "vscode");
-
-    expect(result.errors).toEqual([]);
-
-    // Should have configured file provider + other defaults (not duplicate file)
-    expect(result.providers).toHaveLength(6);
-
-    const fileProviders = result.providers.filter(
-      (p) => p.description.title === "file",
-    );
-    expect(fileProviders).toHaveLength(1);
-
-    // The configured one should be used (with custom params)
-    expect(FileContextProvider).toHaveBeenCalledWith({
-      name: "custom-file-provider",
-      maxFiles: 100,
-    });
-  });
-
-  it("should add default providers not present in config", () => {
-    const mockCustomProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "custom-only" };
-      this.options = options;
-    });
-
-    mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockCustomProvider),
-    );
-
-    const config = [
-      {
-        provider: "custom-only",
-        name: "custom",
-        params: {},
-      },
-    ];
-
-    const result = loadConfigContextProviders(config, false, "vscode");
-
-    expect(result.errors).toEqual([]);
-    expect(result.providers).toHaveLength(7); // 1 custom + 6 defaults
-
-    // All defaults should be present
-    const providerTitles = result.providers.map((p) => p.description.title);
-    expect(providerTitles).toEqual(
-      expect.arrayContaining([
-        "custom-only",
-        "file",
-        "current-file",
-        "diff",
-        "terminal",
-        "problems",
-        "rules",
-      ]),
-    );
-  });
-
-  it("should preserve order with configured providers first", () => {
-    const mockProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "custom-provider" };
-      this.options = options;
-    });
-
-    mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockProvider),
-    );
-
-    const config = [
-      {
-        provider: "custom-provider",
-        name: "custom",
-        params: {},
-      },
-    ];
-
-    const result = loadConfigContextProviders(config, false, "vscode");
-
-    expect(result.providers[0].description.title).toBe("custom-provider");
-
-    // Rest should be defaults in their original order
-    const defaultTitles = result.providers
-      .slice(1)
-      .map((p) => p.description.title);
-    expect(defaultTitles).toEqual([
-      "file",
-      "current-file",
-      "diff",
-      "terminal",
-      "problems",
-      "rules",
-    ]);
-  });
-});
-
-describe("edge cases", () => {
-  it("should handle provider constructor throwing error", () => {
-    const mockProvider = vi.fn().mockImplementation(function () {
+describe("loadConfigContextProviders edge cases", () => {
+  it("rethrows constructor errors", () => {
+    const Failing = vi.fn().mockImplementation(function () {
       throw new Error("Provider construction failed");
     }) as any;
 
     mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockProvider),
+      asProviderClass(Failing),
     );
 
     const config = [
-      {
-        provider: "failing-provider",
-        name: "failing",
-        params: {},
-      },
+      { provider: "failing-provider", name: "failing", params: {} },
     ];
 
     expect(() => loadConfigContextProviders(config, false, "vscode")).toThrow(
@@ -580,40 +332,23 @@ describe("edge cases", () => {
     );
   });
 
-  it("should handle null provider class", () => {
+  it("reports an error when a config entry maps to a null provider class", () => {
     mockedContextProviderClassFromName.mockReturnValue(undefined);
 
-    const config = [
-      {
-        provider: "null-provider",
-        name: "null",
-        params: {},
-      },
-    ];
+    const config = [{ provider: "null-provider", name: "null", params: {} }];
 
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([
-      {
-        fatal: false,
-        message: "Unknown context provider null-provider",
-      },
+      { fatal: false, message: "Unknown context provider null-provider" },
     ]);
+    expect(result.providers).toHaveLength(0);
   });
 
-  it("should handle provider with same title as default but different implementation", () => {
-    // Mock a provider with same title as a default
-    const mockFileProvider = vi.fn().mockImplementation(function (
-      this: any,
-      options: any,
-    ) {
-      this.description = { title: "file" }; // Same title as FileContextProvider
-      this.options = options;
-      this.customProperty = "custom-implementation";
-    });
-
+  it("does not inject implicit providers; providers come only from config and docs flag", () => {
+    const FileCustom = makeMockProviderClass("file");
     mockedContextProviderClassFromName.mockReturnValue(
-      asProviderClass(mockFileProvider),
+      asProviderClass(FileCustom),
     );
 
     const config = [
@@ -627,42 +362,13 @@ describe("edge cases", () => {
     const result = loadConfigContextProviders(config, false, "vscode");
 
     expect(result.errors).toEqual([]);
-
-    // Should not duplicate - custom implementation should be used
-    const fileProviders = result.providers.filter(
-      (p) => p.description.title === "file",
-    );
-    expect(fileProviders).toHaveLength(1);
-
-    const fileProvider = fileProviders[0] as any;
-    expect(fileProvider.customProperty).toBe("custom-implementation");
+    expect(result.providers).toHaveLength(1);
+    const fileProvider = result.providers[0] as any;
+    expect(fileProvider.description.title).toBe("file");
+    expect(fileProvider.customProperty).toBeUndefined();
     expect(fileProvider.options).toEqual({
       name: "my-file-provider",
       customParam: "value",
     });
-  });
-});
-
-describe("provider instantiation", () => {
-  it("should call default provider constructors with empty options", () => {
-    loadConfigContextProviders([], false, "vscode");
-
-    expect(FileContextProvider).toHaveBeenCalledWith({});
-    expect(CurrentFileContextProvider).toHaveBeenCalledWith({});
-    expect(DiffContextProvider).toHaveBeenCalledWith({});
-    expect(TerminalContextProvider).toHaveBeenCalledWith({});
-    expect(ProblemsContextProvider).toHaveBeenCalledWith({});
-    expect(RulesContextProvider).toHaveBeenCalledWith({});
-  });
-
-  it("should call provider constructors exactly once per provider", () => {
-    loadConfigContextProviders([], false, "vscode");
-
-    expect(FileContextProvider).toHaveBeenCalledTimes(1);
-    expect(CurrentFileContextProvider).toHaveBeenCalledTimes(1);
-    expect(DiffContextProvider).toHaveBeenCalledTimes(1);
-    expect(TerminalContextProvider).toHaveBeenCalledTimes(1);
-    expect(ProblemsContextProvider).toHaveBeenCalledTimes(1);
-    expect(RulesContextProvider).toHaveBeenCalledTimes(1);
   });
 });
