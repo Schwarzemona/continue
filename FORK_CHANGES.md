@@ -723,6 +723,7 @@ core/context/providers/WebContextProvider.vitest.ts
 core/eslint.config.js
 core/llm/reasoningEfforts.ts
 core/llm/reasoningEfforts.vitest.ts
+core/llm/streamChatLogging.vitest.ts
 core/promptFiles/getPromptFiles.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
@@ -754,6 +755,7 @@ extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 FORK_CHANGES.md
 gui/eslint.config.js
+gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
