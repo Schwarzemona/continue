@@ -5,6 +5,10 @@ import { CLIENT_TOOLS_IMPLS } from "core/tools/builtIn";
 import { ContinueError, ContinueErrorReason } from "core/util/errors";
 
 import { callClientTool } from "../../util/clientTools/callClientTool";
+import {
+  acquireEditToolLock,
+  releaseEditToolLock,
+} from "../../util/clientTools/editToolQueue";
 import { selectSelectedChatModel } from "../slices/configSlice";
 import {
   acceptToolCall,
@@ -52,16 +56,34 @@ export const callToolById = createAsyncThunk<
   let error: ContinueError | undefined = undefined;
   let streamResponse: boolean;
 
+  // Serialize edit tools across concurrent tool calls so that each call reads
+  // the file contents after the previous edit's apply lifecycle has fully
+  // completed. The lock is released in handleApplyStateUpdate on "closed",
+  // in cancelToolCallThunk, or here when the tool responds immediately.
+  const isClientEditTool = CLIENT_TOOLS_IMPLS.some(
+    (toolName) => toolName === toolCallState.toolCall.function.name,
+  );
+  let editLockHeld = false;
+  if (isClientEditTool) {
+    await acquireEditToolLock(toolCallId);
+    editLockHeld = true;
+    const currentToolCallState = findToolCallById(
+      getState().session.history,
+      toolCallId,
+    );
+    if (currentToolCallState?.status !== "calling") {
+      // The tool call was canceled while waiting in the queue
+      releaseEditToolLock(toolCallId);
+      return;
+    }
+  }
+
   // IMPORTANT:
   // Errors that occur while calling tool call implementations
   // Are caught and passed in output as context items
   // Errors that occur outside specifically calling the tool
   // Should not be caught here - should be handled as normal stream errors
-  if (
-    CLIENT_TOOLS_IMPLS.find(
-      (toolName) => toolName === toolCallState.toolCall.function.name,
-    )
-  ) {
+  if (isClientEditTool) {
     // Tool is called on client side
     const {
       output: clientToolOutput,
@@ -121,6 +143,9 @@ export const callToolById = createAsyncThunk<
   }
 
   if (streamResponse) {
+    if (editLockHeld) {
+      releaseEditToolLock(toolCallId);
+    }
     if (error) {
       dispatch(
         errorToolCall({

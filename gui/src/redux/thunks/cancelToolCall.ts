@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
+import { releaseEditToolLock } from "../../util/clientTools/editToolQueue";
 import {
   cancelToolCall as cancelToolCallAction,
   updateToolCallOutput,
@@ -40,6 +41,10 @@ export const cancelToolCallThunk = createAsyncThunk<
 
   // Dispatch the actual cancel action
   dispatch(cancelToolCallAction({ toolCallId }));
+
+  // Release the serialized edit tool lock if the call was canceled before or
+  // during its apply lifecycle, so queued edit tool calls can proceed
+  releaseEditToolLock(toolCallId);
 
   void dispatch(streamResponseAfterToolCall({ toolCallId }));
 });

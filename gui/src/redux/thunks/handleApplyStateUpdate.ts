@@ -2,6 +2,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { ApplyState, ApplyToFilePayload } from "core";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
+import { releaseEditToolLock } from "../../util/clientTools/editToolQueue";
 import {
   selectApplyStateByToolCallId,
   selectToolCallById,
@@ -34,6 +35,12 @@ export const handleApplyStateUpdate = createAsyncThunk<
     } else {
       // chat or agent
       dispatch(updateApplyState(applyState));
+
+      // The apply lifecycle is over, so the serialized edit tool may release
+      // its lock and the next queued edit tool call can read new contents
+      if (applyState.toolCallId && applyState.status === "closed") {
+        releaseEditToolLock(applyState.toolCallId);
+      }
 
       // Handle apply status updates - use toolCallId from event payload
       if (applyState.toolCallId) {

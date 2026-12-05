@@ -1,7 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ApplyState, ApplyToFilePayload, ToolCallState } from "core";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, test, vi } from "vitest";
+import {
+  acquireEditToolLock,
+  releaseEditToolLock,
+} from "../../util/clientTools/editToolQueue";
 import {
   selectApplyStateByToolCallId,
   selectToolCallById,
@@ -663,4 +667,37 @@ describe("applyForEditTool", () => {
       }
     });
   });
+});
+
+test("handleApplyStateUpdate releases the edit tool lock when apply state is closed", async () => {
+  const mockDispatch = vi.fn();
+  const mockGetState = vi.fn(() => ({
+    session: { history: [], codeBlockApplyStates: { states: [] } },
+    config: { config: {} },
+  })) as any;
+  const mockExtra = {
+    ideMessenger: { post: vi.fn(), request: vi.fn() },
+  } as any;
+  vi.mocked(findToolCallById).mockReturnValue(undefined);
+
+  await acquireEditToolLock("edit-tool-call");
+
+  let nextAcquired = false;
+  const next = acquireEditToolLock("next-tool-call").then(() => {
+    nextAcquired = true;
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(nextAcquired).toBe(false);
+
+  const thunk = handleApplyStateUpdate({
+    streamId: "chat-stream",
+    toolCallId: "edit-tool-call",
+    status: "closed",
+    filepath: "test.txt",
+  });
+  await thunk(mockDispatch, mockGetState, mockExtra);
+
+  await next;
+  expect(nextAcquired).toBe(true);
+  releaseEditToolLock("next-tool-call");
 });
