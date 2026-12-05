@@ -761,6 +761,8 @@ gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/redux/thunks/autoCompaction.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
 gui/src/redux/thunks/streamNormalInput.test.ts
+gui/src/util/clientTools/editToolQueue.test.ts
+gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
 packages/continue-sdk/typescript/.gitignore
