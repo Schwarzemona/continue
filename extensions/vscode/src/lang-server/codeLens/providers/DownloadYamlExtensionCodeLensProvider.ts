@@ -22,7 +22,7 @@ export class DownloadYamlExtensionCodeLensProvider
     const docCodeLens: vscode.CodeLens = {
       range: new vscode.Range(0, 0, 0, 0),
       command: {
-        title: "📖 View Continue Reference",
+        title: "📖 Continueリファレンスを見る",
         command: "vscode.open",
         arguments: [vscode.Uri.parse("https://docs.continue.dev/reference")],
       },
@@ -34,7 +34,7 @@ export class DownloadYamlExtensionCodeLensProvider
       const codeLens: vscode.CodeLens = {
         range: new vscode.Range(0, 0, 0, 0),
         command: {
-          title: "Download YAML extension for Intellisense",
+          title: "IntelliSense用のYAML拡張機能をダウンロード",
           command: "workbench.extensions.installExtension",
           arguments: ["redhat.vscode-yaml"],
         },

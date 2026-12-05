@@ -148,7 +148,7 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
           </div>
 
           <OllamaModelDownload
-            title="チャットモデルをダウンロード"
+            title="会話モデルをダウンロード"
             modelName={LOCAL_ONBOARDING_CHAT_MODEL}
             hasDownloaded={hasDownloadedChatModel}
           />

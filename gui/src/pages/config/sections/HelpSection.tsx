@@ -53,7 +53,7 @@ const vscodeShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   {
     shortcut: "cmd L",
     description:
-      "新しいチャット / 選択したコードで新しいチャット / チャットにフォーカスがある場合はContinueのサイドバーを閉じる",
+      "新しい会話 / 選択したコードで新しい会話 / 会話にフォーカスがある場合はContinueのサイドバーを閉じる",
   },
   {
     shortcut: "cmd backspace",
@@ -66,7 +66,7 @@ const vscodeShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   {
     shortcut: "cmd shift L",
     description:
-      "現在のチャットにフォーカス / 選択したコードを現在のチャットに追加 / チャットにフォーカスがある場合はContinueサイドバーを閉じる",
+      "現在の会話にフォーカス / 選択したコードを現在の会話に追加 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
   },
   {
     shortcut: "cmd shift R",
@@ -114,7 +114,7 @@ const jetbrainsShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   {
     shortcut: "cmd J",
     description:
-      "新しいチャット / 選択したコードで新しいチャット / チャットにフォーカスがある場合はContinueサイドバーを閉じる",
+      "新しい会話 / 選択したコードで新しい会話 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
   },
   {
     shortcut: "cmd backspace",
@@ -127,7 +127,7 @@ const jetbrainsShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   {
     shortcut: "cmd shift J",
     description:
-      "現在のチャットにフォーカス / 選択したコードを現在のチャットに追加 / チャットにフォーカスがある場合はContinueサイドバーを閉じる",
+      "現在の会話にフォーカス / 選択したコードを現在の会話に追加 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
   },
   {
     shortcut: "cmd shift backspace",
@@ -208,7 +208,7 @@ export function HelpSection() {
                 !currentSession.isStreaming && (
                   <ConfigRow
                     title="現在のセッション履歴を表示"
-                    description="トラブルシューティングとして現在のチャットセッションファイルを開きます。"
+                    description="トラブルシューティングとして現在の会話セッションファイルを開きます。"
                     icon={NumberedListIcon}
                     onClick={handleViewSessionData}
                   />

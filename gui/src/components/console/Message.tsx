@@ -35,7 +35,7 @@ function renderMessageContent(
       if (part.type == "text") {
         return renderMessageText(part.text);
       } else {
-        return <div>Image: {part.imageUrl.url}</div>;
+        return <div>画像: {part.imageUrl.url}</div>;
       }
     });
   }
@@ -50,7 +50,7 @@ export function renderMessage(message: ChatMessage, includeRole: boolean) {
           {message.toolCalls
             ? message.toolCalls.map((toolCall) => (
                 <pre key={toolCall.id}>
-                  Tool call: {JSON.stringify(toolCall, undefined, 2)}
+                  ツール呼び出し: {JSON.stringify(toolCall, undefined, 2)}
                 </pre>
               ))
             : ""}
@@ -64,7 +64,9 @@ export function renderMessage(message: ChatMessage, includeRole: boolean) {
           {includeRole ? renderMessageRole(message.role) : ""}
           {message.toolCalls
             ? message.toolCalls.map((toolCall) => (
-                <pre>Tool call: {JSON.stringify(toolCall, undefined, 2)}</pre>
+                <pre>
+                  ツール呼び出し: {JSON.stringify(toolCall, undefined, 2)}
+                </pre>
               ))
             : ""}
           {renderMessageContent(message)}

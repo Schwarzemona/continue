@@ -35,7 +35,7 @@ export function SelectedAssistantButton({
       >
         <div className="flex min-w-0 flex-1 flex-row items-center gap-2">
           {selectedProfile === null ? (
-            "Set up config file"
+            "設定ファイルをセットアップ"
           ) : configLoading ? (
             <span className="text-description flex flex-row items-center">
               <ArrowPathIcon

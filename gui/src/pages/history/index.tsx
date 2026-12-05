@@ -11,7 +11,11 @@ export default function HistoryPage() {
       className="flex flex-1 flex-col overflow-auto"
       style={{ fontSize: getFontSize() }}
     >
-      <PageHeader showBorder onTitleClick={() => navigate("/")} title="Chat" />
+      <PageHeader
+        showBorder
+        onTitleClick={() => navigate("/")}
+        title="会話へ戻る"
+      />
       <History />
     </div>
   );

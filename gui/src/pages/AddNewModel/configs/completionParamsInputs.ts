@@ -4,14 +4,14 @@ export const completionParamsInputs: Record<string, InputDescriptor> = {
   contextLength: {
     inputType: "number",
     key: "contextLength",
-    label: "Context Length",
+    label: "コンテキスト長",
     defaultValue: undefined,
     required: false,
   },
   temperature: {
     inputType: "number",
     key: "completionOptions.temperature",
-    label: "Temperature",
+    label: "温度",
     defaultValue: undefined,
     required: false,
     min: 0.0,
@@ -40,7 +40,7 @@ export const completionParamsInputs: Record<string, InputDescriptor> = {
   presencePenalty: {
     inputType: "number",
     key: "completionOptions.presencePenalty",
-    label: "Presence Penalty",
+    label: "Presenceペナルティ",
     defaultValue: undefined,
     required: false,
     min: 0,
@@ -50,7 +50,7 @@ export const completionParamsInputs: Record<string, InputDescriptor> = {
   frequencyPenalty: {
     inputType: "number",
     key: "completionOptions.frequencyPenalty",
-    label: "Frequency Penalty",
+    label: "Frequencyペナルティ",
     defaultValue: undefined,
     required: false,
     min: 0,

@@ -432,7 +432,7 @@ const getCommandsMap: (
     ) => {
       if (!sessionId) {
         sessionId = await vscode.window.showInputBox({
-          prompt: "Enter the Session ID",
+          prompt: "セッションIDを入力してください",
         });
       }
       void sidebar.webviewProtocol?.request("focusContinueSessionId", {
@@ -658,15 +658,15 @@ const getCommandsMap: (
       try {
         if (!isModelInstaller(llmProvider)) {
           const msg = llmProvider
-            ? `LLM provider '${llmProvider.providerName}' does not support installing models`
-            : "Missing LLM Provider";
+            ? `LLMプロバイダー '${llmProvider.providerName}' はモデルのインストールに対応していません`
+            : "LLMプロバイダーがありません";
           throw new Error(msg);
         }
         await installModelWithProgress(modelName, llmProvider);
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
         vscode.window.showErrorMessage(
-          `Failed to install '${modelName}': ${message}`,
+          `モデル '${modelName}' のインストールに失敗しました: ${message}`,
         );
       }
     },
@@ -689,11 +689,11 @@ const getCommandsMap: (
 
       void vscode.window
         .showInformationMessage(
-          "Your config.json has been converted to the new config.yaml format. If you need to switch back to config.json, you can delete or rename config.yaml.",
-          "Read the docs",
+          "config.jsonを新しいconfig.yaml形式に変換しました。config.jsonに戻すには、config.yamlを削除または名前変更してください。",
+          "ドキュメントを読む",
         )
         .then(async (selection) => {
-          if (selection === "Read the docs") {
+          if (selection === "ドキュメントを読む") {
             await vscode.env.openExternal(
               vscode.Uri.parse("https://docs.continue.dev/yaml-migration"),
             );
@@ -702,10 +702,10 @@ const getCommandsMap: (
     },
     "continue.enterEnterpriseLicenseKey": async () => {
       const licenseKey = await vscode.window.showInputBox({
-        prompt: "Enter your enterprise license key",
+        prompt: "エンタープライズライセンスキーを入力してください",
         password: true,
         ignoreFocusOut: true,
-        placeHolder: "License key",
+        placeHolder: "ライセンスキー",
       });
 
       if (!licenseKey) {
@@ -719,18 +719,18 @@ const getCommandsMap: (
 
         if (isValid) {
           void vscode.window.showInformationMessage(
-            "Enterprise license key successfully validated and saved. Reloading window.",
+            "エンタープライズライセンスキーの検証と保存に成功しました。ウィンドウを再読み込みします。",
           );
           await new Promise((resolve) => setTimeout(resolve, 1000));
           await vscode.commands.executeCommand("workbench.action.reloadWindow");
         } else {
           void vscode.window.showErrorMessage(
-            "Invalid license key. Please check your license key and try again.",
+            "ライセンスキーが無効です。ライセンスキーを確認してもう一度お試しください。",
           );
         }
       } catch (error) {
         void vscode.window.showErrorMessage(
-          `Failed to set enterprise license key: ${error instanceof Error ? error.message : String(error)}`,
+          `エンタープライズライセンスキーの設定に失敗しました: ${error instanceof Error ? error.message : String(error)}`,
         );
       }
     },
@@ -742,7 +742,7 @@ const getCommandsMap: (
 
       if (!tabAutocompleteEnabled) {
         vscode.window.showInformationMessage(
-          "Please enable tab autocomplete first to use Next Edit",
+          "次の編集候補機能を使用するには、まずタブ自動補完を有効にしてください",
         );
         return;
       }
@@ -842,7 +842,7 @@ async function installModelWithProgress(
   return vscode.window.withProgress(
     {
       location: vscode.ProgressLocation.Notification,
-      title: `Installing model '${modelName}'`,
+      title: `モデル '${modelName}' をインストール中`,
       cancellable: true,
     },
     async (windowProgress, token) => {

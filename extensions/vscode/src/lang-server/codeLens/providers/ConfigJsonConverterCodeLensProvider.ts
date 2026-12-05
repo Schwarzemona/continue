@@ -23,7 +23,7 @@ export class ConfigJsonConverterCodeLensProvider
 
     return [
       new vscode.CodeLens(new vscode.Range(0, 0, 0, 0), {
-        title: "config.json is being deprecated. Convert to config.yaml",
+        title: "config.jsonは非推奨予定です。config.yamlに変換してください",
         command: "continue.convertConfigJsonToConfigYaml",
       }),
     ];

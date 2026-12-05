@@ -11,7 +11,7 @@ import { convertFromUnifiedHistory } from "./messageConversion";
 export class ChatDescriber {
   static maxTokens = 16; // Increased from 12 to meet GPT-5 minimum requirement
   static prompt: string | undefined =
-    "下記に基づき、チャットのタイトルを回答してください。\n- 長さは16文字まで\n- 言語はチャットの言語を使用すること\n- 内容に直接関係ない限り、動詞の使用は避けること\n- 追加の説明やテキストは一切含めないこと\n- 文末の句読点は不要\n\n";
+    "下記に基づき、会話のタイトルを回答してください。\n- 長さは16文字まで\n- 言語は会話の言語を使用すること\n- 内容に直接関係ない限り、動詞の使用は避けること\n- 追加の説明やテキストは一切含めないこと\n- 文末の句読点は不要\n\n";
   static messenger: IMessenger<ToCoreProtocol, FromCoreProtocol>;
 
   static async describe(

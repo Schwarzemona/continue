@@ -162,7 +162,9 @@ export class VsCodeMessenger {
         const editor = vscode.window.activeTextEditor;
 
         if (!editor) {
-          vscode.window.showErrorMessage("No active editor to apply edits to");
+          vscode.window.showErrorMessage(
+            "編集を適用先のアクティブなエディターがありません",
+          );
           return;
         }
 

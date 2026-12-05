@@ -165,7 +165,7 @@ export function HistoryTableRow({
               </HeaderButtonWithToolTip>
               {shareSessionSupported && (
                 <HeaderButtonWithToolTip
-                  text="チャットをMarkdownとして保存"
+                  text="会話をMarkdownとして保存"
                   onClick={async (e) => {
                     e.stopPropagation();
                     await shareSession(sessionMetadata.sessionId);

@@ -125,7 +125,7 @@ export function History() {
       setDialogMessage(
         <ConfirmationDialog
           title={`履歴の消去`}
-          text={`現在のチャットを含む全ての履歴を、完全に削除してもよろしいですか？`}
+          text={`現在の会話を含む全ての履歴を、完全に削除してもよろしいですか？`}
           onConfirm={async () => {
             // optimistic update
             dispatch(setAllSessionMetadata([]));

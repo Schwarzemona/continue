@@ -420,8 +420,8 @@ export const SubmenuContextProvidersProvider = ({
             const loadingFiller = [
               {
                 id: "loading",
-                title: "Loading...",
-                description: "Please wait while items are being loaded",
+                title: "読み込み中...",
+                description: "アイテムの読み込み中はお待ちください",
                 providerTitle: providerTitle || "unknown",
               },
             ];

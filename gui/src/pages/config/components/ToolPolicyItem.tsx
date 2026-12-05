@@ -165,16 +165,16 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
         </div>
         <Tooltip id={disabledTooltipId}>
           {mode === "chat"
-            ? "Tool disabled in chat mode"
+            ? "会話モードではツールが無効です"
             : !props.isGroupEnabled
-              ? "Group is turned off"
-              : "Tool disabled in plan mode"}
+              ? "グループがオフになっています"
+              : "計画モードではツールが無効です"}
         </Tooltip>
       </div>
       <div
         className={`flex flex-col overflow-hidden ${isExpanded ? "h-min" : "h-0 opacity-0"} gap-x-1 gap-y-2 pl-2 transition-all`}
       >
-        <span className="mt-1.5 font-bold">Description:</span>
+        <span className="mt-1.5 font-bold">説明:</span>
         <span className="italic">{props.tool.function.description}</span>
         {parameters ? (
           <>
@@ -184,7 +184,7 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
                 <code className="">{param[0]}</code>
                 <span className="ml-1">{`(${param[1].type ?? "unknown"}):`}</span>
                 <span className="ml-1 italic">
-                  {param[1].description ?? "No description"}
+                  {param[1].description ?? "説明なし"}
                 </span>
               </div>
             ))}

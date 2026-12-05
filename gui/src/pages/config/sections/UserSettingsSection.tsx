@@ -92,7 +92,7 @@ export function UserSettingsSection() {
         <div className="space-y-6">
           {/* Chat Interface Settings */}
           <div>
-            <ConfigHeader title="チャット" variant="sm" />
+            <ConfigHeader title="会話" variant="sm" />
             <Card>
               <div className="flex flex-col gap-4">
                 <UserSetting
@@ -111,8 +111,8 @@ export function UserSettingsSection() {
                 />
                 <UserSetting
                   type="toggle"
-                  title="チャットスクロールバーの表示"
-                  description="チャットウィンドウにスクロールバーを表示します。"
+                  title="会話スクロールバーの表示"
+                  description="会話ウィンドウにスクロールバーを表示します。"
                   value={showChatScrollbar}
                   onChange={(value) =>
                     handleUpdate({ showChatScrollbar: value })
@@ -128,7 +128,7 @@ export function UserSettingsSection() {
                 <UserSetting
                   type="toggle"
                   title="自動セッションタイトル"
-                  description="現在のチャットモデルを使用し、最初のメッセージの後にセッションの要約タイトルを自動生成します。"
+                  description="現在の会話モデルを使用し、最初のメッセージの後にセッションの要約タイトルを自動生成します。"
                   value={!disableSessionTitles}
                   onChange={(value) =>
                     handleUpdate({ disableSessionTitles: !value })
@@ -275,7 +275,7 @@ export function UserSettingsSection() {
                   <UserSetting
                     type="toggle"
                     title="@Codebaseをツール呼び出しへ変更"
-                    description="@codebase使用時に、現在のチャットモデルで適切なツールを判定し使用するよう変更します。"
+                    description="@codebase使用時に、現在の会話モデルで適切なツールを判定し使用するよう変更します。"
                     value={codebaseToolCallingOnly}
                     onChange={(value) =>
                       handleUpdate({ codebaseToolCallingOnly: value })

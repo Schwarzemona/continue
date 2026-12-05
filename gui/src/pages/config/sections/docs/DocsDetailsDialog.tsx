@@ -50,29 +50,29 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
     void fetchData();
   }, []);
 
-  let comp = <div>Loading...</div>;
+  let comp = <div>読み込み中...</div>;
   if (!isLoading) {
     if (isError) {
       comp = (
         <div>
-          <div>Error fetching docs details</div>
-          <SecondaryButton onClick={fetchData}>Try again</SecondaryButton>
+          <div>ドキュメント詳細の取得にエラーが発生しました</div>
+          <SecondaryButton onClick={fetchData}>再試行</SecondaryButton>
         </div>
       );
     }
     if (data) {
       comp = (
         <div className="flex flex-col gap-0.5">
-          <p className="m-0 mt-2 p-0 text-stone-500">{`Title: ${data.config.title}`}</p>
+          <p className="m-0 mt-2 p-0 text-stone-500">{`タイトル: ${data.config.title}`}</p>
           {!data.chunks?.length ? (
-            <div>No article chunks</div>
+            <div>記事のチャンクがありません</div>
           ) : (
             <div className="relative mt-2 h-[300px] overflow-auto">
               <table className="w-full border-collapse">
                 <thead className="bg-vsc-background sticky top-0 text-left">
                   <tr>
-                    <th className="py-1">Filepath</th>
-                    <th>Content</th>
+                    <th className="py-1">ファイルパス</th>
+                    <th>コンテンツ</th>
                   </tr>
                 </thead>
                 <tbody className="h-20 overflow-y-scroll">
@@ -140,7 +140,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
 
   return (
     <div className="px-2 py-4 sm:px-4">
-      <h3>Docs index</h3>
+      <h3>ドキュメントインデックス</h3>
       <p
         className="text-lightgray m-0 mt-1 cursor-pointer p-0 hover:underline"
         onClick={(e) => {
@@ -152,7 +152,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
       </p>
       {comp}
       <div className="flex flex-row justify-end">
-        <SecondaryButton onClick={closeDialog}>Close</SecondaryButton>
+        <SecondaryButton onClick={closeDialog}>閉じる</SecondaryButton>
       </div>
     </div>
   );

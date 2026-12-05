@@ -45,12 +45,12 @@ export class ContinueCompletionProvider
     if (await handleLLMError(e)) {
       return;
     }
-    let message = "Continue Autocomplete Error";
+    let message = "Continue autocompleteエラー";
     if (e instanceof Error) {
       message += `: ${e.message}`;
     }
-    vscode.window.showErrorMessage(message, "Documentation").then((val) => {
-      if (val === "Documentation") {
+    vscode.window.showErrorMessage(message, "ドキュメント").then((val) => {
+      if (val === "ドキュメント") {
         vscode.env.openExternal(
           vscode.Uri.parse(
             "https://docs.continue.dev/customize/deep-dives/autocomplete",

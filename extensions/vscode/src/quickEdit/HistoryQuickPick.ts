@@ -1,4 +1,4 @@
-import { QuickPickItem, window, ExtensionContext } from "vscode";
+import { ExtensionContext, QuickPickItem, window } from "vscode";
 
 const HISTORY_KEY = "quickEditHistory";
 const MAX_HISTORY_LENGTH = 50;
@@ -34,8 +34,8 @@ export async function getHistoryQuickPickVal({
     .reverse();
 
   const selectedItem = await window.showQuickPick(historyItems, {
-    title: "History",
-    placeHolder: "Select a previous prompt",
+    title: "履歴",
+    placeHolder: "以前のプロンプトを選択してください",
   });
 
   return selectedItem?.label;

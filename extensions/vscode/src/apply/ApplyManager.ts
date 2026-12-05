@@ -39,7 +39,9 @@ export class ApplyManager {
 
     const { activeTextEditor } = vscode.window;
     if (!activeTextEditor) {
-      void vscode.window.showErrorMessage("No active editor to apply edits to");
+      void vscode.window.showErrorMessage(
+        "編集を適用先のアクティブなエディターがありません",
+      );
       return;
     }
 
@@ -123,7 +125,7 @@ export class ApplyManager {
   ) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {
-      void vscode.window.showErrorMessage("Config not loaded");
+      void vscode.window.showErrorMessage("設定が読み込まれていません");
       return;
     }
 
@@ -131,7 +133,7 @@ export class ApplyManager {
       config.selectedModelByRole.apply ?? config.selectedModelByRole.chat;
     if (!llm) {
       void vscode.window.showErrorMessage(
-        `No model with roles "apply" or "chat" found in config.`,
+        `rolesに"apply"または"chat"を持つモデルが設定内に見つかりません。`,
       );
       return;
     }
@@ -217,7 +219,7 @@ export class ApplyManager {
   ) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {
-      void vscode.window.showErrorMessage("Config not loaded");
+      void vscode.window.showErrorMessage("設定が読み込まれていません");
       return;
     }
 

@@ -33,10 +33,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         await ideMessenger.request("config/refreshProfiles", {
           reason,
         });
-        ideMessenger.post("showToast", ["info", "Config refreshed"]);
+        ideMessenger.post("showToast", ["info", "設定を更新しました"]);
       } catch (e) {
         console.error("Failed to refresh profiles", e);
-        ideMessenger.post("showToast", ["error", "Failed to refresh config"]);
+        ideMessenger.post("showToast", ["error", "設定の更新に失敗しました"]);
       } finally {
         dispatch(setConfigLoading(false));
       }

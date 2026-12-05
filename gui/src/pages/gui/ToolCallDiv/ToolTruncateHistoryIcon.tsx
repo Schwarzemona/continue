@@ -28,9 +28,7 @@ export function ToolTruncateHistoryIcon({
 
   return (
     <ToolbarButtonWithTooltip
-      tooltipContent={
-        isStreaming ? "" : "このメッセージまでチャットを切り詰める"
-      }
+      tooltipContent={isStreaming ? "" : "このメッセージまで会話を切り詰める"}
       onClick={() => {
         if (isStreaming) {
           return;

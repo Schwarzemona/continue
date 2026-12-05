@@ -162,7 +162,7 @@ export const SecureImageComponent: React.FC<SecureImageComponentProps> = ({
         </div>
       )}
 
-      <LoadButton onClick={() => setShowImage(true)}>Load Image</LoadButton>
+      <LoadButton onClick={() => setShowImage(true)}>画像を読み込む</LoadButton>
     </ImagePlaceholder>
   );
 };

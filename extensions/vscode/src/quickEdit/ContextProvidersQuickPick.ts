@@ -67,7 +67,8 @@ export async function getContextProviderQuickPickVal(
 
   quickPick.items = contextProviderItems;
   quickPick.title = "Context providers";
-  quickPick.placeholder = "Select a context provider to add to your prompt";
+  quickPick.placeholder =
+    "プロンプトに追加するコンテキストプロバイダーを選択してください";
   quickPick.canSelectMany = true;
 
   quickPick.show();

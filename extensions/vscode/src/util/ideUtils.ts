@@ -252,7 +252,7 @@ export class VsCodeIdeUtils {
 
     // If not, ask user for secret
     secret = await vscode.window.showInputBox({
-      prompt: `Either enter secret for ${key} or press enter to try Continue for free.`,
+      prompt: `${key} のシークレットを入力するか、Enterを押してContinueを無料でお試しください。`,
       password: true,
     });
 
@@ -387,7 +387,7 @@ export class VsCodeIdeUtils {
 
     if (!session) {
       vscode.window.showWarningMessage(
-        "No active debug session found, therefore no debug context will be provided for the llm.",
+        "アクティブなデバッグセッションが見つからないため、LLMにデバッグコンテキストは提供されません。",
       );
       return "";
     }

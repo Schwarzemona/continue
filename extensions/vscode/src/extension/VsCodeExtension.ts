@@ -124,18 +124,18 @@ export class VsCodeExtension {
     ) {
       vscode.window
         .showWarningMessage(
-          `The current autocomplete model (${autocompleteModel?.title || "unknown"}) does not support Next Edit.`,
-          "Disable Next Edit",
-          "Select different model",
+          `現在の自動補完モデル (${autocompleteModel?.title || "不明"}) は次の編集候補機能に対応していません。`,
+          "次の編集候補機能を無効化",
+          "別のモデルを選択",
         )
         .then((selection) => {
-          if (selection === "Disable Next Edit") {
+          if (selection === "次の編集候補機能を無効化") {
             vscodeConfig.update(
               "enableNextEdit",
               false,
               vscode.ConfigurationTarget.Global,
             );
-          } else if (selection === "Select different model") {
+          } else if (selection === "別のモデルを選択") {
             vscode.commands.executeCommand(
               "continue.openTabAutocompleteConfigMenu",
             );

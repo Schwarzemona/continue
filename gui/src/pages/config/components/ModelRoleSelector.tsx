@@ -86,9 +86,9 @@ const ModelRoleSelector = ({
               >
                 {models.length === 0 || noConfiguredModels ? (
                   <span className="text-lightgray line-clamp-1 italic">
-                    {`No ${models.length === 0 ? "" : "valid "}${displayName} models${
-                      ["Chat", "Apply", "Edit"].includes(displayName)
-                        ? ". Using Chat model"
+                    {`${models.length === 0 ? "" : "有効な "}${displayName}モデルがありません${
+                      ["会話", "適用", "編集"].includes(displayName)
+                        ? "。会話モデルを使用しています"
                         : ""
                     }`}
                   </span>

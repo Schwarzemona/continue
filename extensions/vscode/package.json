@@ -188,7 +188,7 @@
       {
         "command": "continue.focusContinueInputWithoutClear",
         "category": "Continue",
-        "title": "チャットに追加",
+        "title": "会話に追加",
         "group": "Continue"
       },
       {
@@ -328,22 +328,22 @@
       },
       {
         "command": "continue.toggleNextEditEnabled",
-        "title": "Continue: 次の編集を切り替え"
+        "title": "Continue: 次の編集候補機能を切り替え"
       },
       {
         "command": "continue.nextEditWindow.hideNextEditSuggestion",
         "category": "Continue",
-        "title": "次の編集の提案を隠す"
+        "title": "次の編集候補機能の提案を隠す"
       },
       {
         "command": "continue.nextEditWindow.acceptNextEditSuggestion",
         "category": "Continue",
-        "title": "次の編集の提案を適用"
+        "title": "次の編集候補機能の提案を適用"
       },
       {
         "command": "continue.forceNextEdit",
         "category": "Continue",
-        "title": "Continue: 次の編集を強制"
+        "title": "Continue: 次の編集候補機能を強制"
       },
       {
         "command": "continue.acceptJump",

@@ -26,7 +26,7 @@ export function getRuleSourceDisplayName(rule: RuleMetadata): string {
     case "model-options-plan":
       return "ベースシステムプランメッセージ";
     case "model-options-chat":
-      return "ベースシステムチャットメッセージ";
+      return "ベースシステム会話メッセージ";
     case "agentFile":
       if (rule.sourceFile) {
         return getLastNPathParts(rule.sourceFile, 2);

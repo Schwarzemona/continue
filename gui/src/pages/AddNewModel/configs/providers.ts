@@ -49,7 +49,7 @@ export const apiBaseInput: InputDescriptor = {
   inputType: "text",
   key: "apiBase",
   label: "API Base",
-  placeholder: "e.g. http://localhost:8080",
+  placeholder: "例: http://localhost:8080",
   required: false,
 };
 
@@ -57,17 +57,17 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
   cometapi: {
     title: "CometAPI",
     provider: "cometapi",
-    description: "500+ AI Model API,All In One API. Just In CometAPI",
+    description: "500以上のAIモデルAPIを利用できるオールインワンAPI",
     longDescription:
-      "Unified Access to Leading AI Models, see [here](https://www.cometapi.com/?utm_source=continue&utm_medium=integration&utm_campaign=cometapi_integration&utm_content=continue_plugin) for more details.",
+      "主要なAIモデルへの統合アクセスを提供しています。詳細は[こちら](https://www.cometapi.com/?utm_source=continue&utm_medium=integration&utm_campaign=cometapi_integration&utm_content=continue_plugin)をご覧ください。",
     icon: "cometapi.png",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your CometAPI key",
+        label: "APIキー",
+        placeholder: "CometAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -116,9 +116,9 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
   openai: {
     title: "OpenAI",
     provider: "openai",
-    description: "Use gpt-5.4, gpt-5, or any other OpenAI model",
+    description: "gpt-5.4、gpt-5など、任意のOpenAIモデルを使用できます",
     longDescription:
-      "Use gpt-5.4, gpt-5, or any other OpenAI model. See [here](https://openai.com/product#made-for-developers) to obtain an API key.",
+      "gpt-5.4、gpt-5など、任意のOpenAIモデルを使用できます。APIキーの取得には[こちら](https://openai.com/product#made-for-developers)をご覧ください。",
     icon: "openai.png",
     tags: [ModelProviderTags.RequiresApiKey],
     packages: [
@@ -151,8 +151,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your OpenAI API key",
+        label: "APIキー",
+        placeholder: "OpenAIのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -164,17 +164,17 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     provider: "anthropic",
     refPage: "anthropicllm",
     description:
-      "Anthropic builds state-of-the-art models with large context length and high recall",
+      "Anthropicは大きなコンテキスト長と高いリコールを備えた最先端モデルを開発しています",
     icon: "anthropic.png",
     tags: [ModelProviderTags.RequiresApiKey],
     longDescription:
-      "To get started with Anthropic models, you first need to sign up for the open beta [here](https://claude.ai/login) to obtain an API key.",
+      "Anthropicモデルを使い始めるには、まず[こちら](https://claude.ai/login)でオープンベータに登録してAPIキーを取得してください。",
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Anthropic API key",
+        label: "APIキー",
+        placeholder: "AnthropicのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -198,8 +198,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     title: "OpenRouter",
     provider: "openrouter",
     description:
-      "OpenRouter provides access to a variety of LLMs including open-source and proprietary models.",
-    longDescription: `To get started with OpenRouter, sign up for an account at [openrouter.ai](https://openrouter.ai/) and obtain your API key from the dashboard.`,
+      "OpenRouterはオープンソースモデルから独自モデルまで、あらゆるLLMへのアクセスを提供しています。",
+    longDescription: `OpenRouterを始めるには、[openrouter.ai](https://openrouter.ai/)でアカウント登録し、ダッシュボードでAPIキーを取得してください。`,
     icon: "openrouter.png",
     tags: [ModelProviderTags.RequiresApiKey],
     refPage: "openrouter",
@@ -208,16 +208,16 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your OpenRouter API key",
+        label: "APIキー",
+        placeholder: "OpenRouterのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
     ],
     packages: [
       {
-        title: "Loading models...",
-        description: "Fetching available models from OpenRouter",
+        title: "モデルを読み込み中...",
+        description: "OpenRouterから利用可能なモデルを取得しています",
         params: { model: "placeholder" },
         isOpenSource: false,
       },
@@ -227,8 +227,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
   moonshot: {
     title: "Moonshot",
     provider: "moonshot",
-    description: "Use the Moonshot API for LLMs",
-    longDescription: `[Visit our documentation](https://docs.continue.dev/reference/Model%20Providers/moonshot) for information on obtaining an API key.`,
+    description: "Moonshot APIを使ってLLMを利用できます",
+    longDescription: `APIキーの取得方法については[ドキュメント](https://docs.continue.dev/reference/Model%20Providers/moonshot)をご用意しています。`,
     icon: "moonshot.png",
     tags: [ModelProviderTags.RequiresApiKey],
     refPage: "moonshot",
@@ -238,8 +238,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Moonshot API key",
+        label: "APIキー",
+        placeholder: "MoonshotのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -248,9 +248,9 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
   zAI: {
     title: "Z.ai",
     provider: "zAI",
-    description: "Use Z.ai's GLM models for chat and coding tasks",
+    description: "Z.aiのGLMモデルをチャットやコーディングタスクに使用できます",
     longDescription:
-      "Z.ai (formerly Zhipu AI) provides the GLM family of large language models. Get your API key from the [Z.ai platform](https://z.ai/manage-apikey/apikey-list).",
+      "Z.ai(旧Zhipu AI)はGLMシリーズの大規模言語モデルを提供しています。APIキーは[Z.aiプラットフォーム](https://z.ai/manage-apikey/apikey-list)で取得してください。",
     icon: "zai.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     packages: [models.glm5, models.glm47, models.glm45],
@@ -258,8 +258,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Z.ai API key",
+        label: "APIキー",
+        placeholder: "Z.aiのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -271,9 +271,9 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     provider: "function-network",
     refPage: "function-network",
     description:
-      "Run open-source models on Function Network. Private, Affordable User-Owned AI",
+      "Function Networkでオープンソースモデルを実行できます。プライベートで手頃な、ユーザー所有のAI",
     icon: "function-network.png",
-    longDescription: `Function Network is a private, affordable user-owned AI platform that allows you to run open-source models. Experience bleeding-edge Generative AI models with limitless scalability, all powered by our distributed inference network.`,
+    longDescription: `Function Networkは、オープンソースモデルを実行できるプライベートで手頃なユーザー所有のAIプラットフォームです。当社の分散推論ネットワークにより、拡張性無限の最先端の生成AIモデルを体験できます。`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiKey: "",
@@ -282,8 +282,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Function Network API key",
+        label: "APIキー",
+        placeholder: "Function NetworkのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -296,8 +296,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     provider: "ovhcloud",
     refPage: "ovhcloud",
     description:
-      "OVHcloud AI Endpoints is a serverless inference API that provides access to a curated selection of models (e.g., Llama, Mistral, Qwen, Deepseek). It is designed with security and data privacy in mind and is compliant with GDPR.",
-    longDescription: `To get started, create an API key on the OVHcloud [AI Endpoints website](https://endpoints.ai.cloud.ovh.net/). For more information, including pricing, visit the OVHcloud [AI Endpoints product page](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/).`,
+      "OVHcloud AI Endpointsは、厳選されたモデル(Llama、Mistral、Qwen、Deepseekなど)へのアクセスを提供するサーバーレス推論APIです。セキュリティとデータプライバシーを重視して設計され、GDPRに準拠しています。",
+    longDescription: `始めるには、OVHcloudの[AI Endpointsウェブサイト](https://endpoints.ai.cloud.ovh.net/)でAPIキーを作成してください。価格を含む詳細はOVHcloudの[AI Endpoints製品ページ](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/)をご覧ください。`,
     params: {
       apiKey: "",
     },
@@ -305,8 +305,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API key",
-        placeholder: "Enter your AI Endpoints API key",
+        label: "APIキー",
+        placeholder: "AI EndpointsのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -336,8 +336,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     provider: "scaleway",
     refPage: "scaleway",
     description:
-      "Use the Scaleway Generative APIs to instantly access leading open models",
-    longDescription: `Hosted in European data centers, ideal for developers requiring low latency, full data privacy, and compliance with EU AI Act. You can generate your API key in [Scaleway's console](https://console.scaleway.com/generative-api/models). Get started:\n1. Create an API key [here](https://console.scaleway.com/iam/api-keys/)\n2. Paste below\n3. Select a model preset`,
+      "Scaleway Generative APIsを使って主要なオープンモデルを即座に利用できます",
+    longDescription: `ヨーロッパのデータセンターでホスティングされており、低レイテンシ・完全なデータプライバシー・EU AI法への準拠を必要とする開発者に最適です。[Scalewayのコンソール](https://console.scaleway.com/generative-api/models)でAPIキーを生成できます。始め方:\n1. [こちら](https://console.scaleway.com/iam/api-keys/)でAPIキーを作成\n2. 下に貼り付け\n3. モデルのプリセットを選択`,
     params: {
       apiKey: "",
     },
@@ -345,8 +345,8 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
       {
         inputType: "text",
         key: "apiKey",
-        label: "API key",
-        placeholder: "Enter your Scaleway API key",
+        label: "APIキー",
+        placeholder: "ScalewayのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -365,10 +365,10 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     title: "Azure OpenAI",
     provider: "azure",
     description:
-      "Azure OpenAI Service offers industry-leading coding and language AI models that you can fine-tune to your specific needs for a variety of use cases.",
-    longDescription: `[Visit our documentation](https://docs.continue.dev/reference/Model%20Providers/azure) for information on obtaining an API key.
+      "Azure OpenAI Serviceは、さまざまなユースケースに対して具体的なニーズにきめ細かく適応できる、業界屈指のコーディング・言語AIモデルを提供しています。",
+    longDescription: `APIキーの取得方法については[ドキュメント](https://docs.continue.dev/reference/Model%20Providers/azure)をご用意しています。
 
-Select the \`GPT-4o\` model below to complete your provider configuration, but note that this will not affect the specific model you need to select when creating your Azure deployment.`,
+以下の\`GPT-4o\`モデルを選択してこのプロバイダーの設定を完了してください。ただし、Azureデプロイメント作成時に実際に選択する必要のあるモデルには影響しない点にご注意ください。`,
     icon: "azure.png",
     tags: [ModelProviderTags.RequiresApiKey],
     refPage: "azure",
@@ -386,23 +386,23 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Azure OpenAI API key",
+        label: "APIキー",
+        placeholder: "Azure OpenAIのAPIキーを入力",
         required: true,
       },
       {
         inputType: "text",
         key: "deployment",
-        label: "Deployment",
-        placeholder: "Enter the deployment name",
+        label: "デプロイメント",
+        placeholder: "デプロイメント名を入力",
         required: true,
       },
       { ...apiBaseInput, required: true },
       {
         inputType: "text",
         key: "apiVersion",
-        label: "API Version",
-        placeholder: "Enter the API version",
+        label: "APIバージョン",
+        placeholder: "APIバージョンを入力",
         required: false,
         defaultValue: "2023-07-01-preview",
       },
@@ -413,9 +413,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     title: "Mistral",
     provider: "mistral",
     description:
-      "The Mistral API provides seamless access to their models, including Codestral, Mistral 8x22B, Mistral Large, and more.",
+      "Mistral APIはCodestral、Mistral 8x22B、Mistral Largeなどへのシームレスなアクセスを提供します。",
     icon: "mistral.png",
-    longDescription: `To get access to the Mistral API, obtain your API key from [here](https://console.mistral.ai/codestral) for Codestral or the [Mistral platform](https://docs.mistral.ai/) for all other models.`,
+    longDescription: `Mistral APIにアクセスするには、Codestralの場合は[こちら](https://console.mistral.ai/codestral)、その他のモデルの場合は[Mistralプラットフォーム](https://docs.mistral.ai/)でAPIキーを取得してください。`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiKey: "",
@@ -424,8 +424,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Mistral API key",
+        label: "APIキー",
+        placeholder: "MistralのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -448,9 +448,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   mimo: {
     title: "Xiaomi Mimo",
     provider: "mimo",
-    description: "Use Xiaomi's Mimo models for fast and efficient AI responses",
+    description: "XiaomiのMimoモデルで、高速かつ効率的なAI応答を利用できます",
     longDescription:
-      "Xiaomi Mimo provides OpenAI-compatible API access to their language models. Get your API key from the [Xiaomi Mimo Platform](https://platform.xiaomimimo.com/).",
+      "Xiaomi Mimoは同社の言語モデルへのOpenAI互換APIアクセスを提供しています。APIキーは[Xiaomi Mimoプラットフォーム](https://platform.xiaomimimo.com/)で取得してください。",
     icon: "mimo.png",
     tags: [ModelProviderTags.RequiresApiKey],
     packages: [models.mimoV2Flash],
@@ -458,8 +458,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Xiaomi Mimo API key",
+        label: "APIキー",
+        placeholder: "Xiaomi MimoのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -469,10 +469,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   ollama: {
     title: "Ollama",
     provider: "ollama",
-    description:
-      "One of the fastest ways to get started with local models on Mac, Linux, or Windows",
+    description: "Mac・Linux・Windowsでローカルモデルを始める最速の方法の一つ",
     longDescription:
-      'To get started with Ollama, follow these steps:\n1. Download from [ollama.ai](https://ollama.ai/download) and open the application\n2. Open a terminal and run `ollama run <MODEL_NAME>`. Example model names are `codellama:7b-instruct` or `llama2:7b-text`. You can find the full list [here](https://ollama.ai/library).\n3. Make sure that the model name used in step 2 is the same as the one in config.json (e.g. `model="codellama:7b-instruct"`)\n4. Once the model has finished downloading, you can start asking questions through Continue.',
+      'Ollamaを始めるには、次の手順に従ってください:\n1. [ollama.ai](https://ollama.ai/download)からダウンロードしてアプリケーションを開く\n2. ターミナルを開き `ollama run <MODEL_NAME>` を実行します。モデル名の例は `codellama:7b-instruct` や `llama2:7b-text` です。完全なリストは[こちら](https://ollama.ai/library)でご覧いただけます。\n3. 手順2で使用したモデル名が config.json と同じものであることを確認してください(例: `model="codellama:7b-instruct"`)\n4. モデルのダウンロードが完了したら、Continueを通じて質問を開始できます',
     icon: "ollama.png",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     packages: [
@@ -496,17 +495,17 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "cohere",
     refPage: "cohere",
     description:
-      "Optimized for enterprise generative AI, search and discovery, and advanced retrieval.",
+      "企業向けの生成AI、検索・発見、高度なレトリーバルに最適化されています。",
     icon: "cohere.png",
     tags: [ModelProviderTags.RequiresApiKey],
     longDescription:
-      "To use Cohere, visit the [Cohere dashboard](https://dashboard.cohere.com/api-keys) to create an API key.",
+      "Cohereを使用するには、[Cohereダッシュボード](https://dashboard.cohere.com/api-keys)にアクセスしてAPIキーを作成してください。",
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Cohere API key",
+        label: "APIキー",
+        placeholder: "CohereのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -531,16 +530,16 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "groq",
     icon: "groq.png",
     description:
-      "Groq is the fastest LLM provider by a wide margin, using 'LPUs' to serve open-source models at blazing speed.",
+      "Groqは『LPUs』を用いてオープンソースモデルを驚異的な速度で提供する、圧巻の速さを誇るLLMプロバイダーです。",
     longDescription:
-      "To get started with Groq, obtain an API key from their website [here](https://wow.groq.com/).",
+      "Groqを始めるには、公式サイト[こちら](https://wow.groq.com/)でAPIキーを取得してください。",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Groq API key",
+        label: "APIキー",
+        placeholder: "GroqのAPIキーを入力",
         required: true,
       },
     ],
@@ -561,16 +560,16 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     title: "MiniMax",
     provider: "minimax",
     description:
-      "MiniMax offers high-performance models with 200K+ context windows at competitive pricing.",
+      "MiniMaxは200K以上のコンテキストウィンドウを持つ高性能モデルを手頃な価格で提供しています。",
     longDescription:
-      "To get started with MiniMax, obtain an API key from the [MiniMax Platform](https://platform.minimax.io).",
+      "MiniMaxを始めるには、[MiniMaxプラットフォーム](https://platform.minimax.io)でAPIキーを取得してください。",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your MiniMax API key",
+        label: "APIキー",
+        placeholder: "MiniMaxのAPIキーを入力",
         required: true,
       },
     ],
@@ -594,16 +593,16 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "inception",
     icon: "inception.png",
     description:
-      "Inception Labs provides Mercury 2, a fast diffusion model with 128k context and tool calling.",
+      "Inception Labsは、128kコンテキストとツール呼び出しに対応した高速拡散モデルMercury 2を提供しています。",
     longDescription:
-      "To get started with Inception Labs, obtain an API key from the [Inception Labs platform](https://platform.inceptionlabs.ai/). Mercury 2 is OpenAI-compatible and supports chat, tool calling, and structured outputs.",
+      "Inception Labsを始めるには、[Inception Labsプラットフォーム](https://platform.inceptionlabs.ai/)でAPIキーを取得してください。Mercury 2はOpenAI互換で、チャット、ツール呼び出し、構造化出力に対応しています。",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Inception Labs API key",
+        label: "APIキー",
+        placeholder: "Inception LabsのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -616,16 +615,16 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "deepseek",
     icon: "deepseek.png",
     description:
-      "DeepSeek provides cheap inference of its DeepSeek Coder v2 and other impressive open-source models.",
+      "DeepSeekは、DeepSeek Coder v2などの素晴らしいオープンソースモデルの推論を低価格で提供しています。",
     longDescription:
-      "To get started with DeepSeek, obtain an API key from their website [here](https://platform.deepseek.com/api_keys).",
+      "DeepSeekを始めるには、公式サイト[こちら](https://platform.deepseek.com/api_keys)でAPIキーを取得してください。",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your DeepSeek API key",
+        label: "APIキー",
+        placeholder: "DeepSeekのAPIキーを入力",
         required: true,
       },
     ],
@@ -641,9 +640,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "together",
     refPage: "together",
     description:
-      "Use the TogetherAI API for extremely fast streaming of open-source models",
+      "TogetherAI APIでオープンソースモデルを驚くほど高速にストリーミング",
     icon: "together.png",
-    longDescription: `Together is a hosted service that provides extremely fast streaming of open-source language models. To get started with Together:\n1. Obtain an API key from [here](https://together.ai)\n2. Paste below\n3. Select a model preset`,
+    longDescription: `Togetherはオープンソース言語モデルを非常に高速にストリーミングするホスティングサービスです。始めるには:\n1. [こちら](https://together.ai)でAPIキーを取得\n2. 下に貼り付け\n3. モデルのプリセットを選択`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiKey: "",
@@ -652,8 +651,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your TogetherAI API key",
+        label: "APIキー",
+        placeholder: "TogetherAIのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -673,9 +672,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "ncompass",
     refPage: "ncompass",
     description:
-      "Use the nCompass API for extremely fast streaming of open-source models",
+      "nCompass APIでオープンソースモデルを驚くほど高速にストリーミング",
     icon: "ncompass.png",
-    longDescription: `nCompass is an extremely fast inference engine for open-source language models. To get started, obtain an API key from [their console](https://app.ncompass.tech/api-settings).`,
+    longDescription: `nCompassはオープンソース言語モデル向けの極めて高速な推論エンジンです。始めるには、[コンソール](https://app.ncompass.tech/api-settings)でAPIキーを取得してください。`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiKey: "",
@@ -684,8 +683,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your nCompass API key",
+        label: "APIキー",
+        placeholder: "nCompassのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -705,9 +704,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "novita",
     refPage: "novita",
     description:
-      "Use Novita AI API for extremely fast streaming of open-source models",
+      "Novita AI APIでオープンソースモデルを驚くほど高速にストリーミング",
     icon: "novita.png",
-    longDescription: `[Novita AI](https://novita.ai?utm_source=github_continuedev&utm_medium=github_readme&utm_campaign=github_link) offers an affordable, reliable, and simple inference platform with scalable [LLM APIs](https://novita.ai/docs/model-api/reference/introduction.html), empowering developers to build AI applications. To get started with Novita AI:\n1. Obtain an API key from [here](https://novita.ai/settings/key-management?utm_source=github_continuedev&utm_medium=github_readme&utm_campaign=github_link)\n2. Paste below\n3. Select a model preset`,
+    longDescription: `[Novita AI](https://novita.ai?utm_source=github_continuedev&utm_medium=github_readme&utm_campaign=github_link)は、スケーラブルな[LLM API](https://novita.ai/docs/model-api/reference/introduction.html)を備えた手頃で信頼性の高いシンプルな推論プラットフォームを提供し、開発者がAIアプリケーションを構築できるよう支援します。始めるには:\n1. [こちら](https://novita.ai/settings/key-management?utm_source=github_continuedev&utm_medium=github_readme&utm_campaign=github_link)でAPIキーを取得\n2. 下に貼り付け\n3. モデルのプリセットを選択`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiKey: "",
@@ -716,8 +715,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Novita AI API key",
+        label: "APIキー",
+        placeholder: "Novita AIのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -738,17 +737,16 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     title: "Google Gemini",
     provider: "gemini",
     refPage: "geminiapi",
-    description:
-      "Try out Google's state-of-the-art Gemini model from their API.",
-    longDescription: `To get started with Google Gemini API, obtain your API key from [here](https://ai.google.dev/tutorials/workspace_auth_quickstart) and paste it below.`,
+    description: "GoogleのAPIから、同社最先端のGeminiモデルをお試しください。",
+    longDescription: `Google Gemini APIを始めるには、[こちら](https://ai.google.dev/tutorials/workspace_auth_quickstart)でAPIキーを取得して下にお貼りください。`,
     icon: "gemini.png",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Gemini API key",
+        label: "APIキー",
+        placeholder: "GeminiのAPIキーを入力",
         required: true,
       },
     ],
@@ -767,16 +765,16 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "xAI",
     icon: "xAI.png",
     description:
-      "xAI is a company working on building artificial intelligence to accelerate human scientific discovery",
+      "xAIは人間の科学的発見を加速する人工知能の構築に取り組んでいる企業です",
     longDescription:
-      "To get started with xAI, obtain an API key from their [console](https://console.x.ai/).",
+      "xAIを始めるには、[コンソール](https://console.x.ai/)でAPIキーを取得してください。",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your xAI API key",
+        label: "APIキー",
+        placeholder: "xAIのAPIキーを入力",
         required: true,
       },
     ],
@@ -798,10 +796,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   lemonade: {
     title: "Lemonade",
     provider: "lemonade",
-    description:
-      "High-performance local LLM inference with AMD hardware optimization",
+    description: "AMDハードウェア最適化による高性能ローカルLLM推論",
     longDescription:
-      "Lemonade provides optimized local LLM inference with support for AMD NPU, GPU, and CPU acceleration. Visit [lemonade-server.ai](https://lemonade-server.ai/) for installation and setup instructions. Once the Lemonade server is running, you can begin using Continue with your local models.",
+      "LemonadeはAMD NPU・GPU・CPUアクセラレーションに対応した最適化済みのローカルLLM推論を提供します。インストールとセットアップの手順は[lemonade-server.ai](https://lemonade-server.ai/)をご覧ください。Lemonadeサーバーを起動すると、ローカルモデルでContinueを使い始めることができます。",
     icon: "lemonade.png",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     params: {
@@ -830,10 +827,9 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   lmstudio: {
     title: "LM Studio",
     provider: "lmstudio",
-    description:
-      "One of the fastest ways to get started with local models on Mac or Windows",
+    description: "Mac・Windowsでローカルモデルを始める最速の方法の一つ",
     longDescription:
-      "LMStudio provides a professional and well-designed GUI for exploring, configuring, and serving LLMs. It is available on both Mac and Windows. To get started:\n1. Download from [lmstudio.ai](https://lmstudio.ai/) and open the application\n2. Search for and download the desired model from the home screen of LMStudio.\n3. In the left-bar, click the '<->' icon to open the Local Inference Server and press 'Start Server'.\n4. Once your model is loaded and the server has started, you can begin using Continue.",
+      "LMStudioはLLMの探索・設定・サービングのための、プロフェッショナルで洗練されたGUIを提供します。MacとWindowsの両方で利用できます。始めるには:\n1. [lmstudio.ai](https://lmstudio.ai/)からダウンロードしてアプリケーションを開く\n2. LMStudioのホーム画面で望みのモデルを検索してダウンロードする。\n3. 左バーの '<->' アイコンをクリックしてLocal Inference Serverを開き、'Start Server' を押す。\n4. モデルの読み込みとサーバーの起動が完了したら、Continueを使い始めることができます。",
     icon: "lmstudio.png",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     params: {
@@ -857,8 +853,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "llamafile",
     icon: "llamafile.png",
     description:
-      "llamafiles are a self-contained binary to run an open-source LLM",
-    longDescription: `To get started with llamafiles, find and download a binary on their [GitHub repo](https://github.com/Mozilla-Ocho/llamafile?tab=readme-ov-file#quickstart). Then run it with the following command:\n\n\`\`\`shell\nchmod +x ./llamafile\n./llamafile\n\`\`\``,
+      "llamafileはオープンソースLLMを実行するための自己完結型バイナリです",
+    longDescription: `llamafileを使い始めるには、[GitHubリポジトリ](https://github.com/Mozilla-Ocho/llamafile?tab=readme-ov-file#quickstart)でバイナリを見つけてダウンロードしてください。そして次のコマンドで実行します:\n\n\`\`\`shell\nchmod +x ./llamafile\n./llamafile\n\`\`\``,
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     packages: openSourceModels,
     collectInputFor: [...completionParamsInputsConfigs],
@@ -869,8 +865,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     title: "Replicate",
     provider: "replicate",
     refPage: "replicatellm",
-    description: "Use the Replicate API to run open-source models",
-    longDescription: `Replicate is a hosted service that makes it easy to run ML models. To get started with Replicate:\n1. Obtain an API key from [here](https://replicate.com)\n2. Paste below\n3. Select a model preset`,
+    description: "Replicate APIを使ってオープンソースモデルを実行できます",
+    longDescription: `ReplicateはMLモデルの実行を容易にするホスティングサービスです。始めるには:\n1. [こちら](https://replicate.com)でAPIキーを取得\n2. 下に貼り付け\n3. モデルのプリセットを選択`,
     params: {
       apiKey: "",
     },
@@ -878,8 +874,8 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Replicate API key",
+        label: "APIキー",
+        placeholder: "ReplicateのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -899,20 +895,20 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     title: "llama.cpp",
     provider: "llama.cpp",
     refPage: "llamacpp",
-    description: "If you are running the llama.cpp server from source",
-    longDescription: `llama.cpp comes with a [built-in server](https://github.com/ggerganov/llama.cpp/tree/master/examples/server#llamacppexampleserver) that can be run from source. To do this:
+    description: "llama.cppサーバーをソースコードから実行している場合",
+    longDescription: `llama.cppにはソースコードから実行できる[組み込みサーバー](https://github.com/ggerganov/llama.cpp/tree/master/examples/server#llamacppexampleserver)が付属しています。実行方法:
 
-1. Clone the repository with \`git clone https://github.com/ggerganov/llama.cpp\`.
+1. 次のコマンドでリポジトリをクローンしてください: \`git clone https://github.com/ggerganov/llama.cpp\`.
 2. \`cd llama.cpp\`
-3. Run \`make\` to build the server.
-4. Download the model you'd like to use and place it in the \`llama.cpp/models\` directory (the best place to find models is [The Bloke on HuggingFace](https://huggingface.co/TheBloke))
-5. Run the llama.cpp server with the command below (replacing with the model you downloaded):
+3. \`make\` を実行してサーバーをビルドしてください。
+4. 使いたいモデルをダウンロードし、\`llama.cpp/models\` ディレクトリに配置してください(モデルを見つける最良の場所は [The Bloke on HuggingFace](https://huggingface.co/TheBloke) です)
+5. 以下のコマンドでllama.cppサーバーを実行してください(ダウンロードしたモデルに置き換えてください):
 
 \`\`\`shell
 .\\server.exe -c 4096 --host 0.0.0.0 -t 16 --mlock -m models/codellama-7b-instruct.Q8_0.gguf
 \`\`\`
 
-After it's up and running, you can start using Continue.`,
+サーバーの起動が完了すると、Continueを使い始めることができます。`,
     icon: "llamacpp.png",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     packages: openSourceModels,
@@ -920,11 +916,11 @@ After it's up and running, you can start using Continue.`,
     downloadUrl: "https://github.com/ggerganov/llama.cpp",
   },
   "openai-aiohttp": {
-    title: "Other OpenAI-compatible API",
+    title: "その他のOpenAI互換API",
     provider: "openai",
     description:
-      "If you are using any other OpenAI-compatible API, for example text-gen-webui, FastChat, LocalAI, or llama-cpp-python, you can simply enter your server URL",
-    longDescription: `If you are using any other OpenAI-compatible API, you can simply enter your server URL. If you still need to set up your model server, you can follow a guide below:
+      "text-gen-webui、FastChat、LocalAI、llama-cpp-pythonなど、その他のOpenAI互換APIを使用している場合は、サーバーURLを入力するだけです",
+    longDescription: `その他のOpenAI互換APIを使用している場合は、サーバーURLを入力するだけです。モデルサーバーのセットアップがまだ必要な場合は、以下のガイドをご利用ください:
 
 - [text-gen-webui](https://github.com/oobabooga/text-generation-webui/tree/main/extensions/openai#setup--installation)
 - [LocalAI](https://localai.io/basics/getting_started/)
@@ -958,45 +954,45 @@ After it's up and running, you can start using Continue.`,
     provider: "watsonx",
     refPage: "watsonX",
     description:
-      "Explore foundation models from IBM and other third-parties depending on your use case.",
-    longDescription: `**watsonx**, developed by IBM, offers a variety of pre-trained AI foundation models that can be used for natural language processing (NLP), computer vision, and speech recognition tasks.
+      "ユースケースに応じて、IBMやその他のサードパーティの基盤モデルをお試しください。",
+    longDescription: `**watsonx**はIBMが開発したもので、自然言語処理(NLP)、コンピュータビジョン、音声認識のタスクに使用できる、事前学習済みのAI基盤モデルを多数提供しています。
 
-To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepone?context=wx) on watsonx SaaS, create your first project and setup an [API key](https://www.ibm.com/docs/en/mas-cd/continuous-delivery?topic=cli-creating-your-cloud-api-key).`,
+始めるには、watsonx SaaSに[登録](https://dataplatform.cloud.ibm.com/registration/stepone?context=wx)し、最初のプロジェクトを作成して[APIキー](https://www.ibm.com/docs/en/mas-cd/continuous-delivery?topic=cli-creating-your-cloud-api-key)を設定してください。`,
     collectInputFor: [
       {
         inputType: "text",
         key: "apiBase",
         label: "watsonx URL",
-        placeholder: "e.g. http://us-south.dataplatform.cloud.ibm.com",
+        placeholder: "例: http://us-south.dataplatform.cloud.ibm.com",
         required: true,
       },
       {
         inputType: "text",
         key: "projectId",
-        label: "Project ID",
-        placeholder: "Enter your project ID",
+        label: "プロジェクトID",
+        placeholder: "プロジェクトIDを入力",
         required: true,
       },
       {
         inputType: "text",
         key: "apiKey",
-        label: "API key",
-        placeholder: "Enter your API key (SaaS) or ZenApiKey (Software)",
+        label: "APIキー",
+        placeholder: "APIキー(SaaS)またはZenApiKey(ソフトウェア版)を入力",
         required: true,
       },
       {
         inputType: "text",
         key: "apiVersion",
-        label: "API version",
-        placeholder: "Enter the API Version",
+        label: "APIバージョン",
+        placeholder: "APIバージョンを入力",
         defaultValue: "2024-03-14",
         required: true,
       },
       {
         inputType: "text",
         key: "deploymentId",
-        label: "Deployment ID",
-        placeholder: "Enter model deployment ID",
+        label: "デプロイメントID",
+        placeholder: "モデルのデプロイメントIDを入力",
         required: false,
       },
       ...completionParamsInputsConfigs,
@@ -1021,9 +1017,9 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     title: "SambaNova",
     provider: "sambanova",
     refPage: "sambanova",
-    description: "Use SambaNova Cloud for fast inference performance",
+    description: "SambaNova Cloudで高速な推論性能を活用できます",
     icon: "sambanova.png",
-    longDescription: `The SambaNova Cloud is a cloud platform for running large open source AI models with the world record performance and zero data retention. You can sign up [here](http://cloud.sambanova.ai?utm_source=continue&utm_medium=external&utm_campaign=cloud_signup)`,
+    longDescription: `SambaNova Cloudは、世界記録級の性能とゼロデータ保持で大規模なオープンソースAIモデルを実行できるクラウドプラットフォームです。[こちら](http://cloud.sambanova.ai?utm_source=continue&utm_medium=external&utm_campaign=cloud_signup)で登録できます`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiKey: "",
@@ -1032,8 +1028,8 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your SambaNova Cloud API key",
+        label: "APIキー",
+        placeholder: "SambaNova CloudのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -1057,15 +1053,16 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     provider: "cerebras",
     icon: "cerebras.png",
     description:
-      "Cerebras Inference is a custom silicon for fast inference of LLM models.",
-    longDescription: "Get your API key [here](https://cloud.cerebras.ai/).",
+      "Cerebras InferenceはLLMモデルの高速推論のためのカスタムシリコンです。",
+    longDescription:
+      "APIキーは[こちら](https://cloud.cerebras.ai/)で取得できます。",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Cerebras API key",
+        label: "APIキー",
+        placeholder: "CerebrasのAPIキーを入力",
         required: true,
       },
     ],
@@ -1085,24 +1082,24 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
   vertexai: {
     title: "VertexAI",
     provider: "vertexai",
-    description: "Use supported Vertex AI models",
+    description: "対応しているVertex AIモデルを使用できます",
     longDescription:
-      "Use the supported Vertex AI models - see [here](https://cloud.google.com/docs/authentication/provide-credentials-adc) to authenticate",
+      "対応しているVertex AIモデルを使用します - 認証については[こちら](https://cloud.google.com/docs/authentication/provide-credentials-adc)をご覧ください",
     icon: "vertexai.png",
     packages: [models.mistralLarge],
     collectInputFor: [
       {
         inputType: "project",
         key: "projectId",
-        label: "Project Id",
-        placeholder: "Enter your Vertex AI project Id",
+        label: "プロジェクトID",
+        placeholder: "Vertex AIのプロジェクトIDを入力",
         required: true,
       },
       {
         inputType: "region",
         key: "region",
-        label: "Region",
-        placeholder: "Enter your Vertex AI region",
+        label: "リージョン",
+        placeholder: "Vertex AIのリージョンを入力",
         required: true,
       },
 
@@ -1114,8 +1111,8 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     provider: "askSage",
     icon: "ask-sage.png",
     description:
-      "The Ask Sage API provides seamless access to LLMs including OpenAI, Anthropic, Meta, Mistral, and more.",
-    longDescription: `To get access to the Ask Sage API, obtain your API key from the [Ask Sage platform](https://chat.asksage.ai/) for all other models.`,
+      "Ask Sage APIはOpenAI、Anthropic、Meta、Mistralなどを含むLLMへのシームレスなアクセスを提供します。",
+    longDescription: `Ask Sage APIにアクセスするには、[Ask Sageプラットフォーム](https://chat.asksage.ai/)でAPIキーを取得してください。`,
     tags: [ModelProviderTags.RequiresApiKey],
     params: {
       apiKey: "",
@@ -1125,15 +1122,15 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Ask Sage API key",
+        label: "APIキー",
+        placeholder: "Ask SageのAPIキーを入力",
         required: true,
       },
       {
         inputType: "text",
         key: "apiBase",
         label: "API Base URL",
-        placeholder: "Enter your Ask Sage API base URL",
+        placeholder: "Ask SageのAPIベースURLを入力",
         required: true,
         defaultValue: "https://api.asksage.ai/server/",
       },
@@ -1186,8 +1183,8 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     title: "Nebius AI Studio",
     provider: "nebius",
     refPage: "nebius",
-    description: "Use the Nebius API to run open-source models",
-    longDescription: `Nebius AI Studio is a cheap hosted service with $100 trial. To get started with Nebius AI Studio:\n1. Obtain an API key from [here](https://studio.nebius.ai)\n2. Paste below\n3. Select a model preset`,
+    description: "Nebius APIを使ってオープンソースモデルを実行できます",
+    longDescription: `Nebius AI Studioは$100のトライアルを提供する低価格のホスティングサービスです。始めるには:\n1. [こちら](https://studio.nebius.ai)でAPIキーを取得\n2. 下に貼り付け\n3. モデルのプリセットを選択`,
     params: {
       apiKey: "",
     },
@@ -1195,8 +1192,8 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Nebius AI Studio API key",
+        label: "APIキー",
+        placeholder: "Nebius AI StudioのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -1229,16 +1226,16 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     title: "SiliconFlow",
     provider: "siliconflow",
     icon: "siliconflow.png",
-    description: "SiliconFlow provides cheap open-source models.",
+    description: "SiliconFlowは低価格なオープンソースモデルを提供しています。",
     longDescription:
-      "To get started with SiliconFlow, obtain an API key from their website [here](https://cloud.siliconflow.cn/account/ak).",
+      "SiliconFlowを始めるには、公式サイト[こちら](https://cloud.siliconflow.cn/account/ak)でAPIキーを取得してください。",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your SiliconFlow API key",
+        label: "APIキー",
+        placeholder: "SiliconFlowのAPIキーを入力",
         required: true,
       },
     ],
@@ -1254,16 +1251,16 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     title: "Tensorix",
     provider: "tensorix",
     description:
-      "Tensorix is an OpenAI-compatible API gateway with access to DeepSeek, Llama, Qwen, GLM, and more.",
+      "TensorixはDeepSeek、Llama、Qwen、GLMなどへアクセスできるOpenAI互換APIゲートウェイです。",
     longDescription:
-      "To get started with Tensorix, create an account and get an API key at [app.tensorix.ai](https://app.tensorix.ai).",
+      "Tensorixを使うには、[app.tensorix.ai](https://app.tensorix.ai)でアカウントを作成しAPIキーを取得してください。",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Tensorix API key",
+        label: "APIキー",
+        placeholder: "TensorixのAPIキーを入力",
         required: true,
       },
     ],
@@ -1280,8 +1277,8 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Venice API key",
+        label: "APIキー",
+        placeholder: "VeniceのAPIキーを入力",
         required: true,
       },
     ],
@@ -1292,14 +1289,14 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     title: "Tetrate Agent Router Service",
     provider: "tars",
     icon: "TetrateAgentRouterService.png",
-    description: "TARS API for fast inference with various models",
+    description: "さまざまなモデルで高速推論を行うTARS API",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Tetrate Agent Router Service API key",
+        label: "APIキー",
+        placeholder: "Tetrate Agent Router ServiceのAPIキーを入力",
         required: true,
       },
     ],
@@ -1319,21 +1316,21 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     provider: "clawrouter",
     refPage: "clawrouter",
     description:
-      "Open-source LLM router that automatically selects the cheapest capable model for each request",
-    longDescription: `[ClawRouter](https://github.com/BlockRunAI/ClawRouter) is an open-source LLM router that automatically selects the cheapest capable model for each request based on prompt complexity. It provides 78-96% cost savings on blended inference costs.
+      "各リクエストに対して最も低価格で実行可能なモデルを自動選択する、オープンソースのLLMルーター",
+    longDescription: `[ClawRouter](https://github.com/BlockRunAI/ClawRouter)は、プロンプトの複雑さに基づいて各リクエストに実行可能な最も低価格なモデルを自動選択するオープンソースのLLMルーターです。混合推論コストで78〜96%のコスト削減を実現します。
 
-To get started:
-1. Install ClawRouter: \`npx clawrouter\`
-2. The router runs locally at \`http://localhost:1337\`
-3. A wallet is auto-generated on first run
-4. Select a model preset below
+使い始める手順:
+1. ClawRouterをインストール: \`npx clawrouter\`
+2. ルーターはローカルで \`http://localhost:1337\` に起動します
+3. 初回実行時にウォレットが自動生成されます
+4. 下にモデルのプリセットを選択してください
 
-**Payment Options:**
-- \`blockrun/free\` — No payment required (free-tier models)
-- \`blockrun/eco\` — Economy tier (fund wallet with USDC)
-- \`blockrun/auto\` — Full routing (fund wallet with USDC)
+**支払いオプション:**
+- \`blockrun/free\` — 支払い不要(無料ティアのモデル)
+- \`blockrun/eco\` — エコティア(ウォレットにUSDCをチャージ)
+- \`blockrun/auto\` — 完全ルーティング(ウォレットにUSDCをチャージ)
 
-Fund your wallet with USDC on Solana or Base. ClawRouter uses x402 micropayments for seamless pay-per-use.`,
+SolanaまたはBase上のUSDCでウォレットにチャージしてください。ClawRouterはx402マイクロ決済により、シームレスな従量課金を実現します。`,
     icon: "clawrouter.png",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     packages: [
@@ -1363,9 +1360,9 @@ Fund your wallet with USDC on Solana or Base. ClawRouter uses x402 micropayments
     provider: "nous",
     refPage: "nous",
     description:
-      "Nous Research provides Hermes models via an OpenAI-compatible API with advanced reasoning capabilities.",
+      "Nous Researchは高度な推論能力を備えたOpenAI互換APIを通じてHermesモデルを提供しています。",
     longDescription:
-      "Nous Research offers Hermes models including Hermes 3 and Hermes 4 with strong instruction following and reasoning. Get an API key at [portal.nousresearch.com](https://portal.nousresearch.com).",
+      "Nous Researchは指示追従と推論に優れたHermes 3およびHermes 4を含むHermesモデルを提供しています。APIキーは[portal.nousresearch.com](https://portal.nousresearch.com)で取得してください。",
     icon: "nous.png",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
@@ -1375,8 +1372,8 @@ Fund your wallet with USDC on Solana or Base. ClawRouter uses x402 micropayments
       {
         inputType: "text",
         key: "apiKey",
-        label: "API Key",
-        placeholder: "Enter your Nous Research API key",
+        label: "APIキー",
+        placeholder: "Nous ResearchのAPIキーを入力",
         required: true,
       },
       ...completionParamsInputsConfigs,

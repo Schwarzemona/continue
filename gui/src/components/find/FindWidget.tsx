@@ -226,17 +226,17 @@ export const useFindWidget = (
         onChange={(e) => {
           setCurrentValue(e.target.value);
         }}
-        placeholder="Search..."
+        placeholder="検索..."
       />
       <p className="xs:block hidden min-w-12 px-1 text-center whitespace-nowrap">
         {matches.length === 0
-          ? "No results"
-          : `${(currentMatch?.index ?? 0) + 1} of ${matches.length}`}
+          ? "結果なし"
+          : `${(currentMatch?.index ?? 0) + 1} / ${matches.length}`}
       </p>
       <div className="hidden flex-row gap-0.5 sm:flex">
         <HeaderButtonWithToolTip
           tooltipPlacement="top-end"
-          text={"Previous Match"}
+          text={"前の一致"}
           onClick={(e) => {
             e.stopPropagation();
             previousMatch();
@@ -248,7 +248,7 @@ export const useFindWidget = (
         </HeaderButtonWithToolTip>
         <HeaderButtonWithToolTip
           tooltipPlacement="top-end"
-          text={"Next Match"}
+          text={"次の一致"}
           onClick={(e) => {
             e.stopPropagation();
             nextMatch();
@@ -265,8 +265,8 @@ export const useFindWidget = (
         tooltipPlacement="top-end"
         text={
           caseSensitive
-            ? "Turn off case sensitivity"
-            : "Turn on case sensitivity"
+            ? "大文字・小文字を区別しない"
+            : "大文字・小文字を区別する"
         }
         onClick={(e) => {
           e.stopPropagation();

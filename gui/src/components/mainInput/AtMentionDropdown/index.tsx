@@ -266,9 +266,9 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
 
   useEffect(() => {
     const items = [...props.items];
-    if (subMenuTitle === "Type to search docs") {
+    if (subMenuTitle === "入力して検索") {
       items.push({
-        title: "Add Docs",
+        title: "ドキュメントを追加",
         type: "action",
         action: () => {
           dispatch(setShowDialog(true));
@@ -302,7 +302,7 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
         },
         description: "新しい.promptファイルを作成",
       });
-    } else if (subMenuTitle === "Mention rules files") {
+    } else if (subMenuTitle === "ルールファイルを添付") {
       items.push({
         title: "新しいルールを追加",
         type: "action",

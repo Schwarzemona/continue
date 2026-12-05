@@ -231,9 +231,9 @@ export function getAutocompleteStatusBarTitle(
 }
 
 const USE_FIM_MENU_ITEM_LABEL =
-  "$(export)Next Editの代わりにFIMオートコンプリートを使用する";
+  "$(export)次の編集候補機能の代わりにFIMオートコンプリートを使用する";
 const USE_NEXT_EDIT_MENU_ITEM_LABEL =
-  "$(sparkle)FIMオートコンプリートの代わりにNext Editを使用する";
+  "$(sparkle)FIMオートコンプリートの代わりに次の編集候補機能を使用する";
 
 // Shows what items get rendered in the autocomplete menu.
 export function getNextEditMenuItems(

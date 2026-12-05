@@ -33,14 +33,14 @@ export const FatalErrorIndicator = () => {
   const displayName = selectedProfile
     ? (selectedProfile.title ??
       `${selectedProfile.fullSlug?.ownerSlug}/${selectedProfile.fullSlug?.packageSlug}`)
-    : "config";
+    : "設定";
 
   return (
     <Alert type="error" className="mx-2 my-1 px-2">
       <span>{`読み込みエラー`}</span>{" "}
       <span className="italic">{displayName}</span>
       {". "}
-      <span>{`モデルが利用可能になるまでチャットは無効になります。`}</span>
+      <span>{`モデルが利用可能になるまで会話は無効になります。`}</span>
       <div className="mt-2 flex flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
         <div
           onClick={() => {

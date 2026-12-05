@@ -18,14 +18,14 @@ export function activate(context: vscode.ExtensionContext) {
     console.log("Error activating extension: ", e);
     vscode.window
       .showWarningMessage(
-        "Error activating the Continue extension.",
-        "View Logs",
-        "Retry",
+        "Continue拡張機能の起動中にエラーが発生しました。",
+        "ログを表示",
+        "再試行",
       )
       .then((selection) => {
-        if (selection === "View Logs") {
+        if (selection === "ログを表示") {
           vscode.commands.executeCommand("continue.viewLogs");
-        } else if (selection === "Retry") {
+        } else if (selection === "再試行") {
           // Reload VS Code window
           vscode.commands.executeCommand("workbench.action.reloadWindow");
         }

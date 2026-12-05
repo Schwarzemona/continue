@@ -81,7 +81,7 @@ export function ModelsSection() {
       <Card>
         <ModelRoleRow
           role="chat"
-          displayName="チャット"
+          displayName="会話"
           shortcut={
             <span className="text-description-muted">
               (<Shortcut>{`cmd ${jetbrains ? "J" : "L"}`}</Shortcut>)

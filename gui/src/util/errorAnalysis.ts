@@ -45,8 +45,8 @@ export function analyzeError(
   );
 
   // Collect model information to display useful error info
-  let modelTitle = "Chat model";
-  let providerName = "the model provider";
+  let modelTitle = "会話モデル";
+  let providerName = "モデルプロバイダー";
   let apiKeyUrl: string | undefined = undefined;
 
   if (selectedModel) {
@@ -120,7 +120,7 @@ export function analyzeError(
     helpUrl =
       "https://help.openai.com/en/articles/10910291-api-organization-verification";
     customErrorMessage =
-      "Your OpenAI organization must be verified for this feature. To avoid this, add `useResponsesApi: false` to your model config to use the /chat/completions endpoint instead, or verify your organization via the help page.";
+      "この機能を使用するには、OpenAI 組織の認証が必要です。回避するには、モデル設定に `useResponsesApi: false` を追加して /chat/completions エンドポイントを使用するか、ヘルプページから組織の認証を行ってください。";
   }
 
   // Invalid API key detection
@@ -130,7 +130,7 @@ export function analyzeError(
     errorText.includes("invalid x-api-key")
   ) {
     customErrorMessage =
-      "This error usually happens when the API key is actually invalid. Check your API key value or try a new one.";
+      "このエラーは通常、API キーが実際に無効な場合に発生します。API キーの値を確認するか、新しいキーを試してください。";
 
     // Check if the key contains "secrets." indicating failed secret templating
     if (
@@ -138,7 +138,7 @@ export function analyzeError(
       String(selectedModel.apiKey).includes("secrets.")
     ) {
       customErrorMessage =
-        "API key secret not found. Add the apiKey to your secrets or set it directly in your config.";
+        "API キーのシークレットが見つかりません。apiKey をシークレットに追加するか、設定に直接指定してください。";
     }
   }
 
@@ -146,22 +146,21 @@ export function analyzeError(
   if (errorText.includes("missing bearer or basic authentication")) {
     helpUrl = "https://docs.continue.dev/reference#models";
     customErrorMessage =
-      'No API key was sent with the request. Add "apiKey" to your model config.';
+      'リクエストに API キーが送信されませんでした。モデル設定に "apiKey" を追加してください。';
   }
 
   // Ollama tool call parsing failure (transient model output issue)
   if (errorText.includes("error parsing tool call")) {
     customErrorMessage =
-      "This model produced an invalid tool call that Ollama could not parse. " +
-      "This is a known transient issue — you can resubmit your message to try again. " +
-      'Enabling "Only use system message tools" in Settings > Experimental ' +
-      "may reduce these errors by avoiding Ollama's native tool call parser.";
+      "このモデルは Ollama が解析できない無効なツール呼び出しを生成しました。 " +
+      "これは既知の一時的な問題です。メッセージを再送して再試行できます。 " +
+      '設定の実験的機能で "Only use system message tools" を有効にすると、Ollama のネイティブ ツール呼び出しパーサーを回避するため、これらのエラーを減らせる場合があります。';
   }
 
   // 402 Insufficient Balance
   if (statusCode === 402 || errorText.includes("insufficient balance")) {
-    const providerLabel = providerName || "your provider";
-    customErrorMessage = `Your ${providerLabel} account appears to be out of credits. Add more credits to your account to continue using this model.`;
+    const providerLabel = providerName || "ご利用のプロバイダー";
+    customErrorMessage = `${providerLabel} のアカウントのクレジットが不足しているようです。このモデルを使い続けるには、アカウントにチャージしてください。`;
   }
 
   return {

@@ -17,7 +17,7 @@ describe("SecureImageComponent", () => {
           /セキュリティ上の理由により、画像はブロックされています。*外部画像は、/,
         ),
       ).toBeInTheDocument();
-      expect(screen.getByText("Load Image")).toBeInTheDocument();
+      expect(screen.getByText("画像を読み込む")).toBeInTheDocument();
       expect(screen.queryByRole("img")).not.toBeInTheDocument();
     });
 
@@ -34,7 +34,7 @@ describe("SecureImageComponent", () => {
       expect(
         screen.getByText("[Invalid image: no source]"),
       ).toBeInTheDocument();
-      expect(screen.queryByText("Load Image")).not.toBeInTheDocument();
+      expect(screen.queryByText("画像を読み込む")).not.toBeInTheDocument();
     });
   });
 
@@ -76,12 +76,12 @@ describe("SecureImageComponent", () => {
 
       // Should still display the URL even if it can't be parsed
       expect(screen.getByText("not-a-valid-url://image")).toBeInTheDocument();
-      expect(screen.getByText("Load Image")).toBeInTheDocument();
+      expect(screen.getByText("画像を読み込む")).toBeInTheDocument();
     });
   });
 
   describe("User interaction", () => {
-    it("should show image when Load Image button is clicked", () => {
+    it("should show image when 画像を読み込む button is clicked", () => {
       const testUrl = "https://example.com/image.jpg";
       render(<SecureImageComponent src={testUrl} alt="Test image" />);
 
@@ -89,7 +89,7 @@ describe("SecureImageComponent", () => {
       expect(screen.queryByRole("img")).not.toBeInTheDocument();
 
       // Click load button
-      const loadButton = screen.getByText("Load Image");
+      const loadButton = screen.getByText("画像を読み込む");
       fireEvent.click(loadButton);
 
       // Image should now be displayed (query by tag since it might be role="presentation")
@@ -111,7 +111,7 @@ describe("SecureImageComponent", () => {
       render(<SecureImageComponent src={testUrl} alt="broken image" />);
 
       // Click load button
-      const loadButton = screen.getByText("Load Image");
+      const loadButton = screen.getByText("画像を読み込む");
       fireEvent.click(loadButton);
 
       // Simulate image error (query by alt text since role might be presentation)
@@ -127,7 +127,7 @@ describe("SecureImageComponent", () => {
       });
 
       // Load button should be available again
-      expect(screen.getByText("Load Image")).toBeInTheDocument();
+      expect(screen.getByText("画像を読み込む")).toBeInTheDocument();
     });
 
     it("should pass through title and className props", () => {
@@ -141,7 +141,7 @@ describe("SecureImageComponent", () => {
       );
 
       // Click load button
-      fireEvent.click(screen.getByText("Load Image"));
+      fireEvent.click(screen.getByText("画像を読み込む"));
 
       // Check image has title (query by alt text)
       const image = screen.getByAltText("test image");
@@ -196,7 +196,7 @@ describe("SecureImageComponent", () => {
     it("should use empty string for alt when not provided", () => {
       render(<SecureImageComponent src="https://example.com/image.jpg" />);
 
-      fireEvent.click(screen.getByText("Load Image"));
+      fireEvent.click(screen.getByText("画像を読み込む"));
 
       // Query by tag name since empty alt makes it role="presentation"
       const images = document.querySelectorAll("img");
@@ -212,7 +212,7 @@ describe("SecureImageComponent", () => {
         />,
       );
 
-      fireEvent.click(screen.getByText("Load Image"));
+      fireEvent.click(screen.getByText("画像を読み込む"));
 
       const image = screen.getByAltText("Description of image");
       expect(image).toHaveAttribute("alt", "Description of image");

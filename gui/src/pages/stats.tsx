@@ -75,7 +75,7 @@ function Stats() {
           <h2 className="ml-2">日次トークン使用量</h2>
           <CopyIconButton
             text={generateTable(
-              ([["Day", "Generated Tokens", "Prompt Tokens"]] as any).concat(
+              ([["日付", "生成トークン", "プロンプトトークン"]] as any).concat(
                 days.map((day) => [
                   day.day,
                   day.generatedTokens,
@@ -108,7 +108,9 @@ function Stats() {
           <h2 className="ml-2">モデルごとのトークン数</h2>
           <CopyIconButton
             text={generateTable(
-              ([["Model", "Generated Tokens", "Prompt Tokens"]] as any).concat(
+              (
+                [["モデル", "生成トークン", "プロンプトトークン"]] as any
+              ).concat(
                 models.map((model) => [
                   model.model,
                   model.generatedTokens.toLocaleString(),

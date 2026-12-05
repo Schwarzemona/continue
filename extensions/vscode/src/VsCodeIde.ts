@@ -154,8 +154,8 @@ class VsCodeIde implements IDE {
 
     switch (type) {
       case "error":
-        return showErrorMessage(message, "Show logs").then((selection) => {
-          if (selection === "Show logs") {
+        return showErrorMessage(message, "ログを表示").then((selection) => {
+          if (selection === "ログを表示") {
             vscode.commands.executeCommand("workbench.action.toggleDevTools");
           }
         });
@@ -489,7 +489,7 @@ class VsCodeIde implements IDE {
         } else if (code === 1) {
           // No matches
           resolve(
-            "No matches found. Build, secrets, etc. dirs and files are not included.",
+            "一致が見つかりませんでした。build、secrets などのディレクトリ・ファイルは検索対象に含まれません。",
           );
         } else {
           // ripgrep writes the actual failure (regex parse error, IO error, ...) to stderr

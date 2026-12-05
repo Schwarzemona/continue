@@ -40,7 +40,7 @@ export const models: { [key: string]: ModelPackage } = {
   hermes3Llama31_405b: {
     title: "Hermes 3 Llama 3.1 405B",
     description:
-      "Nous Research's Hermes 3, a powerful instruction-tuned model built on Llama 3.1 405B with strong reasoning and tool use capabilities.",
+      "Nous ResearchのHermes 3。Llama 3.1 405Bを基盤とした、強力な推論とツール使用能力を持つ指示チューニングモデルです。",
     refUrl: "https://nousresearch.com/hermes3",
     params: {
       title: "Hermes 3 Llama 3.1 405B",
@@ -54,7 +54,7 @@ export const models: { [key: string]: ModelPackage } = {
   hermes3Llama31_70b: {
     title: "Hermes 3 Llama 3.1 70B",
     description:
-      "Nous Research's Hermes 3, built on Llama 3.1 70B with strong instruction following and reasoning.",
+      "Nous ResearchのHermes 3。Llama 3.1 70Bを基盤とし、指示追従と推論に優れています。",
     refUrl: "https://nousresearch.com/hermes3",
     params: {
       title: "Hermes 3 Llama 3.1 70B",
@@ -68,7 +68,7 @@ export const models: { [key: string]: ModelPackage } = {
   hermes4_405b: {
     title: "Hermes 4 405B",
     description:
-      "Nous Research's Hermes 4, featuring enhanced reasoning with thinking tags for chain-of-thought.",
+      "Nous ResearchのHermes 4。Thinkingタグによる思考の連鎖推論を強化しています。",
     refUrl: "https://nousresearch.com",
     params: {
       title: "Hermes 4 405B",
@@ -82,7 +82,7 @@ export const models: { [key: string]: ModelPackage } = {
   hermes4_70b: {
     title: "Hermes 4 70B",
     description:
-      "Nous Research's Hermes 4 70B with reasoning capabilities and 128k context.",
+      "推論能力と128kコンテキストを備えたNous ResearchのHermes 4 70B。",
     refUrl: "https://nousresearch.com",
     params: {
       title: "Hermes 4 70B",
@@ -96,7 +96,7 @@ export const models: { [key: string]: ModelPackage } = {
   hermes43_36b: {
     title: "Hermes 4.3 36B",
     description:
-      "Nous Research's Hermes 4.3 36B, a compact reasoning model with 128k context.",
+      "128kコンテキストを持つコンパクトな推論モデル、Nous ResearchのHermes 4.3 36B。",
     refUrl: "https://nousresearch.com",
     params: {
       title: "Hermes 4.3 36B",
@@ -109,7 +109,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekV3Chat: {
     title: "deepseek v3",
-    description: "A model from deekseek for chat",
+    description: "DeepSeek製の会話向けモデル",
     refUrl: "",
     params: {
       title: "deepseek_v3",
@@ -119,8 +119,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "deepseek.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           r1: {
             model: "deepseek/deepseek_v3",
@@ -134,7 +134,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekR1Chat: {
     title: "deepseek r1",
-    description: "A model from deekseek for chat",
+    description: "DeepSeek製の会話向けモデル",
     refUrl: "",
     params: {
       title: "deepseek-r1",
@@ -144,8 +144,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "deepseek.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           r1: {
             model: "deepseek/deepseek-r1",
@@ -160,7 +160,7 @@ export const models: { [key: string]: ModelPackage } = {
   gptOss20B: {
     title: "gpt-oss-20b",
     description:
-      "OpenAI's 20B open-weight model with native tool use and reasoning for agentic tasks.",
+      "OpenAIの20Bオープンウェイトモデル。エージェントタスク向けのネイティブなツール使用と推論を備えています。",
     refUrl: "https://huggingface.co/openai/gpt-oss-20b",
     params: {
       title: "gpt-oss-20b",
@@ -170,8 +170,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "openai.png",
     dimensions: [
       {
-        name: "Provider",
-        description: "The provider to use for this model",
+        name: "プロバイダー",
+        description: "このモデルに使用するプロバイダー",
         options: {
           vllm: {
             model: "openai/gpt-oss-20b",
@@ -191,7 +191,7 @@ export const models: { [key: string]: ModelPackage } = {
   gptOss120B: {
     title: "gpt-oss-120b",
     description:
-      "OpenAI's 120B flagship open-weight model built for complex, high‑reasoning agentic workflows.",
+      "OpenAIの120Bフラッグシップオープンウェイトモデル。複雑で高度な推論を要するエージェントワークフロー向けに構築されました。",
     refUrl: "https://huggingface.co/openai/gpt-oss-120b",
     params: {
       title: "gpt-oss-120b",
@@ -201,8 +201,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "openai.png",
     dimensions: [
       {
-        name: "Provider",
-        description: "The provider to use for this model",
+        name: "プロバイダー",
+        description: "このモデルに使用するプロバイダー",
         options: {
           vllm: {
             model: "openai/gpt-oss-120b",
@@ -221,7 +221,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama318BChat: {
     title: "Llama 3.1 8B",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3.1-8b",
@@ -231,8 +231,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "meta.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "8b": {
             model: "meta-llama/llama-3.1-8b-instruct",
@@ -247,7 +247,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistralChat: {
     title: "Mistral Chat",
     description:
-      "A series of open-weight models created by Mistral AI, highly competent for code generation and other tasks",
+      "Mistral AIが作成したオープンウェイトモデルのシリーズ。コード生成などのタスクに優れています",
     params: {
       title: "Mistral",
       model: "mistralai/mistral-7b-instruct",
@@ -255,8 +255,8 @@ export const models: { [key: string]: ModelPackage } = {
     },
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "7b": {
             model: "mistralai/mistral-7b-instruct",
@@ -271,7 +271,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama31Chat: {
     title: "Llama3.1 Chat",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3.1-8b",
@@ -281,8 +281,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "meta.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "8b": {
             model: "llama3.1-8b",
@@ -315,7 +315,7 @@ export const models: { [key: string]: ModelPackage } = {
   llama32Chat: {
     title: "Llama3.2 Chat",
     description:
-      "The latest model from Meta, fine-tuned for chat. Llama3.1 recommended - chat stayed the same",
+      "Meta製の最新モデル、会話向けにファインチューニング済み。chat部分は変更されていないためLlama3.1を推奨します",
     refUrl: "",
     params: {
       title: "Llama3.2-11b",
@@ -325,8 +325,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "meta.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "1b": {
             model: "llama3.2-1b",
@@ -353,7 +353,7 @@ export const models: { [key: string]: ModelPackage } = {
   deepseek: {
     title: "DeepSeek Coder",
     description:
-      "A model pre-trained on 2 trillion tokens including 80+ programming languages and a repo-level corpus.",
+      "2兆トークン(80以上のプログラミング言語とリポジトリレベルのコーパスを含む)で事前学習されたモデル。",
     params: {
       title: "DeepSeek-7b",
       model: "deepseek-7b",
@@ -362,8 +362,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "deepseek.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "1b": {
             model: "deepseek-1b",
@@ -385,7 +385,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekChatApi: {
     title: "DeepSeek Chat",
-    description: "DeepSeek's best model for general chat use cases.",
+    description: "DeepSeekの、一般的な会話ユースケースに最適なモデルです。",
     params: {
       title: "DeepSeek Chat",
       model: "deepseek-chat",
@@ -398,7 +398,7 @@ export const models: { [key: string]: ModelPackage } = {
   deepseekCoderApi: {
     title: "DeepSeek Coder",
     description:
-      "A model pre-trained on 2 trillion tokens including 80+ programming languages and a repo-level corpus.",
+      "2兆トークン(80以上のプログラミング言語とリポジトリレベルのコーパスを含む)で事前学習されたモデル。",
     params: {
       title: "DeepSeek Coder",
       model: "deepseek-coder",
@@ -411,7 +411,7 @@ export const models: { [key: string]: ModelPackage } = {
   deepseekReasonerApi: {
     title: "DeepSeek Reasoner",
     description:
-      "An open-source reasoning model which generates a chain of thought to enhance the accuracy of its responses.",
+      "思考の連鎖を生成して応答の精度を高める、オープンソースの推論モデルです。",
     params: {
       title: "DeepSeek Reasoner",
       model: "deepseek-reasoner",
@@ -424,7 +424,7 @@ export const models: { [key: string]: ModelPackage } = {
   deepseekCoder2Lite: {
     title: "DeepSeek Coder 2 Lite",
     description:
-      "DeepSeek-Coder-V2-Lite-Instruct is an open-source code language model that supports 338 programming languages and offers a context length of up to 128,000 tokens.",
+      "DeepSeek-Coder-V2-Lite-Instructは338のプログラミング言語をサポートし、最大128,000トークンのコンテキスト長を提供するオープンソースのコード言語モデルです。",
     params: {
       title: "DeepSeek-2-lite",
       model: "deepseek-2-lite",
@@ -437,7 +437,7 @@ export const models: { [key: string]: ModelPackage } = {
   exaone32B: {
     title: "EXAONE 4.0.1-32B",
     description:
-      "LG AI Research's 32B model with integrated reasoning and agentic tool use capabilities.",
+      "LG AI Researchの32Bモデル。推論とエージェント型ツール使用能力を統合しています。",
     refUrl: "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0.1-32B",
     params: {
       title: "EXAONE-4.0.1-32B",
@@ -450,7 +450,7 @@ export const models: { [key: string]: ModelPackage } = {
   exaone12B: {
     title: "EXAONE 4.0-1.2B",
     description:
-      "Compact EXAONE 4.0 model suitable for on-device use while retaining tool calling support.",
+      "ツール呼び出しサポートを維持しつつ、オンデバイス利用に適したコンパクトなEXAONE 4.0モデルです。",
     refUrl: "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-1.2B",
     params: {
       title: "EXAONE-4.0-1.2B",
@@ -462,7 +462,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   moonshotChat: {
     title: "Moonshot Chat",
-    description: "Moonshot AI provides high-performance large language models",
+    description: "Moonshot AIは高性能な大規模言語モデルを提供しています",
     refUrl: "https://platform.moonshot.cn/",
     params: {
       title: "Moonshot-v1-8k",
@@ -472,8 +472,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "moonshot.png",
     dimensions: [
       {
-        name: "Context Window",
-        description: "The size of the model's context window",
+        name: "コンテキストウィンドウ",
+        description: "モデルのコンテキストウィンドウのサイズ",
         options: {
           "8K": {
             model: "moonshot-v1-8k",
@@ -499,7 +499,7 @@ export const models: { [key: string]: ModelPackage } = {
   kimiK2: {
     title: "Kimi K2",
     description:
-      "Moonshot AI's Kimi K2, a powerful MoE model with strong coding and tool-use capabilities",
+      "Moonshot AIのKimi K2。コーディングとツール使用能力に優れた強力なMoEモデル",
     refUrl: "https://platform.moonshot.cn/",
     params: {
       title: "Kimi K2",
@@ -512,8 +512,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   kimiK25: {
     title: "Kimi K2.5",
-    description:
-      "Moonshot AI's Kimi K2.5, the latest generation model with enhanced reasoning",
+    description: "Moonshot AIのKimi K2.5。推論を強化した最新世代のモデル",
     refUrl: "https://platform.moonshot.cn/",
     params: {
       title: "Kimi K2.5",
@@ -526,7 +525,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   glm5: {
     title: "GLM-5",
-    description: "Z.ai's flagship GLM-5 model with 128k context",
+    description: "128kコンテキストに対応したZ.aiのフラッグシップモデルGLM-5",
     refUrl: "https://z.ai/model-api",
     params: {
       title: "GLM-5",
@@ -539,7 +538,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   glm47: {
     title: "GLM-4.7",
-    description: "Z.ai's latest GLM-4.7 model with 128k context",
+    description: "128kコンテキストに対応したZ.aiの最新モデルGLM-4.7",
     refUrl: "https://z.ai/model-api",
     params: {
       title: "GLM-4.7",
@@ -552,7 +551,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   glm45: {
     title: "GLM-4.5",
-    description: "Z.ai's GLM-4.5 model with 128k context",
+    description: "128kコンテキストに対応したZ.aiのGLM-4.5モデル",
     refUrl: "https://z.ai/model-api",
     params: {
       title: "GLM-4.5",
@@ -566,7 +565,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistralOs: {
     title: "Mistral",
     description:
-      "A series of open-weight models created by Mistral AI, highly competent for code generation and other tasks",
+      "Mistral AIが作成したオープンウェイトモデルのシリーズ。コード生成などのタスクに優れています",
     params: {
       title: "Mistral",
       model: "mistral-7b",
@@ -574,8 +573,8 @@ export const models: { [key: string]: ModelPackage } = {
     },
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "7b": {
             model: "mistral-7b",
@@ -607,7 +606,7 @@ export const models: { [key: string]: ModelPackage } = {
   codeLlamaInstruct: {
     title: "CodeLlama Instruct",
     description:
-      "A model from Meta, fine-tuned for code generation and conversation",
+      "Meta製の、コード生成と会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "CodeLlama-7b",
@@ -617,8 +616,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "meta.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "7b": {
             model: "codellama-7b",
@@ -650,7 +649,8 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama38bChat: {
     title: "Llama3 8b",
-    description: "The latest Llama model from Meta, fine-tuned for chat",
+    description:
+      "Meta製の最新のLlamaモデル、会話向けにファインチューニング済み",
     refUrl: "",
     params: {
       title: "Llama3-8b",
@@ -663,7 +663,8 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama370bChat: {
     title: "Llama3 70b Chat",
-    description: "The latest Llama model from Meta, fine-tuned for chat",
+    description:
+      "Meta製の最新のLlamaモデル、会話向けにファインチューニング済み",
     refUrl: "",
     params: {
       title: "Llama3-70b",
@@ -676,7 +677,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama318bChat: {
     title: "Llama3.1 8b Chat",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3.1-8b",
@@ -689,7 +690,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama3370bChat: {
     title: "Llama3.3 70b Chat",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3.3-70b",
@@ -702,7 +703,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama3170bChat: {
     title: "Llama3.1 70b Chat",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3.1-70b",
@@ -715,7 +716,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama31405bChat: {
     title: "Llama3.1 405b Chat",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3.1-405b",
@@ -729,7 +730,7 @@ export const models: { [key: string]: ModelPackage } = {
   llama3170bNemotron: {
     title: "Llama 3.1 Nemotron 70B",
     description:
-      "Llama-3.1-Nemotron-70B-Instruct is a large language model customized by NVIDIA to improve the helpfulness of LLM generated responses to user queries.",
+      "Llama-3.1-Nemotron-70B-Instructは、NVIDIAがユーザーのクエリに対するLLM生成応答の有用性を向上させるためにカスタマイズした大規模言語モデルです。",
     params: {
       title: "Llama 3.1 Nemotron 70B",
       model: "llama3.1-70b-nemotron",
@@ -741,7 +742,7 @@ export const models: { [key: string]: ModelPackage } = {
   llama321bChat: {
     title: "Llama3.2 1b Chat",
     description:
-      "The latest super-lightweight model from Meta, fine-tuned for chat",
+      "Meta製の最新ウルトラ軽量モデル、会話向けにファインチューニング済み",
     refUrl: "",
     params: {
       title: "Llama3.2-1b",
@@ -754,7 +755,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama323bChat: {
     title: "Llama3.2 3b Chat",
-    description: "The latest lightweight model from Meta, fine-tuned for chat",
+    description: "Meta製の最新軽量モデル、会話向けにファインチューニング済み",
     refUrl: "",
     params: {
       title: "Llama3.2-3b",
@@ -767,7 +768,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama3211bChat: {
     title: "Llama3.2 11b Chat",
-    description: "The latest lightweight multi-modal model from Meta",
+    description: "Meta製の最新軽量マルチモーダルモデル",
     refUrl: "",
     params: {
       title: "Llama3.2-11b",
@@ -780,7 +781,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama3290bChat: {
     title: "Llama3.2 90b Chat",
-    description: "The latest lightweight multi-modal model from Meta",
+    description: "Meta製の最新軽量マルチモーダルモデル",
     refUrl: "",
     params: {
       title: "Llama3.2-90b",
@@ -793,7 +794,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama3Chat: {
     title: "Llama3 Chat",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama3-8b",
@@ -803,8 +804,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "meta.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "8b": {
             model: "llama3-8b",
@@ -831,7 +832,7 @@ export const models: { [key: string]: ModelPackage } = {
   graniteCodeOpenSource: {
     title: "Granite Code",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "granite-code",
       contextLength: 20_000,
@@ -842,8 +843,8 @@ export const models: { [key: string]: ModelPackage } = {
     isOpenSource: true,
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "3b": {
             model: "granite-code-3b",
@@ -868,7 +869,7 @@ export const models: { [key: string]: ModelPackage } = {
   wizardCoder: {
     title: "WizardCoder",
     description:
-      "A CodeLlama-based code generation model from WizardLM, focused on Python",
+      "WizardLMによるCodeLlamaベースのコード生成モデル。Pythonに焦点",
     refUrl: "",
     params: {
       title: "WizardCoder-7b",
@@ -878,8 +879,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "wizardlm.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "7b": {
             model: "wizardcoder-7b",
@@ -901,7 +902,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   phindCodeLlama: {
     title: "Phind CodeLlama (34b)",
-    description: "A finetune of CodeLlama by Phind",
+    description: "PhindによるCodeLlamaのファインチューンモデル",
     icon: "meta.png",
     params: {
       title: "Phind CodeLlama",
@@ -914,7 +915,7 @@ export const models: { [key: string]: ModelPackage } = {
   codestral: {
     title: "Codestral",
     description:
-      "Codestral is an advanced generative model created by Mistral AI, tailored for coding tasks like fill-in-the-middle and code completion.",
+      "CodestralはMistral AIが作成した中級生成モデルで、fill-in-the-middleやコード補完などのコーディングタスクに適しています。",
     params: {
       title: "Codestral",
       model: "codestral-latest",
@@ -926,7 +927,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   codestralMamba: {
     title: "Codestral Mamba",
-    description: "A Mamba 2 language model specialized in code generation.",
+    description: "コード生成に特化したMamba 2言語モデルです。",
     params: {
       title: "Codestral Mamba",
       model: "codestral-mamba-latest",
@@ -939,7 +940,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistral7b: {
     title: "Mistral 7B",
     description:
-      "The first dense model released by Mistral AI, perfect for experimentation, customization, and quick iteration. At the time of the release, it matched the capabilities of models up to 30B parameters.",
+      "Mistral AIがリリースした最初の高密度モデル。実験、カスタマイズ、高速な反復に最適。リリース当時は最大30Bパラメータのモデルに匹敵する能力を持っていました。",
     params: {
       title: "Mistral 7B",
       model: "open-mistral-7b",
@@ -952,7 +953,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistral8x7b: {
     title: "Mixtral 8x7B",
     description:
-      "A sparse mixture of experts model. As such, it leverages up to 45B parameters but only uses about 12B during inference, leading to better inference throughput at the cost of more vRAM.",
+      "スパースなMixture-of-Expertsモデル。最大45Bパラメータを活用しますが、推論時には約12Bのみを使用し、より多くのvRAMと引き換えに推論スループットを向上させます。",
     params: {
       title: "Mixtral 8x7B",
       model: "open-mixtral-8x7b",
@@ -965,7 +966,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistral8x22b: {
     title: "Mistral 8x22B",
     description:
-      "A bigger sparse mixture of experts model. As such, it leverages up to 141B parameters but only uses about 39B during inference, leading to better inference throughput at the cost of more vRAM.",
+      "より大規模なスパースMixture-of-Expertsモデル。最大141Bパラメータを活用しますが、推論時には約39Bのみを使用し、より多くのvRAMと引き換えに推論スループットを向上させます。",
     params: {
       title: "Mistral 8x22B",
       model: "open-mixtral-8x22b",
@@ -978,7 +979,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistralSmall: {
     title: "Mistral Small",
     description:
-      "Suitable for simple tasks that one can do in bulk (Classification, Customer Support, or Text Generation)",
+      "一括で実行できるシンプルなタスクに適しています(分類、カスタマーサポート、テキスト生成)",
     params: {
       title: "Mistral Small",
       model: "mistral-small-latest",
@@ -991,7 +992,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistralLarge: {
     title: "Mistral Large",
     description:
-      "Mistral's flagship model that's ideal for complex tasks that require large reasoning capabilities or are highly specialized (Synthetic Text Generation, Code Generation, RAG, or Agents).",
+      "Mistralのフラッグシップモデル。高度な推論能力を要する複雑なタスクや、高度に専門的なタスク(合成テキスト生成、コード生成、RAG、エージェント)に最適です。",
     params: {
       title: "Mistral Large",
       model: "mistral-large-latest",
@@ -1004,7 +1005,7 @@ export const models: { [key: string]: ModelPackage } = {
   mistralNemo: {
     title: "Mistral Nemo",
     description:
-      "Mistral Nemo Instruct is a large language model developed by Mistral AI and NVIDIA.",
+      "Mistral Nemo InstructはMistral AIとNVIDIAが開発した大規模言語モデルです。",
     params: {
       title: "Mistral Nemo",
       model: "mistral-nemo",
@@ -1016,7 +1017,7 @@ export const models: { [key: string]: ModelPackage } = {
   gemini25Pro: {
     title: "Gemini 2.5 Pro",
     description:
-      "Google's thinking by default Pro model with up to 64k output context. Best for complex tasks involving reasoning.",
+      "デフォルトで思考を行うGoogleのProモデル、最大64kの出力コンテキスト。推論を要する複雑なタスクに最適です。",
     params: {
       title: "Gemini 2.5 Pro",
       model: "gemini-2.5-pro",
@@ -1030,7 +1031,7 @@ export const models: { [key: string]: ModelPackage } = {
   gemini31ProPreview: {
     title: "Gemini 3.1 Pro",
     description:
-      "Google's most capable model with 2M context window. Best for complex tasks involving reasoning.",
+      "2Mのコンテキストウィンドウを備えたGoogleで最も有能なモデル。推論を要する複雑なタスクに最適です。",
     params: {
       title: "Gemini 3.1 Pro",
       model: "gemini-3.1-pro-preview",
@@ -1044,7 +1045,7 @@ export const models: { [key: string]: ModelPackage } = {
   c4aiAyaExpanse8B: {
     title: "C4AI Aya Expanse 8B",
     description:
-      "Aya Expanse is a massively multilingual large language model excelling in enterprise-scale tasks.",
+      "Aya Expanseはエンタープライズ規模のタスクに優れた超多言語大規模言語モデルです。",
     params: {
       model: "c4ai-aya-expanse-8b",
       contextLength: 8_000,
@@ -1058,7 +1059,7 @@ export const models: { [key: string]: ModelPackage } = {
   c4aiAyaExpanse32B: {
     title: "C4AI Aya Expanse 32B",
     description:
-      "Aya Expanse is a massively multilingual large language model excelling in enterprise-scale tasks.",
+      "Aya Expanseはエンタープライズ規模のタスクに優れた超多言語大規模言語モデルです。",
     params: {
       model: "c4ai-aya-expanse-32b",
       contextLength: 128_000,
@@ -1072,7 +1073,7 @@ export const models: { [key: string]: ModelPackage } = {
   c4aiAyaVision8B: {
     title: "C4AI Aya Vision 8B",
     description:
-      "Aya Vision is a state-of-the-art multimodal and massively multilingual large language model excelling at critical benchmarks for language, text, and image capabilities.",
+      "Aya Visionは言語・テキスト・画像能力の重要ベンチマークに優れた、最先端のマルチモーダルかつ超多言語大規模言語モデルです。",
     params: {
       model: "c4ai-aya-vision-8b",
       contextLength: 16_000,
@@ -1086,7 +1087,7 @@ export const models: { [key: string]: ModelPackage } = {
   c4aiAyaVision32B: {
     title: "C4AI Aya Vision 32B",
     description:
-      "Aya Vision is a state-of-the-art multimodal and massively multilingual large language model excelling at critical benchmarks for language, text, and image capabilities.",
+      "Aya Visionは言語・テキスト・画像能力の重要ベンチマークに優れた、最先端のマルチモーダルかつ超多言語大規模言語モデルです。",
     params: {
       model: "c4ai-aya-vision-32b",
       contextLength: 16_000,
@@ -1100,7 +1101,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandR032024: {
     title: "Command R 03-2024",
     description:
-      "Command R is a scalable generative model targeting RAG and Tool Use to enable production-scale AI for enterprise.",
+      "Command RはRAGとツール使用を対象としたスケーラブルな生成モデルで、エンタープライズ向け本番規模のAIを実現します。",
     params: {
       model: "command-r-03-2024",
       contextLength: 128_000,
@@ -1114,7 +1115,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandRPlus042024: {
     title: "Command R+ 04-2024",
     description:
-      "Command R+ is a state-of-the-art RAG-optimized model designed to tackle enterprise-grade workloads.",
+      "Command R+はエンタープライズグレードのワークロードに対応するために設計された、最先端のRAG最適化モデルです。",
     params: {
       model: "command-r-plus-04-2024",
       contextLength: 128_000,
@@ -1128,7 +1129,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandR082024: {
     title: "Command R 08-2024",
     description:
-      "Command R is a scalable generative model targeting RAG and Tool Use to enable production-scale AI for enterprise.",
+      "Command RはRAGとツール使用を対象としたスケーラブルな生成モデルで、エンタープライズ向け本番規模のAIを実現します。",
     params: {
       model: "command-r-08-2024",
       contextLength: 128_000,
@@ -1142,7 +1143,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandRPlus082024: {
     title: "Command R+ 08-2024",
     description:
-      "Command R+ is a state-of-the-art RAG-optimized model designed to tackle enterprise-grade workloads.",
+      "Command R+はエンタープライズグレードのワークロードに対応するために設計された、最先端のRAG最適化モデルです。",
     params: {
       model: "command-r-plus-08-2024",
       contextLength: 128_000,
@@ -1156,7 +1157,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandR7B122024: {
     title: "Command R7B 12-2024",
     description:
-      "The smallest model in our R series delivers top-tier speed, efficiency, and quality to build powerful AI applications on commodity GPUs and edge devices.",
+      "Rシリーズで最も小さなモデルは、コモディティGPUやエッジデバイスで強力なAIアプリケーションを構築するためのトップクラスの速度・効率・品質を提供します。",
     params: {
       model: "command-r7b-12-2024",
       contextLength: 128_000,
@@ -1170,7 +1171,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandR7BArabic022025: {
     title: "Command R7B Arabic 02-2025",
     description:
-      "Our state-of-the-art lightweight multilingual AI model has been optimized for advanced Arabic language capabilities to support enterprises in the MENA region.",
+      "MENA地域の企業をサポートするため、高度なアラビア語能力に最適化された、当社の最先端の軽量マルチモーダルAIモデルです。",
     params: {
       model: "command-r7b-arabic-02-2025",
       contextLength: 128_000,
@@ -1184,7 +1185,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandA032025: {
     title: "Command A 03-2025",
     description:
-      "Command A is Cohere’s most performant model to date, excelling at real world enterprise tasks including tool use, retrieval augmented generation (RAG), agents, and multilingual use cases.",
+      "Command AはCohere史上最も高性能なモデルで、ツール使用、検索拡張生成(RAG)、エージェント、多言語ケースなどを含む実世界のエンタープライズタスクに優れています。",
     params: {
       model: "command-a-03-2025",
       contextLength: 256_000,
@@ -1198,7 +1199,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandAVision072025: {
     title: "Command A Vision 07-2025",
     description:
-      "Command A Vision is Cohere's first model capable of processing images, excelling in enterprise use cases such as analyzing charts, graphs, and diagrams, table understanding, OCR, document Q&A, and object detection.",
+      "Command A Visionは画像を処理できるCohere初のモデルで、チャート・グラフ・図の分析、表理解、OCR、ドキュメントQ&A、物体検出などのエンタープライズ用途に優れています。",
     params: {
       model: "command-a-vision-07-2025",
       contextLength: 128_000,
@@ -1212,7 +1213,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandAReasoning082025: {
     title: "Command A Reasoning 08-2025",
     description:
-      "Command A Reasoning is Cohere’s first reasoning model, able to ‘think’ before generating an output in a way that allows it to perform well in certain kinds of nuanced problem-solving and agent-based tasks in 23 languages.",
+      "Command A ReasoningはCohere初の推論モデルで、出力生成前に‘考える’ことができ、23言語で微妙な問題解決やエージェント型タスクにおいて高い性能を発揮します。",
     params: {
       model: "command-a-reasoning-08-2025",
       contextLength: 256_000,
@@ -1226,7 +1227,7 @@ export const models: { [key: string]: ModelPackage } = {
   commandATranslate082025: {
     title: "Command A Translate 08-2025",
     description:
-      "Command A Translate is Cohere’s state of the art machine translation model, excelling at a variety of translation tasks on 23 languages",
+      "Command A Translateは23言語で多様な翻訳タスクに優れた、Cohere最先端の機械翻訳モデルです",
     params: {
       model: "command-a-translate-08-2025",
       contextLength: 8_000,
@@ -1239,7 +1240,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt5: {
     title: "GPT-5",
-    description: "OpenAI's next-generation, high-intelligence flagship model",
+    description: "OpenAIの次世代・高インテリジェンスなフラッグシップモデル",
     params: {
       model: "gpt-5",
       contextLength: 400_000,
@@ -1251,7 +1252,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt5_1: {
     title: "GPT-5.1",
-    description: "OpenAI's GPT-5.1 model for advanced reasoning and chat",
+    description: "高度な推論と会話のためのOpenAIのGPT-5.1モデル",
     params: {
       model: "gpt-5.1",
       contextLength: 400_000,
@@ -1264,7 +1265,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt5Codex: {
     title: "GPT-5 Codex",
     description:
-      "OpenAI's most advanced code generation model, optimized for programming tasks",
+      "プログラミングタスクに最適化された、OpenAIで最も先進的なコード生成モデル",
     params: {
       model: "gpt-5-codex",
       contextLength: 400_000,
@@ -1277,7 +1278,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt4turbo: {
     title: "GPT-4 Turbo",
     description:
-      "A faster and more capable version of GPT-4 with longer context length and image support",
+      "より長いコンテキスト長と画像サポートを備えた、GPT-4のより高速で高性能なバージョン",
     params: {
       model: "gpt-4-turbo",
       contextLength: 128_000,
@@ -1290,7 +1291,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt4o: {
     title: "GPT-4o",
     description:
-      "An even faster version of GPT-4 with stronger multi-modal capabilities.",
+      "GPT-4のさらに高速なバージョンで、マルチモーダル能力が強化されています。",
     params: {
       model: "gpt-4o",
       contextLength: 128_000,
@@ -1302,8 +1303,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt4omini: {
     title: "GPT-4o Mini",
-    description:
-      "A model at less than half the price of gpt-3.5-turbo, but near gpt-4 in capabilities.",
+    description: "gpt-3.5-turboの半額未満で、gpt-4に近い能力を持つモデルです。",
     params: {
       model: "gpt-4o-mini",
       contextLength: 128_000,
@@ -1316,8 +1316,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt35turbo: {
     title: "GPT-3.5-Turbo",
-    description:
-      "A faster, cheaper OpenAI model with slightly lower capabilities",
+    description: "能力はやや低めですが、より高速で低価格なOpenAIモデル",
     params: {
       model: "gpt-3.5-turbo",
       contextLength: 8096,
@@ -1330,7 +1329,7 @@ export const models: { [key: string]: ModelPackage } = {
   claude46Sonnet: {
     title: "Claude Sonnet 4.6",
     description:
-      "Anthropic's latest and most capable Sonnet model with exceptional coding, reasoning, and multilingual performance.",
+      "コーディング・推論・多言語性能に優れた、Anthropic最新で最も有能なSonnetモデルです。",
     params: {
       model: "claude-sonnet-4-6",
       contextLength: 200_000,
@@ -1344,7 +1343,7 @@ export const models: { [key: string]: ModelPackage } = {
   claude46Opus: {
     title: "Claude Opus 4.6",
     description:
-      "Anthropic's most intelligent model with the highest level of capability for complex reasoning and agentic tasks.",
+      "複雑な推論とエージェント型タスクで最高レベルの能力を誇る、Anthropicで最もインテリジェントなモデルです。",
     params: {
       model: "claude-opus-4-6",
       contextLength: 200_000,
@@ -1358,7 +1357,7 @@ export const models: { [key: string]: ModelPackage } = {
   claude45Sonnet: {
     title: "Claude Sonnet 4.5",
     description:
-      "Previous generation Sonnet model with strong performance in reasoning and multilingual tasks.",
+      "推論と多言語タスクで優れた性能を持つ前世代のSonnetモデルです。",
     params: {
       model: "claude-sonnet-4-5-20250929",
       contextLength: 200_000,
@@ -1372,7 +1371,7 @@ export const models: { [key: string]: ModelPackage } = {
   claude45Haiku: {
     title: "Claude Haiku 4.5",
     description:
-      "Anthropic's fastest model with near-frontier intelligence, ideal for quick and accurate responses.",
+      "フロンティアに迫る知能を備えたAnthropic最速のモデルで、高速かつ正確な応答に最適です。",
     params: {
       model: "claude-haiku-4-5-20251001",
       contextLength: 200_000,
@@ -1386,7 +1385,7 @@ export const models: { [key: string]: ModelPackage } = {
   claude4Sonnet: {
     title: "Claude Sonnet 4",
     description:
-      "The most intelligent model in the Claude 4 series. Costing lesser than Claude Opus 4.",
+      "Claude 4シリーズで最もインテリジェントなモデル。Claude Opus 4よりも低コストです。",
     params: {
       model: "claude-4-sonnet-latest",
       contextLength: 200_000,
@@ -1399,7 +1398,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   claude4_5Opus: {
     title: "Claude Opus 4.5",
-    description: "The most capable model in the Claude 4.5 series",
+    description: "Claude 4.5シリーズで最も有能なモデル",
     params: {
       model: "claude-opus-4-5",
       contextLength: 200_000,
@@ -1412,7 +1411,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   claude41Opus: {
     title: "Claude Opus 4.1",
-    description: "The most capable model in the Claude 4 series",
+    description: "Claude 4シリーズで最も有能なモデル",
     params: {
       model: "claude-opus-4-1-20250805",
       contextLength: 200_000,
@@ -1426,7 +1425,7 @@ export const models: { [key: string]: ModelPackage } = {
   graniteChat: {
     title: "Granite Chat 13b",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-13b-chat-v2",
       contextLength: 8_000,
@@ -1439,7 +1438,7 @@ export const models: { [key: string]: ModelPackage } = {
   graniteCode3b: {
     title: "Granite Code 3b",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-3b-code-instruct",
       contextLength: 2_000,
@@ -1452,7 +1451,7 @@ export const models: { [key: string]: ModelPackage } = {
   graniteCode8b: {
     title: "Granite Code 8b",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-8b-code-instruct",
       contextLength: 4_000,
@@ -1465,7 +1464,7 @@ export const models: { [key: string]: ModelPackage } = {
   graniteCode20b: {
     title: "Granite Code 20b",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-20b-code-instruct",
       contextLength: 8_000,
@@ -1478,7 +1477,7 @@ export const models: { [key: string]: ModelPackage } = {
   graniteCode34b: {
     title: "Granite Code 34b",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-34b-code-instruct",
       contextLength: 8_000,
@@ -1491,7 +1490,7 @@ export const models: { [key: string]: ModelPackage } = {
   granite3Instruct8b: {
     title: "Granite 3.0 8b Instruct",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-3-8b-instruct",
       contextLength: 8_000,
@@ -1504,7 +1503,7 @@ export const models: { [key: string]: ModelPackage } = {
   granite3Instruct2b: {
     title: "Granite 3.0 2b Instruct",
     description:
-      "The Granite model series is a family of IBM-trained, dense decoder-only models, which are particularly well-suited for generative tasks.",
+      "GraniteモデルシリーズはIBMが訓練した高密度デコーダー専用モデルのグループで、生成タスクに特に適しています。",
     params: {
       model: "ibm/granite-3-2b-instruct",
       contextLength: 2_000,
@@ -1517,7 +1516,7 @@ export const models: { [key: string]: ModelPackage } = {
   MistralLarge: {
     title: "Mistral Large",
     description:
-      "Mistral Large, the most advanced Large Language Model (LLM) developed by Mistral Al, is an exceptionally powerful model.",
+      "Mistral Largeは、Mistral AIが開発した最も先進的な大規模言語モデル(LLM)であり、並外れて強力なモデルです。",
     params: {
       model: "mistralai/mistral-large",
       contextLength: 20_000,
@@ -1530,7 +1529,7 @@ export const models: { [key: string]: ModelPackage } = {
   MetaLlama3: {
     title: "Llama 3.1",
     description:
-      "Llama 3 is an auto-regressive language model that uses an optimized transformer architecture.",
+      "Llama 3は最適化されたトランスフォーマーアーキテクチャを使用する自己回帰型言語モデルです。",
     params: {
       title: "Llama 3.1",
       model: "meta-llama/llama-3-1-8b-instruct",
@@ -1539,8 +1538,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "meta.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "8b": {
             model: "meta-llama/llama-3-1-8b-instruct",
@@ -1559,7 +1558,7 @@ export const models: { [key: string]: ModelPackage } = {
   vertexMistralLarge: {
     title: "Mistral Large",
     description:
-      "Mistral's flagship model that's ideal for complex tasks that require large reasoning capabilities or are highly specialized (Synthetic Text Generation, Code Generation, RAG, or Agents).",
+      "Mistralのフラッグシップモデル。高度な推論能力を要する複雑なタスクや、高度に専門的なタスク(合成テキスト生成、コード生成、RAG、エージェント)に最適です。",
     params: {
       title: "Mistral Large",
       model: "mistral-large",
@@ -1573,7 +1572,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksagegpt4o: {
     title: "GPT-4o*",
     description:
-      "An even faster version of GPT-4 with stronger multi-modal capabilities.",
+      "GPT-4のさらに高速なバージョンで、マルチモーダル能力が強化されています。",
     params: {
       model: "gpt-4o",
       contextLength: 128_000,
@@ -1587,8 +1586,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt4omini: {
     title: "GPT-4o Mini*",
-    description:
-      "A model at less than half the price of gpt-3.5-turbo, but near gpt-4 in capabilities.",
+    description: "gpt-3.5-turboの半額未満で、gpt-4に近い能力を持つモデルです。",
     params: {
       model: "gpt-4o-mini",
       contextLength: 128_000,
@@ -1603,7 +1601,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksagegpt4gov: {
     title: "GPT-4 gov*",
     description:
-      "U.S. Government. Most capable model today - which is similar to GPT-4 but approved for use by the U.S. Government.",
+      "米国政府向け。現在最も有能なモデル - GPT-4と同等ですが、米国政府による使用が承認されています。",
     params: {
       model: "gpt4-gov",
       contextLength: 128_000,
@@ -1618,7 +1616,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksagegpt4ogov: {
     title: "GPT-4o gov*",
     description:
-      "U.S. Government. Most capable model today - which is similar to GPT-4o but approved for use by the U.S. Government.",
+      "米国政府向け。現在最も有能なモデル - GPT-4oと同等ですが、米国政府による使用が承認されています。",
     params: {
       model: "gpt-4o-gov",
       contextLength: 128_000,
@@ -1632,7 +1630,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt35: {
     title: "GPT-3.5*",
-    description: "Azure OpenAI GPT 3.5 Model.",
+    description: "Azure OpenAIのGPT 3.5モデルです。",
     params: {
       model: "gpt",
       contextLength: 4096,
@@ -1645,7 +1643,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt35gov: {
     title: "GPT-3.5 gov*",
-    description: "U.S. Government. Inexpensive and good ROI.",
+    description: "米国政府向け。低価格でROIに優れています。",
     params: {
       model: "gpt-gov",
       contextLength: 16834,
@@ -1659,7 +1657,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt4ominigov: {
     title: "GPT-4o-mini gov*",
-    description: "OpenAI GPT 4o-mini model.",
+    description: "OpenAIのGPT 4o-miniモデルです。",
     params: {
       model: "gpt-4o-mini-gov",
       contextLength: 128_000,
@@ -1673,8 +1671,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt4: {
     title: "GPT-4*",
-    description:
-      "GPT4 is about 5X more expensive than Ask Sage tokens and 50X more expensive than GPT3.5",
+    description: "GPT4はAsk Sageのトークンより約5倍、GPT3.5より約50倍高価です",
     params: {
       model: "gpt4",
       contextLength: 8_192,
@@ -1688,7 +1685,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksagegpto1: {
     title: "GPT-o1*",
     description:
-      "Latest OpenAI GPT-o1 model. More inexpensive than GPT4. Capable of ingesting and analyzing images (JPG, PNG, GIF (20MB files max)).",
+      "最新のOpenAI GPT-o1モデル。GPT4より手頃な価格です。画像(JPG、PNG、GIF、最大20MB)の取り込みと分析が可能です。",
     params: {
       model: "gpt-o1",
       contextLength: 128_000,
@@ -1702,7 +1699,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt41: {
     title: "GPT-4.1*",
-    description: "Azure OpenAI GPT 4.1 model.",
+    description: "Azure OpenAIのGPT 4.1モデルです。",
     params: {
       model: "gpt-4.1",
       contextLength: 1_000_000,
@@ -1716,7 +1713,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt41mini: {
     title: "GPT-4.1 mini*",
-    description: "Azure OpenAI GPT 4.1 mini model.",
+    description: "Azure OpenAIのGPT 4.1 miniモデルです。",
     params: {
       model: "gpt-4.1-mini",
       contextLength: 1_000_000,
@@ -1730,7 +1727,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt41nano: {
     title: "GPT-4.1 nano*",
-    description: "Azure OpenAI GPT 4.1 nano model.",
+    description: "Azure OpenAIのGPT 4.1 nanoモデルです。",
     params: {
       model: "gpt-4.1-nano",
       contextLength: 1_000_000,
@@ -1744,7 +1741,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt5: {
     title: "GPT-5*",
-    description: "OpenAI's GPT-5 model",
+    description: "OpenAIのGPT-5モデル",
     params: {
       model: "gpt-5",
       contextLength: 272_000,
@@ -1758,7 +1755,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt5nano: {
     title: "GPT-5-nano*",
-    description: "OpenAI's GPT-5-nano model",
+    description: "OpenAIのGPT-5-nanoモデル",
     params: {
       model: "gpt-5-nano",
       contextLength: 272_000,
@@ -1772,7 +1769,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt5mini: {
     title: "GPT-5-mini*",
-    description: "OpenAI's GPT-5-mini model",
+    description: "OpenAIのGPT-5-miniモデル",
     params: {
       model: "gpt-5-mini",
       contextLength: 272_000,
@@ -1786,7 +1783,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpto3: {
     title: "GPT-o3",
-    description: "Azure OpenAI GPT o3 model.",
+    description: "Azure OpenAIのGPT o3モデルです。",
     params: {
       model: "gpt-o3",
       contextLength: 200_000,
@@ -1800,7 +1797,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt04mini: {
     title: "GPT-o4-mini",
-    description: "Azure OpenAI GPT o4-mini model.",
+    description: "Azure OpenAIのGPT o4-miniモデルです。",
     params: {
       model: "gpt-o4-mini",
       contextLength: 200_000,
@@ -1815,7 +1812,7 @@ export const models: { [key: string]: ModelPackage } = {
 
   asksageclaude37sonnet: {
     title: "Claude 3.7 Sonnet",
-    description: "Anthropic's 3.7 model.",
+    description: "Anthropicの3.7モデルです。",
     params: {
       model: "claude-37-sonnet",
       contextLength: 200_000,
@@ -1828,7 +1825,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksageclaude37sonnetgov: {
     title: "Claude 3.7 Sonnet gov*",
-    description: "Anthropic's 3.7 Sonnet model.",
+    description: "Anthropicの3.7 Sonnetモデルです。",
     params: {
       model: "aws-bedrock-claude-37-sonnet-gov",
       contextLength: 200_000,
@@ -1842,7 +1839,7 @@ export const models: { [key: string]: ModelPackage } = {
 
   asksageclaude4s: {
     title: "Claude 4 Sonnet",
-    description: "Anthropic's Claude 4 Sonnet",
+    description: "AnthropicのClaude 4 Sonnet",
     params: {
       model: "claude-4-sonnet",
       contextLength: 200_000,
@@ -1855,7 +1852,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksageclaude4o: {
     title: "Claude 4 Opus",
-    description: "Anthropic's Claude 4 Opus",
+    description: "AnthropicのClaude 4 Opus",
     params: {
       model: "claude-4-opus",
       contextLength: 200_000,
@@ -1869,7 +1866,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksageclaude4sonnet: {
     title: "Claude 4 Sonnet*",
     description:
-      "Anthropic's most powerful model, designed for complex, reasoning-heavy tasks like agentic search, coding, and writing.",
+      "Anthropicで最も強力なモデル。エージェント型検索、コーディング、執筆など、複雑で推論を要するタスク向けに設計されています。",
     params: {
       model: "google-claude-4-sonnet",
       contextLength: 200_000,
@@ -1883,7 +1880,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksageclaude45sonnet: {
     title: "Claude Sonnet 4.5*",
     description:
-      "Anthropic's most powerful model, designed for complex, reasoning-heavy tasks like agentic search, coding, and writing.",
+      "Anthropicで最も強力なモデル。エージェント型検索、コーディング、執筆など、複雑で推論を要するタスク向けに設計されています。",
     params: {
       model: "google-claude-45-sonnet",
       contextLength: 200_000,
@@ -1909,7 +1906,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagenovalite: {
     title: "Nova Lite*",
-    description: "AWS Gov Nova Lite model.",
+    description: "AWS GovのNova Liteモデルです。",
     params: {
       model: "aws-bedrock-nova-lite-gov",
       contextLength: 300_000,
@@ -1922,7 +1919,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegroqllama33: {
     title: "Llama 3.3",
-    description: "Llama-3.3 is a large language model customized by Groq.",
+    description: "Llama-3.3はGroqがカスタマイズした大規模言語モデルです。",
     params: {
       title: "Llama 3.3",
       model: "groq-llama33",
@@ -1935,7 +1932,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegroq70b: {
     title: "Groq-70B",
-    description: "A large language model customized by Groq.",
+    description: "Groqがカスタマイズした大規模言語モデルです。",
     params: {
       title: "Groq-70B",
       model: "groq-70b",
@@ -1948,7 +1945,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegemini25Pro: {
     title: "Gemini 2.5 Pro*",
-    description: "Google's Gemini 2.5 Pro model",
+    description: "GoogleのGemini 2.5 Proモデル",
     params: {
       title: "Gemini 2.5 Pro*",
       model: "google-gemini-2.5-pro",
@@ -1961,7 +1958,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegemini25flash: {
     title: "Gemini 2.5 Flash*",
-    description: "Google's Gemini 2.5 Flash model",
+    description: "GoogleのGemini 2.5 Flashモデル",
     params: {
       title: "Gemini 2.5 Flash*",
       model: "google-gemini-2.5-flash",
@@ -1975,7 +1972,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksagegrok4: {
     title: "Grok 4",
     description:
-      "xAI's latest and greatest flagship model, offering strong performance in natural language, math and reasoning.",
+      "xAI最新のフラッグシップモデル。自然言語・数学・推論で優れたパフォーマンスを提供します。",
     params: {
       title: "Grok 4",
       model: "xai-grok",
@@ -1989,7 +1986,7 @@ export const models: { [key: string]: ModelPackage } = {
   Qwen2Coder: {
     title: "Qwen 2.5 Coder 7b",
     description:
-      "Qwen 2.5 is an auto-regressive language model that uses an optimized transformer architecture.",
+      "Qwen 2.5は最適化されたトランスフォーマーアーキテクチャを使用する自己回帰型言語モデルです。",
     params: {
       title: "Qwen 2.5 Coder 7b",
       model: "qwen-coder2.5-7b",
@@ -1998,8 +1995,8 @@ export const models: { [key: string]: ModelPackage } = {
     icon: "qwen.png",
     dimensions: [
       {
-        name: "Parameter Count",
-        description: "The number of parameters in the model",
+        name: "パラメータ数",
+        description: "モデルのパラメータ数",
         options: {
           "7b": {
             model: "qwen-coder2.5-7b",
@@ -2014,7 +2011,7 @@ export const models: { [key: string]: ModelPackage } = {
   Qwen25Coder32b: {
     title: "Qwen 2.5 Coder 32b",
     description:
-      "Qwen 2.5 is an auto-regressive language model that uses an optimized transformer architecture.",
+      "Qwen 2.5は最適化されたトランスフォーマーアーキテクチャを使用する自己回帰型言語モデルです。",
     params: {
       title: "Qwen 2.5 Coder 32b",
       model: "qwen2.5-coder-32b",
@@ -2027,7 +2024,7 @@ export const models: { [key: string]: ModelPackage } = {
   Qwen3Coder30BA3B: {
     title: "Qwen 3 Coder 30B A3B",
     description:
-      "Qwen3-Coder-30B-A3B-Instruct is Alibaba Cloud's advanced code-specialized LLM that excels in agentic coding tasks and supports extended context lengths for handling large code repositories.",
+      "Qwen3-Coder-30B-A3B-InstructはAlibaba Cloudの高度なコード特化LLMで、エージェント型コーディングタスクに優れ、大規模コードリポジトリを扱える長いコンテキスト長に対応しています。",
     refUrl: "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
     params: {
       title: "Qwen 3 Coder 30B A3B",
@@ -2041,7 +2038,7 @@ export const models: { [key: string]: ModelPackage } = {
   Qwen25VL72B: {
     title: "Qwen 2.5 VL 72B",
     description:
-      "Qwen2.5-VL is a powerful vision-language model, designed for advanced image understanding. It can generate detailed image captions, analyze documents, OCR, detect objects, and answer questions based on visuals.",
+      "Qwen2.5-VLは高度な画像理解用に設計された強力な視覚言語モデルです。詳細な画像キャプション生成、ドキュメント分析、OCR、物体検出、視覚コンテンツに基づく質問への回答が可能です。",
     refUrl: "https://huggingface.co/Qwen/Qwen2.5-VL-72B-Instruct",
     params: {
       title: "Qwen 2.5 VL 72B",
@@ -2055,7 +2052,7 @@ export const models: { [key: string]: ModelPackage } = {
   MistralSmall32: {
     title: "Mistral Small 3.2 24B",
     description:
-      "Building upon Mistral Small 3 (2501), Mistral Small 3.2 (2506) adds state-of-the-art vision understanding and enhances long context capabilities up to 128k tokens without compromising text performance.",
+      "Mistral Small 3 (2501)を発展させたMistral Small 3.2 (2506)は、最先端の視覚理解を追加し、テキスト性能を犠牲にせずにコンテキスト長を128kトークンまで拡張しています。",
     refUrl:
       "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
     params: {
@@ -2069,8 +2066,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   grokCodeFast1: {
     title: "Grok Code Fast 1",
-    description:
-      "A speedy and economical reasoning model that excels at agentic coding",
+    description: "エージェント型コーディングに優れる、高速で経済的な推論モデル",
     refUrl: "https://docs.x.ai/docs/models/grok-code-fast-1",
     params: {
       title: "Grok Code Fast 1",
@@ -2083,7 +2079,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   grok4FastReasoning: {
     title: "Grok 4 Fast Reasoning",
-    description: "xAI's latest advancement in cost-efficient reasoning models",
+    description: "コスト効率の良い推論モデルにおけるxAIの最新の進化",
     refUrl: "https://docs.x.ai/docs/models/grok-4-fast-reasoning",
     params: {
       title: "Grok 4 Fast Reasoning",
@@ -2096,7 +2092,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   grok4FastNonReasoning: {
     title: "Grok 4 Fast Non-Reasoning",
-    description: "xAI's latest advancement in cost-efficient models",
+    description: "コスト効率の良いモデルにおけるxAIの最新の進化",
     refUrl: "https://docs.x.ai/docs/models/grok-4-fast-non-reasoning",
     params: {
       title: "Grok 4 Fast Non-Reasoning",
@@ -2110,7 +2106,7 @@ export const models: { [key: string]: ModelPackage } = {
   grok41FastReasoning: {
     title: "Grok 4.1 Fast Reasoning",
     description:
-      "xAI's upgraded reasoning model offering strong performance in complex tasks.",
+      "複雑タスクで優れたパフォーマンスを発揮する、xAIのアップグレード済み推論モデル。",
     refUrl: "https://docs.x.ai/docs/models/grok-4-1-fast-reasoning",
     params: {
       title: "Grok 4.1 Fast Reasoning",
@@ -2124,7 +2120,7 @@ export const models: { [key: string]: ModelPackage } = {
   grok41FastNonReasoning: {
     title: "Grok 4.1 Fast Non-Reasoning",
     description:
-      "xAI's upgraded non-reasoning model optimized for speed and efficiency.",
+      "速度と効率に最適化された、xAIのアップグレード済み非推論モデル。",
     refUrl: "https://docs.x.ai/docs/models/grok-4-1-fast-non-reasoning",
     params: {
       title: "Grok 4.1 Fast Non-Reasoning",
@@ -2138,7 +2134,7 @@ export const models: { [key: string]: ModelPackage } = {
   grok4: {
     title: "Grok 4",
     description:
-      "xAI's latest and greatest flagship model, offering strong performance in natural language, math and reasoning.",
+      "xAI最新のフラッグシップモデル。自然言語・数学・推論で優れたパフォーマンスを提供します。",
     refUrl: "https://docs.x.ai/docs/models/grok-4",
     params: {
       title: "Grok 4",
@@ -2152,7 +2148,7 @@ export const models: { [key: string]: ModelPackage } = {
   grok3: {
     title: "Grok 3",
     description:
-      "Excels at enterprise use cases like data extraction, coding, and text summarization",
+      "データ抽出、コーディング、テキスト要約などのエンタープライズユースケースに優れています",
     refUrl: "https://docs.x.ai/docs/models/grok-3",
     params: {
       title: "Grok 3",
@@ -2166,7 +2162,7 @@ export const models: { [key: string]: ModelPackage } = {
   grok3Mini: {
     title: "Grok 3 Mini",
     description:
-      "A lightweight model that thinks before responding. Fast, smart, and great for logic-based tasks that do not require deep domain knowledge.",
+      "応答前に考える軽量モデル。高速で賢く、深いドメイン知識を必要としない論理ベースのタスクに最適です。",
     refUrl: "https://docs.x.ai/docs/models/grok-3-mini",
     params: {
       title: "Grok 3 Mini",
@@ -2180,7 +2176,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt41: {
     title: "GPT-4.1",
     description:
-      "OpenAI's current flagship model with 1M token context window.",
+      "1Mトークンのコンテキストウィンドウを備えた、OpenAI現在のフラッグシップモデルです。",
     params: {
       model: "gpt-4.1",
       contextLength: 1_047_576,
@@ -2192,7 +2188,8 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt41Mini: {
     title: "GPT-4.1 Mini",
-    description: "Cost-effective GPT-4.1 variant with 1M context window.",
+    description:
+      "1Mコンテキストウィンドウを備えた低コストなGPT-4.1バリアントです。",
     params: {
       model: "gpt-4.1-mini",
       contextLength: 1_047_576,
@@ -2204,7 +2201,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt5Mini: {
     title: "GPT-5 Mini",
-    description: "Smaller GPT-5 variant with reasoning capabilities.",
+    description: "推論能力を備えた小型のGPT-5バリアントです。",
     params: {
       model: "gpt-5-mini",
       contextLength: 400_000,
@@ -2216,7 +2213,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gpt5_2: {
     title: "GPT-5.2",
-    description: "OpenAI's latest generation model with advanced reasoning.",
+    description: "高度な推論を備えたOpenAIの最新世代モデルです。",
     params: {
       model: "gpt-5.2",
       contextLength: 400_000,
@@ -2229,7 +2226,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt5_4Pro: {
     title: "GPT-5.4 Pro",
     description:
-      "OpenAI's smartest model with increased compute for more precise responses.",
+      "より正確な応答のために計算量を増やした、OpenAIで最もスマートなモデルです。",
     params: {
       model: "gpt-5.4-pro",
       contextLength: 1_050_000,
@@ -2243,7 +2240,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt5_4: {
     title: "GPT-5.4",
     description:
-      "OpenAI's high-intelligence flagship model with 1M context window.",
+      "1Mコンテキストウィンドウを備えたOpenAIの高インテリジェンス・フラッグシップモデルです。",
     params: {
       model: "gpt-5.4",
       contextLength: 1_050_000,
@@ -2257,7 +2254,7 @@ export const models: { [key: string]: ModelPackage } = {
   gpt5_4Mini: {
     title: "GPT-5.4 Mini",
     description:
-      "OpenAI's strongest mini model for coding, computer use, and high-volume workloads.",
+      "コーディング、コンピュータ使用、大量ワークロードに最適な、OpenAIで最も強力なminiモデルです。",
     params: {
       model: "gpt-5.4-mini",
       contextLength: 400_000,
@@ -2271,7 +2268,7 @@ export const models: { [key: string]: ModelPackage } = {
   codexMini: {
     title: "Codex Mini",
     description:
-      "OpenAI's code-focused reasoning model optimized for programming tasks.",
+      "プログラミングタスクに最適化された、OpenAIのコード特化型推論モデルです。",
     params: {
       model: "codex-mini-latest",
       contextLength: 200_000,
@@ -2283,7 +2280,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   o3: {
     title: "o3",
-    description: "OpenAI's full o3 reasoning model for complex tasks.",
+    description: "複雑タスク向けのOpenAI完全版o3推論モデルです。",
     params: {
       model: "o3",
       contextLength: 200_000,
@@ -2295,8 +2292,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   o4Mini: {
     title: "o4 Mini",
-    description:
-      "OpenAI's latest o-series reasoning model, compact and efficient.",
+    description: "コンパクトで効率的な、OpenAI最新のoシリーズ推論モデルです。",
     params: {
       model: "o4-mini",
       contextLength: 200_000,
@@ -2309,7 +2305,7 @@ export const models: { [key: string]: ModelPackage } = {
   gemini25Flash: {
     title: "Gemini 2.5 Flash",
     description:
-      "Google's fast, token-efficient model with reasoning and 1M context.",
+      "推論と1Mコンテキストを備えた、Googleの高速・トークン効率良いモデルです。",
     params: {
       title: "Gemini 2.5 Flash",
       model: "gemini-2.5-flash",
@@ -2322,7 +2318,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gemini25FlashLite: {
     title: "Gemini 2.5 Flash Lite",
-    description: "Lightweight Gemini model optimized for low-latency tasks.",
+    description: "低遅延タスクに最適化された軽量Geminiモデルです。",
     params: {
       title: "Gemini 2.5 Flash Lite",
       model: "gemini-2.5-flash-lite",
@@ -2335,7 +2331,8 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gemini3FlashPreview: {
     title: "Gemini 3 Flash",
-    description: "High-speed thinking model for agentic workflows and coding.",
+    description:
+      "エージェント型ワークフローとコーディング向けの高速思考モデルです。",
     params: {
       title: "Gemini 3 Flash",
       model: "gemini-3-flash-preview",
@@ -2348,7 +2345,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gemini31FlashLitePreview: {
     title: "Gemini 3.1 Flash Lite",
-    description: "Cost-efficient model optimized for high-volume tasks.",
+    description: "大量タスクに最適化されたコスト効率の良いモデルです。",
     params: {
       title: "Gemini 3.1 Flash Lite",
       model: "gemini-3.1-flash-lite-preview",
@@ -2361,7 +2358,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   devstralSmall: {
     title: "Devstral Small",
-    description: "Mistral's small code-focused model for development tasks.",
+    description: "開発タスク向けのMistral小型コード特化モデルです。",
     params: {
       title: "Devstral Small",
       model: "devstral-small-2505",
@@ -2373,8 +2370,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   devstralMedium: {
     title: "Devstral Medium",
-    description:
-      "Mistral's medium-sized code-focused model with extended context.",
+    description: "長いコンテキストを備えた、Mistral中型コード特化モデルです。",
     params: {
       title: "Devstral Medium",
       model: "devstral-medium-latest",
@@ -2386,7 +2382,8 @@ export const models: { [key: string]: ModelPackage } = {
   },
   magistralMedium: {
     title: "Magistral Medium",
-    description: "Mistral's reasoning model for complex step-by-step tasks.",
+    description:
+      "複雑なステップバイステップタスク向けのMistral推論モデルです。",
     params: {
       title: "Magistral Medium",
       model: "magistral-medium-latest",
@@ -2398,7 +2395,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   ministral8b: {
     title: "Ministral 8B",
-    description: "Mistral's small model balancing capability and efficiency.",
+    description: "能力と効率のバランスが取れたMistral小型モデルです。",
     params: {
       title: "Ministral 8B",
       model: "ministral-8b-latest",
@@ -2410,7 +2407,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   grok4Fast: {
     title: "Grok 4 Fast",
-    description: "xAI's fast Grok 4 model with 2M context window.",
+    description: "2Mコンテキストウィンドウを備えたxAI高速Grok 4モデルです。",
     params: {
       title: "Grok 4 Fast",
       model: "grok-4-fast",
@@ -2422,7 +2419,8 @@ export const models: { [key: string]: ModelPackage } = {
   },
   grok41Fast: {
     title: "Grok 4.1 Fast",
-    description: "xAI's upgraded fast model with 2M context window.",
+    description:
+      "2Mコンテキストウィンドウを備えた、xAIのアップグレード済み高速モデルです。",
     params: {
       title: "Grok 4.1 Fast",
       model: "grok-4-1-fast",
@@ -2434,7 +2432,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   grok3Fast: {
     title: "Grok 3 Fast",
-    description: "Fast variant of Grok 3 for efficient inference.",
+    description: "効率的な推論向けのGrok 3の高速バリアントです。",
     params: {
       title: "Grok 3 Fast",
       model: "grok-3-fast",
@@ -2447,7 +2445,7 @@ export const models: { [key: string]: ModelPackage } = {
   gemma2_2b: {
     title: "Gemma 2 2b IT",
     description:
-      "Gemma 2 IT instruction-tuned language model developed by Google, designed for tasks like question answering, summarization, and reasoning.",
+      "質問応答、要約、推論などのタスク向けに設計された、Google開発のGemma 2 IT指示チューニング言語モデルです。",
     params: {
       title: "Gemma 2 2b IT",
       model: "gemma2-2b-it",
@@ -2458,7 +2456,7 @@ export const models: { [key: string]: ModelPackage } = {
   gemma2_9b: {
     title: "Gemma 2 9b IT",
     description:
-      "Gemma 2 IT instruction-tuned language model developed by Google, designed for tasks like question answering, summarization, and reasoning.",
+      "質問応答、要約、推論などのタスク向けに設計された、Google開発のGemma 2 IT指示チューニング言語モデルです。",
     params: {
       title: "Gemma 2 9b IT",
       model: "gemma2-9b-it",
@@ -2469,7 +2467,7 @@ export const models: { [key: string]: ModelPackage } = {
   gemma4: {
     title: "Gemma 4",
     description:
-      "Gemma 4 is a multimodal open model from Google, supporting text, image, tool use, and up to 128k context.",
+      "Gemma 4はGoogleのマルチモーダルオープンモデルで、テキスト・画像・ツール使用と最大128kコンテキストに対応しています。",
     params: {
       title: "Gemma 4",
       model: "gemma4",
@@ -2482,7 +2480,7 @@ export const models: { [key: string]: ModelPackage } = {
   phi3mini: {
     title: "Microsoft Phi 3 mini",
     description:
-      "Phi 3 Mini is a 3.8-billion-parameter language model developed by Microsoft.",
+      "Phi 3 MiniはMicrosoftが開発した38億パラメータの言語モデルです。",
     params: {
       title: "Microsoft Phi 3 mini",
       model: "phi-3-mini",
@@ -2493,7 +2491,7 @@ export const models: { [key: string]: ModelPackage } = {
   phi3medium: {
     title: "Microsoft Phi 3 medium",
     description:
-      "Phi 3 Medium is a 14-billion-parameter language model developed by Microsoft.",
+      "Phi 3 MediumはMicrosoftが開発した140億パラメータの言語モデルです。",
     params: {
       title: "Microsoft Phi 3 medium",
       model: "phi-3-medium",
@@ -2504,7 +2502,7 @@ export const models: { [key: string]: ModelPackage } = {
   olmo7b: {
     title: "OLMo 7b",
     description:
-      "OLMo 7B Instruct HF is a 7-billion-parameter language model by the Allen Institute for AI, fine-tuned for question answering tasks.",
+      "OLMo 7B Instruct HFはAllen Institute for AIによる70億パラメータの言語モデルで、質問応答タスク向けにファインチューニングされています。",
     params: {
       title: "OLMo 7b",
       model: "olmo-7b",
@@ -2515,7 +2513,7 @@ export const models: { [key: string]: ModelPackage } = {
   QwenQwQ_32b_preview: {
     title: "Qwen QwQ 32b Preview",
     description:
-      "QwQ-32B-Preview is Qwen's latest experimental research model, focusing on improving AI reasoning capabilities.",
+      "QwQ-32B-PreviewはAIの推論能力向上に焦点を当てたQwen最新の実験的研究モデルです。",
     params: {
       title: "Qwen QwQ 32b Preview",
       model: "Qwen/QwQ-32B-Preview",
@@ -2528,7 +2526,7 @@ export const models: { [key: string]: ModelPackage } = {
   Qwen25Coder_32b: {
     title: "Qwen 2.5 Coder 32b",
     description:
-      "Qwen 2.5 is an auto-regressive language model that uses an optimized transformer architecture.",
+      "Qwen 2.5は最適化されたトランスフォーマーアーキテクチャを使用する自己回帰型言語モデルです。",
     params: {
       title: "Qwen 2.5 Coder 32b",
       model: "Qwen/Qwen2.5-Coder-32B-Instruct",
@@ -2541,7 +2539,7 @@ export const models: { [key: string]: ModelPackage } = {
   Hunyuan_a52b: {
     title: "Hunyuan A52B",
     description:
-      "Hunyuan-Large is the industry's largest open source Transformer architecture MoE model.",
+      "Hunyuan-Largeは業界最大のオープンソースTransformerアーキテクチャMoEモデルです。",
     params: {
       title: "Hunyuan A52B",
       model: "Tencent/Hunyuan-A52B-Instruct",
@@ -2554,7 +2552,7 @@ export const models: { [key: string]: ModelPackage } = {
   Llama31Nemotron_70b: {
     title: "Llama Nemotron 70B Instruct",
     description:
-      "Llama-3.1-Nemotron-70B-Instruct is a large language model customized by NVIDIA, designed to improve the helpfulness of responses generated by LLM to user queries.",
+      "Llama-3.1-Nemotron-70B-InstructはNVIDIAがカスタマイズした大規模言語モデルで、ユーザーのクエリに対するLLM生成応答の有用性向上を目的としています。",
     params: {
       title: "Llama Nemotron 70B Instruct",
       model: "nvidia/Llama-3.1-Nemotron-70B-Instruct",
@@ -2566,7 +2564,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama4Maverick: {
     title: "Llama 4 Maverick Instruct",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     params: {
       title: "Llama 4 Maverick Instruct",
       model: "Llama-4-Maverick-17B-128E-Instruct",
@@ -2578,7 +2576,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama3370BInstruct: {
     title: "Llama 3.3 70B Instruct",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     params: {
       title: "Llama 3.3 70B instruct",
       model: "Meta-Llama-3.3-70B-Instruct",
@@ -2590,7 +2588,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama33Swallow70BInstruct: {
     title: "Llama 3.3 Swallow 70B Instruct",
-    description: "A model from TokyoTech, fine-tuned for chat",
+    description: "東京工業大学製の、会話向けにファインチューニングされたモデル",
     params: {
       title: "Llama 3.3 70B instruct",
       model: "Llama-3.3-Swallow-70B-Instruct-v0.4",
@@ -2602,7 +2600,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   llama318BInstruct: {
     title: "Llama3.1 8B",
-    description: "A model from Meta, fine-tuned for chat",
+    description: "Meta製の、会話向けにファインチューニングされたモデル",
     refUrl: "",
     params: {
       title: "Llama 3.1 8B Instruct",
@@ -2615,7 +2613,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekR1DistillLlama70B: {
     title: "DeepSeek R1 Distill Llama 70B",
-    description: "A llama 3.1 70 model distilled from deekseek R1",
+    description: "DeepSeek R1から蒸留したLlama 3.1 70Bモデル",
     params: {
       title: "DeepSeek R1 Distill Llama 70B",
       model: "DeepSeek-R1-Distill-Llama-70B",
@@ -2627,7 +2625,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekR1: {
     title: "DeepSeek R1",
-    description: "DeekSeek R1 reasoning model from DeepSeek",
+    description: "DeepSeekのDeepSeek R1推論モデル",
     params: {
       title: "DeepSeek R1",
       model: "DeepSeek-R1",
@@ -2639,7 +2637,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekV3: {
     title: "DeepSeek V3",
-    description: "DeekSeek V3 reasoning model from DeepSeek",
+    description: "DeepSeekのDeepSeek V3推論モデル",
     params: {
       title: "DeepSeek V3",
       model: "DeepSeek-V3-0324",
@@ -2651,7 +2649,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   deepseekV31: {
     title: "DeepSeek V3.1",
-    description: "DeekSeek V3.1 reasoning model from DeepSeek",
+    description: "DeepSeekのDeepSeek V3.1推論モデル",
     params: {
       title: "DeepSeek V3.1",
       model: "DeepSeek-V3.1",
@@ -2663,7 +2661,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   qwen332B: {
     title: "Qwen 3 32B",
-    description: "Qwen 3 32B model from Alibaba",
+    description: "AlibabaのQwen 3 32Bモデル",
     params: {
       title: "Qwen 3 32B",
       model: "qwen3-32b",
@@ -2675,7 +2673,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   gptOss120b: {
     title: "GPT OSS 120B",
-    description: "GPT oss 120b reasoning model from OpenAI",
+    description: "OpenAIのGPT oss 120b推論モデル",
     params: {
       title: "GPT OSS 120B",
       model: "gpt-oss-120b",
@@ -2688,7 +2686,7 @@ export const models: { [key: string]: ModelPackage } = {
   minimaxM27: {
     title: "MiniMax M2.7",
     description:
-      "Latest flagship model with enhanced reasoning and coding capabilities. 204K context window.",
+      "推論とコーディング能力を強化した最新フラッグシップモデル。204Kコンテキストウィンドウ。",
     params: {
       title: "MiniMax M2.7",
       model: "MiniMax-M2.7",
@@ -2700,7 +2698,7 @@ export const models: { [key: string]: ModelPackage } = {
   minimaxM27Highspeed: {
     title: "MiniMax M2.7 Highspeed",
     description:
-      "High-speed version of M2.7 for low-latency scenarios. 204K context window.",
+      "低遅延シナリオ向けのM2.7高速バージョン。204Kコンテキストウィンドウ。",
     params: {
       title: "MiniMax M2.7 Highspeed",
       model: "MiniMax-M2.7-highspeed",
@@ -2712,7 +2710,7 @@ export const models: { [key: string]: ModelPackage } = {
   minimaxM25: {
     title: "MiniMax M2.5",
     description:
-      "Peak performance with ultimate value. Excels at complex reasoning, code generation, and multi-step tasks with a 204K context window.",
+      "最高のパフォーマンスと抜群のコストパフォーマンス。204Kコンテキストウィンドウで複雑な推論、コード生成、マルチステップタスクに優れています。",
     params: {
       title: "MiniMax M2.5",
       model: "MiniMax-M2.5",
@@ -2724,7 +2722,7 @@ export const models: { [key: string]: ModelPackage } = {
   minimaxM25Highspeed: {
     title: "MiniMax M2.5 Highspeed",
     description:
-      "Same performance as M2.5, faster and more agile for latency-sensitive tasks with a 204K context window.",
+      "M2.5と同一の性能で、204Kコンテキストウィンドウの遅延に敏感なタスクをより高速・機敏に処理します。",
     params: {
       title: "MiniMax M2.5 Highspeed",
       model: "MiniMax-M2.5-highspeed",
@@ -2738,7 +2736,7 @@ export const models: { [key: string]: ModelPackage } = {
   clawrouterAuto: {
     title: "ClawRouter Auto",
     description:
-      "Automatic model selection - routes to the cheapest capable model based on prompt complexity (78-96% cost savings)",
+      "自動モデル選択 - プロンプトの複雑さに基づき最も低価格で実行可能なモデルへルーティング(78〜96%のコスト削減)",
     params: {
       title: "ClawRouter Auto",
       model: "blockrun/auto",
@@ -2751,7 +2749,7 @@ export const models: { [key: string]: ModelPackage } = {
   clawrouterFree: {
     title: "ClawRouter Free",
     description:
-      "Free tier model routing - automatically selects from available free models",
+      "無料ティアのモデルルーティング - 利用可能な無料モデルから自動選択",
     params: {
       title: "ClawRouter Free",
       model: "blockrun/free",
@@ -2764,7 +2762,7 @@ export const models: { [key: string]: ModelPackage } = {
   clawrouterEco: {
     title: "ClawRouter Eco",
     description:
-      "Economy tier model routing - balances cost and capability for everyday tasks",
+      "エコティアのモデルルーティング - 日常タスク向けにコストと能力のバランスを取ります",
     params: {
       title: "ClawRouter Eco",
       model: "blockrun/eco",
@@ -2777,7 +2775,7 @@ export const models: { [key: string]: ModelPackage } = {
   clawrouterPremium: {
     title: "ClawRouter Premium",
     description:
-      "Premium tier - routes to best quality models (Claude Opus, GPT-5.4 Pro) for mission-critical tasks",
+      "プレミアムティア - 重要タスクには最高品質のモデル(Claude Opus、GPT-5.4 Pro)へルーティング",
     params: {
       title: "ClawRouter Premium",
       model: "blockrun/premium",
@@ -2791,7 +2789,7 @@ export const models: { [key: string]: ModelPackage } = {
   AUTODETECT: {
     title: "Autodetect",
     description:
-      "Automatically populate the model list by calling the /models endpoint of the server",
+      "サーバーの/modelsエンドポイントを呼び出してモデルリストを自動取得します",
     params: {
       model: "AUTODETECT",
     } as any,
@@ -2805,7 +2803,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGpt5ChatLatest: {
     title: "GPT-5 Chat Latest",
     description:
-      "GPT-5 Chat Latest via CometAPI - OpenAI's most advanced conversational model.",
+      "GPT-5 Chat Latest(CometAPI経由)- OpenAIで最も先進的な対話モデル。",
     params: {
       model: "gpt-5-chat-latest",
       contextLength: 400_000,
@@ -2819,7 +2817,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGpt5Mini: {
     title: "GPT-5 Mini",
     description:
-      "GPT-5 Mini via CometAPI - compact version of GPT-5 optimized for efficiency.",
+      "GPT-5 Mini(CometAPI経由)- 効率に最適化されたGPT-5のコンパクトバージョン。",
     params: {
       model: "gpt-5-mini",
       contextLength: 400_000,
@@ -2833,7 +2831,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGpt5: {
     title: "GPT-5",
     description:
-      "GPT-5 via CometAPI - OpenAI's flagship model with advanced reasoning capabilities.",
+      "GPT-5(CometAPI経由)- 高度な推論能力を備えたOpenAIのフラッグシップモデル。",
     params: {
       model: "gpt-5",
       contextLength: 200_000,
@@ -2847,7 +2845,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiChatgpt4oLatest: {
     title: "ChatGPT-4o Latest",
     description:
-      "ChatGPT-4o Latest via CometAPI - latest version of GPT-4o with enhanced capabilities.",
+      "ChatGPT-4o Latest(CometAPI経由)- 能力を強化したGPT-4oの最新バージョン。",
     params: {
       model: "chatgpt-4o-latest",
       contextLength: 128_000,
@@ -2860,8 +2858,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   cometapiGpt41: {
     title: "GPT-4.1",
-    description:
-      "GPT-4.1 via CometAPI - enhanced version of GPT-4.1 with improved reasoning.",
+    description: "GPT-4.1(CometAPI経由)- 推論を改善した強化バージョン。",
     params: {
       model: "gpt-4.1",
       contextLength: 100_000,
@@ -2875,7 +2872,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiO4Mini: {
     title: "O4 Mini",
     description:
-      "O4 Mini via CometAPI - OpenAI's reasoning model optimized for efficiency.",
+      "O4 Mini(CometAPI経由)- 効率に最適化されたOpenAIの推論モデル。",
     params: {
       model: "o4-mini-2025-04-16",
       contextLength: 200_000,
@@ -2889,7 +2886,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiO3Pro: {
     title: "O3 Pro",
     description:
-      "O3 Pro via CometAPI - advanced reasoning model with enhanced problem-solving capabilities.",
+      "O3 Pro(CometAPI経由)- 問題解決能力を強化した高度な推論モデル。",
     params: {
       model: "o3-pro-2025-06-10",
       contextLength: 200_000,
@@ -2905,7 +2902,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaudeOpus41: {
     title: "Claude Opus 4.1",
     description:
-      "Claude Opus 4.1 via CometAPI - Anthropic's most capable model with advanced reasoning.",
+      "Claude Opus 4.1(CometAPI経由)- 高度な推論を備えたAnthropicで最も有能なモデル。",
     params: {
       model: "claude-opus-4-1-20250805",
       contextLength: 200_000,
@@ -2919,7 +2916,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaudeOpus41Thinking: {
     title: "Claude Opus 4.1 Thinking",
     description:
-      "Claude Opus 4.1 Thinking via CometAPI - version with enhanced thinking capabilities.",
+      "Claude Opus 4.1 Thinking(CometAPI経由)- 思考能力を強化したバージョン。",
     params: {
       model: "claude-opus-4-1-20250805-thinking",
       contextLength: 200_000,
@@ -2933,7 +2930,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaudeSonnet4: {
     title: "Claude Sonnet 4",
     description:
-      "Claude Sonnet 4 via CometAPI - balanced performance and efficiency from Anthropic.",
+      "Claude Sonnet 4(CometAPI経由)- パフォーマンスと効率のバランスが取れたAnthropicのモデル。",
     params: {
       model: "claude-sonnet-4-20250514",
       contextLength: 200_000,
@@ -2947,7 +2944,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaudeSonnet4Thinking: {
     title: "Claude Sonnet 4 Thinking",
     description:
-      "Claude Sonnet 4 Thinking via CometAPI - version with enhanced reasoning capabilities.",
+      "Claude Sonnet 4 Thinking(CometAPI経由)- 推論能力を強化したバージョン。",
     params: {
       model: "claude-sonnet-4-20250514-thinking",
       contextLength: 200_000,
@@ -2961,7 +2958,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaude37SonnetLatest: {
     title: "Claude 3.7 Sonnet Latest",
     description:
-      "Claude 3.7 Sonnet Latest via CometAPI - latest version of Claude 3.7 Sonnet.",
+      "Claude 3.7 Sonnet Latest(CometAPI経由)- Claude 3.7 Sonnetの最新バージョン。",
     params: {
       model: "claude-3-7-sonnet-latest",
       contextLength: 200_000,
@@ -2975,7 +2972,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaude45Sonnet: {
     title: "Claude Sonnet 4.5 Latest",
     description:
-      "Claude Sonnet 4.5 Latest via CometAPI - Anthropic's smartest model for complex agents and coding.",
+      "Claude Sonnet 4.5 Latest(CometAPI経由)- 複雑なエージェントとコーディングのための、Anthropicで最もスマートなモデル。",
     params: {
       model: "claude-sonnet-4-5-20250929",
       contextLength: 200_000,
@@ -2989,7 +2986,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiClaude45Haiku: {
     title: "Claude Haiku 4.5 Latest",
     description:
-      "Claude Haiku 4.5 Latest via CometAPI - Anthropic's fastest model with near-frontier intelligence.",
+      "Claude Haiku 4.5 Latest(CometAPI経由)- フロンティアに迫る知能を備えたAnthropic最速のモデル。",
     params: {
       model: "claude-haiku-4-5-20251001",
       contextLength: 200_000,
@@ -3003,7 +3000,7 @@ export const models: { [key: string]: ModelPackage } = {
   asksageclaude35Sonnet: {
     title: "Claude 3.5 Sonnet",
     description:
-      "Anthropic's most intelligent model, but much less expensive than Claude 3 Opus",
+      "Anthropicで最もインテリジェントなモデルですが、Claude 3 Opusよりはるかに低価格です",
     params: {
       model: "claude-35-sonnet",
       contextLength: 200_000,
@@ -3016,7 +3013,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksageclaude35gov: {
     title: "Claude 3.5 Sonnet gov*",
-    description: "Anthropic's 3.5 Sonnet model.",
+    description: "Anthropicの3.5 Sonnetモデルです。",
     params: {
       model: "aws-bedrock-claude-35-sonnet-gov",
       contextLength: 200_000,
@@ -3029,7 +3026,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksageclaude45sonnetgov: {
     title: "Claude Sonnet 4.5 gov*",
-    description: "Anthropic's 4.5 Sonnet model.",
+    description: "Anthropicの4.5 Sonnetモデルです。",
     params: {
       model: "aws-bedrock-claude-45-sonnet-gov",
       contextLength: 200_000,
@@ -3068,7 +3065,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt51: {
     title: "GPT-5.1*",
-    description: "OpenAI's GPT-5.1 model",
+    description: "OpenAIのGPT-5.1モデル",
     params: {
       model: "gpt-5.1",
       contextLength: 400_000,
@@ -3082,7 +3079,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt52: {
     title: "GPT-5.2*",
-    description: "OpenAI's GPT-5.2 model",
+    description: "OpenAIのGPT-5.2モデル",
     params: {
       model: "gpt-5.2",
       contextLength: 400_000,
@@ -3096,7 +3093,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegpt03mini: {
     title: "GPT-o3-mini",
-    description: "Azure OpenAI GPT o3-mini model.",
+    description: "Azure OpenAIのGPT o3-miniモデルです。",
     params: {
       model: "gpt-o3-mini",
       contextLength: 200_000,
@@ -3110,7 +3107,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   asksagegroqllama4scout: {
     title: "Llama 4 Scout",
-    description: "Llama-4 Scout is a large language model customized by Groq.",
+    description: "Llama-4 ScoutはGroqがカスタマイズした大規模言語モデルです。",
     params: {
       title: "Llama 4 Scout",
       model: "groq-llama4-scout",
@@ -3126,7 +3123,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGemini25Pro: {
     title: "Gemini 2.5 Pro",
     description:
-      "Gemini 2.5 Pro via CometAPI - Google's advanced multimodal model with enhanced capabilities.",
+      "Gemini 2.5 Pro(CometAPI経由)- 能力を強化したGoogleの高度なマルチモーダルモデル。",
     params: {
       model: "gemini-2.5-pro",
       contextLength: 1_000_000,
@@ -3140,7 +3137,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGemini25Flash: {
     title: "Gemini 2.5 Flash",
     description:
-      "Gemini 2.5 Flash via CometAPI - optimized for speed and efficiency.",
+      "Gemini 2.5 Flash(CometAPI経由)- 速度と効率に最適化されています。",
     params: {
       model: "gemini-2.5-flash",
       contextLength: 1_000_000,
@@ -3154,7 +3151,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGemini25FlashLite: {
     title: "Gemini 2.5 Flash Lite",
     description:
-      "Gemini 2.5 Flash Lite via CometAPI - lightweight version for faster responses.",
+      "Gemini 2.5 Flash Lite(CometAPI経由)- より高速な応答向けの軽量バージョン。",
     params: {
       model: "gemini-2.5-flash-lite",
       contextLength: 8_000,
@@ -3170,7 +3167,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiGrok40709: {
     title: "Grok 4",
     description:
-      "Grok 4 via CometAPI - xAI's advanced model with real-time information access.",
+      "Grok 4(CometAPI経由)- リアルタイム情報アクセスを備えたxAIの先進モデル。",
     params: {
       model: "grok-4-0709",
       contextLength: 256_000,
@@ -3183,7 +3180,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   cometapiGrok3: {
     title: "Grok 3",
-    description: "Grok 3 via CometAPI - powerful reasoning model from xAI.",
+    description: "Grok 3(CometAPI経由)- xAIのパワフルな推論モデル。",
     params: {
       model: "grok-3",
       contextLength: 128_000,
@@ -3196,7 +3193,7 @@ export const models: { [key: string]: ModelPackage } = {
   },
   cometapiGrok3Mini: {
     title: "Grok 3 Mini",
-    description: "Grok 3 Mini via CometAPI - efficient version of Grok 3.",
+    description: "Grok 3 Mini(CometAPI経由)- Grok 3の効率的バージョン。",
     params: {
       model: "grok-3-mini",
       contextLength: 128_000,
@@ -3211,8 +3208,7 @@ export const models: { [key: string]: ModelPackage } = {
   // DeepSeek series models via CometAPI (additional)
   cometapiDeepseekV31: {
     title: "DeepSeek V3.1",
-    description:
-      "DeepSeek V3.1 via CometAPI - enhanced version with improved performance.",
+    description: "DeepSeek V3.1(CometAPI経由)- 性能を改善した強化バージョン。",
     params: {
       model: "deepseek-v3.1",
       contextLength: 128_000,
@@ -3226,7 +3222,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiDeepseekR10528: {
     title: "DeepSeek R1",
     description:
-      "DeepSeek R1 via CometAPI - reasoning model with enhanced problem-solving capabilities.",
+      "DeepSeek R1(CometAPI経由)- 問題解決能力を強化した推論モデル。",
     params: {
       model: "deepseek-r1-0528",
       contextLength: 64_000,
@@ -3240,7 +3236,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiDeepseekChat: {
     title: "DeepSeek Chat",
     description:
-      "DeepSeek Chat via CometAPI - optimized for conversational AI tasks.",
+      "DeepSeek Chat(CometAPI経由)- 対話AIタスクに最適化されています。",
     params: {
       model: "deepseek-chat",
       contextLength: 64_000,
@@ -3254,7 +3250,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiDeepseekReasoner: {
     title: "DeepSeek Reasoner",
     description:
-      "DeepSeek Reasoner via CometAPI - specialized model for complex reasoning tasks.",
+      "DeepSeek Reasoner(CometAPI経由)- 複雑な推論タスク向けの専門モデル。",
     params: {
       model: "deepseek-reasoner",
       contextLength: 64_000,
@@ -3270,7 +3266,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiQwen330BA3B: {
     title: "Qwen 3 30B A3B",
     description:
-      "Qwen 3 30B A3B via CometAPI - Alibaba's advanced language model with 30B parameters.",
+      "Qwen 3 30B A3B(CometAPI経由)- 30Bパラメータを備えたAlibabaの先進言語モデル。",
     params: {
       model: "qwen3-30b-a3b",
       contextLength: 128_000,
@@ -3284,7 +3280,7 @@ export const models: { [key: string]: ModelPackage } = {
   cometapiQwen3CoderPlus: {
     title: "Qwen 3 Coder Plus",
     description:
-      "Qwen 3 Coder Plus via CometAPI - specialized coding model from Alibaba.",
+      "Qwen 3 Coder Plus(CometAPI経由)- Alibabaのコーディング特化モデル。",
     params: {
       model: "qwen3-coder-plus-2025-07-22",
       contextLength: 262_000,
@@ -3299,7 +3295,7 @@ export const models: { [key: string]: ModelPackage } = {
   // Xiaomi Mimo models
   mimoV2Flash: {
     title: "mimo-v2-flash",
-    description: "Xiaomi's fast and efficient language model",
+    description: "Xiaomiの高速かつ効率的な言語モデル",
     refUrl: "https://platform.xiaomimimo.com/",
     params: {
       title: "mimo-v2-flash",
@@ -3316,7 +3312,7 @@ export const models: { [key: string]: ModelPackage } = {
   mercury2: {
     title: "Mercury 2",
     description:
-      "Inception Labs' fastest reasoning LLM with 128k context, tool calling, and structured outputs.",
+      "Inception Labsで最速の推論LLM。128kコンテキスト、ツール呼び出し、構造化出力に対応しています。",
     refUrl: "https://docs.inceptionlabs.ai/",
     params: {
       title: "Mercury 2",

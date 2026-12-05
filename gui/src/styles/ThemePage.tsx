@@ -105,38 +105,40 @@ function ThemePage() {
         onClick={() => navigate(ROUTES.HOME)}
       >
         <span className="">←</span>
-        Back to Chat
+        会話に戻る
       </span>
-      <h2 className="mt-0 mb-2 p-0 text-center font-semibold">Theme Tester</h2>
+      <h2 className="mt-0 mb-2 p-0 text-center font-semibold">
+        テーマテスター
+      </h2>
       <div className="border-border bg-background grid grid-cols-1 gap-4 rounded-md border border-solid p-4 md:grid-cols-2">
         <div className="col-span-2 flex gap-4">
-          <p className="">Normal text</p>
-          <p className="text-description">Description text</p>
-          <p className="text-description-muted">Muted text</p>
+          <p className="">標準テキスト</p>
+          <p className="text-description">説明テキスト</p>
+          <p className="text-description-muted">ミュートテキスト</p>
         </div>
 
         <button className="bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer rounded border-none px-4 py-2 disabled:cursor-not-allowed disabled:brightness-75">
-          Primary Button
+          プライマリボタン
         </button>
         <button className="bg-secondary text-secondary-foreground hover:bg-secondary-hover cursor-pointer rounded border-none px-4 py-2 disabled:cursor-not-allowed disabled:brightness-75">
-          Secondary Button
+          セカンダリボタン
         </button>
 
         <div className="border-border rounded-md border border-solid p-3">
-          Normal border
+          標準ボーダー
         </div>
 
         <div className="border-border-focus rounded-md border border-solid p-3">
-          Focus border
+          フォーカスボーダー
         </div>
 
         <input
           className="border-input-border bg-input text-input-foreground placeholder:text-input-placeholder focus:border-border-focus rounded-md border border-solid p-2 focus:outline-none"
-          placeholder="Input example"
+          placeholder="入力例"
         />
 
         <div className="border-border bg-badge text-badge-foreground inline-block rounded-full border border-solid p-2">
-          <span className="px-2">Badge</span>
+          <span className="px-2">バッジ</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -156,39 +158,39 @@ function ThemePage() {
           onClick={() => setListToggled(!listToggled)}
           className={`cursor-pointer p-2 ${listToggled ? "bg-list-active text-list-active-foreground" : "bg-background text-foreground hover:bg-list-hover"}`}
         >
-          List item (clickable)
+          リスト項目(クリック可)
         </div>
         <div className="border-border bg-editor text-editor-foreground rounded-sm border border-solid p-2">
-          <span>Editor</span>
+          <span>エディター</span>
         </div>
         <table>
           <tbody>
             <tr>
               <td className="border-border border-b border-solid p-2">
-                <span>even table row</span>
+                <span>偶数テーブル行</span>
               </td>
             </tr>
             <tr className="bg-table-oddRow">
               <td className="border-border border-b border-solid p-2">
-                <span>odd table row</span>
+                <span>奇数テーブル行</span>
               </td>
             </tr>
           </tbody>
         </table>
         <div>
-          <span className="text-link">Link</span>
+          <span className="text-link">リンク</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="bg-findMatch">find match</span>
-          <span className="bg-findMatch-selected">current match</span>
+          <span className="bg-findMatch">検索ヒット</span>
+          <span className="bg-findMatch-selected">現在のヒット</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="">Accent</span>
+          <span className="">アクセント</span>
           <div className="bg-accent h-3 w-3" />
         </div>
       </div>
-      <h2 className="mt-6 mb-2 font-semibold">Manage Theme</h2>
-      <h2 className="mb-2 font-semibold">Missing Theme Colors</h2>
+      <h2 className="mt-6 mb-2 font-semibold">テーマ管理</h2>
+      <h2 className="mb-2 font-semibold">不足しているテーマカラー</h2>
       {missingVars.length > 0 ? (
         <div className="flex flex-col gap-1">
           {missingVars.map((varName) => (
@@ -198,22 +200,22 @@ function ThemePage() {
           ))}
         </div>
       ) : (
-        <div className="">No missing variables</div>
+        <div className="">不足変数はありません</div>
       )}
-      <Button onClick={refreshColors}>Refresh Missing Colors</Button>
+      <Button onClick={refreshColors}>不足カラーを更新</Button>
       {jetbrains ? (
-        <Button onClick={clearThemeLocalCache}>Clear Theme Cache</Button>
+        <Button onClick={clearThemeLocalCache}>テーマキャッシュをクリア</Button>
       ) : null}
-      <h2 className="mt-6 mb-2 font-semibold">All Theme Colors</h2>
+      <h2 className="mt-6 mb-2 font-semibold">全テーマカラー</h2>
       <div className="grid grid-cols-3">
         <div className="p-1">
-          <span className="font-bold">Theme Color</span>
+          <span className="font-bold">テーマカラー</span>
         </div>
         <div className="p-1">
-          <span className="font-bold">CSS Var</span>
+          <span className="font-bold">CSS変数</span>
         </div>
         <div className="p-1">
-          <span className="font-bold">Default</span>
+          <span className="font-bold">デフォルト</span>
         </div>
         {Object.entries(THEME_COLORS).map(([colorName, val]) => (
           <ThemeTailwindClassExample

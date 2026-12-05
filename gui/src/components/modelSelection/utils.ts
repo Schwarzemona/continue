@@ -1,8 +1,8 @@
 export enum ModelProviderTags {
-  RequiresApiKey = "Requires API Key",
-  Local = "Local",
-  Free = "Free",
-  OpenSource = "Open-Source",
+  RequiresApiKey = "APIキーが必要",
+  Local = "ローカル",
+  Free = "無料",
+  OpenSource = "オープンソース",
 }
 
 export const MODEL_PROVIDER_TAG_COLORS = {

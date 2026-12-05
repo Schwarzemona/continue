@@ -28,106 +28,106 @@ function KeyboardShortcut(props: KeyboardShortcutProps) {
 const vscodeShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   {
     shortcut: "cmd '",
-    description: "Toggle Selected Model",
+    description: "選択モデルの切り替え",
   },
   {
     shortcut: "cmd I",
-    description: "Edit highlighted code",
+    description: "ハイライトコードを編集",
   },
   {
     shortcut: "cmd L",
     description:
-      "New Chat / New Chat With Selected Code / Close Continue Sidebar If Chat Already In Focus",
+      "新しい会話 / 選択したコードで新しい会話 / 会話にフォーカスがある場合はContinueのサイドバーを閉じる",
   },
   {
     shortcut: "cmd backspace",
-    description: "Cancel response",
+    description: "生成を停止",
   },
   {
     shortcut: "cmd shift I",
-    description: "Toggle inline edit focus",
+    description: "インライン編集のフォーカスの切り替え",
   },
   {
     shortcut: "cmd shift L",
     description:
-      "Focus Current Chat / Add Selected Code To Current Chat / Close Continue Sidebar If Chat Already In Focus",
+      "現在の会話にフォーカス / 選択したコードを現在の会話に追加 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
   },
   {
     shortcut: "cmd shift R",
-    description: "Debug Terminal",
+    description: "デバッグ端末",
   },
   {
     shortcut: "cmd shift backspace",
-    description: "Reject Diff",
+    description: "差分を却下",
   },
   {
     shortcut: "cmd shift enter",
-    description: "Accept Diff",
+    description: "差分を承認",
   },
   {
     shortcut: "alt cmd N",
-    description: "Reject Top Change in Diff",
+    description: "最初の差分を却下",
   },
   {
     shortcut: "alt cmd Y",
-    description: "Accept Top Change in Diff",
+    description: "最初の差分を承認",
   },
   {
     shortcut: "cmd K cmd A",
-    description: "Toggle Autocomplete Enabled",
+    description: "オートコンプリート有効の切り替え",
   },
   {
     shortcut: "cmd alt space",
-    description: "Force an Autocomplete Trigger",
+    description: "オートコンプリートを実行する",
   },
   {
     shortcut: "cmd K cmd M",
-    description: "Toggle Full Screen",
+    description: "フルスクリーンの切り替え",
   },
 ];
 
 const jetbrainsShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   {
     shortcut: "cmd '",
-    description: "Toggle Selected Model",
+    description: "選択されたモデルの切り替え",
   },
   {
     shortcut: "cmd I",
-    description: "Edit highlighted code",
+    description: "ハイライトされたコードを編集",
   },
   {
     shortcut: "cmd J",
     description:
-      "New Chat / New Chat With Selected Code / Close Continue Sidebar If Chat Already In Focus",
+      "新しい会話 / 選択したコードで新しい会話 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
   },
   {
     shortcut: "cmd backspace",
-    description: "Cancel response",
+    description: "応答を停止",
   },
   {
     shortcut: "cmd shift I",
-    description: "Toggle inline edit focus",
+    description: "インライン編集のフォーカスの切り替え",
   },
   {
     shortcut: "cmd shift J",
     description:
-      "Focus Current Chat / Add Selected Code To Current Chat / Close Continue Sidebar If Chat Already In Focus",
+      "現在の会話にフォーカス / 選択したコードを現在の会話に追加 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
   },
   {
     shortcut: "cmd shift backspace",
-    description: "Reject Diff",
+    description: "差分を却下",
   },
   {
     shortcut: "cmd shift enter",
-    description: "Accept Diff",
+    description: "差分を承認",
   },
   {
     shortcut: "alt shift J",
-    description: "Quick Input",
+    description: "クイック入力",
   },
   {
     shortcut: "alt cmd J",
-    description: "Toggle Sidebar",
+    description: "サイドバーの表示/非表示",
   },
 ];
 
@@ -138,7 +138,7 @@ function KeyboardShortcuts() {
 
   return (
     <div className="h-full overflow-auto">
-      <h3 className="mb-3">Keyboard shortcuts</h3>
+      <h3 className="mb-3">キーボードショートカット</h3>
       <div>
         {shortcuts.map((shortcut, i) => {
           return (

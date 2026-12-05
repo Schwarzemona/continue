@@ -533,7 +533,7 @@ export const sessionSlice = createSlice({
             state.history.push({
               message: {
                 role: "thinking",
-                content: "internal reasoning is hidden due to safety reasons",
+                content: "安全性上の理由により内部推論は非表示です",
                 redactedThinking: message.redactedThinking,
                 id: uuidv4(),
               },

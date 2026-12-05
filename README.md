@@ -4,7 +4,7 @@
 ## このフォークの主な機能
 
 - 日本語へのローカライズ。
-- チャットの推論フィールドreasoning_contentをデフォルトで有効化。
+- 会話の推論フィールドreasoning_contentをデフォルトで有効化。
 - VS Code拡張機能におけるインライン数式記号（$\to$）およびGFMテーブルのMarkdownレンダリングを修正。
 - セッションタイトルの生成を改善。
 - モデル名がgemma4とqwenにおいて、思考/推論機能を有効にするため、`reasoning`オプションを`chat_template_kwargs`に自動変換。
