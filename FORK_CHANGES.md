@@ -416,6 +416,7 @@ gui/package.json
 gui/postcss.config.cjs
 gui/README.md
 gui/src/components/AcceptRejectDiffButtons.tsx
+gui/src/components/AssistantAndOrgListbox/AssistantIcon.tsx
 gui/src/components/AssistantAndOrgListbox/AssistantOption.tsx
 gui/src/components/AssistantAndOrgListbox/AssistantOptions.tsx
 gui/src/components/AssistantAndOrgListbox/index.tsx
@@ -428,9 +429,11 @@ gui/src/components/console/Details.tsx
 gui/src/components/console/End.tsx
 gui/src/components/console/Expander.tsx
 gui/src/components/console/Layout.tsx
+gui/src/components/console/List.tsx
 gui/src/components/console/ListItem.tsx
 gui/src/components/console/Message.tsx
 gui/src/components/console/Start.tsx
+gui/src/components/console/StatusIcon.tsx
 gui/src/components/console/TotalUsage.tsx
 gui/src/components/ConversationStarters/ConversationStarterCard.tsx
 gui/src/components/ConversationStarters/ConversationStarterCards.tsx
@@ -445,6 +448,7 @@ gui/src/components/DropdownButton.tsx
 gui/src/components/find/FindWidget.tsx
 gui/src/components/find/findWidgetSearch.ts
 gui/src/components/find/useElementSize.ts
+gui/src/components/gui/Alert.tsx
 gui/src/components/gui/CopyIconButton.tsx
 gui/src/components/gui/HeaderButtonWithToolTip.tsx
 gui/src/components/gui/Switch.tsx
@@ -592,7 +596,9 @@ gui/src/pages/gui/ToolCallDiv/RunTerminalCommand.test.tsx
 gui/src/pages/gui/ToolCallDiv/RunTerminalCommand.tsx
 gui/src/pages/gui/ToolCallDiv/SimpleToolCallUI.tsx
 gui/src/pages/gui/ToolCallDiv/TerminalCollapsibleContainer.tsx
+gui/src/pages/gui/ToolCallDiv/ToggleWithIcon.tsx
 gui/src/pages/gui/ToolCallDiv/ToolCallArgs.tsx
+gui/src/pages/gui/ToolCallDiv/ToolCallDisplay.tsx
 gui/src/pages/gui/ToolCallDiv/ToolCallStatusMessage.tsx
 gui/src/pages/gui/ToolCallDiv/ToolTruncateHistoryIcon.tsx
 gui/src/pages/gui/ToolCallDiv/utils.tsx
