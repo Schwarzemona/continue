@@ -327,7 +327,7 @@ function ModelSelect() {
                   style={{ fontSize: tinyFont }}
                 >
                   <PlusIcon className="mr-1.5 h-3.5 w-3.5" />
-                  追加のチャットモデル
+                  追加の会話モデル
                 </span>
               </ListboxOption>
 
