@@ -110,6 +110,7 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 .nvmrc
 .prettierignore
 .vscode/extensions.json
+.vscode/launch.json
 .vscode/tasks.json
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
@@ -636,9 +637,6 @@ gui/tailwind.config.cjs
 gui/tsconfig.json
 gui/tsconfig.node.json
 gui/vite.config.ts
-manual-testing-sandbox/next-edit/next-edit-7-4-sol.ts
-manual-testing-sandbox/next-edit/next-edit-9-5-sol.ts
-manual-testing-sandbox/next-edit/next-edit-9-5.ts
 package-lock.json
 package.json
 packages/config-types/package-lock.json
@@ -698,6 +696,7 @@ packages/terminal-security/src/types.ts
 packages/terminal-security/test/terminalCommandSecurity.test.ts
 packages/terminal-security/tsconfig.json
 README.md
+scripts/build-packages.js
 scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
@@ -751,6 +750,7 @@ core/util/conversationCompaction.vitest.ts
 core/util/processTerminalStates.vitest.ts
 core/verify_uri_logic.mjs
 extensions/vscode/eslint.config.mjs
+extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 FORK_CHANGES.md
 gui/eslint.config.js
@@ -958,7 +958,10 @@ gui/ (2)
 gui/src/components/
 gui/src/pages/gui/ToolCallDiv/
 gui/src/util/ (2)
+manual-testing-sandbox/ (20)
+manual-testing-sandbox/calculator_test/ (2)
 manual-testing-sandbox/nested-folder/ (3)
+manual-testing-sandbox/next-edit/ (22)
 media/ (3)
 packages/config-yaml/src/schemas/data/ (2)
 packages/config-yaml/src/schemas/data/autocomplete/ (3)
@@ -1006,6 +1009,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .nvmrc
 .prettierignore
 .vscode/extensions.json
+.vscode/launch.json
 .vscode/tasks.json
 AGENTS.md
 CODE_OF_CONDUCT.md
@@ -1019,6 +1023,8 @@ extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
 extensions/vscode/CONTRIBUTING.md
+extensions/vscode/manual-testing/config.yaml
+extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 extensions/vscode/package-lock.json
 extensions/vscode/package.json

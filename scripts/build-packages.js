@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
