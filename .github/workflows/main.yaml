@@ -516,21 +516,6 @@ jobs:
           git tag -f latest "${{ needs.bump-and-tag.outputs.commit_sha }}"
           git push -f "https://x-access-token:${{ secrets.CI_GITHUB_TOKEN }}@github.com/Schwarzemona/continue.git" latest
 
-      # latest タグのローリングリリース。prerelease にして GitHub 既定の
-      # 「Latest release」ポインタ（stable 最新版）と衝突しないようにする。
-      # delete_assets で前回リリースのアセットを消し、常に最新のみを掲載する。
-      - name: Release as latest
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-        with:
-          tag_name: latest
-          prerelease: true
-          delete_assets: true
-          body: "このリリースは常に最新の拡張ビルドを指す floating タグです。"
-          files: |
-            vsix-artifacts/*.vsix
-          token: ${{ secrets.CI_GITHUB_TOKEN }}
-          repository: Schwarzemona/continue
-
 #  publish:
 #    runs-on: ubuntu-latest
 #    needs:
