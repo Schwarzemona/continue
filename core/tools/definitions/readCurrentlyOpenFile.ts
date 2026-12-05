@@ -13,8 +13,7 @@ export const readCurrentlyOpenFileTool: Tool = {
   group: BUILT_IN_GROUP_NAME,
   function: {
     name: BuiltInToolNames.ReadCurrentlyOpenFile,
-    description:
-      "IDEで現在開かれているファイルを読み取ります。ユーザーが、見えないファイルについて言及している場合、このツールを試します。",
+    description: "IDEで現在開いているファイルの内容を返します。",
     parameters: {
       type: "object",
       properties: {},

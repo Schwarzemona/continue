@@ -4,7 +4,6 @@ import { validateSingleEdit } from "../../edit/searchAndReplace/findAndReplaceUt
 import { executeFindAndReplace } from "../../edit/searchAndReplace/performReplace";
 import { validateSearchAndReplaceFilepath } from "../../edit/searchAndReplace/validateArgs";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
-import { NO_PARALLEL_TOOL_CALLING_INSTRUCTION } from "./editFile";
 
 export interface SingleFindAndReplaceArgs {
   filepath: string;
@@ -24,7 +23,7 @@ export const singleFindAndReplaceTool: Tool = {
   isInstant: false,
   function: {
     name: BuiltInToolNames.SingleFindAndReplace,
-    description: `ファイル内で正確な文字列置換します。${NO_PARALLEL_TOOL_CALLING_INSTRUCTION}`,
+    description: `ファイル内で正確な文字列置換します。`,
     parameters: {
       type: "object",
       required: ["filepath", "old_string", "new_string"],

@@ -11,7 +11,7 @@ const GLOB_ARG_DESC =
 const REGEX_ARG_DESC =
   "このルールが適用されるファイル内容の正規表現パターン(例: Reactフック用の'useEffect'やクラス定義用の'\\bclass\\b')。";
 const ALWAYS_APPLY_DESC =
-  "このルールを常に適用すべきかどうか。基本的にfalseに設定します。";
+  "このルールを常に適用すべきかどうか。falseに設定すると、globsやregexで一致した際や、LLMが読むことで適用させることができます。";
 
 export const createRuleBlock: Tool = {
   type: "function",
@@ -25,7 +25,7 @@ export const createRuleBlock: Tool = {
   function: {
     name: BuiltInToolNames.CreateRuleBlock,
     description:
-      "システムプロンプトに注入するルールを作成します。既存のルールを変更するには、編集ツールを使用します。",
+      "システムプロンプトに注入するルールを.continue/rules/に作成します。",
     parameters: {
       type: "object",
       required: ["name", "rule"],

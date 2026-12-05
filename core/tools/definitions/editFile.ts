@@ -7,9 +7,6 @@ export interface EditToolArgs {
   changes: string;
 }
 
-export const NO_PARALLEL_TOOL_CALLING_INSTRUCTION =
-  "このツールは他のどのツールとも並行して呼び出すことはできません。";
-
 const CHANGES_DESCRIPTION = "ファイルへの変更内容。";
 
 export const editFileTool: Tool = {
@@ -23,7 +20,7 @@ export const editFileTool: Tool = {
   isInstant: false,
   function: {
     name: BuiltInToolNames.EditExistingFile,
-    description: `既存のファイルを編集します。${NO_PARALLEL_TOOL_CALLING_INSTRUCTION}`,
+    description: `既存のファイルを編集します。`,
     parameters: {
       type: "object",
       required: ["filepath", "changes"],

@@ -26,10 +26,10 @@ function getPreferredShell(): string {
 
 const PLATFORM_INFO = `${getPreferredShell()}での実行結果を返します。環境は${os.platform()}の${os.arch()}です。`;
 
-const RUN_COMMAND_NOTES = `${PLATFORM_INFO}このツールはステートフルではなく、以前のコマンドを記憶しません。\
-特別な権限や管理者権限を必要とするコマンドは実行できません。\
-どこを編集するのかuserからわかりにくいことため、このツールでファイルの書き込みは行いません。\
-ファイル読み込みによって発火する仕組みがスキップされるため、このツールでファイル内容の読み込みは行いません。`;
+const RUN_COMMAND_NOTES = `${PLATFORM_INFO}このツールは以前のコマンドを記憶しません。\
+特別な権限や管理者権限を必要とするコマンドは実行できません。`;
+//どこを編集するのかuserからわかりにくいことため、このツールでファイルの書き込みは行いません。\
+//ファイル読み込みによって発火する仕組みがスキップされるため、このツールでファイル内容の読み込みは行いません。`;
 
 export const runTerminalCommandTool: Tool = {
   type: "function",

@@ -4,7 +4,6 @@ import { validateMultiEdit } from "../../edit/searchAndReplace/multiEditValidati
 import { executeMultiFindAndReplace } from "../../edit/searchAndReplace/performReplace";
 import { validateSearchAndReplaceFilepath } from "../../edit/searchAndReplace/validateArgs";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
-import { NO_PARALLEL_TOOL_CALLING_INSTRUCTION } from "./editFile";
 
 export interface EditOperation {
   old_string: string;
@@ -28,7 +27,7 @@ export const multiEditTool: Tool = {
   isInstant: false,
   function: {
     name: BuiltInToolNames.MultiEdit,
-    description: `単一のファイルに対して複数の編集を行います。${NO_PARALLEL_TOOL_CALLING_INSTRUCTION}`,
+    description: `単一のファイルに対して複数の編集を行います。`,
     parameters: {
       type: "object",
       required: ["filepath", "edits"],
@@ -40,16 +39,14 @@ export const multiEditTool: Tool = {
         },
         edits: {
           type: "array",
-          description:
-            "ファイルに対して順次実行する編集操作の配列。成功率を上げるためには、編集操作を分割し、多くの配列で記述する必要があります。",
+          description: "ファイルに対して順次実行する編集操作の配列。",
           items: {
             type: "object",
             required: ["old_string", "new_string"],
             properties: {
               old_string: {
                 type: "string",
-                description:
-                  "置換するテキスト。成功率を上げるためには、可能な限り短くする必要があります。",
+                description: "置換するテキスト。",
               },
               new_string: {
                 type: "string",

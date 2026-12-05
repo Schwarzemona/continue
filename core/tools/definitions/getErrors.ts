@@ -12,8 +12,7 @@ export const getErrorsTool: Tool = {
   group: BUILT_IN_GROUP_NAME,
   function: {
     name: BuiltInToolNames.GetErrors,
-    description:
-      "IDEのProblems(型エラー・lintエラーなど)を取得します。filepathを省略するとアクティブエディタが対象になります。",
+    description: "IDEの問題(型エラー・lintエラーなど)を取得します。",
     parameters: {
       type: "object",
       properties: {
