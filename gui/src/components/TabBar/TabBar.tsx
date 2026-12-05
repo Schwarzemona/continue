@@ -169,7 +169,7 @@ export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
     dispatch(
       addTab({
         id: generateId(),
-        title: `Chat ${tabs.length + 1}`,
+        title: `会話 ${tabs.length + 1}`,
         isActive: true,
         sessionId: undefined,
       }),

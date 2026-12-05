@@ -14,10 +14,10 @@ const SVG_CONFIG = {
   radius: 3,
   leftMargin: 40,
   debounceDelay: 500,
-  chatLabel: "Chat",
-  chatShortcut: `${getMetaKeyLabel()}+L`,
-  editLabel: "Edit",
-  editShortcut: `${getMetaKeyLabel()}+I`,
+  chatLabel: "会話",
+  chatShortcut: `${getMetaKeyLabel()} + L`,
+  editLabel: "編集",
+  editShortcut: `${getMetaKeyLabel()} + I`,
 
   get fontSize() {
     return Math.ceil(
