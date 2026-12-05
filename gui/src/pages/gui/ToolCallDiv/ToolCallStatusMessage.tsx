@@ -54,7 +54,7 @@ export function ToolCallStatusMessage({
 
   return (
     <div
-      className="text-description line-clamp-4 min-w-0 break-words"
+      className="text-description line-clamp-4 min-w-0 wrap-break-word"
       data-testid="tool-call-title"
     >
       {`${message}`}

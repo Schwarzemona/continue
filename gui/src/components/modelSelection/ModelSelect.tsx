@@ -91,7 +91,7 @@ function ModelOption({
     >
       <div className="flex w-full items-center justify-between gap-5">
         <div className="flex items-center gap-2 py-0.5">
-          <CubeIcon className="h-3 w-3 flex-shrink-0" />
+          <CubeIcon className="h-3 w-3 shrink-0" />
           <span className="line-clamp-1" style={{ fontSize: tinyFont }}>
             {option.title}
             {option.isAutoDetected && (
@@ -260,7 +260,7 @@ function ModelSelect() {
             {modelSelectTitle(selectedModel) || "モデルを選択"}
           </span>
           <ChevronDownIcon
-            className="hidden h-3 w-3 flex-shrink-0 hover:brightness-110 min-[200px]:flex"
+            className="hidden h-3 w-3 shrink-0 hover:brightness-110 min-[200px]:flex"
             aria-hidden="true"
           />
         </ListboxButton>
@@ -315,7 +315,7 @@ function ModelSelect() {
 
           {!isConfigLoading && (
             <>
-              <Divider className="!mb-0" />
+              <Divider className="mb-0!" />
               <ListboxOption
                 key={options.length}
                 onClick={onClickAddModel}
@@ -331,7 +331,7 @@ function ModelSelect() {
                 </span>
               </ListboxOption>
 
-              <Divider className="!my-0" />
+              <Divider className="my-0!" />
               <div
                 className="text-description flex items-center justify-start p-2"
                 style={{ fontSize: tinyFont }}

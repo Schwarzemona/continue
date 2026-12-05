@@ -13,10 +13,8 @@ const StatCard: React.FC<{ label: string; value: number; color?: string }> = ({
   value,
   color = "var(--vscode-foreground)",
 }) => (
-  <div className="flex flex-col items-center rounded-lg border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-3">
-    <div className="text-[color:var(--vscode-descriptionForeground)]">
-      {label}
-    </div>
+  <div className="flex flex-col items-center rounded-lg border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-3">
+    <div className="text-(--vscode-descriptionForeground)">{label}</div>
     <div className="font-semibold" style={{ color }}>
       {value.toLocaleString()}
     </div>
@@ -78,8 +76,8 @@ const CostChart: React.FC<{ llmLog: LLMLog }> = ({ llmLog }) => {
     .join(" ");
 
   return (
-    <div className="mb-4 rounded-lg border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-4">
-      <h3 className="mb-3 font-semibold text-[color:var(--vscode-foreground)]">
+    <div className="mb-4 rounded-lg border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-4">
+      <h3 className="mb-3 font-semibold text-(--vscode-foreground)">
         対話ごとの累積コスト
       </h3>
       <div className="flex justify-center">
@@ -225,38 +223,38 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
   const [showCostBreakdown, setShowCostBreakdown] = useState(false);
 
   return (
-    <div className="border-b border-[color:var(--vscode-panel-border)] p-4">
+    <div className="border-b border-(--vscode-panel-border) p-4">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold text-[color:var(--vscode-foreground)]">
+        <h2 className="font-semibold text-(--vscode-foreground)">
           使用量サマリー
         </h2>
         <div className="flex items-center gap-4">
           {totalUsage.totalCost > 0 && (
             <button
               onClick={() => setShowCostBreakdown(!showCostBreakdown)}
-              className="cursor-pointer font-semibold text-[color:var(--vscode-charts-green)] hover:text-[color:var(--vscode-charts-blue)]"
+              className="cursor-pointer font-semibold text-(--vscode-charts-green) hover:text-(--vscode-charts-blue)"
             >
               ${totalUsage.totalCost.toFixed(6)}
             </button>
           )}
-          <div className="text-[color:var(--vscode-descriptionForeground)]">
+          <div className="text-(--vscode-descriptionForeground)">
             {totalUsage.totalInteractions}回の対話
           </div>
         </div>
       </div>
 
       {showCostBreakdown && totalUsage.costBreakdowns.length > 0 && (
-        <div className="mb-4 max-h-32 overflow-y-auto rounded border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-3">
-          <h3 className="mb-2 font-semibold text-[color:var(--vscode-foreground)]">
+        <div className="mb-4 max-h-32 overflow-y-auto rounded border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-3">
+          <h3 className="mb-2 font-semibold text-(--vscode-foreground)">
             コスト内訳
           </h3>
           <div className="space-y-2">
             {totalUsage.costBreakdowns.map((breakdown, index) => (
               <div
                 key={index}
-                className="border-b border-[color:var(--vscode-panel-border)] pb-2 last:border-b-0"
+                className="border-b border-(--vscode-panel-border) pb-2 last:border-b-0"
               >
-                <pre className="whitespace-pre-wrap text-[color:var(--vscode-descriptionForeground)]">
+                <pre className="whitespace-pre-wrap text-(--vscode-descriptionForeground)">
                   {breakdown.breakdown}
                 </pre>
               </div>
@@ -292,14 +290,14 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
         <>
           <CostChart llmLog={llmLog} />
           <div className="mb-4">
-            <div className="flex flex-col items-center rounded-lg border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-3">
-              <div className="text-[color:var(--vscode-descriptionForeground)]">
+            <div className="flex flex-col items-center rounded-lg border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-3">
+              <div className="text-(--vscode-descriptionForeground)">
                 合計コスト
               </div>
-              <div className="font-bold text-[color:var(--vscode-charts-green)]">
+              <div className="font-bold text-(--vscode-charts-green)">
                 ${totalUsage.totalCost.toFixed(6)}
               </div>
-              <div className="text-[color:var(--vscode-descriptionForeground)]">
+              <div className="text-(--vscode-descriptionForeground)">
                 {totalUsage.costBreakdowns.length}件のコスト計算
               </div>
             </div>
@@ -314,8 +312,8 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
             value={totalUsage.totalCacheWriteTokens}
             color="var(--vscode-charts-red)"
           />
-          <div className="flex items-center justify-center rounded-lg border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-3">
-            <div className="text-[color:var(--vscode-descriptionForeground)]">
+          <div className="flex items-center justify-center rounded-lg border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-3">
+            <div className="text-(--vscode-descriptionForeground)">
               キャッシュヒット率:{" "}
               {totalUsage.totalPromptTokens > 0
                 ? (
@@ -331,27 +329,23 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
       )}
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-2 text-center">
-          <div className="text-[color:var(--vscode-charts-green)]">
+        <div className="rounded border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-2 text-center">
+          <div className="text-(--vscode-charts-green)">
             {totalUsage.totalSuccessfulInteractions}
           </div>
-          <div className="text-[color:var(--vscode-descriptionForeground)]">
-            成功
-          </div>
+          <div className="text-(--vscode-descriptionForeground)">成功</div>
         </div>
-        <div className="rounded border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-2 text-center">
-          <div className="text-[color:var(--vscode-charts-red)]">
+        <div className="rounded border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-2 text-center">
+          <div className="text-(--vscode-charts-red)">
             {totalUsage.totalErrorInteractions}
           </div>
-          <div className="text-[color:var(--vscode-descriptionForeground)]">
-            エラー
-          </div>
+          <div className="text-(--vscode-descriptionForeground)">エラー</div>
         </div>
-        <div className="rounded border border-[color:var(--vscode-panel-border)] bg-[color:var(--vscode-editor-background)] p-2 text-center">
-          <div className="text-[color:var(--vscode-charts-yellow)]">
+        <div className="rounded border border-(--vscode-panel-border) bg-(--vscode-editor-background) p-2 text-center">
+          <div className="text-(--vscode-charts-yellow)">
             {totalUsage.totalCancelledInteractions}
           </div>
-          <div className="text-[color:var(--vscode-descriptionForeground)]">
+          <div className="text-(--vscode-descriptionForeground)">
             キャンセル
           </div>
         </div>

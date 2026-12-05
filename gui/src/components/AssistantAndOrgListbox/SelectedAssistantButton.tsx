@@ -58,7 +58,7 @@ export function SelectedAssistantButton({
           )}
         </div>
         <ChevronDownIcon
-          className={`text-description ml-0.5 h-3 w-3 flex-shrink-0 select-none ${isSidebar && "hidden md:block"}`}
+          className={`text-description ml-0.5 h-3 w-3 shrink-0 select-none ${isSidebar && "hidden md:block"}`}
           aria-hidden="true"
         />
       </div>

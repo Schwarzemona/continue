@@ -43,7 +43,7 @@ export function ApplyActions(props: ApplyActionsProps) {
               onClick={onClickReject}
               tooltipContent={`全て却下(${getMetaKeyLabel()}+⇧+⌫)`}
             >
-              <XMarkIcon className="text-error h-3.5 w-3.5 flex-shrink-0 hover:brightness-125" />
+              <XMarkIcon className="text-error h-3.5 w-3.5 shrink-0 hover:brightness-125" />
             </ToolbarButtonWithTooltip>
 
             <ToolbarButtonWithTooltip
@@ -51,7 +51,7 @@ export function ApplyActions(props: ApplyActionsProps) {
               onClick={props.onClickAccept}
               tooltipContent={`全て承認(${getMetaKeyLabel()}+⇧+⏎)`}
             >
-              <CheckIcon className="text-success h-3.5 w-3.5 flex-shrink-0 hover:brightness-125" />
+              <CheckIcon className="text-success h-3.5 w-3.5 shrink-0 hover:brightness-125" />
             </ToolbarButtonWithTooltip>
           </div>
         </div>
@@ -66,7 +66,7 @@ export function ApplyActions(props: ApplyActionsProps) {
         <ToolTip place="top" content="コードを適用">
           <HoverItem
             data-tooltip-id="codeblock-apply-code-button-tooltip"
-            className="!p-0"
+            className="p-0!"
           >
             <button
               data-testid="codeblock-toolbar-apply"

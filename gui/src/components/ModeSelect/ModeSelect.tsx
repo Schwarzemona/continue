@@ -100,10 +100,7 @@ export function ModeSelect() {
           <span className="hidden sm:block" style={{ fontSize: tinyFont }}>
             {mode === "chat" ? "会話" : mode === "agent" ? "自律" : "計画"}
           </span>
-          <ChevronDownIcon
-            className="h-3 w-3 flex-shrink-0"
-            aria-hidden="true"
-          />
+          <ChevronDownIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
         </ListboxButton>
         <ListboxOptions className="max-w-48 min-w-32">
           <ListboxOption value="chat">
@@ -121,7 +118,7 @@ export function ModeSelect() {
               >
                 <InformationCircleIcon
                   data-tooltip-id="chat-tip"
-                  className="h-3 w-3 flex-shrink-0"
+                  className="h-3 w-3 shrink-0"
                 />
               </ToolTip>
               <span className={`text-description-muted mr-auto`}>
@@ -143,7 +140,7 @@ export function ModeSelect() {
                 }}
                 content="読み取り専用ツール/MCPツールが利用可能"
               >
-                <InformationCircleIcon className="h-3 w-3 flex-shrink-0" />
+                <InformationCircleIcon className="h-3 w-3 shrink-0" />
               </ToolTip>
             </div>
             {!isGoodAtAgentMode && notGreatAtAgent("Plan")}
@@ -165,7 +162,7 @@ export function ModeSelect() {
                 }}
                 content="全てのツールが利用可能"
               >
-                <InformationCircleIcon className="h-3 w-3 flex-shrink-0" />
+                <InformationCircleIcon className="h-3 w-3 shrink-0" />
               </ToolTip>
             </div>
             {!isGoodAtAgentMode && notGreatAtAgent("Agent")}

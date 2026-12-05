@@ -129,12 +129,12 @@ export function UserSetting(props: UserSettingProps) {
             onChange={props.onChange}
             disabled={disabled}
           >
-            <ListboxButton className="border-command-border !w-20 w-20 !flex-none justify-between !rounded-md px-2 py-1">
+            <ListboxButton className="border-command-border w-20 w-20! flex-none! justify-between rounded-md! px-2 py-1">
               {props.options.find((opt) => opt.value === props.value)?.label ||
                 props.value}
               <ChevronDownIcon className="h-3 w-3" />
             </ListboxButton>
-            <ListboxOptions className="!w-20 !min-w-0">
+            <ListboxOptions className="w-20! min-w-0!">
               {props.options.map((option) => (
                 <ListboxOption key={option.value} value={option.value}>
                   {option.label}

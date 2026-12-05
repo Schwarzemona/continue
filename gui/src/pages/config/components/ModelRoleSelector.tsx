@@ -144,7 +144,7 @@ const ModelRoleSelector = ({
                         >
                           <div className="flex w-full items-center justify-between gap-2">
                             <div className="flex min-w-0 flex-1 items-center gap-2">
-                              <CubeIcon className="h-3 w-3 flex-shrink-0" />
+                              <CubeIcon className="h-3 w-3 shrink-0" />
                               <span
                                 className="line-clamp-1 truncate"
                                 style={{ fontSize: fontSize(-1) }}
@@ -158,7 +158,7 @@ const ModelRoleSelector = ({
                               </span>
                             </div>
 
-                            <div className="flex-shrink-0">
+                            <div className="shrink-0">
                               {option.title === selectedModel?.title && (
                                 <CheckIcon className="h-3 w-3" />
                               )}

@@ -58,7 +58,7 @@ export function ReasoningEffortSelect() {
         <div className="relative">
           <ListboxButton
             data-testid="reasoning-effort-select"
-            className="text-description h-[1.125rem] gap-1 border-none"
+            className="text-description h-4.5 gap-1 border-none"
           >
             <span
               className="hover:brightness-110"
@@ -66,10 +66,7 @@ export function ReasoningEffortSelect() {
             >
               {selectedEffort}
             </span>
-            <ChevronDownIcon
-              className="h-3 w-3 flex-shrink-0"
-              aria-hidden="true"
-            />
+            <ChevronDownIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
           </ListboxButton>
           <ListboxOptions>
             {supportedEfforts.map((supportedEffort) => (

@@ -30,8 +30,8 @@ const tabAccentVar = varWithFallback("accent"); // --vscode-tab-activeBorderTop
 const TabBarContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  flex-shrink: 0;
-  flex-grow: 0;
+  shrink: 0;
+  grow: 0;
   background-color: ${tabBackgroundVar};
   border-bottom: none;
   position: relative;
@@ -51,7 +51,7 @@ const Tab = styled.div<{ isActive: boolean }>`
   align-items: center;
   box-sizing: border-box;
   padding: 0 5px 0 12px;
-  flex-grow: 1;
+  grow: 1;
   width: 100px;
   max-width: 150px;
   height: 25px;

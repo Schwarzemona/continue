@@ -88,13 +88,13 @@ function InputToolbar(props: InputToolbarProps) {
         <div className="xs:gap-1.5 flex flex-row items-center gap-1">
           {!isInEdit && (
             <ToolTip place="top" content="モードを選択">
-              <HoverItem className="!p-0">
+              <HoverItem className="p-0!">
                 <ModeSelect />
               </HoverItem>
             </ToolTip>
           )}
           <ToolTip place="top" content="モデルを選択">
-            <HoverItem className="!p-0">
+            <HoverItem className="p-0!">
               <ModelSelect />
             </HoverItem>
           </ToolTip>

@@ -52,7 +52,7 @@ export function TerminalCollapsibleContainer({
       >
         {/* Gradient overlay on top of content - only when collapsed */}
         {!isExpanded && hiddenLinesCount > 0 && (
-          <div className="from-editor pointer-events-none absolute top-4 right-[9px] left-[9px] z-[5] h-[100px] rounded-t-md bg-gradient-to-b to-transparent" />
+          <div className="from-editor pointer-events-none absolute top-4 right-[9px] left-[9px] z-5 h-[100px] rounded-t-md bg-linear-to-b to-transparent" />
         )}
 
         {isExpanded ? expandedContent : collapsedContent}

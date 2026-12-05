@@ -158,11 +158,11 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
       borderColor={
         props.isSelected ? vscBadgeBackground : vscCommandCenterInactiveBorder
       }
-      className="find-widget-skip !my-0"
+      className="find-widget-skip my-0!"
       contentEditable={false}
     >
       <div
-        className="border-b-command-border m-0 flex cursor-pointer items-center justify-between border-0 border-b-[1px] border-solid px-[5px] py-1.5 break-all hover:opacity-90"
+        className="border-b-command-border m-0 flex cursor-pointer items-center justify-between border-0 border-b border-solid px-[5px] py-1.5 break-all hover:opacity-90"
         style={{
           fontSize: getFontSize() - 3,
         }}

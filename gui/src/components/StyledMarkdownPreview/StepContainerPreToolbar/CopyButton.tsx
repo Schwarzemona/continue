@@ -13,7 +13,7 @@ export function CopyButton({ text }: CopyButtonProps) {
 
   return (
     <ToolTip place="top" content="コードをコピー">
-      <HoverItem className="!p-0">
+      <HoverItem className="p-0!">
         <div
           className="text-lightgray flex cursor-pointer items-center border-none bg-transparent outline-none hover:brightness-125"
           onClick={copyText}

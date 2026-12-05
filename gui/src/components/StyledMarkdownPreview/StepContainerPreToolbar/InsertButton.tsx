@@ -14,7 +14,7 @@ export function InsertButton({ onInsert }: InsertButtonProps) {
   return (
     <HoverItem
       data-tooltip-id="codeblock-insert-button-tooltip"
-      className="!p-0"
+      className="p-0!"
     >
       <ToolTip place="top" content="コードを挿入">
         <div

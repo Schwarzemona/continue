@@ -42,7 +42,7 @@ export function ConfigsSection() {
               <div key={profile.id}>
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-baseline gap-3">
-                    <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center">
                       <AssistantIcon assistant={profile} />
                     </div>
                     <div className="flex flex-1 flex-col gap-2">
@@ -90,7 +90,7 @@ export function ConfigsSection() {
                       size="sm"
                       className="text-description-muted hover:enabled:text-foreground my-0 h-6 w-6 p-0"
                     >
-                      <Cog6ToothIcon className="h-4 w-4 flex-shrink-0" />
+                      <Cog6ToothIcon className="h-4 w-4 shrink-0" />
                     </Button>
                   </ToolTip>
                 </div>

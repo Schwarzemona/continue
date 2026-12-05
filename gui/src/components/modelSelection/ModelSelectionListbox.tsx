@@ -128,7 +128,7 @@ function ModelSelectionListbox({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <ListboxOptions className="rounded-default bg-input absolute top-full left-0 z-10 mt-1 flex h-fit w-3/5 flex-col overflow-y-auto p-0 focus:outline-none [&]:!max-h-[30vh]">
+          <ListboxOptions className="rounded-default bg-input absolute top-full left-0 z-10 mt-1 flex h-fit w-3/5 flex-col overflow-y-auto p-0 focus:outline-none [&]:max-h-[30vh]!">
             {/* Search Box */}
             <div className="border-border sticky top-0 border-b p-2">
               <div className="border-border bg-background flex items-center rounded border pl-2">

@@ -399,7 +399,7 @@ ${html}
             prefersBorder ? "rounded" : ""
           }`}
         >
-          <div className="max-w-[25rem] text-center">
+          <div className="max-w-100 text-center">
             <div className="mb-3">⚠️</div>
             <p className="text-foreground mb-2 font-medium">
               Limited Functionality

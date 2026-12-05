@@ -73,9 +73,7 @@ export function ToolPoliciesGroup({
             }`}
           />
           <div className="flex items-center gap-2">
-            {showIcon && (
-              <WrenchScrewdriverIcon className="h-4 w-4 flex-shrink-0" />
-            )}
+            {showIcon && <WrenchScrewdriverIcon className="h-4 w-4 shrink-0" />}
             <span className="font-semibold">{displayName}</span>
             <div className="flex h-5 min-w-5 items-center justify-center rounded-md bg-gray-600 px-1 font-medium text-white">
               {badgeText}

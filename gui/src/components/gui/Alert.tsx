@@ -93,7 +93,7 @@ function Alert({
       }}
       {...props}
     >
-      <Icon className={`flex-shrink-0 ${iconColor} ${iconSizes[size]}`} />
+      <Icon className={`shrink-0 ${iconColor} ${iconSizes[size]}`} />
       <div className="flex flex-1 flex-col">
         <div className={`${spacingSizes[size]} ${text}`}>{children}</div>
       </div>

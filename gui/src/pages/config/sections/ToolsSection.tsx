@@ -222,7 +222,7 @@ function MCPServerPreview({
               <h3 className="my-0 font-medium">{server.name}</h3>
               <ToolTip content={ServerStatusTooltip[server.status] ?? "Error"}>
                 <div
-                  className={`h-2 w-2 flex-shrink-0 rounded-full ${ServerStatusColor[server.status] ?? "bg-error"}`}
+                  className={`h-2 w-2 shrink-0 rounded-full ${ServerStatusColor[server.status] ?? "bg-error"}`}
                 />
               </ToolTip>
             </div>
@@ -256,16 +256,16 @@ function MCPServerPreview({
                   disabled={server.status === "authenticating"}
                 >
                   {server.status === "authenticating" ? (
-                    <GlobeAltIcon className="animate-spin-slow h-4 w-4 flex-shrink-0" />
+                    <GlobeAltIcon className="animate-spin-slow h-4 w-4 shrink-0" />
                   ) : (
-                    <UserCircleIcon className="h-4 w-4 flex-shrink-0" />
+                    <UserCircleIcon className="h-4 w-4 shrink-0" />
                   )}
                 </Button>
               </ToolTip>
             )}
           <Listbox>
             <ListboxButton>
-              <EllipsisVerticalIcon className="h-4 w-4 flex-shrink-0" />
+              <EllipsisVerticalIcon className="h-4 w-4 shrink-0" />
             </ListboxButton>
             <ListboxOptions className="min-w-fit" anchor="bottom end">
               {server.isProtectedResource && server.status === "connected" && (
@@ -274,7 +274,7 @@ function MCPServerPreview({
                   onClick={onRemoveAuth}
                   className="justify-start gap-x-1.5"
                 >
-                  <UserCircleIcon className="h-4 w-4 flex-shrink-0" />
+                  <UserCircleIcon className="h-4 w-4 shrink-0" />
                   ログアウト
                 </ListboxOption>
               )}
@@ -293,7 +293,7 @@ function MCPServerPreview({
               >
                 <PencilIcon
                   className={
-                    "h-3.5 w-3.5 flex-shrink-0 cursor-pointer text-gray-400 text-inherit hover:brightness-125"
+                    "h-3.5 w-3.5 shrink-0 cursor-pointer text-gray-400 text-inherit hover:brightness-125"
                   }
                 />
                 編集
@@ -305,7 +305,7 @@ function MCPServerPreview({
                   onClick={onDisconnect}
                   className="justify-start gap-x-1.5"
                 >
-                  <StopCircleIcon className="h-4 w-4 flex-shrink-0" />
+                  <StopCircleIcon className="h-4 w-4 shrink-0" />
                   切断
                 </ListboxOption>
               )}
@@ -317,7 +317,7 @@ function MCPServerPreview({
                     onClick={onRefresh}
                     className="justify-start gap-x-1.5"
                   >
-                    <PlayCircleIcon className="h-4 w-4 flex-shrink-0" />
+                    <PlayCircleIcon className="h-4 w-4 shrink-0" />
                     再接続
                   </ListboxOption>
                 )}
@@ -328,7 +328,7 @@ function MCPServerPreview({
                     onClick={onRefresh}
                     className="justify-start gap-x-1.5"
                   >
-                    <ArrowPathIcon className="h-4 w-4 flex-shrink-0" />
+                    <ArrowPathIcon className="h-4 w-4 shrink-0" />
                     接続
                   </ListboxOption>
                 )}
@@ -351,7 +351,7 @@ function MCPServerPreview({
             title="プロンプト"
             items={server.prompts}
             icon={
-              <CommandLineIcon className="text-description h-4 w-4 flex-shrink-0" />
+              <CommandLineIcon className="text-description h-4 w-4 shrink-0" />
             }
             sectionKey={`${server.id}-prompts`}
           />
@@ -362,7 +362,7 @@ function MCPServerPreview({
             title="リソース"
             items={[...server.resources, ...server.resourceTemplates]}
             icon={
-              <CircleStackIcon className="text-description h-4 w-4 flex-shrink-0" />
+              <CircleStackIcon className="text-description h-4 w-4 shrink-0" />
             }
             sectionKey={`${server.id}-resources`}
           />

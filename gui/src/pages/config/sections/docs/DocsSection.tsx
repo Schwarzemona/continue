@@ -64,7 +64,7 @@ function DocsIndexingStatuses() {
               key={docConfig.doc.startUrl}
               className="flex items-center gap-2"
             >
-              <div className="flex-grow">
+              <div className="grow">
                 <DocsIndexingStatus
                   docFromYaml={docConfig.docFromYaml}
                   docConfig={docConfig.doc}

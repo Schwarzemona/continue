@@ -104,7 +104,7 @@ export function AssistantAndOrgListbox({
         />
         <Transition>
           <ListboxOptions
-            className="max-h-32 scale-x-[97%] overflow-y-auto pb-0"
+            className="max-h-32 scale-x-97 overflow-y-auto pb-0"
             style={{ fontSize: tinyFont }}
           >
             <div className="flex items-center justify-between px-1.5 py-1">
@@ -154,7 +154,7 @@ export function AssistantAndOrgListbox({
                   <div className="flex w-full items-center">
                     <ArrowPathIcon
                       className={cn(
-                        "mr-3 ml-1 h-3.5 w-3.5 flex-shrink-0",
+                        "mr-3 ml-1 h-3.5 w-3.5 shrink-0",
                         configLoading && "animate-spin-slow",
                       )}
                     />

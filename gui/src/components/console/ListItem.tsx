@@ -37,11 +37,11 @@ export default function ListItem({
       className={
         "w-full cursor-pointer pt-[3px] pr-[4px] pb-[3px] pl-[4px] " +
         (selected
-          ? "bg-[color:var(--vscode-list-inactiveSelectionBackground)]" +
-            " text-[color:var(--vscode-list-inctiveSelectionForeground)]" +
-            " group-focus-within:bg-[color:var(--vscode-list-activeSelectionBackground)]" +
-            " group-focus-within:text-[color:var(--vscode-list-activeSelectionForeground)]"
-          : "hover:bg-[color:var(--vscode-list-inactiveSelectionBackground)]")
+          ? "bg-(--vscode-list-inactiveSelectionBackground)" +
+            " text-(--vscode-list-inctiveSelectionForeground)" +
+            " group-focus-within:bg-(--vscode-list-activeSelectionBackground)" +
+            " group-focus-within:text-(--vscode-list-activeSelectionForeground)"
+          : "hover:bg-(--vscode-list-inactiveSelectionBackground)")
       }
       key={interactionId}
       onClick={() => onClickInteraction(interactionId)}

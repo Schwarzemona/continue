@@ -13,7 +13,7 @@ export interface DetailsProps {
 
 function renderCell(children: React.ReactNode) {
   return (
-    <div className="border-0 border-r-2 border-solid border-[color:var(--vscode-panel-border)] pr-2 pl-2">
+    <div className="border-0 border-r-2 border-solid border-(--vscode-panel-border) pr-2 pl-2">
       {children}
     </div>
   );
@@ -89,14 +89,14 @@ export default function Details({ interaction }: DetailsProps) {
   return (
     <div className="m-0 flex min-w-0 flex-1 shrink grow flex-col">
       <div className="shrink-0">
-        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-[color:var(--vscode-panel-border)] p-0">
+        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-(--vscode-panel-border) p-0">
           <Cell label="タイプ" value={summary.type}></Cell>
           <CustomCell>
             結果: <StatusIcon interaction={interaction}></StatusIcon>
             {summary.result}
           </CustomCell>
         </div>
-        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-[color:var(--vscode-panel-border)] p-0">
+        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-(--vscode-panel-border) p-0">
           <Cell
             label="プロンプトトークン数"
             value={summary.promptTokens}
@@ -104,7 +104,7 @@ export default function Details({ interaction }: DetailsProps) {
           <Cell label="生成トークン数" value={summary.generatedTokens}></Cell>
           <Cell label="推論トークン数" value={summary.thinkingTokens}></Cell>
         </div>
-        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-[color:var(--vscode-panel-border)] p-0">
+        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-(--vscode-panel-border) p-0">
           <Cell
             label="合計時間"
             value={summary.totalTime}

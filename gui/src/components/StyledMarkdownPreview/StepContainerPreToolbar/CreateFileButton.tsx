@@ -11,7 +11,7 @@ interface CreateFileButtonProps {
 export function CreateFileButton({ onClick }: CreateFileButtonProps) {
   return (
     <ToolTip place="top" content="Create File with Code">
-      <HoverItem className="!p-0">
+      <HoverItem className="p-0!">
         <button
           data-testid="codeblock-toolbar-create"
           className={`text-lightgray flex items-center border-none bg-transparent pl-0 text-[${vscForeground}] cursor-pointer outline-none hover:brightness-125`}

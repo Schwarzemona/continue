@@ -18,7 +18,7 @@ export const ArgsToggleIcon = ({
         setIsShowing(!isShowing);
       }}
     >
-      <CodeBracketIcon className="h-3 w-3 flex-shrink-0 opacity-60" />
+      <CodeBracketIcon className="h-3 w-3 shrink-0 opacity-60" />
     </ToolbarButtonWithTooltip>
   );
 };

@@ -11,8 +11,8 @@ const CollapseButton = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  flex-shrink: 0;
-  flex-grow: 0;
+  shrink: 0;
+  grow: 0;
   margin-left: 13px;
   cursor: pointer;
 `;

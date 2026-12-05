@@ -20,10 +20,10 @@ export default function Layout() {
   ) : (
     <div className="flex h-full w-full">
       <div className="flex h-full w-full flex-col">
-        {/* <div className="flex-shrink-0 border-b border-[color:var(--vscode-panel-border)] p-3">
+        {/* <div className="shrink-0 border-b border-(--vscode-panel-border) p-3">
           <button
             onClick={() => setShowTotalUsage(true)}
-            className="float-right cursor-pointer border-none bg-transparent  text-[color:var(--vscode-textLink-foreground)] underline hover:text-[color:var(--vscode-textLink-activeForeground)]"
+            className="float-right cursor-pointer border-none bg-transparent  text-(--vscode-textLink-foreground) underline hover:text-(--vscode-textLink-activeForeground)"
           >
             View Total Usage Summary
           </button>
@@ -44,11 +44,11 @@ export default function Layout() {
       {/* Full-screen popover for TotalUsage */}
       {showTotalUsage && (
         <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black">
-          <div className="relative h-full w-full max-w-6xl overflow-hidden bg-[color:var(--vscode-panel-background)] shadow-2xl">
+          <div className="relative h-full w-full max-w-6xl overflow-hidden bg-(--vscode-panel-background) shadow-2xl">
             {/* Close button */}
             <button
               onClick={() => setShowTotalUsage(false)}
-              className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--vscode-button-background)] text-[color:var(--vscode-button-foreground)] transition-colors hover:bg-[color:var(--vscode-button-hoverBackground)]"
+              className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-(--vscode-button-background) text-(--vscode-button-foreground) transition-colors hover:bg-(--vscode-button-hoverBackground)"
             >
               ×
             </button>

@@ -32,7 +32,7 @@ const ErrorPage: React.FC = () => {
     <div className="flex flex-col items-center justify-center px-2 py-4 text-center sm:px-8">
       <h1 className="mb-4 font-bold">Oops! Something went wrong</h1>
 
-      <code className="whitespace-wrap mx-2 mb-4 max-w-full py-2 break-words">
+      <code className="whitespace-wrap mx-2 mb-4 max-w-full py-2 wrap-break-word">
         {error.statusText || error.message}
       </code>
 

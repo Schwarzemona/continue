@@ -97,7 +97,7 @@ export function StepContainerPreToolbar({
       toolCallState?.status === "errored" ||
       toolCallState?.status === "done") ? (
       <div
-        className={`mr-1 h-4 w-4 flex-shrink-0 ${toolCallState.output ? "cursor-pointer" : ""}`}
+        className={`mr-1 h-4 w-4 shrink-0 ${toolCallState.output ? "cursor-pointer" : ""}`}
         onClick={() => {
           if (toolCallState.output) {
             ideMessenger.post("showVirtualFile", {
@@ -294,7 +294,7 @@ export function StepContainerPreToolbar({
   }
 
   return (
-    <div className="rounded-default bg-editor -outline-offset-0.5 outline-command-border !my-2 flex min-w-0 flex-col outline outline-1">
+    <div className="rounded-default bg-editor -outline-offset-0.5 outline-command-border my-2! flex min-w-0 flex-col outline outline-1">
       <div
         className={`find-widget-skip bg-editor sticky -top-2 z-10 m-0 flex items-center justify-between gap-3 px-1.5 py-1 ${isExpanded ? "rounded-t-default border-command-border border-b" : "rounded-default"}`}
         style={{ fontSize: `${getFontSize() - 2}px` }}
@@ -304,7 +304,7 @@ export function StepContainerPreToolbar({
           <ChevronDownIcon
             data-testid="toggle-codeblock"
             onClick={() => setIsExpanded(!isExpanded)}
-            className={`text-lightgray h-3.5 w-3.5 flex-shrink-0 cursor-pointer hover:brightness-125 ${
+            className={`text-lightgray h-3.5 w-3.5 shrink-0 cursor-pointer hover:brightness-125 ${
               isExpanded ? "rotate-0" : "-rotate-90"
             }`}
           />

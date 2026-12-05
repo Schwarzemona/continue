@@ -59,7 +59,7 @@ export function AssistantOption({
         style={{ fontSize: tinyFont }}
       >
         <div className="flex w-full items-center gap-3">
-          <div className="flex h-3 w-3 flex-shrink-0 items-center justify-center">
+          <div className="flex h-3 w-3 shrink-0 items-center justify-center">
             <AssistantIcon assistant={profile} />
           </div>
           <span

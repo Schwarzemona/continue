@@ -313,7 +313,7 @@ function CollapsibleOutputContainer({
     <div className="relative">
       {/* Gradient overlay when collapsed */}
       {!isExpanded && (
-        <div className="from-editor pointer-events-none absolute top-0 right-0 left-0 z-[5] h-[100px] rounded-t-md bg-gradient-to-b to-transparent" />
+        <div className="from-editor pointer-events-none absolute top-0 right-0 left-0 z-5 h-[100px] rounded-t-md bg-linear-to-b to-transparent" />
       )}
 
       <div>
@@ -422,7 +422,7 @@ export function UnifiedTerminalCommand({
       className="mx-2 mb-4"
       data-testid="terminal-container"
     >
-      <div className="rounded-default bg-editor outline-command-border !my-2 flex min-w-0 flex-col outline outline-1">
+      <div className="rounded-default bg-editor outline-command-border my-2! flex min-w-0 flex-col outline outline-1">
         {/* Toolbar */}
         <div
           className={`find-widget-skip bg-editor sticky -top-2 z-10 m-0 flex items-center justify-between gap-3 px-1.5 py-1 ${
@@ -435,7 +435,7 @@ export function UnifiedTerminalCommand({
           <div className="flex max-w-[50%] flex-row items-center">
             <ChevronDownIcon
               onClick={() => setIsExpanded(!isExpanded)}
-              className={`text-description h-3.5 w-3.5 flex-shrink-0 cursor-pointer hover:brightness-125 ${
+              className={`text-description h-3.5 w-3.5 shrink-0 cursor-pointer hover:brightness-125 ${
                 isExpanded ? "rotate-0" : "-rotate-90"
               }`}
             />
