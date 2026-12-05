@@ -11,8 +11,8 @@ describe("errorAnalysis", () => {
           parsedError: "Test error message",
           statusCode: undefined,
           message: "Test error message",
-          modelTitle: "Chat model",
-          providerName: "the model provider",
+          modelTitle: "会話モデル",
+          providerName: "モデルプロバイダー",
           apiKeyUrl: undefined,
         });
       });
@@ -24,8 +24,8 @@ describe("errorAnalysis", () => {
           parsedError: "",
           statusCode: undefined,
           message: undefined,
-          modelTitle: "Chat model",
-          providerName: "the model provider",
+          modelTitle: "会話モデル",
+          providerName: "モデルプロバイダー",
           apiKeyUrl: undefined,
         });
       });
@@ -37,8 +37,8 @@ describe("errorAnalysis", () => {
           parsedError: "",
           statusCode: undefined,
           message: undefined,
-          modelTitle: "Chat model",
-          providerName: "the model provider",
+          modelTitle: "会話モデル",
+          providerName: "モデルプロバイダー",
           apiKeyUrl: undefined,
         });
       });
@@ -51,8 +51,8 @@ describe("errorAnalysis", () => {
           parsedError: "",
           statusCode: undefined,
           message: undefined,
-          modelTitle: "Chat model",
-          providerName: "the model provider",
+          modelTitle: "会話モデル",
+          providerName: "モデルプロバイダー",
           apiKeyUrl: undefined,
         });
       });
@@ -65,8 +65,8 @@ describe("errorAnalysis", () => {
           parsedError: "",
           statusCode: undefined,
           message: undefined,
-          modelTitle: "Chat model",
-          providerName: "the model provider",
+          modelTitle: "会話モデル",
+          providerName: "モデルプロバイダー",
           apiKeyUrl: undefined,
         });
       });
@@ -583,7 +583,7 @@ describe("errorAnalysis", () => {
         const result = analyzeError(error, null);
 
         expect(result.customErrorMessage).toContain(
-          "API key is actually invalid",
+          "API キーが実際に無効な場合に発生します",
         );
       });
 
@@ -592,7 +592,7 @@ describe("errorAnalysis", () => {
         const result = analyzeError(error, null);
 
         expect(result.customErrorMessage).toContain(
-          "API key is actually invalid",
+          "API キーが実際に無効な場合に発生します",
         );
       });
 
@@ -601,7 +601,7 @@ describe("errorAnalysis", () => {
         const result = analyzeError(error, null);
 
         expect(result.customErrorMessage).toContain(
-          "API key is actually invalid",
+          "API キーが実際に無効な場合に発生します",
         );
       });
 
@@ -614,7 +614,9 @@ describe("errorAnalysis", () => {
         };
         const result = analyzeError(error, selectedModel);
 
-        expect(result.customErrorMessage).toContain("API key secret not found");
+        expect(result.customErrorMessage).toContain(
+          "API キーのシークレットが見つかりません",
+        );
       });
 
       it("should detect 402 Insufficient Balance error", () => {
@@ -625,7 +627,7 @@ describe("errorAnalysis", () => {
         };
         const result = analyzeError(error, selectedModel);
 
-        expect(result.customErrorMessage).toContain("out of credits");
+        expect(result.customErrorMessage).toContain("クレジットが不足している");
         expect(result.customErrorMessage).toContain("DeepSeek");
       });
 
@@ -639,7 +641,7 @@ describe("errorAnalysis", () => {
         };
         const result = analyzeError(error, selectedModel);
 
-        expect(result.customErrorMessage).toContain("out of credits");
+        expect(result.customErrorMessage).toContain("クレジットが不足している");
       });
     });
   });

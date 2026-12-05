@@ -358,7 +358,7 @@ describe("sessionSlice streamUpdate", () => {
       expect(newState.history).toHaveLength(2);
       expect(newState.history[1].message.role).toBe("thinking");
       expect(newState.history[1].message.content).toBe(
-        "internal reasoning is hidden due to safety reasons",
+        "安全性上の理由により内部推論は非表示です",
       );
       expect((newState.history[1].message as any).redactedThinking).toBe(true);
     });
