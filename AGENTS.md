@@ -81,11 +81,6 @@ copyright: © 2026 Schwarzemona All rights reserved.
 - VS CodeからCoreへ送信/リクエスト可能なコマンドの定義は `core/protocol/core.ts` を参照してください。
 - CoreからVS Codeへ送信/リクエスト可能なコマンド/メッセージタイプの定義は `core/protocol/ide.ts` を参照してください。
 
-### ライセンス通知（Apache License 2.0 第4条(b)）
+### ライセンス通知
 
-- 変更したソースファイル先頭の通知マーカーは `scripts/fork-notice.mjs` が管理します。**手作業で追加・削除・文言変更をしないでください**。文言は同スクリプトの `MARKER_TEXT` 定数のみで変更します。
-- マーカーを付与するのは**上流に対して変更・リネームしたファイルのみ**です。フォークで新規作成したファイル、`core/vendor/**`、バンドル済みの生成物には付与せず、`FORK_CHANGES.md` の一覧で通知します。
-- `FORK_CHANGES.md` の sentinel（`<!-- fork-notice:generated -->`）より下は機械生成です。手で編集せず、`npm run fork:notice:md` で再生成します。
-- ファイルの追加・削除・リネームを伴う変更の後は、`node scripts/fork-notice.mjs --dry-run` で件数を確認してから適用し、`npm run fork:notice:check` が `offenders=0` を返すことをもって完了とします。
-- 差分の基準点は `git merge-base HEAD origin/main` で解決します（上流は `origin/main` へミラーされている）。マージコミットのメッセージ検索で基準点を探してはいけません。削除件数の異常な増減は基準点の誤りを示します。
-- 誤って付与したマーカーは `node scripts/fork-notice.mjs --revert` で全除去してから、再適用します。
+- 変更したソースファイルの通知とFORK_CHANGES.mdはCIで自動実行します。**わざわざローカルでこれらの検査を実行・確認する必要はありません**。

@@ -53,6 +53,30 @@ jobs:
       - name: Check code formatting with Prettier
         run: npx prettier --check "**/*.{js,jsx,ts,tsx,json,css,md}" --ignore-path .gitignore --ignore-path .prettierignore
 
+  # Apache-2.0 第4条(b) の通知整合性検査（ADR 035）。上流マージ後に
+  # マーカー欠落や FORK_CHANGES.md の陳腐化が残ったら失敗させる。
+  # fork-notice.mjs は node 内蔵モジュールのみを使い、依存インストールは不要。
+  fork-notice-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # `git merge-base HEAD origin/main` と `git diff <base> HEAD` に履歴が必要
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      # 変更・リネーム済みの全ソースにマーカーが正位置にあるか（offenders=0 で成功）
+      - name: Check fork notice markers
+        run: npm run fork:notice:check
+
+      # sentinel 以降を再生成し、コミット済み FORK_CHANGES.md と差分がなければ成功
+      - name: Check FORK_CHANGES.md is up to date
+        run: |
+          npm run fork:notice:md
+          git diff --exit-code FORK_CHANGES.md
+
   core-checks:
     runs-on: ubuntu-latest
     steps:
@@ -302,6 +326,7 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - prettier-check
+      - fork-notice-check
       - core-checks
       - gui-checks
       - vscode-checks
