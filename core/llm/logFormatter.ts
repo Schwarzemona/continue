@@ -369,6 +369,9 @@ export class LLMLogFormatter {
       case "startChat":
         this.logLines(item, "[Chat]");
         this.logOptions(item);
+        if (item.toolNames?.length) {
+          this.logLines(item, "Tools: " + item.toolNames.join(", "));
+        }
         const lastMessage = null;
         for (const message of item.messages) {
           this.logMessage(item, message, true);

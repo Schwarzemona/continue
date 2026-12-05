@@ -1083,7 +1083,6 @@ export abstract class BaseLLM implements ILLM {
   }
 
   // Update the streamChat method:
-  // eslint-disable-next-line complexity
   async *streamChat(
     _messages: ChatMessage[],
     signal: AbortSignal,
@@ -1142,17 +1141,26 @@ export abstract class BaseLLM implements ILLM {
       ? this.templateMessages(messagesCopy)
       : this._formatChatMessages(messagesCopy);
 
-    if (logEnabled) {
+    // 内部 Tool 型は送信されないフィールド(displayTitle など)を含むため、
+    // 設定ログにはツール名のみ残し、実送信ペイロードは requestBody として別途記録する。
+    // 発行は実際には送信する経路で1回のみ行うため、設定の重複表示が発生しない。
+    const logStartChat = (requestBody?: unknown, requestNote?: string) => {
+      if (!logEnabled) {
+        return;
+      }
       interaction?.logItem({
         kind: "startChat",
         messages,
-        options: completionOptions,
+        options: { ...completionOptions, tools: undefined },
+        toolNames: effectiveTools?.map((tool) => tool.function.name),
+        requestBody,
+        requestNote,
         provider: this.providerName,
       });
       if (this.llmRequestHook) {
         this.llmRequestHook(completionOptions.model, prompt);
       }
-    }
+    };
 
     // Performance optimization: Use arrays instead of string concatenation.
     // String concatenation in loops creates new string objects for each operation,
@@ -1165,6 +1173,7 @@ export abstract class BaseLLM implements ILLM {
 
     try {
       if (this.templateMessages) {
+        logStartChat();
         for await (const chunk of this._streamComplete(
           prompt,
           signal,
@@ -1192,23 +1201,14 @@ export abstract class BaseLLM implements ILLM {
           }
           body = this.modifyChatBody(body);
 
-          if (logEnabled) {
-            interaction?.logItem({
-              kind: "startChat",
-              messages,
-              options: {
-                ...completionOptions,
-                requestBody: body,
-              } as CompletionOptions,
-              provider: this.providerName,
-            });
-            if (this.llmRequestHook) {
-              this.llmRequestHook(completionOptions.model, prompt);
-            }
-          }
-
           const canUseResponses = this.canUseOpenAIResponses(completionOptions);
           const useStream = completionOptions.stream !== false;
+          logStartChat(
+            body,
+            canUseResponses
+              ? "実際には OpenAI Responses API で送信するため、requestBody は chat-completions 形式の参考値です"
+              : undefined,
+          );
 
           let iterable: AsyncIterable<ChatMessage>;
           if (canUseResponses) {
@@ -1235,17 +1235,7 @@ export abstract class BaseLLM implements ILLM {
             yield result.chunk;
           }
         } else {
-          if (logEnabled) {
-            interaction?.logItem({
-              kind: "startChat",
-              messages,
-              options: completionOptions,
-              provider: this.providerName,
-            });
-            if (this.llmRequestHook) {
-              this.llmRequestHook(completionOptions.model, prompt);
-            }
-          }
+          logStartChat();
 
           for await (const chunk of this._streamChat(
             messages,

@@ -554,6 +554,13 @@ export interface LLMInteractionStartChat extends LLMInteractionBase {
   messages: ChatMessage[];
   options: CompletionOptions;
   provider: string;
+  // 内部の Tool 型には送信されないフィールド(displayTitle など)が含まれるため、
+  // ログにはツール名のみを残す
+  toolNames?: string[];
+  // 実際に送信されたペイロード(openaiAdapter を経由する経路のみ)
+  requestBody?: unknown;
+  // requestBody が実際の送信ペイロードと異なる形式になる場合の注記
+  requestNote?: string;
 }
 
 export interface LLMInteractionStartComplete extends LLMInteractionBase {
