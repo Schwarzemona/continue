@@ -370,6 +370,7 @@ extensions/vscode/scripts/generate-copy-config.js
 extensions/vscode/scripts/prepackage-cross-platform.js
 extensions/vscode/scripts/prepackage.js
 extensions/vscode/scripts/utils.js
+extensions/vscode/src/activation/activate.ts
 extensions/vscode/src/activation/InlineTipManager.ts
 extensions/vscode/src/activation/JumpManager.ts
 extensions/vscode/src/activation/JumpManager.vitest.ts
@@ -390,11 +391,16 @@ extensions/vscode/src/debug/debug.ts
 extensions/vscode/src/diff/processDiff.ts
 extensions/vscode/src/diff/vertical/handler.ts
 extensions/vscode/src/diff/vertical/manager.ts
+extensions/vscode/src/extension.ts
 extensions/vscode/src/extension/VsCodeExtension.ts
 extensions/vscode/src/extension/VsCodeMessenger.ts
+extensions/vscode/src/lang-server/codeLens/providers/ConfigJsonConverterCodeLensProvider.ts
+extensions/vscode/src/lang-server/codeLens/providers/DownloadYamlExtensionCodeLensProvider.ts
 extensions/vscode/src/lang-server/codeLens/providers/SuggestionsCodeLensProvider.ts
 extensions/vscode/src/lang-server/codeLens/providers/VerticalPerLineCodeLensProvider.ts
 extensions/vscode/src/quickEdit/AddCurrentSelection.ts
+extensions/vscode/src/quickEdit/ContextProvidersQuickPick.ts
+extensions/vscode/src/quickEdit/HistoryQuickPick.ts
 extensions/vscode/src/quickEdit/QuickEditQuickPick.ts
 extensions/vscode/src/stubs/SecretStorage.ts
 extensions/vscode/src/terminal/terminalEmulator.ts
@@ -494,6 +500,7 @@ gui/src/components/mainInput/types.d.ts
 gui/src/components/modelSelection/ModelCard.tsx
 gui/src/components/modelSelection/ModelSelect.tsx
 gui/src/components/modelSelection/ModelSelectionListbox.tsx
+gui/src/components/modelSelection/utils.ts
 gui/src/components/ModeSelect/ModeSelect.tsx
 gui/src/components/OnboardingCard/components/OllamaCompletedStep.tsx
 gui/src/components/OnboardingCard/components/OllamaModelDownload.tsx
@@ -535,6 +542,7 @@ gui/src/components/ui/TabGroup.tsx
 gui/src/components/ui/Toggle.tsx
 gui/src/components/UnifiedTerminal/UnifiedTerminal.test.tsx
 gui/src/components/UnifiedTerminal/UnifiedTerminal.tsx
+gui/src/context/Auth.tsx
 gui/src/context/IdeMessenger.tsx
 gui/src/context/MockIdeMessenger.ts
 gui/src/context/SubmenuContextProviders.tsx
@@ -550,6 +558,10 @@ gui/src/hooks/useNavigationListener.tsx
 gui/src/index.css
 gui/src/indexConsole.css
 gui/src/main.tsx
+gui/src/pages/AddNewModel/configs/completionParamsInputs.ts
+gui/src/pages/AddNewModel/configs/fetchProviderModels.ts
+gui/src/pages/AddNewModel/configs/models.ts
+gui/src/pages/AddNewModel/configs/providers.ts
 gui/src/pages/config/components/ConfigHeader.tsx
 gui/src/pages/config/components/ConfigItemSelect.tsx
 gui/src/pages/config/components/ConfigRow.tsx
@@ -569,6 +581,7 @@ gui/src/pages/config/features/indexing/IndexingProgressTitleText.tsx
 gui/src/pages/config/features/keyboard/KeyboardShortcuts.tsx
 gui/src/pages/config/index.tsx
 gui/src/pages/config/sections/ConfigsSection.tsx
+gui/src/pages/config/sections/docs/DocsDetailsDialog.tsx
 gui/src/pages/config/sections/docs/DocsIndexingPeeks.tsx
 gui/src/pages/config/sections/docs/DocsIndexingStatus.tsx
 gui/src/pages/config/sections/docs/DocsSection.tsx
@@ -604,6 +617,7 @@ gui/src/pages/gui/ToolCallDiv/ToolCallStatusMessage.tsx
 gui/src/pages/gui/ToolCallDiv/ToolTruncateHistoryIcon.tsx
 gui/src/pages/gui/ToolCallDiv/utils.tsx
 gui/src/pages/gui/useAutoScroll.ts
+gui/src/pages/history/index.tsx
 gui/src/pages/stats.tsx
 gui/src/redux/slices/sessionSlice.test.ts
 gui/src/redux/slices/sessionSlice.ts
@@ -629,6 +643,7 @@ gui/src/styles/theme.ts
 gui/src/styles/ThemePage.tsx
 gui/src/styles/utils.ts
 gui/src/util/compactConversation.ts
+gui/src/util/errorAnalysis.ts
 gui/src/util/navigation.ts
 gui/src/util/test/render.tsx
 gui/src/util/test/setupTests.ts
@@ -717,6 +732,8 @@ SECURITY.md
 .continue/skills/test-coverage/SKILL.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
+.continue/tools/schema_en_scan.py
+.continue/tools/shift_jis.py
 AGENTS.md
 core/config/markdown/loadMarkdownRules.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
@@ -999,6 +1016,8 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/skills/test-coverage/SKILL.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
+.continue/tools/schema_en_scan.py
+.continue/tools/shift_jis.py
 .continueignore
 .github/actions/build-vscode-extension/action.yml
 .github/actions/run-vscode-e2e-test/action.yml
