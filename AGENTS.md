@@ -8,7 +8,6 @@ copyright: © 2026 Schwarzemona All rights reserved.
 ## 1. 概要
 
 - Continueは、AIを活用したオープンソースのコーディングエージェントです。本リポジトリは、開発が終了したオリジナルのContinueプロジェクトのフォークです。
-- Apache License 2.0 の通知は `FORK_CHANGES.md`（変更一覧）とファイル先頭の通知マーカーで管理します。詳細は 5. ルールの「ライセンス通知」を参照してください。
 
 ## 2. アーキテクチャと依存関係
 
@@ -58,7 +57,7 @@ copyright: © 2026 Schwarzemona All rights reserved.
 
 - スケーラビリティを確保するため、可能な限り `px` ではなく `rem` CSS 単位を使用するようにしてください。
 - GUI コンポーネントに外部リンクを開く機能を追加するときは、`useContext(IdeMessengerContext)` から取得した `ideMessenger` を使用して `ideMessenger.post("openUrl", url)` を使用してください。
-- `gui` は `core` の TS ソースを直接 import すると Vite の GUI バンドルへ実行時コードが取り込まれる。
+- `gui` は `core` の TS ソースを直接 import すると Vite の GUI バンドルへ実行時コードが取り込まれるため、避ける。
 
 ### `core/protocol/`に新しいプロトコルメッセージを追加
 
@@ -83,4 +82,4 @@ copyright: © 2026 Schwarzemona All rights reserved.
 
 ### ライセンス通知
 
-- 変更したソースファイルの通知とFORK_CHANGES.mdはCIで自動実行します。**わざわざローカルでこれらの検査を実行・確認する必要はありません**。
+- 変更したソースファイルの通知とFORK_CHANGES.mdはCIで自動実行し生成します。**検査を実行したり、手動で通知を付与しない。**
