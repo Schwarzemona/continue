@@ -1206,7 +1206,7 @@ export abstract class BaseLLM implements ILLM {
           logStartChat(
             body,
             canUseResponses
-              ? "実際には OpenAI Responses API で送信するため、requestBody は chat-completions 形式の参考値です"
+              ? "実際には OpenAI Responses API で送信するため、表示の送信内容は chat-completions 形式の参考値です"
               : undefined,
           );
 

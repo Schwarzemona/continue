@@ -40,10 +40,10 @@ function StartChatDetails({ item }: { item: LLMInteractionStartChat }) {
           <pre className="m-0">{formatToolNames(item.toolNames)}</pre>
         </Expander>
       ) : null}
-      <Expander label="送信ペイロード">
+      <Expander label="送信内容">
         {item.requestBody === undefined ? (
           <p className="text-description m-1">
-            この経路では送信ペイロードが記録されません。下の内部設定のみが表示されています。
+            この経路では送信内容は記録されません。下の内部設定のみが表示されています。
           </p>
         ) : (
           <pre className="m-0">

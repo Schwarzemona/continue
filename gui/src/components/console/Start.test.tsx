@@ -40,7 +40,7 @@ describe("Start", () => {
   it("送信ペイロードと内部設定を分けて表示する", () => {
     const { container } = render(<Start item={baseStart} />);
 
-    const payloadLabel = screen.getByText("送信ペイロード");
+    const payloadLabel = screen.getByText("送信内容");
     const optionsLabel = screen.getByText("内部設定");
     expect(payloadLabel).toBeDefined();
     expect(optionsLabel).toBeDefined();
@@ -63,11 +63,11 @@ describe("Start", () => {
       />,
     );
 
-    fireEvent.click(screen.getByText("送信ペイロード"));
+    fireEvent.click(screen.getByText("送信内容"));
 
     expect(
       screen.getByText(
-        "この経路では送信ペイロードが記録されません。下の内部設定のみが表示されています。",
+        "この経路では送信内容は記録されません。下の内部設定のみが表示されています。",
       ),
     ).toBeDefined();
   });
