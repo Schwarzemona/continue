@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ModelProviderTags } from "../../../components/modelSelection/utils";
 import { IIdeMessenger } from "../../../context/IdeMessenger";
 import { ModelPackage, models } from "./models";

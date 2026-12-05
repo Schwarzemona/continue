@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ExtensionContext, QuickPickItem, window } from "vscode";
 
 const HISTORY_KEY = "quickEditHistory";
