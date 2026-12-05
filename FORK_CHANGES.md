@@ -643,6 +643,7 @@ gui/src/styles/theme.ts
 gui/src/styles/ThemePage.tsx
 gui/src/styles/utils.ts
 gui/src/util/compactConversation.ts
+gui/src/util/errorAnalysis.test.ts
 gui/src/util/errorAnalysis.ts
 gui/src/util/navigation.ts
 gui/src/util/test/render.tsx
