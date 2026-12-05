@@ -130,6 +130,7 @@ core/autocomplete/util/ast.ts
 core/autocomplete/util/AutocompleteLoggingService.ts
 core/config/ConfigHandler.ts
 core/config/load.ts
+core/config/loadContextProviders.ts
 core/config/loadContextProviders.vitest.ts
 core/config/markdown/loadMarkdownRules.ts
 core/config/migrateSharedConfig.ts
