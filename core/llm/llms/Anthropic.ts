@@ -30,8 +30,8 @@ import {
 import { safeParseToolCallArgs } from "../../tools/parseArgs.js";
 import { renderChatMessage, stripImages } from "../../util/messageContent.js";
 import { extractBase64FromDataUrl } from "../../util/url.js";
-import { DEFAULT_REASONING_TOKENS } from "../constants.js";
 import { BaseLLM } from "../index.js";
+import { resolveReasoningEffort } from "../reasoningEfforts.js";
 
 class Anthropic extends BaseLLM {
   static providerName = "anthropic";
@@ -62,18 +62,25 @@ class Anthropic extends BaseLLM {
     // Anthropic replaced sampling options with `thinking` / `output_config`, and
     // the SDK no longer types `top_k`, `top_p` or `temperature` on
     // `MessageCreateParams`, so they are not forwarded.
+    const reasoningEffort = resolveReasoningEffort(options);
     const finalOptions = {
       max_tokens: options.maxTokens ?? 2048,
       model: options.model === "claude-2" ? "claude-2.1" : options.model,
       stop_sequences: options.stop?.filter((x) => x.trim() !== ""),
       stream: options.stream ?? true,
       tools: options.tools?.map(this.convertToolToAnthropicTool),
-      thinking: options.reasoning
+      // 5系列以降は thinking の既定が adaptive で、深さは output_config.effort が担う。
+      // display の既定は omitted なので、思考を表示には summarized が必要。
+      thinking: reasoningEffort
         ? {
-            type: "enabled" as const,
-            budget_tokens:
-              options.reasoningBudgetTokens ?? DEFAULT_REASONING_TOKENS,
+            type: "adaptive" as const,
+            display: "summarized" as const,
           }
+        : undefined,
+      output_config: reasoningEffort
+        ? ({
+            effort: reasoningEffort,
+          } as MessageCreateParams["output_config"])
         : undefined,
       tool_choice: options.toolChoice
         ? {

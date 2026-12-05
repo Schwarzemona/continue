@@ -67,6 +67,7 @@ import {
   toCompleteBody,
   toFimBody,
 } from "./openaiTypeConverters.js";
+import { resolveReasoningEffort } from "./reasoningEfforts.js";
 
 export class LLMError extends Error {
   constructor(
@@ -1183,8 +1184,11 @@ export abstract class BaseLLM implements ILLM {
             includeReasoningDetailsField: this.supportsReasoningDetailsField,
             includeReasoningContentField: this.supportsReasoningContentField,
           });
-          if (completionOptions.reasoning) {
-            body.reasoning_effort = "medium";
+          const reasoningEffort = resolveReasoningEffort(completionOptions);
+          if (reasoningEffort) {
+            // SDK の union よりフォーク側の強度が広いためこの位置で絞る
+            body.reasoning_effort =
+              reasoningEffort as typeof body.reasoning_effort;
           }
           body = this.modifyChatBody(body);
 

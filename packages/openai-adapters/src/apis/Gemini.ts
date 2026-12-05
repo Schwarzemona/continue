@@ -1,5 +1,5 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // IMPORTANT: Import nativeFetch FIRST to preserve native fetch before any pollution
-import { withNativeFetch } from "../util/nativeFetch.js";
 import { GoogleGenAI } from "@google/genai";
 import { OpenAI } from "openai/index";
 import {
@@ -17,6 +17,7 @@ import {
   EmbeddingCreateParams,
   Model,
 } from "openai/resources/index";
+import { withNativeFetch } from "../util/nativeFetch.js";
 
 import { v4 as uuidv4 } from "uuid";
 import { GeminiConfig } from "../types.js";
@@ -131,6 +132,14 @@ export class GeminiApi implements BaseLlmApi {
     if (oaiBody.stop) {
       const stop = Array.isArray(oaiBody.stop) ? oaiBody.stop : [oaiBody.stop];
       generationConfig.stopSequences = stop.filter((x) => x.trim() !== "");
+    }
+
+    // thinkingBudget は旧世代用で、強度の指定は thinkingLevel が担う
+    if (oaiBody.reasoning_effort) {
+      generationConfig.thinkingConfig = {
+        includeThoughts: true,
+        thinkingLevel: oaiBody.reasoning_effort,
+      };
     }
 
     const toolCallIdToNameMap = new Map<string, string>();

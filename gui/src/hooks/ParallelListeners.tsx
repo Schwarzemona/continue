@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 
@@ -13,14 +14,14 @@ import {
 } from "../redux/slices/profilesSlice";
 import {
   addContextItemsAtIndex,
-  newSession,
   setHasReasoningEnabled,
   setIsSessionMetadataLoading,
-  setMode,
+  setReasoningEffort,
 } from "../redux/slices/sessionSlice";
 import { setTTSActive } from "../redux/slices/uiSlice";
 
 import { modelSupportsReasoning } from "core/llm/autodetect";
+import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts";
 import { cancelStream } from "../redux/thunks/cancelStream";
 import { handleApplyStateUpdate } from "../redux/thunks/handleApplyStateUpdate";
 import { loadSession, refreshSessionMetadata } from "../redux/thunks/session";
@@ -44,6 +45,9 @@ function ParallelListeners() {
   );
   const reasoningSettings = useAppSelector(
     (store) => store.ui.reasoningSettings,
+  );
+  const reasoningEffortSettings = useAppSelector(
+    (store) => store.ui.reasoningEffortSettings,
   );
   const hasDoneInitialConfigLoad = useRef(false);
 
@@ -97,8 +101,27 @@ function ParallelListeners() {
             wasReasoningPreviouslyEnabled,
         ),
       );
+
+      // 強度はモデル単位で永続化しており、対応外の値に戻さない
+      const supportedEfforts = getSupportedReasoningEfforts(chatModel);
+      const savedEffort = chatModel?.title
+        ? reasoningEffortSettings[chatModel.title]
+        : undefined;
+      dispatch(
+        setReasoningEffort(
+          savedEffort && supportedEfforts.includes(savedEffort)
+            ? savedEffort
+            : undefined,
+        ),
+      );
     },
-    [dispatch, hasDoneInitialConfigLoad, selectedProfileId, reasoningSettings],
+    [
+      dispatch,
+      hasDoneInitialConfigLoad,
+      selectedProfileId,
+      reasoningSettings,
+      reasoningEffortSettings,
+    ],
   );
 
   // Load config from the IDE

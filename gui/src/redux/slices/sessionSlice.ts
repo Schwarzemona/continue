@@ -19,6 +19,7 @@ import {
   McpUiState,
   MessageModes,
   PromptLog,
+  ReasoningEffort,
   RuleMetadata,
   Session,
   ThinkingChatMessage,
@@ -219,6 +220,7 @@ type SessionState = {
   };
   newestToolbarPreviewForInput: Record<string, string>;
   hasReasoningEnabled?: boolean;
+  reasoningEffort?: ReasoningEffort;
   isPruned?: boolean;
   contextPercentage?: number;
   inlineErrorMessage?: InlineErrorMessageType;
@@ -966,6 +968,12 @@ export const sessionSlice = createSlice({
     setHasReasoningEnabled: (state, action: PayloadAction<boolean>) => {
       state.hasReasoningEnabled = action.payload;
     },
+    setReasoningEffort: (
+      state,
+      action: PayloadAction<ReasoningEffort | undefined>,
+    ) => {
+      state.reasoningEffort = action.payload;
+    },
     setNewestToolbarPreviewForInput: (
       state,
       {
@@ -1086,6 +1094,7 @@ export const {
   setNewestToolbarPreviewForInput,
   setIsInEdit,
   setHasReasoningEnabled,
+  setReasoningEffort,
   setInlineErrorMessage,
   setIsPruned,
   setContextPercentage,

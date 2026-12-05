@@ -4,6 +4,7 @@ import {
   ChatMessage,
   LLMFullCompletionOptions,
   ModelDescription,
+  ReasoningEffort,
   RuleMetadata,
 } from "core";
 import { ToCoreProtocol } from "core/protocol";
@@ -27,6 +28,7 @@ import {
 import { ThunkApiType } from "../store";
 import { constructMessages } from "../util/constructMessages";
 
+import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts";
 import { modelSupportsNativeTools } from "core/llm/toolSupport";
 import { applyToolOverrides } from "core/tools/applyToolOverrides";
 import { addSystemMessageToolsToSystemMessage } from "core/tools/systemMessageTools/buildToolsSystemMessage";
@@ -56,10 +58,11 @@ import { streamResponseAfterToolCall } from "./streamResponseAfterToolCall";
  * @param model - The selected model with provider and completion options
  * @returns Completion options with reasoning configuration
  */
-function buildReasoningCompletionOptions(
+export function buildReasoningCompletionOptions(
   baseOptions: LLMFullCompletionOptions,
   hasReasoningEnabled: boolean | undefined,
   model: ModelDescription,
+  reasoningEffort?: ReasoningEffort,
 ): LLMFullCompletionOptions {
   if (hasReasoningEnabled === undefined) {
     return baseOptions;
@@ -70,8 +73,15 @@ function buildReasoningCompletionOptions(
     reasoning: !!hasReasoningEnabled,
   };
 
-  // Add reasoning budget tokens if reasoning is enabled and provider supports it
-  if (hasReasoningEnabled && model.underlyingProviderName !== "ollama") {
+  if (!hasReasoningEnabled) {
+    return reasoningOptions;
+  }
+
+  if (getSupportedReasoningEfforts(model).length) {
+    // 強度で推論を制御する provider に budget を送らない。
+    // 未設定であれば core 側で従来の "medium" になる。
+    reasoningOptions.reasoningEffort = reasoningEffort;
+  } else if (model.underlyingProviderName !== "ollama") {
     // Ollama doesn't support limiting reasoning tokens at this point
     reasoningOptions.reasoningBudgetTokens =
       model.completionOptions?.reasoningBudgetTokens ?? 2048;
@@ -141,6 +151,7 @@ export const streamNormalInput = createAsyncThunk<
       completionOptions,
       state.session.hasReasoningEnabled,
       selectedChatModel,
+      state.session.reasoningEffort,
     );
 
     // Construct messages (excluding system message)

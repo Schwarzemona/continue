@@ -26,6 +26,7 @@ import { Button } from "../ui";
 import { useFontSize } from "../ui/font";
 import ContextStatus from "./ContextStatus";
 import HoverItem from "./InputToolbar/HoverItem";
+import { ReasoningEffortSelect } from "./InputToolbar/ReasoningEffortSelect";
 
 export interface ToolbarOptions {
   hideUseCodebase?: boolean;
@@ -162,6 +163,7 @@ function InputToolbar(props: InputToolbarProps) {
                 </ToolTip>
               </HoverItem>
             )}
+            {hasReasoningEnabled && <ReasoningEffortSelect />}
           </div>
         </div>
 

@@ -1197,6 +1197,9 @@ export interface ConfigDependentToolParams {
 
 export type GetTool = (params: ConfigDependentToolParams) => Promise<Tool>;
 
+export type ReasoningEffort =
+  "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
+
 export interface BaseCompletionOptions {
   temperature?: number;
   topP?: number;
@@ -1218,6 +1221,7 @@ export interface BaseCompletionOptions {
   toolChoice?: ToolChoice;
   reasoning?: boolean;
   reasoningBudgetTokens?: number;
+  reasoningEffort?: ReasoningEffort;
   promptCaching?: boolean;
 }
 

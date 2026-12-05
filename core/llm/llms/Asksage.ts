@@ -1,4 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import {
+  AskSageResponse,
+  AskSageTokenResponse,
+  AskSageTool,
+  AskSageToolChoice,
+} from "@continuedev/openai-adapters";
 import FormData from "form-data";
 import {
   ChatMessage,
@@ -9,13 +15,6 @@ import {
   ToolCallDelta,
 } from "../../index.js";
 import { BaseLLM } from "../index.js";
-import {
-  AskSageTool,
-  AskSageToolChoice,
-  AskSageToolCall,
-  AskSageResponse,
-  AskSageTokenResponse,
-} from "@continuedev/openai-adapters";
 
 // Extended options for AskSage
 interface AskSageCompletionOptions extends CompletionOptions {
@@ -27,7 +26,6 @@ interface AskSageCompletionOptions extends CompletionOptions {
   enabledMcpTools?: string[];
   toolsToExecute?: string[];
   askSageToolChoice?: AskSageToolChoice;
-  reasoningEffort?: "low" | "medium" | "high";
   deepAgentId?: number;
   streaming?: boolean;
   file?: unknown;

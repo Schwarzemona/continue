@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ToolPolicy } from "@continuedev/terminal-security";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { RuleWithSource, Tool } from "core";
-import type { JSX } from "react";
+import { ReasoningEffort, RuleWithSource, Tool } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
+import type { JSX } from "react";
 import {
   defaultOnboardingCardState,
   OnboardingCardState,
@@ -18,6 +18,7 @@ export type ToolPolicies = { [toolName: string]: ToolPolicy };
 export type RulePolicies = { [ruleName: string]: RulePolicy };
 export type ToolGroupPolicies = { [toolGroupName: string]: ToolGroupPolicy };
 export type ReasoningSettings = { [modelTitle: string]: boolean };
+export type ReasoningEffortSettings = { [modelTitle: string]: ReasoningEffort };
 
 type UIState = {
   showDialog: boolean;
@@ -30,6 +31,7 @@ type UIState = {
   toolGroupSettings: ToolGroupPolicies;
   ruleSettings: RulePolicies;
   reasoningSettings: ReasoningSettings;
+  reasoningEffortSettings: ReasoningEffortSettings;
   ttsActive: boolean;
 };
 
@@ -51,6 +53,7 @@ export const DEFAULT_UI_SLICE: UIState = {
   },
   ruleSettings: {},
   reasoningSettings: {},
+  reasoningEffortSettings: {},
 };
 
 export const uiSlice = createSlice({
@@ -151,6 +154,13 @@ export const uiSlice = createSlice({
       state.reasoningSettings[action.payload.modelTitle] =
         action.payload.enabled;
     },
+    setReasoningEffortSetting: (
+      state,
+      action: PayloadAction<{ modelTitle: string; effort: ReasoningEffort }>,
+    ) => {
+      state.reasoningEffortSettings[action.payload.modelTitle] =
+        action.payload.effort;
+    },
   },
 });
 
@@ -168,6 +178,7 @@ export const {
   toggleRuleSetting,
   setTTSActive,
   setReasoningSetting,
+  setReasoningEffortSetting,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

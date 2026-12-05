@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { ILLM } from "../../index.js";
 import Anthropic from "./Anthropic.js";
@@ -169,6 +170,96 @@ describe("Anthropic", () => {
       },
       mockStream: [
         '{"type": "content_block_delta", "delta": {"type": "text_delta", "text": "Hello! How can I help you today?"}}',
+        '{"type": "content_block_stop"}',
+      ],
+    });
+  });
+
+  test("streamChat should send adaptive thinking with the configured effort", async () => {
+    const anthropic = new Anthropic({
+      apiKey: "test-api-key",
+      model: "claude-sonnet-4-5",
+      apiBase: "https://api.anthropic.com/v1/",
+      completionOptions: {
+        model: "claude-sonnet-4-5",
+        maxTokens: 8192,
+        reasoning: true,
+        reasoningEffort: "xhigh",
+      },
+    });
+
+    await runLlmTest({
+      llm: anthropic,
+      methodToTest: "streamChat",
+      params: [
+        [{ role: "user", content: "hello" }],
+        new AbortController().signal,
+      ],
+      expectedRequest: {
+        url: "https://api.anthropic.com/v1/messages",
+        method: "POST",
+        body: {
+          model: "claude-sonnet-4-5",
+          max_tokens: 8192,
+          stream: true,
+          messages: [
+            {
+              role: "user",
+              content: [{ type: "text", text: "hello" }],
+            },
+          ],
+          system: "",
+          // 5系列以降は adaptive で、深さは output_config.effort が指定する
+          thinking: { type: "adaptive", display: "summarized" },
+          output_config: { effort: "xhigh" },
+        },
+      },
+      mockStream: [
+        '{"type": "content_block_delta", "delta": {"type": "text_delta", "text": "Hello!"}}',
+        '{"type": "content_block_stop"}',
+      ],
+    });
+  });
+
+  test("streamChat should fall back to medium effort when reasoning is on", async () => {
+    const anthropic = new Anthropic({
+      apiKey: "test-api-key",
+      model: "claude-sonnet-4-5",
+      apiBase: "https://api.anthropic.com/v1/",
+      completionOptions: {
+        model: "claude-sonnet-4-5",
+        maxTokens: 8192,
+        reasoning: true,
+      },
+    });
+
+    await runLlmTest({
+      llm: anthropic,
+      methodToTest: "streamChat",
+      params: [
+        [{ role: "user", content: "hello" }],
+        new AbortController().signal,
+      ],
+      expectedRequest: {
+        url: "https://api.anthropic.com/v1/messages",
+        method: "POST",
+        body: {
+          model: "claude-sonnet-4-5",
+          max_tokens: 8192,
+          stream: true,
+          messages: [
+            {
+              role: "user",
+              content: [{ type: "text", text: "hello" }],
+            },
+          ],
+          system: "",
+          thinking: { type: "adaptive", display: "summarized" },
+          output_config: { effort: "medium" },
+        },
+      },
+      mockStream: [
+        '{"type": "content_block_delta", "delta": {"type": "text_delta", "text": "Hello!"}}',
         '{"type": "content_block_stop"}',
       ],
     });

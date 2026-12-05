@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 
 import { GeminiApi } from "./Gemini.js";
@@ -131,6 +132,32 @@ describe("GeminiApi", () => {
       expect(result.contents[0].role).toBe("user");
       expect(result.contents[1].role).toBe("model");
       expect(result.contents[2].role).toBe("user");
+    });
+  });
+
+  describe("_convertBody maps reasoning effort to thinkingConfig", () => {
+    const baseBody = {
+      model: "gemini-3.1-pro-preview",
+      messages: [{ role: "user" as const, content: "Hello" }],
+    };
+
+    it("sets thinkingLevel from reasoning_effort", () => {
+      const body = { ...baseBody };
+      // SDK の union よりフォーク側の強度が広い
+      (body as { reasoning_effort?: string }).reasoning_effort = "xhigh";
+
+      const result = api._convertBody(body, false, true);
+
+      expect(result.generationConfig.thinkingConfig).toEqual({
+        includeThoughts: true,
+        thinkingLevel: "xhigh",
+      });
+    });
+
+    it("leaves thinkingConfig unset without reasoning_effort", () => {
+      const result = api._convertBody(baseBody, false, true);
+
+      expect(result.generationConfig.thinkingConfig).toBeUndefined();
     });
   });
 });

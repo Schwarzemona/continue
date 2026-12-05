@@ -26,6 +26,7 @@ import {
   toChatBody,
   toResponsesInput,
 } from "../openaiTypeConverters.js";
+import { resolveReasoningEffort } from "../reasoningEfforts.js";
 
 const NON_CHAT_MODELS = [
   "text-davinci-002",
@@ -282,8 +283,11 @@ class OpenAI extends BaseLLM {
       includeReasoningContentField: this.supportsReasoningContentField,
     });
 
-    if (options.reasoning) {
-      finalOptions.reasoning_effort = "medium";
+    const reasoningEffort = resolveReasoningEffort(options);
+    if (reasoningEffort) {
+      // SDK の union よりフォーク側の強度が広いためこの位置で絞る
+      finalOptions.reasoning_effort =
+        reasoningEffort as typeof finalOptions.reasoning_effort;
     }
 
     finalOptions.stop = options.stop?.slice(0, this.getMaxStopWords());
@@ -336,7 +340,7 @@ class OpenAI extends BaseLLM {
       temperature: options.temperature ?? null,
       top_p: options.topP ?? null,
       reasoning: {
-        effort: "medium",
+        effort: resolveReasoningEffort(options) ?? "medium",
         summary: "auto",
       },
       include: ["reasoning.encrypted_content"],

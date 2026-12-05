@@ -138,6 +138,31 @@ describe("OpenAI reasoning conversion", () => {
     });
   });
 
+  test("should pass a configured reasoning effort through to reasoning_effort", async () => {
+    await runLlmTest({
+      llm: new OpenAI({
+        model: "gpt-5",
+        apiKey: "test-key",
+        apiBase: "http://localhost:8000/v1",
+        completionOptions: {
+          model: "gpt-5",
+          reasoning: true,
+          reasoningEffort: "xhigh",
+        },
+      }),
+      methodToTest: "chat",
+      params: [[{ role: "user", content: "hi" }], new AbortController().signal],
+      expectedRequest: {
+        url: "http://localhost:8000/v1/chat/completions",
+        method: "POST",
+        body: {
+          reasoning_effort: "xhigh",
+        },
+      },
+      mockResponse: { choices: [{ message: { content: "hello" } }] },
+    });
+  });
+
   test("should NOT add chat_template_kwargs for non-gemma4 models", async () => {
     await runLlmTest({
       llm: new OpenAI({
