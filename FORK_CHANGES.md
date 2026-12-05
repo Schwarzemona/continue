@@ -96,7 +96,6 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 
 ```text
 .continue/rules/llm-specificity.md
-.continue/rules/vs-code-commands-helper-functions.md
 .continueignore
 .github/actions/build-vscode-extension/action.yml
 .github/actions/run-vscode-e2e-test/action.yml
@@ -109,6 +108,7 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 .gitignore
 .node-version
 .nvmrc
+.prettierignore
 .vscode/extensions.json
 .vscode/tasks.json
 CODE_OF_CONDUCT.md
@@ -219,6 +219,7 @@ core/llm/defaultSystemMessages.ts
 core/llm/index.test.ts
 core/llm/index.ts
 core/llm/llms/Anthropic.ts
+core/llm/llms/Anthropic.vitest.ts
 core/llm/llms/Asksage.ts
 core/llm/llms/Bedrock.ts
 core/llm/llms/CometAPI.ts
@@ -345,6 +346,7 @@ core/vendor/modules/@xenova/transformers/types/utils/tensor.d.ts
 core/vendor/package-lock.json
 core/vendor/package.json
 core/vitest.config.ts
+extensions/vscode/.continueignore
 extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
@@ -361,6 +363,7 @@ extensions/vscode/e2e/tests/Edit.test.ts
 extensions/vscode/e2e/tests/KeyboardShortcuts.test.ts
 extensions/vscode/package-lock.json
 extensions/vscode/package.json
+extensions/vscode/README.md
 extensions/vscode/scripts/generate-copy-config.js
 extensions/vscode/scripts/prepackage-cross-platform.js
 extensions/vscode/scripts/prepackage.js
@@ -530,6 +533,7 @@ gui/src/context/IdeMessenger.tsx
 gui/src/context/MockIdeMessenger.ts
 gui/src/context/SubmenuContextProviders.tsx
 gui/src/forms/AddModelForm.tsx
+gui/src/hooks/ParallelListeners.tsx
 gui/src/hooks/useArrayState.ts
 gui/src/hooks/useCopy.tsx
 gui/src/hooks/useIdeMessengerRequest.ts
@@ -673,6 +677,8 @@ packages/openai-adapters/src/apis/AiSdk.ts
 packages/openai-adapters/src/apis/Anthropic.ts
 packages/openai-adapters/src/apis/AnthropicCachingStrategies.ts
 packages/openai-adapters/src/apis/base.ts
+packages/openai-adapters/src/apis/Gemini.test.ts
+packages/openai-adapters/src/apis/Gemini.ts
 packages/openai-adapters/src/apis/OpenAI.ts
 packages/openai-adapters/src/apis/openaiResponses.ts
 packages/openai-adapters/src/types.ts
@@ -697,11 +703,6 @@ SECURITY.md
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
-.continue/rules/anti-slop.md
-.continue/rules/gui-editing.md
-.continue/rules/limiting-gui-runtime-imports-of-core.md
-.continue/rules/protocol-message-development.md
-.continue/rules/vscode-extension-development.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md
@@ -714,6 +715,8 @@ AGENTS.md
 core/config/markdown/loadMarkdownRules.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
 core/eslint.config.js
+core/llm/reasoningEfforts.ts
+core/llm/reasoningEfforts.vitest.ts
 core/promptFiles/getPromptFiles.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
@@ -741,17 +744,22 @@ core/util/conversationCompaction.vitest.ts
 core/util/processTerminalStates.vitest.ts
 core/verify_uri_logic.mjs
 extensions/vscode/eslint.config.mjs
+extensions/vscode/NOTICE.txt
+FORK_CHANGES.md
 gui/eslint.config.js
+gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/redux/thunks/autoCompaction.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
+gui/src/redux/thunks/streamNormalInput.test.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
 packages/continue-sdk/typescript/.gitignore
 packages/continue-sdk/typescript/api/package-lock.json
 packages/continue-sdk/typescript/scripts/postbuild.mjs
+scripts/fork-notice.mjs
 ```
 
 ## 削除したファイル（ディレクトリ単位に集約）
@@ -763,7 +771,7 @@ packages/continue-sdk/typescript/scripts/postbuild.mjs
 .continue/agents/ (5)
 .continue/checks/ (7)
 .continue/prompts/ (4)
-.continue/rules/ (22)
+.continue/rules/ (23)
 .github/ (2)
 .github/actions/run-jetbrains-tests/
 .github/ISSUE_TEMPLATE/
@@ -989,6 +997,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .gitignore
 .node-version
 .nvmrc
+.prettierignore
 .vscode/extensions.json
 .vscode/tasks.json
 AGENTS.md
@@ -998,15 +1007,19 @@ core/package-lock.json
 core/package.json
 core/tsconfig.json
 core/tsconfig.npm.json
+extensions/vscode/.continueignore
 extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
 extensions/vscode/CONTRIBUTING.md
+extensions/vscode/NOTICE.txt
 extensions/vscode/package-lock.json
 extensions/vscode/package.json
+extensions/vscode/README.md
 extensions/vscode/tsconfig.e2e.json
 extensions/vscode/tsconfig.json
 extensions/vscode/vsc-extension-quickstart.md
+FORK_CHANGES.md
 gui/package-lock.json
 gui/package.json
 gui/README.md
