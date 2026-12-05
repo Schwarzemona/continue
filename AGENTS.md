@@ -82,4 +82,5 @@ copyright: © 2026 Schwarzemona All rights reserved.
 
 ### ライセンス通知
 
-- 変更したソースファイルの通知とFORK_CHANGES.mdはCIで自動実行し生成します。**検査を実行したり、手動で通知を付与しない。**
+- ファイル追加・リネーム時は`npm run fork:notice`と`npm run fork:notice:md`を実行する
+- マーカーや`FORK_CHANGES.md`の手書き編集はせず、必ずスクリプトで生成する
