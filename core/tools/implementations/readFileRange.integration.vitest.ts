@@ -186,7 +186,7 @@ test("readFileRangeImpl handles normal ranges correctly", async () => {
 
   expect(result).toHaveLength(1);
   expect(result[0]).toEqual({
-    name: "test.txt",
+    name: "test.txt (2-4)",
     description: "src/test.py (lines 2-4)",
     content: "line2\nline3\nline4",
     uri: {

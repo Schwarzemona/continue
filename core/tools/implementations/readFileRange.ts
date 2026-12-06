@@ -70,7 +70,8 @@ export const readFileRangeImpl: ToolImpl = async (args, extras) => {
 
   return [
     {
-      name: getUriPathBasename(resolvedPath.uri),
+      // `(start-end)` suffix in name enables GUI jump-to-line on click (see openContextItem)
+      name: `${getUriPathBasename(resolvedPath.uri)} (${startLine}-${endLine})`,
       description: rangeDescription,
       content,
       uri: {

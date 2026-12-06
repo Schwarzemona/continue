@@ -43,7 +43,7 @@ export const readFileRangeTool: Tool = {
     },
   },
   systemMessageDescription: {
-    prefix: `ファイルから特定の行範囲を読み込むには、${BuiltInToolNames.ReadFileRange} ツールを使用してください。正の行番号（開始からの1始まり）のみをサポートしています。ファイルの末尾から読み取る場合は、代わりに 'tail' コマンドを使用してターミナルツールを使用してください:`,
+    prefix: `ファイルから特定の行範囲を読み込むには、${BuiltInToolNames.ReadFileRange} ツールを使用してください。正の行番号（開始からの1始まり）のみをサポートしています。`,
     exampleArgs: [
       ["filepath", "path/to/the_file.txt"],
       ["startLine", 10],

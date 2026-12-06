@@ -24,6 +24,8 @@ export enum BuiltInToolNames {
   GrepFile = "grep_file",
   CountLines = "count_lines",
   GetErrors = "get_errors",
+  ReadFileTail = "read_file_tail",
+  ReadGrepFile = "read_grep_file",
 
   // excluded from allTools for now
   ViewRepoMap = "view_repo_map",

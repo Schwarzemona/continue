@@ -1,7 +1,7 @@
 import { ToolImpl } from ".";
 import { ContextItem } from "../..";
-import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getStringArg } from "../parseArgs";
+import { readFileOrThrow } from "./readFileContent";
 import { resolveFileUri } from "./resolveFileUri";
 
 export const MAX_GREP_FILE_MATCHES = 200;
@@ -24,15 +24,7 @@ export const grepFileImpl: ToolImpl = async (args, extras) => {
   }
 
   const fileUri = await resolveFileUri(extras.ide, filepath);
-  let content: string;
-  try {
-    content = await extras.ide.readFile(fileUri);
-  } catch (error) {
-    throw new ContinueError(
-      ContinueErrorReason.FileNotFound,
-      `「${filepath}」を読み取れませんでした: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
+  const content = await readFileOrThrow(extras.ide, fileUri, filepath);
 
   const matchedLines: number[] = [];
   const lines = content.split("\n");

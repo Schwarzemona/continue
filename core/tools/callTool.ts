@@ -21,6 +21,8 @@ import { moveFileImpl } from "./implementations/moveFile";
 import { readCurrentlyOpenFileImpl } from "./implementations/readCurrentlyOpenFile";
 import { readFileImpl } from "./implementations/readFile";
 import { readFileRangeImpl } from "./implementations/readFileRange";
+import { readFileTailImpl } from "./implementations/readFileTail";
+import { readGrepFileImpl } from "./implementations/readGrepFile";
 import { readSkillImpl } from "./implementations/readSkill";
 import { removeFileImpl } from "./implementations/removeFile";
 import { requestRuleImpl } from "./implementations/requestRule";
@@ -212,6 +214,10 @@ export async function callBuiltInTool(
       return await grepFileImpl(args, extras);
     case BuiltInToolNames.CountLines:
       return await countLinesImpl(args, extras);
+    case BuiltInToolNames.ReadFileTail:
+      return await readFileTailImpl(args, extras);
+    case BuiltInToolNames.ReadGrepFile:
+      return await readGrepFileImpl(args, extras);
     case BuiltInToolNames.GetErrors:
       return await getErrorsImpl(args, extras);
     case BuiltInToolNames.GrepSearch:

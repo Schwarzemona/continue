@@ -7,6 +7,8 @@ export const getBaseToolDefinitions = () => [
   toolDefinitions.readFileTool,
   toolDefinitions.readFileRangeTool,
   toolDefinitions.readCurrentlyOpenFileTool,
+  toolDefinitions.readFileTailTool,
+  toolDefinitions.readGrepFileTool,
   toolDefinitions.multiEditTool,
   toolDefinitions.singleFindAndReplaceTool,
   toolDefinitions.createNewFileTool,

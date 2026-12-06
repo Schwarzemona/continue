@@ -17,6 +17,8 @@ export { readCurrentlyOpenFileTool } from "./readCurrentlyOpenFile";
 export { readFileTool } from "./readFile";
 
 export { readFileRangeTool } from "./readFileRange";
+export { readFileTailTool } from "./readFileTail";
+export { readGrepFileTool } from "./readGrepFile";
 export { readSkillTool } from "./readSkill";
 export { removeFileTool } from "./removeFile";
 export { requestRuleTool } from "./requestRule";
