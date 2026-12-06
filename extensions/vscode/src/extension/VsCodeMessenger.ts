@@ -23,7 +23,6 @@ import { addCurrentSelectionToEdit } from "../quickEdit/AddCurrentSelection";
 import EditDecorationManager from "../quickEdit/EditDecorationManager";
 import { handleLLMError } from "../util/errorHandling";
 import { showTutorial } from "../util/tutorial";
-import { getExtensionUri } from "../util/vscode";
 import { VsCodeIde } from "../VsCodeIde";
 import { VsCodeWebviewProtocol } from "../webviewProtocol";
 
@@ -85,17 +84,6 @@ export class VsCodeMessenger {
     /** WEBVIEW ONLY LISTENERS **/
     this.onWebview("showFile", (msg) => {
       void this.ide.openFile(msg.data.filepath);
-    });
-
-    this.onWebview("vscode/openMoveRightMarkdown", (msg) => {
-      vscode.commands.executeCommand(
-        "markdown.showPreview",
-        vscode.Uri.joinPath(
-          getExtensionUri(),
-          "media",
-          "move-chat-panel-right.md",
-        ),
-      );
     });
 
     this.onWebview("toggleDevTools", (msg) => {

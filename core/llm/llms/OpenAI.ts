@@ -452,7 +452,7 @@ class OpenAI extends BaseLLM {
     const currentModel = (body.model ?? "").toLowerCase();
     const reasoningValue = body.reasoning_effort;
     const localModel =
-      currentModel.includes("gemma4") || currentModel.includes("qwen");
+      currentModel.includes("gemma") || currentModel.includes("qwen");
     if (localModel && reasoningValue !== undefined) {
       (body as any).chat_template_kwargs = {
         enable_thinking: true,

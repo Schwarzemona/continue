@@ -1,4 +1,3 @@
-> [!IMPORTANT]
 > この拡張機能は、日本語化およびカスタマイズされたオリジナルの[Continue](https://github.com/continuedev/continue)プロジェクトのフォークです。
 
 ## このフォークの主な機能
@@ -7,7 +6,7 @@
 - 会話の推論フィールドreasoning_contentをデフォルトで有効化。
 - VS Code拡張機能におけるインライン数式記号（$\to$）およびGFMテーブルのMarkdownレンダリングを修正。
 - セッションタイトルの生成を改善。
-- モデル名がgemma4とqwenにおいて、思考/推論機能を有効にするため、`reasoning`オプションを`chat_template_kwargs`に自動変換。
+- モデル名がgemmaとqwenにおいて、思考/推論機能を有効にするため、`reasoning`オプションを`chat_template_kwargs`に自動変換。
 - インデックス作成および検索のための、タスク固有の埋め込みプレフィックス（例：「chunk」および「query」）のサポートを追加。
 - run_terminal_commandの承認の簡素化：ツール設定に従う。
 - ツールの追加
