@@ -27,8 +27,7 @@ function getPreferredShell(): string {
 const PLATFORM_INFO = `${getPreferredShell()}での実行結果を返します。環境は${os.platform()}の${os.arch()}です。`;
 
 const RUN_COMMAND_NOTES = `${PLATFORM_INFO}このツールは以前のコマンドを記憶しません。\
-特別な権限や管理者権限を必要とするコマンドは実行できません。\
-長い出力になるコマンドでは includePattern / tailLines / maxOutputBytes で返り値を絞り込めます。`;
+特別な権限や管理者権限を必要とするコマンドは実行できません。`;
 //どこを編集するのかuserからわかりにくいことため、このツールでファイルの書き込みは行いません。\
 //ファイル読み込みによって発火する仕組みがスキップされるため、このツールでファイル内容の読み込みは行いません。`;
 
@@ -53,29 +52,25 @@ export const runTerminalCommandTool: Tool = {
         },
         timeoutSeconds: {
           type: "number",
-          description:
-            "タイムアウト秒数(デフォルト30、1〜3600でクランプ)。ビルドやテストスイートなど時間のかかるコマンドは大きく、確実に失敗しそうなコマンドは小さく指定できます。",
+          description: "タイムアウト秒数(デフォルト30)。",
         },
         workingDir: {
           type: "string",
-          description:
-            "コマンドを実行するディレクトリ。プロジェクトルートからの相対/絶対/チルダ/file:// が指定できます。未指定時はワークスペースルートです(cwd は呼び出し間で記憶されません)。",
+          description: "コマンドを実行するディレクトリ。",
         },
         includePattern: {
           type: "string",
-          description:
-            "この正規表現に一致する行のみを返り値に残します(コマンド自体の実行には影響しません)。",
+          description: "結果から残す正規表現。",
         },
         tailLines: {
           type: "number",
-          description:
-            "返り値に含める末尾の行数。指定時は先頭側を省略し、末尾 N 行を返します。",
+          description: "結果から残す末尾の行数。",
         },
-        maxOutputBytes: {
-          type: "number",
-          description:
-            "返り値出力の最大バイト数(デフォルト65536)。超過時は末尾を保持し先頭を切り捨てます。",
-        },
+        //maxOutputBytes: {
+        //  type: "number",
+        //  description:
+        //    "返り値出力の最大バイト数(デフォルト65536)。超過時は末尾を保持し先頭を切り捨てます。",
+        //},
         //waitForCompletion: {
         //  type: "boolean",
         //  description:
