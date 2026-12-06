@@ -82,6 +82,7 @@ describe("runTerminalCommandImpl", () => {
     overrides: Partial<{
       onPartialOutput?: any;
       remoteName?: string;
+      fileExists?: (uri: string) => Promise<boolean>;
     }> = {},
   ): ToolExtras => {
     // Update IDE info if remoteName is provided
@@ -106,6 +107,10 @@ describe("runTerminalCommandImpl", () => {
       deleteFile: vi.fn(),
       globFiles: vi.fn(),
       ls: vi.fn(),
+      fileExists:
+        overrides.fileExists === undefined
+          ? vi.fn().mockResolvedValue(true)
+          : vi.fn().mockImplementation(overrides.fileExists),
     };
 
     // Create a base ToolExtras object with required properties
@@ -465,6 +470,125 @@ describe("runTerminalCommandImpl", () => {
       }
       process.cwd = originalCwd;
     }
+  });
+
+  describe("output filtering and workingDir options", () => {
+    it("should return only the last N lines when tailLines is set", async () => {
+      const command = `node -e "for (let i = 1; i <= 6; i++) console.log('line' + i)"`;
+      const result = await runTerminalCommandImpl(
+        { command, waitForCompletion: true, tailLines: 2 },
+        createMockExtras(),
+      );
+
+      expect(result[0].content).toContain("line6");
+      expect(result[0].content).toContain("line5");
+      expect(result[0].content).not.toContain("line4");
+      // 省略 occurred を返り値に明示する
+      expect(result[0].content).toContain("省略");
+      expect(result[0].status).toBe("実行完了");
+    });
+
+    it("should keep only matching lines when includePattern is set", async () => {
+      const command = `node -e "console.log('noise1'); console.log('ok alpha'); console.log('noise2'); console.log('ok beta')"`;
+      const result = await runTerminalCommandImpl(
+        { command, waitForCompletion: true, includePattern: "^ok" },
+        createMockExtras(),
+      );
+
+      expect(result[0].content).toContain("ok alpha");
+      expect(result[0].content).toContain("ok beta");
+      expect(result[0].content).not.toContain("noise");
+    });
+
+    it("should state no matching lines when includePattern matches nothing", async () => {
+      const command = `node -e "console.log('alpha')"`;
+      const result = await runTerminalCommandImpl(
+        { command, waitForCompletion: true, includePattern: "^zzz" },
+        createMockExtras(),
+      );
+
+      expect(result[0].content).toContain("一致する行はありません");
+      // 絞り込みの失敗はコマンド自体の成败を変えない
+      expect(result[0].status).toBe("実行完了");
+    });
+
+    it("should throw before executing for an invalid includePattern", async () => {
+      await expect(
+        runTerminalCommandImpl(
+          {
+            command: `node -e "console.log('boom')"`,
+            waitForCompletion: true,
+            includePattern: "(",
+          },
+          createMockExtras(),
+        ),
+      ).rejects.toThrow(/includePattern/);
+    });
+
+    it("should truncate the head but keep the tail beyond maxOutputBytes", async () => {
+      const command = `node -e "console.log('head'.repeat(200)); console.log('unique-tail-end')"`;
+      const result = await runTerminalCommandImpl(
+        { command, waitForCompletion: true, maxOutputBytes: 64 },
+        createMockExtras(),
+      );
+
+      expect(result[0].content).toContain("unique-tail-end");
+      expect(result[0].content).toContain("先頭を切り捨て");
+      const originalBytes = Buffer.byteLength(
+        "head".repeat(200) + "\n" + "unique-tail-end" + "\n",
+        "utf8",
+      );
+      expect(Buffer.byteLength(result[0].content, "utf8")).toBeLessThan(
+        originalBytes,
+      );
+    });
+
+    it("should run the command in workingDir resolved relative to the workspace", async () => {
+      const subDir = path.join(tempDir, "cwd-sub");
+      fs.mkdirSync(subDir, { recursive: true });
+      // 実 workspace dir と Same の file:// URI 形式にしない joinPathsToUri が不正な URI を返す
+      mockGetWorkspaceDirs.mockResolvedValue([pathToFileURL(tempDir).href]);
+
+      const result = await runTerminalCommandImpl(
+        {
+          command: `node -e "console.log(process.cwd())"`,
+          waitForCompletion: true,
+          workingDir: "cwd-sub",
+        },
+        createMockExtras(),
+      );
+
+      expect(result[0].content.trim()).toContain("cwd-sub");
+      expect(result[0].status).toBe("実行完了");
+    });
+
+    it("should throw DirectoryNotFound for an unresolvable workingDir", async () => {
+      await expect(
+        runTerminalCommandImpl(
+          {
+            command: `node -e "console.log('x')"`,
+            waitForCompletion: true,
+            workingDir: "no-such-dir-xyz",
+          },
+          createMockExtras({
+            fileExists: () => Promise.resolve(false),
+          }),
+        ),
+      ).rejects.toThrow(/workingDir/);
+    });
+
+    it("should apply a short custom timeout via timeoutSeconds", async () => {
+      const command = `node -e "setTimeout(() => console.log('late'), 30000)"`;
+      const result = await runTerminalCommandImpl(
+        { command, waitForCompletion: true, timeoutSeconds: 1 },
+        createMockExtras(),
+      );
+
+      expect(result[0].content).toContain("[タイムアウト: 1秒経過しました]");
+      expect(result[0].status).toContain("タイムアウト");
+      expect(result[0].status).not.toBe("実行完了");
+      // タイムアウト(1s) + stdio 破棄のエスカレーション猶予(5s) を含むため個別に長くする
+    }, 12_000);
   });
 
   describe("cwd handling", () => {

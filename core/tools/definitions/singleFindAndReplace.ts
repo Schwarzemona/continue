@@ -35,7 +35,8 @@ export const singleFindAndReplaceTool: Tool = {
         },
         old_string: {
           type: "string",
-          description: "置換するテキスト。",
+          description:
+            "置換するテキスト。インデントを正規化して一致判定します。",
         },
         new_string: {
           type: "string",

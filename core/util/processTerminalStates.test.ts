@@ -17,15 +17,14 @@ import {
   updateProcessOutput,
 } from "./processTerminalStates";
 
-// killProcessTreeはWindowsでtaskkillを呼び出すため、テストが実プロセスを停止しないようモックする。
+// killProcessTreeはWindowsでpid付きの子プロセスに対してtaskkillを発火させる。
+// このテスト群は停止経路の状態管理のみを検証するため、pid なしのモックで
+// 直接 kill の経路を通し、実 taskkill を発火させない。
 // ツリー停止挙動自体は processTerminalStates.vitest.ts で検証する。
-jest.mock("node:child_process", () => ({
-  spawn: jest.fn(() => ({ once: jest.fn() })),
-}));
 
 // Mock ChildProcess
 const createMockProcess = (
-  pid: number = 123,
+  pid?: number,
   killed: boolean = false,
 ): jest.Mocked<ChildProcess> => {
   const mockProcess = {
@@ -227,7 +226,7 @@ describe("processTerminalStates", () => {
 
     test("should handle cancelling already killed process", async () => {
       const toolCallId = "test-123";
-      const mockProcess = createMockProcess(123, true); // Already killed
+      const mockProcess = createMockProcess(undefined, true); // Already killed
 
       markProcessAsRunning(toolCallId, mockProcess);
 
@@ -283,8 +282,8 @@ describe("processTerminalStates", () => {
     test("should get all running process IDs", () => {
       const toolCallId1 = "test-123";
       const toolCallId2 = "test-456";
-      const mockProcess1 = createMockProcess(123);
-      const mockProcess2 = createMockProcess(456);
+      const mockProcess1 = createMockProcess();
+      const mockProcess2 = createMockProcess();
 
       markProcessAsRunning(toolCallId1, mockProcess1);
       markProcessAsRunning(toolCallId2, mockProcess2);
@@ -316,8 +315,8 @@ describe("processTerminalStates", () => {
     test("should cancel multiple terminal commands", async () => {
       const toolCallId1 = "test-123";
       const toolCallId2 = "test-456";
-      const mockProcess1 = createMockProcess(123);
-      const mockProcess2 = createMockProcess(456);
+      const mockProcess1 = createMockProcess();
+      const mockProcess2 = createMockProcess();
 
       markProcessAsRunning(toolCallId1, mockProcess1);
       markProcessAsRunning(toolCallId2, mockProcess2);
@@ -333,8 +332,8 @@ describe("processTerminalStates", () => {
     test("should cancel all running terminal commands", async () => {
       const toolCallId1 = "test-123";
       const toolCallId2 = "test-456";
-      const mockProcess1 = createMockProcess(123);
-      const mockProcess2 = createMockProcess(456);
+      const mockProcess1 = createMockProcess();
+      const mockProcess2 = createMockProcess();
 
       markProcessAsRunning(toolCallId1, mockProcess1);
       markProcessAsRunning(toolCallId2, mockProcess2);

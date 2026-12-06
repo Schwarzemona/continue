@@ -40,6 +40,9 @@ describe("runTerminalCommand timeout functionality", () => {
     mockChildProc = new EventEmitter();
     mockChildProc.stdout = new EventEmitter();
     mockChildProc.stderr = new EventEmitter();
+    // 実 ChildProcess と Same に destroy 可能にする（SIGKILL escalation で呼ばれる）
+    mockChildProc.stdout.destroy = vi.fn();
+    mockChildProc.stderr.destroy = vi.fn();
     // Use exitCode/signalCode to track process state (matches Node.js ChildProcess API)
     mockChildProc.exitCode = null;
     mockChildProc.signalCode = null;
@@ -116,11 +119,28 @@ describe("runTerminalCommand timeout functionality", () => {
     const args = { command: "echo test", waitForCompletion: true };
     const resultPromise = runTerminalCommandImpl(args, extras);
     await vi.runOnlyPendingTimersAsync();
-    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 600_000);
+    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 30_000);
     mockChildProc.exitCode = 0;
     mockChildProc.emit("close", 0);
     await resultPromise;
     expect(clearTimeoutSpy).toHaveBeenCalled();
+  });
+
+  it("should use timeoutSeconds for the timer duration and messages", async () => {
+    const extras = createMockExtras();
+    const args = {
+      command: "sleep 300",
+      waitForCompletion: true,
+      timeoutSeconds: 30,
+    };
+    const resultPromise = runTerminalCommandImpl(args, extras);
+    await vi.runOnlyPendingTimersAsync();
+    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 30_000);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.runAllTimersAsync();
+    const result = await resultPromise;
+    expect(result[0].content).toContain("[タイムアウト: 30秒経過しました]");
+    expect(result[0].status).toContain("30秒でタイムアウトして停止");
   });
 
   it("should NOT set up timeout when waitForCompletion is false", async () => {
@@ -128,7 +148,7 @@ describe("runTerminalCommand timeout functionality", () => {
     const args = { command: "sleep 10", waitForCompletion: false };
     const result = await runTerminalCommandImpl(args, extras);
     const timeoutCalls = setTimeoutSpy.mock.calls.filter(
-      (call: any[]) => call[1] === 600_000,
+      (call: any[]) => call[1] === 30_000,
     );
     expect(timeoutCalls.length).toBe(0);
     expect(result[0].status).toContain("バックグラウンドで実行中");
@@ -139,12 +159,12 @@ describe("runTerminalCommand timeout functionality", () => {
     const args = { command: "sleep 300", waitForCompletion: true };
     const resultPromise = runTerminalCommandImpl(args, extras);
     await vi.runOnlyPendingTimersAsync();
-    await vi.advanceTimersByTimeAsync(600_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     expect(mockChildProc.kill).toHaveBeenCalledWith("SIGTERM");
     await vi.advanceTimersByTimeAsync(5_000);
     await vi.runAllTimersAsync();
     const result = await resultPromise;
-    expect(result[0].content).toContain("[タイムアウト: 10分経過しました]");
+    expect(result[0].content).toContain("[タイムアウト: 30秒経過しました]");
   });
 
   it("should report a timed-out command as stopped, not completed", async () => {
@@ -155,7 +175,7 @@ describe("runTerminalCommand timeout functionality", () => {
     await vi.runAllTimersAsync();
     const result = await resultPromise;
 
-    expect(result[0].content).toContain("[タイムアウト: 10分経過しました]");
+    expect(result[0].content).toContain("[タイムアウト: 30秒経過しました]");
     expect(result[0].status).toContain("タイムアウト");
     expect(result[0].status).not.toBe("実行完了");
   });
@@ -220,7 +240,7 @@ describe("runTerminalCommand timeout functionality", () => {
     const result = await resultPromise;
 
     expect(result[0].status).toContain("タイムアウト");
-    expect(result[0].content).toContain("[タイムアウト: 10分経過しました]");
+    expect(result[0].content).toContain("[タイムアウト: 30秒経過しました]");
   });
 
   it("should clear timeout on normal process exit", async () => {

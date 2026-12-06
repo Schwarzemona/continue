@@ -95,16 +95,23 @@ export function killProcessTree(
 ): void {
   stopRequestedProcesses.add(childProc);
 
-  // taskkill /T は生存中の親からプロセスツリーを列挙するため、kill より先に発行する
+  // taskkill /T は生存中の親からプロセスツリーを列挙して全体を停止する
   const treeKill = childProc.pid ? getTreeKillCommand(childProc.pid) : null;
   if (treeKill) {
     const killer = spawn(treeKill.command, treeKill.args, { stdio: "ignore" });
     // taskkill自体の失敗(既に終ったPID等)で停止処理を壊さない
     killer.once("error", () => {});
+    // 親を taskkill より先に kill すると親が死んで孫を列挙できず遗跡する。
+    // taskkill 完了後も親が生きている場合のみ直接 kill にフォールバックする。
+    killer.once("close", () => {
+      if (!childProc.killed) {
+        childProc.kill(signal);
+      }
+    });
+  } else {
+    // POSIXではkillのみ
+    childProc.kill(signal);
   }
-
-  // POSIXではkillのみ。Windowsでもclose発火とkilled判定はここに依存する
-  childProc.kill(signal);
 }
 
 export async function killTerminalProcess(toolCallId: string): Promise<void> {

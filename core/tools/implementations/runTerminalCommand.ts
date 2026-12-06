@@ -4,8 +4,32 @@ import childProcess from "node:child_process";
 import os from "node:os";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 
-// Default timeout for terminal commands (10 minutes)
-const DEFAULT_TOOL_TIMEOUT_MS = 600_000;
+// Default timeout for terminal commands (30 seconds)
+// 長時間化やすいコマンド(ビルド・テストスイート等)は timeoutSeconds で LLM が延長する
+const DEFAULT_TOOL_TIMEOUT_MS = 30_000;
+
+// timeoutSeconds で LLM が指定できる範囲(秒)
+const MIN_TIMEOUT_SECONDS = 1;
+const MAX_TIMEOUT_SECONDS = 3_600;
+
+// maxOutputBytes 未指定時の、LLM へ返す出力のバイト上限
+const DEFAULT_MAX_OUTPUT_BYTES = 65_536;
+
+// SIGTERM 後の猶予期間に SIGKILL へのエスカレーションと stream 破棄を行う。
+// 孫プロセスが stdio を掴んだままだと close が発火しないため、
+// stream を破棄して解決を進める。
+function armKillEscalation(
+  childProc: childProcess.ChildProcess,
+  isRunning: () => boolean,
+): ReturnType<typeof setTimeout> {
+  return setTimeout(() => {
+    if (isRunning()) {
+      killProcessTree(childProc, "SIGKILL");
+    }
+    childProc.stdout?.destroy();
+    childProc.stderr?.destroy();
+  }, 5_000);
+}
 
 // Node reports `code === null` when the shell was killed (timeout, user cancel).
 // GUI の status 判定は /失敗|タイムアウト|停止/ で failed に、バックグラウンド で background に分流する。
@@ -20,11 +44,13 @@ function getCompletionStatus(
   signal: NodeJS.Signals | null,
   timedOut: boolean,
   stopped: boolean,
+  timeoutMs: number,
 ): CommandCompletion {
   if (timedOut) {
+    const duration = formatDuration(timeoutMs);
     return {
       succeeded: false,
-      status: `コマンドが${DEFAULT_TOOL_TIMEOUT_MS / 60_000}分でタイムアウトして停止`,
+      status: `コマンドが${duration}でタイムアウトして停止`,
       reason: "タイムアウトして停止",
     };
   }
@@ -74,8 +100,101 @@ function getShellCommand(command: string): { shell: string; args: string[] } {
   }
 }
 
+function getOptionalNumberArg(
+  args: Record<string, unknown> | undefined,
+  argName: string,
+): number | undefined {
+  const value = args?.[argName];
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  const num = typeof value === "string" ? Number(value) : value;
+  if (typeof num !== "number" || !Number.isFinite(num)) {
+    throw new Error(
+      `Argument \`${argName}\` must be a finite number (type number)`,
+    );
+  }
+  return Math.floor(num);
+}
+
+function getTimeoutMs(args: Record<string, unknown>): number {
+  const seconds = getOptionalNumberArg(args, "timeoutSeconds");
+  if (seconds === undefined) {
+    return DEFAULT_TOOL_TIMEOUT_MS;
+  }
+  const clamped = Math.min(
+    Math.max(seconds, MIN_TIMEOUT_SECONDS),
+    MAX_TIMEOUT_SECONDS,
+  );
+  return clamped * 1_000;
+}
+
+/** 表示用の時間表記（60秒以上で分数割切なら「N分」、それ以外は「N秒」） */
+function formatDuration(ms: number): string {
+  const seconds = Math.round(ms / 1_000);
+  return seconds >= 60 && seconds % 60 === 0
+    ? `${seconds / 60}分`
+    : `${seconds}秒`;
+}
+
+/** includePattern を実行前にコンパイル。不正指定ならコマンドを実行せずに失敗させる */
+function compileIncludePattern(pattern: unknown): RegExp | undefined {
+  if (typeof pattern !== "string" || !pattern.trim()) {
+    return undefined;
+  }
+  try {
+    return new RegExp(pattern);
+  } catch {
+    throw new ContinueError(
+      ContinueErrorReason.SearchExecutionFailed,
+      `includePattern が無効な正規表現です: ${pattern}`,
+    );
+  }
+}
+
+/** LLM へ返す出力に includePattern → tailLines → maxOutputBytes の順で絞込みを適用 */
+function filterOutput(
+  output: string,
+  includeRegex: RegExp | undefined,
+  tailLines: number | undefined,
+  maxOutputBytes: number,
+): string {
+  let lines = output.split("\n");
+  // 末尾改行による空要素を除外し、tailLines の行数勘定を正確にする
+  if (lines.length > 1 && lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+  const notes: string[] = [];
+
+  if (includeRegex) {
+    lines = lines.filter((line) => includeRegex.test(line));
+    if (lines.length === 0) {
+      return "[includePattern に一致する行はありません]";
+    }
+  }
+
+  if (tailLines !== undefined && lines.length > tailLines) {
+    notes.unshift(
+      `[末尾${tailLines}行を表示(${lines.length - tailLines}行省略)]`,
+    );
+    lines = lines.slice(-tailLines);
+  }
+
+  let content = lines.join("\n");
+  if (Buffer.byteLength(content, "utf8") > maxOutputBytes) {
+    // テストログ等で重要なのは末尾なので、末尾を保持して先頭を切り捨てる
+    content = Buffer.from(content, "utf8")
+      .subarray(-maxOutputBytes)
+      .toString("utf8");
+    notes.unshift("[出力が大きいため末尾を保持し先頭を切り捨て]");
+  }
+
+  return notes.length ? `${notes.join("\n")}\n${content}` : content;
+}
+
 import { fileURLToPath } from "node:url";
 import { ToolImpl } from ".";
+import { resolveInputPath } from "../../util/pathResolver";
 import {
   isProcessBackgrounded,
   isStopRequested,
@@ -152,16 +271,39 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
   const waitForCompletion =
     getBooleanArg(args, "waitForCompletion", false) ?? true;
 
+  const timeoutMs = getTimeoutMs(args);
+  const timeoutMsg = `\n[タイムアウト: ${formatDuration(timeoutMs)}経過しました]\n`;
+  const includeRegex = compileIncludePattern(args?.includePattern);
+  const tailLines = getOptionalNumberArg(args, "tailLines");
+  const maxOutputBytes =
+    getOptionalNumberArg(args, "maxOutputBytes") ?? DEFAULT_MAX_OUTPUT_BYTES;
+
   const ideInfo = await extras.ide.getIdeInfo();
   const toolCallId = extras.toolCallId || "";
 
   if (LOCAL_ONLY.includes(ideInfo.remoteName)) {
+    // workingDir は呼び出しごとに解決する（セッション間で cwd は覚えない設計のまま明示指定のみ許容）
+    let cwd: string;
+    const workingDir = args?.workingDir as string | undefined;
+    if (workingDir?.trim()) {
+      const resolved = await resolveInputPath(extras.ide, workingDir);
+      // resolveInputPath は絶対/チルダ/file:// の存在確認をしないため、ここで確認する
+      // （存在しない cwd だと spawn が分かりにくい ENOENT で落ちる）
+      if (!resolved || !(await extras.ide.fileExists(resolved.uri))) {
+        throw new ContinueError(
+          ContinueErrorReason.DirectoryNotFound,
+          `workingDir「${workingDir}」を解決できませんでした`,
+        );
+      }
+      cwd = fileURLToPath(resolved.uri);
+    } else {
+      const workspaceDirs = await extras.ide.getWorkspaceDirs();
+      cwd = resolveWorkingDirectory(workspaceDirs);
+    }
+
     // For streaming output
     if (extras.onPartialOutput) {
       try {
-        const workspaceDirs = await extras.ide.getWorkspaceDirs();
-        const cwd = resolveWorkingDirectory(workspaceDirs);
-
         return new Promise((resolve, reject) => {
           let terminalOutput = "";
           let timedOut = false;
@@ -213,7 +355,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             timeoutId = setTimeout(() => {
               if (isRunning()) {
                 timedOut = true;
-                terminalOutput += "\n[タイムアウト: 10分経過しました]\n";
+                terminalOutput += timeoutMsg;
 
                 // Update UI with timeout message
                 if (extras.onPartialOutput) {
@@ -230,17 +372,11 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                   });
                 }
 
-                // Try graceful termination first
+                // Try graceful termination first, then escalate after grace period
                 killProcessTree(childProc, "SIGTERM");
-
-                // Force kill after 5 seconds if still running
-                sigkillTimeoutId = setTimeout(() => {
-                  if (isRunning()) {
-                    killProcessTree(childProc, "SIGKILL");
-                  }
-                }, 5_000);
+                sigkillTimeoutId = armKillEscalation(childProc, isRunning);
               }
-            }, DEFAULT_TOOL_TIMEOUT_MS);
+            }, timeoutMs);
           }
 
           childProc.stdout?.on("data", (data) => {
@@ -340,13 +476,19 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               signal,
               timedOut,
               childProc.killed || isStopRequested(childProc),
+              timeoutMs,
             );
             if (waitForCompletion) {
               resolve([
                 {
                   name: "端末",
                   description: "端末コマンド出力",
-                  content: terminalOutput,
+                  content: filterOutput(
+                    terminalOutput,
+                    includeRegex,
+                    tailLines,
+                    maxOutputBytes,
+                  ),
                   status: completion.status,
                 },
               ]);
@@ -400,9 +542,6 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
       }
     } else {
       // Fallback to non-streaming for older clients
-      const workspaceDirs = await extras.ide.getWorkspaceDirs();
-      const cwd = resolveWorkingDirectory(workspaceDirs);
-
       if (waitForCompletion) {
         // Standard execution, waiting for completion
         try {
@@ -442,19 +581,13 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               timeoutId = setTimeout(() => {
                 if (isRunning()) {
                   timedOut = true;
-                  stderr += "\n[タイムアウト: 10分経過しました]\n";
+                  stderr += timeoutMsg;
 
-                  // Try graceful termination first
+                  // Try graceful termination first, then escalate after grace period
                   killProcessTree(childProc, "SIGTERM");
-
-                  // Force kill after 5 seconds if still running
-                  sigkillTimeoutId = setTimeout(() => {
-                    if (isRunning()) {
-                      killProcessTree(childProc, "SIGKILL");
-                    }
-                  }, 5_000);
+                  sigkillTimeoutId = armKillEscalation(childProc, isRunning);
                 }
-              }, DEFAULT_TOOL_TIMEOUT_MS);
+              }, timeoutMs);
 
               childProc.stdout?.on("data", (data) => {
                 stdout += getDecodedOutput(data);
@@ -485,6 +618,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                   signal,
                   timedOut,
                   childProc.killed || isStopRequested(childProc),
+                  timeoutMs,
                 );
                 if (completion.succeeded) {
                   resolve({ stdout, stderr });
@@ -523,7 +657,12 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             {
               name: "端末",
               description: "端末コマンドの出力",
-              content: output.stdout ?? "",
+              content: filterOutput(
+                output.stdout ?? "",
+                includeRegex,
+                tailLines,
+                maxOutputBytes,
+              ),
               status: status,
             },
           ];
@@ -533,7 +672,12 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             {
               name: "端末",
               description: "端末コマンドの出力",
-              content: error.stderr ?? error.toString(),
+              content: filterOutput(
+                error.stderr ?? error.toString(),
+                includeRegex,
+                tailLines,
+                maxOutputBytes,
+              ),
               status: status,
             },
           ];

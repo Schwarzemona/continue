@@ -7,7 +7,13 @@ import {
 } from "./processTerminalStates";
 
 vi.mock("node:child_process", () => ({
-  spawn: vi.fn(() => ({ once: vi.fn() })),
+  spawn: vi.fn(() => ({
+    once: vi.fn((event: string, cb: () => void) => {
+      if (event === "close") {
+        cb();
+      }
+    }),
+  })),
 }));
 
 function createMockChildProcess(pid?: number): ChildProcess {
@@ -73,22 +79,28 @@ describe("killProcessTree", () => {
     expect(spawn).not.toHaveBeenCalled();
   });
 
-  it("issues taskkill before killing the parent on Windows", () => {
+  it("kills the parent only as a fallback after taskkill completes", () => {
     const childProc = createMockChildProcess(4321);
-    const killOrder: string[] = [];
-    vi.mocked(spawn).mockImplementationOnce(() => {
-      killOrder.push("taskkill");
-      return { once: vi.fn() } as never;
-    });
-    childProc.kill = vi.fn(() => {
-      killOrder.push("kill");
-      return true;
-    });
+    let onKillerClose: (() => void) | undefined;
+    vi.mocked(spawn).mockImplementationOnce(
+      () =>
+        ({
+          once: vi.fn((event: string, cb: () => void) => {
+            if (event === "close") {
+              onKillerClose = cb;
+            }
+          }),
+        }) as never,
+    );
 
     withPlatform("win32", () => killProcessTree(childProc, "SIGTERM"));
 
-    // taskkill は生存中の親からプロセスツリーを列挙するため、kill より先でなければならない
-    expect(killOrder).toEqual(["taskkill", "kill"]);
+    // taskkill が列挙する前に親を kill すると孫を列挙できず遗跡するため、未完了では kill してはならない
+    expect(childProc.kill).not.toHaveBeenCalled();
+
+    // taskkill 完了後も親が生きていれば直接 kill にフォールバックする
+    onKillerClose?.();
+    expect(childProc.kill).toHaveBeenCalledWith("SIGTERM");
   });
 });
 
