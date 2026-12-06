@@ -121,7 +121,7 @@ function InputToolbar(props: InputToolbarProps) {
                   <ToolTip place="top" content="画像を添付">
                     <HoverItem className="">
                       <PhotoIcon
-                        className="h-4 w-4 text-green-600 hover:brightness-125"
+                        className="success h-4 w-4 hover:brightness-125"
                         onClick={(e) => {
                           fileInputRef.current?.click();
                         }}
@@ -133,7 +133,7 @@ function InputToolbar(props: InputToolbarProps) {
             {props.toolbarOptions?.hideAddContext || (
               <ToolTip place="top" content="コンテキストを添付">
                 <HoverItem onClick={props.onAddContextItem}>
-                  <AtSymbolIcon className="h-4 w-4 text-blue-600 hover:brightness-125" />
+                  <AtSymbolIcon className="info h-4 w-4 hover:brightness-125" />
                 </HoverItem>
               </ToolTip>
             )}
@@ -156,7 +156,7 @@ function InputToolbar(props: InputToolbarProps) {
                   content={hasReasoningEnabled ? "推論が有効" : "推論が無効"}
                 >
                   {hasReasoningEnabled ? (
-                    <LightBulbIconOutline className="h-4 w-4 text-yellow-600" />
+                    <LightBulbIconOutline className="warning h-4 w-4" />
                   ) : (
                     <LightBulbIconSolid className="h-4 w-4 hover:brightness-150" />
                   )}

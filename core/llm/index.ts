@@ -219,9 +219,6 @@ export abstract class BaseLLM implements ILLM {
     // Use @continuedev/llm-info package to autodetect certain parameters
     const llmInfo = findLlmInfo(this.model, this.underlyingProviderName);
 
-    const templateType =
-      options.template ?? autodetectTemplateType(options.model);
-
     this.title = options.title;
     this.uniqueId = options.uniqueId ?? "None";
     this.baseAgentSystemMessage = options.baseAgentSystemMessage;
@@ -245,7 +242,7 @@ export abstract class BaseLLM implements ILLM {
     };
     this.requestOptions = options.requestOptions;
     this.promptTemplates = {
-      ...autodetectPromptTemplates(options.model, templateType),
+      ...autodetectPromptTemplates(),
       ...options.promptTemplates,
     };
     this.templateMessages =

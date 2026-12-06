@@ -1,5 +1,4 @@
 import { LLMOptions } from "../../index.js";
-import { osModelsEditPrompt } from "../templates/edit.js";
 
 import OpenAI from "./OpenAI.js";
 
@@ -31,9 +30,6 @@ class ClawRouter extends OpenAI {
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "http://localhost:1337/v1/",
     model: "blockrun/auto",
-    promptTemplates: {
-      edit: osModelsEditPrompt,
-    },
     useLegacyCompletionsEndpoint: false,
   };
 

@@ -12,7 +12,6 @@ import { autodetectTemplateType } from "./autodetect.js";
 import {
   addSpaceToAnyEmptyMessages,
   chatMessageIsEmpty,
-  isUserOrToolMsg,
   messageHasToolCallId,
 } from "./messages.js";
 
@@ -61,13 +60,7 @@ function asyncEncoderForModel(modelName: string): AsyncEncoder {
     return new NonWorkerAsyncEncoder(encoding);
   }
 
-  const modelType = autodetectTemplateType(modelName);
-  if (!modelType || modelType === "none") {
-    // Right now there is a problem packaging js-tiktoken in workers. Until then falling back
-    // Cannot find package 'js-tiktoken' imported from /Users/nate/gh/continuedev/continue/extensions/vscode/out/tiktokenWorkerPool.mjs
-    // return gptAsyncEncoder;
-    return llamaAsyncEncoder;
-  }
+  // js-tiktoken を worker に同梱する問題が解消するまで、全モデルで llama トークナイザにフォールバックする
   return llamaAsyncEncoder;
 }
 

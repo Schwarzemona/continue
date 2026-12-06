@@ -7,6 +7,7 @@ import { BaseLLM } from ".";
 import { DEFAULT_CONTEXT_LENGTH } from "./constants";
 import { LLMClasses } from "./llms";
 import { LLMLogger } from "./logger";
+import { gptEditPrompt } from "./templates/edit/gpt.js";
 
 class DummyLLM extends BaseLLM {
   static providerName = "openai";
@@ -69,7 +70,8 @@ describe("BaseLLM", () => {
       expect(instance.contextLength).toBe(1024);
       expect(instance.completionOptions.maxTokens).toBe(150);
       expect(instance.requestOptions).toEqual({});
-      expect(instance.promptTemplates).toEqual({});
+      // このフォークでは編集テンプレートが常に gptEditPrompt に統一される（options.promptTemplates で上書き可能）
+      expect(instance.promptTemplates).toEqual({ edit: gptEditPrompt });
       expect(instance.templateMessages).toEqual(templatMessagesFunction);
       expect(instance.logger).toBe(llmLogger);
       expect(instance.apiKey).toBe("testApiKey");

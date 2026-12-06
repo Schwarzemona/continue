@@ -20,8 +20,7 @@ import {
 import { streamDiff } from "../diff/streamDiff";
 import { streamLines } from "../diff/util";
 import { getSystemMessageWithRules } from "../llm/rules/getSystemMessageWithRules";
-import { gptEditPrompt } from "../llm/templates/edit";
-import { defaultApplyPrompt } from "../llm/templates/edit/gpt";
+import { defaultApplyPrompt, gptEditPrompt } from "../llm/templates/edit/gpt";
 import { findLast } from "../util/findLast";
 
 import { recursiveStream } from "./recursiveStream";

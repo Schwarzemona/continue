@@ -260,6 +260,7 @@ core/promptFiles/getPromptFiles.ts
 core/promptFiles/initPrompt.ts
 core/protocol/core.ts
 core/protocol/ide.ts
+core/protocol/ideWebview.ts
 core/protocol/messenger/index.ts
 core/protocol/messenger/messageIde.ts
 core/protocol/messenger/reverseMessageIde.ts
@@ -363,6 +364,8 @@ extensions/vscode/e2e/selectors/GUI.selectors.ts
 extensions/vscode/e2e/tests/Autocomplete.test.ts
 extensions/vscode/e2e/tests/Edit.test.ts
 extensions/vscode/e2e/tests/KeyboardShortcuts.test.ts
+extensions/vscode/media/icon.png
+extensions/vscode/media/sidebar-icon.png
 extensions/vscode/package-lock.json
 extensions/vscode/package.json
 extensions/vscode/README.md
@@ -725,6 +728,7 @@ SECURITY.md
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
+.continue/rules/git.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md
@@ -975,6 +979,7 @@ extensions/intellij/src/testIntegration/kotlin/com/github/continuedev/continuein
 extensions/intellij/src/testIntegration/kotlin/com/github/continuedev/continueintellijextension/test-continue/
 extensions/intellij/testdata/rename/ (2)
 extensions/vscode/ (3)
+extensions/vscode/media/ (4)
 extensions/vscode/src/extension/
 gui/ (2)
 gui/src/components/
@@ -1008,6 +1013,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
+.continue/rules/git.md
 .continue/rules/llm-specificity.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
@@ -1049,6 +1055,8 @@ extensions/vscode/continue_tutorial.py
 extensions/vscode/CONTRIBUTING.md
 extensions/vscode/manual-testing/config.yaml
 extensions/vscode/manual-testing/README.md
+extensions/vscode/media/icon.png
+extensions/vscode/media/sidebar-icon.png
 extensions/vscode/NOTICE.txt
 extensions/vscode/package-lock.json
 extensions/vscode/package.json

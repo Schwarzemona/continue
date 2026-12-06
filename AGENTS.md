@@ -28,7 +28,7 @@ copyright: © 2026 Schwarzemona All rights reserved.
 - 通知: `npm run fork:notice`（通知マーカーの一括付与）/ `fork:notice:check`（整合検査）/ `fork:notice:md`（`FORK_CHANGES.md`の再生成）。実装は`scripts/fork-notice.mjs`
 - リント: ESLintは`core`・`gui`・`extensions/vscode`の各ディレクトリで実行（`npm run lint`、coreとvscodeは`lint:fix`）
 - テストは対象ディレクトリで実行する:
-  - `core`: `npm test`（Jest）と `npm run vitest`（Vitest）の両方を使う
+  - `core`: `npm test`（Jest、`npx jest`では実行できない）と `npm run vitest`（Vitest）の両方を使う
   - `gui`: `npm test`（Vitest + Testing Library）
   - `extensions/vscode`: `npm run e2e:all`（VS Code e2e）
   - `packages/*`: `npm test`（vitest または jest のいずれか）。`packages/openai-adapters` の `npm test` は vitest が watch モードで起動するため、単発実行は `npx vitest run` を使う

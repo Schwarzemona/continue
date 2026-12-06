@@ -7,11 +7,11 @@ const gptInsertionEditPrompt: PromptTemplateFunction = (_, otherData) => {
     ${otherData.prefix}[BLANK]${otherData.codeToEdit}${otherData.suffix}
     \`\`\`
 
-    Above is the file of code that the user is currently editing in. Their cursor is located at the "[BLANK]". They have requested that you fill in the "[BLANK]" with code that satisfies the following request:
+    上記は、ユーザーが現在編集しているファイルのコードです。ユーザーのカーソルは「[BLANK]」の位置にあります。ユーザーは、「[BLANK]」を以下のリクエストを満たすコードで埋めることを求めています：
 
     "${otherData.userInput}"
 
-    Please generate this code. Your output will be only the code that should replace the "[BLANK]", without repeating any of the prefix or suffix, without any natural language explanation, and without messing up indentation. Here is the code that will replace the "[BLANK]":`;
+    このコードを生成してください。出力は「[BLANK]」を置き換えるコードのみとしてください。前置部分や後置部分を繰り返したり、自然言語による説明を加えたり、インデントを崩したりしてはいけません。以下が「[BLANK]」を置き換えるコードです：`;
 };
 
 const gptFullFileEditPrompt: PromptTemplateFunction = (_, otherData) => {
@@ -20,11 +20,11 @@ const gptFullFileEditPrompt: PromptTemplateFunction = (_, otherData) => {
     ${otherData.codeToEdit}
     \`\`\`
 
-    Please rewrite the above file to address the following request:
+    上記のファイルを、以下のリクエストに対応するように書き直してください：
 
     ${otherData.userInput}
 
-    You should rewrite the entire file without any natural language explanation. DO NOT surround the code in a code block and DO NOT explain yourself.`;
+    ファイル全体を、自然言語による説明なしで書き直してください。コードをコードブロックで囲んだり、解説を加えたりしてはいけません。`;
 };
 
 export const gptEditPrompt: PromptTemplateFunction = (history, otherData) => {
@@ -38,12 +38,12 @@ export const gptEditPrompt: PromptTemplateFunction = (history, otherData) => {
   }
 
   const paragraphs = [
-    "The user has requested a section of code in a file to be rewritten.",
+    "ユーザーは、ファイル内のコードの一区間を書き換えることを求めています。",
   ];
 
   if (otherData.prefix?.trim().length > 0) {
     paragraphs.push(dedent`
-        This is the prefix of the file:
+        これはファイルの前置部分です：
         \`\`\`${otherData.language}
         ${otherData.prefix}
         \`\`\``);
@@ -51,23 +51,23 @@ export const gptEditPrompt: PromptTemplateFunction = (history, otherData) => {
 
   if (otherData.suffix?.trim().length > 0) {
     paragraphs.push(dedent`
-        This is the suffix of the file:
+        これはファイルの後置部分です：
         \`\`\`${otherData.language}
         ${otherData.suffix}
         \`\`\``);
   }
 
   paragraphs.push(dedent`
-        This is the code to rewrite:
+        これは書き換えるべきコードです：
         \`\`\`${otherData.language}
         ${otherData.codeToEdit}
         \`\`\`
 
-        The user's request is: "${otherData.userInput}"
-        
-        DO NOT output any natural language, only output the code changes.
+        ユーザーのリクエストは次の通りです： "${otherData.userInput}"
 
-        Here is the rewritten code:`);
+        自然言語を出力してはいけません。コードの変更のみを出力してください。
+
+        以下が書き換え後のコードです：`);
 
   return paragraphs.join("\n\n");
 };
@@ -76,28 +76,19 @@ export const defaultApplyPrompt: PromptTemplateFunction = (
   _history,
   otherData,
 ) => {
-  return [
-    {
-      role: "user",
-      content: dedent`
-        ORIGINAL CODE:
-        \`\`\`
-        ${otherData.original_code}
-        \`\`\`
+  return dedent`
+    元のコード：
+    \`\`\`
+    ${otherData.original_code}
+    \`\`\`
 
-        SUGGESTED EDIT:
-        \`\`\`
-        ${otherData.new_code}
-        \`\`\`
+    提案された編集：
+    \`\`\`
+    ${otherData.new_code}
+    \`\`\`
 
-        Apply the SUGGESTED EDIT to the ORIGINAL CODE. Output the complete modified file.
-        - Output ONLY code. Do NOT explain, summarize, or describe changes.
-        - Leave existing comments in place unless changes require modifying them.
-        - Preserve all unchanged code exactly as-is.`,
-    },
-    {
-      role: "assistant",
-      content: `\`\`\`\n`,
-    },
-  ];
+    提案された編集を元のコードに適用し、修正後の完全なファイルを出力してください。
+    - コードのみを出力してください。説明、要約、変更の説明はしないでください。
+    - 変更のために修正が必要な場合を除き、既存のコメントはそのまま残してください。
+    - 変更のないコードはすべてそのまま完全に保持してください。`;
 };
