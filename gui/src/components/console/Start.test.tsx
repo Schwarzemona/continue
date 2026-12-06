@@ -37,7 +37,7 @@ describe("Start", () => {
     ).toBe(true);
   });
 
-  it("送信ペイロードと内部設定を分けて表示する", () => {
+  it("送信内容と内部設定を分けて表示する", () => {
     const { container } = render(<Start item={baseStart} />);
 
     const payloadLabel = screen.getByText("送信内容");
