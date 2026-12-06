@@ -56,15 +56,17 @@ export const runTerminalCommandTool: Tool = {
         },
         workingDir: {
           type: "string",
-          description: "コマンドを実行するディレクトリ。",
+          description:
+            "コマンドを実行するディレクトリ。省略時はワークスペースルート。",
         },
         includePattern: {
           type: "string",
-          description: "結果から残す正規表現。",
+          description:
+            "実行結果からこの正規表現パターンに一致のみ返すようにします。",
         },
         tailLines: {
           type: "number",
-          description: "結果から残す末尾の行数。",
+          description: "実行結果からこの末尾の行数のみ返すようにします。",
         },
         //maxOutputBytes: {
         //  type: "number",
