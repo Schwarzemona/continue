@@ -22,6 +22,16 @@ export const getBaseToolDefinitions = () => [
   toolDefinitions.countLinesTool,
   toolDefinitions.runTerminalCommandTool,
   toolDefinitions.getErrorsTool,
+  toolDefinitions.gitStatusTool,
+  toolDefinitions.gitLogTool,
+  toolDefinitions.gitDiffTool,
+  toolDefinitions.gitShowTool,
+  toolDefinitions.gitBranchTool,
+  toolDefinitions.gitCheckoutTool,
+  toolDefinitions.gitCommitTool,
+  toolDefinitions.gitPullTool,
+  toolDefinitions.gitPushTool,
+  toolDefinitions.fetchUrlContentTool,
   toolDefinitions.createRuleBlock,
 ];
 
@@ -40,7 +50,6 @@ export const getConfigDependentToolDefinitions = async (
       toolDefinitions.viewDiffTool,
       toolDefinitions.codebaseTool,
       toolDefinitions.searchWebTool,
-      toolDefinitions.fetchUrlContentTool,
     );
   }
 

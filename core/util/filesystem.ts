@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { exec } from "node:child_process";
 import * as fs from "node:fs";
 
 import { fileURLToPath } from "node:url";
@@ -304,7 +305,18 @@ class FileSystemIde implements IDE {
   }
 
   async subprocess(command: string, cwd?: string): Promise<[string, string]> {
-    return ["", ""];
+    return await new Promise((resolve) => {
+      exec(
+        command,
+        {
+          cwd: cwd ?? this.workspaceDir,
+          env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+          windowsHide: true,
+          maxBuffer: 10 * 1024 * 1024,
+        },
+        (_error, stdout, stderr) => resolve([stdout, stderr]),
+      );
+    });
   }
 }
 

@@ -26,6 +26,15 @@ export enum BuiltInToolNames {
   GetErrors = "get_errors",
   ReadFileTail = "read_file_tail",
   ReadGrepFile = "read_grep_file",
+  GitStatus = "git_status",
+  GitLog = "git_log",
+  GitDiff = "git_diff",
+  GitShow = "git_show",
+  GitBranch = "git_branch",
+  GitCheckout = "git_checkout",
+  GitCommit = "git_commit",
+  GitPull = "git_pull",
+  GitPush = "git_push",
 
   // excluded from allTools for now
   ViewRepoMap = "view_repo_map",

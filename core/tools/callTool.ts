@@ -13,6 +13,15 @@ import { createNewFileImpl } from "./implementations/createNewFile";
 import { createRuleBlockImpl } from "./implementations/createRuleBlock";
 import { fetchUrlContentImpl } from "./implementations/fetchUrlContent";
 import { getErrorsImpl } from "./implementations/getErrors";
+import { gitBranchImpl } from "./implementations/gitBranch";
+import { gitCheckoutImpl } from "./implementations/gitCheckout";
+import { gitCommitImpl } from "./implementations/gitCommit";
+import { gitDiffImpl } from "./implementations/gitDiff";
+import { gitLogImpl } from "./implementations/gitLog";
+import { gitPullImpl } from "./implementations/gitPull";
+import { gitPushImpl } from "./implementations/gitPush";
+import { gitShowImpl } from "./implementations/gitShow";
+import { gitStatusImpl } from "./implementations/gitStatus";
 import { fileGlobSearchImpl } from "./implementations/globSearch";
 import { grepFileImpl } from "./implementations/grepFile";
 import { grepSearchImpl } from "./implementations/grepSearch";
@@ -218,6 +227,24 @@ export async function callBuiltInTool(
       return await readFileTailImpl(args, extras);
     case BuiltInToolNames.ReadGrepFile:
       return await readGrepFileImpl(args, extras);
+    case BuiltInToolNames.GitShow:
+      return await gitShowImpl(args, extras);
+    case BuiltInToolNames.GitStatus:
+      return await gitStatusImpl(args, extras);
+    case BuiltInToolNames.GitLog:
+      return await gitLogImpl(args, extras);
+    case BuiltInToolNames.GitDiff:
+      return await gitDiffImpl(args, extras);
+    case BuiltInToolNames.GitBranch:
+      return await gitBranchImpl(args, extras);
+    case BuiltInToolNames.GitCheckout:
+      return await gitCheckoutImpl(args, extras);
+    case BuiltInToolNames.GitCommit:
+      return await gitCommitImpl(args, extras);
+    case BuiltInToolNames.GitPull:
+      return await gitPullImpl(args, extras);
+    case BuiltInToolNames.GitPush:
+      return await gitPushImpl(args, extras);
     case BuiltInToolNames.GetErrors:
       return await getErrorsImpl(args, extras);
     case BuiltInToolNames.GrepSearch:
