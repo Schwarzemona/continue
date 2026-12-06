@@ -200,6 +200,7 @@ core/edit/searchAndReplace/findAndReplaceUtils.ts
 core/edit/searchAndReplace/multiEditValidation.ts
 core/edit/searchAndReplace/performReplace.ts
 core/edit/searchAndReplace/validateArgs.ts
+core/edit/streamDiffLines.ts
 core/index.d.ts
 core/indexing/chunk/code.ts
 core/indexing/CodebaseIndexer.test.ts
@@ -216,6 +217,8 @@ core/indexing/refreshIndex.ts
 core/indexing/walkDir.test.ts
 core/indexing/walkDir.ts
 core/llm/asyncEncoder.test.ts
+core/llm/autodetect.ts
+core/llm/autodetect.vitest.ts
 core/llm/countTokens.ts
 core/llm/defaultSystemMessages.ts
 core/llm/index.test.ts
@@ -224,24 +227,33 @@ core/llm/llms/Anthropic.ts
 core/llm/llms/Anthropic.vitest.ts
 core/llm/llms/Asksage.ts
 core/llm/llms/Bedrock.ts
+core/llm/llms/ClawRouter.ts
 core/llm/llms/CometAPI.ts
+core/llm/llms/Deepseek.ts
 core/llm/llms/gemini-types.ts
 core/llm/llms/Gemini.ts
 core/llm/llms/index.ts
+core/llm/llms/LlamaStack.ts
 core/llm/llms/llmTestHarness.ts
+core/llm/llms/Mistral.ts
 core/llm/llms/Mock.ts
+core/llm/llms/Moonshot.ts
 core/llm/llms/Ollama.ts
 core/llm/llms/OpenAI.ts
 core/llm/llms/OpenAI.vitest.ts
+core/llm/llms/OpenRouter.ts
 core/llm/llms/SageMaker.ts
+core/llm/llms/SiliconFlow.ts
+core/llm/llms/TARS.ts
 core/llm/llms/test-utils/openai-test-utils.ts
 core/llm/llms/WatsonX.ts
 core/llm/logFormatter.ts
 core/llm/openaiTypeConverters.ts
 core/llm/rules/getSystemMessageWithRules.ts
 core/llm/rules/rules-utils.ts
+core/llm/templates/chat.test.ts
 core/llm/templates/chat.ts
-core/llm/templates/edit.ts
+core/llm/templates/edit/gpt.ts
 core/llm/toolSupport.test.ts
 core/llm/toolSupport.ts
 core/llm/utils/retry.ts
@@ -834,6 +846,8 @@ core/continueServer/stubs/
 core/data/ (2)
 core/deploy/
 core/indexing/docs/crawlers/
+core/llm/templates/
+core/llm/templates/edit/ (2)
 core/nextEdit/context/
 core/util/
 docs-site/ (8)

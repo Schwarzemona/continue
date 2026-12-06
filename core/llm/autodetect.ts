@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ModelCapability, ModelDescription, TemplateType } from "../index.js";
 import { NEXT_EDIT_MODELS } from "./constants.js";
 
