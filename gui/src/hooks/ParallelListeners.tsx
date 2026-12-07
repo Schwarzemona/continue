@@ -22,6 +22,7 @@ import { setTTSActive } from "../redux/slices/uiSlice";
 
 import { modelSupportsReasoning } from "core/llm/autodetect";
 import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts";
+import { toggleHistorySidebar } from "../pages/gui/historySidebar";
 import { cancelStream } from "../redux/thunks/cancelStream";
 import { handleApplyStateUpdate } from "../redux/thunks/handleApplyStateUpdate";
 import { loadSession, refreshSessionMetadata } from "../redux/thunks/session";
@@ -248,6 +249,10 @@ function ParallelListeners() {
 
   useWebviewListener("setTTSActive", async (status) => {
     dispatch(setTTSActive(status));
+  });
+
+  useWebviewListener("toggleHistorySidebar", async () => {
+    toggleHistorySidebar();
   });
 
   useWebviewListener("addContextItem", async (data) => {

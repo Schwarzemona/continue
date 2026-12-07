@@ -16,6 +16,8 @@ type LocalStorageTypes = {
   shownProfilesIntroduction: boolean;
   disableIndexing: boolean;
   hasDismissedDeprecationBanner: boolean;
+  historySidebarOpen: boolean;
+  historySidebarWidth: number;
 };
 
 export enum LocalStorageKey {

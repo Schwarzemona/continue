@@ -425,7 +425,7 @@ const getCommandsMap: (
       }
     },
     "continue.viewHistory": () => {
-      vscode.commands.executeCommand("continue.navigateTo", "/history", true);
+      void sidebar.webviewProtocol.request("toggleHistorySidebar", undefined);
     },
     "continue.focusContinueSessionId": async (
       sessionId: string | undefined,
