@@ -132,6 +132,12 @@ export function Chat() {
     return isJetBrains();
   }, []);
 
+  // 最新の圧縮サマリー位置を一度だけ算出(アイテム毎の再計算=O(n^2)を避ける)
+  const latestSummaryIndex = useMemo(
+    () => findLatestSummaryIndex(history),
+    [history],
+  );
+
   useAutoScroll(stepsDivRef, history);
 
   useEffect(() => {
@@ -274,8 +280,6 @@ export function Chat() {
         toolCallStates,
       } = item;
 
-      // Calculate once for the entire function
-      const latestSummaryIndex = findLatestSummaryIndex(history);
       const isBeforeLatestSummary =
         latestSummaryIndex !== -1 && index < latestSummaryIndex;
 
@@ -294,7 +298,11 @@ export function Chat() {
               inputId={message.id}
             />
             {/* cutoff はどの role も取り得るため、summary キャリアなら描画する */}
-            <ConversationSummary item={item} index={index} />
+            <ConversationSummary
+              item={item}
+              index={index}
+              latestSummaryIndex={latestSummaryIndex}
+            />
           </>
         );
       }
@@ -302,7 +310,13 @@ export function Chat() {
       if (message.role === "tool") {
         // tool 内容は親 assistant の ToolCallDiv が描画するため、
         // summary キャリアとなった場合のみ表示する
-        return <ConversationSummary item={item} index={index} />;
+        return (
+          <ConversationSummary
+            item={item}
+            index={index}
+            latestSummaryIndex={latestSummaryIndex}
+          />
+        );
       }
 
       if (message.role === "assistant") {
@@ -345,7 +359,13 @@ export function Chat() {
         const thinkingContent = renderChatMessage(message);
         if (!thinkingContent?.trim()) {
           // 中身が空でも summary キャリアにはなり得る
-          return <ConversationSummary item={item} index={index} />;
+          return (
+            <ConversationSummary
+              item={item}
+              index={index}
+              latestSummaryIndex={latestSummaryIndex}
+            />
+          );
         }
         return (
           <>
@@ -359,7 +379,11 @@ export function Chat() {
                 signature={message.signature}
               />
             </div>
-            <ConversationSummary item={item} index={index} />
+            <ConversationSummary
+              item={item}
+              index={index}
+              latestSummaryIndex={latestSummaryIndex}
+            />
           </>
         );
       }
@@ -385,7 +409,14 @@ export function Chat() {
         </div>
       );
     },
-    [sendInput, isLastUserInput, history, stepsOpen, isStreaming],
+    [
+      sendInput,
+      isLastUserInput,
+      history,
+      stepsOpen,
+      isStreaming,
+      latestSummaryIndex,
+    ],
   );
 
   const showScrollbar = showChatScrollbar ?? true;

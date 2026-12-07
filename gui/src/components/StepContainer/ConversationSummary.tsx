@@ -2,7 +2,6 @@
 import { TrashIcon } from "@heroicons/react/24/outline";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/solid";
 import { ChatHistoryItem } from "core";
-import { findLastIndex } from "core/util/findLast";
 import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { useDeleteCompaction } from "../../util/compactConversation";
@@ -13,6 +12,8 @@ import StyledMarkdownPreview from "../StyledMarkdownPreview";
 interface ConversationSummaryProps {
   item: ChatHistoryItem;
   index: number;
+  /** 最新の圧縮サマリーが存在する history の index(無ければ -1) */
+  latestSummaryIndex: number;
 }
 
 export default function ConversationSummary(props: ConversationSummaryProps) {
@@ -20,14 +21,9 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
   const isLoading = useAppSelector(
     (state) => state.session.compactionLoading[props.index] || false,
   );
-  // cutoff はどの role も取り得るため、境界線は latest summary 自身が付随して描画する
-  const isLatestSummary = useAppSelector(
-    (state) =>
-      findLastIndex(
-        state.session.history,
-        (item) => !!item.conversationSummary,
-      ) === props.index,
-  );
+  // cutoff はどの role も取り得るため、境界線は latest summary 自身が付随して描画する。
+  // 呼出側が算出した latestSummaryIndex を渡すことで、history 全体購読(O(n)/instance)を避ける
+  const isLatestSummary = props.latestSummaryIndex === props.index;
   const deleteCompaction = useDeleteCompaction();
 
   if (!props.item.conversationSummary && !isLoading) {

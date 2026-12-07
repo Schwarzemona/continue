@@ -209,6 +209,33 @@ const REHYPE_PLUGINS: PluggableList = [
   indexCodeBlocks,
 ];
 
+/*
+  react-markdown は非Memoのため、親が再描画されるたびにsource全体に対して
+  unifiedパイプライン(remark→rehype→構文ハイライト)を再実行する。
+  ストリーミング中はhistory購読でこの COMPONENT がトークン毎に再描画されるため、
+  sourceとcomponentsが同じMarkdownサブツリーだけをMemoで遮断する。
+*/
+const MarkdownBody = memo(function MarkdownBody({
+  source,
+  components,
+}: {
+  source: string;
+  components: Components;
+}) {
+  return (
+    <Markdown
+      remarkPlugins={REMARK_PLUGINS}
+      rehypePlugins={REHYPE_PLUGINS}
+      components={components}
+      // 旧実装(remark-rehype@8)は allowDangerousHtml なしで生のHTMLを
+      // 除去していたため、同じ挙動を維持する。
+      skipHtml
+    >
+      {source}
+    </Markdown>
+  );
+});
+
 const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
   props: StyledMarkdownPreviewProps,
 ) {
@@ -369,16 +396,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
       whiteSpace={codeWrapState}
       bgColor={props.useParentBackgroundColor ? "" : vscBackground}
     >
-      <Markdown
-        remarkPlugins={REMARK_PLUGINS}
-        rehypePlugins={REHYPE_PLUGINS}
-        components={components}
-        // 旧実装(remark-rehype@8)は allowDangerousHtml なしで生のHTMLを
-        // 除去していたため、同じ挙動を維持する。
-        skipHtml
-      >
-        {markdownSource}
-      </Markdown>
+      <MarkdownBody source={markdownSource} components={components} />
     </StyledMarkdown>
   );
 });
