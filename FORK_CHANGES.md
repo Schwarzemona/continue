@@ -662,6 +662,7 @@ gui/src/styles/utils.ts
 gui/src/util/compactConversation.ts
 gui/src/util/errorAnalysis.test.ts
 gui/src/util/errorAnalysis.ts
+gui/src/util/localStorage.ts
 gui/src/util/navigation.ts
 gui/src/util/test/render.tsx
 gui/src/util/test/setupTests.ts
@@ -833,6 +834,7 @@ gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/UnifiedTerminal/terminalStatus.ts
+gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
 gui/src/redux/thunks/streamNormalInput.test.ts
