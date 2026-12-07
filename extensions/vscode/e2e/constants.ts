@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// 単位は ms。mocha の timeout() へそのまま渡す値であり、秒へ掛け直す必要はない
 const BASELINE = 15_000;
 
 export const DEFAULT_TIMEOUT = {

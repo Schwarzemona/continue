@@ -300,7 +300,7 @@ describe.skip("GUI Test", () => {
       expect(await statusMessage.getText()).contain(
         "Continue viewed the git diff",
       );
-    }).timeout(DEFAULT_TIMEOUT.MD * 100);
+    }).timeout(DEFAULT_TIMEOUT.XL);
 
     it("should call tool after approval", async () => {
       await GUIActions.toggleToolPolicy(view, "view_diff", 2);
@@ -376,7 +376,7 @@ describe.skip("GUI Test", () => {
       await TestUtils.waitForSuccess(() =>
         GUISelectors.getThreadMessageByText(view, "TEST_SYS_MSG"),
       );
-    }).timeout(DEFAULT_TIMEOUT.XL * 1000);
+    }).timeout(DEFAULT_TIMEOUT.XXLP);
   });
 
   describe("Chat Paths", () => {
@@ -440,7 +440,7 @@ describe.skip("GUI Test", () => {
       );
 
       expect(isInViewport).to.eq(true);
-    }).timeout(DEFAULT_TIMEOUT.XL * 1000);
+    }).timeout(DEFAULT_TIMEOUT.XXLP);
 
     it("Open chat and send message → press arrow up and arrow down to cycle through messages → submit another message → press arrow up and arrow down to cycle through messages", async () => {
       await GUIActions.sendMessage({

@@ -14,7 +14,9 @@ describe("Prompt file", () => {
   let editor: TextEditor;
 
   before(async function () {
-    this.timeout(DEFAULT_TIMEOUT.MD);
+    // disableNextEdit は Continue の activate 完了（ステータスバー項目の出現）を待つため、
+    // coldest な起動でも足りるよう XL（BASELINE * 5）を選ぶ
+    this.timeout(DEFAULT_TIMEOUT.XL);
     await GlobalActions.disableNextEdit();
   });
 
