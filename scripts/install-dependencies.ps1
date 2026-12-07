@@ -99,7 +99,7 @@ Push-Location extensions/vscode
 # This does way too many things inline but is the common denominator between many of the scripts
 npm install
 npm link @continuedev/core
-npm run prepackage
+# npm run prepackage # not required since npm run package has prescript of prepackage
 npm run package
 
 Pop-Location

@@ -40,6 +40,9 @@
     "@semantic-release/npm": "^13.2.0",
     "semantic-release": "^26.0.1"
   },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true
   }

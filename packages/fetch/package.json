@@ -18,6 +18,9 @@
     "https-proxy-agent": "^9.1.0",
     "node-fetch": "^3.3.2"
   },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
   "devDependencies": {
     "@types/follow-redirects": "^1.14.4",
     "@types/node": "^26.6.6",
