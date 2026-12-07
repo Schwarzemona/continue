@@ -6,7 +6,7 @@ import {
 } from "../../autocomplete/snippets/gitDiffCache";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { resolveInputPath } from "../../util/pathResolver";
-import { localPathOrUriToPath } from "../../util/pathToUri";
+import { localPathOrUriToPath, localPathToUri } from "../../util/pathToUri";
 
 /** git 自体の対話(認証プロンプト等)でハングさせないための global 引数 */
 const GIT_GLOBAL_ARGS = ["--no-pager", "-c", "core.quotepath=false"];
@@ -59,6 +59,64 @@ export function assertValidRef(ref: string): string {
     );
   }
   return ref;
+}
+
+/** 改行は許容し、他の制御文字を拒否する */
+export function normalizeCommitMessage(message: string): string {
+  const normalized = message.replace(/\r\n?/g, "\n").trimEnd();
+  if (!normalized.trim()) {
+    throw new ContinueError(
+      ContinueErrorReason.CommandExecutionFailed,
+      "コミットメッセージが空です",
+    );
+  }
+  if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(normalized)) {
+    throw new ContinueError(
+      ContinueErrorReason.CommandExecutionFailed,
+      "コミットメッセージに改行以外の制御文字は使用できません",
+    );
+  }
+  return `${normalized}\n`;
+}
+
+/** .git 内のコミットメッセージ用ファイルパス(git作業ツリーを汚さない) */
+async function getCommitMessageFile(ide: IDE, cwd: string): Promise<string> {
+  const { stdout } = await runGit(
+    ide,
+    ["rev-parse", "--absolute-git-dir"],
+    cwd,
+  );
+  const gitDir = stdout.trim().replace(/\\/g, "/").replace(/\/+$/, "");
+  if (!gitDir) {
+    throw new ContinueError(
+      ContinueErrorReason.CommandExecutionFailed,
+      ".gitディレクトリを解決できませんでした",
+    );
+  }
+  return `${gitDir}/CONTINUE_COMMIT_MSG`;
+}
+
+/**
+ * メッセージはシェル引数へ渡すと引用符と改行で壊れるため、
+ * .git 内のファイルへ書き出して git commit -F で読ませる。
+ */
+export async function commitWithMessageFile(
+  ide: IDE,
+  cwd: string,
+  message: string,
+): Promise<void> {
+  const messageFile = await getCommitMessageFile(ide, cwd);
+  const messageUri = localPathToUri(messageFile);
+  await ide.writeFile(messageUri, normalizeCommitMessage(message));
+  try {
+    await runGit(ide, ["commit", "-F", messageFile], cwd);
+  } finally {
+    try {
+      await ide.removeFile(messageUri);
+    } catch {
+      // 後片付けの失敗はコミット結果へ影響しない
+    }
+  }
 }
 
 const GIT_ERROR_HINTS: [RegExp, string][] = [

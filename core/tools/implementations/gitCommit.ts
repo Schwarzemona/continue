@@ -2,6 +2,7 @@ import { ToolImpl } from ".";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getOptionalStringArg, getStringArg } from "../parseArgs";
 import {
+  commitWithMessageFile,
   gitSummaryItem,
   hasUnmerged,
   invalidateDiffCache,
@@ -79,7 +80,7 @@ export const gitCommitImpl: ToolImpl = async (args, extras) => {
     ];
   }
 
-  await runGit(extras.ide, ["commit", "-m", message], repo.cwd);
+  await commitWithMessageFile(extras.ide, repo.cwd, message);
   invalidateDiffCache(extras.ide);
 
   const { stdout: head } = await runGit(

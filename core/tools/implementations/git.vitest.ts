@@ -3,6 +3,7 @@ import {
   assertValidRef,
   buildGitCommand,
   hasUnmerged,
+  normalizeCommitMessage,
   parsePorcelainStatus,
   quoteGitArg,
   toGitError,
@@ -34,6 +35,21 @@ test("quoteGitArg wraps metacharacters in double quotes on windows", () => {
 test("quoteGitArg rejects newlines", () => {
   expect(() => quoteGitArg("a\nb", false)).toThrow(
     "gitの引数に改行は使用できません",
+  );
+});
+
+test("normalizeCommitMessage keeps newlines and normalizes line endings", () => {
+  expect(
+    normalizeCommitMessage("subject\r\n\r\n- bullet one\r\n- bullet two\r\n"),
+  ).toBe("subject\n\n- bullet one\n- bullet two\n");
+});
+
+test("normalizeCommitMessage rejects empty messages and control characters", () => {
+  expect(() => normalizeCommitMessage("  \n \n")).toThrow(
+    "コミットメッセージが空です",
+  );
+  expect(() => normalizeCommitMessage("feat: a\x00b")).toThrow(
+    "コミットメッセージに改行以外の制御文字は使用できません",
   );
 });
 

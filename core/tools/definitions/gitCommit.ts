@@ -12,21 +12,21 @@ export const gitCommitTool: Tool = {
   group: BUILT_IN_GROUP_NAME,
   function: {
     name: BuiltInToolNames.GitCommit,
-    description:
-      "変更をコミットします。pathsを省略すると追跡済み変更のみstageします。",
+    description: "変更をコミットします。",
     parameters: {
       type: "object",
       required: ["message"],
       properties: {
         message: {
           type: "string",
-          description: "コミットメッセージ。",
+          description:
+            "コミットメッセージ。\nによる複数行(1行目=概要、空行、本文)が可能です。",
         },
         paths: {
           type: "array",
           items: { type: "string" },
           description:
-            "stageするパスの一覧。未追跡ファイルを含めるときは必ず明示してください。",
+            "ステージするパスの一覧。省略すると追跡済み変更のみステージします。",
         },
         path: {
           type: "string",
@@ -40,7 +40,10 @@ export const gitCommitTool: Tool = {
   systemMessageDescription: {
     prefix: `コミットには、${BuiltInToolNames.GitCommit} ツールを使用してください。`,
     exampleArgs: [
-      ["message", "docs: テーマファイルを更新"],
+      [
+        "message",
+        "docs: テーマファイルを更新\n\n- 実施記録を追記\n- アーカイブ手順を明記",
+      ],
       ["paths", '["path/to/the_file.ts"]'],
     ],
   },

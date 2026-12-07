@@ -28,12 +28,12 @@ test("gitCommitImpl refuses to stage untracked files without explicit paths", as
   );
 
   expect(
-    gitCommands(calls).some((command) => command.includes("commit -m")),
+    gitCommands(calls).some((command) => command.includes("commit -F")),
   ).toBe(false);
 });
 
 test("gitCommitImpl stages only the requested paths and commits", async () => {
-  const { extras, calls } = makeCommitExtras(
+  const { extras, calls, writes } = makeCommitExtras(
     " M src/a.ts\n?? other.ts",
     "src/a.ts\n",
   );
@@ -45,9 +45,28 @@ test("gitCommitImpl stages only the requested paths and commits", async () => {
 
   const commands = gitCommands(calls);
   expect(commands.some((c) => c.includes(`add -- ${"src/a.ts"}`))).toBe(true);
-  expect(commands.some((c) => c.includes("commit -m"))).toBe(true);
+  expect(commands.some((c) => c.includes("commit -F"))).toBe(true);
+  expect(writes[0].contents).toBe("feat: add the thing\n");
   expect(result[0].content).toContain("abc1234 feat: add the thing");
   expect(result[0].content).toContain("changed files:\nsrc/a.ts");
+});
+
+test("gitCommitImpl feeds a multiline message through a file, not the shell", async () => {
+  const message = [
+    'chore: group "quoted" args & pipes | done',
+    "",
+    "- 変更点の一つ目",
+    "- $(echo x) `id`",
+  ].join("\n");
+  const { extras, calls, writes } = makeCommitExtras(" M src/a.ts", "src/a.ts");
+
+  await gitCommitImpl({ message }, extras);
+
+  expect(writes[0].contents).toBe(`${message}\n`);
+  for (const command of gitCommands(calls)) {
+    expect(command).not.toContain("quoted");
+    expect(command).not.toContain("変更点");
+  }
 });
 
 test("gitCommitImpl stages tracked changes when paths are omitted", async () => {
@@ -70,7 +89,7 @@ test("gitCommitImpl skips the commit when nothing is staged", async () => {
 
   expect(result[0].content).toContain("ステージされた変更がありません");
   expect(
-    gitCommands(calls).some((command) => command.includes("commit -m")),
+    gitCommands(calls).some((command) => command.includes("commit -F")),
   ).toBe(false);
 });
 

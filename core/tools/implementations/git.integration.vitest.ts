@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { ToolExtras } from "../..";
+import FileSystemIde from "../../util/filesystem";
 import { gitCommitImpl } from "./gitCommit";
 import { gitLogImpl } from "./gitLog";
 import { gitPushImpl } from "./gitPush";
-import { gitStatusImpl } from "./gitStatus";
 import { gitShowImpl } from "./gitShow";
-import FileSystemIde from "../../util/filesystem";
+import { gitStatusImpl } from "./gitStatus";
 
 const COMMIT_AUTHOR_ARGS =
   "-c user.name=continue-test -c user.email=continue-test@example.com";
@@ -74,14 +74,21 @@ test("git tools write a real repository with a scoped commit", async () => {
     fs.writeFileSync(path.join(repoDir, "b.ts"), "export const b = 1;\n");
 
     const extras = makeExtras(repoDir);
-    const results = await gitCommitImpl(
-      { message: "feat: 変更をコミット", paths: ["a.ts"] },
-      extras,
-    );
+    const message = [
+      "feat: 変更をコミット",
+      "",
+      '- 本文の一行目 "quoted" & | %',
+      "- $(echo x) `id`",
+    ].join("\n");
+    const results = await gitCommitImpl({ message, paths: ["a.ts"] }, extras);
 
     expect(results[0].content).toContain("changed files:");
     expect(results[0].content).toContain("a.ts");
     expect(git(repoDir, "status --porcelain")).toContain("?? b.ts");
+    expect(git(repoDir, "log -1 --pretty=format:%B").trim()).toBe(message);
+    expect(
+      fs.existsSync(path.join(repoDir, ".git", "CONTINUE_COMMIT_MSG")),
+    ).toBe(false);
 
     const [log] = await gitLogImpl({ limit: 1 }, extras);
     expect(log.content).toContain("feat: 変更をコミット");
