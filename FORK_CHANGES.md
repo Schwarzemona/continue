@@ -95,7 +95,6 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 ## 変更したファイル
 
 ```text
-.continue/rules/llm-specificity.md
 .continueignore
 .github/actions/build-vscode-extension/action.yml
 .github/actions/run-vscode-e2e-test/action.yml
@@ -375,7 +374,9 @@ extensions/vscode/e2e/constants.ts
 extensions/vscode/e2e/selectors/GUI.selectors.ts
 extensions/vscode/e2e/tests/Autocomplete.test.ts
 extensions/vscode/e2e/tests/Edit.test.ts
+extensions/vscode/e2e/tests/GUI.test.ts
 extensions/vscode/e2e/tests/KeyboardShortcuts.test.ts
+extensions/vscode/e2e/tests/PromptFile.test.ts
 extensions/vscode/media/icon.png
 extensions/vscode/media/sidebar-icon.png
 extensions/vscode/package-lock.json
@@ -619,6 +620,7 @@ gui/src/pages/gui/StreamError.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.test.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.tsx
 gui/src/pages/gui/ToolCallDiv/GroupedToolCallHeader.tsx
+gui/src/pages/gui/ToolCallDiv/index.tsx
 gui/src/pages/gui/ToolCallDiv/IndicatorBar.tsx
 gui/src/pages/gui/ToolCallDiv/MCPAppRenderer.tsx
 gui/src/pages/gui/ToolCallDiv/RunTerminalCommand.test.tsx
@@ -740,7 +742,6 @@ SECURITY.md
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
-.continue/rules/git.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md
@@ -762,8 +763,19 @@ core/promptFiles/getPromptFiles.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
 core/tools/definitions/getErrors.ts
+core/tools/definitions/gitBranch.ts
+core/tools/definitions/gitCheckout.ts
+core/tools/definitions/gitCommit.ts
+core/tools/definitions/gitDiff.ts
+core/tools/definitions/gitLog.ts
+core/tools/definitions/gitPull.ts
+core/tools/definitions/gitPush.ts
+core/tools/definitions/gitShow.ts
+core/tools/definitions/gitStatus.ts
 core/tools/definitions/grepFile.ts
 core/tools/definitions/moveFile.ts
+core/tools/definitions/readFileTail.ts
+core/tools/definitions/readGrepFile.ts
 core/tools/definitions/removeFile.ts
 core/tools/implementations/countLines.ts
 core/tools/implementations/countLines.vitest.ts
@@ -771,13 +783,40 @@ core/tools/implementations/createDir.ts
 core/tools/implementations/createDir.vitest.ts
 core/tools/implementations/getErrors.ts
 core/tools/implementations/getErrors.vitest.ts
+core/tools/implementations/git.integration.vitest.ts
+core/tools/implementations/git.ts
+core/tools/implementations/git.vitest.ts
+core/tools/implementations/gitBranch.ts
+core/tools/implementations/gitBranch.vitest.ts
+core/tools/implementations/gitCheckout.ts
+core/tools/implementations/gitCheckout.vitest.ts
+core/tools/implementations/gitCommit.ts
+core/tools/implementations/gitCommit.vitest.ts
+core/tools/implementations/gitDiff.ts
+core/tools/implementations/gitDiff.vitest.ts
+core/tools/implementations/gitLog.ts
+core/tools/implementations/gitLog.vitest.ts
+core/tools/implementations/gitPull.ts
+core/tools/implementations/gitPull.vitest.ts
+core/tools/implementations/gitPush.ts
+core/tools/implementations/gitPush.vitest.ts
+core/tools/implementations/gitShow.ts
+core/tools/implementations/gitShow.vitest.ts
+core/tools/implementations/gitStatus.ts
+core/tools/implementations/gitStatus.vitest.ts
+core/tools/implementations/gitTestMocks.ts
 core/tools/implementations/globSearch.vitest.ts
 core/tools/implementations/grepFile.ts
 core/tools/implementations/grepFile.vitest.ts
 core/tools/implementations/grepSearch.vitest.ts
 core/tools/implementations/moveFile.ts
 core/tools/implementations/moveFile.vitest.ts
+core/tools/implementations/readFileContent.ts
 core/tools/implementations/readFileLimit.vitest.ts
+core/tools/implementations/readFileTail.ts
+core/tools/implementations/readFileTail.vitest.ts
+core/tools/implementations/readGrepFile.ts
+core/tools/implementations/readGrepFile.vitest.ts
 core/tools/implementations/removeFile.ts
 core/tools/implementations/removeFile.vitest.ts
 core/tools/implementations/resolveFileUri.ts
@@ -816,7 +855,7 @@ scripts/fork-notice.mjs
 .continue/agents/ (5)
 .continue/checks/ (7)
 .continue/prompts/ (4)
-.continue/rules/ (23)
+.continue/rules/ (24)
 .github/ (2)
 .github/actions/run-jetbrains-tests/
 .github/ISSUE_TEMPLATE/
@@ -1027,8 +1066,6 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
-.continue/rules/git.md
-.continue/rules/llm-specificity.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md
