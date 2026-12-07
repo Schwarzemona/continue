@@ -30,8 +30,8 @@ const tabAccentVar = varWithFallback("accent"); // --vscode-tab-activeBorderTop
 const TabBarContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  shrink: 0;
-  grow: 0;
+  flex-shrink: 0;
+  flex-grow: 0;
   background-color: ${tabBackgroundVar};
   border-bottom: none;
   position: relative;
@@ -51,7 +51,7 @@ const Tab = styled.div<{ isActive: boolean }>`
   align-items: center;
   box-sizing: border-box;
   padding: 0 5px 0 12px;
-  grow: 1;
+  flex-grow: 1;
   width: 100px;
   max-width: 150px;
   height: 25px;
@@ -227,12 +227,7 @@ export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
   };
 
   return (
-    <TabBarContainer
-      ref={ref}
-      style={{
-        display: tabs.length === 1 ? "none" : "flex",
-      }}
-    >
+    <TabBarContainer ref={ref}>
       {tabs.map((tab) => (
         <Tab
           key={tab.id}
