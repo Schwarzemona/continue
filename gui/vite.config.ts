@@ -52,7 +52,7 @@ export default defineConfig({
       }
       return true;
     },
-    onUnhandledRejection(err) {
+    onUnhandledError(err) {
       // Suppress ProseMirror DOM errors in test environment
       if (
         err.message?.includes("getClientRects") ||
