@@ -5,14 +5,12 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { ToolExtras } from "../..";
 import FileSystemIde from "../../util/filesystem";
+import { localPathToUri } from "../../util/pathToUri";
 import { gitCommitImpl } from "./gitCommit";
 import { gitLogImpl } from "./gitLog";
 import { gitPushImpl } from "./gitPush";
 import { gitShowImpl } from "./gitShow";
 import { gitStatusImpl } from "./gitStatus";
-
-const COMMIT_AUTHOR_ARGS =
-  "-c user.name=continue-test -c user.email=continue-test@example.com";
 
 function git(cwd: string, args: string): string {
   return execSync(`git ${args}`, {
@@ -26,19 +24,23 @@ function git(cwd: string, args: string): string {
 function createRepo(): string {
   const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), "continue-git-"));
   git(repoDir, "init -q -b main");
+  // tool側のコマンドには -c を injecting できないため、リポジトリローカルに設定する
+  git(repoDir, "config user.name continue-test");
+  git(repoDir, "config user.email continue-test@example.com");
   fs.writeFileSync(path.join(repoDir, "a.ts"), "export const a = 1;\n");
   fs.writeFileSync(
     path.join(repoDir, "日本語.md"),
     "# 変更前\ncommitされた内容\n",
   );
   git(repoDir, "add -A");
-  git(repoDir, `${COMMIT_AUTHOR_ARGS} commit -q -m "feat: 初期コミット"`);
+  git(repoDir, `commit -q -m "feat: 初期コミット"`);
   return repoDir;
 }
 
 function makeExtras(repoDir: string): ToolExtras {
   return {
-    ide: new FileSystemIde(repoDir),
+    // IDEプロトコルではgetWorkspaceDirsはURIを返すため、URIで構築する
+    ide: new FileSystemIde(localPathToUri(repoDir)),
     config: { selectedModelByRole: { chat: null } },
   } as unknown as ToolExtras;
 }

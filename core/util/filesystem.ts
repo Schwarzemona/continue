@@ -20,6 +20,7 @@ import {
   Thread,
   ToastType,
 } from "../index.js";
+import { localPathOrUriToPath } from "./pathToUri";
 
 class FileSystemIde implements IDE {
   constructor(private readonly workspaceDir: string) {}
@@ -305,16 +306,24 @@ class FileSystemIde implements IDE {
   }
 
   async subprocess(command: string, cwd?: string): Promise<[string, string]> {
-    return await new Promise((resolve) => {
+    const cwdPath = localPathOrUriToPath(cwd ?? this.workspaceDir);
+    return await new Promise((resolve, reject) => {
       exec(
         command,
         {
-          cwd: cwd ?? this.workspaceDir,
+          cwd: cwdPath,
           env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
           windowsHide: true,
           maxBuffer: 10 * 1024 * 1024,
         },
-        (_error, stdout, stderr) => resolve([stdout, stderr]),
+        (error, stdout, stderr) => {
+          // 実IDE(VsCodeIde)と同様、コマンド失敗時はstderrでrejectする
+          if (error) {
+            reject(new Error(stderr?.trim() || error.message));
+            return;
+          }
+          resolve([stdout, stderr]);
+        },
       );
     });
   }
