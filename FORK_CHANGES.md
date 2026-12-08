@@ -831,6 +831,7 @@ gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/TabBar/TabBar.test.tsx
+gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
