@@ -506,13 +506,16 @@ jobs:
       contents: read
       id-token: write
     needs:
-      - release
+      - build
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
       - name: Set up node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: win32-x64-vsix
+          path: vsix-artifacts
       - name: Publish to VS Code Marketplace
-        run: npx @vscode/vsce publish --oidc
+        run: npx @vscode/vsce publish --oidc --packagePath vsix-artifacts/*.vsix
