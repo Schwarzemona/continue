@@ -6,7 +6,7 @@ import {
   PaintBrushIcon,
   TableCellsIcon,
 } from "@heroicons/react/24/outline";
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import Shortcut from "../../../components/gui/Shortcut";
 import { Card } from "../../../components/ui";
@@ -14,7 +14,7 @@ import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setOnboardingCard } from "../../../redux/slices/uiSlice";
 import { saveCurrentSession } from "../../../redux/thunks/session";
-import { isJetBrains } from "../../../util";
+
 import { ROUTES } from "../../../util/navigation";
 import { ConfigHeader } from "../components/ConfigHeader";
 import { ConfigRow } from "../components/ConfigRow";
@@ -102,51 +102,6 @@ const vscodeShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   },
 ];
 
-const jetbrainsShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
-  {
-    shortcut: "cmd '",
-    description: "選択されたモデルの切り替え",
-  },
-  {
-    shortcut: "cmd I",
-    description: "ハイライトされたコードを編集",
-  },
-  {
-    shortcut: "cmd J",
-    description:
-      "新しい会話 / 選択したコードで新しい会話 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
-  },
-  {
-    shortcut: "cmd backspace",
-    description: "応答を停止",
-  },
-  {
-    shortcut: "cmd shift I",
-    description: "インライン編集のフォーカスの切り替え",
-  },
-  {
-    shortcut: "cmd shift J",
-    description:
-      "現在の会話にフォーカス / 選択したコードを現在の会話に追加 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
-  },
-  {
-    shortcut: "cmd shift backspace",
-    description: "差分を却下",
-  },
-  {
-    shortcut: "cmd shift enter",
-    description: "差分を承認",
-  },
-  {
-    shortcut: "alt shift J",
-    description: "クイック入力",
-  },
-  {
-    shortcut: "alt cmd J",
-    description: "サイドバーの表示/非表示",
-  },
-];
-
 export function HelpSection() {
   const ideMessenger = useContext(IdeMessengerContext);
   const navigate = useNavigate();
@@ -154,9 +109,7 @@ export function HelpSection() {
 
   const currentSession = useAppSelector((state) => state.session);
 
-  const shortcuts = useMemo(() => {
-    return isJetBrains() ? jetbrainsShortcuts : vscodeShortcuts;
-  }, []);
+  const shortcuts = vscodeShortcuts;
 
   const handleViewSessionData = async () => {
     const sessionData = await ideMessenger.request("history/load", {

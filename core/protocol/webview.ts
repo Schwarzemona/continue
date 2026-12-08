@@ -1,4 +1,5 @@
 import { ConfigResult } from "@continuedev/config-yaml";
+import type { ProfileDescription } from "../config/ProfileLifecycleManager.js";
 import type {
   BrowserSerializedContinueConfig,
   ContextItemWithId,
@@ -6,7 +7,6 @@ import type {
   IndexingProgressUpdate,
   IndexingStatus,
 } from "../index.js";
-import type { ProfileDescription } from "../config/ProfileLifecycleManager.js";
 
 export type ToWebviewFromIdeOrCoreProtocol = {
   configUpdate: [
@@ -38,7 +38,6 @@ export type ToWebviewFromIdeOrCoreProtocol = {
   setTTSActive: [boolean, void];
   getWebviewHistoryLength: [undefined, number];
   getCurrentSessionId: [undefined, string];
-  "jetbrains/setColors": [Record<string, string | null | undefined>, void];
   sessionUpdate: [{ sessionInfo: any | undefined }, void];
   toolCallPartialOutput: [{ toolCallId: string; contextItems: any[] }, void];
 };

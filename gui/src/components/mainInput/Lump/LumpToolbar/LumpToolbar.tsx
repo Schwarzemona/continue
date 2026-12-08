@@ -11,7 +11,7 @@ import {
 import { cancelToolCall } from "../../../../redux/slices/sessionSlice";
 import { callToolById } from "../../../../redux/thunks/callToolById";
 import { cancelStream } from "../../../../redux/thunks/cancelStream";
-import { isJetBrains } from "../../../../util";
+
 import { useMainEditor } from "../../TipTapEditor";
 import { BlockSettingsTopToolbar } from "./BlockSettingsTopToolbar";
 import { EditOutcomeToolbar } from "./EditOutcomeToolbar";
@@ -28,14 +28,9 @@ const isExecuteToolCallShortcut = (event: KeyboardEvent) => {
   return metaKey && event.key === "Enter";
 };
 
-const isCancelToolCallShortcut = (
-  event: KeyboardEvent,
-  isJetBrains: boolean,
-) => {
+const isCancelToolCallShortcut = (event: KeyboardEvent) => {
   const metaKey = event.metaKey || event.ctrlKey;
-  const altKey = event.altKey;
-  const modifierKey = isJetBrains ? altKey : metaKey;
-  return modifierKey && event.key === "Backspace";
+  return metaKey && event.key === "Backspace";
 };
 
 // Check if a tool call is a terminal command
@@ -55,7 +50,6 @@ export function LumpToolbar() {
     Object.values(state.session.compactionLoading).some(Boolean),
   );
   const isInEdit = useAppSelector((state) => state.session.isInEdit);
-  const jetbrains = isJetBrains();
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
   const firstPendingToolCall = useAppSelector(selectFirstPendingToolCall);
   const editApplyState = useAppSelector(
@@ -135,7 +129,7 @@ export function LumpToolbar() {
         void dispatch(
           callToolById({ toolCallId: firstPendingToolCall.toolCallId }),
         );
-      } else if (isCancelToolCallShortcut(event, jetbrains)) {
+      } else if (isCancelToolCallShortcut(event)) {
         event.preventDefault();
         event.stopPropagation();
 

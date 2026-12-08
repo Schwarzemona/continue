@@ -1,18 +1,14 @@
 import { Editor } from "@tiptap/react";
 import { KeyboardEvent, useRef } from "react";
-import { isJetBrains, isMetaEquivalentKeyPressed } from "../../../../util";
-import {
-  handleJetBrainsOSRMetaKeyIssues,
-  handleVSCMetaKeyIssues,
-} from "../../util/handleMetaKeyIssues";
+import { isMetaEquivalentKeyPressed } from "../../../../util";
+import { handleVSCMetaKeyIssues } from "../../util/handleMetaKeyIssues";
 
 export function useEditorEventHandlers(options: {
   editor: Editor | null;
-  isOSREnabled: boolean;
   editorFocusedRef: React.MutableRefObject<boolean | undefined>;
   setActiveKey: (key: string | null) => void;
 }) {
-  const { editor, isOSREnabled, editorFocusedRef, setActiveKey } = options;
+  const { editor, editorFocusedRef, setActiveKey } = options;
   const metaActiveRef = useRef(false);
 
   /**
@@ -40,11 +36,7 @@ export function useEditorEventHandlers(options: {
       metaActiveRef.current = true;
     }
 
-    if (isOSREnabled) {
-      handleJetBrainsOSRMetaKeyIssues(e, editor);
-    } else if (!isJetBrains()) {
-      await handleVSCMetaKeyIssues(e, editor);
-    }
+    await handleVSCMetaKeyIssues(e, editor);
   };
 
   const handleKeyUp = () => {

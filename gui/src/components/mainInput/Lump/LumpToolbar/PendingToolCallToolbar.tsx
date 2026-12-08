@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { selectPendingToolCalls } from "../../../../redux/selectors/selectToolCalls";
 import { callToolById } from "../../../../redux/thunks/callToolById";
 import { cancelToolCallThunk } from "../../../../redux/thunks/cancelToolCall";
-import { getAltKeyLabel, getMetaKeyLabel, isJetBrains } from "../../../../util";
+import { getMetaKeyLabel } from "../../../../util";
 import { Button } from "../../../ui";
 import { useMainEditor } from "../../TipTapEditor";
 
@@ -16,7 +16,6 @@ export const generateToolCallButtonTestId = (
 
 export function PendingToolCallToolbar() {
   const dispatch = useAppDispatch();
-  const jetbrains = isJetBrains();
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
   const editor = useMainEditor();
 
@@ -60,9 +59,7 @@ export function PendingToolCallToolbar() {
             >
               {/* JetBrains overrides cmd+backspace, so we have to use another shortcut */}
               {index === 0 && (
-                <span className="mr-1">
-                  {jetbrains ? getAltKeyLabel() : getMetaKeyLabel()}⌫
-                </span>
+                <span className="mr-1">{getMetaKeyLabel()}⌫</span>
               )}
               <span>却下</span>
             </Button>

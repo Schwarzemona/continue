@@ -153,9 +153,9 @@ install_from_main() {
         exit 1
     fi
 
-    # Extract version from the original VSIX filename (e.g., continue-1.1.66.vsix -> 1.1.66)
+    # Extract version from the original VSIX filename (e.g., sukedachi-1.1.66.vsix -> 1.1.66)
     local original_filename=$(basename "$vsix_file")
-    local version=$(echo "$original_filename" | sed 's/continue-\(.*\)\.vsix/\1/')
+    local version=$(echo "$original_filename" | sed 's/sukedachi-\(.*\)\.vsix/\1/')
 
     if [ -z "$version" ]; then
         echo "⚠️  Could not extract version from filename: $original_filename"
@@ -163,7 +163,7 @@ install_from_main() {
     fi
 
     # Create new VSIX name with version and "main" suffix
-    local target_path="$ONEPER_DIR/continue-${version}-main.vsix"
+    local target_path="$ONEPER_DIR/sukedachi-${version}-main.vsix"
 
     # Check if file already exists and notify about overwrite
     if [ -f "$target_path" ]; then
@@ -271,9 +271,9 @@ install_from_pr() {
         exit 1
     fi
 
-    # Extract full version from the original VSIX filename (e.g., continue-1.1.66-a1b2c3d.vsix -> 1.1.66-a1b2c3d)
+    # Extract full version from the original VSIX filename (e.g., sukedachi-1.1.66-a1b2c3d.vsix -> 1.1.66-a1b2c3d)
     local original_filename=$(basename "$vsix_file")
-    local full_version=$(echo "$original_filename" | sed 's/continue-\(.*\)\.vsix/\1/')
+    local full_version=$(echo "$original_filename" | sed 's/sukedachi-\(.*\)\.vsix/\1/')
 
     if [ -z "$full_version" ]; then
         echo "⚠️  Could not extract version from filename: $original_filename"
@@ -281,7 +281,7 @@ install_from_pr() {
     fi
 
     # Use the full version (which includes commit SHA) for the target filename
-    local target_path="$ONEPER_DIR/continue-${full_version}.vsix"
+    local target_path="$ONEPER_DIR/sukedachi-${full_version}.vsix"
 
     # Check if file already exists and notify about overwrite
     if [ -f "$target_path" ]; then

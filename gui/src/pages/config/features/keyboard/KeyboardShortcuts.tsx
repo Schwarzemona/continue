@@ -1,7 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useMemo } from "react";
 import Shortcut from "../../../../components/gui/Shortcut";
-import { isJetBrains } from "../../../../util";
 
 interface KeyboardShortcutProps {
   shortcut: string;
@@ -86,55 +84,8 @@ const vscodeShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
   },
 ];
 
-const jetbrainsShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
-  {
-    shortcut: "cmd '",
-    description: "選択されたモデルの切り替え",
-  },
-  {
-    shortcut: "cmd I",
-    description: "ハイライトされたコードを編集",
-  },
-  {
-    shortcut: "cmd J",
-    description:
-      "新しい会話 / 選択したコードで新しい会話 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
-  },
-  {
-    shortcut: "cmd backspace",
-    description: "応答を停止",
-  },
-  {
-    shortcut: "cmd shift I",
-    description: "インライン編集のフォーカスの切り替え",
-  },
-  {
-    shortcut: "cmd shift J",
-    description:
-      "現在の会話にフォーカス / 選択したコードを現在の会話に追加 / 会話にフォーカスがある場合はContinueサイドバーを閉じる",
-  },
-  {
-    shortcut: "cmd shift backspace",
-    description: "差分を却下",
-  },
-  {
-    shortcut: "cmd shift enter",
-    description: "差分を承認",
-  },
-  {
-    shortcut: "alt shift J",
-    description: "クイック入力",
-  },
-  {
-    shortcut: "alt cmd J",
-    description: "サイドバーの表示/非表示",
-  },
-];
-
 function KeyboardShortcuts() {
-  const shortcuts = useMemo(() => {
-    return isJetBrains() ? jetbrainsShortcuts : vscodeShortcuts;
-  }, []);
+  const shortcuts = vscodeShortcuts;
 
   return (
     <div className="h-full overflow-auto">

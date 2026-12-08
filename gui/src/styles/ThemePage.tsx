@@ -4,18 +4,12 @@ import {
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components";
-import { IdeMessengerContext } from "../context/IdeMessenger";
-import { isJetBrains } from "../util";
+
 import { ROUTES } from "../util/navigation";
-import {
-  clearThemeLocalCache,
-  setDocumentStylesFromTheme,
-  THEME_COLORS,
-  varWithFallback,
-} from "./theme";
+import { THEME_COLORS, varWithFallback } from "./theme";
 
 const ThemeTailwindClassExample = ({
   colorName,
@@ -58,40 +52,20 @@ const ThemeTailwindClassExample = ({
 function ThemePage() {
   const navigate = useNavigate();
   const [listToggled, setListToggled] = useState(false);
-  const ideMessenger = useContext(IdeMessengerContext);
-  const jetbrains = useMemo(() => {
-    return isJetBrains();
-  }, []);
-
   const [missingVars, setMissingVars] = useState<string[]>([]);
   const refreshColors = () => {
-    if (jetbrains) {
-      // Jetbrains: get colors and check which ones are missing from theme
-      void ideMessenger
-        .request("jetbrains/getColors", undefined)
-        .then((result) => {
-          console.log(result);
-          if (result.status === "success") {
-            const missingColors = setDocumentStylesFromTheme(result.content);
-            setMissingVars(missingColors);
-          }
-        });
-    } else {
-      // VS Code: find actual missing CSS variables
-      const notFound: string[] = [];
-      Object.entries(THEME_COLORS).forEach(([colorName, themeVals], idx) => {
-        const found = false;
-        themeVals.vars.forEach((cssVar) => {
-          const value = getComputedStyle(
-            document.documentElement,
-          ).getPropertyValue(cssVar);
-          if (!value) {
-            notFound.push(`cssVar (choice #${idx + 1} for color ${colorName}`);
-          }
-        });
+    const notFound: string[] = [];
+    Object.entries(THEME_COLORS).forEach(([colorName, themeVals], idx) => {
+      themeVals.vars.forEach((cssVar) => {
+        const value = getComputedStyle(
+          document.documentElement,
+        ).getPropertyValue(cssVar);
+        if (!value) {
+          notFound.push(`cssVar (choice #${idx + 1} for color ${colorName}`);
+        }
       });
-      setMissingVars(notFound);
-    }
+    });
+    setMissingVars(notFound);
   };
 
   useEffect(() => {
@@ -203,9 +177,7 @@ function ThemePage() {
         <div className="">不足変数はありません</div>
       )}
       <Button onClick={refreshColors}>不足カラーを更新</Button>
-      {jetbrains ? (
-        <Button onClick={clearThemeLocalCache}>テーマキャッシュをクリア</Button>
-      ) : null}
+
       <h2 className="mt-6 mb-2 font-semibold">全テーマカラー</h2>
       <div className="grid grid-cols-3">
         <div className="p-1">
