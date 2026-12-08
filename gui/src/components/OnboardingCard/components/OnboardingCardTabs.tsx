@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { KeyIcon } from "@heroicons/react/24/outline";
+import { ComputerDesktopIcon, KeyIcon } from "@heroicons/react/24/outline";
 import { OnboardingModes } from "core/protocol/core";
-import OllamaLogo from "../../svg/OllamaLogo";
 
 interface OnboardingCardTabsProps {
   activeTab: OnboardingModes;
@@ -38,7 +37,7 @@ const renderTabButton = (
         onClick={() => onTabClick(tabTitle)}
         data-testid={`onboarding-tab-${tabTitle}`}
       >
-        <OllamaLogo width={18} height={18} className="mr-2 -mb-0.5" />
+        <ComputerDesktopIcon className="mr-2 -mb-0.5 h-4 w-4" />
         {tabTitle}
       </button>
     );

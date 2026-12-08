@@ -32,11 +32,9 @@ import {
   Usage,
 } from "../index.js";
 import { isAbortError } from "../util/isAbortError.js";
-import { isLemonadeInstalled } from "../util/lemonadeHelper.js";
 import { Logger } from "../util/Logger.js";
 import mergeJson from "../util/merge.js";
 import { renderChatMessage } from "../util/messageContent.js";
-import { isOllamaInstalled } from "../util/ollamaHelper.js";
 import { withExponentialBackoff } from "../util/withExponentialBackoff.js";
 
 import { applyToolOverrides } from "../tools/applyToolOverrides.js";
@@ -120,27 +118,12 @@ export abstract class BaseLLM implements ILLM {
   }
 
   supportsCompletions(): boolean {
-    if (["openai", "azure"].includes(this.providerName)) {
-      if (
-        this.apiBase?.includes("api.groq.com") ||
-        this.apiBase?.includes("api.mistral.ai") ||
-        this.apiBase?.includes(":1337") ||
-        this.apiBase?.includes("integrate.api.nvidia.com") ||
-        this._llmOptions.useLegacyCompletionsEndpoint?.valueOf() === false
-      ) {
-        // Jan + Groq + Mistral don't support completions : (
-        // Seems to be going out of style...
-        return false;
-      }
-    }
-    if (["groq", "mistral", "deepseek"].includes(this.providerName)) {
-      return false;
-    }
-    return true;
+    // OpenAI互換エンドポイントの中には completions を提供しないものがある
+    return this._llmOptions.useLegacyCompletionsEndpoint?.valueOf() !== false;
   }
 
   supportsPrefill(): boolean {
-    return ["ollama", "anthropic", "mistral"].includes(this.providerName);
+    return ["anthropic"].includes(this.providerName);
   }
 
   uniqueId: string;
@@ -394,40 +377,11 @@ export abstract class BaseLLM implements ILLM {
     let text = await resp.text();
 
     if (resp.status === 404 && !resp.url.includes("/v1")) {
-      const parsedError = JSON.parse(text);
-      const errorMessageRaw = parsedError?.error ?? parsedError?.message;
-      const error =
-        typeof errorMessageRaw === "string"
-          ? errorMessageRaw.replace(/"/g, "'")
-          : undefined;
-      const model = error?.match(/model '(.*)' not found/)?.[1];
-      if (model && resp.url.match("127.0.0.1:11434")) {
-        text = `The model "${model}" was not found. To download it, run \`ollama run ${model}\`.`;
-        return new LLMError(text, this); // No need to add HTTP status details
-      } else if (text.includes("/api/chat")) {
-        text =
-          "The /api/chat endpoint was not found. This may mean that you are using an older version of Ollama that does not support /api/chat. Upgrading to the latest version will solve the issue.";
-      } else {
-        text =
-          "This may mean that you forgot to add '/v1' to the end of your 'apiBase' in config.json.";
-      }
+      text =
+        "This may mean that you forgot to add '/v1' to the end of your 'apiBase' in config.yaml.";
     } else if (resp.status === 404 && resp.url.includes("api.openai.com")) {
       text =
         "You may need to add pre-paid credits before using the OpenAI API.";
-    } else if (
-      resp.status === 401 &&
-      (resp.url.includes("api.mistral.ai") ||
-        resp.url.includes("codestral.mistral.ai"))
-    ) {
-      if (resp.url.includes("codestral.mistral.ai")) {
-        return new Error(
-          "You are using a Mistral API key, which is not compatible with the Codestral API. Please either obtain a Codestral API key, or use the Mistral API by setting 'apiBase' to 'https://api.mistral.ai/v1' in config.json.",
-        );
-      } else {
-        return new Error(
-          "You are using a Codestral API key, which is not compatible with the Mistral API. Please either obtain a Mistral API key, or use the the Codestral API by setting 'apiBase' to 'https://codestral.mistral.ai/v1' in config.json.",
-        );
-      }
     }
     return new Error(
       `HTTP ${resp.status} ${resp.statusText} from ${resp.url}\n\n${text}`,
@@ -464,47 +418,11 @@ export abstract class BaseLLM implements ILLM {
           provider: this.providerName,
         });
 
-        // Errors to ignore
-        if (e.message.includes("/api/tags")) {
-          throw new Error(`Error fetching tags: ${e.message}`);
-        } else if (e.message.includes("/api/show")) {
-          throw new Error(
-            `HTTP ${e.response.status} ${e.response.statusText} from ${e.response.url}\n\n${e.response.body}`,
+        if (!isAbortError(e)) {
+          // Don't pollute console with abort errors. Check on name instead of instanceof, to avoid importing node-fetch here
+          console.debug(
+            `${e.message}\n\nCode: ${e.code}\nError number: ${e.errno}\nSyscall: ${e.erroredSysCall}\nType: ${e.type}\n\n${e.stack}`,
           );
-        } else {
-          if (!isAbortError(e)) {
-            // Don't pollute console with abort errors. Check on name instead of instanceof, to avoid importing node-fetch here
-            console.debug(
-              `${e.message}\n\nCode: ${e.code}\nError number: ${e.errno}\nSyscall: ${e.erroredSysCall}\nType: ${e.type}\n\n${e.stack}`,
-            );
-          }
-          if (
-            e.code === "ECONNREFUSED" &&
-            e.message.includes("http://127.0.0.1:11434")
-          ) {
-            const message = (await isOllamaInstalled())
-              ? "Unable to connect to local Ollama instance. Ollama may not be running."
-              : "Unable to connect to local Ollama instance. Ollama may not be installed or may not running.";
-            throw new Error(message);
-          }
-          if (
-            e.code === "ECONNREFUSED" &&
-            e.message.includes("http://localhost:8000")
-          ) {
-            const isInstalled = await isLemonadeInstalled();
-            let message: string;
-            if (process.platform === "linux") {
-              // On Linux, isLemonadeInstalled checks if it's running (via health endpoint)
-              message =
-                "Unable to connect to local Lemonade instance. Please ensure Lemonade is running. Visit http://lemonade-server.ai for setup instructions.";
-            } else {
-              // On Windows, we can check if it's installed
-              message = isInstalled
-                ? "Unable to connect to local Lemonade instance. Lemonade server may not be running."
-                : "Unable to connect to local Lemonade instance. Lemonade may not be installed or may not be running.";
-            }
-            throw new Error(message);
-          }
         }
         throw e;
       }

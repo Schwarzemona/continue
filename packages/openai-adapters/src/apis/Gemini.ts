@@ -67,7 +67,7 @@ interface GeminiToolDelta
 }
 
 export class GeminiApi implements BaseLlmApi {
-  apiBase: string = "https://generativelanguage.googleapis.com/v1beta/";
+  apiBase: string = "https://generativelanguage.googleapis.com/v1/";
   private genAI: GoogleGenAI;
 
   static maxStopSequences = 5;
@@ -137,7 +137,7 @@ export class GeminiApi implements BaseLlmApi {
     // thinkingBudget は旧世代用で、強度の指定は thinkingLevel が担う
     if (oaiBody.reasoning_effort) {
       generationConfig.thinkingConfig = {
-        includeThoughts: true,
+        thinking_summaries: "auto",
         thinkingLevel: oaiBody.reasoning_effort,
       };
     }

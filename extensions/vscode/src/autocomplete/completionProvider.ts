@@ -10,7 +10,6 @@ import * as URI from "uri-js";
 import { v4 as uuidv4 } from "uuid";
 import * as vscode from "vscode";
 
-import { handleLLMError } from "../util/errorHandling";
 import { VsCodeIde } from "../VsCodeIde";
 import { VsCodeWebviewProtocol } from "../webviewProtocol";
 
@@ -42,9 +41,6 @@ export class ContinueCompletionProvider
   implements vscode.InlineCompletionItemProvider
 {
   private async onError(e: unknown) {
-    if (await handleLLMError(e)) {
-      return;
-    }
     let message = "Continue autocompleteエラー";
     if (e instanceof Error) {
       message += `: ${e.message}`;

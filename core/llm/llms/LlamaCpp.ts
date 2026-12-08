@@ -1,57 +1,48 @@
-import { streamSse } from "@continuedev/fetch";
-import { CompletionOptions, LLMOptions } from "../../index.js";
-import { BaseLLM } from "../index.js";
+import { ChatCompletionCreateParams } from "openai/resources/index";
+import { LLMOptions } from "../../index.js";
+import OpenAI from "./OpenAI.js";
 
-class LlamaCpp extends BaseLLM {
+/**
+ * llama-serverのOpenAI互換エンドポイントは /v1/chat/completionsにおいて、
+ * OpenAI仕様外のサンプラーパラメータ(min_p, top_k, mirostat等)も受理する。
+ * koboldcppなどの派生実装も同様の拡張を持つ。
+ */
+type ChatCompletionCreateParamsWithSamplers = ChatCompletionCreateParams & {
+  min_p?: number;
+  top_k?: number;
+  mirostat?: number;
+  chat_template_kwargs?: { enable_thinking: boolean };
+};
+
+class LlamaCpp extends OpenAI {
   static providerName = "llama.cpp";
   static defaultOptions: Partial<LLMOptions> = {
-    apiBase: "http://127.0.0.1:8080/",
+    apiBase: "http://127.0.0.1:8080/v1/",
   };
 
-  private _convertArgs(options: CompletionOptions, prompt: string) {
-    const finalOptions = {
-      n_predict: options.maxTokens,
-      frequency_penalty: options.frequencyPenalty,
-      presence_penalty: options.presencePenalty,
-      min_p: options.minP,
-      mirostat: options.mirostat,
-      stop: options.stop,
-      top_k: options.topK,
-      top_p: options.topP,
-      temperature: options.temperature,
-    };
+  protected modifyChatBody(
+    body: ChatCompletionCreateParams,
+  ): ChatCompletionCreateParams {
+    body = super.modifyChatBody(body);
 
-    return finalOptions;
-  }
-
-  protected async *_streamComplete(
-    prompt: string,
-    signal: AbortSignal,
-    options: CompletionOptions,
-  ): AsyncGenerator<string> {
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${this.apiKey}`,
-      ...this.requestOptions?.headers,
-    };
-
-    const resp = await this.fetch(new URL("completion", this.apiBase), {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: this.model,
-        prompt,
-        stream: true,
-        ...this._convertArgs(options, prompt),
-      }),
-      signal,
-    });
-
-    for await (const value of streamSse(resp)) {
-      if (value.content) {
-        yield value.content;
-      }
+    const withSamplers: ChatCompletionCreateParamsWithSamplers = { ...body };
+    const { minP, topK, mirostat } = this.completionOptions;
+    if (minP !== undefined) {
+      withSamplers.min_p = minP;
     }
+    if (topK !== undefined) {
+      withSamplers.top_k = topK;
+    }
+    if (mirostat !== undefined) {
+      withSamplers.mirostat = mirostat;
+    }
+
+    // Qwen3/gemma等はchat templateのthinking既定値がモデルにより異なるため、
+    // reasoning_effortの有無に応じて明示的に切替する（llama.cpp固有の拡張）。
+    withSamplers.chat_template_kwargs = {
+      enable_thinking: body.reasoning_effort !== undefined,
+    };
+    return withSamplers;
   }
 }
 

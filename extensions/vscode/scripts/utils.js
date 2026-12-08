@@ -365,16 +365,6 @@ async function installNodeModuleInTempDirAndCopyToCurrent(packageName, toCopy) {
   }
 }
 
-async function copyScripts() {
-  process.chdir(path.join(continueDir, "extensions", "vscode"));
-  console.log("[info] Copying scripts from core");
-  fs.copyFileSync(
-    path.join(__dirname, "../../../core/util/start_ollama.sh"),
-    path.join(__dirname, "../out/start_ollama.sh"),
-  );
-  console.log("[info] Copied script files");
-}
-
 // We can't simply touch one of our files to trigger a rebuild, because
 // esbuild doesn't always use modifications times to detect changes -
 // for example, if it finds a file changed within the last 3 seconds,
@@ -400,6 +390,5 @@ module.exports = {
   downloadSqliteBinary,
   downloadRipgrepBinary,
   copyTokenizers,
-  copyScripts,
   writeBuildTimestamp,
 };

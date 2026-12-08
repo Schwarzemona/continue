@@ -57,16 +57,6 @@ describe("buildReasoningCompletionOptions", () => {
     expect(options.reasoningBudgetTokens).toBe(2048);
   });
 
-  it("never sends a token budget to ollama", () => {
-    const options = buildReasoningCompletionOptions(
-      {},
-      true,
-      modelFor("ollama"),
-    );
-    expect(options.reasoning).toBe(true);
-    expect(options.reasoningBudgetTokens).toBeUndefined();
-  });
-
   it("turns reasoning off without effort or budget", () => {
     const options = buildReasoningCompletionOptions(
       {},

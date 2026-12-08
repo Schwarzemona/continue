@@ -26,9 +26,3 @@ export const defaultOnboardingCardState: OnboardingCardState = {
   show: false,
   activeTab: undefined,
 };
-
-export enum OllamaConnectionStatuses {
-  WaitingToDownload = "WaitingToDownload",
-  Downloading = "Downloading",
-  Connected = "Connected",
-}

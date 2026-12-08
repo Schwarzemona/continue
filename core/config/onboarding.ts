@@ -1,12 +1,14 @@
 import { ConfigYaml } from "@continuedev/config-yaml";
 
-export const LOCAL_ONBOARDING_PROVIDER_TITLE = "Ollama";
-export const LOCAL_ONBOARDING_FIM_MODEL = "qwen2.5-coder:1.5b-base";
+// llama.cpp は llama-server に読み込ませた GGUF に依存するため、
+// 以下はあくまでデフォルト提示用のサンプルモデル名
+export const LOCAL_ONBOARDING_PROVIDER_TITLE = "llama.cpp";
+export const LOCAL_ONBOARDING_FIM_MODEL = "qwen2.5-coder-1.5b-instruct";
 export const LOCAL_ONBOARDING_FIM_TITLE = "Qwen2.5-Coder 1.5B";
-export const LOCAL_ONBOARDING_CHAT_MODEL = "llama3.1:8b";
+export const LOCAL_ONBOARDING_CHAT_MODEL = "llama-3.1-8b-instruct";
 export const LOCAL_ONBOARDING_CHAT_TITLE = "Llama 3.1 8B";
-export const LOCAL_ONBOARDING_EMBEDDINGS_MODEL = "nomic-embed-text:latest";
-export const LOCAL_ONBOARDING_EMBEDDINGS_TITLE = "Nomic Embed";
+export const LOCAL_ONBOARDING_EMBEDDINGS_MODEL = "all-MiniLM-L6-v2";
+export const LOCAL_ONBOARDING_EMBEDDINGS_TITLE = "Transformers.js MiniLM";
 
 type OnboardingModel = NonNullable<ConfigYaml["models"]>[number];
 
@@ -104,22 +106,17 @@ export function setupLocalConfig(config: ConfigYaml): ConfigYaml {
     models: [
       {
         name: LOCAL_ONBOARDING_CHAT_TITLE,
-        provider: "ollama",
+        provider: "llama.cpp",
         model: LOCAL_ONBOARDING_CHAT_MODEL,
         roles: ["chat", "edit", "apply"],
       },
       {
         name: LOCAL_ONBOARDING_FIM_TITLE,
-        provider: "ollama",
+        provider: "llama.cpp",
         model: LOCAL_ONBOARDING_FIM_MODEL,
         roles: ["autocomplete"],
       },
-      {
-        name: LOCAL_ONBOARDING_EMBEDDINGS_TITLE,
-        provider: "ollama",
-        model: LOCAL_ONBOARDING_EMBEDDINGS_MODEL,
-        roles: ["embed"],
-      },
+      // 埋め込みは Transformers.js (ローカル既定) が担うためエントリ不要
       ...(config.models ?? []),
     ],
   };

@@ -482,7 +482,3 @@ vi.mock("core/nextEdit/NextEditLoggingService", () => {
 vi.mock("core/nextEdit/diff/diff", () => ({
   checkFim: vi.fn(() => ({ isFim: true, fimText: "ghost" })),
 }));
-
-vi.mock("../util/errorHandling", () => ({
-  handleLLMError: vi.fn(async () => false),
-}));

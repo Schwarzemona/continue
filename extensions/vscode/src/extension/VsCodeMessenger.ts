@@ -21,7 +21,6 @@ import { ApplyManager } from "../apply";
 import { VerticalDiffManager } from "../diff/vertical/manager";
 import { addCurrentSelectionToEdit } from "../quickEdit/AddCurrentSelection";
 import EditDecorationManager from "../quickEdit/EditDecorationManager";
-import { handleLLMError } from "../util/errorHandling";
 import { showTutorial } from "../util/tutorial";
 import { VsCodeIde } from "../VsCodeIde";
 import { VsCodeWebviewProtocol } from "../webviewProtocol";
@@ -404,10 +403,6 @@ export class VsCodeMessenger {
 
     this.onWebviewOrCore("getUniqueId", async (msg) => {
       return await ide.getUniqueId();
-    });
-
-    this.onWebviewOrCore("reportError", async (msg) => {
-      await handleLLMError(msg.data);
     });
   }
 }

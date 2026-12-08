@@ -81,8 +81,7 @@ export function buildReasoningCompletionOptions(
     // 強度で推論を制御する provider に budget を送らない。
     // 未設定であれば core 側で従来の "medium" になる。
     reasoningOptions.reasoningEffort = reasoningEffort;
-  } else if (model.underlyingProviderName !== "ollama") {
-    // Ollama doesn't support limiting reasoning tokens at this point
+  } else {
     reasoningOptions.reasoningBudgetTokens =
       model.completionOptions?.reasoningBudgetTokens ?? 2048;
   }

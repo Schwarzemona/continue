@@ -25,8 +25,7 @@ const autocompleteCachePromise = AutocompleteLruCache.get();
 // Errors that can be expected on occasion even during normal functioning should not be shown.
 // Not worth disrupting the user to tell them that a single autocomplete request didn't go through
 const ERRORS_TO_IGNORE = [
-  // From Ollama
-  "unexpected server status",
+  // Aborted requests
   "operation was aborted",
 ];
 
@@ -78,18 +77,12 @@ export class CompletionProvider {
       llm.model = llm.completionOptions.model;
     }
 
-    // Ignore empty API keys for Mistral since we currently write
-    // a template provider without one during onboarding
-    if (llm.providerName === "mistral" && llm.apiKey === "") {
-      return undefined;
-    }
-
     // Set temperature (but don't override)
     if (llm.completionOptions.temperature === undefined) {
       llm.completionOptions.temperature = 0.01;
     }
 
-    if (llm instanceof OpenAI && llm.providerName !== "openrouter") {
+    if (llm instanceof OpenAI) {
       llm.useLegacyCompletionsEndpoint = true;
     }
 

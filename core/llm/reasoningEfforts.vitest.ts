@@ -41,7 +41,7 @@ describe("getSupportedReasoningEfforts", () => {
   });
 
   test("providers without effort support get an empty list", () => {
-    expect(getSupportedReasoningEfforts(modelFor("ollama"))).toEqual([]);
+    expect(getSupportedReasoningEfforts(modelFor("llama.cpp"))).toEqual([]);
     expect(getSupportedReasoningEfforts(undefined)).toEqual([]);
   });
 });

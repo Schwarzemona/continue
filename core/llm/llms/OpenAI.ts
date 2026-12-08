@@ -448,21 +448,6 @@ class OpenAI extends BaseLLM {
   ): ChatCompletionCreateParams {
     body.stop = body.stop?.slice(0, this.getMaxStopWords());
 
-    // Gemma 4 reasoning conversion
-    const currentModel = (body.model ?? "").toLowerCase();
-    const reasoningValue = body.reasoning_effort;
-    const localModel =
-      currentModel.includes("gemma") || currentModel.includes("qwen");
-    if (localModel && reasoningValue !== undefined) {
-      (body as any).chat_template_kwargs = {
-        enable_thinking: true,
-      };
-    } else {
-      (body as any).chat_template_kwargs = {
-        enable_thinking: false,
-      };
-    }
-
     // OpenAI o1-preview and o1-mini or o3-mini:
     if (this.isOSeriesOrGpt5PlusModel(body.model)) {
       // a) use max_completion_tokens instead of max_tokens

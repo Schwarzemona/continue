@@ -134,21 +134,13 @@ describe("BaseLLM", () => {
 
   describe("supportsCompletions", () => {
     test("should return correctly under specific conditions", () => {
-      // Mocking properties and scenarios to match the conditions in supportsCompletions
-      baseLLM.apiBase = "api.groq.com";
-      expect(baseLLM.supportsCompletions()).toBe(false);
-
-      baseLLM.apiBase = "integrate.api.nvidia.com";
-      expect(baseLLM.supportsCompletions()).toBe(false);
-
-      baseLLM.apiBase = "api.mistral.ai";
-      expect(baseLLM.supportsCompletions()).toBe(false);
-
-      baseLLM.apiBase = ":1337";
-      expect(baseLLM.supportsCompletions()).toBe(false);
-
-      baseLLM.apiBase = "something:3000";
       expect(baseLLM.supportsCompletions()).toBe(true);
+
+      const noCompletions = new DummyLLM({
+        model: "dummy-model",
+        useLegacyCompletionsEndpoint: false,
+      });
+      expect(noCompletions.supportsCompletions()).toBe(false);
     });
   });
   describe("supportsPrefill", () => {
@@ -156,7 +148,7 @@ describe("BaseLLM", () => {
       expect(baseLLM.supportsPrefill()).toBe(false);
 
       class PrefillLLM extends BaseLLM {
-        static providerName = "ollama";
+        static providerName = "anthropic";
       }
       const prefillLLM = new PrefillLLM({ model: "some-model" });
       expect(prefillLLM.supportsPrefill()).toBe(true);
@@ -176,35 +168,37 @@ describe("BaseLLM", () => {
   });
 
   describe("default context length", () => {
-    allModelProviders.map((modelProvider) => {
-      const LLMClass = LLMClasses.find(
-        (llm) => llm.providerName === modelProvider.id,
-      );
-      if (!LLMClass) {
-        throw new Error(`did not find LLM provider for ${modelProvider.id}`);
-      }
-      const testContextLength = (llmInfo: LlmInfo) => () => {
-        // A dummy apiKey is required because providers like Azure construct
-        // their OpenAI client eagerly, and openai 7.x throws on missing
-        // credentials (see ADR 012). No requests are made in these tests.
-        const llm = new LLMClass({
-          model: llmInfo.model,
-          apiKey: "test-api-key",
-        });
-        if (llmInfo.contextLength) {
-          expect(llm.contextLength).toEqual(llmInfo.contextLength);
-        } else {
-          expect(llm.contextLength).toEqual(DEFAULT_CONTEXT_LENGTH);
-        }
-      };
-      describe(`${modelProvider.id}`, () => {
-        modelProvider.models.forEach((llmInfo) => {
-          test(
-            `should have correct context length for ${llmInfo.model}`,
-            testContextLength(llmInfo),
-          );
+    // llm-info に存在しても本フォークが採用しないプロバイダは対象外
+    allModelProviders
+      .filter((modelProvider) =>
+        LLMClasses.some((llm) => llm.providerName === modelProvider.id),
+      )
+      .map((modelProvider) => {
+        const LLMClass = LLMClasses.find(
+          (llm) => llm.providerName === modelProvider.id,
+        )!;
+        const testContextLength = (llmInfo: LlmInfo) => () => {
+          // A dummy apiKey is required because providers like Azure construct
+          // their OpenAI client eagerly, and openai 7.x throws on missing
+          // credentials (see ADR 012). No requests are made in these tests.
+          const llm = new LLMClass({
+            model: llmInfo.model,
+            apiKey: "test-api-key",
+          });
+          if (llmInfo.contextLength) {
+            expect(llm.contextLength).toEqual(llmInfo.contextLength);
+          } else {
+            expect(llm.contextLength).toEqual(DEFAULT_CONTEXT_LENGTH);
+          }
+        };
+        describe(`${modelProvider.id}`, () => {
+          modelProvider.models.forEach((llmInfo) => {
+            test(
+              `should have correct context length for ${llmInfo.model}`,
+              testContextLength(llmInfo),
+            );
+          });
         });
       });
-    });
   });
 });

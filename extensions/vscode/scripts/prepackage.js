@@ -256,7 +256,6 @@ void (async () => {
     "../../../core/llm/llamaTokenizerWorkerPool.mjs",
     "../../../core/llm/llamaTokenizer.mjs",
     "../../../core/llm/tiktokenWorkerPool.mjs",
-    "../../../core/util/start_ollama.sh",
   ];
 
   for (const f of filesToCopy) {

@@ -6,97 +6,19 @@ import { chatmlTemplateMessages } from "./templates/chat.js";
 import { gptEditPrompt } from "./templates/edit/gpt.js";
 
 const PROVIDER_HANDLES_TEMPLATING: string[] = [
-  "lmstudio",
-  "lemonade",
   "openai",
-  "nvidia",
-  "ollama",
-  "together",
-  "novita",
-  "msty",
   "anthropic",
-  "bedrock",
-  "cohere",
-  "sagemaker",
-  "mistral",
-  "mimo",
-  "sambanova",
-  "vertexai",
-  "watsonx",
-  "nebius",
-  "relace",
-  "openrouter",
-  "clawrouter",
-  "deepseek",
-  "xAI",
-  "minimax",
-  "groq",
   "gemini",
-  "docker",
-  "nous",
-  "zAI",
-  "tensorix",
-  // OpenAI 互換 chat completions API は native messages で送信され、
-  // チャットテンプレートはサーバー側が処理するためこれらは適用しない
-  "cerebras",
-  "cometapi",
-  "deepinfra",
-  "fireworks",
-  "azure",
-  "function-network",
-  "inception",
-  "kindo",
-  "llamastack",
-  "moonshot",
-  "ncompass",
-  "ovhcloud",
-  "scaleway",
-  "siliconflow",
-  "text-gen-webui",
-  "venice",
-  "vllm",
-  "voyage",
-  // TODO add these, change to inverted logic so only the ones that need templating are hardcoded
-  // Asksage.ts
-  // BedrockImport.ts
-  // Cloudflare.ts
-  // CustomLLM.ts
-  // Flowise.ts
-  // HuggingFaceInferenceAPI.ts
-  // HuggingFaceTEI.ts
-  // HuggingFaceTGI.ts
-  // LlamaCpp.ts
-  // Llamafile.ts
-  // Mock.ts
-  // Replicate.ts
-  // TARS.ts
-  // Test.ts
-  // TransformersJsEmbeddingsProvider.ts
-  // etc
+  // llama-server がチャットテンプレートを処理する
+  "llama.cpp",
 ];
 
 const PROVIDER_SUPPORTS_IMAGES: string[] = [
   "openai",
-  "ollama",
-  "lemonade",
-  "cohere",
-  "gemini",
-  "msty",
   "anthropic",
-  "bedrock",
-  "sagemaker",
-  "openrouter",
-  "clawrouter",
-  "venice",
-  "sambanova",
-  "vertexai",
-  "azure",
-  "scaleway",
-  "nebius",
-  "ovhcloud",
-  "watsonx",
-  "zAI",
-  "tensorix",
+  "gemini",
+  // mmproj による vision 対応
+  "llama.cpp",
 ];
 
 const MODEL_SUPPORTS_IMAGES: RegExp[] = [
@@ -195,29 +117,7 @@ function modelSupportsReasoning(
   return false;
 }
 
-const PARALLEL_PROVIDERS: string[] = [
-  "anthropic",
-  "bedrock",
-  "cohere",
-  "sagemaker",
-  "deepinfra",
-  "gemini",
-  "huggingface-inference-api",
-  "huggingface-tgi",
-  "mistral",
-  "moonshot",
-  "replicate",
-  "together",
-  "novita",
-  "sambanova",
-  "ovhcloud",
-  "nebius",
-  "vertexai",
-  "function-network",
-  "scaleway",
-  "minimax",
-  "tensorix",
-];
+const PARALLEL_PROVIDERS: string[] = ["anthropic", "gemini"];
 
 function llmCanGenerateInParallel(provider: string, model: string): boolean {
   if (provider === "openai") {

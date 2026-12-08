@@ -6,8 +6,6 @@ import * as vscode from "vscode";
 
 import { IMessenger } from "../../../core/protocol/messenger";
 
-import { handleLLMError } from "./util/errorHandling";
-
 export class VsCodeWebviewProtocol implements IMessenger<
   FromWebviewProtocol,
   ToWebviewProtocol
@@ -86,10 +84,6 @@ export class VsCodeWebviewProtocol implements IMessenger<
             respond({ done: true, content: response, status: "success" });
           }
         } catch (e: any) {
-          if (await handleLLMError(e)) {
-            // Respond without an error, so the UI doesn't show the error component
-            respond({ done: true, status: "error" });
-          }
           let message = e.message;
           respond({ done: true, error: message, status: "error" });
 

@@ -26,11 +26,6 @@ interface AddModelFormProps {
   onDone: () => void;
 }
 
-const MODEL_PROVIDERS_URL =
-  "https://docs.continue.dev/customize/model-providers";
-const CODESTRAL_URL = "https://console.mistral.ai/codestral";
-const CONTINUE_SETUP_URL = "https://docs.continue.dev/setup/overview";
-
 export function AddModelForm({ onDone }: AddModelFormProps) {
   const [selectedProvider, setSelectedProvider] = useState<ProviderInfo>(
     providers["openai"]!,
@@ -58,7 +53,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const handleFetchModels = useCallback(async () => {
     const apiKey = formMethods.watch("apiKey");
     const apiBase = formMethods.watch("apiBase");
-    if (!apiKey) return;
+    if (!apiKey && !apiBase) return;
 
     const providerAtFetchTime = selectedProvider.provider;
     setIsFetchingModels(true);
@@ -82,15 +77,11 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const popularProviderTitles = [
     providers["openai"]?.title || "",
     providers["anthropic"]?.title || "",
-    providers["mistral"]?.title || "",
     providers["gemini"]?.title || "",
-    providers["azure"]?.title || "",
-    providers["ollama"]?.title || "",
-    providers["openrouter"]?.title || "",
+    providers["llama.cpp"]?.title || "",
   ];
 
   const allProviders = Object.entries(providers)
-    .filter(([key]) => !["openai-aiohttp"].includes(key))
     .map(([, provider]) => provider)
     .filter((provider) => !!provider)
     .map((provider) => provider!); // for type checking
@@ -102,11 +93,6 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const otherProviders = allProviders
     .filter((provider) => !popularProviderTitles.includes(provider.title))
     .sort((a, b) => a.title.localeCompare(b.title));
-
-  const selectedProviderApiKeyUrl =
-    selectedModel && selectedModel.params.model.startsWith("codestral")
-      ? CODESTRAL_URL
-      : selectedProvider.apiKeyUrl;
 
   function isDisabled() {
     if (selectedProvider.downloadUrl) {
@@ -135,6 +121,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     selectedProvider.provider === "anthropic";
 
   const apiKeyValue = formMethods.watch("apiKey");
+  const apiBaseValue = formMethods.watch("apiBase");
   const apiKeyWarning =
     requiresSkPrefix &&
     apiKeyValue &&
@@ -208,16 +195,9 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                 searchPlaceholder="プロバイダーを検索……"
               />
               <span className="text-description-muted mt-1 block">
-                プロバイダーがありませんか？{" "}
-                <a
-                  className="cursor-pointer text-inherit underline hover:text-inherit"
-                  onClick={() =>
-                    ideMessenger.post("openUrl", MODEL_PROVIDERS_URL)
-                  }
-                >
-                  ここをクリック
-                </a>{" "}
-                で全てのリストが確認できます。
+                対応プロバイダーは OpenAI、Anthropic、Google Gemini、llama.cpp
+                です。他の OpenAI
+                互換プロバイダーは設定ファイルにてapiBaseを追加ください。
               </span>
             </div>
 
@@ -240,10 +220,8 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                   type="button"
                   title="入力したAPIキーを使用して利用可能なモデルを取得します"
                   className={`cursor-pointer border-none bg-transparent p-0 ${
-                    apiKeyValue &&
-                    apiKeyValue.length > 0 &&
-                    selectedProvider.provider !== "ollama" &&
-                    selectedProvider.provider !== "openrouter"
+                    (apiKeyValue && apiKeyValue.length > 0) ||
+                    (apiBaseValue && apiBaseValue.length > 0)
                       ? `text-description-muted hover:text-foreground`
                       : "invisible"
                   }`}
@@ -342,10 +320,10 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                     <a
                       className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
                       onClick={() => {
-                        if (selectedProviderApiKeyUrl) {
+                        if (selectedProvider.apiKeyUrl) {
                           ideMessenger.post(
                             "openUrl",
-                            selectedProviderApiKeyUrl,
+                            selectedProvider.apiKeyUrl,
                           );
                         }
                       }}
@@ -392,7 +370,6 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
             </Button>
 
             <span className="text-description-muted block w-full text-center">
-              これで更新:{" "}
               <span
                 className="cursor-pointer underline hover:brightness-125"
                 onClick={() =>
@@ -403,6 +380,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
               >
                 設定ファイル
               </span>
+              を開く
             </span>
           </div>
         </div>

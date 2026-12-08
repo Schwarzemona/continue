@@ -150,14 +150,6 @@ export function analyzeError(
       'リクエストに API キーが送信されませんでした。モデル設定に "apiKey" を追加してください。';
   }
 
-  // Ollama tool call parsing failure (transient model output issue)
-  if (errorText.includes("error parsing tool call")) {
-    customErrorMessage =
-      "このモデルは Ollama が解析できない無効なツール呼び出しを生成しました。 " +
-      "これは既知の一時的な問題です。メッセージを再送して再試行できます。 " +
-      '設定の実験的機能で "Only use system message tools" を有効にすると、Ollama のネイティブ ツール呼び出しパーサーを回避するため、これらのエラーを減らせる場合があります。';
-  }
-
   // 402 Insufficient Balance
   if (statusCode === 402 || errorText.includes("insufficient balance")) {
     const providerLabel = providerName || "ご利用のプロバイダー";

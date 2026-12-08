@@ -1,8 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelProviderTags } from "../../../components/modelSelection/utils";
 import { IIdeMessenger } from "../../../context/IdeMessenger";
-import { ModelPackage, models } from "./models";
-import { ollamaStaticModels, providers } from "./providers";
+import { ModelPackage } from "./models";
+import { providers } from "./providers";
 
 interface FetchedModel {
   name: string;
@@ -24,41 +23,6 @@ function modelParams(model: FetchedModel): Record<string, any> {
     params.capabilities = { tools: true };
   }
   return params;
-}
-
-function toOllamaPackage(model: FetchedModel): ModelPackage {
-  return {
-    title: model.name,
-    description: model.description || model.name,
-    refUrl: `https://ollama.com/library/${model.name}`,
-    params: {
-      title: model.name,
-      model: model.name,
-      ...(model.supportsTools ? { capabilities: { tools: true } } : {}),
-    },
-    isOpenSource: true,
-    tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
-    providerOptions: ["ollama"],
-    icon: model.icon ?? "ollama.png",
-  };
-}
-
-function toOpenRouterPackage(model: FetchedModel): ModelPackage {
-  const id = model.modelId ?? model.name;
-  return {
-    title: model.name,
-    description: model.name,
-    refUrl: `https://openrouter.ai/models/${id}`,
-    params: {
-      title: model.name,
-      model: id,
-      ...modelParams(model),
-    },
-    isOpenSource: false,
-    tags: [ModelProviderTags.RequiresApiKey],
-    providerOptions: ["openrouter"],
-    icon: model.icon ?? "openrouter.png",
-  };
 }
 
 function toGenericPackage(model: FetchedModel, provider: string): ModelPackage {
@@ -99,46 +63,25 @@ export async function fetchProviderModels(
   apiKey: string,
   apiBase?: string,
 ): Promise<ModelPackage[]> {
-  const models = await fetchModels(ideMessenger, provider, apiKey, apiBase);
-  return models.map((m) => toGenericPackage(m, provider));
+  const fetched = await fetchModels(ideMessenger, provider, apiKey, apiBase);
+  return fetched.map((m) => toGenericPackage(m, provider));
 }
 
+/**
+ * llama.cpp で起動中のサーバーが提供するモデルをパッケージ一覧へ追加します。
+ */
 export async function initializeDynamicModels(ideMessenger: IIdeMessenger) {
-  const ollamaAutodetect = {
-    ...models.AUTODETECT,
-    params: { ...models.AUTODETECT.params, title: "Ollama" },
-  };
-
-  if (providers.ollama) {
-    providers.ollama.popularPackages = [
-      ollamaAutodetect,
-      ...ollamaStaticModels,
-    ];
-
-    try {
-      const fetched = await fetchModels(ideMessenger, "ollama");
-      const fetchedPkgs = fetched.map(toOllamaPackage);
-      const popularTitles = new Set(
-        providers.ollama.popularPackages.map((p) => p.title),
-      );
-      const additional = fetchedPkgs.filter((p) => !popularTitles.has(p.title));
-      providers.ollama.packages = [
-        ...providers.ollama.popularPackages,
-        ...additional,
-      ];
-    } catch (error) {
-      console.error("Failed to initialize Ollama models:", error);
-      providers.ollama.packages = [...providers.ollama.popularPackages];
-    }
+  const llamacpp = providers["llama.cpp"];
+  if (!llamacpp) {
+    return;
   }
-
   try {
-    const fetched = await fetchModels(ideMessenger, "openrouter");
-    const packages = fetched.map(toOpenRouterPackage);
-    if (packages.length > 0 && providers.openrouter) {
-      providers.openrouter.packages = packages;
-    }
+    const fetched = await fetchModels(ideMessenger, "llama.cpp");
+    const packages = fetched.map((m) => toGenericPackage(m, "llama.cpp"));
+    llamacpp.packages = [...llamacpp.packages, ...packages].filter(
+      (p, i, arr) => arr.findIndex((q) => q.title === p.title) === i,
+    );
   } catch (error) {
-    console.error("Failed to initialize OpenRouter models:", error);
+    console.error("Failed to initialize llama.cpp models:", error);
   }
 }

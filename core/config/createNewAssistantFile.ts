@@ -15,9 +15,10 @@ models:
     provider: openai
     model: gpt-5
     apiKey: YOUR_OPENAI_API_KEY_HERE
-  - name: qwen2.5-coder 7b
-    provider: ollama
-    model: qwen2.5-coder:7b
+  - name: qwen2.5-coder 1.5b
+    provider: llama.cpp
+    model: qwen2.5-coder-1.5b-instruct
+    apiBase: http://127.0.0.1:8080/v1/
     roles:
       - apply
       - autocomplete

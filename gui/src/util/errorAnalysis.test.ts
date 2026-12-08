@@ -309,27 +309,27 @@ describe("errorAnalysis", () => {
         );
       });
 
-      it("should match Groq provider", () => {
+      it("should match Gemini provider", () => {
         const selectedModel = {
-          title: "Llama 3.1 70B",
-          underlyingProviderName: "groq",
+          title: "Gemini 2.5 Pro",
+          underlyingProviderName: "gemini",
         };
         const error = new Error("Test error");
         const result = analyzeError(error, selectedModel);
 
-        expect(result.providerName).toBe("Groq");
-        expect(result.apiKeyUrl).toBe("https://console.groq.com/keys");
+        expect(result.providerName).toBe("Google Gemini");
+        expect(result.apiKeyUrl).toBe("https://aistudio.google.com/app/apikey");
       });
 
       it("should match provider with no apiKeyUrl", () => {
         const selectedModel = {
-          title: "Llama 3.1",
-          underlyingProviderName: "ollama",
+          title: "Local Model",
+          underlyingProviderName: "llama.cpp",
         };
         const error = new Error("Test error");
         const result = analyzeError(error, selectedModel);
 
-        expect(result.providerName).toBe("Ollama");
+        expect(result.providerName).toBe("llama.cpp");
         expect(result.apiKeyUrl).toBe(undefined);
       });
 
@@ -515,13 +515,13 @@ describe("errorAnalysis", () => {
         const error = new Error("Network request failed");
         const selectedModel = {
           title: "Local Model",
-          underlyingProviderName: "ollama",
+          underlyingProviderName: "llama.cpp",
         };
         const result = analyzeError(error, selectedModel);
 
         expect(result.parsedError).toBe("Network request failed");
         expect(result.statusCode).toBe(undefined);
-        expect(result.providerName).toBe("Ollama");
+        expect(result.providerName).toBe("llama.cpp");
       });
 
       it("should handle timeout error", () => {
@@ -623,13 +623,13 @@ describe("errorAnalysis", () => {
       it("should detect 402 Insufficient Balance error", () => {
         const error = new Error("402 Payment Required");
         const selectedModel = {
-          title: "DeepSeek Chat",
-          underlyingProviderName: "deepseek",
+          title: "GPT-4o",
+          underlyingProviderName: "openai",
         };
         const result = analyzeError(error, selectedModel);
 
         expect(result.customErrorMessage).toContain("クレジットが不足している");
-        expect(result.customErrorMessage).toContain("DeepSeek");
+        expect(result.customErrorMessage).toContain("OpenAI");
       });
 
       it("should detect Insufficient Balance in error message", () => {
@@ -637,8 +637,8 @@ describe("errorAnalysis", () => {
           '400 Bad Request\n\n{"error": {"message": "Insufficient Balance"}}',
         );
         const selectedModel = {
-          title: "DeepSeek Chat",
-          underlyingProviderName: "deepseek",
+          title: "GPT-4o",
+          underlyingProviderName: "openai",
         };
         const result = analyzeError(error, selectedModel);
 

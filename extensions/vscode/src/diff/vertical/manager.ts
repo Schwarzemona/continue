@@ -8,7 +8,6 @@ import * as vscode from "vscode";
 
 import { isFastApplyModel } from "../../apply/utils";
 import EditDecorationManager from "../../quickEdit/EditDecorationManager";
-import { handleLLMError } from "../../util/errorHandling";
 import { VsCodeWebviewProtocol } from "../../webviewProtocol";
 
 import { myersDiff } from "core/diff/myers";
@@ -276,14 +275,11 @@ export class VerticalDiffManager {
       this.enableDocumentChangeListener();
     } catch (e) {
       this.disableDocumentChangeListener();
-      const handled = await handleLLMError(e);
-      if (!handled) {
-        let message = "Error streaming diffs";
-        if (e instanceof Error) {
-          message += `: ${e.message}`;
-        }
-        throw new Error(message);
+      let message = "Error streaming diffs";
+      if (e instanceof Error) {
+        message += `: ${e.message}`;
       }
+      throw new Error(message);
     } finally {
       vscode.commands.executeCommand(
         "setContext",
@@ -569,14 +565,11 @@ export class VerticalDiffManager {
       return fileAfterEdit;
     } catch (e) {
       this.disableDocumentChangeListener();
-      const handled = await handleLLMError(e);
-      if (!handled) {
-        let message = "Error streaming edit diffs";
-        if (e instanceof Error) {
-          message += `: ${e.message}`;
-        }
-        throw new Error(message);
+      let message = "Error streaming edit diffs";
+      if (e instanceof Error) {
+        message += `: ${e.message}`;
       }
+      throw new Error(message);
     } finally {
       void vscode.commands.executeCommand(
         "setContext",

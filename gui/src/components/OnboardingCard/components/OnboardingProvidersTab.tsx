@@ -108,18 +108,6 @@ export function OnboardingProvidersTab({
               >
                 接続
               </Button>
-
-              <div className="w-full text-center">
-                <span className="text-description text-input-placeholder">
-                  <span
-                    className="cursor-pointer underline hover:brightness-125"
-                    onClick={handleClickMoreProviders}
-                  >
-                    こちらをクリック
-                  </span>{" "}
-                  して他のプロバイダーを表示する
-                </span>
-              </div>
             </div>
           </div>
         </FormProvider>

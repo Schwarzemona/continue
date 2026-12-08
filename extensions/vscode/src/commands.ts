@@ -1,16 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 
-import { ContextMenuConfig, ILLM, ModelInstaller } from "core";
+import { ContextMenuConfig } from "core";
 import { CompletionProvider } from "core/autocomplete/CompletionProvider";
 import { ConfigHandler } from "core/config/ConfigHandler";
 import { Core } from "core/core";
 import { walkDirAsync } from "core/indexing/walkDir";
-import { isModelInstaller } from "core/llm";
 import { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
 import { EXTENSION_NAME } from "core/util/constants";
-import { startLocalLemonade } from "core/util/lemonadeHelper";
-import { startLocalOllama } from "core/util/ollamaHelper";
 import {
   getConfigJsonPath,
   getConfigYamlPath,
@@ -645,31 +642,6 @@ const getCommandsMap: (
       void sidebar.webviewProtocol?.request("navigateTo", { path, toggle });
       focusGUI();
     },
-    "continue.startLocalOllama": () => {
-      void startLocalOllama(ide);
-    },
-    "continue.startLocalLemonade": () => {
-      void startLocalLemonade(ide);
-    },
-    "continue.installModel": async (
-      modelName: string,
-      llmProvider: ILLM | undefined,
-    ) => {
-      try {
-        if (!isModelInstaller(llmProvider)) {
-          const msg = llmProvider
-            ? `LLMプロバイダー '${llmProvider.providerName}' はモデルのインストールに対応していません`
-            : "LLMプロバイダーがありません";
-          throw new Error(msg);
-        }
-        await installModelWithProgress(modelName, llmProvider);
-      } catch (e) {
-        const message = e instanceof Error ? e.message : String(e);
-        vscode.window.showErrorMessage(
-          `モデル '${modelName}' のインストールに失敗しました: ${message}`,
-        );
-      }
-    },
     "continue.convertConfigJsonToConfigYaml": async () => {
       const configJson = fs.readFileSync(getConfigJsonPath(), "utf-8");
       const parsed = JSON.parse(configJson);
@@ -834,45 +806,6 @@ const getCommandsMap: (
     },
   };
 };
-
-async function installModelWithProgress(
-  modelName: string,
-  modelInstaller: ModelInstaller,
-) {
-  return vscode.window.withProgress(
-    {
-      location: vscode.ProgressLocation.Notification,
-      title: `モデル '${modelName}' をインストール中`,
-      cancellable: true,
-    },
-    async (windowProgress, token) => {
-      let currentProgress: number = 0;
-      const progressWrapper = (
-        details: string,
-        worked?: number,
-        total?: number,
-      ) => {
-        let increment = 0;
-        if (worked && total) {
-          const progressValue = Math.round((worked / total) * 100);
-          increment = progressValue - currentProgress;
-          currentProgress = progressValue;
-        }
-        windowProgress.report({ message: details, increment });
-      };
-      const abortController = new AbortController();
-      token.onCancellationRequested(() => {
-        console.log(`Pulling ${modelName} model was cancelled`);
-        abortController.abort();
-      });
-      await modelInstaller.installModel(
-        modelName,
-        abortController.signal,
-        progressWrapper,
-      );
-    },
-  );
-}
 
 export function registerAllCommands(
   context: vscode.ExtensionContext,
