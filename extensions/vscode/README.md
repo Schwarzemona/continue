@@ -22,7 +22,7 @@
 - git系ツールを追加（status / log / diff / show / branch / checkout / commit / pull / push）。引数はホワイトリスト化され安全に実行。
 - ファイル操作ツールを追加（create_dir / move_file / remove_file / grep_file / count_lines / get_errors / read_file_tail / read_grep_file）。
 - 検索系ツールに`dirPath`によるスコープ指定を追加。
-- `run_terminal_command`をPowerShell 7使用に変更。出力の絞り込み・タイムアウト・`workingDir`指定に対応。
+- `run_terminal_command`をPowerShell 7使用に変更。タイムアウト設定の追加。
 - `run_terminal_command`の承認を簡素化：ツール設定に従う。
 - インデックス作成および検索のための、タスク固有の埋め込みプレフィックス（例：「chunk」および「query」）のサポートを追加。
 

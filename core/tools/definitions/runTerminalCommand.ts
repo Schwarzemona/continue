@@ -28,8 +28,6 @@ const PLATFORM_INFO = `${getPreferredShell()}での実行結果を返します�
 
 const RUN_COMMAND_NOTES = `${PLATFORM_INFO}このツールは以前のコマンドを記憶しません。\
 特別な権限や管理者権限を必要とするコマンドは実行できません。`;
-//どこを編集するのかuserからわかりにくいことため、このツールでファイルの書き込みは行いません。\
-//ファイル読み込みによって発火する仕組みがスキップされるため、このツールでファイル内容の読み込みは行いません。`;
 
 export const runTerminalCommandTool: Tool = {
   type: "function",
@@ -54,30 +52,30 @@ export const runTerminalCommandTool: Tool = {
           type: "number",
           description: "タイムアウト秒数(デフォルト30)。",
         },
-        workingDir: {
-          type: "string",
-          description:
-            "コマンドを実行するディレクトリ。省略時はワークスペースルート。",
-        },
-        includePattern: {
-          type: "string",
-          description:
-            "実行結果からこの正規表現パターンに一致のみ返すようにします。",
-        },
-        tailLines: {
-          type: "number",
-          description: "実行結果からこの末尾の行数のみ返すようにします。",
-        },
+        //workingDir: {
+        //  type: "string",
+        //  description:
+        //    "コマンドを実行するディレクトリ。省略時はワークスペースルート。",
+        //},
+        //includePattern: {
+        //  type: "string",
+        //  description:
+        //    "実行結果からこの正規表現パターンに一致のみ返すようにします。",
+        //},
+        //tailLines: {
+        //  type: "number",
+        //  description: "実行結果からこの末尾の行数のみ返すようにします。",
+        //},
         //maxOutputBytes: {
         //  type: "number",
         //  description:
         //    "返り値出力の最大バイト数(デフォルト65536)。超過時は末尾を保持し先頭を切り捨てます。",
         //},
-        //waitForCompletion: {
-        //  type: "boolean",
-        //  description:
-        //    "コマンドの完了を待ってから戻るかどうか(デフォルトはtrue)。falseに設定するとコマンドをバックグラウンドで実行します。",
-        //},
+        waitForCompletion: {
+          type: "boolean",
+          description:
+            "完了まで待機(デフォルトはtrue)。falseはバックグラウンド実行します。",
+        },
       },
     },
   },
@@ -92,7 +90,7 @@ export const runTerminalCommandTool: Tool = {
     );
   },
   systemMessageDescription: {
-    prefix: `端末コマンドを実行するには、${BuiltInToolNames.RunTerminalCommand} ツールを使用してください。\n${RUN_COMMAND_NOTES}\nvitest や tsc のような長い出力になるコマンドでは、includePattern(例: "^(FAIL|PASS)|Tests\\s+:|Test Files\\s+:")や tailLines で絞り、タイムアウト(既定30秒)は timeoutSeconds で調整してください。\n例えば、git log を表示するには、次のように応答できます:`,
+    prefix: `端末コマンドを実行するには、${BuiltInToolNames.RunTerminalCommand} ツールを使用してください。\n${RUN_COMMAND_NOTES}\nタイムアウト(既定30秒)は timeoutSeconds で調整してください。\n例えば、git log を表示するには、次のように応答できます:`,
     exampleArgs: [["command", "git log"]],
   },
 };
