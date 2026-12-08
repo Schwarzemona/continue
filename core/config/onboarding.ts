@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ConfigYaml } from "@continuedev/config-yaml";
 
 // llama.cpp は llama-server に読み込ませた GGUF に依存するため、

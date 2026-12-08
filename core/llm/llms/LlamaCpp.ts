@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChatCompletionCreateParams } from "openai/resources/index";
 import { LLMOptions } from "../../index.js";
 import OpenAI from "./OpenAI.js";
