@@ -500,40 +500,17 @@ jobs:
           git tag -f latest "${{ needs.bump-and-tag.outputs.commit_sha }}"
           git push -f "https://x-access-token:${{ secrets.CI_GITHUB_TOKEN }}@github.com/Schwarzemona/continue.git" latest
 
-#  publish:
-#    runs-on: ubuntu-latest
-#    needs:
-#      - build
-#    permissions:
-#      contents: write
-#    steps:
-#      # 0. Setup git
-#      - name: Checkout
-#        uses: actions/checkout@v7
-#
-#      - name: Set up Git
-#        run: |
-#          git config --local user.email "action@github.com"
-#          git config --local user.name "GitHub Action"
-#
-#      # 1. Download the artifacts
-#      - uses: actions/download-artifact@v8
-#        with:
-#          pattern: "*-vsix"
-#          path: vsix-artifacts
-#          merge-multiple: true
-#
-#      # 2. Publish the extension to VS Code Marketplace
-#      - name: Publish to VS Code Marketplace
-#        run: |
-#          cd extensions/vscode
-#          npx @vscode/vsce publish --packagePath ../../vsix-artifacts/*.vsix
-#        env:
-#          VSCE_PAT: ${{ secrets.VSCE_TOKEN }}
-#
-#      # 3. Publish the extension to Open VSX Registry
-#      - name: Publish (Open VSX Registry)
-#        continue-on-error: true
-#        run: |
-#          cd extensions/vscode
-#          npx ovsx publish -p ${{ secrets.VSX_REGISTRY_TOKEN }} --packagePath ../../vsix-artifacts/*.vsix
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish to VS Code Marketplace
+        run: npx @vscode/vsce publish --oidc
