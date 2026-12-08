@@ -311,9 +311,9 @@ function CollapsibleOutputContainer({
 }: CollapsibleOutputContainerProps) {
   return (
     <div className="relative">
-      {/* Gradient overlay when collapsed */}
+      {/* Gradient overlay when collapsed – covers ~2 lines */}
       {!isExpanded && (
-        <div className="from-editor pointer-events-none absolute top-0 right-0 left-0 z-5 h-[100px] rounded-t-md bg-linear-to-b to-transparent" />
+        <div className="from-editor pointer-events-none absolute top-0 right-0 left-0 z-5 h-[3em] rounded-t-md bg-linear-to-b to-transparent" />
       )}
 
       <div>

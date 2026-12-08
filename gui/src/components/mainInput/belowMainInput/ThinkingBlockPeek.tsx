@@ -6,10 +6,10 @@ import { ChatHistoryItem } from "core";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 
-import { AnimatedEllipsis } from "../../AnimatedEllipsis";
-import StyledMarkdownPreview from "../../StyledMarkdownPreview";
-import { Button } from "../../ui";
 import { getFontSize } from "../../../util";
+import StyledMarkdownPreview from "../../StyledMarkdownPreview";
+import { ThinkingSpinner } from "../../ThinkingSpinner";
+import { Button } from "../../ui";
 
 const MarkdownWrapper = styled.div`
   & > div > *:first-child {
@@ -75,7 +75,7 @@ function ThinkingBlockPeek({
             {inProgress ? (
               <span>
                 {redactedThinking ? "検閲された推論中" : "推論中"}
-                <AnimatedEllipsis />
+                <ThinkingSpinner />
               </span>
             ) : redactedThinking ? (
               "検閲された推論"
