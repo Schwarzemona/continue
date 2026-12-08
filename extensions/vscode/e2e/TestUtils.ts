@@ -39,15 +39,17 @@ export class TestUtils {
     interval: number = 500,
   ): Promise<T> {
     const startTime = Date.now();
+    let lastError: unknown;
 
     while (Date.now() - startTime < timeout) {
       try {
         const result = await locatorFn();
         return result;
       } catch (e) {
+        lastError = e;
         if (Date.now() - startTime >= timeout) {
           throw new Error(
-            `Element not found after ${timeout}ms timeout: ${locatorFn}`,
+            `Element not found after ${timeout}ms timeout: ${locatorFn}\nLast error: ${e instanceof Error ? e.message : e}`,
           );
         }
       }
@@ -55,7 +57,7 @@ export class TestUtils {
     }
 
     throw new Error(
-      `Element not found after ${timeout}ms timeout: ${locatorFn}`,
+      `Element not found after ${timeout}ms timeout: ${locatorFn}\nLast error: ${lastError instanceof Error ? lastError.message : lastError}`,
     );
   }
 
@@ -115,8 +117,13 @@ export class TestUtils {
     timeout: number = DEFAULT_TIMEOUT.MD,
   ): Promise<void> {
     await TestUtils.waitForSuccess(async () => {
+      // A real click transfers both DOM activeElement and VS Code focus to
+      // the editor. focus() alone can leave DOM focus stuck on the webview,
+      // which silently swallows the keystrokes selectText relies on.
+      await editor.click();
       await editor.focus();
       await editor.selectText(text);
+      expect(await editor.getSelection()).to.not.be.undefined;
     }, timeout);
   }
 
