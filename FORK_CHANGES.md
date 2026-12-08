@@ -268,6 +268,7 @@ core/protocol/messenger/messageIde.ts
 core/protocol/messenger/reverseMessageIde.ts
 core/protocol/passThrough.ts
 core/protocol/util.ts
+core/protocol/webview.ts
 core/tools/builtIn.ts
 core/tools/callTool.ts
 core/tools/constants.ts
@@ -363,6 +364,7 @@ extensions/vscode/e2e/actions/GUI.actions.ts
 extensions/vscode/e2e/actions/KeyboardShortcuts.actions.ts
 extensions/vscode/e2e/actions/NextEdit.actions.ts
 extensions/vscode/e2e/constants.ts
+extensions/vscode/e2e/get-latest-vsix.sh
 extensions/vscode/e2e/selectors/GUI.selectors.ts
 extensions/vscode/e2e/tests/Autocomplete.test.ts
 extensions/vscode/e2e/tests/Edit.test.ts
@@ -376,6 +378,7 @@ extensions/vscode/package-lock.json
 extensions/vscode/package.json
 extensions/vscode/README.md
 extensions/vscode/scripts/generate-copy-config.js
+extensions/vscode/scripts/package.js
 extensions/vscode/scripts/prepackage-cross-platform.js
 extensions/vscode/scripts/prepackage.js
 extensions/vscode/scripts/utils.js
@@ -504,8 +507,10 @@ gui/src/components/mainInput/TipTapEditor/useMainEditorWebviewListeners.ts
 gui/src/components/mainInput/TipTapEditor/utils/editorConfig.ts
 gui/src/components/mainInput/TipTapEditor/utils/getSuggestion.ts
 gui/src/components/mainInput/TipTapEditor/utils/imageUtils.ts
+gui/src/components/mainInput/TipTapEditor/utils/keyHandlers.ts
 gui/src/components/mainInput/TipTapEditor/utils/resolveEditorContent.ts
 gui/src/components/mainInput/types.d.ts
+gui/src/components/mainInput/util/handleMetaKeyIssues.ts
 gui/src/components/modelSelection/ModelCard.tsx
 gui/src/components/modelSelection/ModelSelect.tsx
 gui/src/components/modelSelection/ModelSelectionListbox.tsx
@@ -517,7 +522,6 @@ gui/src/components/OnboardingCard/components/OnboardingLocalTab.tsx
 gui/src/components/OnboardingCard/components/OnboardingProvidersTab.tsx
 gui/src/components/OnboardingCard/hooks/useOnboardingCard.ts
 gui/src/components/OnboardingCard/utils.ts
-gui/src/components/OSRContextMenu.tsx
 gui/src/components/ReusableCard.tsx
 gui/src/components/StepContainer/ConversationSummary.tsx
 gui/src/components/StepContainer/ResponseActions.tsx
@@ -551,6 +555,7 @@ gui/src/components/UnifiedTerminal/UnifiedTerminal.test.tsx
 gui/src/components/UnifiedTerminal/UnifiedTerminal.tsx
 gui/src/context/Auth.tsx
 gui/src/context/IdeMessenger.tsx
+gui/src/context/LocalStorage.tsx
 gui/src/context/MockIdeMessenger.ts
 gui/src/context/SubmenuContextProviders.tsx
 gui/src/forms/AddModelForm.tsx
@@ -559,7 +564,6 @@ gui/src/hooks/useArrayState.ts
 gui/src/hooks/useCopy.tsx
 gui/src/hooks/useIdeMessengerRequest.ts
 gui/src/hooks/useInputHistory.ts
-gui/src/hooks/useIsOSREnabled.ts
 gui/src/hooks/useLLMLog.ts
 gui/src/hooks/useNavigationListener.tsx
 gui/src/index.css
@@ -653,6 +657,7 @@ gui/src/styles/utils.ts
 gui/src/util/compactConversation.ts
 gui/src/util/errorAnalysis.test.ts
 gui/src/util/errorAnalysis.ts
+gui/src/util/index.ts
 gui/src/util/localStorage.ts
 gui/src/util/navigation.ts
 gui/src/util/test/render.tsx
@@ -816,7 +821,6 @@ core/tools/implementations/removeFile.vitest.ts
 core/tools/implementations/resolveFileUri.ts
 core/util/conversationCompaction.vitest.ts
 core/util/processTerminalStates.vitest.ts
-core/verify_uri_logic.mjs
 extensions/vscode/eslint.config.mjs
 extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
@@ -1035,9 +1039,10 @@ extensions/vscode/media/ (4)
 extensions/vscode/src/extension/
 extensions/vscode/src/util/
 gui/ (2)
-gui/src/components/
+gui/src/components/ (2)
 gui/src/components/OnboardingCard/components/ (3)
 gui/src/components/svg/
+gui/src/hooks/
 gui/src/pages/gui/ToolCallDiv/
 gui/src/util/ (2)
 manual-testing-sandbox/ (20)
@@ -1109,6 +1114,7 @@ extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
 extensions/vscode/CONTRIBUTING.md
+extensions/vscode/e2e/get-latest-vsix.sh
 extensions/vscode/manual-testing/config.yaml
 extensions/vscode/manual-testing/README.md
 extensions/vscode/media/icon.png
