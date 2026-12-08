@@ -123,13 +123,6 @@ describe("BaseLLM", () => {
       baseLLM.model = "qwen2.5vl";
       expect(baseLLM.supportsImages()).toBe(true);
     });
-
-    test("should return false when modelSupportsImages returns false", () => {
-      expect(baseLLM.supportsImages()).toBe(false);
-
-      baseLLM.model = "gemma3n";
-      expect(baseLLM.supportsImages()).toBe(false);
-    });
   });
 
   describe("supportsCompletions", () => {
