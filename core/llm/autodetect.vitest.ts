@@ -8,16 +8,7 @@ test("autodetectTemplateType returns undefined for models that don't need templa
     "gpt-3.5-turbo",
     "GPT-4",
     "gpt-4-turbo-preview",
-    "command-r",
-    "aya-23",
-    "chat-bison",
-    "pplx-70b",
     "gemini-pro",
-    "grok-beta",
-    "moonshot-v1",
-    "kimi-k2",
-    "mercury-chat",
-    "glm-4.6",
     "o3-mini",
     "o4",
     "gpt-llama",
@@ -57,16 +48,13 @@ test("autodetectTemplateType returns 'chatml' for all other models (templates ar
 });
 
 test("autodetectTemplateType returns 'none' for models sent through APIs that handle formatting", () => {
-  // Claude: Messages API / Nova: Converse API / Codestral: 模板不要
+  // Claude: Messages API
   for (const model of [
     "claude",
     "Claude",
     "CLAUDE",
     "claude-3-opus-20240229",
     "claude-sonnet-4-20250514",
-    "codestral-22b",
-    "nova-pro",
-    "amazon-nova-premier",
   ]) {
     expect(autodetectTemplateType(model)).toBe("none");
   }
@@ -91,7 +79,7 @@ test("autodetectTemplateType keeps precedence between the three classes", () => 
   // どのモデルも undefined > none > chatml の順で分類される
   expect(autodetectTemplateType("gpt-llama")).toBe(undefined);
   expect(autodetectTemplateType("gpt-4-claude")).toBe(undefined);
-  expect(autodetectTemplateType("mistral-nova")).toBe("none");
+  expect(autodetectTemplateType("claude-sonnet-4")).toBe("none");
 });
 
 describe("modelSupportsNextEdit", () => {

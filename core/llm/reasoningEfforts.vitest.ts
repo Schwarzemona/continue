@@ -40,8 +40,18 @@ describe("getSupportedReasoningEfforts", () => {
     expect(efforts).not.toContain("max");
   });
 
+  test("llama.cpp accepts minimal through max", () => {
+    expect(getSupportedReasoningEfforts(modelFor("llama.cpp"))).toEqual([
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+    ]);
+  });
+
   test("providers without effort support get an empty list", () => {
-    expect(getSupportedReasoningEfforts(modelFor("llama.cpp"))).toEqual([]);
     expect(getSupportedReasoningEfforts(undefined)).toEqual([]);
   });
 });
