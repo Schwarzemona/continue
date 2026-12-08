@@ -149,7 +149,7 @@ describe("GeminiApi", () => {
       const result = api._convertBody(body, false, true);
 
       expect(result.generationConfig.thinkingConfig).toEqual({
-        includeThoughts: true,
+        thinking_summaries: "auto",
         thinkingLevel: "xhigh",
       });
     });
