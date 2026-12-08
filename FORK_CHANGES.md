@@ -360,6 +360,7 @@ extensions/vscode/e2e/actions/Autocomplete.actions.ts
 extensions/vscode/e2e/actions/Edit.actions.ts
 extensions/vscode/e2e/actions/Global.actions.ts
 extensions/vscode/e2e/actions/GUI.actions.ts
+extensions/vscode/e2e/actions/KeyboardShortcuts.actions.ts
 extensions/vscode/e2e/actions/NextEdit.actions.ts
 extensions/vscode/e2e/constants.ts
 extensions/vscode/e2e/selectors/GUI.selectors.ts
@@ -368,6 +369,7 @@ extensions/vscode/e2e/tests/Edit.test.ts
 extensions/vscode/e2e/tests/GUI.test.ts
 extensions/vscode/e2e/tests/KeyboardShortcuts.test.ts
 extensions/vscode/e2e/tests/PromptFile.test.ts
+extensions/vscode/e2e/TestUtils.ts
 extensions/vscode/media/icon.png
 extensions/vscode/media/sidebar-icon.png
 extensions/vscode/package-lock.json

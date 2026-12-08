@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Key, TextEditor, WebElement } from "vscode-extension-tester";
 
 import { TestUtils } from "../TestUtils";
