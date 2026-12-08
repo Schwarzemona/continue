@@ -23,7 +23,7 @@ export function getNonce() {
 }
 
 export function getExtensionUri(): vscode.Uri {
-  return vscode.extensions.getExtension("schwarzemona.continue")!.extensionUri;
+  return vscode.extensions.getExtension("schwarzemona.sukedachi")!.extensionUri;
 }
 
 export function getViewColumnOfFile(
