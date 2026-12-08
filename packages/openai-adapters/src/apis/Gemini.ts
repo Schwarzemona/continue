@@ -66,6 +66,13 @@ interface GeminiToolDelta
   };
 }
 
+// 思考パートのテキストは本文ではなく推論チャンネルへ流す。コア側
+// fromChatCompletionChunk が reasoning_content を thinking メッセージへ変換する
+interface GeminiReasoningDelta
+  extends OpenAI.Chat.Completions.ChatCompletionChunk.Choice.Delta {
+  reasoning_content?: string;
+}
+
 export class GeminiApi implements BaseLlmApi {
   apiBase: string = "https://generativelanguage.googleapis.com/v1/";
   private genAI: GoogleGenAI;
@@ -294,6 +301,7 @@ export class GeminiApi implements BaseLlmApi {
     signal: AbortSignal,
   ): Promise<ChatCompletion> {
     let completion = "";
+    let reasoning = "";
     let usage: UsageInfo | undefined = undefined;
     for await (const chunk of this.chatCompletionStream(
       {
@@ -303,7 +311,9 @@ export class GeminiApi implements BaseLlmApi {
       signal,
     )) {
       if (chunk.choices.length > 0) {
-        completion += chunk.choices[0].delta.content || "";
+        const delta = chunk.choices[0].delta as GeminiReasoningDelta;
+        completion += delta.content || "";
+        reasoning += delta.reasoning_content || "";
       }
       if (chunk.usage) {
         usage = chunk.usage;
@@ -323,7 +333,8 @@ export class GeminiApi implements BaseLlmApi {
             role: "assistant",
             content: completion,
             refusal: null,
-          },
+            ...(reasoning && { reasoning_content: reasoning }),
+          } as OpenAI.Chat.Completions.ChatCompletionMessage,
         },
       ],
       usage,
@@ -362,6 +373,17 @@ export class GeminiApi implements BaseLlmApi {
                   },
                 } as GeminiToolDelta,
               });
+            }
+
+            if (part.thought) {
+              yield chatChunkFromDelta({
+                model,
+                delta: {
+                  role: "assistant",
+                  reasoning_content: part.text,
+                } as GeminiReasoningDelta,
+              });
+              continue;
             }
 
             yield chatChunk({

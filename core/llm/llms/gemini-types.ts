@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { JSONSchema7Object } from "json-schema";
-import { Tool } from "../..";
+import { ReasoningEffort, Tool } from "../..";
 
 // https://ai.google.dev/api/generate-content
 export interface GeminiGenerationConfig {
@@ -15,7 +15,14 @@ export interface GeminiGenerationConfig {
   frequencyPenalty?: number;
   responseLogprobs?: boolean;
   logprobs?: number;
+  thinkingConfig?: GeminiThinkingConfig;
   // responseSchema?: object; // https://ai.google.dev/api/caching#Schema
+}
+
+/** 思考設定。thinking_summaries は思考の要約を返すかの指定 */
+export interface GeminiThinkingConfig {
+  thinking_summaries?: "auto" | "none";
+  thinkingLevel?: ReasoningEffort;
 }
 
 export type GeminiObjectSchemaType =
@@ -178,6 +185,9 @@ export function convertContinueToolToGeminiFunction(
 
 export type GeminiTextContentPart = {
   text: string;
+  /** 思考パートのテキスト (thought: true)。応答でのみ現れる */
+  thought?: boolean;
+  thoughtSignature?: string;
 };
 
 export type GeminiInlineDataContentPart = {

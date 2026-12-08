@@ -1,14 +1,28 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { GoogleGenAI } from "@google/genai";
 import { describe, expect, it } from "vitest";
 
 import { GeminiApi } from "./Gemini.js";
 
-describe("GeminiApi", () => {
-  const api = new GeminiApi({
-    provider: "gemini",
-    apiKey: "test-key",
-  });
+const api = new GeminiApi({
+  provider: "gemini",
+  apiKey: "test-key",
+});
 
+/** generateContentStream を固定チャンクで返す偽 SDK クライアント */
+function fakeGenAI(chunks: unknown[]): GoogleGenAI {
+  return {
+    models: {
+      generateContentStream: async function* () {
+        for (const chunk of chunks) {
+          yield chunk;
+        }
+      },
+    },
+  } as unknown as GoogleGenAI;
+}
+
+describe("GeminiApi", () => {
   describe("_convertBody merges consecutive same-role messages", () => {
     it("merges consecutive tool responses into a single user turn", () => {
       const result = api._convertBody(
@@ -158,6 +172,70 @@ describe("GeminiApi", () => {
       const result = api._convertBody(baseBody, false, true);
 
       expect(result.generationConfig.thinkingConfig).toBeUndefined();
+    });
+  });
+
+  describe("streamWithGenAI separates thought parts from answer text", () => {
+    async function collectDeltas(chunks: unknown[]) {
+      const deltas: Record<string, unknown>[] = [];
+      for await (const chunk of api.streamWithGenAI(fakeGenAI(chunks), {
+        model: "gemini-3.1-pro-preview",
+        messages: [{ role: "user", content: "Hello" }],
+        stream: true,
+      })) {
+        const delta = chunk.choices[0]?.delta as Record<string, unknown>;
+        if (delta) {
+          deltas.push(delta);
+        }
+      }
+      return deltas;
+    }
+
+    it("streams thought text as reasoning_content, not content", async () => {
+      const deltas = await collectDeltas([
+        {
+          candidates: [
+            {
+              content: {
+                parts: [{ text: "まず条件を整理する", thought: true }],
+              },
+            },
+          ],
+        },
+        {
+          candidates: [{ content: { parts: [{ text: "回答本文" }] } }],
+        },
+      ]);
+
+      expect(deltas[0].reasoning_content).toBe("まず条件を整理する");
+      expect(deltas[0].content).toBeUndefined();
+      expect(deltas[1].content).toBe("回答本文");
+      expect(deltas[1].reasoning_content).toBeUndefined();
+    });
+
+    it("keeps thought signature alongside thought text", async () => {
+      const deltas = await collectDeltas([
+        {
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: "熟考",
+                    thought: true,
+                    thoughtSignature: "sig",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ]);
+
+      expect(deltas[0].extra_content).toEqual({
+        google: { thought_signature: "sig" },
+      });
+      expect(deltas[1].reasoning_content).toBe("熟考");
     });
   });
 });

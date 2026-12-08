@@ -8,6 +8,7 @@ import {
   LLMOptions,
   MessagePart,
   TextMessagePart,
+  ThinkingChatMessage,
   ToolCallDelta,
 } from "../../index.js";
 import { safeParseToolCallArgs } from "../../tools/parseArgs.js";
@@ -15,6 +16,7 @@ import { renderChatMessage } from "../../util/messageContent.js";
 import { extractBase64FromDataUrl } from "../../util/url.js";
 import { BaseLLM } from "../index.js";
 import { LlmApiRequestType } from "../openaiTypeConverters.js";
+import { resolveReasoningEffort } from "../reasoningEfforts.js";
 import {
   GeminiChatContent,
   GeminiChatContentPart,
@@ -53,12 +55,9 @@ class Gemini extends BaseLLM {
     "streamFim",
   ];
 
-  // Function to convert completion options to Gemini format
-  public convertArgs(options: CompletionOptions): GeminiGenerationConfig {
-    // should be public for use within VertexAI
-    const finalOptions: any = {}; // Initialize an empty object
-
-    // Map known options
+  // 補完オプションを Gemini の generationConfig へ変換する
+  private convertArgs(options: CompletionOptions): GeminiGenerationConfig {
+    const finalOptions: GeminiGenerationConfig = {};
     if (options.topK) {
       finalOptions.topK = options.topK;
     }
@@ -77,10 +76,12 @@ class Gemini extends BaseLLM {
         .slice(0, this.maxStopWords ?? Gemini.defaultOptions.maxStopWords);
     }
 
-    if (options.reasoning) {
+    // thinkingBudget は旧世代用で、強度の指定は thinkingLevel が担う
+    const reasoningEffort = resolveReasoningEffort(options);
+    if (reasoningEffort) {
       finalOptions.thinkingConfig = {
-        includeThoughts: true,
-        thinkingBudget: options.reasoningBudgetTokens,
+        thinking_summaries: "auto",
+        thinkingLevel: reasoningEffort,
       };
     }
 
@@ -101,85 +102,6 @@ class Gemini extends BaseLLM {
     }
   }
 
-  /**
-   * Removes the system message and merges it with the next user message if present.
-   * @param messages Array of chat messages
-   * @returns Modified array with system message merged into user message if applicable
-   */
-  public removeSystemMessage(messages: ChatMessage[]): ChatMessage[] {
-    // If no messages or first message isn't system, return copy of original messages
-    if (messages.length === 0 || messages[0]?.role !== "system") {
-      return [...messages];
-    }
-
-    // Extract system message
-    const systemMessage: ChatMessage = messages[0];
-
-    // Extract system content based on its type
-    let systemContent = "";
-
-    if (typeof systemMessage.content === "string") {
-      systemContent = systemMessage.content;
-    } else if (Array.isArray(systemMessage.content)) {
-      const contentArray: Array<MessagePart> =
-        systemMessage.content as Array<MessagePart>;
-
-      const concatenatedText = contentArray
-        .filter((part): part is TextMessagePart => part.type === "text")
-        .map((part) => part.text)
-        .join(" ");
-
-      systemContent = concatenatedText ? concatenatedText : "";
-    } else if (
-      systemMessage.content &&
-      typeof systemMessage.content === "object"
-    ) {
-      const typedContent = systemMessage.content as TextMessagePart;
-      systemContent = typedContent?.text || "";
-    }
-
-    // Create new array without the system message
-    const remainingMessages: ChatMessage[] = messages.slice(1);
-
-    // Check if there's a user message to merge with
-    if (remainingMessages.length > 0 && remainingMessages[0].role === "user") {
-      const userMessage: ChatMessage = remainingMessages[0];
-      const prefix = `System message - follow these instructions in every response: ${systemContent}\n\n---\n\n`;
-
-      // Merge based on user content type
-      if (typeof userMessage.content === "string") {
-        userMessage.content = prefix + userMessage.content;
-      } else if (Array.isArray(userMessage.content)) {
-        const contentArray: Array<MessagePart> =
-          userMessage.content as Array<MessagePart>;
-        const textPart = contentArray.find((part) => part.type === "text") as
-          TextMessagePart | undefined;
-
-        if (textPart) {
-          textPart.text = prefix + textPart.text;
-        } else {
-          userMessage.content.push({
-            type: "text",
-            text: prefix,
-          } as TextMessagePart);
-        }
-      } else if (
-        userMessage.content &&
-        typeof userMessage.content === "object"
-      ) {
-        const typedContent = userMessage.content as TextMessagePart;
-        userMessage.content = [
-          {
-            type: "text",
-            text: prefix + (typedContent.text || ""),
-          } as TextMessagePart,
-        ];
-      }
-    }
-
-    return remainingMessages;
-  }
-
   protected async *_streamChat(
     messages: ChatMessage[],
     signal: AbortSignal,
@@ -187,22 +109,12 @@ class Gemini extends BaseLLM {
   ): AsyncGenerator<ChatMessage> {
     const convertedMsgs = messages;
 
-    if (options.model.includes("bison")) {
-      for await (const message of this.streamChatBison(
-        convertedMsgs,
-        signal,
-        options,
-      )) {
-        yield message;
-      }
-    } else {
-      for await (const message of this.streamChatGemini(
-        convertedMsgs,
-        signal,
-        options,
-      )) {
-        yield message;
-      }
+    for await (const message of this.streamChatGemini(
+      convertedMsgs,
+      signal,
+      options,
+    )) {
+      yield message;
     }
   }
 
@@ -427,11 +339,17 @@ class Gemini extends BaseLLM {
         const contentParts = data?.candidates?.[0]?.content?.parts;
         if (contentParts) {
           const textParts: MessagePart[] = [];
+          const thinkingParts: MessagePart[] = [];
           const toolCalls: ToolCallDelta[] = [];
 
           for (const part of contentParts) {
             if ("text" in part) {
-              textParts.push({ type: "text", text: part.text });
+              // thought: true のテキストは回答本文ではなく推論として扱う
+              if (part.thought) {
+                thinkingParts.push({ type: "text", text: part.text });
+              } else {
+                textParts.push({ type: "text", text: part.text });
+              }
             } else if ("functionCall" in part) {
               const thoughtSignature = part.thoughtSignature;
               toolCalls.push({
@@ -456,6 +374,13 @@ class Gemini extends BaseLLM {
               // Note: function responses shouldn't be streamed, images not supported
               console.warn("Unsupported gemini part type received", part);
             }
+          }
+
+          if (thinkingParts.length) {
+            yield {
+              role: "thinking",
+              content: thinkingParts,
+            } as ThinkingChatMessage;
           }
 
           const assistantMessage: AssistantChatMessage = {
@@ -506,65 +431,6 @@ class Gemini extends BaseLLM {
     )) {
       yield message;
     }
-  }
-  private async *streamChatBison(
-    messages: ChatMessage[],
-    signal: AbortSignal,
-    options: CompletionOptions,
-  ): AsyncGenerator<ChatMessage> {
-    const msgList = [];
-    for (const message of messages) {
-      msgList.push({ content: message.content });
-    }
-
-    const apiURL = new URL(
-      `models/${options.model}:generateMessage?key=${this.apiKey}`,
-      this.apiBase,
-    );
-    const body = { prompt: { messages: msgList } };
-    const response = await this.fetch(apiURL, {
-      method: "POST",
-      body: JSON.stringify(body),
-      signal,
-    });
-    if (response.status === 499) {
-      return; // Aborted by user
-    }
-    const data = await response.json();
-    yield { role: "assistant", content: data.candidates[0].content };
-  }
-
-  async _embed(batch: string[]): Promise<number[][]> {
-    // Batch embed endpoint: https://ai.google.dev/api/embeddings?authuser=1#EmbedContentRequest
-    const requests = batch.map((text) => ({
-      model: this.model,
-      content: {
-        role: "user",
-        parts: [{ text }],
-      },
-    }));
-
-    const resp = await this.fetch(
-      new URL(`${this.model}:batchEmbedContents`, this.apiBase),
-      {
-        method: "POST",
-        body: JSON.stringify({
-          requests,
-        }),
-        headers: {
-          "x-goog-api-key": this.apiKey,
-          "Content-Type": "application/json",
-        } as any,
-      },
-    );
-
-    if (!resp.ok) {
-      throw new Error(await resp.text());
-    }
-
-    const data = (await resp.json()) as any;
-
-    return data.embeddings.map((embedding: any) => embedding.values);
   }
 }
 
