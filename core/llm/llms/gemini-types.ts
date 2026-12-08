@@ -21,7 +21,7 @@ export interface GeminiGenerationConfig {
 
 /** 思考設定。thinking_summaries は思考の要約を返すかの指定 */
 export interface GeminiThinkingConfig {
-  thinking_summaries?: "auto" | "none";
+  includeThoughts?: true | false;
   thinkingLevel?: ReasoningEffort;
 }
 

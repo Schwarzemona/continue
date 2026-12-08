@@ -144,7 +144,7 @@ export class GeminiApi implements BaseLlmApi {
     // thinkingBudget は旧世代用で、強度の指定は thinkingLevel が担う
     if (oaiBody.reasoning_effort) {
       generationConfig.thinkingConfig = {
-        thinking_summaries: "auto",
+        includeThoughts: true,
         thinkingLevel: oaiBody.reasoning_effort,
       };
     }

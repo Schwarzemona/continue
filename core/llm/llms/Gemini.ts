@@ -80,7 +80,7 @@ class Gemini extends BaseLLM {
     const reasoningEffort = resolveReasoningEffort(options);
     if (reasoningEffort) {
       finalOptions.thinkingConfig = {
-        thinking_summaries: "auto",
+        includeThoughts: true,
         thinkingLevel: reasoningEffort,
       };
     }
