@@ -113,6 +113,7 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 .vscode/tasks.json
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
+core/autocomplete/CompletionProvider.ts
 core/autocomplete/context/ImportDefinitionsService.ts
 core/autocomplete/context/root-path-context/RootPathContextService.ts
 core/autocomplete/context/root-path-context/test/testUtils.ts
@@ -129,11 +130,13 @@ core/autocomplete/templating/validation.ts
 core/autocomplete/util/ast.ts
 core/autocomplete/util/AutocompleteLoggingService.ts
 core/config/ConfigHandler.ts
+core/config/createNewAssistantFile.ts
 core/config/load.ts
 core/config/loadContextProviders.ts
 core/config/loadContextProviders.vitest.ts
 core/config/markdown/loadMarkdownRules.ts
 core/config/migrateSharedConfig.ts
+core/config/onboarding.ts
 core/config/profile/doLoadConfig.ts
 core/config/profile/doLoadConfig.vitest.ts
 core/config/profile/LocalProfileLoader.ts
@@ -220,32 +223,20 @@ core/llm/autodetect.ts
 core/llm/autodetect.vitest.ts
 core/llm/countTokens.ts
 core/llm/defaultSystemMessages.ts
+core/llm/fetchModels.ts
 core/llm/index.test.ts
 core/llm/index.ts
+core/llm/llm.test.ts
 core/llm/llms/Anthropic.ts
 core/llm/llms/Anthropic.vitest.ts
-core/llm/llms/Asksage.ts
-core/llm/llms/Bedrock.ts
-core/llm/llms/ClawRouter.ts
-core/llm/llms/CometAPI.ts
-core/llm/llms/Deepseek.ts
 core/llm/llms/gemini-types.ts
 core/llm/llms/Gemini.ts
 core/llm/llms/index.ts
-core/llm/llms/LlamaStack.ts
+core/llm/llms/LlamaCpp.ts
 core/llm/llms/llmTestHarness.ts
-core/llm/llms/Mistral.ts
 core/llm/llms/Mock.ts
-core/llm/llms/Moonshot.ts
-core/llm/llms/Ollama.ts
 core/llm/llms/OpenAI.ts
 core/llm/llms/OpenAI.vitest.ts
-core/llm/llms/OpenRouter.ts
-core/llm/llms/SageMaker.ts
-core/llm/llms/SiliconFlow.ts
-core/llm/llms/TARS.ts
-core/llm/llms/test-utils/openai-test-utils.ts
-core/llm/llms/WatsonX.ts
 core/llm/logFormatter.ts
 core/llm/openaiTypeConverters.ts
 core/llm/rules/getSystemMessageWithRules.ts
@@ -395,6 +386,7 @@ extensions/vscode/src/activation/NextEditWindowManager.ts
 extensions/vscode/src/activation/NextEditWindowManager.vitest.ts
 extensions/vscode/src/activation/SelectionChangeManager.vitest.ts
 extensions/vscode/src/apply/ApplyManager.ts
+extensions/vscode/src/autocomplete/__tests__/ContinueCompletionProvider.vitest.ts
 extensions/vscode/src/autocomplete/completionProvider.ts
 extensions/vscode/src/autocomplete/GhostTextAcceptanceTracker.vitest.ts
 extensions/vscode/src/autocomplete/lsp.ts
@@ -422,7 +414,6 @@ extensions/vscode/src/stubs/SecretStorage.ts
 extensions/vscode/src/terminal/terminalEmulator.ts
 extensions/vscode/src/util/addCode.ts
 extensions/vscode/src/util/battery.ts
-extensions/vscode/src/util/errorHandling.ts
 extensions/vscode/src/util/expandSnippet.ts
 extensions/vscode/src/util/FileSearch.ts
 extensions/vscode/src/util/ideUtils.ts
@@ -518,14 +509,12 @@ gui/src/components/modelSelection/ModelSelect.tsx
 gui/src/components/modelSelection/ModelSelectionListbox.tsx
 gui/src/components/modelSelection/utils.ts
 gui/src/components/ModeSelect/ModeSelect.tsx
-gui/src/components/OnboardingCard/components/OllamaCompletedStep.tsx
-gui/src/components/OnboardingCard/components/OllamaModelDownload.tsx
-gui/src/components/OnboardingCard/components/OllamaStatus.tsx
 gui/src/components/OnboardingCard/components/OnboardingCardLanding.tsx
 gui/src/components/OnboardingCard/components/OnboardingCardTabs.tsx
 gui/src/components/OnboardingCard/components/OnboardingLocalTab.tsx
 gui/src/components/OnboardingCard/components/OnboardingProvidersTab.tsx
 gui/src/components/OnboardingCard/hooks/useOnboardingCard.ts
+gui/src/components/OnboardingCard/utils.ts
 gui/src/components/OSRContextMenu.tsx
 gui/src/components/ReusableCard.tsx
 gui/src/components/StepContainer/ConversationSummary.tsx
@@ -712,7 +701,6 @@ packages/llm-info/tsconfig.json
 packages/openai-adapters/package-lock.json
 packages/openai-adapters/package.json
 packages/openai-adapters/README.md
-packages/openai-adapters/src/apis/AiSdk.ts
 packages/openai-adapters/src/apis/Anthropic.ts
 packages/openai-adapters/src/apis/AnthropicCachingStrategies.ts
 packages/openai-adapters/src/apis/base.ts
@@ -720,6 +708,8 @@ packages/openai-adapters/src/apis/Gemini.test.ts
 packages/openai-adapters/src/apis/Gemini.ts
 packages/openai-adapters/src/apis/OpenAI.ts
 packages/openai-adapters/src/apis/openaiResponses.ts
+packages/openai-adapters/src/index.ts
+packages/openai-adapters/src/test/main.test.ts
 packages/openai-adapters/src/types.ts
 packages/openai-adapters/src/util/gemini-types.ts
 packages/openai-adapters/tsconfig.json
@@ -757,6 +747,7 @@ AGENTS.md
 core/config/markdown/loadMarkdownRules.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
 core/eslint.config.js
+core/llm/llms/LlamaCpp.vitest.ts
 core/llm/reasoningEfforts.ts
 core/llm/reasoningEfforts.vitest.ts
 core/llm/streamChatLogging.vitest.ts
@@ -833,6 +824,7 @@ gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
+gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
@@ -887,10 +879,13 @@ core/continueServer/stubs/
 core/data/ (2)
 core/deploy/
 core/indexing/docs/crawlers/
+core/llm/llms/ (64)
+core/llm/llms/test-utils/
+core/llm/llms/test/
 core/llm/templates/
 core/llm/templates/edit/ (2)
 core/nextEdit/context/
-core/util/
+core/util/ (4)
 docs-site/ (8)
 docs-site/app/ (4)
 docs-site/app/[[...slug]]/
@@ -1036,8 +1031,11 @@ extensions/intellij/testdata/rename/ (2)
 extensions/vscode/ (3)
 extensions/vscode/media/ (4)
 extensions/vscode/src/extension/
+extensions/vscode/src/util/
 gui/ (2)
 gui/src/components/
+gui/src/components/OnboardingCard/components/ (3)
+gui/src/components/svg/
 gui/src/pages/gui/ToolCallDiv/
 gui/src/util/ (2)
 manual-testing-sandbox/ (20)
@@ -1056,6 +1054,9 @@ packages/config-yaml/src/schemas/data/nextEditWithHistory/ (2)
 packages/config-yaml/src/schemas/data/quickEdit/ (2)
 packages/config-yaml/src/schemas/data/tokensGenerated/ (3)
 packages/config-yaml/src/schemas/data/toolUsage/ (2)
+packages/openai-adapters/src/ (4)
+packages/openai-adapters/src/apis/ (20)
+packages/openai-adapters/src/test/ (5)
 skills/
 skills/cn-check/
 ```
