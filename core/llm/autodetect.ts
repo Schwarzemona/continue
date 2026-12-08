@@ -13,36 +13,6 @@ const PROVIDER_HANDLES_TEMPLATING: string[] = [
   "llama.cpp",
 ];
 
-const PROVIDER_SUPPORTS_IMAGES: string[] = [
-  "openai",
-  "anthropic",
-  "gemini",
-  // mmproj による vision 対応
-  "llama.cpp",
-];
-
-const MODEL_SUPPORTS_IMAGES: RegExp[] = [
-  /llava/,
-  /gpt-4-turbo/,
-  /gpt-4o/,
-  /gpt-4o-mini/,
-  /claude-3/,
-  /gemini-ultra/,
-  /gemini-1\.5-pro/,
-  /gemini-1\.5-flash/,
-  /sonnet/,
-  /opus/,
-  /haiku/,
-  /pixtral/,
-  /llama-?3\.2/,
-  /llama-?4/, // might use something like /llama-?(?:[4-9](?:\.\d+)?|\d{2,}(?:\.\d+)?)/ for forward compat, if needed
-  /\bgemma-?[34](?!n)/, // gemma3/gemma4 support vision, but gemma3n doesn't!
-  /\b(pali|med)gemma/,
-  /qwen(.*)vl/,
-  /mistral-small/,
-  /mistral-medium/,
-];
-
 function modelSupportsImages(
   provider: string,
   model: string,
@@ -52,24 +22,7 @@ function modelSupportsImages(
   if (capabilities?.uploadImage !== undefined) {
     return capabilities.uploadImage;
   }
-  if (!PROVIDER_SUPPORTS_IMAGES.includes(provider)) {
-    return false;
-  }
-
-  const lowerModel = model.toLowerCase();
-  const lowerTitle = title?.toLowerCase() ?? "";
-
-  if (
-    lowerModel.includes("vision") ||
-    lowerTitle.includes("vision") ||
-    MODEL_SUPPORTS_IMAGES.some(
-      (modelrx) => modelrx.test(lowerModel) || modelrx.test(lowerTitle),
-    )
-  ) {
-    return true;
-  }
-
-  return false;
+  return true;
 }
 
 function modelSupportsReasoning(
@@ -82,39 +35,7 @@ function modelSupportsReasoning(
     // Reasoning support is forced at the config level. Model might not necessarily support it though!
     return model.completionOptions.reasoning;
   }
-  // Seems our current way of disabling reasoning is not working for grok code so results in useless lightbulb
-  // if (model.model.includes("grok-code")) {
-  //   return true;
-  // }
-  // do not turn reasoning on by default for claude 3 models
-  if (
-    model.model.includes("claude") &&
-    !model.model.includes("-3-") &&
-    !model.model.includes("-3.5-")
-  ) {
-    return true;
-  }
-  if (model.model.includes("command-a-reasoning")) {
-    return true;
-  }
-  if (model.model.includes("deepseek-r")) {
-    return true;
-  }
-  // o-series reasoning models
-  if (/^o[134]/.test(model.model)) {
-    return true;
-  }
-  if (model.model.includes("codex")) {
-    return true;
-  }
-  if (model.model.includes("magistral")) {
-    return true;
-  }
-  if (model.model.includes("grok-4")) {
-    return true;
-  }
-
-  return false;
+  return true;
 }
 
 const PARALLEL_PROVIDERS: string[] = ["anthropic", "gemini"];
@@ -128,8 +49,7 @@ function llmCanGenerateInParallel(provider: string, model: string): boolean {
 }
 
 // テンプレート不要（またはプロバイダ側がテンプレートを処理する）モデル
-const NO_TEMPLATE_MODEL_PATTERN =
-  /^(?:o\d|.*(?:gpt|command|aya|chat-bison|pplx|gemini|grok|moonshot|kimi|mercury|glm))/;
+const NO_TEMPLATE_MODEL_PATTERN = /^(?:o\d|.*(?:gpt|gemini))/;
 
 function isProviderHandlesTemplatingOrNoTemplateTypeRequired(
   modelName: string,
@@ -174,8 +94,8 @@ function autodetectTemplateType(model: string): TemplateType | undefined {
     return undefined;
   }
 
-  // Claude は Messages API、Nova は Converse API で送信され、Codestral と併せて整形不要
-  if (/claude|nova|codestral/.test(lower)) {
+  // Claude は Messages APIで送信され整形不要
+  if (/claude/.test(lower)) {
     return "none";
   }
 

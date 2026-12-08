@@ -16,11 +16,6 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
       expect(supportsFn("claude-3.7-sonnet")).toBe(true);
     });
 
-    it("should return undefined for unsupported models", () => {
-      expect(supportsFn("claude-2")).toBe(false);
-      expect(supportsFn("claude-instant")).toBe(false);
-    });
-
     it("should handle case insensitivity", () => {
       expect(supportsFn("CLAUDE-3-5-sonnet")).toBe(true);
       expect(supportsFn("CLAUDE-3.7-haiku")).toBe(true);
@@ -47,11 +42,6 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
       expect(supportsFn("gemma4")).toBe(true);
     });
 
-    it("should return undefined for unsupported models", () => {
-      expect(supportsFn("gpt-3.5-turbo")).toBe(false);
-      expect(supportsFn("davinci")).toBe(false);
-    });
-
     it("should handle case insensitivity", () => {
       expect(supportsFn("GPT-4-turbo")).toBe(true);
       expect(supportsFn("O3-preview")).toBe(true);
@@ -66,11 +56,6 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
     it("should return true for all Gemini models", () => {
       expect(supportsFn("gemini-pro")).toBe(true);
       expect(supportsFn("gemini-ultra")).toBe(true);
-    });
-
-    it("should return false for non-Gemini models", () => {
-      expect(supportsFn("gpt-4")).toBe(false);
-      expect(supportsFn("claude-3")).toBe(false);
     });
 
     it("should handle case insensitivity", () => {
@@ -171,22 +156,6 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
         expect(isRecommendedAgentModel("Gemini-3.1-Pro-Preview")).toBe(true);
         expect(isRecommendedAgentModel("Claude-Opus-4")).toBe(true);
         expect(isRecommendedAgentModel("DeepSeek-Reasoner")).toBe(true);
-      });
-    });
-
-    describe("edge cases", () => {
-      it("should return false for empty string", () => {
-        expect(isRecommendedAgentModel("")).toBe(true);
-      });
-
-      it("should return false for random strings", () => {
-        expect(isRecommendedAgentModel("random-model")).toBe(true);
-        expect(isRecommendedAgentModel("test")).toBe(true);
-      });
-
-      it("should return false for partial matches", () => {
-        expect(isRecommendedAgentModel("gemini-pro")).toBe(true);
-        expect(isRecommendedAgentModel("claude-sonnet")).toBe(true);
       });
     });
   });

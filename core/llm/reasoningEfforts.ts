@@ -12,6 +12,7 @@ const EFFORTS_BY_PROVIDER: Record<string, ReasoningEffort[]> = {
   openai: ["minimal", "low", "medium", "high", "xhigh", "max"],
   anthropic: ["low", "medium", "high", "xhigh", "max"],
   gemini: ["minimal", "low", "medium", "high", "xhigh"],
+  "llama.cpp": ["minimal", "low", "medium", "high", "xhigh", "max"],
 };
 
 export function getSupportedReasoningEfforts(
