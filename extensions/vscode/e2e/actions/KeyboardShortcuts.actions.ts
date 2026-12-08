@@ -1,5 +1,7 @@
 import { Key, TextEditor, WebElement } from "vscode-extension-tester";
 
+import { TestUtils } from "../TestUtils";
+
 export class KeyboardShortcutsActions {
   /**
    * For some reason Selenium-simulated keyboard shortcuts don't perfectly
@@ -7,7 +9,7 @@ export class KeyboardShortcutsActions {
    */
   public static async HACK__typeWithSelect(editor: TextEditor, text: string) {
     await editor.typeText(text);
-    await editor.selectText(text);
+    await TestUtils.selectTextWithRetry(editor, text);
     await editor.typeText(text);
   }
 

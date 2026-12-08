@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { Key } from "vscode-extension-tester";
+import { Key, TextEditor } from "vscode-extension-tester";
 
 import { access, constants } from "fs/promises";
 import * as path from "path";
@@ -101,6 +101,23 @@ export class TestUtils {
       userMessage: `TEST_USER_MESSAGE_${id}`,
       llmResponse: `TEST_LLM_RESPONSE_${id}`,
     };
+  }
+
+  /**
+   * selectText sends Shift+arrow keys to whatever has keyboard focus, so it
+   * intermittently fails ("Text selection did not appear") right after the
+   * focus was elsewhere (webview toggle, notifications). Refocus the editor
+   * and retry the whole selection; it is idempotent, so retrying is safe.
+   */
+  public static async selectTextWithRetry(
+    editor: TextEditor,
+    text: string,
+    timeout: number = DEFAULT_TIMEOUT.MD,
+  ): Promise<void> {
+    await TestUtils.waitForSuccess(async () => {
+      await editor.focus();
+      await editor.selectText(text);
+    }, timeout);
   }
 
   public static waitForTimeout(ms: number): Promise<void> {

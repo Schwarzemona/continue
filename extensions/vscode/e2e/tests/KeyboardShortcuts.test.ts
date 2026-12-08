@@ -202,7 +202,7 @@ describe("Keyboard Shortcuts", () => {
     const text = "Hello, world!";
 
     await editor.setText(text);
-    await editor.selectText(text);
+    await TestUtils.selectTextWithRetry(editor, text);
 
     await GUIActions.executeFocusContinueInputShortcut(driver);
 

@@ -43,7 +43,7 @@ describe("Edit Test", () => {
       const text = await editor.getText();
       expect(text).to.include(originalEditorText);
     }, DEFAULT_TIMEOUT.MD);
-    await editor.selectText(originalEditorText);
+    await TestUtils.selectTextWithRetry(editor, originalEditorText);
 
     await EditActions.invokeEditShortcut(editor);
 
