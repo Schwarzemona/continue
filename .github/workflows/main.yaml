@@ -505,6 +505,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    needs:
+      - release
     steps:
       - name: Checkout
         uses: actions/checkout@v4
