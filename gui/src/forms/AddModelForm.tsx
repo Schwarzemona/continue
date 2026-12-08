@@ -213,6 +213,44 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
               </div>
             )}
 
+            {selectedProvider.apiKeyUrl && (
+              <div>
+                <>
+                  <label className="mb-1 block font-medium">API キー</label>
+                  <Input
+                    id="apiKey"
+                    className={
+                      apiKeyWarning ? "border-warning w-full" : "w-full"
+                    }
+                    type="password"
+                    placeholder={`${selectedProvider.title}のAPIキーを入力してください`}
+                    {...formMethods.register("apiKey")}
+                  />
+                  {apiKeyWarning && (
+                    <span className="text-warning mt-1 block">
+                      {apiKeyWarning}
+                    </span>
+                  )}
+                  <span className="text-description-muted mt-1 block">
+                    <a
+                      className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
+                      onClick={() => {
+                        if (selectedProvider.apiKeyUrl) {
+                          ideMessenger.post(
+                            "openUrl",
+                            selectedProvider.apiKeyUrl,
+                          );
+                        }
+                      }}
+                    >
+                      ここをクリック
+                    </a>{" "}
+                    して{selectedProvider.title}のAPIキーを作成
+                  </span>
+                </>
+              </div>
+            )}
+
             <div>
               <div className="flex items-center justify-between">
                 <label className="block font-medium">モデル</label>
@@ -295,44 +333,6 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                     Codestralは、他のMistralモデルとは異なるAPIキーを必要とすることにご注意ください。
                   </p>
                 </Alert>
-              </div>
-            )}
-
-            {selectedProvider.apiKeyUrl && (
-              <div>
-                <>
-                  <label className="mb-1 block font-medium">API キー</label>
-                  <Input
-                    id="apiKey"
-                    className={
-                      apiKeyWarning ? "border-warning w-full" : "w-full"
-                    }
-                    type="password"
-                    placeholder={`${selectedProvider.title}のAPIキーを入力してください`}
-                    {...formMethods.register("apiKey")}
-                  />
-                  {apiKeyWarning && (
-                    <span className="text-warning mt-1 block">
-                      {apiKeyWarning}
-                    </span>
-                  )}
-                  <span className="text-description-muted mt-1 block">
-                    <a
-                      className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
-                      onClick={() => {
-                        if (selectedProvider.apiKeyUrl) {
-                          ideMessenger.post(
-                            "openUrl",
-                            selectedProvider.apiKeyUrl,
-                          );
-                        }
-                      }}
-                    >
-                      ここをクリック
-                    </a>{" "}
-                    して{selectedProvider.title}のAPIキーを作成
-                  </span>
-                </>
               </div>
             )}
 
