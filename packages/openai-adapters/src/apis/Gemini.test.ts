@@ -238,4 +238,110 @@ describe("GeminiApi", () => {
       expect(deltas[1].reasoning_content).toBe("熟考");
     });
   });
+
+  describe("_convertBody passes tools regardless of isV1API", () => {
+    const toolBody = {
+      model: "gemini-2.5-flash",
+      messages: [{ role: "user" as const, content: "What is 2+2?" }],
+      tools: [
+        {
+          type: "function" as const,
+          function: {
+            name: "calculator",
+            description: "Performs arithmetic",
+            parameters: {
+              type: "object" as const,
+              properties: {
+                expression: { type: "string" as const },
+              },
+              required: ["expression"],
+            },
+          },
+        },
+      ],
+    };
+
+    it("includes functionDeclarations when isV1API is true", () => {
+      const result = api._convertBody(toolBody, true, true);
+
+      expect(result.tools).toHaveLength(1);
+      expect(result.tools[0].functionDeclarations).toHaveLength(1);
+      expect(result.tools[0].functionDeclarations[0].name).toBe("calculator");
+    });
+
+    it("includes functionDeclarations when isV1API is false", () => {
+      const result = api._convertBody(toolBody, false, true);
+
+      expect(result.tools).toHaveLength(1);
+      expect(result.tools[0].functionDeclarations[0].name).toBe("calculator");
+    });
+  });
+
+  describe("_convertBody maps tool_choice to toolConfig", () => {
+    const baseBody = {
+      model: "gemini-2.5-flash",
+      messages: [{ role: "user" as const, content: "Hello" }],
+      tools: [
+        {
+          type: "function" as const,
+          function: {
+            name: "my_tool",
+            description: "A tool",
+            parameters: { type: "object" as const, properties: {} },
+          },
+        },
+      ],
+    };
+
+    it("maps tool_choice 'required' to mode ANY", () => {
+      const result = api._convertBody(
+        { ...baseBody, tool_choice: "required" as const },
+        true,
+        true,
+      );
+
+      expect(result.toolConfig).toEqual({
+        functionCallingConfig: { mode: "ANY" },
+      });
+    });
+
+    it("maps tool_choice 'none' to mode NONE", () => {
+      const result = api._convertBody(
+        { ...baseBody, tool_choice: "none" as const },
+        true,
+        true,
+      );
+
+      expect(result.toolConfig).toEqual({
+        functionCallingConfig: { mode: "NONE" },
+      });
+    });
+
+    it("maps named function tool_choice to ANY with allowedFunctionNames", () => {
+      const result = api._convertBody(
+        {
+          ...baseBody,
+          tool_choice: {
+            type: "function" as const,
+            function: { name: "my_tool" },
+          },
+        },
+        true,
+        true,
+      );
+
+      expect(result.toolConfig).toEqual({
+        functionCallingConfig: {
+          mode: "ANY",
+          allowedFunctionNames: ["my_tool"],
+        },
+      });
+    });
+
+    it("leaves toolConfig undefined when tool_choice is absent", () => {
+      const result = api._convertBody(baseBody, true, true);
+
+      expect(result.toolConfig).toBeUndefined();
+    });
+  });
 });

@@ -32,6 +32,7 @@ import {
   convertOpenAIToolToGeminiFunction,
   GeminiChatContent,
   GeminiChatContentPart,
+  GeminiToolConfig,
   GeminiToolFunctionDeclaration,
   mergeConsecutiveGeminiMessages,
 } from "../util/gemini-types.js";
@@ -47,6 +48,34 @@ type UsageInfo = Pick<
   CompletionUsage,
   "total_tokens" | "completion_tokens" | "prompt_tokens"
 >;
+
+function mapToolChoiceToGeminiConfig(
+  toolChoice: ChatCompletionCreateParams["tool_choice"],
+): GeminiToolConfig | undefined {
+  if (typeof toolChoice === "string") {
+    switch (toolChoice) {
+      case "auto":
+        return { functionCallingConfig: { mode: "AUTO" } };
+      case "none":
+        return { functionCallingConfig: { mode: "NONE" } };
+      case "required":
+        return { functionCallingConfig: { mode: "ANY" } };
+      default:
+        return undefined;
+    }
+  }
+
+  if (typeof toolChoice === "object" && toolChoice.type === "function") {
+    return {
+      functionCallingConfig: {
+        mode: "ANY",
+        allowedFunctionNames: [toolChoice.function.name],
+      },
+    };
+  }
+
+  return undefined;
+}
 
 interface GeminiToolCall
   extends OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall {
@@ -266,30 +295,33 @@ export class GeminiApi implements BaseLlmApi {
         }),
     };
 
-    if (!isV1API) {
-      // Convert and add tools if present
-      if (oaiBody.tools?.length) {
-        // Choosing to map all tools to the functionDeclarations of one tool
-        // Rather than map each tool to its own tool + functionDeclaration
-        // Same difference
-        const functions: GeminiToolFunctionDeclaration[] = [];
-        oaiBody.tools.forEach((tool) => {
-          try {
-            functions.push(convertOpenAIToolToGeminiFunction(tool));
-          } catch (e) {
-            console.warn(
-              `Failed to convert tool to gemini function definition. Skipping: ${JSON.stringify(tool, null, 2)}`,
-            );
-          }
-        });
-
-        if (functions.length) {
-          finalBody.tools = [
-            {
-              functionDeclarations: functions,
-            },
-          ];
+    // Convert and add tools if present (regardless of API version)
+    if (oaiBody.tools?.length) {
+      const functions: GeminiToolFunctionDeclaration[] = [];
+      oaiBody.tools.forEach((tool) => {
+        try {
+          functions.push(convertOpenAIToolToGeminiFunction(tool));
+        } catch (e) {
+          console.warn(
+            `Failed to convert tool to gemini function definition. Skipping: ${JSON.stringify(tool, null, 2)}`,
+          );
         }
+      });
+
+      if (functions.length) {
+        finalBody.tools = [
+          {
+            functionDeclarations: functions,
+          },
+        ];
+      }
+    }
+
+    // Map OpenAI tool_choice to Gemini toolConfig
+    if (oaiBody.tool_choice) {
+      const toolConfig = mapToolChoiceToGeminiConfig(oaiBody.tool_choice);
+      if (toolConfig) {
+        finalBody.toolConfig = toolConfig;
       }
     }
 
@@ -434,8 +466,6 @@ export class GeminiApi implements BaseLlmApi {
     model: string,
     convertedBody: ReturnType<typeof this._convertBody>,
   ) {
-    // Use native fetch temporarily for stream operation to get proper ReadableStream
-    // The withNativeFetch wrapper restores native fetch, makes the call, then reverts
     return withNativeFetch(() =>
       genAI.models.generateContentStream({
         model,
@@ -443,6 +473,7 @@ export class GeminiApi implements BaseLlmApi {
         config: {
           systemInstruction: convertedBody.systemInstruction,
           tools: convertedBody.tools,
+          toolConfig: convertedBody.toolConfig,
           ...convertedBody.generationConfig,
         },
       }),

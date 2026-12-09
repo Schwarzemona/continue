@@ -1,4 +1,4 @@
-> この拡張機能は、日本語化およびカスタマイズされたオリジナルの[Continue](https://github.com/continuedev/continue)プロジェクトのフォークです。
+> この拡張機能は、日本語化およびカスタマイズされたオリジナルの[Continue](https://marketplace.visualstudio.com/items?itemName=Continue.continue)プロジェクトのフォークです。
 
 ## このフォークの主な機能
 
@@ -31,7 +31,6 @@
 - 会話の自動圧縮（自動要約）機能を追加。コンテキスト使用率90%で発動し、中断可能な要約を実行。
 - テレメトリー機能を完全削除。
 - Web検索をセルフホスト型に変更（プロバイダーURLへクエリを送信）。
-- CLI機能を削除（VS Code拡張機能のみをサポート）。
 - デフォルトで設定されている＠(context provider)を削除。必要なものをconfig.yamlに設定してください。
 - ファイル読み取りのトークン上限をコンテキストの1/10に設定。
 
