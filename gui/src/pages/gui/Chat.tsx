@@ -3,6 +3,7 @@ import {
   ArrowLeftIcon,
   ChatBubbleOvalLeftIcon,
 } from "@heroicons/react/24/outline";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { Editor, JSONContent } from "@tiptap/react";
 import { ChatHistoryItem, InputModifiers } from "core";
 import { renderChatMessage } from "core/util/messageContent";
@@ -10,18 +11,25 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import { useStore } from "react-redux";
+import { useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { Button, lightGray, vscBackground } from "../../components";
+import { FatalErrorIndicator } from "../../components/config/FatalErrorNotice";
+import { DeprecationBanner } from "../../components/DeprecationBanner";
+import FeedbackDialog from "../../components/dialogs/FeedbackDialog";
 import { useFindWidget } from "../../components/find/FindWidget";
 import TimelineItem from "../../components/gui/TimelineItem";
 import { NewSessionButton } from "../../components/mainInput/belowMainInput/NewSessionButton";
 import ThinkingBlockPeek from "../../components/mainInput/belowMainInput/ThinkingBlockPeek";
 import ContinueInputBox from "../../components/mainInput/ContinueInputBox";
+import InlineErrorMessage from "../../components/mainInput/InlineErrorMessage";
 import { useOnboardingCard } from "../../components/OnboardingCard";
 import StepContainer from "../../components/StepContainer";
 import ConversationSummary from "../../components/StepContainer/ConversationSummary";
@@ -39,25 +47,18 @@ import {
   newSession,
   updateToolCallOutput,
 } from "../../redux/slices/sessionSlice";
+import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
+import { RootState } from "../../redux/store";
+import { cancelStream } from "../../redux/thunks/cancelStream";
 import { streamEditThunk } from "../../redux/thunks/edit";
 import { loadLastSession } from "../../redux/thunks/session";
 import { streamResponseThunk } from "../../redux/thunks/streamResponse";
 import { isMetaEquivalentKeyPressed } from "../../util";
-import { ToolCallDiv } from "./ToolCallDiv";
-
-import { useStore } from "react-redux";
-import FeedbackDialog from "../../components/dialogs/FeedbackDialog";
-
-import { FatalErrorIndicator } from "../../components/config/FatalErrorNotice";
-import { DeprecationBanner } from "../../components/DeprecationBanner";
-import InlineErrorMessage from "../../components/mainInput/InlineErrorMessage";
-import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
-import { RootState } from "../../redux/store";
-import { cancelStream } from "../../redux/thunks/cancelStream";
 import { getLocalStorage, setLocalStorage } from "../../util/localStorage";
+import { ROUTES } from "../../util/navigation";
 import { EmptyChatBody } from "./EmptyChatBody";
 import { ExploreDialogWatcher } from "./ExploreDialogWatcher";
-import { useAutoScroll } from "./useAutoScroll";
+import { ToolCallDiv } from "./ToolCallDiv";
 
 // Helper function to find the index of the latest conversation summary
 function findLatestSummaryIndex(history: ChatHistoryItem[]): number {
@@ -72,10 +73,6 @@ function findLatestSummaryIndex(history: ChatHistoryItem[]): number {
 const StepsDiv = styled.div`
   position: relative;
   background-color: transparent;
-
-  & > * {
-    position: relative;
-  }
 
   .thread-message {
     margin: 0 0 0 1px;
@@ -113,28 +110,87 @@ export function Chat() {
     (store) => store.config.config.ui?.showSessionTabs,
   );
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
+  const location = useLocation();
+  const isVisible =
+    location.pathname === ROUTES.HOME ||
+    location.pathname === ROUTES.HOME_INDEX;
   const [stepsOpen] = useState<(boolean | undefined)[]>([]);
   const mainTextInputRef = useRef<HTMLInputElement>(null);
   const stepsDivRef = useRef<HTMLDivElement>(null);
+  const virtualizerInnerRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const history = useAppSelector((state) => state.session.history);
+  const historyLength = useAppSelector((state) => state.session.history.length);
+  const historyRef = useRef(history);
+  historyRef.current = history;
   const showChatScrollbar = useAppSelector(
     (state) => state.config.config.ui?.showChatScrollbar,
   );
   const codeToEdit = useAppSelector((state) => state.editModeState.codeToEdit);
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
 
+  const sessionId = useAppSelector((state) => state.session.id);
   const lastSessionId = useAppSelector((state) => state.session.lastSessionId);
   const hasDismissedExploreDialog = useAppSelector(
     (state) => state.ui.hasDismissedExploreDialog,
   );
   // 最新の圧縮サマリー位置を一度だけ算出(アイテム毎の再計算=O(n^2)を避ける)
   const latestSummaryIndex = useMemo(
-    () => findLatestSummaryIndex(history),
-    [history],
+    () => findLatestSummaryIndex(historyRef.current),
+    [historyLength],
   );
 
-  useAutoScroll(stepsDivRef, history);
+  const virtualizer = useVirtualizer({
+    count: historyLength,
+    getScrollElement: () => stepsDivRef.current,
+    estimateSize: () => 150,
+    overscan: 5,
+  });
+
+  // 仮想化対応の自動スクロール
+  const [userHasScrolled, setUserHasScrolled] = useState(false);
+  const prevSessionId = useRef(sessionId);
+
+  // セッション切替検知: userHasScrolled をリセット
+  useEffect(() => {
+    if (prevSessionId.current !== sessionId) {
+      prevSessionId.current = sessionId;
+      setUserHasScrolled(false);
+    }
+  }, [sessionId]);
+
+  // ペイント前に末尾へスクロール（初回マウント・セッション切替・新メッセージ）
+  useLayoutEffect(() => {
+    if (!isVisible) return;
+    if (!stepsDivRef.current || historyLength === 0) return;
+    if (userHasScrolled) return;
+    virtualizer.scrollToIndex(historyLength - 1, { align: "end" });
+  }, [historyLength, userHasScrolled, virtualizer, isVisible]);
+
+  useEffect(() => {
+    const el = stepsDivRef.current;
+    if (!el) return;
+    const handleScroll = () => {
+      const isAtBottom =
+        Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight) < 5;
+      setUserHasScrolled(!isAtBottom);
+    };
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // ストリーミング中はコンテンツ成長に合わせて末尾追従
+  useEffect(() => {
+    if (!isStreaming || userHasScrolled || !isVisible) return;
+    const el = stepsDivRef.current;
+    const inner = virtualizerInnerRef.current;
+    if (!el || !inner) return;
+    const observer = new ResizeObserver(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [isStreaming, userHasScrolled, isVisible]);
 
   useEffect(() => {
     // Cmd + Backspace to delete current step
@@ -233,6 +289,14 @@ export function Chat() {
     [dispatch, ideMessenger, reduxStore],
   );
 
+  const handleMainInputEnter = useCallback(
+    (editorState: JSONContent, modifiers: InputModifiers, editor: Editor) => {
+      setUserHasScrolled(false);
+      sendInput(editorState, modifiers, undefined, editor);
+    },
+    [sendInput],
+  );
+
   useWebviewListener(
     "newSession",
     async () => {
@@ -259,11 +323,11 @@ export function Chat() {
 
   const isLastUserInput = useCallback(
     (index: number): boolean => {
-      return !history
+      return !historyRef.current
         .slice(index + 1)
         .some((entry) => entry.message.role === "user");
     },
-    [history],
+    [historyLength],
   );
 
   const renderChatHistoryItem = useCallback(
@@ -280,20 +344,20 @@ export function Chat() {
         latestSummaryIndex !== -1 && index < latestSummaryIndex;
 
       if (message.role === "user") {
+        const lastUser = isLastUserInput(index);
         return (
           <>
             <ContinueInputBox
               onEnter={(editorState, modifiers) =>
                 sendInput(editorState, modifiers, index)
               }
-              isLastUserInput={isLastUserInput(index)}
+              isLastUserInput={lastUser}
               isMainInput={false}
               editorState={editorState ?? item.message.content}
               contextItems={contextItems}
               appliedRules={appliedRules}
               inputId={message.id}
             />
-            {/* cutoff はどの role も取り得るため、summary キャリアなら描画する */}
             <ConversationSummary
               item={item}
               index={index}
@@ -334,7 +398,7 @@ export function Chat() {
               >
                 <StepContainer
                   index={index}
-                  isLast={index === history.length - 1}
+                  isLast={index === historyLength - 1}
                   item={item}
                   latestSummaryIndex={latestSummaryIndex}
                 />
@@ -370,8 +434,8 @@ export function Chat() {
                 content={thinkingContent}
                 redactedThinking={message.redactedThinking}
                 index={index}
-                prevItem={index > 0 ? history[index - 1] : null}
-                inProgress={index === history.length - 1 && isStreaming}
+                prevItem={index > 0 ? historyRef.current[index - 1] : null}
+                inProgress={index === historyLength - 1 && isStreaming}
                 signature={message.signature}
               />
             </div>
@@ -397,7 +461,7 @@ export function Chat() {
           >
             <StepContainer
               index={index}
-              isLast={index === history.length - 1}
+              isLast={index === historyLength - 1}
               item={item}
               latestSummaryIndex={latestSummaryIndex}
             />
@@ -408,7 +472,7 @@ export function Chat() {
     [
       sendInput,
       isLastUserInput,
-      history,
+      historyLength,
       stepsOpen,
       isStreaming,
       latestSummaryIndex,
@@ -424,38 +488,65 @@ export function Chat() {
 
       <StepsDiv
         ref={stepsDivRef}
-        className={`pt-[8px] ${showScrollbar ? "thin-scrollbar" : "no-scrollbar"} ${history.length > 0 ? "min-h-0 flex-1 overflow-y-scroll" : "shrink-0"}`}
+        className={`pt-2 ${showScrollbar ? "thin-scrollbar" : "no-scrollbar"} ${history.length > 0 ? "min-h-0 flex-1 overflow-y-scroll" : "shrink-0"}`}
       >
         <DeprecationBanner dismissable={true} />
         {highlights}
-        {history
-          .filter((item) => item.message.role !== "system")
-          .map((item, index: number) => (
-            <div
-              key={item.message.id}
-              style={{
-                minHeight: index === history.length - 1 ? "200px" : 0,
-              }}
-            >
-              <ErrorBoundary
-                FallbackComponent={fallbackRender}
-                onReset={() => {
-                  dispatch(newSession());
-                }}
-              >
-                {renderChatHistoryItem(item, index)}
-              </ErrorBoundary>
-              {index === history.length - 1 && <InlineErrorMessage />}
-            </div>
-          ))}
+        <div
+          ref={virtualizerInnerRef}
+          style={{
+            height: isVisible ? virtualizer.getTotalSize() : 0,
+            width: "100%",
+            position: "relative",
+          }}
+        >
+          {isVisible &&
+            (virtualizer.getVirtualItems().length > 0
+              ? virtualizer.getVirtualItems().map((v) => ({
+                  index: v.index,
+                  style: {
+                    position: "absolute" as const,
+                    top: v.start,
+                    left: 0,
+                    width: "100%",
+                  },
+                  measureRef: virtualizer.measureElement,
+                }))
+              : history.map((_, i) => ({
+                  index: i,
+                  style: { position: "relative" as const, width: "100%" },
+                  measureRef: undefined,
+                }))
+            ).map((virtualItem) => {
+              const item = history[virtualItem.index];
+              return (
+                <div
+                  key={item.message.id}
+                  data-index={virtualItem.index}
+                  ref={virtualItem.measureRef}
+                  style={virtualItem.style}
+                >
+                  <ErrorBoundary
+                    FallbackComponent={fallbackRender}
+                    onReset={() => {
+                      dispatch(newSession());
+                    }}
+                  >
+                    {renderChatHistoryItem(item, virtualItem.index)}
+                  </ErrorBoundary>
+                  {virtualItem.index === historyLength - 1 && (
+                    <InlineErrorMessage />
+                  )}
+                </div>
+              );
+            })}
+        </div>
       </StepsDiv>
       <div className={"relative shrink-0"}>
         <ContinueInputBox
           isMainInput
           isLastUserInput={false}
-          onEnter={(editorState, modifiers, editor) =>
-            sendInput(editorState, modifiers, undefined, editor)
-          }
+          onEnter={handleMainInputEnter}
           inputId={MAIN_EDITOR_INPUT_ID}
         />
 

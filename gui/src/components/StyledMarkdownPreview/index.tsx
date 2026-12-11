@@ -140,6 +140,10 @@ const StyledMarkdown = styled.div<{
     word-break: break-word;
   }
 
+  > *:first-child {
+    margin-top: 0;
+  }
+
   > *:last-child {
     margin-bottom: 0;
   }

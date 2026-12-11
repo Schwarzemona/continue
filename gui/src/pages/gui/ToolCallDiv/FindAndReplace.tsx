@@ -209,7 +209,7 @@ export function FindAndReplaceDisplay({
   const renderContainer = (content: React.ReactNode) => (
     <div className="rounded-default bg-editor -outline-offset-0.5 outline-command-border mx-2 my-1 flex min-w-0 flex-col outline outline-1">
       <div
-        className={`find-widget-skip bg-editor sticky -top-2 z-10 m-0 flex cursor-pointer items-center justify-between gap-3 px-1.5 py-1 ${showContent ? "rounded-t-default border-command-border border-b" : "rounded-default"}`}
+        className={`find-widget-skip bg-editor z-10 m-0 flex cursor-pointer items-center justify-between gap-3 px-1.5 py-1 ${showContent ? "rounded-t-default border-command-border border-b" : "rounded-default"}`}
         onClick={() => {
           setIsExpanded(!showContent);
         }}

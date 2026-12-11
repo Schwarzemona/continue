@@ -23,6 +23,7 @@
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@panzoom/panzoom": "^4.6.2",
     "@reduxjs/toolkit": "^2.15.0",
+    "@tanstack/react-virtual": "^3.14.34",
     "@tiptap/core": "^3.34.0",
     "@tiptap/extension-document": "^3.34.0",
     "@tiptap/extension-history": "^3.34.0",

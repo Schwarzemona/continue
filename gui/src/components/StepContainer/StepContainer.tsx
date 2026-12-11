@@ -30,11 +30,12 @@ export default memo(function StepContainer(props: StepContainerProps) {
   const isBeforeLatestSummary =
     latestSummaryIndex !== -1 && props.index <= latestSummaryIndex;
 
-  const historyItemAfterThis = useAppSelector(
-    (state) => state.session.history[props.index + 1],
+  // role のみを購読: ストリーミング中の content 変化で再描画しないよう最小化
+  const nextItemRole = useAppSelector(
+    (state) => state.session.history[props.index + 1]?.message.role,
   );
   const showResponseActions =
-    (props.isLast || historyItemAfterThis?.message.role === "user") &&
+    (props.isLast || nextItemRole === "user") &&
     !(props.isLast && (isStreaming || props.item.toolCallStates));
 
   useEffect(() => {
