@@ -80,7 +80,7 @@ export default memo(function StepContainer(props: StepContainerProps) {
         className={`bg-background p-1 px-1.5 ${isBeforeLatestSummary ? "opacity-35" : ""}`}
       >
         {uiConfig?.displayRawMarkdown ? (
-          <pre className="max-w-full overflow-x-auto p-4 wrap-break-word whitespace-pre-wrap">
+          <pre className="max-w-full overflow-x-auto wrap-break-word whitespace-pre-wrap">
             {renderChatMessage(props.item.message)}
           </pre>
         ) : (
@@ -106,7 +106,7 @@ export default memo(function StepContainer(props: StepContainerProps) {
 
       {showResponseActions && (
         <div
-          className={`mt-2 h-7 transition-opacity duration-300 ease-in-out ${isBeforeLatestSummary || isStreaming ? "opacity-35" : ""} ${isStreaming && "pointer-events-none cursor-not-allowed"}`}
+          className={`transition-opacity duration-300 ease-in-out ${isBeforeLatestSummary || isStreaming ? "opacity-35" : ""} ${isStreaming && "pointer-events-none cursor-not-allowed"}`}
         >
           <ResponseActions
             isTruncated={isTruncated}
@@ -120,11 +120,13 @@ export default memo(function StepContainer(props: StepContainerProps) {
       )}
 
       {/* ConversationSummary is outside the dimmed container so it's always at full opacity */}
-      <ConversationSummary
-        item={props.item}
-        index={props.index}
-        latestSummaryIndex={latestSummaryIndex}
-      />
+      <div className="-mt-2">
+        <ConversationSummary
+          item={props.item}
+          index={props.index}
+          latestSummaryIndex={latestSummaryIndex}
+        />
+      </div>
     </div>
   );
 });

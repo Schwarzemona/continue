@@ -68,7 +68,7 @@ export function ReasoningEffortSelect() {
             </span>
             <ChevronDownIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
           </ListboxButton>
-          <ListboxOptions>
+          <ListboxOptions className="min-w-0">
             {supportedEfforts.map((supportedEffort) => (
               <ListboxOption key={supportedEffort} value={supportedEffort}>
                 <span style={{ fontSize: tinyFont }}>{supportedEffort}</span>
