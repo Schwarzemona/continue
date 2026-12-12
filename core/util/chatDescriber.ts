@@ -9,7 +9,6 @@ import { renderChatMessage } from "./messageContent";
 import { convertFromUnifiedHistory } from "./messageConversion";
 
 export class ChatDescriber {
-  static maxTokens = 16; // Increased from 12 to meet GPT-5 minimum requirement
   static prompt: string | undefined =
     "下記に基づき、会話のタイトルを回答してください。\n- 長さは16文字まで\n- 言語は会話の言語を使用すること\n- 内容に直接関係ない限り、動詞の使用は避けること\n- 追加の説明やテキストは一切含めないこと\n- 文末の句読点は不要\n\n";
   static messenger: IMessenger<ToCoreProtocol, FromCoreProtocol>;
@@ -30,11 +29,12 @@ export class ChatDescriber {
       return;
     }
 
-    completionOptions.maxTokens = ChatDescriber.maxTokens;
-    completionOptions.reasoning = false;
+    completionOptions.reasoning = true;
 
     // Prompt the user's current LLM for the title
-    const titleResponse = await model.chat(
+    // Use streamChat to exclude thinking/reasoning content from the result
+    let completion = "";
+    for await (const chunk of model.streamChat(
       [
         {
           role: "system",
@@ -47,10 +47,14 @@ export class ChatDescriber {
       ],
       new AbortController().signal,
       completionOptions,
-    );
+    )) {
+      if (chunk.role === "assistant") {
+        completion += renderChatMessage(chunk);
+      }
+    }
 
     // Set the title
-    return removeQuotesAndEscapes(renderChatMessage(titleResponse));
+    return removeQuotesAndEscapes(completion);
   }
 
   // CLI-specific method that works with BaseLlmApi
@@ -89,9 +93,8 @@ export class ChatDescriber {
       const completionOptions = {
         model: modelConfig.model,
         messages: openaiMessages,
-        max_tokens: ChatDescriber.maxTokens,
         stream: false as const,
-        reasoning: false,
+        reasoning: true,
       };
 
       // Call the LLM

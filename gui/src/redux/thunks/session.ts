@@ -210,21 +210,23 @@ export const saveCurrentSession = createAsyncThunk<
         !getState().config.config?.disableSessionTitles &&
         selectedChatModel
       ) {
-        const firstAssistantMessage = session.history?.find(
-          (h) =>
-            h.message.role === "assistant" &&
-            renderChatMessage(h.message).length > 0,
-        );
-        const assistantResponse = firstAssistantMessage
-          ? renderChatMessage(firstAssistantMessage.message)
-          : "";
+        const conversationSummary = session.history
+          .filter(
+            (h) =>
+              (h.message.role === "user" || h.message.role === "assistant") &&
+              renderChatMessage(h.message).trim().length > 0,
+          )
+          .map(
+            (h) => `${h.message.role}: ${renderChatMessage(h.message).trim()}`,
+          )
+          .join("\n");
 
-        if (assistantResponse && generateTitle) {
+        if (conversationSummary && generateTitle) {
           try {
             const result = await extra.ideMessenger.request(
               "chatDescriber/describe",
               {
-                text: assistantResponse,
+                text: conversationSummary,
               },
             );
             if (result.status === "success" && result.content) {
