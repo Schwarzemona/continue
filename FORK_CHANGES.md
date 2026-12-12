@@ -37,14 +37,14 @@ continuedev/continue を `main` ブランチへミラーし、作業ブランチ
 
 特定のリビジョンを基準点にしたい場合は `--base=<ref>` で指定してください。
 
-## 変更の大宗
+## 変更の大枠
 
-一覧を読むにあたって、体量の大きい変更を先に記します。
+一覧を読むにあたって、比重の大きい変更を先に記します。
 
 - 日本語へのローカライズ（GUI・拡張機能・CLI）
-- **上流の `docs/`（ドキュメントサイト）を削除**し、ドキュメントは上流サイトを参照する形にしました
+- **上流の `docs/`（ドキュメントサイト）を削除**し、ドキュメントは上流サイトを参照する形
 - **拡張機能は VS Code のみをサポート**し、JetBrains 側および上流専用の CI ワークフロー・リポジトリ内設定
-  （`.continue/agents`、`.continue/checks`、`.continue/rules`、`.claude/skills` など）を削除しました
+  （`.continue/agents`、`.continue/checks`、`.continue/rules`、`.claude/skills` など）を削除
 - テレメトリ機能の削除（使用状況データ収集の無効化）
 - 推論（reasoning）設定の既定有効化とモデル別の変換
 - Markdown レンダリング（インライン数式・GFM テーブル）の修正
