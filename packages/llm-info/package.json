@@ -11,9 +11,6 @@
   },
   "author": "Nate Sesti and Ty Dunn",
   "license": "Apache-2.0",
-  "overrides": {
-    "tar": "^8.0.2"
-  },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^6.0.3"
