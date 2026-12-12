@@ -9,6 +9,7 @@ import {
 } from "@continuedev/openai-adapters";
 import Handlebars from "handlebars";
 
+import plimit from "p-limit";
 import { DevDataSqliteDb } from "../data/devdataSqlite.js";
 import {
   CacheBehavior,
@@ -1253,32 +1254,43 @@ export abstract class BaseLLM implements ILLM {
     task: "chunk" | "query" = "chunk",
   ): Promise<number[][]> {
     const prefix = this._llmOptions.embeddingPrefixes?.[task] ?? "";
-    const prefixedChunks = chunks.map((c) => prefix + c);
+    const maxContentLength = this.maxEmbeddingChunkSize - prefix.length;
+    const prefixedChunks = chunks.map(
+      (c) =>
+        prefix +
+        (c.length > maxContentLength ? c.slice(0, maxContentLength) : c),
+    );
     const batches = this.getBatchedChunks(prefixedChunks);
+    const limit = plimit(10);
 
     return (
       await Promise.all(
-        batches.map(async (batch) => {
-          if (batch.length === 0) {
-            return [];
-          }
+        batches.map((batch) =>
+          limit(async () => {
+            if (batch.length === 0) {
+              return [];
+            }
 
-          const embeddings = await withExponentialBackoff<number[][]>(
-            async () => {
-              if (this.shouldUseOpenAIAdapter("embed") && this.openaiAdapter) {
-                const result = await this.openaiAdapter.embed({
-                  model: this.model,
-                  input: batch,
-                });
-                return result.data.map((chunk) => chunk.embedding);
-              }
+            const embeddings = await withExponentialBackoff<number[][]>(
+              async () => {
+                if (
+                  this.shouldUseOpenAIAdapter("embed") &&
+                  this.openaiAdapter
+                ) {
+                  const result = await this.openaiAdapter.embed({
+                    model: this.model,
+                    input: batch,
+                  });
+                  return result.data.map((chunk) => chunk.embedding);
+                }
 
-              return await this._embed(batch);
-            },
-          );
+                return await this._embed(batch);
+              },
+            );
 
-          return embeddings;
-        }),
+            return embeddings;
+          }),
+        ),
       )
     ).flat();
   }

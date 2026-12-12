@@ -677,7 +677,7 @@ export interface LLMOptions {
   embeddingId?: string;
   maxEmbeddingChunkSize?: number;
   maxEmbeddingBatchSize?: number;
-  embeddingPrefixes?: Record<string, string>;
+  embeddingPrefixes?: Record<"chunk" | "query", string>;
 
   // Cloudflare options
   accountId?: string;

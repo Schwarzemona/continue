@@ -750,7 +750,7 @@ export default class DocsService {
     }
 
     // Try to get embeddings for the query
-    const [vector] = await provider.embed([query]);
+    const [vector] = await provider.embed([query], "query");
 
     // Retrieve chunks using the query vector
     return await this.retrieveChunks(startUrl, vector, nRetrieve);
