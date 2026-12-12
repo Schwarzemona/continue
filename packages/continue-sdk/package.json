@@ -15,7 +15,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@continuedev/config-yaml": "file:../config-yaml",
-    "@openapitools/openapi-generator-cli": "^2.42.2",
+    "@openapitools/openapi-generator-cli": "^2.44.1",
     "express": "^5.3.0",
     "swagger-ui-express": "^5.0.1"
   }
