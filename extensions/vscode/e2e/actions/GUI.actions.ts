@@ -119,6 +119,7 @@ export class GUIActions {
       view,
       inputFieldIndex,
     );
+    await editor.click();
     await editor.sendKeys(message);
     await editor.sendKeys(Key.ENTER);
   }

@@ -30,7 +30,7 @@ describe("Edit Test", () => {
   });
 
   beforeEach(async function () {
-    this.timeout(DEFAULT_TIMEOUT.XL);
+    this.timeout(DEFAULT_TIMEOUT.XXL);
 
     await GUIActions.toggleGui();
     await VSBrowser.instance.driver.actions().sendKeys(Key.ESCAPE).perform();
@@ -38,16 +38,19 @@ describe("Edit Test", () => {
 
     await GlobalActions.clearAllNotifications();
     await TestUtils.waitForSuccess(async () => {
-      await editor.clearText();
-      await editor.typeTextAt(1, 1, originalEditorText);
+      await editor.setText(originalEditorText);
       const text = await editor.getText();
       expect(text).to.include(originalEditorText);
-    }, DEFAULT_TIMEOUT.XL);
+    }, DEFAULT_TIMEOUT.MD);
     await TestUtils.selectTextWithRetry(editor, originalEditorText);
 
     await EditActions.invokeEditShortcut(editor);
 
     ({ view } = await GUIActions.switchToReactIframe());
+    await TestUtils.waitForSuccess(async () => {
+      const input = await GUISelectors.getMessageInputFieldAtIndex(view, 0);
+      expect(await input.isDisplayed()).to.be.true;
+    }, DEFAULT_TIMEOUT.MD);
 
     await GUIActions.sendMessage({
       view,
@@ -59,13 +62,14 @@ describe("Edit Test", () => {
 
     await TestUtils.waitForSuccess(async () => {
       const editorText = await editor.getText();
-      return editorText.includes(llmResponse);
-    });
+      expect(editorText).to.include(llmResponse);
+    }, DEFAULT_TIMEOUT.MD);
   });
 
   afterEach(async function () {
     this.timeout(DEFAULT_TIMEOUT.XL);
 
+    await editor.focus();
     await editor.clearText();
 
     ({ view } = await GUIActions.switchToReactIframe());
@@ -83,7 +87,7 @@ describe("Edit Test", () => {
     await TestUtils.waitForSuccess(async () => {
       codeLens = await editor.getCodeLens(text);
       expect(codeLens).to.not.be.undefined;
-    }, DEFAULT_TIMEOUT.SM);
+    }, DEFAULT_TIMEOUT.MD);
     return codeLens;
   }
 
@@ -122,7 +126,7 @@ describe("Edit Test", () => {
   }).timeout(DEFAULT_TIMEOUT.XL);
 
   it("Accepts an Edit using CodeLens buttons", async () => {
-    const acceptCodeLens = await editor.getCodeLens("承認");
+    const acceptCodeLens = await getCodeLensWithRetry(editor, "承認");
     await acceptCodeLens?.click();
 
     await TestUtils.waitForSuccess(async () => {

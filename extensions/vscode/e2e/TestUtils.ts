@@ -107,24 +107,46 @@ export class TestUtils {
   }
 
   /**
-   * selectText sends Shift+arrow keys to whatever has keyboard focus, so it
-   * intermittently fails ("Text selection did not appear") right after the
-   * focus was elsewhere (webview toggle, notifications). Refocus the editor
-   * and retry the whole selection; it is idempotent, so retrying is safe.
+   * Shift/arrow selection is focus-sensitive and can be swallowed when focus
+   * is still on the webview. Select all after transferring both DOM and VS Code
+   * focus to the editor, then wait for the selection DOM. The callers using
+   * this helper keep only the text to be selected in the editor.
    */
   public static async selectTextWithRetry(
     editor: TextEditor,
     text: string,
-    timeout: number = DEFAULT_TIMEOUT.XL,
+    timeout: number = DEFAULT_TIMEOUT.MD,
   ): Promise<void> {
+    const waitForSelection = () =>
+      TestUtils.waitForSuccess(
+        async () => {
+          const selection = await editor.getSelection();
+          if (!selection) {
+            throw new Error("Text selection did not appear");
+          }
+          return selection;
+        },
+        2_000,
+        50,
+      );
+
     await TestUtils.waitForSuccess(async () => {
-      // A real click transfers both DOM activeElement and VS Code focus to
-      // the editor. focus() alone can leave DOM focus stuck on the webview,
-      // which silently swallows the keystrokes selectText relies on.
       await editor.click();
       await editor.focus();
-      await editor.selectText(text);
-      expect(await editor.getSelection()).to.not.be.undefined;
+
+      try {
+        await editor
+          .getDriver()
+          .actions()
+          .keyDown(TestUtils.osControlKey)
+          .sendKeys("a")
+          .keyUp(TestUtils.osControlKey)
+          .perform();
+        await waitForSelection();
+      } catch {
+        await editor.selectText(text);
+        await waitForSelection();
+      }
     }, timeout);
   }
 
