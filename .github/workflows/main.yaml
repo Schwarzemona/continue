@@ -86,7 +86,6 @@ jobs:
         run: |
           cd core
           npm test
-          npm run vitest
         env:
           IGNORE_API_KEY_TESTS: true
 

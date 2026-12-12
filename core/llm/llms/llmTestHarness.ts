@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { expect, jest } from "@jest/globals";
+import { expect } from "vitest";
 import { ILLM } from "../../index.js";
 
 export interface LlmTestCase {
@@ -26,9 +26,8 @@ export async function runLlmTest(testCase: LlmTestCase) {
     mockStream,
   } = testCase;
 
-  const mockFetch = jest.fn() as jest.Mock<
-    (url: string, init?: RequestInit) => Promise<Response>
-  >;
+  const mockFetch =
+    vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 
   if (mockStream) {
     const encoder = new TextEncoder();

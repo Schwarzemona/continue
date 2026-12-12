@@ -9,8 +9,8 @@ import {
 } from "../..";
 import { renderChatMessage } from "../../util/messageContent";
 import { getCleanUriPath } from "../../util/uri";
-import { extractContentFromCodeBlock } from "../utils/extractContentFromCodeBlocks";
-import { extractPathsFromCodeBlocks } from "../utils/extractPathsFromCodeBlocks";
+import { extractContentFromCodeBlock } from "../util/extractContentFromCodeBlocks";
+import { extractPathsFromCodeBlocks } from "../util/extractPathsFromCodeBlocks";
 import { RulePolicies } from "./types";
 
 /**

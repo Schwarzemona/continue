@@ -50,13 +50,7 @@ function normalizeDisplayedDiff(d: string): string {
 }
 
 async function expectDiff(file: string) {
-  const testFilePath = path.join(
-    __dirname,
-    "edit",
-    "lazy",
-    "test-examples",
-    file + ".diff",
-  );
+  const testFilePath = path.join(__dirname, "test-examples", file + ".diff");
   const testFileContents = fs.readFileSync(testFilePath, "utf-8");
   const [oldFile, newFile, expectedDiff] = testFileContents
     .split("\n---\n")

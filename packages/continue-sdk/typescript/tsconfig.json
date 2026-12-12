@@ -8,8 +8,9 @@
     "outDir": "dist",
     "declaration": true,
     "skipLibCheck": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "types": ["vitest/globals"]
   },
-  "include": ["src", "api"],
+  "include": ["src", "api", "tests"],
   "exclude": ["node_modules", "dist"]
 }

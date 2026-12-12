@@ -1,6 +1,7 @@
 import { LLMFullCompletionOptions } from "..";
 import { testLLM } from "../test/fixtures";
 import { ChatDescriber } from "./chatDescriber";
+import { vi } from "vitest";
 
 describe("ChatDescriber", () => {
   beforeEach(() => {
@@ -10,7 +11,7 @@ describe("ChatDescriber", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("describe method", () => {

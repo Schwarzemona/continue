@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals";
 import lance from "vectordb";
 
 import { testConfigHandler, testIde } from "../test/fixtures";
@@ -12,8 +11,9 @@ import {
   updateIndexAndAwaitGenerator,
 } from "./test/indexing";
 import { IndexResultType } from "./types";
+import { vi } from "vitest";
 
-jest.useFakeTimers();
+vi.useFakeTimers();
 
 describe.skip("ChunkCodebaseIndex", () => {
   let index: LanceDbIndex;
@@ -59,7 +59,7 @@ describe.skip("ChunkCodebaseIndex", () => {
     const devTag = { ...mockTag, branch: "dev" };
     const devTagTableName = index.tableNameForTag(devTag);
 
-    const mockMarkComplete = jest
+    const mockMarkComplete = vi
       .fn()
       .mockImplementation(() => Promise.resolve()) as any;
 

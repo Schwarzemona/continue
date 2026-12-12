@@ -12,6 +12,7 @@ import {
 } from "../test/testDir";
 import generateRepoMap from "./generateRepoMap";
 import { getRepoMapFilePath } from "./paths";
+import { vi } from "vitest";
 
 describe.skip("generateRepoMap", () => {
   beforeEach(() => {
@@ -20,7 +21,7 @@ describe.skip("generateRepoMap", () => {
 
   afterEach(() => {
     tearDownTestDir();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("should generate a repo map with signatures included", async () => {
@@ -34,29 +35,30 @@ describe.skip("generateRepoMap", () => {
     // Do not mock testIde.getWorkspaceDirs
 
     // Mock CodeSnippetsCodebaseIndex.getPathsAndSignatures
-    jest
-      .spyOn(CodeSnippetsCodebaseIndex, "getPathsAndSignatures")
-      .mockImplementation(async (dirs, offset, limit) => {
-        // Return test data
-        return {
-          groupedByUri: {
-            [path.join(TEST_DIR, "file1.js")]: [
-              "function foo() {}",
-              "function bar() {}",
-            ],
-            [path.join(TEST_DIR, "subdir/file2.py")]: [
-              "def foo():",
-              "def bar():",
-            ],
-          },
-          hasMoreSnippets: false,
-          hasMoreUris: false,
-        };
-      });
+    vi.spyOn(
+      CodeSnippetsCodebaseIndex,
+      "getPathsAndSignatures",
+    ).mockImplementation(async (dirs, offset, limit) => {
+      // Return test data
+      return {
+        groupedByUri: {
+          [path.join(TEST_DIR, "file1.js")]: [
+            "function foo() {}",
+            "function bar() {}",
+          ],
+          [path.join(TEST_DIR, "subdir/file2.py")]: [
+            "def foo():",
+            "def bar():",
+          ],
+        },
+        hasMoreSnippets: false,
+        hasMoreUris: false,
+      };
+    });
 
     // Set testLLM properties
     testLLM._contextLength = 2048;
-    testLLM.countTokens = jest.fn().mockReturnValue(10);
+    testLLM.countTokens = vi.fn().mockReturnValue(10);
 
     // Act
     const repoMapContent = await generateRepoMap(testLLM, testIde, {
@@ -100,23 +102,24 @@ describe.skip("generateRepoMap", () => {
     // Do not mock testIde.getWorkspaceDirs
 
     // Mock CodeSnippetsCodebaseIndex.getPathsAndSignatures
-    jest
-      .spyOn(CodeSnippetsCodebaseIndex, "getPathsAndSignatures")
-      .mockImplementation(async (dirs, offset, limit) => {
-        // Return test data
-        return {
-          groupedByUri: {
-            [path.join(TEST_DIR, "file1.js")]: [],
-            [path.join(TEST_DIR, "subdir/file2.py")]: [],
-          },
-          hasMoreSnippets: false,
-          hasMoreUris: false,
-        };
-      });
+    vi.spyOn(
+      CodeSnippetsCodebaseIndex,
+      "getPathsAndSignatures",
+    ).mockImplementation(async (dirs, offset, limit) => {
+      // Return test data
+      return {
+        groupedByUri: {
+          [path.join(TEST_DIR, "file1.js")]: [],
+          [path.join(TEST_DIR, "subdir/file2.py")]: [],
+        },
+        hasMoreSnippets: false,
+        hasMoreUris: false,
+      };
+    });
 
     // Set testLLM properties
     testLLM._contextLength = 2048;
-    testLLM.countTokens = jest.fn().mockReturnValue(10);
+    testLLM.countTokens = vi.fn().mockReturnValue(10);
 
     // Act
     const repoMapContent = await generateRepoMap(testLLM, testIde, {
@@ -154,38 +157,39 @@ describe.skip("generateRepoMap", () => {
     // Do not mock testIde.getWorkspaceDirs
 
     // Mock CodeSnippetsCodebaseIndex.getPathsAndSignatures
-    jest
-      .spyOn(CodeSnippetsCodebaseIndex, "getPathsAndSignatures")
-      .mockImplementation(async (dirs, offset, limit) => {
-        // Return test data
-        return {
-          groupedByUri: {
-            [path.join(TEST_DIR, "file1.js")]: ["function foo() {}"],
-            [path.join(TEST_DIR, "subdir/file2.py")]: ["def foo():"],
-          },
-          hasMoreSnippets: false,
-          hasMoreUris: false,
-        };
-      });
+    vi.spyOn(
+      CodeSnippetsCodebaseIndex,
+      "getPathsAndSignatures",
+    ).mockImplementation(async (dirs, offset, limit) => {
+      // Return test data
+      return {
+        groupedByUri: {
+          [path.join(TEST_DIR, "file1.js")]: ["function foo() {}"],
+          [path.join(TEST_DIR, "subdir/file2.py")]: ["def foo():"],
+        },
+        hasMoreSnippets: false,
+        hasMoreUris: false,
+      };
+    });
 
     // Mock fs.promises.readFile to throw an error when reading file1.js
-    jest
-      .spyOn(fs.promises, "readFile")
-      .mockImplementation((filePath, encoding) => {
+    vi.spyOn(fs.promises, "readFile").mockImplementation(
+      (filePath, encoding) => {
         if (filePath === path.join(TEST_DIR, "file1.js")) {
           return Promise.reject(new Error("File not found"));
         }
         return fs.promises.readFile(filePath, encoding);
-      });
+      },
+    );
 
     // Spy on console.error
-    const consoleErrorSpy = jest
+    const consoleErrorSpy = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
 
     // Set testLLM properties
     testLLM._contextLength = 2048;
-    testLLM.countTokens = jest.fn().mockReturnValue(10);
+    testLLM.countTokens = vi.fn().mockReturnValue(10);
 
     // Act
     const repoMapContent = await generateRepoMap(testLLM, testIde, {

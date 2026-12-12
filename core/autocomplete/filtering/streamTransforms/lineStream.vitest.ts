@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, Mock, vi } from "vitest";
 import {
   collectAllLines,
   MarkdownBlockStateTracker,
-} from "../../../utils/markdownUtils";
-import { shouldStopAtMarkdownBlock } from "../../../utils/streamMarkdownUtils";
+} from "../../../util/markdownUtils";
+import { shouldStopAtMarkdownBlock } from "../../../util/streamMarkdownUtils";
 import * as lineStream from "./lineStream";
 
 describe("lineStream", () => {

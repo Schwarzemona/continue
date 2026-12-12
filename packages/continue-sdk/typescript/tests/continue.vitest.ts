@@ -1,5 +1,5 @@
-import { expect, test } from "@jest/globals";
 import dotenv from "dotenv";
+import { expect, test } from "vitest";
 import { Continue } from "../src/Continue.js";
 
 dotenv.config();

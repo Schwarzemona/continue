@@ -16,7 +16,7 @@
     "config-yaml": "./dist/cli.js"
   },
   "scripts": {
-    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "test": "vitest run",
     "build": "tsc",
     "generate-schema": "tsc && node dist/scripts/generateJsonSchema.js"
   },
@@ -28,12 +28,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.6",
     "typescript": "^6.0.3",
-    "cross-env": "^10.1.0",
-    "jest": "^30.5.2",
-    "ts-jest": "^29.4.15"
+    "vitest": "^5.1.1"
   },
   "overrides": {
     "tar": "^8.0.2"

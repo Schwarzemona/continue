@@ -7,6 +7,7 @@
  */
 import { ContextProviderExtras } from "../../index.js";
 import HttpContextProvider from "./HttpContextProvider.js";
+import { vi, type Mock } from "vitest";
 
 describe("HttpContextProvider", () => {
   let provider: HttpContextProvider;
@@ -20,10 +21,10 @@ describe("HttpContextProvider", () => {
 
     mockExtras = {
       fullInput: "test input",
-      fetch: jest.fn(),
+      fetch: vi.fn(),
       ide: {
-        getCurrentFile: jest.fn().mockResolvedValue({ path: "/test/file.ts" }),
-        getWorkspaceDirs: jest.fn().mockResolvedValue(["/test/"]),
+        getCurrentFile: vi.fn().mockResolvedValue({ path: "/test/file.ts" }),
+        getWorkspaceDirs: vi.fn().mockResolvedValue(["/test/"]),
       } as any,
       config: {} as any,
       embeddingsProvider: null,
@@ -37,7 +38,7 @@ describe("HttpContextProvider", () => {
   describe("getContextItems", () => {
     it("should handle response with valid uri field", async () => {
       const mockResponse = {
-        json: jest.fn().mockResolvedValue({
+        json: vi.fn().mockResolvedValue({
           description: "Test item",
           content: "Test content",
           name: "Test",
@@ -48,7 +49,7 @@ describe("HttpContextProvider", () => {
         }),
       };
 
-      (mockExtras.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (mockExtras.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await provider.getContextItems("test query", mockExtras);
 
@@ -66,7 +67,7 @@ describe("HttpContextProvider", () => {
 
     it("should handle response with null uri field", async () => {
       const mockResponse = {
-        json: jest.fn().mockResolvedValue({
+        json: vi.fn().mockResolvedValue({
           description: "Test item",
           content: "Test content",
           name: "Test",
@@ -74,7 +75,7 @@ describe("HttpContextProvider", () => {
         }),
       };
 
-      (mockExtras.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (mockExtras.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await provider.getContextItems("test query", mockExtras);
 
@@ -90,7 +91,7 @@ describe("HttpContextProvider", () => {
 
     it("should handle response with missing uri field", async () => {
       const mockResponse = {
-        json: jest.fn().mockResolvedValue({
+        json: vi.fn().mockResolvedValue({
           description: "Test item",
           content: "Test content",
           name: "Test",
@@ -98,7 +99,7 @@ describe("HttpContextProvider", () => {
         }),
       };
 
-      (mockExtras.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (mockExtras.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await provider.getContextItems("test query", mockExtras);
 
@@ -113,7 +114,7 @@ describe("HttpContextProvider", () => {
 
     it("should handle array response with mixed uri fields", async () => {
       const mockResponse = {
-        json: jest.fn().mockResolvedValue([
+        json: vi.fn().mockResolvedValue([
           {
             description: "Item with uri",
             content: "Content 1",
@@ -138,7 +139,7 @@ describe("HttpContextProvider", () => {
         ]),
       };
 
-      (mockExtras.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (mockExtras.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await provider.getContextItems("test query", mockExtras);
 
@@ -150,7 +151,7 @@ describe("HttpContextProvider", () => {
 
     it("should use default values for missing fields", async () => {
       const mockResponse = {
-        json: jest.fn().mockResolvedValue({
+        json: vi.fn().mockResolvedValue({
           // All fields missing except uri
           uri: {
             type: "file",
@@ -159,7 +160,7 @@ describe("HttpContextProvider", () => {
         }),
       };
 
-      (mockExtras.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (mockExtras.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await provider.getContextItems("test query", mockExtras);
 
@@ -177,7 +178,7 @@ describe("HttpContextProvider", () => {
 
     it("should handle partial uri objects gracefully", async () => {
       const mockResponse = {
-        json: jest.fn().mockResolvedValue({
+        json: vi.fn().mockResolvedValue({
           description: "Test item",
           content: "Test content",
           name: "Test",
@@ -188,7 +189,7 @@ describe("HttpContextProvider", () => {
         }),
       };
 
-      (mockExtras.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (mockExtras.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await provider.getContextItems("test query", mockExtras);
 

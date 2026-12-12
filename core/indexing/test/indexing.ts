@@ -1,5 +1,3 @@
-import { jest } from "@jest/globals";
-
 import { IndexTag } from "../..";
 import { IContinueServerClient } from "../../continueServer/interface";
 import { ChunkCodebaseIndex } from "../chunk/ChunkCodebaseIndex";
@@ -34,12 +32,12 @@ export const mockTagString = tagToString(mockTag);
 
 export const testContinueServerClient = {
   connected: false,
-  getFromIndexCache: jest.fn(),
+  getFromIndexCache: vi.fn(),
 } as unknown as IContinueServerClient;
 
 const mockContinueServerClient = {
   connected: false,
-  getFromIndexCache: jest.fn(),
+  getFromIndexCache: vi.fn(),
 } as unknown as IContinueServerClient;
 
 const mockResults: RefreshIndexResults = {
@@ -49,7 +47,7 @@ const mockResults: RefreshIndexResults = {
   del: [],
 };
 
-const mockMarkComplete = jest
+const mockMarkComplete = vi
   .fn()
   .mockImplementation(() => Promise.resolve()) as any;
 
