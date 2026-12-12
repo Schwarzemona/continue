@@ -104,26 +104,26 @@ describe("getStringArg", () => {
   it("should throw error when argument is missing", () => {
     const args = { otherArg: "test" };
     expect(() => getStringArg(args, "name")).toThrowError(
-      "`name` argument is required and must not be empty or whitespace-only. (type string)",
+      "引数「name」が必要です（空欄や空白のみは不可）。型: string",
     );
   });
 
   it("should throw error when argument is not a string", () => {
     const args = { name: 123 };
     expect(() => getStringArg(args, "name")).toThrowError(
-      "`name` argument is required and must not be empty or whitespace-only. (type string)",
+      "引数「name」が必要です（空欄や空白のみは不可）。型: string",
     );
   });
 
   it("should throw error when argument is empty and empty not allowed", () => {
     const args = { name: "" };
     expect(() => getStringArg(args, "name")).toThrowError(
-      "Argument name must not be empty or whitespace-only",
+      "引数「name」は空欄や空白のみであってはなりません",
     );
 
     const argsWithSpace = { name: "   " };
     expect(() => getStringArg(argsWithSpace, "name")).toThrowError(
-      "Argument name must not be empty or whitespace-only",
+      "引数「name」は空欄や空白のみであってはなりません",
     );
   });
 
@@ -139,10 +139,10 @@ describe("getStringArg", () => {
 
   it("should handle null or undefined args", () => {
     expect(() => getStringArg(null, "name")).toThrowError(
-      "`name` argument is required and must not be empty or whitespace-only. (type string)",
+      "引数「name」が必要です（空欄や空白のみは不可）。型: string",
     );
     expect(() => getStringArg(undefined, "name")).toThrowError(
-      "`name` argument is required and must not be empty or whitespace-only. (type string)",
+      "引数「name」が必要です（空欄や空白のみは不可）。型: string",
     );
   });
 
@@ -186,7 +186,7 @@ describe("getStringArg", () => {
   it("should handle contents parameter that is null", () => {
     const args = { contents: null };
     expect(() => getStringArg(args, "contents")).toThrowError(
-      "`contents` argument is required and must not be empty or whitespace-only. (type string)",
+      "引数「contents」が必要です（空欄や空白のみは不可）。型: string",
     );
   });
 });
@@ -207,14 +207,14 @@ describe("getOptionalStringArg", () => {
   it("should throw error when argument is not a string", () => {
     const args = { name: 123 };
     expect(() => getOptionalStringArg(args, "name")).toThrowError(
-      "`name` argument is required and must not be empty or whitespace-only. (type string)",
+      "引数「name」が必要です（空欄や空白のみは不可）。型: string",
     );
   });
 
   it("should throw error when argument is empty and empty not allowed", () => {
     const args = { name: "" };
     expect(() => getOptionalStringArg(args, "name")).toThrowError(
-      "Argument name must not be empty or whitespace-only",
+      "引数「name」は空欄や空白のみであってはなりません",
     );
   });
 
@@ -248,7 +248,7 @@ describe("getBooleanArg", () => {
   it("should throw error when argument is not provided and required", () => {
     const args = { otherArg: true };
     expect(() => getBooleanArg(args, "flag", true)).toThrowError(
-      "Argument `flag` is required (type boolean)",
+      "引数「flag」が必要です（型: boolean）",
     );
   });
 
@@ -270,13 +270,13 @@ describe("getBooleanArg", () => {
     const argsObject = { flag: {} };
 
     expect(() => getBooleanArg(argsNumber, "flag")).toThrowError(
-      "Argument `flag` must be a boolean true or false",
+      "引数「flag」はtrueまたはfalseのブール値でなければなりません",
     );
     expect(() => getBooleanArg(argsInvalidString, "flag")).toThrowError(
-      "Argument `flag` must be a boolean true or false",
+      "引数「flag」はtrueまたはfalseのブール値でなければなりません",
     );
     expect(() => getBooleanArg(argsObject, "flag")).toThrowError(
-      "Argument `flag` must be a boolean true or false",
+      "引数「flag」はtrueまたはfalseのブール値でなければなりません",
     );
   });
 
@@ -285,10 +285,10 @@ describe("getBooleanArg", () => {
     expect(getBooleanArg(undefined, "flag")).toBeUndefined();
 
     expect(() => getBooleanArg(null, "flag", true)).toThrowError(
-      "Argument `flag` is required (type boolean)",
+      "引数「flag」が必要です（型: boolean）",
     );
     expect(() => getBooleanArg(undefined, "flag", true)).toThrowError(
-      "Argument `flag` is required (type boolean)",
+      "引数「flag」が必要です（型: boolean）",
     );
   });
 });
@@ -444,7 +444,7 @@ describe("getNumberArg", () => {
   it("should throw error when argument is missing", () => {
     const args = { otherArg: 42 };
     expect(() => getNumberArg(args, "count")).toThrowError(
-      "Argument `count` is required (type number)",
+      "引数「count」が必要です（型: number）",
     );
   });
 
@@ -454,20 +454,20 @@ describe("getNumberArg", () => {
     const argsObject = { count: {} };
 
     expect(() => getNumberArg(argsString, "count")).toThrowError(
-      "Argument `count` must be a valid number",
+      "引数「count」は有効な数値でなければなりません",
     );
     expect(() => getNumberArg(argsBoolean, "count")).toThrowError(
-      "Argument `count` must be a valid number",
+      "引数「count」は有効な数値でなければなりません",
     );
     expect(() => getNumberArg(argsObject, "count")).toThrowError(
-      "Argument `count` must be a valid number",
+      "引数「count」は有効な数値でなければなりません",
     );
   });
 
   it("should throw error when argument is NaN", () => {
     const args = { count: NaN };
     expect(() => getNumberArg(args, "count")).toThrowError(
-      "Argument `count` must be a valid number",
+      "引数「count」は有効な数値でなければなりません",
     );
   });
 
@@ -491,10 +491,10 @@ describe("getNumberArg", () => {
 
   it("should handle null or undefined args", () => {
     expect(() => getNumberArg(null, "count")).toThrowError(
-      "Argument `count` is required (type number)",
+      "引数「count」が必要です（型: number）",
     );
     expect(() => getNumberArg(undefined, "count")).toThrowError(
-      "Argument `count` is required (type number)",
+      "引数「count」が必要です（型: number）",
     );
   });
 });

@@ -19,45 +19,43 @@ describe("validateAndSanitizeRegex", () => {
     const result = validateAndSanitizeRegex("\\\\\\");
     expect(result.isValid).toBe(true);
     expect(result.sanitizedQuery).toBe("\\\\");
-    expect(result.warning).toContain("Fixed: Triple backslash sequences");
+    expect(result.warning).toContain("修正: 三重バックスラッシュ列");
   });
 
   it("should fix raw tab characters", () => {
     const result = validateAndSanitizeRegex("hello\tworld");
     expect(result.isValid).toBe(true);
     expect(result.sanitizedQuery).toBe("hello\\tworld");
-    expect(result.warning).toContain("Fixed: Raw whitespace characters");
+    expect(result.warning).toContain("修正: 生の空白文字");
   });
 
   it("should fix raw newline characters", () => {
     const result = validateAndSanitizeRegex("line1\nline2");
     expect(result.isValid).toBe(true);
     expect(result.sanitizedQuery).toBe("line1\\nline2");
-    expect(result.warning).toContain("Fixed: Raw whitespace characters");
+    expect(result.warning).toContain("修正: 生の空白文字");
   });
 
   it("should warn about unescaped brackets without fixing", () => {
     const result = validateAndSanitizeRegex("hello[world]");
     expect(result.isValid).toBe(true);
     expect(result.sanitizedQuery).toBe("hello[world]");
-    expect(result.warning).toContain(
-      "Warning: Unescaped brackets or parentheses",
-    );
+    expect(result.warning).toContain("警告: 未エスケープの角括弧または括弧");
   });
 
   it("should handle multiple issues", () => {
     const result = validateAndSanitizeRegex("function()\t\\\\\\");
     expect(result.isValid).toBe(true);
     expect(result.sanitizedQuery).toBe("function()\\t\\\\");
-    expect(result.warning).toContain("Fixed: Raw whitespace characters");
-    expect(result.warning).toContain("Fixed: Triple backslash sequences");
+    expect(result.warning).toContain("修正: 生の空白文字");
+    expect(result.warning).toContain("修正: 三重バックスラッシュ列");
   });
 
   it("should warn about lookbehind assertions", () => {
     const result = validateAndSanitizeRegex("(?<=foo)bar");
     expect(result.isValid).toBe(true);
     expect(result.warning).toContain(
-      "Lookahead/lookbehind assertions require ripgrep to be compiled with PCRE2",
+      "先読み/後読みアサーションは、ripgrepがPCRE2でコンパイルされている必要があります",
     );
   });
 });
@@ -117,7 +115,7 @@ describe("prepareQueryForRipgrep", () => {
   it("should sanitize regex patterns", () => {
     const result = prepareQueryForRipgrep("function\t\\\\\\");
     expect(result.query).toBe("function\\t\\\\");
-    expect(result.warning).toContain("Fixed:");
+    expect(result.warning).toContain("修正:");
   });
 
   it("should handle plain text without changes", () => {
@@ -149,13 +147,13 @@ describe("problematic patterns that originally failed", () => {
   it("should handle triple-escaped quotes", () => {
     const result = prepareQueryForRipgrep('\\\\\\"');
     expect(result.query).toBe('\\\\"'); // Triple backslash -> double backslash, quote stays
-    expect(result.warning).toContain("Fixed:");
+    expect(result.warning).toContain("修正:");
   });
 
   it("should handle newline-tab sequences", () => {
     const result = prepareQueryForRipgrep("\n\t");
     expect(result.query).toBe("\\n\\t");
-    expect(result.warning).toContain("Fixed:");
+    expect(result.warning).toContain("修正:");
   });
 
   it("should handle dollar signs in shell patterns", () => {
@@ -175,7 +173,7 @@ describe("patterns that should NOT be over-sanitized", () => {
     it("should not escape properly formed character classes", () => {
       const result = prepareQueryForRipgrep("[a-zA-Z0-9_-]+");
       expect(result.query).toBe("[a-zA-Z0-9_-]+");
-      expect(result.warning).toContain("Warning: Unescaped brackets"); // Warn but don't break
+      expect(result.warning).toContain("警告: 未エスケープの角括弧"); // Warn but don't break
     });
 
     it("should not escape quantifiers in regex patterns", () => {
@@ -187,7 +185,7 @@ describe("patterns that should NOT be over-sanitized", () => {
     it("should not escape properly formed lookarounds", () => {
       const result = prepareQueryForRipgrep("(?<!\\w)test(?!\\w)");
       expect(result.query).toBe("(?<!\\w)test(?!\\w)");
-      expect(result.warning).toContain("Lookahead/lookbehind assertions"); // Warn about compatibility
+      expect(result.warning).toContain("先読み/後読みアサーション"); // Warn about compatibility
     });
 
     it("should not break escaped metacharacters in regex", () => {
@@ -235,7 +233,7 @@ describe("patterns that should NOT be over-sanitized", () => {
     it("should not break file paths with regex metacharacters", () => {
       const result = prepareQueryForRipgrep("/path/to/file\\.[jt]sx?");
       expect(result.query).toBe("/path/to/file\\.[jt]sx?");
-      expect(result.warning).toContain("Warning: Unescaped brackets"); // Warn but preserve
+      expect(result.warning).toContain("警告: 未エスケープの角括弧"); // Warn but preserve
     });
 
     it("should handle mixed escaped and unescaped patterns correctly", () => {
@@ -261,7 +259,7 @@ describe("patterns that should NOT be over-sanitized", () => {
     it("should not break negated character classes", () => {
       const result = prepareQueryForRipgrep("[^a-z]+");
       expect(result.query).toBe("[^a-z]+");
-      expect(result.warning).toContain("Warning: Unescaped brackets"); // Warn but preserve
+      expect(result.warning).toContain("警告: 未エスケープの角括弧"); // Warn but preserve
     });
 
     it("should not treat IPv4 addresses as problematic regex", () => {
@@ -272,7 +270,7 @@ describe("patterns that should NOT be over-sanitized", () => {
     it("should not break hex color codes", () => {
       const result = prepareQueryForRipgrep("#[0-9a-fA-F]{6}");
       expect(result.query).toBe("#[0-9a-fA-F]{6}");
-      expect(result.warning).toContain("Warning: Unescaped brackets"); // Warn but preserve regex
+      expect(result.warning).toContain("警告: 未エスケープの角括弧"); // Warn but preserve regex
     });
   });
 

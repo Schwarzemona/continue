@@ -99,7 +99,7 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
         {
           name: "クエリ警告",
           description: "",
-          content: `クエリを ripgrep 向けに調整しました: ${warning}`,
+          content: `クエリをripgrep向けに調整しました。${warning}`,
         },
       ]
     : [];

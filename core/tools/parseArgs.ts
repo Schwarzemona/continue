@@ -69,7 +69,7 @@ export function getStringArg(
 ): string {
   if (!args || !(argName in args)) {
     throw new Error(
-      `\`${argName}\` argument is required${allowEmpty ? "" : " and must not be empty or whitespace-only"}. (type string)`,
+      `引数「${argName}」が必要です${allowEmpty ? "" : "（空欄や空白のみは不可）"}。型: string`,
     );
   }
 
@@ -90,12 +90,12 @@ export function getStringArg(
 
   if (typeof value !== "string") {
     throw new Error(
-      `\`${argName}\` argument is required${allowEmpty ? "" : " and must not be empty or whitespace-only"}. (type string)`,
+      `引数「${argName}」が必要です${allowEmpty ? "" : "（空欄や空白のみは不可）"}。型: string`,
     );
   }
 
   if (!allowEmpty && !value.trim()) {
-    throw new Error(`Argument ${argName} must not be empty or whitespace-only`);
+    throw new Error(`引数「${argName}」は空欄や空白のみであってはなりません`);
   }
 
   return value;
@@ -114,26 +114,26 @@ export function getOptionalStringArg(
 
 export function getNumberArg(args: any, argName: string): number {
   if (!args || !(argName in args)) {
-    throw new Error(`Argument \`${argName}\` is required (type number)`);
+    throw new Error(`引数「${argName}」が必要です（型: number）`);
   }
   const value = args[argName];
   if (typeof value === "string") {
     const parsed = parseInt(value, 10);
     if (isNaN(parsed)) {
-      throw new Error(`Argument \`${argName}\` must be a valid number`);
+      throw new Error(`引数「${argName}」は有効な数値でなければなりません`);
     }
     return parsed;
   }
   if (typeof value !== "number" || isNaN(value)) {
-    throw new Error(`Argument \`${argName}\` must be a valid number`);
+    throw new Error(`引数「${argName}」は有効な数値でなければなりません`);
   }
-  return Math.floor(value); // Ensure integer for line numbers (supports negative numbers)
+  return Math.floor(value); // 行番号用に整数へ丸める（負数もサポート）
 }
 
 export function getBooleanArg(args: any, argName: string, required = false) {
   if (!args || !(argName in args)) {
     if (required) {
-      throw new Error(`Argument \`${argName}\` is required (type boolean)`);
+      throw new Error(`引数「${argName}」が必要です（型: boolean）`);
     } else {
       return undefined;
     }
@@ -147,7 +147,9 @@ export function getBooleanArg(args: any, argName: string, required = false) {
     }
   }
   if (typeof args[argName] !== "boolean") {
-    throw new Error(`Argument \`${argName}\` must be a boolean true or false`);
+    throw new Error(
+      `引数「${argName}」はtrueまたはfalseのブール値でなければなりません`,
+    );
   }
   return args[argName];
 }

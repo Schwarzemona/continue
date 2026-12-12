@@ -21,25 +21,25 @@ export function validateAndSanitizeRegex(query: string): RegexValidationResult {
     {
       // Triple-escaped quotes
       pattern: /\\\\\\/g,
-      issue: "Triple backslash sequences may cause parsing errors",
+      issue: "三重バックスラッシュ列は解析エラーの原因になる可能性があります",
       fix: (s: string) => s.replace(/\\\\\\/g, "\\\\"),
     },
     {
       // Unescaped brackets/parentheses that are NOT part of valid regex constructs
       pattern: /(?<!\\)[\[\]()]/g, // Removed {} from here since they're valid quantifiers
-      issue: "Unescaped brackets or parentheses",
+      issue: "未エスケープの角括弧または括弧",
       fix: null, // Just warn, don't auto-fix as it might be intentional
     },
     {
       // Unescaped braces that are NOT quantifiers (quantifiers are handled separately)
       pattern: /(?<!\\)\{(?![0-9,}]*\})/g,
-      issue: "Unescaped braces that don't appear to be quantifiers",
+      issue: "量指定子ではない未エスケープの波括弧",
       fix: null,
     },
     {
       // Raw tab/newline characters (not escaped)
       pattern: /[\t\n\r]/g,
-      issue: "Raw whitespace characters should be escaped",
+      issue: "生の空白文字はエスケープすべきです",
       fix: (s: string) =>
         s.replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r"),
     },
@@ -53,9 +53,9 @@ export function validateAndSanitizeRegex(query: string): RegexValidationResult {
     if (check.pattern.test(query)) {
       if (check.fix) {
         sanitizedQuery = check.fix(sanitizedQuery);
-        warnings.push(`Fixed: ${check.issue}`);
+        warnings.push(`修正: ${check.issue}`);
       } else {
-        warnings.push(`Warning: ${check.issue}`);
+        warnings.push(`警告: ${check.issue}`);
       }
     }
   }
@@ -67,19 +67,20 @@ export function validateAndSanitizeRegex(query: string): RegexValidationResult {
     const errorMessage = e instanceof Error ? e.message : "Unknown error";
     // If it fails as a JS regex, it might still be valid for ripgrep
     // (ripgrep supports some patterns JS doesn't), but warn the user
-    warnings.push(`Pattern may have syntax issues: ${errorMessage}`);
+    warnings.push(`パターンに構文問題がある可能性があります: ${errorMessage}`);
   }
 
   // Check for patterns that are valid regex but might not work as expected with ripgrep
   const ripgrepSpecificIssues = [
     {
       pattern: /\\[0-7]{3}/g,
-      warning: "Octal escape sequences may not work as expected in ripgrep",
+      warning:
+        "8進数エスケープシーケンスはripgrepで期待通りに動作しない場合があります",
     },
     {
       pattern: /\(\?[<!=]/,
       warning:
-        "Lookahead/lookbehind assertions require ripgrep to be compiled with PCRE2",
+        "先読み/後読みアサーションは、ripgrepがPCRE2でコンパイルされている必要があります",
     },
   ];
 
