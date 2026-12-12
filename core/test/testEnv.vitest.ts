@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 describe("Test environment", () => {
   test("should have CONTINUE_GLOBAL_DIR env var set to .continue-test", () => {
     expect(process.env.CONTINUE_GLOBAL_DIR).toBeDefined();

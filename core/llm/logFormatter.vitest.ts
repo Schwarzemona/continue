@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Buffer } from "buffer";
 import { Writable } from "stream";
 import { LLMLogFormatter } from "./logFormatter";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Registry } from "../interfaces/index.js";
 import { PackageIdentifier } from "../interfaces/slugs.js";
 import { ConfigYaml } from "../schemas/index.js";

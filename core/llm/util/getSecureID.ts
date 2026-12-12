@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { v4 as uuidv4 } from "uuid";
 
 // Utility function to get or generate UUID for LLM prompts

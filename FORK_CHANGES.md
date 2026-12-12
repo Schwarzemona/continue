@@ -120,6 +120,7 @@ core/autocomplete/context/root-path-context/test/testUtils.ts
 core/autocomplete/context/static-context/StaticContextService.ts
 core/autocomplete/context/static-context/tree-sitter-utils.ts
 core/autocomplete/filtering/BracketMatchingService.ts
+core/autocomplete/filtering/streamTransforms/filterCodeBlock.ts
 core/autocomplete/filtering/streamTransforms/filterCodeBlock.vitest.ts
 core/autocomplete/filtering/streamTransforms/lineStream.ts
 core/autocomplete/filtering/streamTransforms/lineStream.vitest.ts
@@ -170,7 +171,6 @@ core/context/providers/GitHubIssuesContextProvider.ts
 core/context/providers/GitLabMergeRequestContextProvider.ts
 core/context/providers/GoogleContextProvider.ts
 core/context/providers/GreptileContextProvider.ts
-core/context/providers/HttpContextProvider.test.ts
 core/context/providers/HttpContextProvider.ts
 core/context/providers/JiraIssuesContextProvider/index.ts
 core/context/providers/MCPContextProvider.ts
@@ -194,7 +194,6 @@ core/diff/myers.ts
 core/diff/streamDiff.vitest.ts
 core/diff/util.ts
 core/edit/lazy/deterministic.ts
-core/edit/lazy/findInAst.test.ts
 core/edit/lazy/findInAst.ts
 core/edit/lazy/replace.ts
 core/edit/lazy/streamLazyApply.ts
@@ -205,28 +204,25 @@ core/edit/searchAndReplace/validateArgs.ts
 core/edit/streamDiffLines.ts
 core/index.d.ts
 core/indexing/chunk/code.ts
-core/indexing/CodebaseIndexer.test.ts
 core/indexing/CodebaseIndexer.ts
 core/indexing/CodeSnippetsIndex.ts
 core/indexing/docs/article.ts
 core/indexing/docs/crawlers/CheerioCrawler.ts
 core/indexing/docs/crawlers/ChromiumCrawler.ts
-core/indexing/docs/crawlers/DocsCrawler.test.ts
 core/indexing/docs/crawlers/DocsCrawler.ts
 core/indexing/docs/DocsService.ts
+core/indexing/LanceDbIndex.test.skip.ts
 core/indexing/LanceDbIndex.ts
 core/indexing/refreshIndex.ts
-core/indexing/walkDir.test.ts
+core/indexing/test/indexing.ts
 core/indexing/walkDir.ts
-core/llm/asyncEncoder.test.ts
+core/llm/asyncEncoder.ts
 core/llm/autodetect.ts
 core/llm/autodetect.vitest.ts
 core/llm/countTokens.ts
 core/llm/defaultSystemMessages.ts
 core/llm/fetchModels.ts
-core/llm/index.test.ts
 core/llm/index.ts
-core/llm/llm.test.ts
 core/llm/llms/Anthropic.ts
 core/llm/llms/Anthropic.vitest.ts
 core/llm/llms/gemini-types.ts
@@ -241,12 +237,9 @@ core/llm/logFormatter.ts
 core/llm/openaiTypeConverters.ts
 core/llm/rules/getSystemMessageWithRules.ts
 core/llm/rules/rules-utils.ts
-core/llm/templates/chat.test.ts
 core/llm/templates/chat.ts
 core/llm/templates/edit/gpt.ts
-core/llm/toolSupport.test.ts
 core/llm/toolSupport.ts
-core/llm/utils/retry.ts
 core/nextEdit/context/aggregateEdits.ts
 core/nextEdit/context/processNextEditData.ts
 core/nextEdit/diff/diff.ts
@@ -256,6 +249,7 @@ core/nextEdit/NextEditEditableRegionCalculator.ts
 core/nextEdit/NextEditLoggingService.ts
 core/nextEdit/NextEditProvider.ts
 core/nextEdit/providers/BaseNextEditProvider.ts
+core/nextEdit/README.md
 core/package-lock.json
 core/package.json
 core/promptFiles/getPromptFiles.ts
@@ -286,7 +280,6 @@ core/tools/definitions/readCurrentlyOpenFile.ts
 core/tools/definitions/readFile.ts
 core/tools/definitions/readFileRange.ts
 core/tools/definitions/readSkill.ts
-core/tools/definitions/requestRule.test.ts
 core/tools/definitions/requestRule.ts
 core/tools/definitions/runTerminalCommand.ts
 core/tools/definitions/searchWeb.ts
@@ -331,14 +324,11 @@ core/tsconfig.npm.json
 core/util/chatDescriber.ts
 core/util/conversationCompaction.ts
 core/util/filesystem.ts
-core/util/GlobalContext.test.ts
 core/util/GlobalContext.ts
 core/util/grepSearch.ts
 core/util/grepSearch.vitest.ts
-core/util/history.test.ts
 core/util/index.ts
 core/util/paths.ts
-core/util/processTerminalStates.test.ts
 core/util/processTerminalStates.ts
 core/util/regexValidator.ts
 core/util/sanitization.vitest.ts
@@ -434,6 +424,7 @@ gui/package-lock.json
 gui/package.json
 gui/postcss.config.cjs
 gui/README.md
+gui/src/App.tsx
 gui/src/components/AcceptRejectDiffButtons.tsx
 gui/src/components/AssistantAndOrgListbox/AssistantIcon.tsx
 gui/src/components/AssistantAndOrgListbox/AssistantOption.tsx
@@ -541,6 +532,7 @@ gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/InsertButton.ts
 gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/RunInTerminalButton.tsx
 gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/ToolbarButtonWithTooltip.tsx
 gui/src/components/StyledMarkdownPreview/SymbolLink.tsx
+gui/src/components/StyledMarkdownPreview/utils/patchNestedMarkdown.ts
 gui/src/components/StyledMarkdownPreview/utils/remarkTables.tsx
 gui/src/components/TabBar/TabBar.tsx
 gui/src/components/ToggleDiv.tsx
@@ -565,7 +557,9 @@ gui/src/hooks/useCopy.tsx
 gui/src/hooks/useIdeMessengerRequest.ts
 gui/src/hooks/useInputHistory.ts
 gui/src/hooks/useLLMLog.ts
+gui/src/hooks/useLLMSummary.ts
 gui/src/hooks/useNavigationListener.tsx
+gui/src/hooks/useTotalUsage.ts
 gui/src/index.css
 gui/src/indexConsole.css
 gui/src/main.tsx
@@ -645,6 +639,7 @@ gui/src/redux/thunks/moveTerminalProcessToBackground.ts
 gui/src/redux/thunks/preprocessToolCallArgs.ts
 gui/src/redux/thunks/session.ts
 gui/src/redux/thunks/streamNormalInput.ts
+gui/src/redux/thunks/streamResponse_errorHandling.test.ts
 gui/src/redux/thunks/streamResponse_toolCalls.test.ts
 gui/src/redux/thunks/streamResponse.test.ts
 gui/src/redux/util/constructMessages.test.ts
@@ -679,12 +674,10 @@ packages/config-yaml/src/browser.ts
 packages/config-yaml/src/interfaces/SecretResult.ts
 packages/config-yaml/src/load/getBlockType.ts
 packages/config-yaml/src/load/merge.ts
-packages/config-yaml/src/load/mergeUnrolledAssistants.test.ts
 packages/config-yaml/src/load/typeGuards.ts
 packages/config-yaml/src/load/unroll.ts
 packages/config-yaml/src/markdown/markdownToRule.ts
 packages/config-yaml/src/schemas/index.ts
-packages/config-yaml/src/schemas/mcp/convertJson.test.ts
 packages/config-yaml/src/schemas/mcp/index.ts
 packages/config-yaml/src/schemas/models.ts
 packages/config-yaml/src/schemas/policy.ts
@@ -693,9 +686,9 @@ packages/config-yaml/tsconfig.json
 packages/continue-sdk/package-lock.json
 packages/continue-sdk/package.json
 packages/continue-sdk/README.md
-packages/continue-sdk/tsconfig.json
 packages/continue-sdk/typescript/package-lock.json
 packages/continue-sdk/typescript/package.json
+packages/continue-sdk/typescript/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
 packages/fetch/tsconfig.json
@@ -717,6 +710,7 @@ packages/openai-adapters/src/apis/OpenAI.ts
 packages/openai-adapters/src/apis/openaiResponses.ts
 packages/openai-adapters/src/index.ts
 packages/openai-adapters/src/test/main.test.ts
+packages/openai-adapters/src/test/openai-adapter.vitest.ts
 packages/openai-adapters/src/types.ts
 packages/openai-adapters/src/util/gemini-types.ts
 packages/openai-adapters/tsconfig.json
@@ -754,10 +748,13 @@ AGENTS.md
 core/config/markdown/loadMarkdownRules.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
 core/eslint.config.js
+core/llm/embedPrefixes.vitest.ts
 core/llm/llms/LlamaCpp.vitest.ts
 core/llm/reasoningEfforts.ts
 core/llm/reasoningEfforts.vitest.ts
 core/llm/streamChatLogging.vitest.ts
+core/llm/templates/chat.vitest.ts
+core/llm/toolSupport.vitest.ts
 core/promptFiles/getPromptFiles.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
@@ -820,7 +817,6 @@ core/tools/implementations/removeFile.ts
 core/tools/implementations/removeFile.vitest.ts
 core/tools/implementations/resolveFileUri.ts
 core/util/conversationCompaction.vitest.ts
-core/util/processTerminalStates.vitest.ts
 extensions/vscode/eslint.config.mjs
 extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
@@ -833,6 +829,7 @@ gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
+gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
@@ -841,9 +838,11 @@ gui/src/util/clientTools/editToolQueue.test.ts
 gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
+packages/config-yaml/vitest.config.ts
 packages/continue-sdk/typescript/.gitignore
 packages/continue-sdk/typescript/api/package-lock.json
 packages/continue-sdk/typescript/scripts/postbuild.mjs
+packages/continue-sdk/typescript/vitest.config.ts
 scripts/fork-notice.mjs
 ```
 
@@ -881,17 +880,19 @@ binary/pkgJson/win32-x64/
 binary/src/ (5)
 binary/test/
 binary/utils/ (3)
-core/ (2)
+core/ (3)
 core/continueServer/stubs/
 core/data/ (2)
 core/deploy/
 core/indexing/docs/crawlers/
-core/llm/llms/ (64)
+core/llm/
+core/llm/llms/ (65)
 core/llm/llms/test-utils/
 core/llm/llms/test/
-core/llm/templates/
+core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
 core/nextEdit/context/
+core/test/ (2)
 core/util/ (4)
 docs-site/ (8)
 docs-site/app/ (4)
@@ -1051,6 +1052,7 @@ manual-testing-sandbox/calculator_test/ (2)
 manual-testing-sandbox/nested-folder/ (3)
 manual-testing-sandbox/next-edit/ (22)
 media/ (3)
+packages/config-yaml/
 packages/config-yaml/src/schemas/data/ (2)
 packages/config-yaml/src/schemas/data/autocomplete/ (3)
 packages/config-yaml/src/schemas/data/chatFeedback/ (3)
@@ -1062,6 +1064,9 @@ packages/config-yaml/src/schemas/data/nextEditWithHistory/ (2)
 packages/config-yaml/src/schemas/data/quickEdit/ (2)
 packages/config-yaml/src/schemas/data/tokensGenerated/ (3)
 packages/config-yaml/src/schemas/data/toolUsage/ (2)
+packages/continue-sdk/
+packages/continue-sdk/typescript/
+packages/openai-adapters/
 packages/openai-adapters/src/ (4)
 packages/openai-adapters/src/apis/ (20)
 packages/openai-adapters/src/test/ (5)
@@ -1106,6 +1111,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 AGENTS.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
+core/nextEdit/README.md
 core/package-lock.json
 core/package.json
 core/tsconfig.json
@@ -1144,11 +1150,11 @@ packages/config-yaml/tsconfig.json
 packages/continue-sdk/package-lock.json
 packages/continue-sdk/package.json
 packages/continue-sdk/README.md
-packages/continue-sdk/tsconfig.json
 packages/continue-sdk/typescript/.gitignore
 packages/continue-sdk/typescript/api/package-lock.json
 packages/continue-sdk/typescript/package-lock.json
 packages/continue-sdk/typescript/package.json
+packages/continue-sdk/typescript/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
 packages/fetch/tsconfig.json
