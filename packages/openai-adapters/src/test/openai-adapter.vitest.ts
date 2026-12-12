@@ -17,6 +17,7 @@ describe("OpenAI Adapter Tests", () => {
       provider: "openai",
       apiKey: "test-api-key",
       apiBase: "https://api.openai.com/v1/",
+      useResponsesApi: false,
     },
     expectedApiBase: "https://api.openai.com/v1/",
     customHeaders: {

@@ -28,7 +28,6 @@ import {
 import {
   createResponsesStreamState,
   fromResponsesChunk,
-  isResponsesModel,
   responseToChatCompletion,
   toResponsesParams,
 } from "./openaiResponses.js";
@@ -96,12 +95,11 @@ export class OpenAIApi implements BaseLlmApi {
     return body;
   }
 
-  protected shouldUseResponsesEndpoint(model: string): boolean {
+  protected shouldUseResponsesEndpoint(): boolean {
     if (this.config.useResponsesApi === false) {
       return false;
     }
-    const isOfficialOpenAIAPI = this.apiBase === "https://api.openai.com/v1/";
-    return isOfficialOpenAIAPI && isResponsesModel(model);
+    return this.apiBase === "https://api.openai.com/v1/";
   }
 
   modifyCompletionBody<
@@ -138,7 +136,7 @@ export class OpenAIApi implements BaseLlmApi {
     body: ChatCompletionCreateParamsNonStreaming,
     signal: AbortSignal,
   ): Promise<ChatCompletion> {
-    if (this.shouldUseResponsesEndpoint(body.model)) {
+    if (this.shouldUseResponsesEndpoint()) {
       const response = await this.responsesNonStream(body, signal);
       return responseToChatCompletion(response);
     }
@@ -155,7 +153,7 @@ export class OpenAIApi implements BaseLlmApi {
     body: ChatCompletionCreateParamsStreaming,
     signal: AbortSignal,
   ): AsyncGenerator<ChatCompletionChunk, any, unknown> {
-    if (this.shouldUseResponsesEndpoint(body.model)) {
+    if (this.shouldUseResponsesEndpoint()) {
       for await (const chunk of this.responsesStream(body, signal)) {
         yield chunk;
       }
