@@ -144,7 +144,7 @@ export function Chat() {
     count: historyLength,
     getScrollElement: () => stepsDivRef.current,
     estimateSize: () => 150,
-    overscan: 5,
+    overscan: 10,
   });
 
   // 仮想化対応の自動スクロール

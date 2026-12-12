@@ -4,7 +4,7 @@ import { MainEditorProvider } from "./components/mainInput/TipTapEditor";
 import { SubmenuContextProvidersProvider } from "./context/SubmenuContextProviders";
 import { VscThemeProvider } from "./context/VscTheme";
 import ParallelListeners from "./hooks/ParallelListeners";
-import ConfigPage from "./pages/config";
+import ChatConfigKeepAlive from "./pages/ChatConfigKeepAlive";
 import ErrorPage from "./pages/error";
 import Chat from "./pages/gui";
 import History from "./pages/history";
@@ -23,8 +23,11 @@ const router = createMemoryRouter([
         element: <Chat />,
       },
       {
-        path: ROUTES.HOME,
-        element: <Chat />,
+        element: <ChatConfigKeepAlive />,
+        children: [
+          { index: true, element: null },
+          { path: "config", element: null },
+        ],
       },
       {
         path: "/history",
@@ -33,10 +36,6 @@ const router = createMemoryRouter([
       {
         path: ROUTES.STATS,
         element: <Stats />,
-      },
-      {
-        path: ROUTES.CONFIG,
-        element: <ConfigPage />,
       },
       {
         path: ROUTES.THEME,
