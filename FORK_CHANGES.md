@@ -726,6 +726,7 @@ scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
 SECURITY.md
+sync/Cargo.lock
 ```
 
 ## 追加したファイル
@@ -1174,4 +1175,5 @@ scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
 SECURITY.md
+sync/Cargo.lock
 ```
