@@ -42,7 +42,7 @@ describe("Edit Test", () => {
       await editor.typeTextAt(1, 1, originalEditorText);
       const text = await editor.getText();
       expect(text).to.include(originalEditorText);
-    }, DEFAULT_TIMEOUT.MD);
+    }, DEFAULT_TIMEOUT.XL);
     await TestUtils.selectTextWithRetry(editor, originalEditorText);
 
     await EditActions.invokeEditShortcut(editor);

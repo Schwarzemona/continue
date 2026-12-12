@@ -31,7 +31,7 @@ describe("ChatDescriber", () => {
       expect(result).toBeUndefined();
     });
 
-    it("should set completionOptions.maxTokens to 16", async () => {
+    it("should enable reasoning without setting a maxTokens cap", async () => {
       const message = "Test message";
       const completionOptions: LLMFullCompletionOptions = { temperature: 0.7 };
 
@@ -39,7 +39,8 @@ describe("ChatDescriber", () => {
 
       await ChatDescriber.describe(testLLM, completionOptions, message);
 
-      expect(completionOptions.maxTokens).toBe(ChatDescriber.maxTokens);
+      expect(completionOptions.reasoning).toBe(true);
+      expect(completionOptions.maxTokens).toBeUndefined();
     });
 
     it("should return processed content from the model response", async () => {

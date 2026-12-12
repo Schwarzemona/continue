@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { ILLM } from "../../index.js";
 
 export interface LlmTestCase {
@@ -30,8 +30,6 @@ export async function runLlmTest(testCase: LlmTestCase) {
     vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 
   if (mockStream) {
-    const encoder = new TextEncoder();
-    const streamIndex = 0;
     mockFetch.mockResolvedValue(
       new Response(
         new ReadableStream({

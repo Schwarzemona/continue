@@ -1,7 +1,7 @@
-import tseslint from "typescript-eslint";
-import reactPlugin from "eslint-plugin-react";
+import reactPlugin from "@eslint-react/eslint-plugin";
 import noBarrelFiles from "eslint-plugin-no-barrel-files";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
 /**
  * ESLint flat config for `gui`.

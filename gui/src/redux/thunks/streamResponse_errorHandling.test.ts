@@ -385,7 +385,7 @@ describe("streamResponseThunk", () => {
           arg: expect.objectContaining({
             history: expect.any(Array),
             sessionId: "session-123",
-            title: "Hello",
+            title: "Session summary",
             workspaceDirectory: "",
           }),
           requestId: expect.any(String),
@@ -397,7 +397,7 @@ describe("streamResponseThunk", () => {
         type: "session/updateSessionMetadata",
         payload: {
           sessionId: "session-123",
-          title: "Hello",
+          title: "Session summary",
         },
       },
       {
@@ -432,7 +432,7 @@ describe("streamResponseThunk", () => {
           arg: expect.objectContaining({
             history: expect.any(Array),
             sessionId: "session-123",
-            title: "Hello",
+            title: "Session summary",
             workspaceDirectory: "",
           }),
           requestId: expect.any(String),
@@ -511,7 +511,7 @@ describe("streamResponseThunk", () => {
       ...initialState,
       session: {
         ...initialState.session,
-        title: "Hello",
+        title: "Session summary",
         history: [
           {
             contextItems: [],
