@@ -282,145 +282,143 @@ describe("AutocompleteLruCache", () => {
   // DATABASE PERSISTENCE & FLUSH
   // ═══════════════════════════════════════════════════════════════
   describe("Database Persistence", () => {
-    describe("flush() method", () => {
-      it("should do nothing when dirty set is empty", async () => {
-        await cache.flush();
+    it("should do nothing when dirty set is empty", async () => {
+      await cache.flush();
 
-        expect(mockDb.run).not.toHaveBeenCalled();
-      });
+      expect(mockDb.run).not.toHaveBeenCalled();
+    });
 
-      it("should wrap operations in transaction", async () => {
-        await cache.put("key", "value");
-        await cache.flush();
+    it("should wrap operations in transaction", async () => {
+      await cache.put("key", "value");
+      await cache.flush();
 
-        const calls = mockDb.run.mock.calls;
-        expect(calls[0][0]).toBe("BEGIN TRANSACTION");
-        expect(calls[calls.length - 1][0]).toBe("COMMIT");
-      });
+      const calls = mockDb.run.mock.calls;
+      expect(calls[0][0]).toBe("BEGIN TRANSACTION");
+      expect(calls[calls.length - 1][0]).toBe("COMMIT");
+    });
 
-      it("should perform upsert for existing cache entries", async () => {
-        await cache.put("foo", "bar");
-        await cache.flush();
+    it("should perform upsert for existing cache entries", async () => {
+      await cache.put("foo", "bar");
+      await cache.flush();
 
-        expect(mockDb.run).toHaveBeenCalledWith(
-          expect.stringContaining("INSERT INTO cache"),
-          "foo",
-          "bar",
-          currentTime,
-          "bar",
-          currentTime,
-        );
-      });
+      expect(mockDb.run).toHaveBeenCalledWith(
+        expect.stringContaining("INSERT INTO cache"),
+        "foo",
+        "bar",
+        currentTime,
+        "bar",
+        currentTime,
+      );
+    });
 
-      it("should delete entries removed from cache", async () => {
-        await cache.put("temp", "value");
-        (cache as any).cache.delete("temp");
-        (cache as any).dirty.add("temp");
+    it("should delete entries removed from cache", async () => {
+      await cache.put("temp", "value");
+      (cache as any).cache.delete("temp");
+      (cache as any).dirty.add("temp");
 
-        await cache.flush();
+      await cache.flush();
 
-        expect(mockDb.run).toHaveBeenCalledWith(
-          "DELETE FROM cache WHERE key = ?",
-          "temp",
-        );
-      });
+      expect(mockDb.run).toHaveBeenCalledWith(
+        "DELETE FROM cache WHERE key = ?",
+        "temp",
+      );
+    });
 
-      it("should clear dirty set after successful flush", async () => {
-        await cache.put("key1", "val1");
-        await cache.put("key2", "val2");
+    it("should clear dirty set after successful flush", async () => {
+      await cache.put("key1", "val1");
+      await cache.put("key2", "val2");
 
-        expect((cache as any).dirty.size).toBe(2);
+      expect((cache as any).dirty.size).toBe(2);
 
-        await cache.flush();
+      await cache.flush();
 
-        expect((cache as any).dirty.size).toBe(0);
-      });
+      expect((cache as any).dirty.size).toBe(0);
+    });
 
-      it("should rollback transaction on error", async () => {
-        await cache.put("key", "value");
-        mockDb.run.mockImplementation((sql: string) => {
-          if (sql.includes("INSERT")) {
-            return Promise.reject(new Error("DB Error"));
-          }
-          return Promise.resolve();
-        });
-
-        await cache.flush();
-
-        expect(mockDb.run).toHaveBeenCalledWith("ROLLBACK");
-      });
-
-      it("should log error when flush fails", async () => {
-        const consoleError = vi
-          .spyOn(console, "error")
-          .mockImplementation(() => {});
-        await cache.put("key", "value");
-        const dbError = new Error("Database failure");
-        mockDb.run.mockRejectedValueOnce(dbError);
-
-        await cache.flush();
-
-        expect(consoleError).toHaveBeenCalledWith(
-          "Error flushing cache:",
-          dbError,
-        );
-
-        consoleError.mockRestore();
-      });
-
-      it("should acquire mutex during flush", async () => {
-        const releaseSpy = vi.fn();
-        const mutex = (cache as any).mutex;
-        const acquireSpy = vi
-          .spyOn(mutex, "acquire")
-          .mockResolvedValue(releaseSpy);
-
-        await cache.put("key", "value");
-        await cache.flush();
-
-        expect(acquireSpy).toHaveBeenCalled();
-        expect(releaseSpy).toHaveBeenCalled();
-      });
-
-      it("should release mutex even if error occurs", async () => {
-        const consoleError = vi
-          .spyOn(console, "error")
-          .mockImplementation(() => {});
-        const releaseSpy = vi.fn();
-        vi.spyOn((cache as any).mutex, "acquire").mockResolvedValue(releaseSpy);
-
-        await cache.put("key", "value");
-
-        const originalRun = mockDb.run;
-        mockDb.run = vi.fn().mockImplementation((sql: string) => {
-          if (sql === "BEGIN TRANSACTION" || sql === "ROLLBACK") {
-            return Promise.resolve();
-          }
+    it("should rollback transaction on error", async () => {
+      await cache.put("key", "value");
+      mockDb.run.mockImplementation((sql: string) => {
+        if (sql.includes("INSERT")) {
           return Promise.reject(new Error("DB Error"));
-        });
-
-        await cache.flush();
-
-        expect(releaseSpy).toHaveBeenCalled();
-        expect(mockDb.run).toHaveBeenCalledWith("ROLLBACK");
-
-        // Restore
-        mockDb.run = originalRun;
-        consoleError.mockRestore();
+        }
+        return Promise.resolve();
       });
 
-      it("should handle multiple dirty entries in one flush", async () => {
-        await cache.put("key1", "val1");
-        await cache.put("key2", "val2");
-        await cache.put("key3", "val3");
+      await cache.flush();
 
-        await cache.flush();
+      expect(mockDb.run).toHaveBeenCalledWith("ROLLBACK");
+    });
 
-        const insertCalls = mockDb.run.mock.calls.filter((call: any) =>
-          call[0].includes("INSERT INTO cache"),
-        );
-        expect(insertCalls.length).toBe(3);
+    it("should log error when flush fails", async () => {
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      await cache.put("key", "value");
+      const dbError = new Error("Database failure");
+      mockDb.run.mockRejectedValueOnce(dbError);
+
+      await cache.flush();
+
+      expect(consoleError).toHaveBeenCalledWith(
+        "Error flushing cache:",
+        dbError,
+      );
+
+      consoleError.mockRestore();
+    });
+
+    it("should acquire mutex during flush", async () => {
+      const releaseSpy = vi.fn();
+      const mutex = (cache as any).mutex;
+      const acquireSpy = vi
+        .spyOn(mutex, "acquire")
+        .mockResolvedValue(releaseSpy);
+
+      await cache.put("key", "value");
+      await cache.flush();
+
+      expect(acquireSpy).toHaveBeenCalled();
+      expect(releaseSpy).toHaveBeenCalled();
+    });
+
+    it("should release mutex even if error occurs", async () => {
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      const releaseSpy = vi.fn();
+      vi.spyOn((cache as any).mutex, "acquire").mockResolvedValue(releaseSpy);
+
+      await cache.put("key", "value");
+
+      const originalRun = mockDb.run;
+      mockDb.run = vi.fn().mockImplementation((sql: string) => {
+        if (sql === "BEGIN TRANSACTION" || sql === "ROLLBACK") {
+          return Promise.resolve();
+        }
+        return Promise.reject(new Error("DB Error"));
       });
+
+      await cache.flush();
+
+      expect(releaseSpy).toHaveBeenCalled();
+      expect(mockDb.run).toHaveBeenCalledWith("ROLLBACK");
+
+      // Restore
+      mockDb.run = originalRun;
+      consoleError.mockRestore();
+    });
+
+    it("should handle multiple dirty entries in one flush", async () => {
+      await cache.put("key1", "val1");
+      await cache.put("key2", "val2");
+      await cache.put("key3", "val3");
+
+      await cache.flush();
+
+      const insertCalls = mockDb.run.mock.calls.filter((call: any) =>
+        call[0].includes("INSERT INTO cache"),
+      );
+      expect(insertCalls.length).toBe(3);
     });
 
     describe("loadFromDb() method", () => {

@@ -667,7 +667,11 @@ describe("runTerminalCommandImpl", () => {
         const nonFileUri = "vscode-vfs://github/user/repo";
 
         // This demonstrates why the fix is needed - fileURLToPath throws on non-file URIs
-        expect(() => fileURLToPath(nonFileUri)).toThrow();
+        function callFileURLToPath() {
+          fileURLToPath(nonFileUri);
+        }
+
+        expect(callFileURLToPath).toThrow();
       });
 
       it("should handle vscode-remote URIs by extracting pathname", async () => {
@@ -826,9 +830,13 @@ describe("runTerminalCommandImpl", () => {
         delete process.env.HOME;
         delete process.env.USERPROFILE;
         // Mock process.cwd to throw an error
-        process.cwd = vi.fn().mockImplementation(() => {
+        function throwingCwd(): never {
           throw new Error("No cwd available");
-        }) as typeof process.cwd;
+        }
+
+        process.cwd = vi
+          .fn()
+          .mockImplementation(throwingCwd) as typeof process.cwd;
 
         mockGetWorkspaceDirs.mockResolvedValue([]);
 

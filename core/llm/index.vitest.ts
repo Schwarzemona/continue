@@ -2,7 +2,6 @@
 import { ChatMessage, LLMOptions } from "..";
 
 import { allModelProviders } from "@continuedev/llm-info";
-import { LlmInfo } from "@continuedev/llm-info/dist/types";
 import { BaseLLM } from ".";
 import { DEFAULT_CONTEXT_LENGTH } from "./constants";
 import { LLMClasses } from "./llms";
@@ -162,15 +161,17 @@ describe("BaseLLM", () => {
 
   describe("default context length", () => {
     // llm-info に存在しても本フォークが採用しないプロバイダは対象外
-    allModelProviders
-      .filter((modelProvider) =>
-        LLMClasses.some((llm) => llm.providerName === modelProvider.id),
-      )
-      .map((modelProvider) => {
-        const LLMClass = LLMClasses.find(
-          (llm) => llm.providerName === modelProvider.id,
-        )!;
-        const testContextLength = (llmInfo: LlmInfo) => () => {
+    const adoptedModelProviders = allModelProviders.filter((modelProvider) =>
+      LLMClasses.some((llm) => llm.providerName === modelProvider.id),
+    );
+
+    for (const modelProvider of adoptedModelProviders) {
+      const LLMClass = LLMClasses.find(
+        (llm) => llm.providerName === modelProvider.id,
+      )!;
+
+      for (const llmInfo of modelProvider.models) {
+        test(`should have correct context length for ${modelProvider.id} ${llmInfo.model}`, () => {
           // A dummy apiKey is required because providers like Azure construct
           // their OpenAI client eagerly, and openai 7.x throws on missing
           // credentials (see ADR 012). No requests are made in these tests.
@@ -183,15 +184,8 @@ describe("BaseLLM", () => {
           } else {
             expect(llm.contextLength).toEqual(DEFAULT_CONTEXT_LENGTH);
           }
-        };
-        describe(`${modelProvider.id}`, () => {
-          modelProvider.models.forEach((llmInfo) => {
-            test(
-              `should have correct context length for ${llmInfo.model}`,
-              testContextLength(llmInfo),
-            );
-          });
         });
-      });
+      }
+    }
   });
 });

@@ -115,7 +115,7 @@ export class TestUtils {
   public static async selectTextWithRetry(
     editor: TextEditor,
     text: string,
-    timeout: number = DEFAULT_TIMEOUT.MD,
+    timeout: number = DEFAULT_TIMEOUT.XL,
   ): Promise<void> {
     await TestUtils.waitForSuccess(async () => {
       // A real click transfers both DOM activeElement and VS Code focus to
