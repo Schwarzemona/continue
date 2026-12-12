@@ -58,10 +58,8 @@ continuedev/continue を `main` ブランチへミラーし、作業ブランチ
 （変更点の所在は上記一覧に含まれます）。
 
 ```text
-core/vendor/modules/@xenova/transformers/src/utils/image.js
-core/vendor/modules/@xenova/transformers/src/utils/tensor.js
-core/vendor/modules/@xenova/transformers/types/pipelines.d.ts
-core/vendor/modules/@xenova/transformers/types/utils/tensor.d.ts
+core/vendor/modules/@huggingface/transformers/src/backends/onnx-node.js
+core/vendor/modules/@huggingface/transformers/src/utils/dtypes.js
 core/vendor/package-lock.json
 core/vendor/package.json
 ```
@@ -70,7 +68,8 @@ core/vendor/package.json
 
 - Continue Dev, Inc.（上流プロジェクト）— Apache License 2.0。`LICENSE` を保持しています。
 - Inter フォント — SIL Open Font License 1.1。`gui/public/fonts/Inter/LICENSE.txt` を保持しています。
-- `@xenova/transformers`（ベンダー）— Apache License 2.0。`core/vendor/modules/@xenova/transformers/LICENSE` を保持しています。
+- `@huggingface/transformers`（ベンダー）— Apache License 2.0。`core/vendor/modules/@huggingface/transformers/LICENSE` を保持しています。
+- `@huggingface/tokenizers`（ベンダー）— Apache License 2.0。`core/vendor/modules/@huggingface/tokenizers/LICENSE` を保持しています。
 
 ## 再生成方法
 

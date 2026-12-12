@@ -43,6 +43,8 @@ import {
   RangeInFile,
   ToolCall,
   type ContextItem,
+  type ContextProviderName,
+  type IContextProvider,
   type IDE,
 } from ".";
 
@@ -67,6 +69,7 @@ import {
 } from "./config/workspace/workspaceBlocks";
 import { MCPManagerSingleton } from "./context/mcp/MCPManagerSingleton";
 import { performAuth, removeMCPAuth } from "./context/mcp/MCPOauth";
+import { contextProviderClassFromName } from "./context/providers";
 import { myersDiff } from "./diff/myers";
 import { ApplyAbortManager } from "./edit/applyAbortManager";
 import { streamDiffLines } from "./edit/streamDiffLines";
@@ -84,6 +87,8 @@ import type { IMessenger, Message } from "./protocol/messenger";
 import { ContinueError, ContinueErrorReason } from "./util/errors";
 import { shareSession } from "./util/historyUtils";
 import { Logger } from "./util/Logger.js";
+
+const IMPLICIT_CONTEXT_PROVIDER_NAMES = new Set(["codebase", "currentFile"]);
 
 export class Core {
   configHandler: ConfigHandler;
@@ -1353,6 +1358,21 @@ export class Core {
     void this.configHandler.reloadConfig("Onboarding completed");
   }
 
+  private getImplicitContextProvider(
+    name: string,
+  ): IContextProvider | undefined {
+    if (!IMPLICIT_CONTEXT_PROVIDER_NAMES.has(name)) {
+      return undefined;
+    }
+
+    const cls = contextProviderClassFromName(name as ContextProviderName);
+    if (!cls) {
+      return undefined;
+    }
+
+    return new (cls as unknown as new (options: any) => IContextProvider)({});
+  }
+
   private getContextItems = async (
     msg: Message<{
       name: string;
@@ -1376,9 +1396,10 @@ export class Core {
       throw new Error("No chat model selected");
     }
 
-    const provider = config.contextProviders?.find(
-      (provider) => provider.description.title === name,
-    );
+    const provider =
+      config.contextProviders?.find(
+        (provider) => provider.description.title === name,
+      ) ?? this.getImplicitContextProvider(name);
     if (!provider) {
       return [];
     }

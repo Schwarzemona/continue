@@ -30,4 +30,5 @@ https://github.com/Schwarzemona/continue
 Third-party notices
 -------------------
 - Inter font, SIL Open Font License 1.1 (media/fonts, gui/public/fonts/Inter/LICENSE.txt)
-- @xenova/transformers, Apache License 2.0 (core/vendor/modules/@xenova/transformers/LICENSE)
+- @huggingface/transformers, Apache License 2.0 (core/vendor/modules/@huggingface/transformers/LICENSE)
+- @huggingface/tokenizers, Apache License 2.0 (core/vendor/modules/@huggingface/tokenizers/LICENSE)

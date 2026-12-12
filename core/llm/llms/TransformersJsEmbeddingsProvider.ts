@@ -4,7 +4,7 @@ import { LLMOptions } from "../../index.js";
 import { BaseLLM } from "../../llm/index.js";
 // @ts-ignore
 // prettier-ignore
-import { type PipelineType } from "../../vendor/modules/@xenova/transformers/src/transformers.js";
+import { type PipelineType } from "../../vendor/modules/@huggingface/transformers/src/transformers.js";
 
 class EmbeddingsPipeline {
   static task: PipelineType = "feature-extraction";
@@ -13,9 +13,10 @@ class EmbeddingsPipeline {
 
   static async getInstance() {
     if (EmbeddingsPipeline.instance === null) {
+      process.env.ORT_DISABLE_TELEMETRY = "1";
       // @ts-ignore
       // prettier-ignore
-      const { env, pipeline } = await import("../../vendor/modules/@xenova/transformers/src/transformers.js");
+      const { env, pipeline } = await import("../../vendor/modules/@huggingface/transformers/src/transformers.js");
 
       env.allowLocalModels = true;
       env.allowRemoteModels = false;
@@ -31,6 +32,10 @@ class EmbeddingsPipeline {
       EmbeddingsPipeline.instance = await pipeline(
         EmbeddingsPipeline.task,
         EmbeddingsPipeline.model,
+        {
+          // The bundled model is quantized (onnx/model_quantized.onnx).
+          dtype: "q8",
+        },
       );
     }
 

@@ -489,7 +489,7 @@ class VsCodeIde implements IDE {
         } else if (code === 1) {
           // No matches
           resolve(
-            "一致が見つかりませんでした。build、secrets などのディレクトリ・ファイルは検索対象に含まれません。",
+            "一致が見つかりませんでした。build、secretsなどのディレクトリ・ファイルは検索対象に含まれません。",
           );
         } else {
           // ripgrep writes the actual failure (regex parse error, IO error, ...) to stderr

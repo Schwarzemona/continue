@@ -514,6 +514,22 @@ describe("CodebaseIndexer", () => {
         const result = testIndexer.testHasIndexingProvider();
         expect(result).toBe(false);
       });
+
+      test("should return true when codebase tool is present", () => {
+        (testIndexer as any).config = {
+          contextProviders: [],
+          tools: [
+            {
+              function: {
+                name: "codebase",
+              },
+            },
+          ],
+        };
+
+        const result = testIndexer.testHasIndexingProvider();
+        expect(result).toBe(true);
+      });
     });
 
     describe("handleConfigUpdate", () => {
@@ -568,6 +584,34 @@ describe("CodebaseIndexer", () => {
 
         expect(mockRefreshCodebaseIndex).toHaveBeenCalledTimes(0);
         expect(mockGetWorkspaceDirs).toHaveBeenCalledTimes(0);
+      });
+
+      test("should call refreshCodebaseIndex when codebase tool is present", async () => {
+        const configResult: ConfigResult<ContinueConfig> = {
+          config: {
+            contextProviders: [],
+            tools: [
+              {
+                function: {
+                  name: "codebase",
+                },
+              },
+            ],
+            selectedModelByRole: {
+              embed: {
+                model: "test-model",
+                provider: "test-provider",
+              },
+            },
+          } as unknown as ContinueConfig,
+          errors: [],
+          configLoadInterrupted: false,
+        };
+
+        await testIndexer.testHandleConfigUpdate(configResult);
+
+        expect(mockGetWorkspaceDirs).toHaveBeenCalledTimes(1);
+        expect(mockRefreshCodebaseIndex).toHaveBeenCalledTimes(1);
       });
 
       test("should return early when no embed model is configured", async () => {

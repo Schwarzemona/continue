@@ -1,4 +1,5 @@
 const fs = require("fs");
+const path = require("path");
 
 const { writeBuildTimestamp } = require("./utils");
 
@@ -26,6 +27,58 @@ const esbuildConfig = {
   supported: { "dynamic-import": false },
   metafile: true,
   plugins: [
+    {
+      name: "huggingface-tokenizers-vendor",
+      setup(build) {
+        build.onResolve({ filter: /^@huggingface\/tokenizers$/ }, () => ({
+          path: path.resolve(
+            __dirname,
+            "../../../core/vendor/modules/@huggingface/tokenizers/dist/tokenizers.cjs",
+          ),
+        }));
+      },
+    },
+    {
+      name: "sharp-stub",
+      setup(build) {
+        build.onResolve({ filter: /^sharp$/ }, () => ({
+          path: "sharp",
+          namespace: "sharp-stub",
+        }));
+        build.onLoad({ filter: /.*/, namespace: "sharp-stub" }, () => ({
+          contents:
+            "export default function sharp() { throw new Error(\"Image processing is not supported in this Continue build.\"); }",
+          loader: "js",
+        }));
+      },
+    },
+    {
+      name: "onnxruntime-node-binding",
+      setup(build) {
+        build.onLoad(
+          { filter: /onnxruntime-node[\\/]dist[\\/]binding\.js$/ },
+          async (args) => {
+            const contents = await fs.promises.readFile(args.path, "utf8");
+            const originalRequire =
+              "require(`../bin/napi-v6/${process.platform}/${process.arch}/onnxruntime_binding.node`)";
+            const runtimeRequire =
+              'require(require("path").join(__dirname, "..", "bin", "napi-v6", process.platform, process.arch, "onnxruntime_binding.node"))';
+
+            if (!contents.includes(originalRequire)) {
+              console.warn(
+                `Warning: Could not patch onnxruntime-node native binding require in ${args.path}`,
+              );
+              return { contents, loader: "js" };
+            }
+
+            return {
+              contents: contents.replace(originalRequire, runtimeRequire),
+              loader: "js",
+            };
+          },
+        );
+      },
+    },
     {
       name: "on-end-plugin",
       setup(build) {

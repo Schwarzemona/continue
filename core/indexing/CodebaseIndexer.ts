@@ -19,6 +19,7 @@ import { findUriInDirs, getUriPathBasename } from "../util/uri.js";
 import { ConfigResult } from "@continuedev/config-yaml";
 import { ContinueServerClient } from "../continueServer/stubs/client";
 import { LLMError } from "../llm/index.js";
+import { BuiltInToolNames } from "../tools/builtIn.js";
 import { getRootCause } from "../util/errors.js";
 import { ChunkCodebaseIndex } from "./chunk/ChunkCodebaseIndex.js";
 import { CodeSnippetsCodebaseIndex } from "./CodeSnippetsIndex.js";
@@ -174,6 +175,17 @@ export class CodebaseIndexer {
         .filter((indexType) => Array.isArray(indexType)) // remove undefined indexTypes
         .flat(),
     );
+
+    if (this.hasCodebaseTool(config)) {
+      const codebaseIndexTypes: ContextIndexingType[] = [
+        "embeddings",
+        "fullTextSearch",
+        "chunk",
+      ];
+      for (const indexType of codebaseIndexTypes) {
+        indexTypesToBuild.add(indexType);
+      }
+    }
 
     const indexTypeToIndexerMapping: Record<
       ContextIndexingType,
@@ -823,9 +835,23 @@ export class CodebaseIndexer {
     return this.codebaseIndexingState;
   }
 
-  private hasIndexingContextProvider() {
-    return !!this.config.contextProviders?.some(
-      ({ description: { dependsOnIndexing } }) => dependsOnIndexing,
+  private hasCodebaseTool(config?: ContinueConfig): boolean {
+    return !!config?.tools?.some(
+      (tool) => tool.function.name === BuiltInToolNames.CodebaseTool,
+    );
+  }
+
+  private hasIndexingContextProvider(
+    config: ContinueConfig | undefined = this.config,
+  ): boolean {
+    if (!config) {
+      return false;
+    }
+
+    return (
+      !!config.contextProviders?.some(
+        ({ description: { dependsOnIndexing } }) => dependsOnIndexing,
+      ) || this.hasCodebaseTool(config)
     );
   }
 
@@ -849,11 +875,14 @@ export class CodebaseIndexer {
         this.paused = true;
       }
 
-      const needsReindex = !this.isIndexingConfigSame(this.config, newConfig);
+      const hadIndexingProviders = this.hasIndexingContextProvider(this.config);
+      const needsReindex =
+        !this.isIndexingConfigSame(this.config, newConfig) ||
+        (!hadIndexingProviders && this.hasIndexingContextProvider(newConfig));
 
       this.config = newConfig; // IMPORTANT - need to set up top, other methods below use this without passing it in
 
-      // No point in indexing if no codebase context provider
+      // No point in indexing if no codebase context provider or codebase tool
       const hasIndexingProviders = this.hasIndexingContextProvider();
       if (!hasIndexingProviders) {
         return;
