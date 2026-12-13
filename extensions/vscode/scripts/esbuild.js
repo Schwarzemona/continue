@@ -47,7 +47,7 @@ const esbuildConfig = {
         }));
         build.onLoad({ filter: /.*/, namespace: "sharp-stub" }, () => ({
           contents:
-            "export default function sharp() { throw new Error(\"Image processing is not supported in this Continue build.\"); }",
+            'export default function sharp() { throw new Error("Image processing is not supported in this Continue build."); }',
           loader: "js",
         }));
       },
