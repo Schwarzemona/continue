@@ -11,6 +11,9 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+!core/vendor/modules/@huggingface/tokenizers/dist/
+core/vendor/modules/@huggingface/tokenizers/dist/*
+!core/vendor/modules/@huggingface/tokenizers/dist/tokenizers.cjs
 downloads/
 eggs/
 .eggs/
