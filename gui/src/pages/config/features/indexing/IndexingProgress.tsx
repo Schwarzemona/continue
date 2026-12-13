@@ -28,7 +28,7 @@ function IndexingProgress() {
   const dispatch = useDispatch();
   const [paused, setPaused] = useState<boolean | undefined>(undefined);
   const [update, setUpdate] = useState<IndexingProgressUpdate>({
-    desc: "インデックス設定を読み込み中",
+    desc: "索引設定を読み込み中",
     progress: 0.0,
     status: "loading",
   });
@@ -59,13 +59,13 @@ function IndexingProgress() {
       dispatch(
         setDialogMessage(
           <ConfirmationDialog
-            title="コードベースのインデックスを再構築"
+            title="コードベースの索引を再構築"
             confirmText="再構築"
             text={
-              "インデックスが破損しているようです。クリアして再構築することを推奨しますが、" +
+              "索引が破損しているようです。クリアして再構築することを推奨しますが、" +
               "大規模なコードベースでは時間がかかる場合があります。\n\n" +
               "データをクリアせずに高速に再構築するには、'Shift + Command + P' で" +
-              "コマンドパレットを開き、'Continue: コードベースの強制再インデックス' と入力してください"
+              "コマンドパレットを開き、'Continue: コードベースの強制再索引' と入力してください"
             }
             onConfirm={() => {
               ideMessenger.post("index/forceReIndex", {

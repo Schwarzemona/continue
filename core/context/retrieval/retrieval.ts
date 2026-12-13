@@ -80,7 +80,7 @@ export async function retrieveContextItemsFromEmbeddings(
 
   if (results.length === 0) {
     if (extras.config.disableIndexing) {
-      void extras.ide.showToast("warning", "インデックス作成が無効です");
+      void extras.ide.showToast("warning", "索引作成が無効です");
       return [];
     }
     if (extras.isInAgentMode) {

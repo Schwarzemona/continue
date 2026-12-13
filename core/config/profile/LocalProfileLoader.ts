@@ -31,7 +31,7 @@ export default class LocalProfileLoader implements IProfileLoader {
       iconUrl: "",
       title: overrideAssistantFile?.path
         ? getUriPathBasename(overrideAssistantFile.path)
-        : "Main Config",
+        : "設定",
       errors: undefined,
       uri:
         overrideAssistantFile?.path ??

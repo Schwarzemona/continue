@@ -151,7 +151,7 @@ function AddDocsDialog() {
         <>
           <DocsIndexingPeeks statuses={docsIndexingStatuses} />
           <p className="mt-2 flex flex-row items-center gap-1 p-0 px-1 text-center text-stone-500">
-            このダイアログを閉じても、インデックス作成の進行状況には影響しません。
+            このダイアログを閉じても、索引作成の進行状況には影響しません。
           </p>
         </>
       )}

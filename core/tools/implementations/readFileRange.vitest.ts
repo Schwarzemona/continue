@@ -14,18 +14,18 @@ test("readFileRange should validate positive line number arguments", () => {
 
   // Test missing arguments
   expect(() => getNumberArg({}, "startLine")).toThrow(
-    "Argument `startLine` is required (type number)",
+    "引数「startLine」が必要です（型: number）",
   );
   expect(() => getNumberArg({}, "endLine")).toThrow(
-    "Argument `endLine` is required (type number)",
+    "引数「endLine」が必要です（型: number）",
   );
 
   // Test invalid arguments
   expect(() =>
     getNumberArg({ startLine: "not-a-number" }, "startLine"),
-  ).toThrow("Argument `startLine` must be a valid number");
+  ).toThrow("引数「startLine」は有効な数値でなければなりません");
   expect(() => getNumberArg({ endLine: true }, "endLine")).toThrow(
-    "Argument `endLine` must be a valid number",
+    "引数「endLine」は有効な数値でなければなりません",
   );
 });
 

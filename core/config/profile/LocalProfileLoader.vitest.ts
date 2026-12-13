@@ -69,7 +69,7 @@ describe("LocalProfileLoader", () => {
 
     const loader = new LocalProfileLoader(testIde, llmLogger);
 
-    expect(loader.description.title).toBe("Main Config");
+    expect(loader.description.title).toBe("設定");
 
     await loader.doLoadConfig();
 
@@ -87,6 +87,6 @@ describe("LocalProfileLoader", () => {
 
     await loader.doLoadConfig();
 
-    expect(loader.description.title).toBe("Main Config");
+    expect(loader.description.title).toBe("設定");
   });
 });

@@ -109,7 +109,7 @@
         "continue.pauseCodebaseIndexOnStart": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "起動時にContinueのコードベースのインデックス作成を一時停止します。"
+          "markdownDescription": "起動時にContinueのコードベースの索引作成を一時停止します。"
         },
         "continue.enableConsole": {
           "type": "boolean",
@@ -291,25 +291,25 @@
       {
         "command": "continue.codebaseForceReIndex",
         "category": "Continue",
-        "title": "コードベースの強制再インデックス",
+        "title": "コードベースの強制再索引",
         "group": "Continue"
       },
       {
         "command": "continue.rebuildCodebaseIndex",
         "category": "Continue",
-        "title": "コードベースのインデックスを再構築",
+        "title": "コードベースの索引を再構築",
         "group": "Continue"
       },
       {
         "command": "continue.docsIndex",
         "category": "Continue",
-        "title": "ドキュメントのインデックス作成",
+        "title": "ドキュメントの索引作成",
         "group": "Continue"
       },
       {
         "command": "continue.docsReIndex",
         "category": "Continue",
-        "title": "ドキュメントの強制再インデックス",
+        "title": "ドキュメントの強制再索引",
         "group": "Continue"
       },
       {

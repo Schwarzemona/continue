@@ -10,14 +10,14 @@ const STATUS_TO_SUBTITLE_TEXT: Record<
   IndexingProgressUpdate["status"],
   string | undefined
 > = {
-  done: "再インデックス",
+  done: "再作成",
   loading: "",
   waiting: "",
-  indexing: "ポーズ",
+  indexing: "停止",
   paused: "再開",
-  failed: "リトライ",
+  failed: "再作成",
   disabled: "設定を開く",
-  cancelled: "再スタート",
+  cancelled: "再開",
 };
 
 function IndexingProgressSubtext({

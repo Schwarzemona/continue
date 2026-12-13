@@ -23,7 +23,7 @@ export const INITIAL_PROFILES_STATE: ProfilesState = {
   selectedProfileId: null,
   profiles: [
     {
-      title: "Main Config",
+      title: "設定",
       id: "local",
       errors: [],
       uri: "",

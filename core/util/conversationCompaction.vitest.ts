@@ -135,7 +135,7 @@ describe("compactConversation abort handling", () => {
     });
 
     expect(received?.[0].role).toBe("system");
-    expect(received?.[0].content).toContain("Continue の要約機能");
+    expect(received?.[0].content).toContain("Continueの要約機能");
     // 履歴本文と要約依頼(user)は system の後ろ
     expect(received?.at(-1)?.role).toBe("user");
     expect(save).toHaveBeenCalledTimes(1);

@@ -105,7 +105,7 @@ export const topTabSections: TabSection[] = [
     tabs: [
       {
         id: "indexing",
-        label: "インデックス",
+        label: "索引",
         component: (
           <ConfigSection>
             <IndexingSettingsSection />

@@ -9,11 +9,9 @@ description: テストの基本原則。テストを計画や実行する際に�
 
 # 単体テストルール
 
-このプロジェクトでの単体テストについては：
-
 ## 1. テストフレームワーク
 
-このプロジェクトではテストに Vitest と Jest を使用しています。Vitest を優先してください。
+このプロジェクトではテストにVitestを使用しています。
 
 ## 2. テストの実行場所
 
@@ -24,19 +22,10 @@ description: テストの基本原則。テストを計画や実行する際に�
 - テストファイルは `*.vitest.ts` というパターンに従います
 - 特定のパッケージ/モジュールディレクトリ内から `vitest` を使用してテストを実行してください：
   ```bash
-  cd [directory] && npm run vitest -- [cdで移動後のテストファイルパス]
-  ```
-
-## 4. Jest テスト
-
-- テストファイルは `*.test.ts` というパターンに従います
-- 特定のパッケージ/モジュールディレクトリ内から `npm test` を使用してテストを実行してください：
-  ```bash
   cd [directory] && npm test -- [cdで移動後のテストファイルパス]
   ```
-- テストスクリプトは NODE_OPTIONS フラグを介して実験的な VM モジュールを使用します
 
-## 5. テスト構造
+## 4. テスト構造
 
 - テストはトップレベルの `test()` 関数として記述してください - `describe()` ブロックは使用**しないで**ください
 - 明確にするために、テストの説明にテスト対象の関数名を含めてください
@@ -52,13 +41,8 @@ description: テストの基本原則。テストを計画や実行する際に�
 ## Core フォルダのテスト:
 
 - Jest テストを実行: `$env:IGNORE_API_KEY_TESTS="true"; cd core && npm test`
-- Vitest テストを実行: `$env:IGNORE_API_KEY_TESTS="true"; cd core && npm run vitest`
 
 ## テストファイルのパターン:
 
 - GUI: `_.test.ts` または `_.test.tsx` ファイルは Vitest を使用
-- Core: `_.test.ts` ファイルは Jest、`_.vitest.ts` ファイルは Vitest を使用
-
-## ベストプラクティス:
-
-- Vitest への移行を進めているため、新しいテストを作成するときは Vitest を使用してください
+- Core: `_.vitest.ts` ファイルは Vitest を使用

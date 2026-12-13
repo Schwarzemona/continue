@@ -141,7 +141,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
 
   return (
     <div className="px-2 py-4 sm:px-4">
-      <h3>ドキュメントインデックス</h3>
+      <h3>ドキュメント索引</h3>
       <p
         className="text-lightgray m-0 mt-1 cursor-pointer p-0 hover:underline"
         onClick={(e) => {

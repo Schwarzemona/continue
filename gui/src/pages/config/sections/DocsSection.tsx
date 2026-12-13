@@ -17,7 +17,7 @@ export function DocsSection() {
   return (
     <div>
       <ConfigHeader
-        title="ドキュメント"
+        title="ドキュメント索引"
         onAddClick={handleAddDocs}
         addButtonTooltip="ドキュメントを追加"
         variant="sm"
