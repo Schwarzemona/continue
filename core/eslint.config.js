@@ -52,6 +52,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["out", "dist", "**/*.d.ts"],
+    ignores: ["out", "dist", "vendor/**", "**/vendor/**", "**/*.d.ts"],
   },
 );
