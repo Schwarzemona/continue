@@ -15,7 +15,11 @@ const { copySqlite } = require("./download-copy-sqlite");
 const { generateAndCopyConfigYamlSchema } = require("./generate-copy-config");
 const { installAndCopyNodeModules } = require("./install-copy-nodemodule");
 const { npmInstall } = require("./npm-install");
-const { writeBuildTimestamp, continueDir } = require("./utils");
+const {
+  writeBuildTimestamp,
+  continueDir,
+  removeUnusedOnnxRuntimeArchitectures,
+} = require("./utils");
 
 // Clear folders that will be packaged to ensure clean slate
 rimrafSync(path.join(__dirname, "..", "bin"));
@@ -161,6 +165,8 @@ void (async () => {
       if (!target.startsWith("win")) {
         rimrafSync(path.join(__dirname, "../bin/napi-v6/win32"));
       }
+
+      removeUnusedOnnxRuntimeArchitectures(os, arch);
 
       // Also don't want to include cuda/shared/tensorrt binaries, they are too large
       if (target.startsWith("linux")) {

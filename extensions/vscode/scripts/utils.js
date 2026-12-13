@@ -58,6 +58,19 @@ async function buildGui(isGhAction) {
   }
 }
 
+function removeUnusedOnnxRuntimeArchitectures(os, arch) {
+  const osArchDir = path.join(__dirname, "../bin/napi-v6", os);
+  if (!fs.existsSync(osArchDir)) {
+    return;
+  }
+
+  for (const entry of fs.readdirSync(osArchDir, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name !== arch) {
+      rimrafSync(path.join(osArchDir, entry.name));
+    }
+  }
+}
+
 async function copyOnnxRuntimeFromNodeModules(target) {
   process.chdir(path.join(continueDir, "extensions", "vscode"));
   fs.mkdirSync("bin", { recursive: true });
@@ -90,6 +103,9 @@ async function copyOnnxRuntimeFromNodeModules(target) {
       if (!target.startsWith("win")) {
         rimrafSync(path.join(__dirname, "../bin/napi-v6/win32"));
       }
+
+      const [targetOs, targetArch] = target.split("-");
+      removeUnusedOnnxRuntimeArchitectures(targetOs, targetArch);
 
       // Also don't want to include cuda/shared/tensorrt binaries, they are too large
       if (target.startsWith("linux")) {
@@ -345,6 +361,7 @@ module.exports = {
   continueDir,
   buildGui,
   copyOnnxRuntimeFromNodeModules,
+  removeUnusedOnnxRuntimeArchitectures,
   copyTreeSitterWasms,
   copyNodeModules,
   copySqliteBinary,
