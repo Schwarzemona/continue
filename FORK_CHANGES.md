@@ -500,7 +500,9 @@ gui/src/components/mainInput/TipTapEditor/useMainEditorWebviewListeners.ts
 gui/src/components/mainInput/TipTapEditor/utils/editorConfig.ts
 gui/src/components/mainInput/TipTapEditor/utils/getSuggestion.ts
 gui/src/components/mainInput/TipTapEditor/utils/imageUtils.ts
+gui/src/components/mainInput/TipTapEditor/utils/insertCurrentFileContextMention.ts
 gui/src/components/mainInput/TipTapEditor/utils/keyHandlers.ts
+gui/src/components/mainInput/TipTapEditor/utils/processEditorContent.ts
 gui/src/components/mainInput/TipTapEditor/utils/resolveEditorContent.ts
 gui/src/components/mainInput/types.d.ts
 gui/src/components/mainInput/util/handleMetaKeyIssues.ts
@@ -606,6 +608,7 @@ gui/src/pages/gui/chat-tests/ParallelToolCallsActions.test.tsx
 gui/src/pages/gui/chat-tests/ParallelToolCallsBasic.test.tsx
 gui/src/pages/gui/chat-tests/ParallelToolCallsStreaming.test.tsx
 gui/src/pages/gui/Chat.tsx
+gui/src/pages/gui/EmptyChatBody.tsx
 gui/src/pages/gui/index.tsx
 gui/src/pages/gui/StreamError.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.test.tsx
@@ -645,6 +648,7 @@ gui/src/redux/thunks/streamNormalInput.ts
 gui/src/redux/thunks/streamResponse_errorHandling.test.ts
 gui/src/redux/thunks/streamResponse_toolCalls.test.ts
 gui/src/redux/thunks/streamResponse.test.ts
+gui/src/redux/thunks/updateFileSymbols.ts
 gui/src/redux/util/constructMessages.test.ts
 gui/src/redux/util/constructMessages.ts
 gui/src/redux/util/index.test.ts
@@ -1667,10 +1671,18 @@ extensions/vscode/src/extension/
 extensions/vscode/src/util/
 gui/ (2)
 gui/src/components/ (2)
+gui/src/components/ConversationStarters/
 gui/src/components/dialogs/
+gui/src/components/mainInput/TipTapEditor/
+gui/src/components/mainInput/TipTapEditor/extensions/
+gui/src/components/ModeSelect/
+gui/src/components/OnboardingCard/
 gui/src/components/OnboardingCard/components/ (3)
+gui/src/components/StepContainer/
 gui/src/components/svg/
+gui/src/components/ui/ (3)
 gui/src/hooks/
+gui/src/pages/config/features/indexing/
 gui/src/pages/gui/ToolCallDiv/
 gui/src/util/ (2)
 manual-testing-sandbox/ (20)
