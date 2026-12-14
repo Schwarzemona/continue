@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { defaultBorderRadius } from "..";
 import type { ModelProviderTags } from "./utils";
 import { MODEL_PROVIDER_TAG_COLORS } from "./utils";

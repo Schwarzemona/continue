@@ -51,7 +51,7 @@ jobs:
         run: npm ci
 
       - name: Check code formatting with Prettier
-        run: npx prettier --check "**/*.{js,jsx,ts,tsx,json,css,md}" --ignore-path .gitignore --ignore-path .prettierignore
+        run: npx prettier --check "**/*.{js,jsx,ts,tsx,json,css,md,yml,yaml}" --ignore-path .gitignore --ignore-path .prettierignore
 
   core-checks:
     runs-on: ubuntu-latest
@@ -292,6 +292,25 @@ jobs:
           is_fork: ${{ github.event.pull_request.head.repo.fork == true || github.actor == 'dependabot[bot]' }}
           github_token: ${{ secrets.CI_GITHUB_TOKEN }}
 
+  # ADR 045: fork 通知は CI で検出のみ。マーカー整合と FORK_CHANGES.md 鮮度を必須ゲート化する。
+  fork-notice-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Check fork notice markers
+        run: npm run fork:notice:check
+
+      - name: Check FORK_CHANGES.md freshness
+        run: |
+          npm run fork:notice:md
+          git diff --exit-code FORK_CHANGES.md
+
   # GitHub does not have a way of requiring that all checks pass (you must manually select each job)
   # This action at least lets us manage the list of required tests via source control
 
@@ -309,6 +328,7 @@ jobs:
       - vscode-get-test-file-matrix
       - vscode-package-extension-linux
       - vscode-e2e-tests
+      - fork-notice-check
 
     steps:
       - name: Decide whether the needed jobs succeeded or failed
@@ -347,14 +367,7 @@ jobs:
           # bump コミットを Branch_main の上に積むため履歴が必要
           fetch-depth: 0
 
-      # Apache-2.0 第4条(b) の通知を自動適用（ADR 035）。
-      # 変更・リネーム済みソースにマーカーを挿入し、FORK_CHANGES.md を再生成する。
-      # fork-notice.mjs は node 内蔵モジュールのみのため依存インストールは不要。
-      - name: Apply fork notice markers and regenerate FORK_CHANGES.md
-        run: |
-          npm run fork:notice
-          npm run fork:notice:md
-
+      # fork 通知は fork-notice-check で検出のみ（ADR 045）。bump コミットでは version だけを進める。
       - name: Bump version and create tag
         id: bump
         env:
@@ -368,19 +381,27 @@ jobs:
           NEXT="$(node -e 'const[m,M,p]=process.argv[1].split(".").map(Number);console.log(`${m}.${M}.${p+1}`)' "$CURRENT")"
           TAG="v${NEXT}-vscode"
 
-          # "version" キーの最初の出現（トップレベル）のみを書き換え、
-          # package.json の整形（インデント・キー順・改行）を保持する
+          # version を package.json と package-lock.json の両方で同期する。
+          # package.json は整形を壊さないためトップレベル version だけを置換し、
+          # lockfile は JSON として version と packages[""] を更新する。
           node -e '
             const fs = require("fs");
-            const [file, next] = process.argv.slice(1);
-            const src = fs.readFileSync(file, "utf8");
-            const out = src.replace(/("version":\s*")[^"]*(")/, `$1${next}$2`);
-            if (out === src) throw new Error("version field not found");
-            fs.writeFileSync(file, out);
-          ' extensions/vscode/package.json "$NEXT"
+            const [pkg, lock, next] = process.argv.slice(1);
 
-          # fork:notice が変更したソースファイル・FORK_CHANGES.md も同じコミットに含める
-          git add -A
+            const pkgSrc = fs.readFileSync(pkg, "utf8");
+            const pkgOut = pkgSrc.replace(/("version":\s*")[^"]*(")/, `$1${next}$2`);
+            if (pkgOut === pkgSrc) throw new Error("version field not found in package.json");
+            fs.writeFileSync(pkg, pkgOut);
+
+            const lockObj = JSON.parse(fs.readFileSync(lock, "utf8"));
+            lockObj.version = next;
+            if (lockObj.packages && lockObj.packages[""]) {
+              lockObj.packages[""].version = next;
+            }
+            fs.writeFileSync(lock, JSON.stringify(lockObj, null, 2) + "\n");
+          ' extensions/vscode/package.json extensions/vscode/package-lock.json "$NEXT"
+
+          git add extensions/vscode/package.json extensions/vscode/package-lock.json
           git commit -m "chore(release): v${NEXT} [skip ci]"
           git tag "$TAG"
           git push "https://x-access-token:${CI_GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
@@ -507,10 +528,11 @@ jobs:
     needs:
       - build
     steps:
+      - uses: actions/checkout@v7
       - name: Set up node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: ".nvmrc"
       - name: Download VSIX artifact
         uses: actions/download-artifact@v8
         with:

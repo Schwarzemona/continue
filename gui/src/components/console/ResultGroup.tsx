@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { memo } from "react";
 import type { LLMResult } from "../../hooks/useLLMLog";
 import Result from "./Result";

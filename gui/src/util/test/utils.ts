@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { screen, waitFor } from "@testing-library/dom";
 import { act } from "@testing-library/react";
 import type { Editor } from "@tiptap/core";

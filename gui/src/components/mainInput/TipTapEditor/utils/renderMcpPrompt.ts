@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { SlashCommandDescWithSource } from "core";
 import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 

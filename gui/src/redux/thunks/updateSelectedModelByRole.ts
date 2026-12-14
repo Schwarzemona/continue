@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ModelRole } from "@continuedev/config-yaml";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { ProfileDescription } from "core/config/ProfileLifecycleManager";

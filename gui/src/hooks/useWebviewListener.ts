@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToWebviewProtocol } from "core/protocol/index.js";
 import type { Message } from "core/protocol/messenger";
 import { useContext, useEffect } from "react";

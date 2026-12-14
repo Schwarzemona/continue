@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { NodeViewWrapperProps as TiptapNodeViewWrapperProps } from "@tiptap/react";
 import { NodeViewWrapper as TiptapNodeViewWrapper } from "@tiptap/react";
 import type React from "react";

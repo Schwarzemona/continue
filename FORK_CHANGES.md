@@ -260,7 +260,6 @@ core/protocol/core.ts
 core/protocol/ide.ts
 core/protocol/ideWebview.ts
 core/protocol/messenger/index.ts
-core/protocol/messenger/messageIde.ts
 core/protocol/messenger/reverseMessageIde.ts
 core/protocol/passThrough.ts
 core/protocol/util.ts
@@ -376,18 +375,22 @@ extensions/vscode/scripts/prepackage-cross-platform.js
 extensions/vscode/scripts/prepackage.js
 extensions/vscode/scripts/utils.js
 extensions/vscode/src/activation/activate.ts
+extensions/vscode/src/activation/api.ts
 extensions/vscode/src/activation/InlineTipManager.ts
 extensions/vscode/src/activation/JumpManager.ts
 extensions/vscode/src/activation/JumpManager.vitest.ts
 extensions/vscode/src/activation/languageClient.ts
 extensions/vscode/src/activation/NextEditWindowManager.ts
 extensions/vscode/src/activation/NextEditWindowManager.vitest.ts
+extensions/vscode/src/activation/SelectionChangeManager.ts
 extensions/vscode/src/activation/SelectionChangeManager.vitest.ts
 extensions/vscode/src/apply/ApplyManager.ts
+extensions/vscode/src/apply/utils.ts
 extensions/vscode/src/autocomplete/__tests__/ContinueCompletionProvider.vitest.ts
 extensions/vscode/src/autocomplete/completionProvider.ts
 extensions/vscode/src/autocomplete/GhostTextAcceptanceTracker.vitest.ts
 extensions/vscode/src/autocomplete/lsp.ts
+extensions/vscode/src/autocomplete/recentlyEdited.ts
 extensions/vscode/src/autocomplete/RecentlyVisitedRangesService.ts
 extensions/vscode/src/autocomplete/statusBar.ts
 extensions/vscode/src/commands.ts
@@ -397,24 +400,33 @@ extensions/vscode/src/debug/debug.ts
 extensions/vscode/src/diff/processDiff.ts
 extensions/vscode/src/diff/vertical/handler.ts
 extensions/vscode/src/diff/vertical/manager.ts
+extensions/vscode/src/diff/vertical/util.ts
 extensions/vscode/src/extension.ts
 extensions/vscode/src/extension/VsCodeExtension.ts
 extensions/vscode/src/extension/VsCodeMessenger.ts
 extensions/vscode/src/lang-server/codeLens/providers/ConfigJsonConverterCodeLensProvider.ts
 extensions/vscode/src/lang-server/codeLens/providers/DownloadYamlExtensionCodeLensProvider.ts
+extensions/vscode/src/lang-server/codeLens/providers/QuickActionsCodeLensProvider.ts
 extensions/vscode/src/lang-server/codeLens/providers/SuggestionsCodeLensProvider.ts
 extensions/vscode/src/lang-server/codeLens/providers/VerticalPerLineCodeLensProvider.ts
+extensions/vscode/src/lang-server/codeLens/registerAllCodeLensProviders.ts
+extensions/vscode/src/lang-server/promptFileCompletions.ts
+extensions/vscode/src/otherExtensions/git.d.ts
 extensions/vscode/src/quickEdit/AddCurrentSelection.ts
 extensions/vscode/src/quickEdit/ContextProvidersQuickPick.ts
 extensions/vscode/src/quickEdit/HistoryQuickPick.ts
 extensions/vscode/src/quickEdit/QuickEditQuickPick.ts
+extensions/vscode/src/stubs/promiseUtils.ts
 extensions/vscode/src/stubs/SecretStorage.ts
 extensions/vscode/src/terminal/terminalEmulator.ts
 extensions/vscode/src/util/addCode.ts
 extensions/vscode/src/util/battery.ts
+extensions/vscode/src/util/cleanSlate.ts
+extensions/vscode/src/util/editLoggingUtils.ts
 extensions/vscode/src/util/expandSnippet.ts
 extensions/vscode/src/util/FileSearch.ts
 extensions/vscode/src/util/ideUtils.ts
+extensions/vscode/src/util/tutorial.ts
 extensions/vscode/src/util/util.ts
 extensions/vscode/src/util/vscode.ts
 extensions/vscode/src/VsCodeIde.ts
@@ -445,11 +457,15 @@ gui/src/components/console/Layout.tsx
 gui/src/components/console/List.tsx
 gui/src/components/console/ListItem.tsx
 gui/src/components/console/Message.tsx
+gui/src/components/console/Result.tsx
+gui/src/components/console/ResultGroup.tsx
 gui/src/components/console/Start.tsx
 gui/src/components/console/StatusIcon.tsx
 gui/src/components/console/TotalUsage.tsx
+gui/src/components/ConversationStarters/__tests__/utils.test.ts
 gui/src/components/ConversationStarters/ConversationStarterCard.tsx
 gui/src/components/ConversationStarters/ConversationStarterCards.tsx
+gui/src/components/ConversationStarters/utils.ts
 gui/src/components/DeprecationBanner.tsx
 gui/src/components/dialogs/AddDocsDialog.tsx
 gui/src/components/dialogs/AddRuleDialog.tsx
@@ -463,6 +479,7 @@ gui/src/components/find/useElementSize.ts
 gui/src/components/gui/Alert.tsx
 gui/src/components/gui/CopyIconButton.tsx
 gui/src/components/gui/HeaderButtonWithToolTip.tsx
+gui/src/components/gui/Shortcut.test.tsx
 gui/src/components/gui/Switch.tsx
 gui/src/components/gui/TimelineItem.tsx
 gui/src/components/gui/Tooltip.tsx
@@ -470,6 +487,7 @@ gui/src/components/History/HistoryTableRow.tsx
 gui/src/components/History/index.tsx
 gui/src/components/History/util.ts
 gui/src/components/indexing/ChatIndexingPeeks.tsx
+gui/src/components/InfoHover.tsx
 gui/src/components/Layout.tsx
 gui/src/components/mainInput/AtMentionDropdown/index.tsx
 gui/src/components/mainInput/belowMainInput/ContextItemsPeek.tsx
@@ -491,10 +509,18 @@ gui/src/components/mainInput/Lump/LumpToolbar/PendingApplyStatesToolbar.tsx
 gui/src/components/mainInput/Lump/LumpToolbar/PendingToolCallToolbar.tsx
 gui/src/components/mainInput/Lump/LumpToolbar/StreamingToolbar.tsx
 gui/src/components/mainInput/Lump/LumpToolbar/TtsActiveToolbar.tsx
+gui/src/components/mainInput/Lump/useEditBlock.ts
 gui/src/components/mainInput/TipTapEditor/components/DragOverlay.tsx
 gui/src/components/mainInput/TipTapEditor/components/ExpandableToolbarPreview.tsx
+gui/src/components/mainInput/TipTapEditor/components/NodeViewWrapper.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/CodeBlock/CodeBlockPreview.test.tsx
+gui/src/components/mainInput/TipTapEditor/extensions/CodeBlock/CodeBlockPreview.tsx
+gui/src/components/mainInput/TipTapEditor/extensions/Mention.ts
+gui/src/components/mainInput/TipTapEditor/extensions/Prompt/PromptBlock.ts
 gui/src/components/mainInput/TipTapEditor/extensions/Prompt/PromptBlockPreview.tsx
+gui/src/components/mainInput/TipTapEditor/extensions/SlashCommand.ts
+gui/src/components/mainInput/TipTapEditor/extensions/types.ts
+gui/src/components/mainInput/TipTapEditor/MainEditorProvider.tsx
 gui/src/components/mainInput/TipTapEditor/TipTapEditor.tsx
 gui/src/components/mainInput/TipTapEditor/useMainEditorWebviewListeners.ts
 gui/src/components/mainInput/TipTapEditor/utils/editorConfig.ts
@@ -502,25 +528,39 @@ gui/src/components/mainInput/TipTapEditor/utils/getSuggestion.ts
 gui/src/components/mainInput/TipTapEditor/utils/imageUtils.ts
 gui/src/components/mainInput/TipTapEditor/utils/insertCurrentFileContextMention.ts
 gui/src/components/mainInput/TipTapEditor/utils/keyHandlers.ts
+gui/src/components/mainInput/TipTapEditor/utils/processEditorContent.test.ts
 gui/src/components/mainInput/TipTapEditor/utils/processEditorContent.ts
+gui/src/components/mainInput/TipTapEditor/utils/renderMcpPrompt.ts
+gui/src/components/mainInput/TipTapEditor/utils/renderPromptv1.test.ts
+gui/src/components/mainInput/TipTapEditor/utils/renderPromptv1.ts
+gui/src/components/mainInput/TipTapEditor/utils/renderPromptv2.test.ts
+gui/src/components/mainInput/TipTapEditor/utils/renderPromptv2.ts
+gui/src/components/mainInput/TipTapEditor/utils/renderSlashCommand.ts
 gui/src/components/mainInput/TipTapEditor/utils/resolveEditorContent.ts
 gui/src/components/mainInput/types.d.ts
 gui/src/components/mainInput/util/handleMetaKeyIssues.ts
+gui/src/components/mainInput/util/index.ts
 gui/src/components/modelSelection/ModelCard.tsx
+gui/src/components/modelSelection/ModelProviderTag.tsx
 gui/src/components/modelSelection/ModelSelect.tsx
 gui/src/components/modelSelection/ModelSelectionListbox.tsx
 gui/src/components/modelSelection/utils.ts
+gui/src/components/ModeSelect/ModeIcon.tsx
 gui/src/components/ModeSelect/ModeSelect.tsx
 gui/src/components/OnboardingCard/components/OnboardingCardLanding.tsx
 gui/src/components/OnboardingCard/components/OnboardingCardTabs.tsx
 gui/src/components/OnboardingCard/components/OnboardingLocalTab.tsx
 gui/src/components/OnboardingCard/components/OnboardingProvidersTab.tsx
 gui/src/components/OnboardingCard/hooks/useOnboardingCard.ts
+gui/src/components/OnboardingCard/hooks/useSubmitOnboarding.ts
 gui/src/components/OnboardingCard/utils.ts
 gui/src/components/ReusableCard.tsx
+gui/src/components/SafeImg.tsx
 gui/src/components/StepContainer/ConversationSummary.tsx
 gui/src/components/StepContainer/ResponseActions.tsx
 gui/src/components/StepContainer/StepContainer.tsx
+gui/src/components/StepContainer/ThinkingIndicator.tsx
+gui/src/components/StyledMarkdownPreview/FilenameLink.tsx
 gui/src/components/StyledMarkdownPreview/index.tsx
 gui/src/components/StyledMarkdownPreview/MermaidBlock.tsx
 gui/src/components/StyledMarkdownPreview/rehypeHighlightPlugin.ts
@@ -536,6 +576,7 @@ gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/InsertButton.ts
 gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/RunInTerminalButton.tsx
 gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/ToolbarButtonWithTooltip.tsx
 gui/src/components/StyledMarkdownPreview/SymbolLink.tsx
+gui/src/components/StyledMarkdownPreview/utils.ts
 gui/src/components/StyledMarkdownPreview/utils/patchNestedMarkdown.ts
 gui/src/components/StyledMarkdownPreview/utils/remarkTables.tsx
 gui/src/components/TabBar/TabBar.tsx
@@ -557,13 +598,16 @@ gui/src/context/SubmenuContextProviders.tsx
 gui/src/forms/AddModelForm.tsx
 gui/src/hooks/ParallelListeners.tsx
 gui/src/hooks/useArrayState.ts
+gui/src/hooks/useBookmarkedSlashCommands.ts
 gui/src/hooks/useCopy.tsx
 gui/src/hooks/useIdeMessengerRequest.ts
 gui/src/hooks/useInputHistory.ts
 gui/src/hooks/useLLMLog.ts
 gui/src/hooks/useLLMSummary.ts
 gui/src/hooks/useNavigationListener.tsx
+gui/src/hooks/useRenderDebug.tsx
 gui/src/hooks/useTotalUsage.ts
+gui/src/hooks/useWebviewListener.ts
 gui/src/index.css
 gui/src/indexConsole.css
 gui/src/main.tsx
@@ -583,6 +627,7 @@ gui/src/pages/config/components/ToolPolicyItem.tsx
 gui/src/pages/config/components/UserSetting.tsx
 gui/src/pages/config/configTabs.tsx
 gui/src/pages/config/features/indexing/IndexingProgress.tsx
+gui/src/pages/config/features/indexing/IndexingProgressBar.tsx
 gui/src/pages/config/features/indexing/IndexingProgressErrorText.tsx
 gui/src/pages/config/features/indexing/IndexingProgressIndicator.tsx
 gui/src/pages/config/features/indexing/IndexingProgressSubtext.tsx
@@ -592,9 +637,11 @@ gui/src/pages/config/index.tsx
 gui/src/pages/config/sections/ConfigsSection.tsx
 gui/src/pages/config/sections/docs/DocsDetailsDialog.tsx
 gui/src/pages/config/sections/docs/DocsIndexingPeeks.tsx
+gui/src/pages/config/sections/docs/DocsIndexingStatus.test.tsx
 gui/src/pages/config/sections/docs/DocsIndexingStatus.tsx
 gui/src/pages/config/sections/docs/DocsSection.tsx
 gui/src/pages/config/sections/docs/IndexedPagesTooltip.tsx
+gui/src/pages/config/sections/docs/StatusIndicator.tsx
 gui/src/pages/config/sections/DocsSection.tsx
 gui/src/pages/config/sections/HelpSection.tsx
 gui/src/pages/config/sections/IndexingSettingsSection.tsx
@@ -604,6 +651,7 @@ gui/src/pages/config/sections/ToolsSection.tsx
 gui/src/pages/config/sections/UserSettingsSection.tsx
 gui/src/pages/error.tsx
 gui/src/pages/gui/chat-tests/Chat.test.tsx
+gui/src/pages/gui/chat-tests/EditToolScenarios.test.tsx
 gui/src/pages/gui/chat-tests/ParallelToolCallsActions.test.tsx
 gui/src/pages/gui/chat-tests/ParallelToolCallsBasic.test.tsx
 gui/src/pages/gui/chat-tests/ParallelToolCallsStreaming.test.tsx
@@ -611,8 +659,10 @@ gui/src/pages/gui/Chat.tsx
 gui/src/pages/gui/EmptyChatBody.tsx
 gui/src/pages/gui/index.tsx
 gui/src/pages/gui/StreamError.tsx
+gui/src/pages/gui/ToolCallDiv/EditFile.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.test.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.tsx
+gui/src/pages/gui/ToolCallDiv/FunctionSpecificToolCallDiv.tsx
 gui/src/pages/gui/ToolCallDiv/GroupedToolCallHeader.tsx
 gui/src/pages/gui/ToolCallDiv/index.tsx
 gui/src/pages/gui/ToolCallDiv/IndicatorBar.tsx
@@ -630,12 +680,21 @@ gui/src/pages/gui/ToolCallDiv/utils.tsx
 gui/src/pages/gui/useAutoScroll.ts
 gui/src/pages/history/index.tsx
 gui/src/pages/stats.tsx
+gui/src/redux/hooks.ts
+gui/src/redux/selectors/index.ts
+gui/src/redux/selectors/selectActiveTools.ts
+gui/src/redux/selectors/selectToolCalls.ts
+gui/src/redux/slices/configSlice.ts
+gui/src/redux/slices/editState.ts
+gui/src/redux/slices/indexingSlice.ts
 gui/src/redux/slices/profilesSlice.ts
 gui/src/redux/slices/sessionSlice.test.ts
 gui/src/redux/slices/sessionSlice.ts
+gui/src/redux/slices/tabsSlice.ts
 gui/src/redux/slices/uiSlice.ts
 gui/src/redux/store.ts
 gui/src/redux/thunks/callToolById.ts
+gui/src/redux/thunks/cancelStream.ts
 gui/src/redux/thunks/cancelToolCall.ts
 gui/src/redux/thunks/edit.ts
 gui/src/redux/thunks/evaluateToolPolicies.ts
@@ -648,23 +707,40 @@ gui/src/redux/thunks/streamNormalInput.ts
 gui/src/redux/thunks/streamResponse_errorHandling.test.ts
 gui/src/redux/thunks/streamResponse_toolCalls.test.ts
 gui/src/redux/thunks/streamResponse.test.ts
+gui/src/redux/thunks/streamResponse.ts
+gui/src/redux/thunks/streamResponseAfterToolCall.ts
+gui/src/redux/thunks/streamThunkWrapper.tsx
 gui/src/redux/thunks/updateFileSymbols.ts
+gui/src/redux/thunks/updateSelectedModelByRole.ts
 gui/src/redux/util/constructMessages.test.ts
 gui/src/redux/util/constructMessages.ts
+gui/src/redux/util/getBaseSystemMessage.test.ts
+gui/src/redux/util/getBaseSystemMessage.ts
 gui/src/redux/util/index.test.ts
 gui/src/redux/util/index.ts
 gui/src/styles/theme.ts
 gui/src/styles/ThemePage.tsx
 gui/src/styles/utils.ts
+gui/src/util/clientTools/callClientTool.ts
+gui/src/util/clientTools/editImpl.ts
+gui/src/util/clientTools/multiEditImpl.test.ts
+gui/src/util/clientTools/multiEditImpl.ts
+gui/src/util/clientTools/singleFindAndReplaceImpl.test.ts
+gui/src/util/clientTools/singleFindAndReplaceImpl.ts
 gui/src/util/compactConversation.ts
 gui/src/util/errorAnalysis.test.ts
 gui/src/util/errorAnalysis.ts
 gui/src/util/index.ts
 gui/src/util/localStorage.ts
+gui/src/util/migrateLocalStorage.ts
 gui/src/util/navigation.ts
+gui/src/util/test/config.ts
+gui/src/util/test/mockStore.ts
 gui/src/util/test/render.tsx
 gui/src/util/test/setupTests.ts
+gui/src/util/test/utils.ts
 gui/src/util/toolCallState.test.ts
+gui/src/util/toolCallState.ts
 gui/tailwind.config.cjs
 gui/tsconfig.json
 gui/tsconfig.node.json
@@ -733,7 +809,6 @@ scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
 SECURITY.md
-sync/Cargo.lock
 ```
 
 ## 追加したファイル
@@ -1419,9 +1494,11 @@ gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
+gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
+gui/src/context/MessageIde.ts
 gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
 gui/src/pages/gui/historySidebar.ts
@@ -1453,6 +1530,7 @@ packages/continue-sdk/typescript/api/package-lock.json
 packages/continue-sdk/typescript/scripts/postbuild.mjs
 packages/continue-sdk/typescript/tests/continue.vitest.ts
 packages/continue-sdk/typescript/vitest.config.ts
+packages/openai-adapters/src/apis/Gemini.vitest.ts
 scripts/fork-notice.mjs
 ```
 
@@ -1511,6 +1589,7 @@ core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
 core/llm/utils/ (4)
 core/nextEdit/context/
+core/protocol/messenger/
 core/test/ (3)
 core/tools/definitions/ (2)
 core/tools/implementations/
@@ -1717,6 +1796,12 @@ packages/openai-adapters/src/apis/ (20)
 packages/openai-adapters/src/test/ (5)
 skills/
 skills/cn-check/
+sync/ (2)
+sync/.vscode/
+sync/src/ (6)
+sync/src/db/
+sync/src/sync/ (2)
+sync/src/utils/
 ```
 
 ## コメントを付与できない変更ファイル
@@ -1819,5 +1904,4 @@ scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
 SECURITY.md
-sync/Cargo.lock
 ```

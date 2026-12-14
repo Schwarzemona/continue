@@ -11,11 +11,11 @@ body:
     attributes:
       label: バグレポートを送信する前に
       options:
-        - label: '[Continueのドキュメントサイト](https://docs.continue.dev/)で回答を探してみました'
+        - label: "[Continueのドキュメントサイト](https://docs.continue.dev/)で回答を探してみました"
           required: false
-        - label: '同じバグを報告している[オープンなIssue](https://github.com/Schwarzemona/continue/issues?q=is%3Aopen+is%3Aissue)を見つけられませんでした'
+        - label: "同じバグを報告している[オープンなIssue](https://github.com/Schwarzemona/continue/issues?q=is%3Aopen+is%3Aissue)を見つけられませんでした"
           required: false
-        - label: 'Continueドキュメントの[トラブルシューティングガイド](https://docs.continue.dev/troubleshooting)を確認しました'
+        - label: "Continueドキュメントの[トラブルシューティングガイド](https://docs.continue.dev/troubleshooting)を確認しました"
           required: false
   - type: textarea
     attributes:
