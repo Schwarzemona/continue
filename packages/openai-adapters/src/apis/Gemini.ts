@@ -110,12 +110,19 @@ export class GeminiApi implements BaseLlmApi {
 
   constructor(protected config: GeminiConfig) {
     this.apiBase = config.apiBase ?? this.apiBase;
-    // Create GoogleGenAI with native fetch to avoid pollution
-    // from Vercel AI SDK packages that can break stream handling
+    const baseUrl = this.apiBase.endsWith("/")
+      ? this.apiBase
+      : `${this.apiBase}/`;
+
+    // ContinueのapiBaseはAPIバージョンパスを含むため、SDK側の自動apiVersion連結は無効化する
     this.genAI = withNativeFetch(
       () =>
         new GoogleGenAI({
           apiKey: this.config.apiKey,
+          httpOptions: {
+            baseUrl,
+            apiVersion: "",
+          },
         }),
     );
   }
