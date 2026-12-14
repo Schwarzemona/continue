@@ -7,8 +7,6 @@ import IndexingProgress from "../features/indexing";
 import { DocsSection } from "./DocsSection";
 
 function CodebaseSubSection() {
-  const config = useAppSelector((state) => state.config.config);
-
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
@@ -17,15 +15,7 @@ function CodebaseSubSection() {
 
       <Card>
         <div className="py-2">
-          {config.disableIndexing ? (
-            <div className="p-1">
-              <p className="text-center font-semibold">
-                索引作成は無効になっています
-              </p>
-            </div>
-          ) : (
-            <IndexingProgress />
-          )}
+          <IndexingProgress />
         </div>
       </Card>
     </div>
@@ -71,7 +61,7 @@ function IndexingStatusSetting() {
 
 export function IndexingSettingsSection() {
   const config = useAppSelector((state) => state.config.config);
-  const disableIndexing = config.disableIndexing ?? false;
+  const { willIndex } = getCodebaseIndexingStatus(config);
 
   return (
     <>
@@ -79,7 +69,7 @@ export function IndexingSettingsSection() {
 
       <IndexingStatusSetting />
 
-      {!disableIndexing && (
+      {willIndex && (
         <div className="space-y-8">
           <CodebaseSubSection />
           <DocsSection />
