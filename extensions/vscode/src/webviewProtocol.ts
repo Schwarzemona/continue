@@ -37,6 +37,7 @@ export class VsCodeWebviewProtocol implements IMessenger<
 
   _webview?: vscode.Webview;
   _webviewListener?: vscode.Disposable;
+  private readonly pendingRequestDisposables: vscode.Disposable[] = [];
 
   get webview(): vscode.Webview | undefined {
     return this._webview;
@@ -45,6 +46,10 @@ export class VsCodeWebviewProtocol implements IMessenger<
   set webview(webView: vscode.Webview) {
     this._webview = webView;
     this._webviewListener?.dispose();
+    for (const disposable of this.pendingRequestDisposables) {
+      disposable.dispose();
+    }
+    this.pendingRequestDisposables.length = 0;
 
     const handleMessage = async (msg: Message): Promise<void> => {
       if (!("messageType" in msg) || !("messageId" in msg)) {
@@ -81,30 +86,30 @@ export class VsCodeWebviewProtocol implements IMessenger<
           } else {
             respond({ done: true, content: response, status: "success" });
           }
-        } catch (e: any) {
-          let message = e.message;
-          respond({ done: true, error: message, status: "error" });
-
+        } catch (e) {
+          const error = e instanceof Error ? e : new Error(String(e));
+          const cause = (error as Error & { cause?: unknown }).cause;
           const stringified = JSON.stringify({ msg }, null, 2);
           console.error(
-            `Error handling webview message: ${stringified}\n\n${e}`,
+            `Error handling webview message: ${stringified}\n\n${error}`,
           );
+
+          let message = error.message;
+          if (isConnectTimeoutError(cause)) {
+            message = `接続がタイムアウトしました。接続に時間がかかる場合は、configで"requestOptions": { "timeout": 10000 }を設定してタイムアウト時間を延長できます。詳細な設定リファレンスはこちらです:https://docs.continue.dev/reference/config`;
+          } else if (isEconnrefused(cause)) {
+            message = `接続が拒否されました。指定されたURLでサーバーが実行されていない可能性があります。独自のサーバーを使用している場合は、config.jsonで"apiBase"パラメータを設定する必要があるかもしれません。例えば、こちらのようにOpenAI互換サーバーをセットアップできます:https://docs.continue.dev/reference/Model%20Providers/openai#openai-compatible-servers--apis`;
+          } else if (isErrorLike(cause)) {
+            message = `リクエストが"${cause.name}":"${cause.message}"で失敗しました。Continueの設定で問題が発生している場合は、トラブルシューティングガイドを参照してください。`;
+          }
+
+          respond({ done: true, error: message, status: "error" });
 
           if (
             stringified.includes("llm/streamChat") ||
             stringified.includes("chatDescriber/describe")
           ) {
             return;
-          }
-
-          if (e.cause) {
-            if (e.cause.name === "ConnectTimeoutError") {
-              message = `接続がタイムアウトしました。接続に時間がかかる場合は、configで"requestOptions": { "timeout": 10000 }を設定してタイムアウト時間を延長できます。詳細な設定リファレンスはこちらです:https://docs.continue.dev/reference/config`;
-            } else if (e.cause.code === "ECONNREFUSED") {
-              message = `接続が拒否されました。指定されたURLでサーバーが実行されていない可能性があります。独自のサーバーを使用している場合は、config.jsonで"apiBase"パラメータを設定する必要があるかもしれません。例えば、こちらのようにOpenAI互換サーバーをセットアップできます:https://docs.continue.dev/reference/Model%20Providers/openai#openai-compatible-servers--apis`;
-            } else {
-              message = `リクエストが"${e.cause.name}":"${e.cause.message}"で失敗しました。Continueの設定で問題が発生している場合は、トラブルシューティングガイドを参照してください。`;
-            }
           }
         }
       }
@@ -116,14 +121,14 @@ export class VsCodeWebviewProtocol implements IMessenger<
   constructor() {}
 
   invoke<T extends keyof FromWebviewProtocol>(
-    messageType: T,
-    data: FromWebviewProtocol[T][0],
-    messageId?: string,
+    _messageType: T,
+    _data: FromWebviewProtocol[T][0],
+    _messageId?: string,
   ): FromWebviewProtocol[T][1] {
     throw new Error("Method not implemented.");
   }
 
-  onError(handler: (message: Message, error: Error) => void): void {
+  onError(_handler: (message: Message, error: Error) => void): void {
     throw new Error("Method not implemented.");
   }
 
@@ -150,19 +155,60 @@ export class VsCodeWebviewProtocol implements IMessenger<
 
         this.send(messageType, data, messageId);
 
-        if (this.webview) {
-          const disposable = this.webview.onDidReceiveMessage(
-            (msg: Message<ToWebviewProtocol[T][1]>) => {
-              if (msg.messageId === messageId) {
-                resolve(msg.data);
-                disposable?.dispose();
-              }
-            },
-          );
-        } else if (!retry) {
-          resolve(undefined);
+        if (!this.webview) {
+          if (!retry) {
+            resolve(undefined);
+          }
+          return;
         }
+
+        let settled = false;
+        let disposable: vscode.Disposable | undefined;
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+
+        const cleanup = () => {
+          disposable?.dispose();
+          if (timeout !== undefined) {
+            clearTimeout(timeout);
+          }
+          if (disposable) {
+            const index = this.pendingRequestDisposables.indexOf(disposable);
+            if (index >= 0) {
+              this.pendingRequestDisposables.splice(index, 1);
+            }
+          }
+        };
+        const settle = (value: ToWebviewProtocol[T][1] | undefined) => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          cleanup();
+          resolve(value);
+        };
+
+        disposable = this.webview.onDidReceiveMessage(
+          (msg: Message<ToWebviewProtocol[T][1]>) => {
+            if (msg.messageId === messageId) {
+              settle(msg.data);
+            }
+          },
+        );
+        this.pendingRequestDisposables.push(disposable);
+        timeout = setTimeout(() => settle(undefined), 30_000);
       })();
     });
   }
+}
+
+function isErrorLike(value: unknown): value is Error {
+  return value instanceof Error;
+}
+
+function isConnectTimeoutError(value: unknown): value is Error {
+  return isErrorLike(value) && value.name === "ConnectTimeoutError";
+}
+
+function isEconnrefused(value: unknown): value is Error & { code: string } {
+  return isErrorLike(value) && "code" in value && value.code === "ECONNREFUSED";
 }

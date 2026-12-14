@@ -1,40 +1,47 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToWebviewProtocol } from "core/protocol/index.js";
 import type { Message } from "core/protocol/messenger";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 
 export function useWebviewListener<T extends keyof ToWebviewProtocol>(
   messageType: T,
   handler: (data: ToWebviewProtocol[T][0]) => Promise<ToWebviewProtocol[T][1]>,
-  dependencies?: any[],
+  _dependencies?: unknown[],
   skip?: boolean,
 ) {
   const ideMessenger = useContext(IdeMessengerContext);
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
 
-  useEffect(
-    () => {
-      let listener: (event: {
-        data: Message<ToWebviewProtocol[T][0]>;
-      }) => Promise<void>;
+  useEffect(() => {
+    if (skip) {
+      return;
+    }
 
-      if (!skip) {
-        listener = async (event) => {
-          if (event.data.messageType === messageType) {
-            const result = await handler(event.data.data);
-            ideMessenger.respond(messageType, result, event.data.messageId);
-          }
-        };
-
-        window.addEventListener("message", listener);
+    const listener = async (event: {
+      data: Message<ToWebviewProtocol[T][0]>;
+    }) => {
+      if (event.data.messageType !== messageType) {
+        return;
       }
 
-      return () => {
-        if (listener) {
-          window.removeEventListener("message", listener);
-        }
-      };
-    },
-    dependencies ? [...dependencies, skip, ideMessenger] : [skip, ideMessenger],
-  );
+      try {
+        const result = await handlerRef.current(event.data.data);
+        ideMessenger.respond(messageType, result, event.data.messageId);
+      } catch (error) {
+        console.error(`Error handling webview message: ${messageType}`, error);
+        ideMessenger.respond(
+          messageType,
+          undefined as unknown as ToWebviewProtocol[T][1],
+          event.data.messageId,
+        );
+      }
+    };
+
+    window.addEventListener("message", listener);
+    return () => {
+      window.removeEventListener("message", listener);
+    };
+  }, [skip, ideMessenger]);
 }

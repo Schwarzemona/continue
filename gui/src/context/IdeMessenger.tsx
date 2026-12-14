@@ -17,11 +17,11 @@ import { createContext } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { MessageIde } from "./MessageIde";
 
-interface vscode {
-  postMessage(message: any): vscode;
+interface VsCodeApi {
+  postMessage(message: Message): void;
 }
 
-declare const vscode: any;
+declare const vscode: VsCodeApi | undefined;
 
 export interface IIdeMessenger {
   post<T extends keyof FromWebviewProtocol>(
@@ -78,7 +78,7 @@ export class IdeMessenger implements IIdeMessenger {
 
   private _postToIde(
     messageType: string,
-    data: any,
+    data: unknown,
     messageId: string = uuidv4(),
   ) {
     if (typeof vscode === "undefined") {
@@ -139,19 +139,42 @@ export class IdeMessenger implements IIdeMessenger {
     const messageId = uuidv4();
 
     return new Promise((resolve) => {
-      const handler = (event: any) => {
-        if (event.data.messageId === messageId) {
-          window.removeEventListener("message", handler);
-          signal?.removeEventListener("abort", handleAbort);
-          resolve(event.data.data as WebviewSingleMessage<T>);
+      let settled = false;
+
+      const handler = (event: MessageEvent) => {
+        const msg = event.data as { messageId?: string; data?: unknown };
+        if (msg?.messageId === messageId) {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          cleanup();
+          resolve(msg.data as WebviewSingleMessage<T>);
         }
       };
-      window.addEventListener("message", handler);
 
       const handleAbort = () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
         this.post("abort", undefined, messageId);
+        cleanup();
+        resolve({ done: true, status: "error", error: "Request aborted" });
       };
+
+      const cleanup = () => {
+        window.removeEventListener("message", handler);
+        signal?.removeEventListener("abort", handleAbort);
+      };
+
+      window.addEventListener("message", handler);
       signal?.addEventListener("abort", handleAbort);
+
+      if (signal?.aborted) {
+        handleAbort();
+        return;
+      }
 
       this.post(messageType, data, messageId);
     });
@@ -175,54 +198,81 @@ export class IdeMessenger implements IIdeMessenger {
   > {
     const messageId = uuidv4();
 
-    this.post(messageType, data, messageId);
+    if (cancelToken?.aborted) {
+      this.post("abort", undefined, messageId);
+      return undefined;
+    }
 
     const buffer: GeneratorYieldType<FromWebviewProtocol[T][1]>[] = [];
     let index = 0;
     let done = false;
+    let aborted = false;
+    let error: string | null = null;
     let returnVal: GeneratorReturnType<FromWebviewProtocol[T][1]> | undefined =
       undefined;
-    let error: string | null = null;
+    let notify: (() => void) | undefined;
 
-    // This handler receieves individual WebviewMessengerResults
-    // And pushes them to buffer
-    const handler = (event: {
-      data: Message<WebviewProtocolGeneratorMessage<T>>;
-    }) => {
-      if (event.data.messageId === messageId) {
-        const responseData = event.data.data;
-        if ("error" in responseData) {
-          error = responseData.error;
-          return;
-          // throw new Error(responseData.error);
-        }
-        if (responseData.done) {
-          window.removeEventListener("message", handler);
-          done = true;
-          returnVal = responseData.content;
-        } else {
-          buffer.push(responseData.content);
-        }
-      }
+    const wake = () => {
+      const resolve = notify;
+      notify = undefined;
+      resolve?.();
     };
-    window.addEventListener("message", handler);
+
+    const handler = (event: MessageEvent) => {
+      const msg = event.data as Message<WebviewProtocolGeneratorMessage<T>>;
+      if (msg?.messageId !== messageId) {
+        return;
+      }
+
+      const responseData = msg.data;
+      if ("error" in responseData) {
+        error = responseData.error;
+        cleanup();
+        wake();
+        return;
+      }
+
+      if (responseData.done) {
+        done = true;
+        returnVal = responseData.content;
+        cleanup();
+        wake();
+        return;
+      }
+
+      buffer.push(responseData.content);
+      wake();
+    };
 
     const handleAbort = () => {
+      if (aborted) {
+        return;
+      }
+      aborted = true;
       this.post("abort", undefined, messageId);
+      wake();
     };
+
+    const cleanup = () => {
+      window.removeEventListener("message", handler);
+      cancelToken?.removeEventListener("abort", handleAbort);
+    };
+
+    window.addEventListener("message", handler);
     cancelToken?.addEventListener("abort", handleAbort);
+    this.post(messageType, data, messageId);
 
     try {
-      while (!done) {
-        if (error) {
-          throw new Error(error);
-        }
+      while (!done && !aborted && !error) {
         if (buffer.length > index) {
           const chunks = buffer.slice(index);
           index = buffer.length;
           yield chunks;
+          continue;
         }
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await new Promise<void>((resolve) => {
+          notify = resolve;
+        });
       }
 
       if (buffer.length > index) {
@@ -230,14 +280,13 @@ export class IdeMessenger implements IIdeMessenger {
         yield chunks;
       }
 
-      if (!returnVal) {
-        return undefined;
+      if (error) {
+        throw new Error(error);
       }
+
       return returnVal;
-    } catch (e) {
-      throw e;
     } finally {
-      cancelToken?.removeEventListener("abort", handleAbort);
+      cleanup();
     }
   }
 
