@@ -35,7 +35,7 @@ export class DownloadYamlExtensionCodeLensProvider
       const codeLens: vscode.CodeLens = {
         range: new vscode.Range(0, 0, 0, 0),
         command: {
-          title: "IntelliSense用のYAML拡張機能をダウンロード",
+          title: "Red Hat YAML拡張機能をダウンロード",
           command: "workbench.extensions.installExtension",
           arguments: ["redhat.vscode-yaml"],
         },
