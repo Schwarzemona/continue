@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useDispatch } from "react-redux";
 import AddDocsDialog from "../../../components/dialogs/AddDocsDialog";
-import { Card } from "../../../components/ui";
+import { Card } from "../../../components/ui/Card";
 import { setDialogMessage, setShowDialog } from "../../../redux/slices/uiSlice";
 import { ConfigHeader } from "../components/ConfigHeader";
 import DocsIndexingStatuses from "./docs/DocsSection";

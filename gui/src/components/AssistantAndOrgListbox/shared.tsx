@@ -10,7 +10,7 @@ import styled from "styled-components";
 import { lightGray } from "..";
 import { cn } from "../../util/cn";
 import { ToolTip } from "../gui/Tooltip";
-import { useFontSize } from "../ui";
+import { useFontSize } from "../ui/font";
 
 export const OptionDiv = styled.div<{
   isDisabled?: boolean;

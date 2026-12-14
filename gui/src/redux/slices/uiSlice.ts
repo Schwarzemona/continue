@@ -4,10 +4,8 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { ReasoningEffort, RuleWithSource, Tool } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import type { JSX } from "react";
-import {
-  defaultOnboardingCardState,
-  OnboardingCardState,
-} from "../../components/OnboardingCard";
+import { OnboardingCardState } from "../../components/OnboardingCard/OnboardingCard";
+import { defaultOnboardingCardState } from "../../components/OnboardingCard/utils";
 import { getLocalStorage, LocalStorageKey } from "../../util/localStorage";
 
 export type RulePolicy = "on" | "off";

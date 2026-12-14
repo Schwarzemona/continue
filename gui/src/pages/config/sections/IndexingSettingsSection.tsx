@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { BrowserSerializedContinueConfig } from "core";
-import { Card } from "../../../components/ui";
+import { Card } from "../../../components/ui/Card";
 import { useAppSelector } from "../../../redux/hooks";
 import { ConfigHeader } from "../components/ConfigHeader";
-import IndexingProgress from "../features/indexing";
+import IndexingProgress from "../features/indexing/IndexingProgress";
 import { DocsSection } from "./DocsSection";
 
 function CodebaseSubSection() {

@@ -50,9 +50,7 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/naming-convention": "off",
       "@typescript-eslint/no-floating-promises": "warn",
-      // 既存の barrel ファイル群は未整理のため、error から warn に緩和している。
-      // 整理が進んだら error に戻す。
-      "no-barrel-files/no-barrel-files": "warn",
+      "no-barrel-files/no-barrel-files": "error",
     },
   },
   {

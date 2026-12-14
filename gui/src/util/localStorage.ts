@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { JSONContent } from "@tiptap/react";
-import { OnboardingStatus } from "../components/OnboardingCard";
+import { OnboardingStatus } from "../components/OnboardingCard/utils";
 
 type LocalStorageTypes = {
   isExploreDialogOpen: boolean;

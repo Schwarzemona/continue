@@ -12,7 +12,7 @@ import {
   ListboxButton,
   ListboxOption,
   ListboxOptions,
-} from "../../../components/ui";
+} from "../../../components/ui/Listbox";
 
 interface BaseUserSettingProps {
   title: string;

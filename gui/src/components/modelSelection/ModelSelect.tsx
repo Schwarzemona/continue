@@ -15,15 +15,15 @@ import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
 import { updateSelectedModelByRole } from "../../redux/thunks/updateSelectedModelByRole";
 import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
 import { CONFIG_ROUTES } from "../../util/navigation";
+import { Button } from "../ui/Button";
+import { Divider } from "../ui/Divider";
 import {
-  Button,
   Listbox,
   ListboxButton,
   ListboxOption,
   ListboxOptions,
-  useFontSize,
-} from "../ui";
-import { Divider } from "../ui/Divider";
+} from "../ui/Listbox";
+import { useFontSize } from "../ui/font";
 
 interface ModelOptionProps {
   option: Option;

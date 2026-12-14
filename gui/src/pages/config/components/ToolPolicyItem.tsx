@@ -16,7 +16,7 @@ import {
   ListboxButton,
   ListboxOption,
   ListboxOptions,
-} from "../../../components/ui";
+} from "../../../components/ui/Listbox";
 import { useFontSize } from "../../../components/ui/font";
 import { useAppSelector } from "../../../redux/hooks";
 import { addTool, setToolPolicy } from "../../../redux/slices/uiSlice";

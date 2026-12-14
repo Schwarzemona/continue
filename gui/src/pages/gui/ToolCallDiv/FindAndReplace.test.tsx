@@ -16,10 +16,6 @@ vi.mock("../../../redux/hooks", () => ({
   useAppSelector: vi.fn(),
 }));
 
-vi.mock("../../../components/ui", () => ({
-  useFontSize: () => 14,
-}));
-
 vi.mock("core/edit/searchAndReplace/performReplace", () => ({
   executeFindAndReplace: vi.fn(),
 }));

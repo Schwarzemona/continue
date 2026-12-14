@@ -12,8 +12,8 @@ import {
   ListboxButton,
   ListboxOption,
   ListboxOptions,
-  useFontSize,
-} from "../../ui";
+} from "../../ui/Listbox";
+import { useFontSize } from "../../ui/font";
 
 /**
  * 推論強度の選択。対応する強度の一覧は provider 単位で決まるため、

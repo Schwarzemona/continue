@@ -9,7 +9,7 @@ import styled from "styled-components";
 import { getFontSize } from "../../../util";
 import StyledMarkdownPreview from "../../StyledMarkdownPreview";
 import { ThinkingSpinner } from "../../ThinkingSpinner";
-import { Button } from "../../ui";
+import { Button } from "../../ui/Button";
 
 const MarkdownWrapper = styled.div`
   & > div > *:first-child {

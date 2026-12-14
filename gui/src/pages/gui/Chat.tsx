@@ -29,9 +29,9 @@ import { NewSessionButton } from "../../components/mainInput/belowMainInput/NewS
 import ThinkingBlockPeek from "../../components/mainInput/belowMainInput/ThinkingBlockPeek";
 import ContinueInputBox from "../../components/mainInput/ContinueInputBox";
 import InlineErrorMessage from "../../components/mainInput/InlineErrorMessage";
-import { useOnboardingCard } from "../../components/OnboardingCard";
-import StepContainer from "../../components/StepContainer";
+import { useOnboardingCard } from "../../components/OnboardingCard/hooks/useOnboardingCard";
 import ConversationSummary from "../../components/StepContainer/ConversationSummary";
+import StepContainer from "../../components/StepContainer/StepContainer";
 import { TabBar } from "../../components/TabBar/TabBar";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useWebviewListener } from "../../hooks/useWebviewListener";

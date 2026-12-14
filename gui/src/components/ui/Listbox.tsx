@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
   ListboxButton as HLButton,
+  Listbox as HLListbox,
   ListboxOption as HLOption,
   ListboxOptions as HLOptions,
-  Listbox,
 } from "@headlessui/react";
 import * as React from "react";
 import { defaultBorderRadius, vscCommandCenterInactiveBorder } from "..";
@@ -87,5 +87,7 @@ const ListboxOption = React.forwardRef<HTMLLIElement, ListboxOptionProps>(
     );
   },
 );
+
+const Listbox = HLListbox;
 
 export { Listbox, ListboxButton, ListboxOption, ListboxOptions };

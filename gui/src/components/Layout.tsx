@@ -17,8 +17,9 @@ import { fontSize, isMetaEquivalentKeyPressed } from "../util";
 import { ROUTES } from "../util/navigation";
 import { FatalErrorIndicator } from "./config/FatalErrorNotice";
 import TextDialog from "./dialogs";
-import { useMainEditor } from "./mainInput/TipTapEditor";
-import { isNewUserOnboarding, useOnboardingCard } from "./OnboardingCard";
+import { useMainEditor } from "./mainInput/TipTapEditor/MainEditorProvider";
+import { useOnboardingCard } from "./OnboardingCard/hooks/useOnboardingCard";
+import { isNewUserOnboarding } from "./OnboardingCard/utils";
 
 const LayoutTopDiv = styled(CustomScrollbarDiv)`
   height: 100%;
