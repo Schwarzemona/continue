@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { SlashCommandDescWithSource } from "core";
 import { beforeEach, describe, it, vi } from "vitest";
 import type { MockResponseHandler } from "../../../../context/MockIdeMessenger";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ModelDescription, RuleMetadata } from "core";
 import { DEFAULT_SYSTEM_MESSAGES_URL } from "core/llm/defaultSystemMessages";
 import { useContext } from "react";

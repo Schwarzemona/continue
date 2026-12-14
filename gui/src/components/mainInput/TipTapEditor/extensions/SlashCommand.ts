@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Adapted from SlashCommand extension (@tiptap/extension-mention/src/mention.ts)
 
 import { Node } from "@tiptap/core";

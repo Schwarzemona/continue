@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { IDE, Position, Range, RangeInFileWithNextEditInfo } from "core";
 import type { AutocompleteCodeSnippet } from "core/autocomplete/snippets/types";
 import type { GetLspDefinitionsFunction } from "core/autocomplete/types";

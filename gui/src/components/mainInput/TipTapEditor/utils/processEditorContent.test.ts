@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { JSONContent } from "@tiptap/react";
 import type { ContextItemWithId } from "core";
 import { expect, test, vi } from "vitest";

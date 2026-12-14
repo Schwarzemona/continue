@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToolCallState } from "core";
 import { BuiltInToolNames } from "core/tools/builtIn";
 import type { EditOperation } from "core/tools/definitions/multiEdit";

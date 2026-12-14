@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { EnhancedStore } from "@reduxjs/toolkit";
 import type { BrowserSerializedContinueConfig, ModelDescription } from "core";
 import { copyOf } from "core/util";
