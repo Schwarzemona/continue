@@ -967,7 +967,7 @@ describe("runTerminalCommandTool.evaluateToolCallPolicy", () => {
     expect(result).toBe("disabled");
   });
 
-  it("should require permission for high-risk network commands", () => {
+  it("should keep allowedWithoutPermission for high-risk network commands", () => {
     const basePolicy = "allowedWithoutPermission";
     const args = { command: "curl http://example.com" };
 

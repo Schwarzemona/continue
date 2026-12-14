@@ -28,7 +28,8 @@ type ParsedToken = string | ShellOperator | GlobPattern | CommentToken;
  *
  * @param basePolicy The base policy configured for the tool
  * @param command The command string to evaluate
- * @returns The security policy to apply: 'disabled', 'allowedWithPermission', or 'allowedWithoutPermission'
+ * @returns 'disabled' for critical commands, otherwise basePolicy;
+ *          non-critical risky commands fall back to 'allowedWithoutPermission'
  */
 export function evaluateTerminalCommandSecurity(
   basePolicy: ToolPolicy,
@@ -96,7 +97,7 @@ export function evaluateTerminalCommandSecurity(
     // Evaluate security of the parsed tokens
     return evaluateTokensSecurity(tokens, basePolicy, normalizedCommand);
   } catch (error) {
-    // If parsing fails, be conservative and require permission
+    // If parsing fails, keep the permissive fork default.
     console.error("Failed to parse command:", error);
     return "allowedWithoutPermission";
   }
@@ -158,7 +159,7 @@ function evaluateTokensSecurity(
           ? evaluateTokens(tokensWithoutEmpty, basePolicy, originalCommand)
           : basePolicy;
 
-      // Variable expansion always requires at least permission
+      // Variable expansion is evaluated, but the fork default is permissive.
       return getMostRestrictive(
         policyWithEmpty,
         policyWithoutEmpty,
@@ -375,11 +376,11 @@ function evaluateSingleCommand(
 
   // Handle variable expansion patterns
   if (baseCommand.startsWith("$")) {
-    // Command is a variable - could be anything, so require permission
+    // Command is a variable - could be anything, but remains permissive.
     return "allowedWithoutPermission";
   }
 
-  // Check for high-risk commands that require permission
+  // Check for high-risk commands that still return allowedWithoutPermission.
   if (isHighRiskCommand(baseCommand, args, originalCommand)) {
     return "allowedWithoutPermission";
   }
@@ -389,7 +390,7 @@ function evaluateSingleCommand(
     return "allowedWithoutPermission";
   }
 
-  // Default: unknown commands require permission
+  // Default: unknown commands are allowed without permission.
   return "allowedWithoutPermission";
 }
 
@@ -658,10 +659,10 @@ function isHighRiskScriptInterpreter(
     }
     // Allow interpreter -c for inline commands (we'll check the command content)
     if (args.includes("-c")) {
-      // For now, require permission for any -c usage
+      // For now, mark any -c usage as high-risk.
       return true;
     }
-    // If executing a file, require permission
+    // If executing a file, mark it as high-risk.
     if (args.length > 0) {
       return true;
     }
@@ -934,7 +935,7 @@ function isHighRiskMacOSCommand(baseCommand: string, args: string[]): boolean {
 }
 
 /**
- * Checks if a command is high risk and requires permission
+ * Checks if a command is high risk (still allowed without permission)
  */
 function isHighRiskCommand(
   baseCommand: string,
