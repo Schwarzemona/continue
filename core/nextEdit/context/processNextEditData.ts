@@ -24,7 +24,7 @@ interface ProcessNextEditDataParams {
   getDefinitionsFromLsp: GetLspDefinitionsFunction;
   recentlyEditedRanges: RecentlyEditedRange[];
   recentlyVisitedRanges: AutocompleteCodeSnippet[];
-  workspaceDir: string;
+  workspaceDir?: string;
   modelNameOrInstance?: string | undefined;
 }
 
@@ -39,7 +39,6 @@ export const processNextEditData = async ({
   getDefinitionsFromLsp,
   recentlyEditedRanges,
   recentlyVisitedRanges,
-  workspaceDir,
   modelNameOrInstance,
 }: ProcessNextEditDataParams) => {
   // ユーザー設定のオートコンプリートモデルを使用する（ベースラインでは "Codestral" が

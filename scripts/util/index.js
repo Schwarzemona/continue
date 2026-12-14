@@ -5,8 +5,11 @@ function execCmdSync(cmd) {
   try {
     execSync(cmd);
   } catch (err) {
-    console.error(`Error executing command '${cmd}': `, err.output.toString());
-    process.exit(1);
+    const output = Array.isArray(err.output)
+      ? err.output.filter(Boolean).join("\n")
+      : err.message;
+    console.error(`Error executing command '${cmd}': `, output);
+    throw new Error(`Command failed: ${cmd}`);
   }
 }
 

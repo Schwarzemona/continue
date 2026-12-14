@@ -1,5 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Position, RangeInFileWithNextEditInfo } from "../..";
+import { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
+import { GetLspDefinitionsFunction } from "../../autocomplete/types";
+import { ConfigHandler } from "../../config/ConfigHandler";
+import { RecentlyEditedRange } from "../types";
 import {
   BeforeAfterDiff,
   DiffFormatType,
@@ -27,6 +31,14 @@ interface FileState {
   isProcessing: boolean;
 }
 
+export interface NextEditContextData {
+  configHandler: ConfigHandler;
+  getDefsFromLspFunction: GetLspDefinitionsFunction;
+  recentlyEditedRanges: RecentlyEditedRange[];
+  recentlyVisitedRanges: AutocompleteCodeSnippet[];
+  workspaceDir?: string;
+}
+
 export interface EditClusterConfig {
   deltaT: number; // Time threshold in seconds; if exceeded, a new cluster is created
   deltaL: number; // Line threshold; if the user jumps more than this many lines, a new cluster is created
@@ -39,6 +51,7 @@ export interface EditClusterConfig {
 export class EditAggregator {
   private fileStates: Map<string, FileState> = new Map();
   public config: EditClusterConfig;
+  public latestContextData?: NextEditContextData;
   private previousEditFinalCursorPosition: Position;
   private lastProcessedFilePath: string | null = null;
   public onComparisonFinalized: (

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-const { exec } = require("child_process");
+const { spawnSync } = require("child_process");
 const fs = require("fs");
 
 const version = JSON.parse(
@@ -27,11 +27,14 @@ if (target) {
   command += ` --target ${target}`;
 }
 
-exec(command, (error) => {
-  if (error) {
-    throw error;
+const result = spawnSync(command, { stdio: "inherit", shell: true });
+if (result.status !== 0) {
+  if (result.signal) {
+    process.kill(process.pid, result.signal);
   }
-  console.log(
-    `vsce package completed - extension created at extensions/vscode/build/sukedachi-${version}.vsix`,
-  );
-});
+  process.exit(result.status ?? 1);
+}
+
+console.log(
+  `vsce package completed - extension created at extensions/vscode/build/sukedachi-${version}.vsix`,
+);

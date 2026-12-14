@@ -989,8 +989,7 @@ export class Core {
         data.actions.length > 0 ? data.actions[0].workspaceDir : undefined;
 
       // Store the latest context data
-      const instance = EditAggregator.getInstance();
-      (instance as any).latestContextData = {
+      EditAggregator.getInstance().latestContextData = {
         configHandler: data.configHandler,
         getDefsFromLspFunction: data.getDefsFromLspFunction,
         recentlyEditedRanges: data.recentlyEditedRanges,
