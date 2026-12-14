@@ -30,5 +30,5 @@ export const countLinesTool: Tool = {
     prefix: `ファイルの総行数を知るには、${BuiltInToolNames.CountLines} ツールを使用してください。例:`,
     exampleArgs: [["filepath", "path/to/the_file.ts"]],
   },
-  toolCallIcon: "ListOrderedIcon",
+  toolCallIcon: "NumberedListIcon",
 };

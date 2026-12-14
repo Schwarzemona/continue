@@ -208,7 +208,7 @@ export function HelpSection() {
         <div>
           <h3 className="mb-3 font-medium">ショートカット</h3>
           <Card className="p-0!">
-            <div className="overflow-hidden rounded-md border border-gray-600">
+            <div className="overflow-hidden rounded-md">
               {shortcuts.map((shortcut, i) => {
                 return (
                   <KeyboardShortcut
