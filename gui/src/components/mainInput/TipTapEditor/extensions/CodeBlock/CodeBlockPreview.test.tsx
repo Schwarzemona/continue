@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { screen } from "@testing-library/react";
-import { NodeViewProps } from "@tiptap/react";
-import { ContextItemWithId } from "core";
+import type { NodeViewProps } from "@tiptap/react";
+import type { ContextItemWithId } from "core";
 import { beforeEach, describe, it, vi } from "vitest";
 import { renderWithProviders } from "../../../../../util/test/render";
 import { CodeBlockPreview } from "./CodeBlockPreview";

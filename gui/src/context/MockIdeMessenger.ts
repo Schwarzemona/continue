@@ -1,18 +1,18 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatMessage, IDE, PromptLog } from "core";
-import {
+import type { ChatMessage, IDE, PromptLog } from "core";
+import type {
   FromWebviewProtocol,
   ToCoreProtocol,
   ToWebviewProtocol,
 } from "core/protocol";
-import { Message } from "core/protocol/messenger";
-import { MessageIde } from "core/protocol/messenger/messageIde";
-import {
+import type { Message } from "core/protocol/messenger";
+import type {
   GeneratorReturnType,
   GeneratorYieldType,
   WebviewSingleProtocolMessage,
 } from "core/protocol/util";
-import { IIdeMessenger } from "./IdeMessenger";
+import type { IIdeMessenger } from "./IdeMessenger";
+import { MessageIde } from "./MessageIde";
 
 type MockResponses = Partial<{
   [K in keyof FromWebviewProtocol]: FromWebviewProtocol[K][1];

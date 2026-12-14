@@ -3,7 +3,7 @@ import { EXTENSION_NAME } from "core/util/constants";
 // @ts-ignore
 import * as vscode from "vscode";
 
-import { DiffChar, DiffLine } from "core";
+import type { DiffChar, DiffLine } from "core";
 import { CodeRenderer } from "core/codeRenderer/CodeRenderer";
 import { myersCharDiff } from "core/diff/myers";
 import { getOffsetPositionAtLastNewLine } from "core/nextEdit/diff/diff";

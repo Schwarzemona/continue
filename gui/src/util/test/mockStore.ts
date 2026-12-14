@@ -20,7 +20,7 @@ import sessionReducer, {
 } from "../../redux/slices/sessionSlice";
 import tabsReducer, { INITIAL_TABS_STATE } from "../../redux/slices/tabsSlice";
 import uiReducer, { DEFAULT_UI_SLICE } from "../../redux/slices/uiSlice";
-import { RootState } from "../../redux/store";
+import type { RootState } from "../../redux/store";
 
 // TODO remove non-serializable streamAborter, causes headaches
 export const getEmptyRootState: () => RootState = () => {

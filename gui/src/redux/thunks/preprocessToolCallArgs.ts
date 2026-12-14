@@ -1,14 +1,14 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolCallState } from "core";
+import type { ToolCallState } from "core";
 import { ContinueErrorReason } from "core/util/errors";
 
-import { IIdeMessenger } from "../../context/IdeMessenger";
+import type { IIdeMessenger } from "../../context/IdeMessenger";
 import {
   errorToolCall,
   setProcessedToolCallArgs,
   updateToolCallOutput,
 } from "../slices/sessionSlice";
-import { AppThunkDispatch } from "../store";
+import type { AppThunkDispatch } from "../store";
 
 export async function preprocessToolCalls(
   dispatch: AppThunkDispatch,

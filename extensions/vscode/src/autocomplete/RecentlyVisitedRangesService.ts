@@ -1,9 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IDE } from "core";
-import {
-  AutocompleteCodeSnippet,
-  AutocompleteSnippetType,
-} from "core/autocomplete/snippets/types";
+import type { IDE } from "core";
+import type { AutocompleteCodeSnippet } from "core/autocomplete/snippets/types";
+import { AutocompleteSnippetType } from "core/autocomplete/snippets/types";
 import { isSecurityConcern } from "core/indexing/ignore";
 import { LRUCache } from "lru-cache";
 import * as vscode from "vscode";

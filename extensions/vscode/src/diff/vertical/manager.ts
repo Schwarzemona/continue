@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatMessage, DiffLine, IDE, ILLM, RuleWithSource } from "core";
+import type { ChatMessage, DiffLine, IDE, ILLM, RuleWithSource } from "core";
 import { streamDiffLines } from "core/edit/streamDiffLines";
 import { pruneLinesFromBottom, pruneLinesFromTop } from "core/llm/countTokens";
 import { getMarkdownLanguageTagForFile } from "core/util";
@@ -7,13 +7,14 @@ import * as URI from "uri-js";
 import * as vscode from "vscode";
 
 import { isFastApplyModel } from "../../apply/utils";
-import EditDecorationManager from "../../quickEdit/EditDecorationManager";
-import { VsCodeWebviewProtocol } from "../../webviewProtocol";
+import type EditDecorationManager from "../../quickEdit/EditDecorationManager";
+import type { VsCodeWebviewProtocol } from "../../webviewProtocol";
 
 import { myersDiff } from "core/diff/myers";
 import { ApplyAbortManager } from "core/edit/applyAbortManager";
 import { getLastNPathParts } from "core/util/uri";
-import { VerticalDiffHandler, VerticalDiffHandlerOptions } from "./handler";
+import type { VerticalDiffHandlerOptions } from "./handler";
+import { VerticalDiffHandler } from "./handler";
 import { getFirstChangedLine } from "./util";
 
 export interface VerticalDiffCodeLens {

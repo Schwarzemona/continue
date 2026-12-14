@@ -1,13 +1,13 @@
 import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
-import { ChatMessage } from "core";
+import type { ChatMessage } from "core";
 import { renderContextItems } from "core/util/messageContent";
 import { selectCurrentToolCalls } from "../selectors/selectToolCalls";
+import type { ChatHistoryItemWithMessageId } from "../slices/sessionSlice";
 import {
-  ChatHistoryItemWithMessageId,
   resetNextCodeBlockToApplyIndex,
   streamUpdate,
 } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 import { streamNormalInput } from "./streamNormalInput";
 import { streamThunkWrapper } from "./streamThunkWrapper";
 

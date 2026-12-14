@@ -1,11 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolPolicy } from "@continuedev/terminal-security";
-import { Tool, ToolCallState } from "core";
-import { IIdeMessenger } from "../../context/IdeMessenger";
+import type { ToolPolicy } from "@continuedev/terminal-security";
+import type { Tool, ToolCallState } from "core";
+import type { IIdeMessenger } from "../../context/IdeMessenger";
 import { isEditTool } from "../../util/toolCallState";
 import { errorToolCall, updateToolCallOutput } from "../slices/sessionSlice";
-import { DEFAULT_TOOL_SETTING, ToolPolicies } from "../slices/uiSlice";
-import { AppThunkDispatch } from "../store";
+import type { ToolPolicies } from "../slices/uiSlice";
+import { DEFAULT_TOOL_SETTING } from "../slices/uiSlice";
+import type { AppThunkDispatch } from "../store";
 
 interface EvaluatedPolicy {
   policy: ToolPolicy;

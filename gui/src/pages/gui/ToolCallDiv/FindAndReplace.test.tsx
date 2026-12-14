@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ApplyState } from "core";
-import { EditOperation } from "core/tools/definitions/multiEdit";
+import type { ApplyState } from "core";
+import type { EditOperation } from "core/tools/definitions/multiEdit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FindAndReplaceDisplay } from "./FindAndReplace";
 

@@ -1,9 +1,9 @@
 import { createSelector } from "@reduxjs/toolkit";
-import {
+import type {
   ComboBoxItem,
   ComboBoxItemType,
 } from "../../components/mainInput/types";
-import { RootState } from "../store";
+import type { RootState } from "../store";
 
 export const selectSlashCommandComboBoxInputs = createSelector(
   [(state: RootState) => state.config.config.slashCommands],

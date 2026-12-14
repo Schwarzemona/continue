@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
-import { IndexingStatus, SiteIndexingConfig } from "core";
+import type { IndexingStatus, SiteIndexingConfig } from "core";
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Input, SecondaryButton } from "..";

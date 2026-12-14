@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useEffect, useRef, useState } from "react";
-import { LLMLog } from "../../hooks/useLLMLog";
+import type { LLMLog } from "../../hooks/useLLMLog";
 import ListItem from "./ListItem";
 
 export interface ListProps {

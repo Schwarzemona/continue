@@ -1,8 +1,8 @@
-import { ModelRole } from "@continuedev/config-yaml";
+import type { ModelRole } from "@continuedev/config-yaml";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { ProfileDescription } from "core/config/ProfileLifecycleManager";
+import type { ProfileDescription } from "core/config/ProfileLifecycleManager";
 import { updateConfig } from "../slices/configSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 
 export const updateSelectedModelByRole = createAsyncThunk<
   void,

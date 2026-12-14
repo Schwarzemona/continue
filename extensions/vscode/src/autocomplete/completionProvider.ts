@@ -5,19 +5,19 @@ import {
   type AutocompleteInput,
   type AutocompleteOutcome,
 } from "core/autocomplete/util/types";
-import { ConfigHandler } from "core/config/ConfigHandler";
+import type { ConfigHandler } from "core/config/ConfigHandler";
 import * as URI from "uri-js";
 import { v4 as uuidv4 } from "uuid";
 import * as vscode from "vscode";
 
-import { VsCodeIde } from "../VsCodeIde";
-import { VsCodeWebviewProtocol } from "../webviewProtocol";
+import type { VsCodeIde } from "../VsCodeIde";
+import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 
 import { checkFim } from "core/nextEdit/diff/diff";
 import { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
 import { PrefetchQueue } from "core/nextEdit/NextEditPrefetchQueue";
 import { NextEditProvider } from "core/nextEdit/NextEditProvider";
-import { NextEditOutcome } from "core/nextEdit/types";
+import type { NextEditOutcome } from "core/nextEdit/types";
 import { JumpManager } from "../activation/JumpManager";
 import { NextEditWindowManager } from "../activation/NextEditWindowManager";
 import { GhostTextAcceptanceTracker } from "./GhostTextAcceptanceTracker";

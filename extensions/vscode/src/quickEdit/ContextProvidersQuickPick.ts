@@ -1,7 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fetchwithRequestOptions } from "@continuedev/fetch";
-import { ContinueConfig, IDE } from "core";
-import { QuickPickItem, window } from "vscode";
+import type { ContinueConfig, IDE } from "core";
+import type { QuickPickItem } from "vscode";
+import { window } from "vscode";
 
 export async function getContextProviderItems({
   contextProviders,

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IDE } from "core";
+import type { IDE } from "core";
 import { walkDirs } from "core/indexing/walkDir";
 import { deduplicateArray, splitCamelCaseAndNonAlphaNumeric } from "core/util";
 // @ts-ignore

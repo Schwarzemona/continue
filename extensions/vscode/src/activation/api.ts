@@ -1,6 +1,6 @@
-import { IContextProvider } from "core";
+import type { IContextProvider } from "core";
 
-import { VsCodeExtension } from "../extension/VsCodeExtension";
+import type { VsCodeExtension } from "../extension/VsCodeExtension";
 
 export class VsCodeContinueApi {
   constructor(private readonly vscodeExtension: VsCodeExtension) {}

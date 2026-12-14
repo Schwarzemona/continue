@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
-import { ComponentType, useState } from "react";
+import type { ComponentType } from "react";
+import { useState } from "react";
 
 interface ToggleWithIconProps {
   icon?: ComponentType<React.SVGProps<SVGSVGElement>>;

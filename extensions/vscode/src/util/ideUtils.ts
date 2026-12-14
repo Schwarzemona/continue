@@ -7,9 +7,9 @@ import * as vscode from "vscode";
 
 import { threadStopped } from "../debug/debug";
 import { VsCodeExtension } from "../extension/VsCodeExtension";
-import { GitExtension, Repository } from "../otherExtensions/git";
+import type { GitExtension, Repository } from "../otherExtensions/git";
+import type { SuggestionRanges } from "../suggestions";
 import {
-  SuggestionRanges,
   acceptSuggestionCommand,
   rejectSuggestionCommand,
   showSuggestion as showSuggestionInEditor,

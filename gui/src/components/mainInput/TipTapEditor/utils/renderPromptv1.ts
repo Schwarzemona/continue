@@ -1,4 +1,4 @@
-import {
+import type {
   ContextProviderName,
   RangeInFile,
   SlashCommandDescWithSource,
@@ -6,7 +6,7 @@ import {
 import { SUPPORTED_PROMPT_CONTEXT_PROVIDERS } from "core/promptFiles";
 import { renderTemplatedString } from "core/util/handlebars/renderTemplatedString";
 import { resolveRelativePathInDir } from "core/util/ideUtils";
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 
 export async function getRenderedV1Prompt(
   ideMessenger: IIdeMessenger,

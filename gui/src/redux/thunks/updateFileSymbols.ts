@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { ChatHistoryItem, ContextItemWithId } from "core";
+import type { ChatHistoryItem, ContextItemWithId } from "core";
 import { CodeBlock } from "../../components/mainInput/TipTapEditor/extensions/CodeBlock/CodeBlock";
 import { updateFileSymbols } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 
 export function getContextItemsFromHistory(
   historyItems: ChatHistoryItem[],

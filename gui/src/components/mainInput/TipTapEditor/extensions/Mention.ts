@@ -1,7 +1,7 @@
 import { mergeAttributes, Node } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion from "@tiptap/suggestion";
-import { MentionOptions } from "./types";
+import type { MentionOptions } from "./types";
 
 export const Mention = Node.create<MentionOptions>({
   name: "mention",

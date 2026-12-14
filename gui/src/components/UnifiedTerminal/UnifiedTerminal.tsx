@@ -1,7 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
-import Anser, { AnserJsonEntry } from "anser";
-import { ToolCallState } from "core";
+import type { AnserJsonEntry } from "anser";
+import Anser from "anser";
+import type { ToolCallState } from "core";
 import { escapeCarriageReturn } from "escape-carriage";
 import type { JSX } from "react";
 import { useMemo, useState } from "react";

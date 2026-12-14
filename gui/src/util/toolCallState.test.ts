@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolCallDelta, ToolCallState } from "core";
+import type { ToolCallDelta, ToolCallState } from "core";
 import { addToolCallDeltaToState } from "./toolCallState";
 
 describe("addToolCallDeltaToState", () => {

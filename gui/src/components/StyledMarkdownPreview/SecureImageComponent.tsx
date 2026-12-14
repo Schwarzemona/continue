@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import styled from "styled-components";
 import {
   lightGray,

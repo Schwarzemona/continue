@@ -16,11 +16,12 @@ import {
   fetchProviderModels,
   initializeDynamicModels,
 } from "../pages/AddNewModel/configs/fetchProviderModels";
-import { DisplayInfo, ModelPackage } from "../pages/AddNewModel/configs/models";
-import {
-  ProviderInfo,
-  providers,
-} from "../pages/AddNewModel/configs/providers";
+import type {
+  DisplayInfo,
+  ModelPackage,
+} from "../pages/AddNewModel/configs/models";
+import type { ProviderInfo } from "../pages/AddNewModel/configs/providers";
+import { providers } from "../pages/AddNewModel/configs/providers";
 
 interface AddModelFormProps {
   onDone: () => void;

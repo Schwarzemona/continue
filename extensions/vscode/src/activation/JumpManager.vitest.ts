@@ -1,9 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { NextEditProvider } from "core/nextEdit/NextEditProvider";
-import { NextEditOutcome } from "core/nextEdit/types";
+import type { NextEditOutcome } from "core/nextEdit/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as vscode from "vscode";
-import { CompletionDataForAfterJump, JumpManager } from "./JumpManager";
+import type { CompletionDataForAfterJump } from "./JumpManager";
+import { JumpManager } from "./JumpManager";
 
 // Mock VSCode API
 vi.mock("vscode", () => {

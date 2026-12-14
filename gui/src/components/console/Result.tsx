@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { LLMResult } from "../../hooks/useLLMLog";
+import type { LLMResult } from "../../hooks/useLLMLog";
 import { renderMessage } from "./Message";
 
 interface ResultProps {

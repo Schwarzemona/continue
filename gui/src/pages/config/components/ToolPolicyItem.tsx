@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolPolicy } from "@continuedev/terminal-security";
+import type { ToolPolicy } from "@continuedev/terminal-security";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
   InformationCircleIcon,
 } from "@heroicons/react/24/outline";
-import { Tool } from "core";
+import type { Tool } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";

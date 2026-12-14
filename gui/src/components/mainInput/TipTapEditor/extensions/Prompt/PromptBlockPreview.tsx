@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChatBubbleLeftIcon } from "@heroicons/react/24/outline";
-import { NodeViewProps } from "@tiptap/react";
+import type { NodeViewProps } from "@tiptap/react";
 import { useContext } from "react";
 import { IdeMessengerContext } from "../../../../../context/IdeMessenger";
 import { ExpandableToolbarPreview } from "../../components/ExpandableToolbarPreview";
 import { NodeViewWrapper } from "../../components/NodeViewWrapper";
-import { PromptBlockAttributes } from "./PromptBlock";
+import type { PromptBlockAttributes } from "./PromptBlock";
 
 /**
  * Component for prompt blocks in the Tiptap editor

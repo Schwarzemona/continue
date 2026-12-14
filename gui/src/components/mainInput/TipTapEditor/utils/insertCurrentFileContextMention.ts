@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor } from "@tiptap/core";
-import { ContextProviderDescription } from "core";
+import type { Editor } from "@tiptap/core";
+import type { ContextProviderDescription } from "core";
 import { Mention } from "../extensions/Mention";
 
 function isEditorContentEmpty(editor: Editor): boolean {

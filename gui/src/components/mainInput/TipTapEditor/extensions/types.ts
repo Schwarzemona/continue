@@ -1,5 +1,5 @@
-import { DOMOutputSpec, Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { SuggestionOptions } from "@tiptap/suggestion";
+import type { DOMOutputSpec, Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { SuggestionOptions } from "@tiptap/suggestion";
 
 export type MentionOptions = {
   HTMLAttributes: Record<string, any>;

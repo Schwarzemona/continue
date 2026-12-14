@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolCallState, ToolStatus } from "core";
-import { ChatHistoryItemWithMessageId } from "../slices/sessionSlice";
-import { RootState } from "../store";
+import type { ToolCallState, ToolStatus } from "core";
+import type { ChatHistoryItemWithMessageId } from "../slices/sessionSlice";
+import type { RootState } from "../store";
 
 /**
  * Checks if there are any current tool calls in the most recent assistant message.

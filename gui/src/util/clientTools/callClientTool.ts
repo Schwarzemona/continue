@@ -1,8 +1,8 @@
-import { ContextItem, ToolCallState } from "core";
+import type { ContextItem, ToolCallState } from "core";
 import { BuiltInToolNames } from "core/tools/builtIn";
 import { ContinueError, ContinueErrorReason } from "core/util/errors";
-import { IIdeMessenger } from "../../context/IdeMessenger";
-import { AppThunkDispatch, RootState } from "../../redux/store";
+import type { IIdeMessenger } from "../../context/IdeMessenger";
+import type { AppThunkDispatch, RootState } from "../../redux/store";
 import { editToolImpl } from "./editImpl";
 import { multiEditImpl } from "./multiEditImpl";
 import { singleFindAndReplaceImpl } from "./singleFindAndReplaceImpl";

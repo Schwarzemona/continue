@@ -1,5 +1,6 @@
 import { defaultBorderRadius } from "..";
-import { MODEL_PROVIDER_TAG_COLORS, ModelProviderTags } from "./utils";
+import type { ModelProviderTags } from "./utils";
+import { MODEL_PROVIDER_TAG_COLORS } from "./utils";
 
 export interface ModelProviderTagProps {
   tag: ModelProviderTags;

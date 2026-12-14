@@ -1,8 +1,6 @@
-import {
-  NodeViewWrapper as TiptapNodeViewWrapper,
-  NodeViewWrapperProps as TiptapNodeViewWrapperProps,
-} from "@tiptap/react";
-import React from "react";
+import type { NodeViewWrapperProps as TiptapNodeViewWrapperProps } from "@tiptap/react";
+import { NodeViewWrapper as TiptapNodeViewWrapper } from "@tiptap/react";
+import type React from "react";
 
 interface NodeViewWrapperProps {
   children: React.ReactNode;

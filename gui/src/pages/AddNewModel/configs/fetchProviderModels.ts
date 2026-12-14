@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IIdeMessenger } from "../../../context/IdeMessenger";
-import { ModelPackage } from "./models";
+import type { IIdeMessenger } from "../../../context/IdeMessenger";
+import type { ModelPackage } from "./models";
 import { providers } from "./providers";
 
 interface FetchedModel {

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatHistoryItem } from "core";
+import type { ChatHistoryItem } from "core";
 import { renderChatMessage, stripImages } from "core/util/messageContent";
 import { memo, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";

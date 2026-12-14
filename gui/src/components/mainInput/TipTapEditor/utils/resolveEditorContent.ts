@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Dispatch } from "@reduxjs/toolkit";
-import { JSONContent } from "@tiptap/react";
-import {
+import type { Dispatch } from "@reduxjs/toolkit";
+import type { JSONContent } from "@tiptap/react";
+import type {
   ContextItemWithId,
   DefaultContextProvider,
   InputModifiers,
@@ -11,12 +11,12 @@ import {
   SlashCommandDescWithSource,
 } from "core";
 import { stripImages } from "core/util/messageContent";
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 import { setIsGatheringContext } from "../../../../redux/slices/sessionSlice";
-import { RootState } from "../../../../redux/store";
+import type { RootState } from "../../../../redux/store";
 import { processEditorContent } from "./processEditorContent";
 import { renderSlashCommandPrompt } from "./renderSlashCommand";
-import { GetContextRequest } from "./types";
+import type { GetContextRequest } from "./types";
 
 interface ResolveEditorContentInput {
   editorState: JSONContent;

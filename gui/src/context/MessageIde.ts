@@ -1,7 +1,3 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FromIdeProtocol } from "..";
-import { ToIdeFromWebviewOrCoreProtocol } from "../ide";
-
 import type {
   DocumentSymbol,
   FileStatsMap,
@@ -17,7 +13,9 @@ import type {
   SignatureHelp,
   TerminalOptions,
   Thread,
-} from "../..";
+} from "core";
+import type { FromIdeProtocol } from "core/protocol";
+import type { ToIdeFromWebviewOrCoreProtocol } from "core/protocol/ide";
 
 export class MessageIde implements IDE {
   constructor(
@@ -182,19 +180,19 @@ export class MessageIde implements IDE {
   }
 
   async openFile(fileUri: string): Promise<void> {
-    await this.request("openFile", { path: fileUri });
+    return await this.request("openFile", { path: fileUri });
   }
 
   async openUrl(url: string): Promise<void> {
-    await this.request("openUrl", url);
+    return await this.request("openUrl", url);
   }
 
   async runCommand(command: string, options?: TerminalOptions): Promise<void> {
-    await this.request("runCommand", { command, options });
+    return await this.request("runCommand", { command, options });
   }
 
   async saveFile(fileUri: string): Promise<void> {
-    await this.request("saveFile", { filepath: fileUri });
+    return await this.request("saveFile", { filepath: fileUri });
   }
 
   async readFile(fileUri: string): Promise<string> {

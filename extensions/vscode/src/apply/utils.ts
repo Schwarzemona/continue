@@ -1,4 +1,4 @@
-import { ILLM } from "core";
+import type { ILLM } from "core";
 
 export const FAST_APPLY_MODELS: Array<ILLM["model"]> = ["Fast-Apply"];
 

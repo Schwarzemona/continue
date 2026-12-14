@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelDescription, Session } from "core";
+import type { ModelDescription, Session } from "core";
 import { NEW_SESSION_TITLE } from "core/util/constants";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockStore, getEmptyRootState } from "../../util/test/mockStore";
-import { RootState } from "../store";
+import type { RootState } from "../store";
 import { saveCurrentSession } from "./session";
 
 const SESSION_ID = "title-session";

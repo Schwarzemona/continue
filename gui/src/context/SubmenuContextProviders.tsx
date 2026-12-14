@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   ContextProviderDescription,
   ContextProviderName,
   ContextSubmenuItemWithProvider,
@@ -9,7 +9,8 @@ import {
   getShortestUniqueRelativeUriPaths,
   getUriPathBasename,
 } from "core/util/uri";
-import MiniSearch, { SearchResult } from "minisearch";
+import type { SearchResult } from "minisearch";
+import MiniSearch from "minisearch";
 import {
   createContext,
   useCallback,

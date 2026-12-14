@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { parseConfigYaml } from "@continuedev/config-yaml";
-import { IndexingStatus } from "core";
+import type { IndexingStatus } from "core";
 import { useMemo } from "react";
 import { EmptyState } from "../../../../components/ui/EmptyState";
 import { useAuth } from "../../../../context/Auth";

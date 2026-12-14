@@ -4,21 +4,12 @@ import {
   ArrowUpIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import {
-  RefObject,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import type { RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HeaderButton, Input } from "..";
 import HeaderButtonWithToolTip from "../gui/HeaderButtonWithToolTip";
-import {
-  Rectangle,
-  SearchMatch,
-  searchWithinContainer,
-} from "./findWidgetSearch";
+import type { Rectangle, SearchMatch } from "./findWidgetSearch";
+import { searchWithinContainer } from "./findWidgetSearch";
 import { useDebounceValue } from "./useDebounce";
 import { useElementSize } from "./useElementSize";
 

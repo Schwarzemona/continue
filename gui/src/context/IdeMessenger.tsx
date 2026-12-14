@@ -1,13 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatMessage, IDE, PromptLog } from "core";
+import type { ChatMessage, IDE, PromptLog } from "core";
 import type {
   FromWebviewProtocol,
   ToCoreProtocol,
   ToWebviewProtocol,
 } from "core/protocol";
-import { Message } from "core/protocol/messenger";
-import { MessageIde } from "core/protocol/messenger/messageIde";
-import {
+import type { Message } from "core/protocol/messenger";
+import type {
   GeneratorReturnType,
   GeneratorYieldType,
   WebviewProtocolGeneratorMessage,
@@ -16,6 +15,7 @@ import {
 } from "core/protocol/util";
 import { createContext } from "react";
 import { v4 as uuidv4 } from "uuid";
+import { MessageIde } from "./MessageIde";
 
 interface vscode {
   postMessage(message: any): vscode;

@@ -1,7 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { cloneElement, CSSProperties, ReactElement, useId } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import { cloneElement, useId } from "react";
 import ReactDOM from "react-dom";
-import { ITooltip, Tooltip } from "react-tooltip";
+import type { ITooltip } from "react-tooltip";
+import { Tooltip } from "react-tooltip";
 import { vscBackground, vscForeground } from "..";
 import { varWithFallback } from "../../styles/theme";
 import { fontSize } from "../../util";

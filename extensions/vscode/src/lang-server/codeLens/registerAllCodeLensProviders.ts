@@ -1,7 +1,7 @@
-import { ContinueConfig } from "core";
+import type { ContinueConfig } from "core";
 import * as vscode from "vscode";
 
-import { VerticalDiffCodeLens } from "../../diff/vertical/manager";
+import type { VerticalDiffCodeLens } from "../../diff/vertical/manager";
 
 import * as providers from "./providers";
 import {

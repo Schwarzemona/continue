@@ -1,5 +1,5 @@
-import { SlashCommandDescWithSource } from "core";
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { SlashCommandDescWithSource } from "core";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 
 export async function renderMcpPrompt(
   command: SlashCommandDescWithSource,

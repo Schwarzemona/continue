@@ -8,7 +8,7 @@ import { NextEditProvider } from "core/nextEdit/NextEditProvider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as vscode from "vscode";
 import { VsCodeIde } from "../VsCodeIde";
-import { VsCodeWebviewProtocol } from "../webviewProtocol";
+import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 import { JumpManager } from "./JumpManager";
 import { NextEditWindowManager } from "./NextEditWindowManager";
 import {

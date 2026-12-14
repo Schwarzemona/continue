@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import React, { useEffect } from "react";
+import type React from "react";
+import { useEffect } from "react";
 import { HoverDiv, HoverTextDiv } from "./StyledComponents";
 
 interface DragOverlayProps {

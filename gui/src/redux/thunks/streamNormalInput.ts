@@ -1,13 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
-import {
+import type {
   ChatMessage,
   LLMFullCompletionOptions,
   ModelDescription,
   ReasoningEffort,
   RuleMetadata,
 } from "core";
-import { ToCoreProtocol } from "core/protocol";
+import type { ToCoreProtocol } from "core/protocol";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import { selectActiveTools } from "../selectors/selectActiveTools";
 import { selectSelectedChatModel } from "../slices/configSlice";
@@ -25,7 +25,7 @@ import {
   setToolGenerated,
   streamUpdate,
 } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 import { constructMessages } from "../util/constructMessages";
 
 import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts";

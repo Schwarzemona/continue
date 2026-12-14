@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { JSONContent } from "@tiptap/react";
+import type { JSONContent } from "@tiptap/react";
 import { useState } from "react";
 import { getLocalStorage, setLocalStorage } from "../util/localStorage";
 import useUpdatingRef from "./useUpdatingRef";

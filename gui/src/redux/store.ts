@@ -1,21 +1,14 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  combineReducers,
-  configureStore,
-  ThunkDispatch,
-  UnknownAction,
-} from "@reduxjs/toolkit";
+import type { ThunkDispatch, UnknownAction } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { createLogger } from "redux-logger";
-import {
-  createMigrate,
-  MigrationManifest,
-  persistReducer,
-  persistStore,
-} from "redux-persist";
+import type { MigrationManifest } from "redux-persist";
+import { createMigrate, persistReducer, persistStore } from "redux-persist";
 import { createFilter } from "redux-persist-transform-filter";
 import autoMergeLevel2 from "redux-persist/es/stateReconciler/autoMergeLevel2";
 import storage from "redux-persist/es/storage";
-import { IdeMessenger, IIdeMessenger } from "../context/IdeMessenger";
+import type { IIdeMessenger } from "../context/IdeMessenger";
+import { IdeMessenger } from "../context/IdeMessenger";
 import configReducer from "./slices/configSlice";
 import editModeStateReducer from "./slices/editState";
 import indexingReducer from "./slices/indexingSlice";

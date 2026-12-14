@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelRole } from "@continuedev/config-yaml";
+import type { ModelRole } from "@continuedev/config-yaml";
 import { Cog6ToothIcon } from "@heroicons/react/24/outline";
-import { ModelDescription } from "core";
-import { ReactNode } from "react";
+import type { ModelDescription } from "core";
+import type { ReactNode } from "react";
 import { ToolTip } from "../../../components/gui/Tooltip";
 import { Button } from "../../../components/ui/Button";
 import ModelRoleSelector from "./ModelRoleSelector";

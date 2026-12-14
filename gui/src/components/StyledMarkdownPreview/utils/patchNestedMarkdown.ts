@@ -8,10 +8,7 @@
 
     Note, this was benchmarked at sub-millisecond
 */
-import {
-  headerIsMarkdown,
-  MarkdownBlockStateTracker,
-} from "../../../../../core/util/markdownUtils";
+import { headerIsMarkdown, MarkdownBlockStateTracker } from "./markdownBlock";
 
 export const patchNestedMarkdown = (source: string): string => {
   // Early return if no markdown codeblock pattern is found (including GitHub variants)

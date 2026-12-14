@@ -1,8 +1,8 @@
 import { screen, waitFor } from "@testing-library/dom";
 import { act } from "@testing-library/react";
-import { Editor } from "@tiptap/core";
-import { ChatMessage } from "core";
-import { MockIdeMessenger } from "../../context/MockIdeMessenger";
+import type { Editor } from "@tiptap/core";
+import type { ChatMessage } from "core";
+import type { MockIdeMessenger } from "../../context/MockIdeMessenger";
 
 function logDomText() {
   const bodyText = document.body.innerHTML;

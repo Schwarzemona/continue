@@ -8,7 +8,7 @@ import {
   setShowDialog,
 } from "../../../redux/slices/uiSlice";
 import { getLocalStorage, setLocalStorage } from "../../../util/localStorage";
-import { OnboardingCardState } from "../OnboardingCard";
+import type { OnboardingCardState } from "../OnboardingCard";
 
 export interface UseOnboardingCard {
   show: OnboardingCardState["show"];

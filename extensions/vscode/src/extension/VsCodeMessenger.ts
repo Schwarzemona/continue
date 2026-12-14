@@ -1,15 +1,15 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigHandler } from "core/config/ConfigHandler";
+import type { ConfigHandler } from "core/config/ConfigHandler";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
-import {
+import type {
   FromCoreProtocol,
   FromWebviewProtocol,
   ToCoreProtocol,
 } from "core/protocol";
-import { ToWebviewFromCoreProtocol } from "core/protocol/coreWebview";
-import { ToIdeFromWebviewOrCoreProtocol } from "core/protocol/ide";
-import { ToIdeFromCoreProtocol } from "core/protocol/ideCore";
-import { InProcessMessenger, Message } from "core/protocol/messenger";
+import type { ToWebviewFromCoreProtocol } from "core/protocol/coreWebview";
+import type { ToIdeFromWebviewOrCoreProtocol } from "core/protocol/ide";
+import type { ToIdeFromCoreProtocol } from "core/protocol/ideCore";
+import type { InProcessMessenger, Message } from "core/protocol/messenger";
 import {
   CORE_TO_WEBVIEW_PASS_THROUGH,
   WEBVIEW_TO_CORE_PASS_THROUGH,
@@ -18,14 +18,14 @@ import { stripImages } from "core/util/messageContent";
 import * as vscode from "vscode";
 
 import { ApplyManager } from "../apply";
-import { VerticalDiffManager } from "../diff/vertical/manager";
+import type { VerticalDiffManager } from "../diff/vertical/manager";
 import { addCurrentSelectionToEdit } from "../quickEdit/AddCurrentSelection";
-import EditDecorationManager from "../quickEdit/EditDecorationManager";
+import type EditDecorationManager from "../quickEdit/EditDecorationManager";
 import { showTutorial } from "../util/tutorial";
-import { VsCodeIde } from "../VsCodeIde";
-import { VsCodeWebviewProtocol } from "../webviewProtocol";
+import type { VsCodeIde } from "../VsCodeIde";
+import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 
-import { VsCodeExtension } from "./VsCodeExtension";
+import type { VsCodeExtension } from "./VsCodeExtension";
 
 type ToIdeOrWebviewFromCoreProtocol = ToIdeFromCoreProtocol &
   ToWebviewFromCoreProtocol;

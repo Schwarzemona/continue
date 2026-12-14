@@ -1,4 +1,4 @@
-import { ChatHistoryItem } from "core";
+import type { ChatHistoryItem } from "core";
 import { findLastIndex } from "core/util/findLast";
 import {
   renderChatMessage,

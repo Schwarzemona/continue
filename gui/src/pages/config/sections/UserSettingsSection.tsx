@@ -1,8 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  SharedConfigSchema,
-  modifyAnyConfigWithSharedConfig,
-} from "core/config/sharedConfig";
+import type { SharedConfigSchema } from "core/config/sharedConfig";
+import { modifyAnyConfigWithSharedConfig } from "core/config/sharedConfig";
 import { useContext, useEffect, useState } from "react";
 import { Card } from "../../../components/ui/Card";
 import { Toggle } from "../../../components/ui/Toggle";

@@ -3,7 +3,7 @@ import { executeFindAndReplace } from "core/edit/searchAndReplace/performReplace
 import { validateSearchAndReplaceFilepath } from "core/edit/searchAndReplace/validateArgs";
 import { v4 as uuid } from "uuid";
 import { applyForEditTool } from "../../redux/thunks/handleApplyStateUpdate";
-import { ClientToolImpl } from "./callClientTool";
+import type { ClientToolImpl } from "./callClientTool";
 
 export const singleFindAndReplaceImpl: ClientToolImpl = async (
   args,

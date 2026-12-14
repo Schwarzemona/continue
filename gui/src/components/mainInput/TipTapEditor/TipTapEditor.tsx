@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor, EditorContent, JSONContent } from "@tiptap/react";
-import { ContextProviderDescription, InputModifiers } from "core";
+import type { Editor, JSONContent } from "@tiptap/react";
+import { EditorContent } from "@tiptap/react";
+import type { ContextProviderDescription, InputModifiers } from "core";
 import { modelSupportsImages } from "core/llm/autodetect";
 import {
   memo,
@@ -14,8 +15,9 @@ import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import useUpdatingRef from "../../../hooks/useUpdatingRef";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { selectSelectedChatModel } from "../../../redux/slices/configSlice";
-import InputToolbar, { ToolbarOptions } from "../InputToolbar";
-import { ComboBoxItem } from "../types";
+import type { ToolbarOptions } from "../InputToolbar";
+import InputToolbar from "../InputToolbar";
+import type { ComboBoxItem } from "../types";
 import { DragOverlay } from "./components/DragOverlay";
 import { InputBoxDiv } from "./components/StyledComponents";
 import { useMainEditor } from "./MainEditorProvider";

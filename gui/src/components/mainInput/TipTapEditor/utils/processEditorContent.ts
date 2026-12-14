@@ -2,8 +2,8 @@
 import Image from "@tiptap/extension-image";
 import { Paragraph } from "@tiptap/extension-paragraph";
 import { Text } from "@tiptap/extension-text";
-import { JSONContent } from "@tiptap/react";
-import {
+import type { JSONContent } from "@tiptap/react";
+import type {
   ContextItemWithId,
   MessagePart,
   RangeInFile,
@@ -14,7 +14,7 @@ import { getUriDescription } from "core/util/uri";
 import { CodeBlock } from "../extensions/CodeBlock/CodeBlock";
 import { Mention } from "../extensions/Mention";
 import { PromptBlock } from "../extensions/Prompt/PromptBlock";
-import { GetContextRequest } from "./types";
+import type { GetContextRequest } from "./types";
 
 interface MentionAttrs {
   label: string;

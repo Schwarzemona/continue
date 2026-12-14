@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolCallState, ToolStatus } from "core";
-import { ChatHistoryItemWithMessageId } from "../slices/sessionSlice";
+import type { ToolCallState, ToolStatus } from "core";
+import type { ChatHistoryItemWithMessageId } from "../slices/sessionSlice";
 import {
   findAllCurToolCalls,
   findAllCurToolCallsByStatus,

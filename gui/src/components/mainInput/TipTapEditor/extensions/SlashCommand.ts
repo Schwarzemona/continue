@@ -2,8 +2,9 @@
 
 import { Node } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
-import Suggestion, { SuggestionOptions } from "@tiptap/suggestion";
-import { ComboBoxItem } from "../../types";
+import type { SuggestionOptions } from "@tiptap/suggestion";
+import Suggestion from "@tiptap/suggestion";
+import type { ComboBoxItem } from "../../types";
 
 export type SlashCommandOptions = {
   suggestion: Omit<SuggestionOptions<ComboBoxItem, ComboBoxItem>, "editor">;

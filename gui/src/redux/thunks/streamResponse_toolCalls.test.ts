@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { JSONContent } from "@tiptap/core";
-import { AssistantChatMessage, InputModifiers, PromptLog } from "core";
+import type { JSONContent } from "@tiptap/core";
+import type { AssistantChatMessage, InputModifiers, PromptLog } from "core";
 import { describe, expect, it, vi } from "vitest";
 import { createMockStore } from "../../util/test/mockStore";
 import { streamResponseThunk } from "./streamResponse";
@@ -23,7 +23,7 @@ vi.mock(
   }),
 );
 
-import { ModelDescription } from "core";
+import type { ModelDescription } from "core";
 import { serializeTool } from "core/tools";
 import {
   editFileTool,
@@ -32,7 +32,7 @@ import {
 } from "core/tools/definitions";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
 import { MockIdeMessenger } from "../../context/MockIdeMessenger";
-import { RootState } from "../store";
+import type { RootState } from "../store";
 import { getRootStateWithClaude } from "./streamResponse.test";
 
 const grepTool = serializeTool(grepSearchTool);

@@ -1,10 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolPolicy } from "@continuedev/terminal-security";
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { ReasoningEffort, RuleWithSource, Tool } from "core";
+import type { ToolPolicy } from "@continuedev/terminal-security";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
+import type { ReasoningEffort, RuleWithSource, Tool } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import type { JSX } from "react";
-import { OnboardingCardState } from "../../components/OnboardingCard/OnboardingCard";
+import type { OnboardingCardState } from "../../components/OnboardingCard/OnboardingCard";
 import { defaultOnboardingCardState } from "../../components/OnboardingCard/utils";
 import { getLocalStorage, LocalStorageKey } from "../../util/localStorage";
 

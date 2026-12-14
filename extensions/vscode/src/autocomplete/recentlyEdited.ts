@@ -1,9 +1,9 @@
-import { RangeInFileWithContents } from "core";
+import type { RangeInFileWithContents } from "core";
 import { getSymbolsForSnippet } from "core/autocomplete/context/ranking";
-import { RecentlyEditedRange } from "core/autocomplete/util/types";
+import type { RecentlyEditedRange } from "core/autocomplete/util/types";
 import * as vscode from "vscode";
 
-import { VsCodeIdeUtils } from "../util/ideUtils";
+import type { VsCodeIdeUtils } from "../util/ideUtils";
 
 type VsCodeRecentlyEditedRange = {
   uri: vscode.Uri;

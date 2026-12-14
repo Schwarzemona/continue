@@ -4,7 +4,7 @@ import {
   clearDanglingMessages,
   setInactive,
 } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 
 export const cancelStream = createAsyncThunk<void, undefined, ThunkApiType>(
   "chat/cancelStream",

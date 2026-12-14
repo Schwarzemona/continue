@@ -1,4 +1,4 @@
-import { ChatHistoryItem, ContextItem, ToolCallState } from "core";
+import type { ChatHistoryItem, ContextItem, ToolCallState } from "core";
 import { describe, expect, it } from "vitest";
 import {
   AUTO_COMPACT_THRESHOLD,

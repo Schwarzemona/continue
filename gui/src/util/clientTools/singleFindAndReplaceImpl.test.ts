@@ -1,8 +1,9 @@
 import { ContinueErrorReason } from "core/util/errors";
 import * as ideUtils from "core/util/ideUtils";
-import { beforeEach, describe, expect, it, Mock, vi } from "vitest";
+import type { Mock } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { applyForEditTool } from "../../redux/thunks/handleApplyStateUpdate";
-import { ClientToolExtras } from "./callClientTool";
+import type { ClientToolExtras } from "./callClientTool";
 import { singleFindAndReplaceImpl } from "./singleFindAndReplaceImpl";
 vi.mock("uuid", () => ({
   v4: vi.fn(() => "test-uuid"),

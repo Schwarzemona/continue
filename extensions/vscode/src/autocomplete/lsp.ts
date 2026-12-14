@@ -1,10 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AutocompleteLanguageInfo } from "core/autocomplete/constants/AutocompleteLanguageInfo";
-import {
-  AutocompleteCodeSnippet,
-  AutocompleteSnippetType,
-} from "core/autocomplete/snippets/types";
-import { GetLspDefinitionsFunction } from "core/autocomplete/types";
+import type { AutocompleteLanguageInfo } from "core/autocomplete/constants/AutocompleteLanguageInfo";
+import type { AutocompleteCodeSnippet } from "core/autocomplete/snippets/types";
+import { AutocompleteSnippetType } from "core/autocomplete/snippets/types";
+import type { GetLspDefinitionsFunction } from "core/autocomplete/types";
 import { getAst, getTreePathAtCursor } from "core/autocomplete/util/ast";
 import {
   FUNCTION_BLOCK_NODE_TYPES,

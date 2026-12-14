@@ -1,15 +1,15 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   McpUiResourceCsp,
   McpUiResourcePermissions,
-  PostMessageTransport,
 } from "@modelcontextprotocol/ext-apps";
+import { PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 
 import {
   AppBridge,
   buildAllowAttribute,
 } from "@modelcontextprotocol/ext-apps/app-bridge";
-import { ToolCallState } from "core";
+import type { ToolCallState } from "core";
 import { getToolNameFromMCPServer } from "core/tools/mcpToolName";
 import { generateOpenAIToolCallId } from "core/tools/systemMessageTools/systemToolUtils";
 import { renderContextItems } from "core/util/messageContent";

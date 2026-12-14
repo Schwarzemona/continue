@@ -13,7 +13,7 @@ function isOverloadedErrorMessage(message?: string): boolean {
 }
 import { selectSelectedChatModel } from "../slices/configSlice";
 import { setDialogMessage, setShowDialog } from "../slices/uiSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 import { cancelStream } from "./cancelStream";
 import { saveCurrentSession } from "./session";
 

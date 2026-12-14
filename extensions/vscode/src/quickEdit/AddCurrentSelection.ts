@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as vscode from "vscode";
 
-import { VerticalDiffManager } from "../diff/vertical/manager";
+import type { VerticalDiffManager } from "../diff/vertical/manager";
 import { getRangeInFileWithContents } from "../util/addCode";
-import { VsCodeWebviewProtocol } from "../webviewProtocol";
+import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 
-import EditDecorationManager from "./EditDecorationManager";
-import { QuickEditShowParams } from "./QuickEditQuickPick";
+import type EditDecorationManager from "./EditDecorationManager";
+import type { QuickEditShowParams } from "./QuickEditQuickPick";
 
 export async function addCurrentSelectionToEdit({
   webviewProtocol,

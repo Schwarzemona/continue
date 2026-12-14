@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { LLMInteractionItem } from "core";
+import type { LLMInteractionItem } from "core";
 import { EXTENSION_NAME } from "core/util/constants";
-import { LLMLogger } from "core/llm/logger";
+import type { LLMLogger } from "core/llm/logger";
 import * as vscode from "vscode";
 
 import { getExtensionUri, getNonce } from "./util/vscode";

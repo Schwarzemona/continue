@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { BookOpenIcon } from "@heroicons/react/24/outline";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   defaultBorderRadius,
@@ -8,12 +9,12 @@ import {
   lightGray,
   vscFocusBorder,
 } from "..";
-import { PackageDimension } from "../../pages/AddNewModel/configs/models";
+import type { PackageDimension } from "../../pages/AddNewModel/configs/models";
 import { providers } from "../../pages/AddNewModel/configs/providers";
 import HeaderButtonWithToolTip from "../gui/HeaderButtonWithToolTip";
 import InfoHover from "../InfoHover";
 import { ModelProviderTag } from "./ModelProviderTag";
-import { ModelProviderTags } from "./utils";
+import type { ModelProviderTags } from "./utils";
 
 interface ModelCardProps {
   title: string;

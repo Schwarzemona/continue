@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as util from "../../util";
-import { Platform } from "../../util";
+import type { Platform } from "../../util";
 import Shortcut from "./Shortcut";
 
 vi.mock("../../util", () => ({

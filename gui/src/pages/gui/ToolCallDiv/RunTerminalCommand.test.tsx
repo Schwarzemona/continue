@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { render, screen } from "@testing-library/react";
-import { ToolCallState } from "core";
+import type { ToolCallState } from "core";
 import { describe, expect, it, vi } from "vitest";
 import { RunTerminalCommand } from "./RunTerminalCommand";
 

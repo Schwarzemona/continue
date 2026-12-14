@@ -1,9 +1,7 @@
-import { SlashCommandDescWithSource } from "core";
+import type { SlashCommandDescWithSource } from "core";
 import { beforeEach, describe, it, vi } from "vitest";
-import {
-  MockIdeMessenger,
-  MockResponseHandler,
-} from "../../../../context/MockIdeMessenger";
+import type { MockResponseHandler } from "../../../../context/MockIdeMessenger";
+import { MockIdeMessenger } from "../../../../context/MockIdeMessenger";
 import { getRenderedV1Prompt } from "./renderPromptv1";
 
 function getTestPromptV1Command(body: string): SlashCommandDescWithSource {

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor, JSONContent } from "@tiptap/core";
+import type { Editor, JSONContent } from "@tiptap/core";
 import Document from "@tiptap/extension-document";
 import History from "@tiptap/extension-history";
 import Image from "@tiptap/extension-image";
@@ -9,24 +9,24 @@ import Text from "@tiptap/extension-text";
 import { Plugin } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useEditor } from "@tiptap/react";
-import { InputModifiers } from "core";
+import type { InputModifiers } from "core";
 import { modelSupportsImages } from "core/llm/autodetect";
 import { useRef } from "react";
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 import { useSubmenuContextProviders } from "../../../../context/SubmenuContextProviders";
 import { useInputHistory } from "../../../../hooks/useInputHistory";
 import useUpdatingRef from "../../../../hooks/useUpdatingRef";
 import { useAppSelector } from "../../../../redux/hooks";
 import { selectUseActiveFile } from "../../../../redux/selectors";
 import { selectSelectedChatModel } from "../../../../redux/slices/configSlice";
-import { AppDispatch } from "../../../../redux/store";
+import type { AppDispatch } from "../../../../redux/store";
 import { exitEdit } from "../../../../redux/thunks/edit";
 import { getFontSize } from "../../../../util";
 import { CodeBlock } from "../extensions/CodeBlock/CodeBlock";
 import { Mention } from "../extensions/Mention";
 import { PromptBlock } from "../extensions/Prompt/PromptBlock";
 import { SlashCommand } from "../extensions/SlashCommand";
-import { TipTapEditorProps } from "../TipTapEditor";
+import type { TipTapEditorProps } from "../TipTapEditor";
 import {
   getContextProviderDropdownOptions,
   getSlashCommandDropdownOptions,

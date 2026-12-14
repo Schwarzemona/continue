@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ILLM } from "core";
+import type { ILLM } from "core";
 import { EXTENSION_NAME } from "core/util/constants";
 import * as vscode from "vscode";
 
-import { Battery } from "../util/battery";
+import type { Battery } from "../util/battery";
 import { getMetaKeyLabel } from "../util/util";
 import {
   CONTINUE_WORKSPACE_KEY,

@@ -6,7 +6,7 @@ import {
   cancelToolCall as cancelToolCallAction,
   updateToolCallOutput,
 } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 
 import { streamResponseAfterToolCall } from "./streamResponseAfterToolCall";
 

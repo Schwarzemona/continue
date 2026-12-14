@@ -1,8 +1,8 @@
-import { IDE } from "core";
+import type { IDE } from "core";
 import { getUriPathBasename, getLastNPathParts } from "core/util/uri";
 import vscode from "vscode";
 
-import { FileSearch } from "../util/FileSearch";
+import type { FileSearch } from "../util/FileSearch";
 
 class PromptFilesCompletionItemProvider
   implements vscode.CompletionItemProvider

@@ -13,7 +13,7 @@ import {
   ListboxOptions,
 } from "../../components/ui/Listbox";
 import { Transition } from "../../components/ui/Transition";
-import { DisplayInfo } from "../../pages/AddNewModel/configs/models";
+import type { DisplayInfo } from "../../pages/AddNewModel/configs/models";
 
 interface ModelSelectionListboxProps {
   /** Model selection listbox for choosing AI providers */

@@ -1,10 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  calculateRequestCost,
-  CostBreakdown,
-} from "core/llm/util/calculateRequestCost";
+import type { CostBreakdown } from "core/llm/util/calculateRequestCost";
+import { calculateRequestCost } from "core/llm/util/calculateRequestCost";
 import { useMemo } from "react";
-import { LLMInteraction } from "./useLLMLog";
+import type { LLMInteraction } from "./useLLMLog";
 
 /**
  * Hook returning memoized information about single logged prompt/response

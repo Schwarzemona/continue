@@ -1,10 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  calculateRequestCost,
-  CostBreakdown,
-} from "core/llm/util/calculateRequestCost";
+import type { CostBreakdown } from "core/llm/util/calculateRequestCost";
+import { calculateRequestCost } from "core/llm/util/calculateRequestCost";
 import { useMemo } from "react";
-import { LLMLog } from "./useLLMLog";
+import type { LLMLog } from "./useLLMLog";
 
 export interface TotalUsage {
   totalPromptTokens: number;

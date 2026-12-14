@@ -1,13 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  MockedFunction,
-  vi,
-} from "vitest";
+import type { MockedFunction } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock all modules FIRST with inline factories (no external references)
 vi.mock("vscode", () => ({

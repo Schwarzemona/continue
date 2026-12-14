@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ExtensionContext, QuickPickItem, window } from "vscode";
+import type { ExtensionContext, QuickPickItem } from "vscode";
+import { window } from "vscode";
 
 const HISTORY_KEY = "quickEditHistory";
 const MAX_HISTORY_LENGTH = 50;

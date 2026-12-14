@@ -12,7 +12,7 @@ import {
   setActiveTab,
   setTabs,
 } from "../../redux/slices/tabsSlice";
-import { AppDispatch, RootState } from "../../redux/store";
+import type { AppDispatch, RootState } from "../../redux/store";
 import { loadSession, saveCurrentSession } from "../../redux/thunks/session";
 import { varWithFallback } from "../../styles/theme";
 

@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ProfileDescription } from "core/config/ProfileLifecycleManager";
-import React, { createContext, useCallback, useContext } from "react";
+import type { ProfileDescription } from "core/config/ProfileLifecycleManager";
+import type React from "react";
+import { createContext, useCallback, useContext } from "react";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { setConfigLoading } from "../redux/slices/configSlice";
 import {

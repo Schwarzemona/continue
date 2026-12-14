@@ -1,17 +1,17 @@
-import {
+import type {
   AssistantChatMessage,
   ModelDescription,
   PromptLog,
   Session,
 } from "core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockIdeMessenger } from "../../context/MockIdeMessenger";
+import type { MockIdeMessenger } from "../../context/MockIdeMessenger";
 import {
   AUTO_COMPACT_THRESHOLD,
   selectCompactionCutoffIndex,
 } from "../../util/compactionCutoff";
 import { createMockStore, getEmptyRootState } from "../../util/test/mockStore";
-import { RootState } from "../store";
+import type { RootState } from "../store";
 import { cancelStream } from "./cancelStream";
 import { streamNormalInput } from "./streamNormalInput";
 

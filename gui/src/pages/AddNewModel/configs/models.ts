@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ILLM } from "core";
-import { ModelProviderTags } from "../../../components/modelSelection/utils";
-import { InputDescriptor } from "./providers";
+import type { ILLM } from "core";
+import type { ModelProviderTags } from "../../../components/modelSelection/utils";
+import type { InputDescriptor } from "./providers";
 
 // A dimension is like parameter count - 7b, 13b, 34b, etc.
 // You would set options to the field that should be changed for that option in the params field of ModelPackage

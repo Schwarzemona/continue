@@ -1,4 +1,4 @@
-import { IDE } from "core";
+import type { IDE } from "core";
 import * as vscode from "vscode";
 
 import { getExtensionUri } from "./vscode";

@@ -1,10 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatMessage } from "core";
+import type { ChatMessage } from "core";
 import { renderChatMessage } from "core/util/messageContent";
 import { v4 as uuidv4 } from "uuid";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { addToolCallDeltaToState } from "../../util/toolCallState";
-import { ChatHistoryItemWithMessageId, sessionSlice } from "./sessionSlice";
+import type { ChatHistoryItemWithMessageId } from "./sessionSlice";
+import { sessionSlice } from "./sessionSlice";
 
 // Mock dependencies
 vi.mock("uuid");

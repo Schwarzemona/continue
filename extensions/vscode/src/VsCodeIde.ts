@@ -3,7 +3,7 @@ import * as child_process from "node:child_process";
 import { exec } from "node:child_process";
 import * as fs from "node:fs";
 
-import { Range } from "core";
+import type { Range } from "core";
 import { DEFAULT_IGNORES, defaultIgnoresGlob } from "core/indexing/ignore";
 import { EXTENSION_NAME } from "core/util/constants";
 import * as URI from "uri-js";
@@ -14,12 +14,12 @@ import {
   executeSignatureHelpProvider,
   executeSymbolProvider,
 } from "./autocomplete/lsp";
-import { Repository } from "./otherExtensions/git";
+import type { Repository } from "./otherExtensions/git";
 import { SecretStorage } from "./stubs/SecretStorage";
 import { VsCodeIdeUtils } from "./util/ideUtils";
 import { getExtensionVersion, isExtensionPrerelease } from "./util/util";
 import { getExtensionUri, openEditorAndRevealRange } from "./util/vscode";
-import { VsCodeWebviewProtocol } from "./webviewProtocol";
+import type { VsCodeWebviewProtocol } from "./webviewProtocol";
 
 import type {
   DocumentSymbol,

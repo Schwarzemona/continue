@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
-import { ToolCallState } from "core";
+import type { ToolCallState } from "core";
 import { BuiltInToolNames } from "core/tools/builtIn";
 import { memo, useState } from "react";
 import { useAppSelector } from "../../../redux/hooks";
-import { RootState } from "../../../redux/store";
+import type { RootState } from "../../../redux/store";
 import FunctionSpecificToolCallDiv from "./FunctionSpecificToolCallDiv";
 import { GroupedToolCallHeader } from "./GroupedToolCallHeader";
 import { McpAppRenderer } from "./MCPAppRenderer";

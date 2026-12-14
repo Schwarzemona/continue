@@ -1,7 +1,7 @@
-import { ContinueConfig, QuickActionConfig } from "core";
+import type { ContinueConfig, QuickActionConfig } from "core";
 import * as vscode from "vscode";
 
-import { QuickEditShowParams } from "../../../quickEdit/QuickEditQuickPick";
+import type { QuickEditShowParams } from "../../../quickEdit/QuickEditQuickPick";
 import { isTutorialFile } from "../../../util/tutorial";
 import {
   CONTINUE_WORKSPACE_KEY,

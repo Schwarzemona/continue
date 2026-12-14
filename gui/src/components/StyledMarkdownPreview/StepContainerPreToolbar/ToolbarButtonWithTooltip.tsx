@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ToolTip } from "../../gui/Tooltip";
 
 interface ToolbarButtonWithTooltipProps {

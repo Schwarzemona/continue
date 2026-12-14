@@ -1,13 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   ActionReducerMapBuilder,
   AsyncThunk,
   PayloadAction,
-  createSelector,
-  createSlice,
 } from "@reduxjs/toolkit";
-import { JSONContent } from "@tiptap/react";
-import {
+import { createSelector, createSlice } from "@reduxjs/toolkit";
+import type { JSONContent } from "@tiptap/react";
+import type {
   ApplyState,
   AssistantChatMessage,
   BaseSessionMetadata,
@@ -39,7 +38,7 @@ import { v4 as uuidv4 } from "uuid";
 import { type InlineErrorMessageType } from "../../components/mainInput/InlineErrorMessage";
 import { toolCallCtxItemToCtxItemWithId } from "../../pages/gui/ToolCallDiv/utils";
 import { addToolCallDeltaToState, isEditTool } from "../../util/toolCallState";
-import { RootState } from "../store";
+import type { RootState } from "../store";
 import { streamResponseThunk } from "../thunks/streamResponse";
 import { findChatHistoryItemByToolCallId, findToolCallById } from "../util";
 

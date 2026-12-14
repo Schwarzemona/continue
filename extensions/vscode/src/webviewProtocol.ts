@@ -1,10 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FromWebviewProtocol, ToWebviewProtocol } from "core/protocol";
-import { Message } from "core/protocol/messenger";
+import type { FromWebviewProtocol, ToWebviewProtocol } from "core/protocol";
+import type { IMessenger, Message } from "core/protocol/messenger";
 import { v4 as uuidv4 } from "uuid";
-import * as vscode from "vscode";
-
-import { IMessenger } from "../../../core/protocol/messenger";
+import type * as vscode from "vscode";
 
 export class VsCodeWebviewProtocol implements IMessenger<
   FromWebviewProtocol,

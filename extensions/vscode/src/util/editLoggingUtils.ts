@@ -1,10 +1,10 @@
-import { IDE, Position, Range, RangeInFileWithNextEditInfo } from "core";
-import { AutocompleteCodeSnippet } from "core/autocomplete/snippets/types";
-import { GetLspDefinitionsFunction } from "core/autocomplete/types";
-import { ConfigHandler } from "core/config/ConfigHandler";
-import { RecentlyEditedRange } from "core/nextEdit/types";
+import type { IDE, Position, Range, RangeInFileWithNextEditInfo } from "core";
+import type { AutocompleteCodeSnippet } from "core/autocomplete/snippets/types";
+import type { GetLspDefinitionsFunction } from "core/autocomplete/types";
+import type { ConfigHandler } from "core/config/ConfigHandler";
+import type { RecentlyEditedRange } from "core/nextEdit/types";
 import * as vscode from "vscode";
-import { ContinueCompletionProvider } from "../autocomplete/completionProvider";
+import type { ContinueCompletionProvider } from "../autocomplete/completionProvider";
 
 // Cache to store the last known content for each file (before edits)
 const documentContentCache = new Map<string, string>();

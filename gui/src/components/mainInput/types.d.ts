@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ContextProviderDescription, SlashCommandSource } from "core";
+import type { ContextProviderDescription, SlashCommandSource } from "core";
 
 export type ComboBoxItemType =
   "contextProvider" | "slashCommand" | "file" | "query" | "folder" | "action";

@@ -1,12 +1,7 @@
-import { Editor } from "@tiptap/react";
-import { InputModifiers } from "core";
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { Editor } from "@tiptap/react";
+import type { InputModifiers } from "core";
+import type React from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setMainEditorContentTrigger } from "../../../redux/slices/sessionSlice";
 import { useMainEditorWebviewListeners } from "./useMainEditorWebviewListeners";

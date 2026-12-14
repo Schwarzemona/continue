@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as vscode from "vscode";
 
-import { VerticalDiffCodeLens } from "../../../diff/vertical/manager";
+import type { VerticalDiffCodeLens } from "../../../diff/vertical/manager";
 
 export class VerticalDiffCodeLensProvider implements vscode.CodeLensProvider {
   private _eventEmitter: vscode.EventEmitter<void> =

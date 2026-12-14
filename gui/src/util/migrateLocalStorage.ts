@@ -1,7 +1,7 @@
-import { ToolPolicy } from "@continuedev/terminal-security";
+import type { ToolPolicy } from "@continuedev/terminal-security";
 import { BuiltInToolNames } from "core/tools/builtIn";
 import { clearToolPolicy, setToolPolicy } from "../redux/slices/uiSlice";
-import { AppDispatch } from "../redux/store";
+import type { AppDispatch } from "../redux/store";
 
 const validPolicyValues: ToolPolicy[] = [
   "allowedWithPermission",

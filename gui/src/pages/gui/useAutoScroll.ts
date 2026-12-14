@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useEffect, useMemo, useState } from "react";
-import { ChatHistoryItemWithMessageId } from "../../redux/slices/sessionSlice";
+import type { ChatHistoryItemWithMessageId } from "../../redux/slices/sessionSlice";
 
 /**
  * Only reset scroll state when a new user message is added to the chat.

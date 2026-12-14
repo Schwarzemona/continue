@@ -1,6 +1,7 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { JSONContent } from "@tiptap/core";
-import { ApplyState, MessageModes, SetCodeToEditPayload } from "core";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
+import type { JSONContent } from "@tiptap/core";
+import type { ApplyState, MessageModes, SetCodeToEditPayload } from "core";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
 
 export interface EditState {

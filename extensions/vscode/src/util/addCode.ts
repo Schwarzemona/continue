@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as os from "node:os";
 
-import { RangeInFileWithContents } from "core";
+import type { RangeInFileWithContents } from "core";
 import * as vscode from "vscode";
 
-import { VsCodeIdeUtils } from "./ideUtils";
+import type { VsCodeIdeUtils } from "./ideUtils";
 
 import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 

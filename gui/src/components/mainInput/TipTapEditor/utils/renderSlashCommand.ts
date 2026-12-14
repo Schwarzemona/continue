@@ -1,11 +1,15 @@
-import { MessagePart, RangeInFile, SlashCommandDescWithSource } from "core";
+import type {
+  MessagePart,
+  RangeInFile,
+  SlashCommandDescWithSource,
+} from "core";
 import { stripImages } from "core/util/messageContent";
 
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 import { renderMcpPrompt } from "./renderMcpPrompt";
 import { getRenderedV1Prompt } from "./renderPromptv1";
 import { getPromptV2ContextRequests } from "./renderPromptv2";
-import { GetContextRequest } from "./types";
+import type { GetContextRequest } from "./types";
 
 /*
 Slash commands can come from many sources. Render based on the source.

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { JSONContent } from "@tiptap/core";
-import {
+import type { JSONContent } from "@tiptap/core";
+import type {
   AssistantChatMessage,
   ChatMessage,
   InputModifiers,
@@ -35,11 +35,11 @@ vi.mock(
   }),
 );
 
-import { ModelDescription } from "core";
+import type { ModelDescription } from "core";
 import { serializeTool } from "core/tools";
 import { grepSearchTool } from "core/tools/definitions";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
-import { RootState } from "../store";
+import type { RootState } from "../store";
 
 const mockGetBaseSystemMessage = vi.mocked(getBaseSystemMessage);
 

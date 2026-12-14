@@ -1,7 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { calculateRequestCost } from "core/llm/util/calculateRequestCost";
-import React, { useMemo, useState } from "react";
-import { LLMLog } from "../../hooks/useLLMLog";
+import type React from "react";
+import { useMemo, useState } from "react";
+import type { LLMLog } from "../../hooks/useLLMLog";
 import useTotalUsage from "../../hooks/useTotalUsage";
 
 interface TotalUsageProps {

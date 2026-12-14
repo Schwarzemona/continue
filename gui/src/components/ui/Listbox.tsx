@@ -8,7 +8,8 @@ import {
 import * as React from "react";
 import { defaultBorderRadius, vscCommandCenterInactiveBorder } from "..";
 import { cn } from "../../util/cn";
-import { FontSizeModifier, useFontSize } from "./font";
+import type { FontSizeModifier } from "./font";
+import { useFontSize } from "./font";
 
 type ListboxButtonProps = React.ComponentProps<typeof HLButton> & {
   fontSizeModifier?: FontSizeModifier;

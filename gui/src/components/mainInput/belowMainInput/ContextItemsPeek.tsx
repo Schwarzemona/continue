@@ -1,14 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
-import { ContextItemWithId } from "core";
+import type { ContextItemWithId } from "core";
 import { ctxItemToRifWithContents } from "core/commands/util";
 import { getUriPathBasename } from "core/util/uri";
-import { ComponentType, useContext, useMemo } from "react";
-import type { JSX } from "react";
-import {
-  IdeMessengerContext,
-  IIdeMessenger,
-} from "../../../context/IdeMessenger";
+import { useContext, useMemo } from "react";
+import type { JSX, ComponentType } from "react";
+import type { IIdeMessenger } from "../../../context/IdeMessenger";
+import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppSelector } from "../../../redux/hooks";
 import { selectIsGatheringContext } from "../../../redux/slices/sessionSlice";
 import { AnimatedEllipsis } from "../../AnimatedEllipsis";

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IndexingProgressUpdate } from "core";
+import type { IndexingProgressUpdate } from "core";
 
 export interface IndexingProgressSubtextProps {
   update: IndexingProgressUpdate;

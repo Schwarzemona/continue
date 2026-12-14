@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { BaseSessionMetadata } from "core";
+import type { BaseSessionMetadata } from "core";
 import MiniSearch from "minisearch";
 import React, {
   Fragment,

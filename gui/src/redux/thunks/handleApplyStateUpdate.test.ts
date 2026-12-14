@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ApplyState, ApplyToFilePayload, ToolCallState } from "core";
+import type { ApplyState, ApplyToFilePayload, ToolCallState } from "core";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
 import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import {

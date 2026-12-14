@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor } from "@tiptap/react";
-import { KeyboardEvent } from "react";
+import type { Editor } from "@tiptap/react";
+import type { KeyboardEvent } from "react";
 import { isWebEnvironment } from "../../../util";
 
 const isWebEnv = isWebEnvironment();

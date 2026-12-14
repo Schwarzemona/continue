@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IDE, ILLM, RuleWithSource } from "core";
-import { ConfigHandler } from "core/config/ConfigHandler";
+import type { IDE, ILLM, RuleWithSource } from "core";
+import type { ConfigHandler } from "core/config/ConfigHandler";
 import * as vscode from "vscode";
 
-import { VerticalDiffManager } from "../diff/vertical/manager";
-import { FileSearch } from "../util/FileSearch";
-import { VsCodeWebviewProtocol } from "../webviewProtocol";
+import type { VerticalDiffManager } from "../diff/vertical/manager";
+import type { FileSearch } from "../util/FileSearch";
+import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 
 import { getContextProviderQuickPickVal } from "./ContextProvidersQuickPick";
 import { appendToHistory, getHistoryQuickPickVal } from "./HistoryQuickPick";

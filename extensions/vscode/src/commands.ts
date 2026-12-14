@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 
-import { ContextMenuConfig } from "core";
-import { CompletionProvider } from "core/autocomplete/CompletionProvider";
-import { ConfigHandler } from "core/config/ConfigHandler";
-import { Core } from "core/core";
+import type { ContextMenuConfig } from "core";
+import type { CompletionProvider } from "core/autocomplete/CompletionProvider";
+import type { ConfigHandler } from "core/config/ConfigHandler";
+import type { Core } from "core/core";
 import { walkDirAsync } from "core/indexing/walkDir";
-import { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
+import type { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
 import { EXTENSION_NAME } from "core/util/constants";
 import {
   getConfigJsonPath,
@@ -30,21 +30,24 @@ import {
   setupStatusBar,
   StatusBarStatus,
 } from "./autocomplete/statusBar";
-import { ContinueConsoleWebviewViewProvider } from "./ContinueConsoleWebviewViewProvider";
-import { ContinueGUIWebviewViewProvider } from "./ContinueGUIWebviewViewProvider";
+import type { ContinueConsoleWebviewViewProvider } from "./ContinueConsoleWebviewViewProvider";
+import type { ContinueGUIWebviewViewProvider } from "./ContinueGUIWebviewViewProvider";
 import { processDiff } from "./diff/processDiff";
-import { VerticalDiffManager } from "./diff/vertical/manager";
-import EditDecorationManager from "./quickEdit/EditDecorationManager";
-import { QuickEdit, QuickEditShowParams } from "./quickEdit/QuickEditQuickPick";
+import type { VerticalDiffManager } from "./diff/vertical/manager";
+import type EditDecorationManager from "./quickEdit/EditDecorationManager";
+import type {
+  QuickEdit,
+  QuickEditShowParams,
+} from "./quickEdit/QuickEditQuickPick";
 import {
   addCodeToContextFromRange,
   addEntireFileToContext,
   addHighlightedCodeToContext,
 } from "./util/addCode";
-import { Battery } from "./util/battery";
+import type { Battery } from "./util/battery";
 import { getMetaKeyLabel } from "./util/util";
 import { openEditorAndRevealRange } from "./util/vscode";
-import { VsCodeIde } from "./VsCodeIde";
+import type { VsCodeIde } from "./VsCodeIde";
 
 let fullScreenPanel: vscode.WebviewPanel | undefined;
 

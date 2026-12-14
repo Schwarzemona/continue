@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as Icons from "@heroicons/react/24/outline";
-import {
+import type {
   ContextItem,
   ContextItemWithId,
   ToolCallState,
   ToolStatus,
 } from "core";
-import { ComponentType, SVGProps } from "react";
+import type { ComponentType, SVGProps } from "react";
 import { vscButtonBackground } from "../../../components";
 import Spinner from "../../../components/gui/Spinner";
 

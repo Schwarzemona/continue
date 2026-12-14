@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { JSONContent } from "@tiptap/core";
-import {
+import type { JSONContent } from "@tiptap/core";
+import type {
   MessageModes,
   RangeInFileWithContents,
   SetCodeToEditPayload,
@@ -23,7 +23,7 @@ import {
   setMainEditorContentTrigger,
   setMode,
 } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import type { ThunkApiType } from "../store";
 import { loadLastSession, saveCurrentSession } from "./session";
 import { streamThunkWrapper } from "./streamThunkWrapper";
 

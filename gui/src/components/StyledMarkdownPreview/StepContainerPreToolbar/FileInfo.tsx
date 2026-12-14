@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getLastNPathParts } from "core/util/uri";
-import { MouseEventHandler } from "react";
+import type { MouseEventHandler } from "react";
 import FileIcon from "../../FileIcon";
 import { ToolTip } from "../../gui/Tooltip";
 

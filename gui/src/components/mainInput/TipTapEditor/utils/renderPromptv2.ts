@@ -1,8 +1,8 @@
-import { SlashCommandDescWithSource } from "core";
+import type { SlashCommandDescWithSource } from "core";
 import { SUPPORTED_PROMPT_CONTEXT_PROVIDERS } from "core/promptFiles";
 import { resolveRelativePathInDir } from "core/util/ideUtils";
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
-import { GetContextRequest } from "./types";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { GetContextRequest } from "./types";
 
 export async function getPromptV2ContextRequests(
   ideMessenger: IIdeMessenger,

@@ -1,4 +1,5 @@
-import { Disposable, Event, EventEmitter } from "vscode";
+import type { Disposable, Event } from "vscode";
+import { EventEmitter } from "vscode";
 
 export interface PromiseAdapter<T, U> {
   (

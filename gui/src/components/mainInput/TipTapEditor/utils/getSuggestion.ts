@@ -1,16 +1,21 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor, ReactRenderer } from "@tiptap/react";
-import {
+import type { Editor } from "@tiptap/react";
+import { ReactRenderer } from "@tiptap/react";
+import type {
   ContextProviderDescription,
   ContextSubmenuItem,
   ContextSubmenuItemWithProvider,
 } from "core";
-import { MutableRefObject } from "react";
+import type { MutableRefObject } from "react";
 import tippy from "tippy.js";
-import { IIdeMessenger } from "../../../../context/IdeMessenger";
-import { AppDispatch } from "../../../../redux/store";
+import type { IIdeMessenger } from "../../../../context/IdeMessenger";
+import type { AppDispatch } from "../../../../redux/store";
 import AtMentionDropdown from "../../AtMentionDropdown";
-import { ComboBoxItem, ComboBoxItemType, ComboBoxSubAction } from "../../types";
+import type {
+  ComboBoxItem,
+  ComboBoxItemType,
+  ComboBoxSubAction,
+} from "../../types";
 import { TIPPY_DIV_ID } from "../TipTapEditor";
 import { SlashCommand } from "../extensions/SlashCommand";
 

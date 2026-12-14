@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { LLMResult } from "../../hooks/useLLMLog";
+import type { LLMResult } from "../../hooks/useLLMLog";
 import Result from "./Result";
 
 interface ResultGroupProps {

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor, JSONContent } from "@tiptap/react";
-import {
+import type { Editor, JSONContent } from "@tiptap/react";
+import type {
   ContextItemWithId,
   InputModifiers,
   RuleMetadata,
@@ -13,7 +13,7 @@ import { selectSlashCommandComboBoxInputs } from "../../redux/selectors";
 import { ContextItemsPeek } from "./belowMainInput/ContextItemsPeek";
 import { RulesPeek } from "./belowMainInput/RulesPeek";
 import { GradientBorder } from "./GradientBorder";
-import { ToolbarOptions } from "./InputToolbar";
+import type { ToolbarOptions } from "./InputToolbar";
 import { Lump } from "./Lump";
 import { TipTapEditor } from "./TipTapEditor/TipTapEditor";
 

@@ -5,7 +5,7 @@ import {
   StopCircleIcon,
   XCircleIcon,
 } from "@heroicons/react/24/outline";
-import { LLMInteraction } from "../../hooks/useLLMLog";
+import type { LLMInteraction } from "../../hooks/useLLMLog";
 
 export interface StatusIconProps {
   interaction: LLMInteraction;

@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor } from "@tiptap/react";
-import { KeyboardEvent, useRef } from "react";
+import type { Editor } from "@tiptap/react";
+import type { KeyboardEvent } from "react";
+import { useRef } from "react";
 import { isMetaEquivalentKeyPressed } from "../../../../util";
 import { handleVSCMetaKeyIssues } from "../../util/handleMetaKeyIssues";
 

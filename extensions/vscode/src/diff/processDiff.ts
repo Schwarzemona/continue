@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Core } from "core/core";
+import type { Core } from "core/core";
 import { myersDiff } from "core/diff/myers";
 
-import { ContinueGUIWebviewViewProvider } from "../ContinueGUIWebviewViewProvider";
-import { VsCodeIde } from "../VsCodeIde";
+import type { ContinueGUIWebviewViewProvider } from "../ContinueGUIWebviewViewProvider";
+import type { VsCodeIde } from "../VsCodeIde";
 
-import { VerticalDiffManager } from "./vertical/manager";
+import type { VerticalDiffManager } from "./vertical/manager";
 
 export async function processDiff(
   action: "accept" | "reject",

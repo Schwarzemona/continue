@@ -2,10 +2,10 @@
 import fs from "fs";
 import path from "path";
 
-import { IContextProvider } from "core";
-import { ConfigHandler } from "core/config/ConfigHandler";
+import type { IContextProvider } from "core";
+import type { ConfigHandler } from "core/config/ConfigHandler";
 import { Core } from "core/core";
-import { FromCoreProtocol, ToCoreProtocol } from "core/protocol";
+import type { FromCoreProtocol, ToCoreProtocol } from "core/protocol";
 import { InProcessMessenger } from "core/protocol/messenger";
 import { EXTENSION_NAME } from "core/util/constants";
 import {

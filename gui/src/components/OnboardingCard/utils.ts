@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getLocalStorage, setLocalStorage } from "../../util/localStorage";
-import { OnboardingCardState } from "./OnboardingCard";
+import type { OnboardingCardState } from "./OnboardingCard";
 
 // Note that there is no "NotStarted" status since the
 // local storage value is null until onboarding begins

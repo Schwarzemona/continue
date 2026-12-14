@@ -1,6 +1,6 @@
 import { createSelector } from "@reduxjs/toolkit";
-import { ToolStatus } from "core";
-import { RootState } from "../store";
+import type { ToolStatus } from "core";
+import type { RootState } from "../store";
 import {
   findAllCurToolCalls,
   findAllCurToolCallsByStatus,

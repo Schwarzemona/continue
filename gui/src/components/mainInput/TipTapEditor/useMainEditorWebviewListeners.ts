@@ -1,13 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Editor } from "@tiptap/react";
-import { InputModifiers } from "core";
+import type { Editor } from "@tiptap/react";
+import type { InputModifiers } from "core";
 import { rifWithContentsToContextItem } from "core/commands/util";
-import { MutableRefObject } from "react";
+import type { MutableRefObject } from "react";
 import { useWebviewListener } from "../../../hooks/useWebviewListener";
 import { useAppSelector } from "../../../redux/hooks";
 import { clearCodeToEdit } from "../../../redux/slices/editState";
 import { setNewestToolbarPreviewForInput } from "../../../redux/slices/sessionSlice";
-import { AppDispatch } from "../../../redux/store";
+import type { AppDispatch } from "../../../redux/store";
 import { loadSession, saveCurrentSession } from "../../../redux/thunks/session";
 import { CodeBlock } from "./extensions/CodeBlock/CodeBlock";
 import { PromptBlock } from "./extensions/Prompt/PromptBlock";

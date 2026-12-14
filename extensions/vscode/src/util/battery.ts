@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as si from "systeminformation";
-import { Disposable, EventEmitter } from "vscode";
+import type { Disposable } from "vscode";
+import { EventEmitter } from "vscode";
 
 const UPDATE_INTERVAL_MS = 1000;
 

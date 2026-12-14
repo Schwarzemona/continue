@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fireEvent, render, screen } from "@testing-library/react";
-import { LLMInteractionStartChat } from "core";
+import type { LLMInteractionStartChat } from "core";
 import { describe, expect, it } from "vitest";
 import Start from "./Start";
 
