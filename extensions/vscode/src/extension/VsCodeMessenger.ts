@@ -216,7 +216,6 @@ export class VsCodeMessenger {
           new vscode.Position(start.line, start.character),
           new vscode.Position(end.line, end.character),
         ),
-        rulesToInclude: config.rules,
         isApply: false,
       });
 

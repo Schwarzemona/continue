@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { IDE, ILLM, RuleWithSource } from "core";
+import type { IDE, ILLM } from "core";
 import type { ConfigHandler } from "core/config/ConfigHandler";
 import * as vscode from "vscode";
 
@@ -222,10 +222,7 @@ export class QuickEdit {
       throw new Error("モデルが選択されていません");
     }
 
-    const { config } = await this.configHandler.loadConfig();
-    const rules = config?.rules ?? []; // no need to error - getCurModel above will handle
-
-    await this._streamEditWithInputAndContext(prompt, modelTitle, rules);
+    await this._streamEditWithInputAndContext(prompt, modelTitle);
     this.openAcceptRejectMenu(prompt, path);
   };
 
@@ -277,11 +274,7 @@ export class QuickEdit {
         }`;
   };
 
-  private async _streamEditWithInputAndContext(
-    prompt: string,
-    model: ILLM,
-    rules: RuleWithSource[],
-  ) {
+  private async _streamEditWithInputAndContext(prompt: string, model: ILLM) {
     // Extracts all file references from the prompt string,
     // which are denoted by  an '@' symbol followed by
     // one or more non-whitespace characters.
@@ -310,7 +303,6 @@ export class QuickEdit {
       llm: model,
       quickEdit: this.previousInput,
       range: this.range,
-      rulesToInclude: rules,
       isApply: false,
     });
   }

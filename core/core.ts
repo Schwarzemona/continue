@@ -758,13 +758,7 @@ export class Core {
         data.fileUri ?? "current-file-stream",
       ); // not super important since currently cancelling apply will cancel all streams it's one file at a time
 
-      return streamDiffLines(
-        data,
-        llm,
-        abortController,
-        undefined,
-        data.includeRulesInSystemMessage ? config.rules : undefined,
-      );
+      return streamDiffLines(data, llm, abortController, undefined);
     });
 
     on("getDiffLines", (msg) => {

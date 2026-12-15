@@ -242,7 +242,6 @@ export class ApplyManager {
         range: rangeToApplyTo,
         newCode: text,
         toolCallId,
-        rulesToInclude: undefined, // No rules for apply
         isApply: true,
       });
     } else {
@@ -309,7 +308,6 @@ export class ApplyManager {
         },
         llm,
         abortController,
-        undefined,
         undefined,
       );
 

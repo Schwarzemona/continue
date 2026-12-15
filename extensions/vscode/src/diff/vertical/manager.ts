@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { ChatMessage, DiffLine, IDE, ILLM, RuleWithSource } from "core";
+import type { ChatMessage, DiffLine, IDE, ILLM } from "core";
 import { streamDiffLines } from "core/edit/streamDiffLines";
 import { pruneLinesFromBottom, pruneLinesFromTop } from "core/llm/countTokens";
 import { getMarkdownLanguageTagForFile } from "core/util";
@@ -357,7 +357,6 @@ export class VerticalDiffManager {
     range,
     newCode,
     toolCallId,
-    rulesToInclude,
     isApply,
   }: {
     input: string;
@@ -367,7 +366,6 @@ export class VerticalDiffManager {
     range?: vscode.Range;
     newCode?: string;
     toolCallId?: string;
-    rulesToInclude: undefined | RuleWithSource[];
     isApply: boolean;
   }): Promise<string | undefined> {
     void vscode.commands.executeCommand(
@@ -490,7 +488,7 @@ export class VerticalDiffManager {
     );
 
     let overridePrompt: ChatMessage[] | undefined;
-    if (llm.promptTemplates?.apply) {
+    if (isApply && llm.promptTemplates?.apply) {
       const filepath = getLastNPathParts(fileUri, 1);
       const rendered = llm.renderPromptTemplate(llm.promptTemplates.apply, [], {
         original_code: rangeContent,
@@ -535,13 +533,12 @@ export class VerticalDiffManager {
             language: getMarkdownLanguageTagForFile(fileUri),
             type: isApply ? "apply" : "edit",
             newCode: newCode ?? "",
-            includeRulesInSystemMessage: !!rulesToInclude && !isApply,
+            includeRulesInSystemMessage: false,
             modelTitle: llm.title ?? llm.model,
           },
           llm,
           abortController,
           overridePrompt,
-          rulesToInclude,
         );
 
         for await (const line of stream) {

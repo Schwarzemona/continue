@@ -844,6 +844,7 @@ core/edit/lazy/streamLazyApply.vitest.ts
 core/edit/lazy/unifiedDiffApply.vitest.ts
 core/edit/searchAndReplace/findSearchMatches.vitest.ts
 core/edit/streamDiffLines.vitest.ts
+core/edit/systemPrompts.ts
 core/eslint.config.js
 core/indexing/chunk/basic.vitest.ts
 core/indexing/chunk/chunk.vitest.ts

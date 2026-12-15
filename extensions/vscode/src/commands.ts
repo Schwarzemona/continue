@@ -164,7 +164,6 @@ const getCommandsMap: (
         config.experimental?.contextMenuPrompts?.[promptName] ?? fallbackPrompt,
       llm,
       range,
-      rulesToInclude: config.rules,
       isApply: false,
     });
   }

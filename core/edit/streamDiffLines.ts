@@ -4,10 +4,7 @@ import {
   DiffLine,
   ILLM,
   Prediction,
-  RuleWithSource,
   StreamDiffLinesPayload,
-  ToolResultChatMessage,
-  UserChatMessage,
 } from "../";
 import {
   filterCodeBlockLines,
@@ -20,11 +17,10 @@ import {
 } from "../autocomplete/filtering/streamTransforms/lineStream";
 import { streamDiff } from "../diff/streamDiff";
 import { streamLines } from "../diff/util";
-import { getSystemMessageWithRules } from "../llm/rules/getSystemMessageWithRules";
 import { defaultApplyPrompt, gptEditPrompt } from "../llm/templates/edit/gpt";
-import { findLast } from "../util/findLast";
 
 import { recursiveStream } from "./recursiveStream";
+import { APPLY_SYSTEM_PROMPT, EDIT_SYSTEM_PROMPT } from "./systemPrompts";
 
 function constructEditPrompt(
   prefix: string,
@@ -74,12 +70,28 @@ function modelIsInept(model: string): boolean {
   return !(model.includes("gpt") || model.includes("claude"));
 }
 
+function withSystemMessage(
+  prompt: string | ChatMessage[],
+  systemMessage: string,
+): ChatMessage[] {
+  if (typeof prompt === "string") {
+    return [
+      { role: "system", content: systemMessage },
+      { role: "user", content: prompt },
+    ];
+  }
+
+  return [
+    { role: "system", content: systemMessage },
+    ...prompt.filter((message) => message.role !== "system"),
+  ];
+}
+
 export async function* streamDiffLines(
   options: StreamDiffLinesPayload,
   llm: ILLM,
   abortController: AbortController,
   overridePrompt: ChatMessage[] | undefined,
-  rulesToInclude: RuleWithSource[] | undefined,
 ): AsyncGenerator<DiffLine> {
   const { type, prefix, highlighted, suffix, input, language } = options;
 
@@ -103,51 +115,10 @@ export async function* streamDiffLines(
       ? constructApplyPrompt(oldLines.join("\n"), options.newCode, llm)
       : constructEditPrompt(prefix, highlighted, suffix, llm, input, language));
 
-  // Rules can be included with edit prompt
-  // If any rules are present this will result in using chat instead of legacy completion
-  const systemMessage =
-    rulesToInclude || llm.baseChatSystemMessage
-      ? getSystemMessageWithRules({
-          availableRules: rulesToInclude ?? [],
-          userMessage:
-            typeof prompt === "string"
-              ? ({
-                  role: "user",
-                  content: prompt,
-                } as UserChatMessage)
-              : (findLast(
-                  prompt,
-                  (msg) => msg.role === "user" || msg.role === "tool",
-                ) as UserChatMessage | ToolResultChatMessage | undefined),
-          baseSystemMessage: llm.baseChatSystemMessage,
-          contextItems: [],
-        }).systemMessage
-      : undefined;
-
-  if (systemMessage) {
-    if (typeof prompt === "string") {
-      prompt = [
-        {
-          role: "system",
-          content: systemMessage,
-        },
-        {
-          role: "user",
-          content: prompt,
-        },
-      ];
-    } else {
-      const curSysMsg = prompt.find((msg) => msg.role === "system");
-      if (curSysMsg) {
-        curSysMsg.content = systemMessage + "\n\n" + curSysMsg.content;
-      } else {
-        prompt.unshift({
-          role: "system",
-          content: systemMessage,
-        });
-      }
-    }
-  }
+  prompt = withSystemMessage(
+    prompt,
+    type === "apply" ? APPLY_SYSTEM_PROMPT : EDIT_SYSTEM_PROMPT,
+  );
 
   const inept = modelIsInept(llm.model);
 
