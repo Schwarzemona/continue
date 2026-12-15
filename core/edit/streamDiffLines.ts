@@ -17,10 +17,15 @@ import {
 } from "../autocomplete/filtering/streamTransforms/lineStream";
 import { streamDiff } from "../diff/streamDiff";
 import { streamLines } from "../diff/util";
-import { defaultApplyPrompt, gptEditPrompt } from "../llm/templates/edit/gpt";
+import {
+  APPLY_SYSTEM_PROMPT,
+  defaultApplyPrompt,
+  EDIT_SYSTEM_PROMPT,
+  gptEditPrompt,
+} from "../llm/templates/edit/gpt";
+import { renderChatMessage } from "../util/messageContent";
 
 import { recursiveStream } from "./recursiveStream";
-import { APPLY_SYSTEM_PROMPT, EDIT_SYSTEM_PROMPT } from "./systemPrompts";
 
 function constructEditPrompt(
   prefix: string,
@@ -81,10 +86,22 @@ function withSystemMessage(
     ];
   }
 
-  return [
-    { role: "system", content: systemMessage },
-    ...prompt.filter((message) => message.role !== "system"),
-  ];
+  const systemIndex = prompt.findIndex((message) => message.role === "system");
+  if (systemIndex === -1) {
+    return [{ role: "system", content: systemMessage }, ...prompt];
+  }
+
+  const existingSystemContent = renderChatMessage(prompt[systemIndex]);
+  if (!existingSystemContent.startsWith(systemMessage)) {
+    prompt[systemIndex] = {
+      role: "system",
+      content: `${systemMessage}\n\n${existingSystemContent}`,
+    };
+  }
+
+  return prompt.filter(
+    (message, index) => index === systemIndex || message.role !== "system",
+  );
 }
 
 export async function* streamDiffLines(

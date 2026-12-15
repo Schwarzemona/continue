@@ -9,9 +9,12 @@ import type {
   StreamDiffLinesPayload,
 } from "../index";
 import TestLLM from "../llm/llms/Test";
+import {
+  APPLY_SYSTEM_PROMPT,
+  EDIT_SYSTEM_PROMPT,
+} from "../llm/templates/edit/gpt";
 import { renderChatMessage } from "../util/messageContent";
 import { addIndentation, streamDiffLines } from "./streamDiffLines";
-import { APPLY_SYSTEM_PROMPT, EDIT_SYSTEM_PROMPT } from "./systemPrompts";
 
 describe("addIndentation", () => {
   async function* mockDiffLineGenerator(lines: DiffLine[]) {
@@ -132,10 +135,11 @@ test("streamDiffLines uses the fixed edit system prompt", async () => {
     llm,
   );
 
-  expect(llm.capturedChatMessages[0]).toEqual({
-    role: "system",
-    content: EDIT_SYSTEM_PROMPT,
-  });
+  expect(renderChatMessage(llm.capturedChatMessages[0])).toContain(
+    EDIT_SYSTEM_PROMPT,
+  );
+  expect(renderChatMessage(llm.capturedChatMessages[0])).toContain("old line");
+  expect(renderChatMessage(llm.capturedChatMessages[1])).toBe("change it");
 });
 
 test("streamDiffLines uses the fixed apply system prompt", async () => {
@@ -157,13 +161,14 @@ test("streamDiffLines uses the fixed apply system prompt", async () => {
     llm,
   );
 
-  expect(llm.capturedChatMessages[0]).toEqual({
-    role: "system",
-    content: APPLY_SYSTEM_PROMPT,
-  });
+  expect(renderChatMessage(llm.capturedChatMessages[0])).toContain(
+    APPLY_SYSTEM_PROMPT,
+  );
+  expect(renderChatMessage(llm.capturedChatMessages[0])).toContain("old line");
+  expect(renderChatMessage(llm.capturedChatMessages[1])).toBe("new line");
 });
 
-test("streamDiffLines replaces an existing system message", async () => {
+test("streamDiffLines keeps an existing template system message", async () => {
   const llm = new CapturingTestLLM({ model: "gpt-4" });
   llm.templateMessages = undefined;
 
@@ -180,18 +185,19 @@ test("streamDiffLines replaces an existing system message", async () => {
     },
     llm,
     [
-      { role: "system", content: "混入してはいけないルール" },
-      { role: "user", content: "user prompt" },
+      {
+        role: "system",
+        content: `${EDIT_SYSTEM_PROMPT}\n\nこれはテンプレート由来の固定説明です`,
+      },
+      { role: "user", content: "change it" },
     ],
   );
 
-  expect(llm.capturedChatMessages[0]).toEqual({
-    role: "system",
-    content: EDIT_SYSTEM_PROMPT,
-  });
-  expect(
-    llm.capturedChatMessages.some((message) =>
-      renderChatMessage(message).includes("混入してはいけないルール"),
-    ),
-  ).toBe(false);
+  expect(renderChatMessage(llm.capturedChatMessages[0])).toContain(
+    EDIT_SYSTEM_PROMPT,
+  );
+  expect(renderChatMessage(llm.capturedChatMessages[0])).toContain(
+    "これはテンプレート由来の固定説明です",
+  );
+  expect(renderChatMessage(llm.capturedChatMessages[1])).toBe("change it");
 });
