@@ -1,7 +1,11 @@
 // File name: toolSupport.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 // core/llm/toolSupport.test.ts
-import { PROVIDER_TOOL_SUPPORT, isRecommendedAgentModel } from "./toolSupport";
+import {
+  PROVIDER_TOOL_SUPPORT,
+  isRecommendedAgentModel,
+  modelSupportsNativeTools,
+} from "./toolSupport";
 
 describe("PROVIDER_TOOL_SUPPORT", () => {
   describe("anthropic", () => {
@@ -62,6 +66,38 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
     it("should handle case insensitivity", () => {
       expect(supportsFn("GEMINI-pro")).toBe(true);
       expect(supportsFn("Gemini-2.5-Pro")).toBe(true);
+    });
+  });
+
+  describe("llama.cpp", () => {
+    const supportsFn = PROVIDER_TOOL_SUPPORT["llama.cpp"];
+
+    it("should return true for llama.cpp models", () => {
+      expect(supportsFn("qwen2.5-coder")).toBe(true);
+      expect(supportsFn("llama-3.2-3b")).toBe(true);
+    });
+
+    it("should support native tools without explicit capabilities", () => {
+      expect(
+        modelSupportsNativeTools({
+          title: "Llama.cpp",
+          provider: "llama.cpp",
+          underlyingProviderName: "llama.cpp",
+          model: "qwen2.5-coder",
+        } as any),
+      ).toBe(true);
+    });
+
+    it("should respect explicit false capabilities", () => {
+      expect(
+        modelSupportsNativeTools({
+          title: "Llama.cpp",
+          provider: "llama.cpp",
+          underlyingProviderName: "llama.cpp",
+          model: "qwen2.5-coder",
+          capabilities: { tools: false },
+        } as any),
+      ).toBe(false);
     });
   });
 

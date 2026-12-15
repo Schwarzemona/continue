@@ -3,18 +3,21 @@ import { ModelDescription } from "..";
 
 export const PROVIDER_TOOL_SUPPORT: Record<string, (model: string) => boolean> =
   {
-    anthropic: (model) => {
+    anthropic: () => {
       return true;
     },
-    openai: (model) => {
+    openai: () => {
       return true;
     },
-    gemini: (model) => {
+    gemini: () => {
+      return true;
+    },
+    "llama.cpp": () => {
       return true;
     },
   };
 
-export function isRecommendedAgentModel(modelName: string): boolean {
+export function isRecommendedAgentModel(_modelName: string): boolean {
   return true;
 }
 export function modelSupportsNativeTools(modelDescription: ModelDescription) {
