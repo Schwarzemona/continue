@@ -533,10 +533,21 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: ".nvmrc"
-      - name: Download VSIX artifact
+      - name: Download VSIX artifacts
         uses: actions/download-artifact@v8
         with:
-          name: win32-x64-vsix
+          pattern: "*-vsix"
           path: vsix-artifacts
+
       - name: Publish to VS Code Marketplace
-        run: npx @vscode/vsce publish --oidc --packagePath vsix-artifacts/*.vsix
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          vsix_files=(vsix-artifacts/*/*.vsix)
+
+          if [ "${#vsix_files[@]}" -eq 0 ]; then
+            echo "No VSIX artifacts found under vsix-artifacts" >&2
+            exit 1
+          fi
+
+          npx @vscode/vsce publish --oidc --skip-duplicate --packagePath "${vsix_files[@]}"
