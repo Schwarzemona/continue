@@ -1,3 +1,5 @@
+// File name: gitCheckout.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { gitCheckoutImpl } from "./gitCheckout";
 import { gitCommands, makeGitExtras } from "./gitTestMocks";

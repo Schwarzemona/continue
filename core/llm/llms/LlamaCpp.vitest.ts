@@ -1,3 +1,5 @@
+// File name: LlamaCpp.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { describe, expect, test } from "vitest";
 import LlamaCpp from "./LlamaCpp.js";
 

@@ -1,3 +1,5 @@
+// File name: getPromptFiles.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import * as fs from "fs";
 import * as path from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";

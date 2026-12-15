@@ -1,3 +1,5 @@
+// File name: TabBar.test.tsx
+// © 2026 Schwarzemona All rights reserved.
 import { render, screen } from "@testing-library/react";
 import { NEW_SESSION_TITLE } from "core/util/constants";
 import { Provider } from "react-redux";

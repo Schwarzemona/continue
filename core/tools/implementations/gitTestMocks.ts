@@ -1,3 +1,5 @@
+// File name: gitTestMocks.ts
+// © 2026 Schwarzemona All rights reserved.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ToolExtras } from "../..";

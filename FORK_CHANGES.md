@@ -104,6 +104,7 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 .github/ISSUE_TEMPLATE/config.yml
 .github/workflows/main.yaml
 .gitignore
+.husky/pre-commit
 .node-version
 .nvmrc
 .prettierignore
@@ -244,6 +245,7 @@ core/llm/templates/edit/gpt.ts
 core/llm/toolSupport.ts
 core/nextEdit/context/aggregateEdits.ts
 core/nextEdit/context/processNextEditData.ts
+core/nextEdit/context/processSmallEdit.ts
 core/nextEdit/diff/diff.ts
 core/nextEdit/DocumentHistoryTracker.ts
 core/nextEdit/DocumentHistoryTracker.vitest.ts
@@ -753,6 +755,7 @@ packages/config-types/src/index.ts
 packages/config-types/tsconfig.json
 packages/config-yaml/package-lock.json
 packages/config-yaml/package.json
+packages/config-yaml/src/__tests__/test-files/invokable-rules.yaml
 packages/config-yaml/src/browser.ts
 packages/config-yaml/src/interfaces/SecretResult.ts
 packages/config-yaml/src/load/getBlockType.ts
@@ -808,7 +811,9 @@ scripts/build-packages.js
 scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
+scripts/util/index.js
 SECURITY.md
+worktree-config.yaml
 ```
 
 ## 追加したファイル
@@ -1531,6 +1536,7 @@ packages/continue-sdk/typescript/scripts/postbuild.mjs
 packages/continue-sdk/typescript/tests/continue.vitest.ts
 packages/continue-sdk/typescript/vitest.config.ts
 packages/openai-adapters/src/apis/Gemini.vitest.ts
+scripts/fork-copyright-header.mjs
 scripts/fork-notice.mjs
 ```
 
@@ -1832,6 +1838,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .github/ISSUE_TEMPLATE/config.yml
 .github/workflows/main.yaml
 .gitignore
+.husky/pre-commit
 .node-version
 .nvmrc
 .prettierignore
@@ -1876,6 +1883,7 @@ packages/config-types/package.json
 packages/config-types/tsconfig.json
 packages/config-yaml/package-lock.json
 packages/config-yaml/package.json
+packages/config-yaml/src/__tests__/test-files/invokable-rules.yaml
 packages/config-yaml/tsconfig.json
 packages/continue-sdk/package-lock.json
 packages/continue-sdk/package.json
@@ -1904,4 +1912,5 @@ scripts/install-dependencies.ps1
 scripts/install-dependencies.sh
 scripts/oneper
 SECURITY.md
+worktree-config.yaml
 ```

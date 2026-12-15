@@ -1,3 +1,5 @@
+// File name: readFileTail.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { ILLM, ToolExtras } from "../..";
 import { readFileTailImpl } from "./readFileTail";

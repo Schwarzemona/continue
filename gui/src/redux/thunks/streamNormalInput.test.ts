@@ -1,3 +1,5 @@
+// File name: streamNormalInput.test.ts
+// © 2026 Schwarzemona All rights reserved.
 import type { LLMFullCompletionOptions, ModelDescription } from "core";
 import { describe, expect, it } from "vitest";
 import { buildReasoningCompletionOptions } from "./streamNormalInput";

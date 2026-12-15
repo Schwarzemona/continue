@@ -1,3 +1,5 @@
+// File name: autoCompaction.test.ts
+// © 2026 Schwarzemona All rights reserved.
 import type {
   AssistantChatMessage,
   ModelDescription,

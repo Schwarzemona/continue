@@ -25,7 +25,8 @@ copyright: © 2026 Schwarzemona All rights reserved.
 - 依存インストール: `scripts/install-dependencies.ps1`（Windows）/ `install-dependencies.sh`。**これは`npm ci`を上書きするため、依存の追加後はこの実行が必須**
 - 型チェック: `continue`ルートで`npm run tsc:watch`（gui/vscode/core/binaryを並列監視）。単発チェックは各ディレクトリの`npm run tsc:check`
 - 整形: ルートで`npm run format` / `format:check`（Prettier）。husky + lint-stagedがコミット時にPrettierを強制する。全体実行は重いため、作業中は変更ファイルだけを`npx prettier --check <files>`で確認する
-- 通知: `npm run fork:notice`（通知マーカーの一括付与）/ `fork:notice:check`（整合検査）/ `fork:notice:md`（`FORK_CHANGES.md`の再生成）。実装は`scripts/fork-notice.mjs`。CI は `fork-notice-check` ジョブでマーカー整合と `FORK_CHANGES.md` 鮮度を検出するだけなので、ファイル追加・リネーム時は手元で `npm run fork:notice` と `npm run fork:notice:md` を実行して取り込む
+  "- 通知: `npm run fork:notice`（通知マーカーの一括付与）/ `fork:notice:check`（整合検査）/ `fork:notice:md`（`FORK_CHANGES.md`の再生成）/ `fork:notice:precommit`（staged 差分へマーカーと md を適用し stage する）。実装は`scripts/fork-notice.mjs`。pre-commit hook が `fork:notice:precommit` を実行するため、通常は手動実行不要。CI は `fork-notice-check` ジョブでマーカー整合と `FORK_CHANGES.md` 鮮度を検出する
+- 著作権ヘッダー: `npm run fork:copyright`（追加済みファイルへファイル名と著作権ヘッダーを付与）/ `fork:copyright:precommit`（staged 差分の追加ファイルへヘッダーを適用し stage する）。実装は`scripts/fork-copyright-header.mjs`。Markdownは除外する。pre-commit hook が実行するため、通常は手動実行不要
 - リント: ESLintは`core`・`gui`・`extensions/vscode`の各ディレクトリで実行（`npm run lint`、coreとvscodeは`lint:fix`）
 - テストは対象ディレクトリで実行する:
   - `core`: `npm test`（Vitest）
@@ -81,5 +82,5 @@ copyright: © 2026 Schwarzemona All rights reserved.
 
 ### ライセンス通知
 
-- CI は `fork-notice-check` でマーカー整合と `FORK_CHANGES.md` 鮮度を検査する。`bump-and-tag` は version と lockfile の更新のみを行い、fork 通知の自動コミットは行わない（ADR 045）
+- CI は `fork-notice-check` でマーカー整合と `FORK_CHANGES.md` 鮮度を検査する。`bump-and-tag` は version と lockfile の更新のみを行い、fork 通知の自動コミットは行わない（ADR 045）。ローカルでは pre-commit hook が `fork:notice:precommit` を実行する（ADR 065）
 - マーカーや`FORK_CHANGES.md`の手書き編集はせず、必ずスクリプトで生成する

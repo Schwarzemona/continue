@@ -1,3 +1,5 @@
+// File name: getErrors.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { Problem } from "../..";
 import { getUriPathBasename } from "../../util/uri";

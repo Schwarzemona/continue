@@ -1,3 +1,5 @@
+// File name: compactionCutoff.test.ts
+// © 2026 Schwarzemona All rights reserved.
 import type { ChatHistoryItem, ContextItem, ToolCallState } from "core";
 import { describe, expect, it } from "vitest";
 import {

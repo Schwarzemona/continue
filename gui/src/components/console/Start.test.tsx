@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: Start.test.tsx
+// © 2026 Schwarzemona All rights reserved.
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { LLMInteractionStartChat } from "core";
 import { describe, expect, it } from "vitest";

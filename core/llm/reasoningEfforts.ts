@@ -1,3 +1,5 @@
+// File name: reasoningEfforts.ts
+// © 2026 Schwarzemona All rights reserved.
 import {
   LLMFullCompletionOptions,
   ModelDescription,

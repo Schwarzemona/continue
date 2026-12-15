@@ -1,3 +1,5 @@
+// File name: gitDiff.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { getBooleanArg, getOptionalStringArg } from "../parseArgs";
 import {

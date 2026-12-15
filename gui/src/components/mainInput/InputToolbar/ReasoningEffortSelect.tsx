@@ -1,3 +1,5 @@
+// File name: ReasoningEffortSelect.tsx
+// © 2026 Schwarzemona All rights reserved.
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import type { ReasoningEffort } from "core";
 import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts";

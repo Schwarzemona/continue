@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// File name: postbuild.mjs
+// © 2026 Schwarzemona All rights reserved.
 // Portable equivalent of the copy steps in build.sh (Windows-safe).
 // The SDK resolves the hub-api client at runtime via dist/api/dist, and
 // dist/api/package.json provides "typings"/"main" resolution for deep imports like

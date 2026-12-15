@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: streamLazyApply.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { streamLazyApply } from "./streamLazyApply";
 
 // Mock LLM for testing

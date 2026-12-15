@@ -1,3 +1,5 @@
+// File name: gitPull.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { ContextItem } from "../..";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";

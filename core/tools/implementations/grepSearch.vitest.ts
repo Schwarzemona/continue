@@ -1,3 +1,5 @@
+// File name: grepSearch.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test, vi } from "vitest";
 import { ToolExtras } from "../..";
 import { ContinueErrorReason } from "../../util/errors";

@@ -1,3 +1,5 @@
+// File name: embedPrefixes.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test, vi } from "vitest";
 
 import { BaseLLM } from ".";

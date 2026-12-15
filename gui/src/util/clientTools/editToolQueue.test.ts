@@ -1,3 +1,5 @@
+// File name: editToolQueue.test.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { acquireEditToolLock, releaseEditToolLock } from "./editToolQueue";
 

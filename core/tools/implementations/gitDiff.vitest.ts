@@ -1,3 +1,5 @@
+// File name: gitDiff.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { quoteGitArg } from "./git";
 import { gitDiffImpl } from "./gitDiff";

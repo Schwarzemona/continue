@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: injectBlocks.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { Registry } from "../interfaces/index.js";
 import { PackageIdentifier } from "../interfaces/slugs.js";
 import { ConfigYaml } from "../schemas/index.js";

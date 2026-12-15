@@ -1,3 +1,5 @@
+// File name: gitPull.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { gitPullImpl } from "./gitPull";
 import { gitCommands, makeGitExtras } from "./gitTestMocks";

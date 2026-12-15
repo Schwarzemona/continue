@@ -1,3 +1,5 @@
+// File name: MessageIde.ts
+// © 2026 Schwarzemona All rights reserved.
 import type {
   DocumentSymbol,
   FileStatsMap,

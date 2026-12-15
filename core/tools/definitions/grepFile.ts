@@ -1,3 +1,5 @@
+// File name: grepFile.ts
+// © 2026 Schwarzemona All rights reserved.
 import { Tool } from "../..";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 

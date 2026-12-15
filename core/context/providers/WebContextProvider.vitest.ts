@@ -1,3 +1,5 @@
+// File name: WebContextProvider.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { describe, expect, it, vi } from "vitest";
 
 import WebContextProvider, {

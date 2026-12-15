@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: HttpContextProvider.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 /**
  * Tests for HttpContextProvider - specifically testing the fix for v1.0.19
  * where missing or null uri fields in server responses caused TypeErrors.

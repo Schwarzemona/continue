@@ -1,3 +1,5 @@
+// File name: resolveFileUri.ts
+// © 2026 Schwarzemona All rights reserved.
 import { IDE } from "../..";
 import { inferResolvedUriFromRelativePath } from "../../util/ideUtils";
 import { resolveInputPath } from "../../util/pathResolver";

@@ -1,3 +1,5 @@
+// File name: markdownPlugins.ts
+// © 2026 Schwarzemona All rights reserved.
 import { visit } from "unist-util-visit";
 
 /**

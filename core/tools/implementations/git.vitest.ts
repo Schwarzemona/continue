@@ -1,3 +1,5 @@
+// File name: git.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import {
   assertValidRef,

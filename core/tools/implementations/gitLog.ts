@@ -1,3 +1,5 @@
+// File name: gitLog.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { getNumberArg, getOptionalStringArg } from "../parseArgs";
 import {

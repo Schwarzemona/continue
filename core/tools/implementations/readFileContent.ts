@@ -1,3 +1,5 @@
+// File name: readFileContent.ts
+// © 2026 Schwarzemona All rights reserved.
 import { IDE } from "../..";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 

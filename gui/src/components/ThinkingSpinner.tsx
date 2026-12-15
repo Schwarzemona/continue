@@ -1,3 +1,5 @@
+// File name: ThinkingSpinner.tsx
+// © 2026 Schwarzemona All rights reserved.
 import styled, { keyframes } from "styled-components";
 
 const spin = keyframes`

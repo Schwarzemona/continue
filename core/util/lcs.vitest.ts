@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: lcs.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { longestCommonSubsequence as lcs } from "./lcs";
 
 describe("longestCommonSubsequence", () => {

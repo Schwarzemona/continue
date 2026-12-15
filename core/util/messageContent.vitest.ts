@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: messageContent.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import {
   stripImages,
   renderChatMessage,

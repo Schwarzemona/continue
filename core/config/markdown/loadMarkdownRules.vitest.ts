@@ -1,3 +1,5 @@
+// File name: loadMarkdownRules.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { walkDirCache } from "../../indexing/walkDir";
 import { testIde } from "../../test/fixtures";

@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: CodebaseIndexer.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 /* lint is not useful for test classes */
 import { execSync } from "node:child_process";
 import fs from "node:fs";

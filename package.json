@@ -10,6 +10,9 @@
     "fork:notice": "node scripts/fork-notice.mjs",
     "fork:notice:check": "node scripts/fork-notice.mjs --check",
     "fork:notice:md": "node scripts/fork-notice.mjs --write-md --dry-run",
+    "fork:notice:precommit": "node scripts/fork-notice.mjs --staged --write-md --stage",
+    "fork:copyright": "node scripts/fork-copyright-header.mjs",
+    "fork:copyright:precommit": "node scripts/fork-copyright-header.mjs --staged --stage",
     "prepare": "husky"
   },
   "lint-staged": {

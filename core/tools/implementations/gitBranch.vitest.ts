@@ -1,3 +1,5 @@
+// File name: gitBranch.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { gitBranchImpl } from "./gitBranch";
 import { gitCommands, makeGitExtras } from "./gitTestMocks";

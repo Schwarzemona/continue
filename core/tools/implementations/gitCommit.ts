@@ -1,3 +1,5 @@
+// File name: gitCommit.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getOptionalStringArg, getStringArg } from "../parseArgs";

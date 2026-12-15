@@ -1,3 +1,5 @@
+// File name: readGrepFile.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { ContextItem } from "../..";
 import { getStringArg } from "../parseArgs";

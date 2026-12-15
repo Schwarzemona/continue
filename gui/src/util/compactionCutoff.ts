@@ -1,3 +1,5 @@
+// File name: compactionCutoff.ts
+// © 2026 Schwarzemona All rights reserved.
 import type { ChatHistoryItem } from "core";
 import { findLastIndex } from "core/util/findLast";
 import {

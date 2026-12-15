@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: history.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { v4 as uuidv4 } from "uuid";
 
 import { Session } from "..";

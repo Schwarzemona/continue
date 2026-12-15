@@ -1,3 +1,5 @@
+// File name: historySidebar.ts
+// © 2026 Schwarzemona All rights reserved.
 import { useSyncExternalStore } from "react";
 import { getLocalStorage, setLocalStorage } from "../../util/localStorage";
 

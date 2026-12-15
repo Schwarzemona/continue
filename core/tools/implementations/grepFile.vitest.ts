@@ -1,3 +1,5 @@
+// File name: grepFile.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { ToolExtras } from "../..";
 import { grepFileImpl, MAX_GREP_FILE_MATCHES } from "./grepFile";

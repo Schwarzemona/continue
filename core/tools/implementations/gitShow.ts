@@ -1,3 +1,5 @@
+// File name: gitShow.ts
+// © 2026 Schwarzemona All rights reserved.
 import { fileURLToPath } from "node:url";
 import { ToolImpl } from ".";
 import { getOptionalStringArg, getStringArg } from "../parseArgs";

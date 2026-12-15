@@ -1,3 +1,5 @@
+// File name: Gemini.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test, vi } from "vitest";
 
 const constructorCalls = vi.hoisted(() => ({ options: [] as unknown[] }));

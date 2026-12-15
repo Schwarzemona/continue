@@ -1,3 +1,5 @@
+// File name: git.integration.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";

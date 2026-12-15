@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: merge.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import type { RequestOptions } from "../schemas/models.js";
 import { mergeConfigYamlRequestOptions } from "./merge.js";
 

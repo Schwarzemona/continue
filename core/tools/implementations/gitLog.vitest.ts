@@ -1,3 +1,5 @@
+// File name: gitLog.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { quoteGitArg } from "./git";
 import { DEFAULT_GIT_LOG_LIMIT, getGitLogLimit, gitLogImpl } from "./gitLog";

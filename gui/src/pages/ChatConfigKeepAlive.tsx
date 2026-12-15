@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: ChatConfigKeepAlive.tsx
+// © 2026 Schwarzemona All rights reserved.
 import { useLocation } from "react-router-dom";
 import { ROUTES } from "../util/navigation";
 import ConfigPage from "./config";

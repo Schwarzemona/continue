@@ -1,3 +1,5 @@
+// File name: removeFile.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolPolicy } from "@continuedev/terminal-security";
 import { Tool } from "../..";
 import { ResolvedPath, resolveInputPath } from "../../util/pathResolver";

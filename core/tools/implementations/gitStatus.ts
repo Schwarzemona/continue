@@ -1,3 +1,5 @@
+// File name: gitStatus.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ToolImpl } from ".";
 import { getOptionalStringArg } from "../parseArgs";
 import { resolveGitRepoDir, runGit, truncateGitOutput } from "./git";

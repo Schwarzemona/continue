@@ -1,3 +1,5 @@
+// File name: markdownBlock.ts
+// © 2026 Schwarzemona All rights reserved.
 export function headerIsMarkdown(header: string): boolean {
   return (
     header === "md" ||

@@ -1,3 +1,5 @@
+// File name: gitStatus.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import path from "node:path";
 import { expect, test } from "vitest";
 import { gitStatusImpl } from "./gitStatus";

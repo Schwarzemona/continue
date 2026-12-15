@@ -1,3 +1,5 @@
+// File name: editToolQueue.ts
+// © 2026 Schwarzemona All rights reserved.
 // Module-level serialization queue for client-side edit tools
 // (edit_existing_file, single_find_and_replace, multi_edit).
 //

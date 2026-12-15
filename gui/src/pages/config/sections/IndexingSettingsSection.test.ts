@@ -1,3 +1,5 @@
+// File name: IndexingSettingsSection.test.ts
+// © 2026 Schwarzemona All rights reserved.
 import type { BrowserSerializedContinueConfig } from "core";
 import { expect, test } from "vitest";
 import { getCodebaseIndexingStatus } from "./IndexingSettingsSection";

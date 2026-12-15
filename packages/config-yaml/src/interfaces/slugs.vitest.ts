@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: slugs.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import {
   decodeFQSN,
   decodeFullSlug,

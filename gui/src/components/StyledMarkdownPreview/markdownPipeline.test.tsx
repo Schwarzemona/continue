@@ -1,3 +1,5 @@
+// File name: markdownPipeline.test.tsx
+// © 2026 Schwarzemona All rights reserved.
 import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import rehypeKatex from "rehype-katex";

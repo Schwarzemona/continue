@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: modelName.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { parseProxyModelName } from "./modelName.js";
 
 describe("parseProxyModelName", () => {

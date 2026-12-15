@@ -1,3 +1,5 @@
+// File name: gitCommit.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
 import { gitCommitImpl } from "./gitCommit";
 import { gitCommands, makeGitExtras } from "./gitTestMocks";

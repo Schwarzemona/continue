@@ -1,4 +1,5 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+// File name: processTerminalStates.vitest.ts
+// © 2026 Schwarzemona All rights reserved.
 import { ChildProcess } from "child_process";
 import { vi, type Mocked } from "vitest";
 import {

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// File name: fork-notice.mjs
+// © 2026 Schwarzemona All rights reserved.
 
 /**
  * Applies the Apache License 2.0 section 4(b) "you changed the files" notice to
@@ -14,11 +16,14 @@
  * Usage:
  *   node scripts/fork-notice.mjs [--base=<ref>] [--position=top|bottom]
  *                               [--dry-run] [--check] [--write-md] [--revert]
+ *                               [--staged] [--stage]
  *
  * Examples:
  *   node scripts/fork-notice.mjs --dry-run      # preview the target list
  *   node scripts/fork-notice.mjs                # insert markers (idempotent)
  *   node scripts/fork-notice.mjs --revert       # drop every marker line again
+ *   node scripts/fork-notice.mjs --staged --write-md --stage
+ *                                              # apply staged changes and stage output
  */
 
 import { execFileSync } from "child_process";
@@ -116,12 +121,19 @@ function parseArgs(argv) {
 }
 
 /**
- * Lists files changed between the base commit and HEAD.
+ * Lists files changed between the base commit and HEAD or the index.
  * @param {string} base
+ * @param {boolean} staged
  * @returns {{ added: string[], modified: string[], deleted: string[], renamed: string[] }}
  */
-function collectChanges(base) {
-  const output = git(["diff", "--name-status", "-M", base, "HEAD"]);
+function collectChanges(base, staged) {
+  const output = git([
+    "diff",
+    "--name-status",
+    "-M",
+    base,
+    ...(staged ? ["--cached"] : ["HEAD"]),
+  ]);
   const buckets = { added: [], modified: [], deleted: [], renamed: [] };
 
   output
@@ -374,13 +386,15 @@ function main() {
   const dryRun = options["dry-run"] === true;
   const check = options.check === true;
   const writeMd = options["write-md"] === true;
+  const staged = options.staged === true;
+  const stage = options.stage === true;
 
   if (options.revert === true) {
     console.log(`reverted=${revertAll()}`);
     return;
   }
 
-  const buckets = collectChanges(base);
+  const buckets = collectChanges(base, staged);
   const changedExisting = [
     ...buckets.modified,
     ...buckets.added,
@@ -462,6 +476,10 @@ function main() {
       "utf-8",
     );
     console.log(`wrote ${MD_PATH}`);
+  }
+
+  if (stage && !dryRun) {
+    git(["add", "--", ...written, MD_PATH]);
   }
 }
 
