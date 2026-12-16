@@ -22,9 +22,18 @@ importMetaUrl.js
 scripts
 e2e
 
+# Dev/test-only files at the extension root. vsce matches these with minimatch
+# against the relative path, so a bare name is root-anchored (not any-depth).
+# e2e.log is written by core's Logger when NODE_ENV=test, so packaging after an
+# e2e run would otherwise ship a local log.
+e2e.log
+settings.json
+tsconfig.e2e.json
+eslint.config.mjs
+entitlements.plist
+
 server/exe/**
 !out/node_modules/**
-!node_modules/@vscode/ripgrep-win32-x64/bin/rg
 
 # Do not ship esbuild in VSIX
 out/node_modules/esbuild/**

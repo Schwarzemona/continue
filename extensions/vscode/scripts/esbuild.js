@@ -17,7 +17,6 @@ const esbuildConfig = {
   platform: "node",
   sourcemap: flags.includes("--sourcemap"),
   loader: {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     ".node": "file",
   },
 
@@ -26,6 +25,12 @@ const esbuildConfig = {
   inject: ["./scripts/importMetaUrl.js"],
   define: { "import.meta.url": "importMetaUrl" },
   supported: { "dynamic-import": false },
+
+  // transformers.js guards with a bare `typeof import.meta !== "undefined"`
+  // (vendor .../src/utils/hub/utils.js). Only `import.meta.url` is read and the
+  // define above already rewrites it, so the remaining bare reference is inert
+  // and the empty-import-meta warning is noise.
+  logOverride: { "empty-import-meta": "silent" },
   metafile: true,
   plugins: [
     {
@@ -112,7 +117,6 @@ void (async () => {
     const ctx = await esbuild.context(esbuildConfig);
     await ctx.watch();
   } else if (flags.includes("--notify")) {
-    const inFile = esbuildConfig.entryPoints[0];
     const outFile = esbuildConfig.outfile;
 
     // The watcher automatically notices changes to source files
@@ -123,7 +127,7 @@ void (async () => {
       return;
     }
 
-    fs.watchFile(outFile, (current, previous) => {
+    fs.watchFile(outFile, (current) => {
       if (current.size > 0) {
         console.log("VS Code Extension esbuild rebuild complete");
         fs.unwatchFile(outFile);
