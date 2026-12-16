@@ -207,16 +207,6 @@ const getCommandsMap: (
         index,
       );
     },
-    "continue.quickFix": async (
-      range: vscode.Range,
-      diagnosticMessage: string,
-    ) => {
-      const prompt = `このエラーの原因と解決方法を説明してください: ${diagnosticMessage}`;
-
-      addCodeToContextFromRange(range, sidebar.webviewProtocol, prompt);
-
-      vscode.commands.executeCommand("schwarzemona.continueGUIView.focus");
-    },
     "continue.defaultQuickAction": async (args: QuickEditShowParams) => {
       vscode.commands.executeCommand("continue.focusEdit", args);
     },
