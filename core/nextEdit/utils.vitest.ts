@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, test, vi } from "vitest";
 import { DiffLine } from "..";
 import { NEXT_EDIT_MODELS } from "../llm/constants";
@@ -5,6 +6,7 @@ import {
   convertNextEditModelNameToEnum,
   isNextEditTest,
   isWhitespaceOnlyDeletion,
+  selectNextEditModelKind,
 } from "./utils";
 
 describe("isNextEditTest", () => {
@@ -93,4 +95,28 @@ describe("convertNextEditModelNameToEnum", () => {
       expect(Object.values(NEXT_EDIT_MODELS)).toContain(result);
     }
   });
+});
+
+test("selectNextEditModelKind returns mercury-coder for mercury models regardless of case", () => {
+  expect(selectNextEditModelKind("mercury-coder")).toBe(
+    NEXT_EDIT_MODELS.MERCURY_CODER,
+  );
+  expect(selectNextEditModelKind("inceptionlabs/Mercury-Coder-32B")).toBe(
+    NEXT_EDIT_MODELS.MERCURY_CODER,
+  );
+});
+
+test("selectNextEditModelKind falls back to instinct for any other model", () => {
+  for (const modelName of [
+    "instinct",
+    "gpt-4o",
+    "claude-3.7-sonnet",
+    "gemini-2.0-flash",
+    "qwen2.5-coder-7b",
+    "ollama/llama3.1",
+    "unknown-model",
+    "",
+  ]) {
+    expect(selectNextEditModelKind(modelName)).toBe(NEXT_EDIT_MODELS.INSTINCT);
+  }
 });

@@ -40,7 +40,6 @@ import { VsCodeIde } from "../VsCodeIde";
 import { ConfigYamlDocumentLinkProvider } from "./ConfigYamlDocumentLinkProvider";
 import { VsCodeMessenger } from "./VsCodeMessenger";
 
-import { modelSupportsNextEdit } from "core/llm/autodetect";
 import { NEXT_EDIT_MODELS } from "core/llm/constants";
 import { NextEditProvider } from "core/nextEdit/NextEditProvider";
 import { isNextEditTest } from "core/nextEdit/utils";
@@ -91,60 +90,13 @@ export class VsCodeExtension {
   private async updateNextEditState(
     context: vscode.ExtensionContext,
   ): Promise<void> {
-    const { config: continueConfig } = await this.configHandler.loadConfig();
-    const autocompleteModel = continueConfig?.selectedModelByRole.autocomplete;
     const vscodeConfig = vscode.workspace.getConfiguration(EXTENSION_NAME);
 
-    const modelSupportsNext =
-      autocompleteModel &&
-      modelSupportsNextEdit(
-        autocompleteModel.capabilities,
-        autocompleteModel.model,
-        autocompleteModel.title,
-      );
+    // モデル名・プロバイダによらず、continue.enableNextEdit の設定のみで切り替える。
+    const nextEditEnabled =
+      vscodeConfig.get<boolean>("enableNextEdit") ?? false;
 
-    // Use smart defaults.
-    let nextEditEnabled = vscodeConfig.get<boolean>("enableNextEdit");
-    if (nextEditEnabled === undefined) {
-      // First time - set smart default.
-      nextEditEnabled = modelSupportsNext ?? false;
-      await vscodeConfig.update(
-        "enableNextEdit",
-        nextEditEnabled,
-        vscode.ConfigurationTarget.Global,
-      );
-    }
-
-    // Check if Next Edit is enabled but model doesn't support it.
-    if (
-      nextEditEnabled &&
-      !modelSupportsNext &&
-      !isNextEditTest() &&
-      process.env.CONTINUE_E2E_NON_NEXT_EDIT_TEST === "true"
-    ) {
-      vscode.window
-        .showWarningMessage(
-          `現在の自動補完モデル (${autocompleteModel?.title || "不明"}) は次の編集候補機能に対応していません。`,
-          "次の編集候補機能を無効化",
-          "別のモデルを選択",
-        )
-        .then((selection) => {
-          if (selection === "次の編集候補機能を無効化") {
-            vscodeConfig.update(
-              "enableNextEdit",
-              false,
-              vscode.ConfigurationTarget.Global,
-            );
-          } else if (selection === "別のモデルを選択") {
-            vscode.commands.executeCommand(
-              "continue.openTabAutocompleteConfigMenu",
-            );
-          }
-        });
-    }
-
-    const shouldEnableNextEdit =
-      (modelSupportsNext && nextEditEnabled) || isNextEditTest();
+    const shouldEnableNextEdit = nextEditEnabled || isNextEditTest();
 
     if (shouldEnableNextEdit) {
       await setupNextEditWindowManager(context);
@@ -184,7 +136,7 @@ export class VsCodeExtension {
     this.extensionContext = context;
     this.windowId = uuidv4();
 
-    // Check if model supports next edit to determine if we should use full file diff.
+    // Instinct は編集範囲を部分差分で返す専用モデルのため、full file diff は使わない。
     const getUsingFullFileDiff = async () => {
       const { config } = await this.configHandler.loadConfig();
       const autocompleteModel = config?.selectedModelByRole.autocomplete;
@@ -193,21 +145,7 @@ export class VsCodeExtension {
         return false;
       }
 
-      if (
-        !modelSupportsNextEdit(
-          autocompleteModel.capabilities,
-          autocompleteModel.model,
-          autocompleteModel.title,
-        )
-      ) {
-        return false;
-      }
-
-      if (autocompleteModel.model.includes(NEXT_EDIT_MODELS.INSTINCT)) {
-        return false;
-      }
-
-      return true;
+      return !autocompleteModel.model.includes(NEXT_EDIT_MODELS.INSTINCT);
     };
 
     const usingFullFileDiff = true;

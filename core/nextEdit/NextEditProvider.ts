@@ -20,7 +20,6 @@ import AutocompleteLruCache from "../autocomplete/util/AutocompleteLruCache.js";
 import { HelperVars } from "../autocomplete/util/HelperVars.js";
 import { AutocompleteInput } from "../autocomplete/util/types.js";
 import { isSecurityConcern } from "../indexing/ignore.js";
-import { modelSupportsNextEdit } from "../llm/autodetect.js";
 import { localPathOrUriToPath } from "../util/pathToUri.js";
 import { EditAggregator } from "./context/aggregateEdits.js";
 import { createDiff, DiffFormatType } from "./context/diffFormatting.js";
@@ -334,12 +333,6 @@ export class NextEditProvider {
       modelProvider: llm.providerName,
       filepath: input.filepath,
     });
-
-    // Check model capabilities
-    if (!modelSupportsNextEdit(llm.capabilities, llm.model, llm.title)) {
-      console.error(`${llm.model} is not capable of next edit.`);
-      return { token, startTime, helper: undefined };
-    }
 
     if (llm.promptTemplates?.autocomplete) {
       options.template = llm.promptTemplates.autocomplete as string;

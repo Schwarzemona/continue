@@ -252,8 +252,11 @@ core/nextEdit/DocumentHistoryTracker.vitest.ts
 core/nextEdit/NextEditEditableRegionCalculator.ts
 core/nextEdit/NextEditLoggingService.ts
 core/nextEdit/NextEditProvider.ts
+core/nextEdit/NextEditProviderFactory.ts
 core/nextEdit/providers/BaseNextEditProvider.ts
 core/nextEdit/README.md
+core/nextEdit/utils.ts
+core/nextEdit/utils.vitest.ts
 core/package-lock.json
 core/package.json
 core/promptFiles/getPromptFiles.ts

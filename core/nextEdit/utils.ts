@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { DiffLine } from "..";
 import { NEXT_EDIT_MODELS } from "../llm/constants";
 
@@ -29,4 +30,14 @@ export function convertNextEditModelNameToEnum(
   const nextEditModels = Object.values(NEXT_EDIT_MODELS);
 
   return nextEditModels.find((model) => modelName.includes(model));
+}
+
+/**
+ * mercury-coder は独自の出力形式を要求するため専用扱い、
+ * それ以外のモデルはすべて Instinct の編集プロンプト形式を汎用として使う。
+ */
+export function selectNextEditModelKind(modelName: string): NEXT_EDIT_MODELS {
+  return modelName.toLowerCase().includes(NEXT_EDIT_MODELS.MERCURY_CODER)
+    ? NEXT_EDIT_MODELS.MERCURY_CODER
+    : NEXT_EDIT_MODELS.INSTINCT;
 }
