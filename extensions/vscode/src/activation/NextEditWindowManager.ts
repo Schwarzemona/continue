@@ -10,6 +10,7 @@ import { getOffsetPositionAtLastNewLine } from "core/nextEdit/diff/diff";
 import { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
 import { NextEditProvider } from "core/nextEdit/NextEditProvider";
 import { getThemeString } from "../util/getTheme";
+import { ContinueSettingKey } from "../util/settingsKeys";
 import {
   HandlerPriority,
   SelectionChangeManager,
@@ -687,7 +688,7 @@ export class NextEditWindowManager {
     const isEnabled =
       !!vscode.workspace
         .getConfiguration(EXTENSION_NAME)
-        .get<boolean>("showInlineTip") === true;
+        .get<boolean>(ContinueSettingKey.SHOW_INLINE_TIP) === true;
 
     return isAllowedUri && isEnabled;
   }

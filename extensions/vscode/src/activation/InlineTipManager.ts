@@ -4,6 +4,7 @@ import svgBuilder from "svg-builder";
 import * as vscode from "vscode";
 
 import { getTheme } from "../util/getTheme";
+import { ContinueSettingKey } from "../util/settingsKeys";
 import { getMetaKeyLabel, getMetaKeyName } from "../util/util";
 
 const SVG_CONFIG = {
@@ -173,7 +174,7 @@ export class InlineTipManager {
     const isEnabled =
       !!vscode.workspace
         .getConfiguration(EXTENSION_NAME)
-        .get<boolean>("showInlineTip") === true;
+        .get<boolean>(ContinueSettingKey.SHOW_INLINE_TIP) === true;
 
     return isAllowedUri && isEnabled;
   }

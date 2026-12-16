@@ -17,6 +17,7 @@ import {
 import type { Repository } from "./otherExtensions/git";
 import { SecretStorage } from "./stubs/SecretStorage";
 import { VsCodeIdeUtils } from "./util/ideUtils";
+import { ContinueSettingKey } from "./util/settingsKeys";
 import { getExtensionVersion, isExtensionPrerelease } from "./util/util";
 import { getExtensionUri, openEditorAndRevealRange } from "./util/vscode";
 import type { VsCodeWebviewProtocol } from "./webviewProtocol";
@@ -719,19 +720,19 @@ class VsCodeIde implements IDE {
   private getIdeSettingsSync(): IdeSettings {
     const settings = vscode.workspace.getConfiguration(EXTENSION_NAME);
     const remoteConfigServerUrl = settings.get<string | undefined>(
-      "remoteConfigServerUrl",
+      ContinueSettingKey.REMOTE_CONFIG_SERVER_URL,
       undefined,
     );
     const ideSettings: IdeSettings = {
       remoteConfigServerUrl,
       remoteConfigSyncPeriod: settings.get<number>(
-        "remoteConfigSyncPeriod",
+        ContinueSettingKey.REMOTE_CONFIG_SYNC_PERIOD,
         60,
       ),
-      userToken: settings.get<string>("userToken", ""),
+      userToken: settings.get<string>(ContinueSettingKey.USER_TOKEN, ""),
       continueTestEnvironment: "production",
       pauseCodebaseIndexOnStart: settings.get<boolean>(
-        "pauseCodebaseIndexOnStart",
+        ContinueSettingKey.PAUSE_CODEBASE_INDEX_ON_START,
         false,
       ),
     };

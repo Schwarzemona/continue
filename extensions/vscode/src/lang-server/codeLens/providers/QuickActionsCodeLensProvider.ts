@@ -3,13 +3,14 @@ import type { ContinueConfig, QuickActionConfig } from "core";
 import * as vscode from "vscode";
 
 import type { QuickEditShowParams } from "../../../quickEdit/QuickEditQuickPick";
+import { ContinueSettingKey } from "../../../util/settingsKeys";
 import { isTutorialFile } from "../../../util/tutorial";
 import {
   CONTINUE_WORKSPACE_KEY,
   getContinueWorkspaceConfig,
 } from "../../../util/workspaceConfig";
 
-export const ENABLE_QUICK_ACTIONS_KEY = "enableQuickActions";
+export const ENABLE_QUICK_ACTIONS_KEY = ContinueSettingKey.ENABLE_QUICK_ACTIONS;
 
 export function getQuickActionsConfig(config: ContinueConfig) {
   return config.experimental?.quickActions;

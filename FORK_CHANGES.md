@@ -1496,6 +1496,7 @@ core/vendor/modules/@huggingface/transformers/src/utils/video.js
 extensions/vscode/eslint.config.mjs
 extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
+extensions/vscode/src/util/settingsKeys.ts
 FORK_CHANGES.md
 gui/eslint.config.js
 gui/src/components/console/Start.test.tsx

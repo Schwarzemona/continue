@@ -45,6 +45,7 @@ import {
   addHighlightedCodeToContext,
 } from "./util/addCode";
 import type { Battery } from "./util/battery";
+import { ContinueSettingKey } from "./util/settingsKeys";
 import { getMetaKeyLabel } from "./util/util";
 import { openEditorAndRevealRange } from "./util/vscode";
 import type { VsCodeIde } from "./VsCodeIde";
@@ -375,7 +376,11 @@ const getCommandsMap: (
     "continue.hideInlineTip": () => {
       vscode.workspace
         .getConfiguration(EXTENSION_NAME)
-        .update("showInlineTip", false, vscode.ConfigurationTarget.Global);
+        .update(
+          ContinueSettingKey.SHOW_INLINE_TIP,
+          false,
+          vscode.ConfigurationTarget.Global,
+        );
     },
 
     // Commands without keyboard shortcuts
@@ -498,13 +503,13 @@ const getCommandsMap: (
     },
     "continue.toggleTabAutocompleteEnabled": () => {
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-      const enabled = config.get("enableTabAutocomplete");
+      const enabled = config.get(ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE);
       const pauseOnBattery = config.get<boolean>(
-        "pauseTabAutocompleteOnBattery",
+        ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
       );
       if (!pauseOnBattery || battery.isACConnected()) {
         config.update(
-          "enableTabAutocomplete",
+          ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
           !enabled,
           vscode.ConfigurationTarget.Global,
         );
@@ -515,7 +520,7 @@ const getCommandsMap: (
             setupStatusBar(StatusBarStatus.Enabled);
           } else {
             config.update(
-              "enableTabAutocomplete",
+              ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
               false,
               vscode.ConfigurationTarget.Global,
             );
@@ -523,7 +528,7 @@ const getCommandsMap: (
         } else {
           setupStatusBar(StatusBarStatus.Paused);
           config.update(
-            "enableTabAutocomplete",
+            ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
             true,
             vscode.ConfigurationTarget.Global,
           );
@@ -552,8 +557,9 @@ const getCommandsMap: (
 
       // Toggle between Disabled, Paused, and Enabled
       const pauseOnBattery =
-        config.get<boolean>("pauseTabAutocompleteOnBattery") &&
-        !battery.isACConnected();
+        config.get<boolean>(
+          ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
+        ) && !battery.isACConnected();
       const currentStatus = getStatusBarStatus();
 
       let targetStatus: StatusBarStatus | undefined;
@@ -573,7 +579,8 @@ const getCommandsMap: (
             : StatusBarStatus.Disabled;
       }
 
-      const nextEditEnabled = config.get<boolean>("enableNextEdit") ?? false;
+      const nextEditEnabled =
+        config.get<boolean>(ContinueSettingKey.ENABLE_NEXT_EDIT) ?? false;
 
       quickPick.items = [
         {
@@ -611,7 +618,7 @@ const getCommandsMap: (
         if (targetStatus !== undefined) {
           setupStatusBar(targetStatus);
           config.update(
-            "enableTabAutocomplete",
+            ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
             targetStatus === StatusBarStatus.Enabled,
             vscode.ConfigurationTarget.Global,
           );
@@ -711,7 +718,7 @@ const getCommandsMap: (
     "continue.toggleNextEditEnabled": async () => {
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
       const tabAutocompleteEnabled = config.get<boolean>(
-        "enableTabAutocomplete",
+        ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
       );
 
       if (!tabAutocompleteEnabled) {
@@ -721,11 +728,12 @@ const getCommandsMap: (
         return;
       }
 
-      const nextEditEnabled = config.get<boolean>("enableNextEdit") ?? false;
+      const nextEditEnabled =
+        config.get<boolean>(ContinueSettingKey.ENABLE_NEXT_EDIT) ?? false;
 
       // updateNextEditState in VsCodeExtension.ts will handle the validation.
       config.update(
-        "enableNextEdit",
+        ContinueSettingKey.ENABLE_NEXT_EDIT,
         !nextEditEnabled,
         vscode.ConfigurationTarget.Global,
       );

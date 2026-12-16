@@ -35,6 +35,7 @@ import { UriEventHandler } from "../stubs/uriHandler";
 import { Battery } from "../util/battery";
 import { FileSearch } from "../util/FileSearch";
 import { VsCodeIdeUtils } from "../util/ideUtils";
+import { ContinueSettingKey } from "../util/settingsKeys";
 import { VsCodeIde } from "../VsCodeIde";
 
 import { ConfigYamlDocumentLinkProvider } from "./ConfigYamlDocumentLinkProvider";
@@ -92,9 +93,9 @@ export class VsCodeExtension {
   ): Promise<void> {
     const vscodeConfig = vscode.workspace.getConfiguration(EXTENSION_NAME);
 
-    // モデル名・プロバイダによらず、continue.enableNextEdit の設定のみで切り替える。
+    // モデル名・プロバイダによらず、次の編集候補の設定のみで切り替える。
     const nextEditEnabled =
-      vscodeConfig.get<boolean>("enableNextEdit") ?? false;
+      vscodeConfig.get<boolean>(ContinueSettingKey.ENABLE_NEXT_EDIT) ?? false;
 
     const shouldEnableNextEdit = nextEditEnabled || isNextEditTest();
 
@@ -274,7 +275,9 @@ export class VsCodeExtension {
 
     // Tab autocomplete
     const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-    const enabled = config.get<boolean>("enableTabAutocomplete");
+    const enabled = config.get<boolean>(
+      ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
+    );
 
     // Register inline completion provider
     setupStatusBar(
@@ -562,7 +565,11 @@ export class VsCodeExtension {
         const settings = await this.ide.getIdeSettings();
         void this.core.invoke("config/ideSettingsUpdate", settings);
 
-        if (event.affectsConfiguration(`${EXTENSION_NAME}.enableNextEdit`)) {
+        if (
+          event.affectsConfiguration(
+            `${EXTENSION_NAME}.${ContinueSettingKey.ENABLE_NEXT_EDIT}`,
+          )
+        ) {
           await this.updateNextEditState(context);
         }
       }

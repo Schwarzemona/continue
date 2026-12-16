@@ -1,9 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { LLMInteractionItem } from "core";
-import { EXTENSION_NAME } from "core/util/constants";
 import type { LLMLogger } from "core/llm/logger";
+import { EXTENSION_NAME } from "core/util/constants";
 import * as vscode from "vscode";
 
+import { ContinueSettingKey } from "./util/settingsKeys";
 import { getExtensionUri, getNonce } from "./util/vscode";
 
 interface FromConsoleView {
@@ -65,12 +66,16 @@ export class ContinueConsoleWebviewViewProvider
     private readonly llmLogger: LLMLogger,
   ) {
     const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-    this._saveLog = config.get<boolean>("enableConsole");
+    this._saveLog = config.get<boolean>(ContinueSettingKey.ENABLE_CONSOLE);
 
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration(`${EXTENSION_NAME}.enableConsole`)) {
+      if (
+        e.affectsConfiguration(
+          `${EXTENSION_NAME}.${ContinueSettingKey.ENABLE_CONSOLE}`,
+        )
+      ) {
         const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-        this._saveLog = config.get<boolean>("enableConsole");
+        this._saveLog = config.get<boolean>(ContinueSettingKey.ENABLE_CONSOLE);
         if (this._saveLog === false) {
           this.clearLog();
         }

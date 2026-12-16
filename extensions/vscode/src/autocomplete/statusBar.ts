@@ -4,6 +4,7 @@ import { EXTENSION_NAME } from "core/util/constants";
 import * as vscode from "vscode";
 
 import type { Battery } from "../util/battery";
+import { ContinueSettingKey } from "../util/settingsKeys";
 import { getMetaKeyLabel } from "../util/util";
 import {
   CONTINUE_WORKSPACE_KEY,
@@ -76,7 +77,8 @@ const statusBarItemText = (
 
   // Append Next Edit indicator if enabled.
   const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-  const nextEditEnabled = config.get<boolean>("enableNextEdit") ?? false;
+  const nextEditEnabled =
+    config.get<boolean>(ContinueSettingKey.ENABLE_NEXT_EDIT) ?? false;
   if (nextEditEnabled) {
     text += " (NE)";
   }
@@ -91,7 +93,8 @@ const statusBarItemTooltip = (status: StatusBarStatus | undefined) => {
       return "クリックしてタブのオートコンプリートを有効にする";
     case StatusBarStatus.Enabled:
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-      const nextEditEnabled = config.get<boolean>("enableNextEdit") ?? false;
+      const nextEditEnabled =
+        config.get<boolean>(ContinueSettingKey.ENABLE_NEXT_EDIT) ?? false;
       return nextEditEnabled
         ? "次の編集候補が有効です"
         : "タブのオートコンプリートが有効です";
@@ -162,7 +165,7 @@ export function setupStatusBar(
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration(CONTINUE_WORKSPACE_KEY)) {
         const enabled = getContinueWorkspaceConfig().get<boolean>(
-          "enableTabAutocomplete",
+          ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
         );
         if (enabled && statusBarStatus === StatusBarStatus.Paused) {
           return;
@@ -182,10 +185,12 @@ export function getStatusBarStatus(): StatusBarStatus | undefined {
 export function monitorBatteryChanges(battery: Battery): vscode.Disposable {
   return battery.onChangeAC((acConnected: boolean) => {
     const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-    const enabled = config.get<boolean>("enableTabAutocomplete");
+    const enabled = config.get<boolean>(
+      ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
+    );
     if (!!enabled) {
       const pauseOnBattery = config.get<boolean>(
-        "pauseTabAutocompleteOnBattery",
+        ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
       );
       setupStatusBar(
         acConnected || !pauseOnBattery
@@ -267,7 +272,7 @@ export function handleNextEditToggle(
   const isEnabling = label === USE_NEXT_EDIT_MENU_ITEM_LABEL;
 
   config.update(
-    "enableNextEdit",
+    ContinueSettingKey.ENABLE_NEXT_EDIT,
     isEnabling,
     vscode.ConfigurationTarget.Global,
   );
