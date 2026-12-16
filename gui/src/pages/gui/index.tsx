@@ -35,8 +35,10 @@ export default function GUI() {
     document.body.style.cursor = "col-resize";
   };
 
+  // flex-1: 会話が短いときもチャット欄全体がビューポート高さを埋め、
+  // 入力欄が常に画面下部に固定される（コンテンツは Chat 側で下寄せ）
   return (
-    <div className="flex min-h-0 w-screen flex-row overflow-x-hidden">
+    <div className="flex min-h-0 w-screen flex-1 flex-row overflow-x-hidden">
       {isOpen && (
         <>
           <aside

@@ -1510,6 +1510,8 @@ gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/context/MessageIde.ts
 gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
+gui/src/pages/gui/historyItemSize.test.ts
+gui/src/pages/gui/historyItemSize.ts
 gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts

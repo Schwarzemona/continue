@@ -55,6 +55,7 @@ import { isMetaEquivalentKeyPressed } from "../../util";
 import { ROUTES } from "../../util/navigation";
 import { EmptyChatBody } from "./EmptyChatBody";
 import { ExploreDialogWatcher } from "./ExploreDialogWatcher";
+import { estimateHistoryItemSize } from "./historyItemSize";
 import { ToolCallDiv } from "./ToolCallDiv";
 
 // Helper function to find the index of the latest conversation summary
@@ -114,7 +115,6 @@ export function Chat() {
   const [stepsOpen] = useState<(boolean | undefined)[]>([]);
   const mainTextInputRef = useRef<HTMLInputElement>(null);
   const stepsDivRef = useRef<HTMLDivElement>(null);
-  const virtualizerInnerRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const history = useAppSelector((state) => state.session.history);
   const historyLength = useAppSelector((state) => state.session.history.length);
@@ -140,29 +140,58 @@ export function Chat() {
   const virtualizer = useVirtualizer({
     count: historyLength,
     getScrollElement: () => stepsDivRef.current,
-    estimateSize: () => 150,
+    estimateSize: (index) => estimateHistoryItemSize(historyRef.current[index]),
     overscan: 10,
   });
 
   // 仮想化対応の自動スクロール
   const [userHasScrolled, setUserHasScrolled] = useState(false);
   const prevSessionId = useRef(sessionId);
+  // 上部固定アンカー: 送信直後のユーザーメッセージの index。
+  // 会話のやり取り(ユーザー発言+応答)がビューポートに収まる限り上寄せし、
+  // 超えたら末尾追従へ切り替える(ChatGPT 風の見た目)
+  const topAnchorIndexRef = useRef<number | null>(null);
+  const virtualizerRef = useRef(virtualizer);
+  virtualizerRef.current = virtualizer;
 
   // セッション切替検知: userHasScrolled をリセット
   useEffect(() => {
     if (prevSessionId.current !== sessionId) {
       prevSessionId.current = sessionId;
       setUserHasScrolled(false);
+      topAnchorIndexRef.current = null;
     }
   }, [sessionId]);
 
-  // ペイント前に末尾へスクロール（初回マウント・セッション切替・新メッセージ）
+  // 毎レンダリングのペイント前にスクロールを追従（ユーザーが手動でスクロール中を除く）。
+  // 送信直後は新しめのやり取りを上部に固定し、応答がビューポート高さを
+  // 超えた時点から末尾追従へ切り替える。
+  // DOM の scrollTop 書き換えは幽霊高さへ過剰追従して揺れの原因になるため使わない。
   useLayoutEffect(() => {
     if (!isVisible) return;
-    if (!stepsDivRef.current || historyLength === 0) return;
+    const el = stepsDivRef.current;
+    if (!el || historyLength === 0) return;
     if (userHasScrolled) return;
+
+    const anchor = topAnchorIndexRef.current;
+    if (anchor != null) {
+      // getMeasurements は private のため描画済み item から参照する。
+      // 未描画ならやり取りはビューポート超とみなしてアンカー解除
+      const anchorStart =
+        virtualizer.getVirtualItems().find((v) => v.index === anchor)?.start ??
+        null;
+      if (anchor >= historyLength || anchorStart === null) {
+        topAnchorIndexRef.current = null;
+      } else if (virtualizer.getTotalSize() - anchorStart <= el.clientHeight) {
+        virtualizer.scrollToIndex(anchor, { align: "start" });
+        return;
+      } else {
+        // やり取りがビューポートを超えた → 末尾追従へ切り替え
+        topAnchorIndexRef.current = null;
+      }
+    }
     virtualizer.scrollToIndex(historyLength - 1, { align: "end" });
-  }, [historyLength, userHasScrolled, virtualizer, isVisible]);
+  });
 
   useEffect(() => {
     const el = stepsDivRef.current;
@@ -170,24 +199,28 @@ export function Chat() {
     const handleScroll = () => {
       const isAtBottom =
         Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight) < 5;
-      setUserHasScrolled(!isAtBottom);
+      const anchor = topAnchorIndexRef.current;
+      // 上部固定中の programmatic なスクロールはアンカー位置に着地する。
+      // これをユーザーのスクロールと誤認しない
+      const anchorStart =
+        anchor != null
+          ? virtualizerRef.current
+              .getVirtualItems()
+              .find((v) => v.index === anchor)?.start
+          : undefined;
+      const isAtAnchor =
+        anchorStart !== undefined && Math.abs(el.scrollTop - anchorStart) < 5;
+      if (isAtBottom || isAtAnchor) {
+        setUserHasScrolled(false);
+      } else {
+        // ユーザーが手動で離れた: 上部固定を解除し、末尾に戻れば末尾追従再開
+        topAnchorIndexRef.current = null;
+        setUserHasScrolled(true);
+      }
     };
     el.addEventListener("scroll", handleScroll, { passive: true });
     return () => el.removeEventListener("scroll", handleScroll);
   }, []);
-
-  // ストリーミング中はコンテンツ成長に合わせて末尾追従
-  useEffect(() => {
-    if (!isStreaming || userHasScrolled || !isVisible) return;
-    const el = stepsDivRef.current;
-    const inner = virtualizerInnerRef.current;
-    if (!el || !inner) return;
-    const observer = new ResizeObserver(() => {
-      el.scrollTop = el.scrollHeight;
-    });
-    observer.observe(inner);
-    return () => observer.disconnect();
-  }, [isStreaming, userHasScrolled, isVisible]);
 
   useEffect(() => {
     // Cmd + Backspace to delete current step
@@ -277,9 +310,13 @@ export function Chat() {
   const handleMainInputEnter = useCallback(
     (editorState: JSONContent, modifiers: InputModifiers, editor: Editor) => {
       setUserHasScrolled(false);
+      if (!isInEdit) {
+        // 送信されるユーザーメッセージ(index = 現在の長さ)を上部固定の基準に
+        topAnchorIndexRef.current = historyRef.current.length;
+      }
       sendInput(editorState, modifiers, undefined, editor);
     },
-    [sendInput],
+    [sendInput, isInEdit],
   );
 
   useWebviewListener(
@@ -478,7 +515,6 @@ export function Chat() {
         <DeprecationBanner dismissable={true} />
         {highlights}
         <div
-          ref={virtualizerInnerRef}
           style={{
             height: isVisible ? virtualizer.getTotalSize() : 0,
             width: "100%",

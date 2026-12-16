@@ -28,11 +28,10 @@ export const ToolCallDiv = memo(function ToolCallDiv({
 
   if (!toolCallStates?.length) return null;
 
-  const isStreamingComplete = toolCallStates.every(
-    (toolCall) => toolCall.status !== "generating",
-  );
-
-  const shouldShowGroupedUI = toolCallStates.length > 1 && isStreamingComplete;
+  // 複数コールなら生成中からグループ化する。
+  // 生成完了境界で切り替えると、ユーザーが見守る実行開始の瞬間に
+  // 枠線・ヘッダー・インデントが出現し再描写(揺れ)になる
+  const shouldShowGroupedUI = toolCallStates.length > 1;
   const activeCalls = toolCallStates.filter(
     (call) => call.status !== "canceled",
   );
