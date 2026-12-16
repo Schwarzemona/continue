@@ -100,7 +100,13 @@
   },
   "overrides": {
     "tar": "^8.1.7",
-    "ws": "^8.23.0"
+    "ws": "^8.23.0",
+    "sqlite3": "^6.0.1",
+    "mssql": "^12.8.5",
+    "css-what": "^8.1.0",
+    "adf-to-md": {
+      "glob": "^15.0.5"
+    }
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
