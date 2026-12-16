@@ -76,57 +76,57 @@
     "configuration": {
       "title": "Continue",
       "properties": {
-        "continue.showInlineTip": {
+        "continue.01ShowInlineTip": {
           "type": "boolean",
           "default": false,
           "description": "Continueのキーボードショートカット（例：「Cmd/Ctrl L でコードを選択、Cmd/Ctrl I で編集」）を使用するためのインライン提案を表示します。"
         },
-        "continue.disableQuickFix": {
+        "continue.02DisableQuickFix": {
           "type": "boolean",
           "default": false,
           "description": "クイックフィックス機能を無効にします。"
         },
-        "continue.enableQuickActions": {
+        "continue.03EnableQuickActions": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "[クイックアクション機能](https://docs.continue.dev/customize/deep-dives/vscode-actions#quick-actions)を有効にします。"
+          "default": false,
+          "markdownDescription": "関数やクラス宣言の上部にリンクを追加し、LLMと会話できるクイックアクション機能を有効にします。"
         },
-        "continue.enableTabAutocomplete": {
+        "continue.04EnableTabAutocomplete": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "markdownDescription": "Continueの[タブ補完機能](https://docs.continue.dev/ide-extensions/autocomplete/quick-start)を有効にします。"
         },
-        "continue.enableNextEdit": {
+        "continue.05EnableNextEdit": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "markdownDescription": "Continueの[次の編集候補機能](https://docs.continue.dev/ide-extensions/autocomplete/next-edit)を有効にします。"
         },
-        "continue.pauseTabAutocompleteOnBattery": {
+        "continue.06PauseTabAutocompleteOnBattery": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "バッテリー残量が少なくなったときに、Continueのタブ補完機能を一時停止します。"
         },
-        "continue.pauseCodebaseIndexOnStart": {
+        "continue.07PauseCodebaseIndexOnStart": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "起動時にContinueのコードベースの索引作成を一時停止します。"
         },
-        "continue.enableConsole": {
+        "continue.08EnableConsole": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "モデルの入出力内容をログに記録し、調査するためのコンソールを有効にします。下部パネルに表示されます。"
         },
-        "continue.remoteConfigServerUrl": {
+        "continue.09RemoteConfigServerUrl": {
           "type": "string",
           "default": null,
           "markdownDescription": "チームで共有設定を使用するように設定されている場合は、ここにサーバーのURLを入力し、その下にユーザーのトークンを入力して自動同期を有効にします。"
         },
-        "continue.userToken": {
+        "continue.10UserToken": {
           "type": "string",
           "default": null,
           "markdownDescription": "チームで共有設定を使用するように設定されている場合は、ここにユーザーのトークンを入力し、その上にサーバーのURLを入力して自動同期を有効にします。"
         },
-        "continue.remoteConfigSyncPeriod": {
+        "continue.11RemoteConfigSyncPeriod": {
           "type": "number",
           "default": 60,
           "description": "自動同期の間隔（分単位）です。"
