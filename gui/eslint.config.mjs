@@ -1,3 +1,4 @@
+import { defineConfig } from "eslint/config";
 import reactPlugin from "@eslint-react/eslint-plugin";
 import noBarrelFiles from "eslint-plugin-no-barrel-files";
 import globals from "globals";
@@ -12,7 +13,7 @@ import tseslint from "typescript-eslint";
  * 移行時に recommended 群が有効化されて大量の既存違反が露出したため、
  * 厳格さは移行前と同じ水準に戻している。厳格化はルール単位で行うこと。
  */
-export default tseslint.config(
+export default defineConfig(
   {
     files: ["**/*.{js,cjs,mjs,jsx}"],
     languageOptions: {
@@ -49,7 +50,7 @@ export default tseslint.config(
     },
     rules: {
       "@typescript-eslint/naming-convention": "off",
-      "@typescript-eslint/no-floating-promises": "warn",
+      "@typescript-eslint/no-floating-promises": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

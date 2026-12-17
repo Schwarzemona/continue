@@ -1,32 +1,30 @@
+import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
-import importPlugin from "eslint-plugin-import";
-import tsParser from "@typescript-eslint/parser";
 
-export default tseslint.config(
+export default defineConfig(
   {
     files: ["**/*.ts"],
     languageOptions: {
-      parser: tsParser,
+      parser: tseslint.parser,
       parserOptions: {
         project: "./tsconfig.json",
         tsconfigRootDir: import.meta.dirname,
       },
     },
     plugins: {
-      import: importPlugin,
       "@typescript-eslint": tseslint.plugin,
     },
     rules: {
       // 移行前 (.eslintrc.json / .eslintrc.shared.json) と同等の厳格さを保つ。
       // eslint.configs.recommended / tseslint.configs.recommended は移行前には
       // 有効でなかったため、ここでも適用しない（厳格化はルール単位で行う）。
-      "no-negated-condition": "warn",
-      "no-throw-literal": "warn",
+      // 単位厳格化の方針により、warn は error へ昇格済み（ADR 033: 警告0が合格）。
+      "no-negated-condition": "error",
+      "no-throw-literal": "error",
       "@typescript-eslint/naming-convention": "off",
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/semi": "off",
-      "import/order": "off",
       quotes: ["off", "double", {}],
       curly: "off",
       semi: "off",

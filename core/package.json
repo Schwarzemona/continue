@@ -8,8 +8,8 @@
     "tsc:check": "tsc -p ./ --noEmit",
     "build": "tsc -p ./tsconfig.npm.json",
     "build:npm": "npm run build",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "type": "module",
   "author": "Continue Dev, Inc",
@@ -21,7 +21,6 @@
     "@types/pg": "^8.23.1",
     "@types/shell-quote": "^1.7.5",
     "@types/win-ca": "^3.5.4",
-    "@typescript-eslint/parser": "^8.75.0",
     "esbuild": "^0.28.2",
     "eslint": "^10",
     "myers-diff": "^2.1.0",

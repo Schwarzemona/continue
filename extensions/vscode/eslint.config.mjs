@@ -1,22 +1,27 @@
-import tsParser from "@typescript-eslint/parser";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
+import { defineConfig } from "eslint/config";
+import tseslint from "typescript-eslint";
 
-export default [
-  {
-    files: ["src/**/*.ts"],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: "./tsconfig.json",
-      },
-    },
-    plugins: {
-      "@typescript-eslint": tsPlugin,
-    },
-    rules: {
-      "@typescript-eslint/naming-convention": "off",
-      "@typescript-eslint/no-floating-promises": "warn",
-      "@typescript-eslint/no-misused-promises": "warn",
+// `files` を src 配下の .ts に絞っている理由: 対象をリポジトリ全体に広げると
+// 型解決がヒープ不足で異常終了するため（2026-12-17 実測: `eslint .` は exit 134、
+// `eslint src` は exit 0）。`npm run lint` は `eslint src` を実行する。
+export default defineConfig({
+  files: ["src/**/*.ts"],
+  languageOptions: {
+    parser: tseslint.parser,
+    parserOptions: {
+      project: "./tsconfig.json",
+      tsconfigRootDir: import.meta.dirname,
     },
   },
-];
+  plugins: {
+    "@typescript-eslint": tseslint.plugin,
+  },
+  rules: {
+    // 移行前 (.eslintrc.json) と同等の厳格さを保つ。recommended 群は移行前には
+    // 有効でなかったため適用しない（厳格化はルール単位で行う）。
+    // 単位厳格化の方針により、warn は error へ昇格済み（ADR 033: 警告0が合格）。
+    "@typescript-eslint/naming-convention": "off",
+    "@typescript-eslint/no-floating-promises": "error",
+    "@typescript-eslint/no-misused-promises": "error",
+  },
+});

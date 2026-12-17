@@ -839,7 +839,7 @@ core/edit/lazy/streamLazyApply.vitest.ts
 core/edit/lazy/unifiedDiffApply.vitest.ts
 core/edit/searchAndReplace/findSearchMatches.vitest.ts
 core/edit/streamDiffLines.vitest.ts
-core/eslint.config.js
+core/eslint.config.mjs
 core/indexing/chunk/basic.vitest.ts
 core/indexing/chunk/chunk.vitest.ts
 core/indexing/chunk/ChunkCodebaseIndex.vitest.ts
@@ -1490,7 +1490,7 @@ extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 extensions/vscode/src/util/settingsKeys.ts
 FORK_CHANGES.md
-gui/eslint.config.js
+gui/eslint.config.mjs
 gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
@@ -1536,7 +1536,7 @@ scripts/fork-notice.mjs
 ## 削除したファイル（ディレクトリ単位に集約）
 
 ```text
-./ (4)
+./ (5)
 .claude/skills/docs-style/
 .continue/
 .continue/agents/ (5)
