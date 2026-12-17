@@ -58,7 +58,9 @@ export class VerticalDiffManager {
         endLine,
         editor,
         this.fileUriToCodeLens,
-        this.clearForfileUri.bind(this),
+        (fileUri, accept) => {
+          void this.clearForfileUri(fileUri, accept);
+        },
         this.refreshCodeLens,
         options,
       );
@@ -75,6 +77,10 @@ export class VerticalDiffManager {
 
   getStreamIdForFile(fileUri: string): string | undefined {
     return this.fileUriToHandler.get(fileUri)?.streamId;
+  }
+
+  getToolCallIdForFile(fileUri: string): string | undefined {
+    return this.fileUriToHandler.get(fileUri)?.toolCallId;
   }
 
   // Creates a listener for document changes by user.
@@ -125,7 +131,11 @@ export class VerticalDiffManager {
     });
   }
 
-  clearForfileUri(fileUri: string | undefined, accept: boolean) {
+  async clearForfileUri(
+    fileUri: string | undefined,
+    accept: boolean,
+    skipStatusUpdate?: boolean,
+  ) {
     if (!fileUri) {
       const activeEditor = vscode.window.activeTextEditor;
       if (!activeEditor) {
@@ -136,7 +146,7 @@ export class VerticalDiffManager {
 
     const handler = this.fileUriToHandler.get(fileUri);
     if (handler) {
-      void handler.clear(accept);
+      await handler.clear(accept, skipStatusUpdate);
       this.fileUriToHandler.delete(fileUri);
     }
 
@@ -194,7 +204,7 @@ export class VerticalDiffManager {
     );
 
     if (blocks.length === 1) {
-      this.clearForfileUri(fileUri, true);
+      await this.clearForfileUri(fileUri, true);
     } else {
       // Re-enable listener for user changes to file
       this.enableDocumentChangeListener();
@@ -237,6 +247,7 @@ export class VerticalDiffManager {
       endLine,
       {
         instant,
+        toolCallId,
         onStatusUpdate: (status, numDiffs, fileContent) =>
           void this.webviewProtocol.request("updateApplyState", {
             streamId,
@@ -313,6 +324,7 @@ export class VerticalDiffManager {
       editor.document.lineCount - 1,
       {
         instant: true,
+        toolCallId,
         onStatusUpdate: (status, numDiffs, fileContent) =>
           void this.webviewProtocol.request("updateApplyState", {
             streamId,
@@ -439,6 +451,7 @@ export class VerticalDiffManager {
       {
         instant: isFastApplyModel(llm),
         input,
+        toolCallId,
         onStatusUpdate: (status, numDiffs, fileContent) =>
           streamId &&
           void this.webviewProtocol.request("updateApplyState", {

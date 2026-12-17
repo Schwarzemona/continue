@@ -35,9 +35,22 @@ export async function processDiff(
   if (!streamId) {
     streamId = verticalDiffManager.getStreamIdForFile(newOrCurrentUri);
   }
+  // Restore toolCallId the same way, before clearing (clear deletes the handler).
+  // Without it the post-save "closed" update cannot release the serialized
+  // edit-tool lock, so the agent turn would hang.
+  if (!toolCallId) {
+    toolCallId = verticalDiffManager.getToolCallIdForFile(newOrCurrentUri);
+  }
 
-  // Clear vertical diffs depending on action
-  verticalDiffManager.clearForfileUri(newOrCurrentUri, action === "accept");
+  // Clear vertical diffs depending on action. On accept, skip the handler's
+  // own "closed" update: it fires before the file is saved, which would
+  // release the serialized edit-tool lock and advance the agent turn
+  // prematurely. The single "closed" update is emitted below, after saving.
+  await verticalDiffManager.clearForfileUri(
+    newOrCurrentUri,
+    action === "accept",
+    action === "accept",
+  );
   if (action === "reject") {
     // this is so that IDE reject diff command can also cancel apply
     core.invoke("cancelApply", undefined);

@@ -17,6 +17,7 @@ import { getFirstChangedLine } from "./util";
 export interface VerticalDiffHandlerOptions {
   input?: string;
   instant?: boolean;
+  toolCallId?: string;
   onStatusUpdate: (
     status?: ApplyState["status"],
     numDiffs?: ApplyState["numDiffs"],
@@ -28,6 +29,7 @@ export interface VerticalDiffHandlerOptions {
 export class VerticalDiffHandler implements vscode.Disposable {
   public insertedInCurrentBlock = 0;
   public streamId?: string;
+  public toolCallId?: string;
   disposables: vscode.Disposable[] = [];
   private currentLineIndex: number;
   private cancelled = false;
@@ -55,6 +57,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
   ) {
     this.currentLineIndex = startLine;
     this.streamId = options.streamId;
+    this.toolCallId = options.toolCallId;
 
     this.removedLineDecorations = new RemovedLineDecorationManager(this.editor);
     this.addedLineDecorations = new AddedLineDecorationManager(this.editor);
@@ -125,7 +128,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
     return this.editor.document.uri.toString();
   }
 
-  async clear(accept: boolean) {
+  async clear(accept: boolean, skipStatusUpdate?: boolean) {
     vscode.commands.executeCommand(
       "setContext",
       "continue.streamingDiff",
@@ -142,11 +145,16 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
     this.clearDecorations();
 
-    this.options.onStatusUpdate(
-      "closed",
-      this.editorToVerticalDiffCodeLens.get(this.fileUri)?.length ?? 0,
-      this.editor.document.getText(),
-    );
+    // When driven by processDiff, the caller saves the file first and emits a
+    // single "closed" update afterwards, so suppress the premature one here to
+    // avoid releasing the edit tool lock / advancing the turn before saving.
+    if (!skipStatusUpdate) {
+      this.options.onStatusUpdate(
+        "closed",
+        this.editorToVerticalDiffCodeLens.get(this.fileUri)?.length ?? 0,
+        this.editor.document.getText(),
+      );
+    }
 
     this.cancelled = true;
     this.refreshCodeLens();
