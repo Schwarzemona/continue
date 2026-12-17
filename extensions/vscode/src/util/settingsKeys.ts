@@ -6,14 +6,14 @@
  * package.json のプロパティ名を変更する場合は必ず対で更新する。
  */
 export enum ContinueSettingKey {
-  SHOW_INLINE_TIP = "01ShowInlineTip",
-  ENABLE_QUICK_ACTIONS = "02EnableQuickActions",
-  ENABLE_TAB_AUTOCOMPLETE = "03EnableTabAutocomplete",
-  ENABLE_NEXT_EDIT = "04EnableNextEdit",
-  PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY = "05PauseTabAutocompleteOnBattery",
-  PAUSE_CODEBASE_INDEX_ON_START = "06PauseCodebaseIndexOnStart",
-  ENABLE_CONSOLE = "07EnableConsole",
-  REMOTE_CONFIG_SERVER_URL = "08RemoteConfigServerUrl",
-  USER_TOKEN = "09UserToken",
-  REMOTE_CONFIG_SYNC_PERIOD = "10RemoteConfigSyncPeriod",
+  SHOW_INLINE_TIP = "showInlineTip",
+  ENABLE_QUICK_ACTIONS = "enableQuickActions",
+  ENABLE_TAB_AUTOCOMPLETE = "enableTabAutocomplete",
+  ENABLE_NEXT_EDIT = "enableNextEdit",
+  PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY = "pauseTabAutocompleteOnBattery",
+  PAUSE_CODEBASE_INDEX_ON_START = "pauseCodebaseIndexOnStart",
+  ENABLE_CONSOLE = "enableConsole",
+  REMOTE_CONFIG_SERVER_URL = "remoteConfigServerUrl",
+  USER_TOKEN = "remoteConfigUserToken",
+  REMOTE_CONFIG_SYNC_PERIOD = "remoteConfigSyncPeriod",
 }

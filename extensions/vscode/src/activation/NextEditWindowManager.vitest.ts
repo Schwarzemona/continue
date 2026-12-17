@@ -23,7 +23,7 @@ vi.mock("vscode", () => ({
         const config: Record<string, any> = {
           fontSize: 14,
           fontFamily: "monospace",
-          "01ShowInlineTip": true,
+          showInlineTip: true,
         };
         return config[key];
       }),
