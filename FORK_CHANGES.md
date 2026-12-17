@@ -772,12 +772,6 @@ packages/config-yaml/src/schemas/models.ts
 packages/config-yaml/src/schemas/policy.ts
 packages/config-yaml/src/scripts/generateJsonSchema.ts
 packages/config-yaml/tsconfig.json
-packages/continue-sdk/package-lock.json
-packages/continue-sdk/package.json
-packages/continue-sdk/README.md
-packages/continue-sdk/typescript/package-lock.json
-packages/continue-sdk/typescript/package.json
-packages/continue-sdk/typescript/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
 packages/fetch/tsconfig.json
@@ -833,8 +827,6 @@ worktree-config.yaml
 .continue/skills/test-coverage/SKILL.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
-.continue/tools/schema_en_scan.py
-.continue/tools/shift_jis.py
 AGENTS.md
 core/autocomplete/postprocessing/index.vitest.ts
 core/autocomplete/util/AutocompleteLruCache.vitest.ts
@@ -1536,11 +1528,6 @@ packages/config-yaml/src/modelName.vitest.ts
 packages/config-yaml/src/registryClient.vitest.ts
 packages/config-yaml/src/schemas/mcp/convertJson.vitest.ts
 packages/config-yaml/vitest.config.ts
-packages/continue-sdk/typescript/.gitignore
-packages/continue-sdk/typescript/api/package-lock.json
-packages/continue-sdk/typescript/scripts/postbuild.mjs
-packages/continue-sdk/typescript/tests/continue.vitest.ts
-packages/continue-sdk/typescript/vitest.config.ts
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 scripts/fork-copyright-header.mjs
 scripts/fork-notice.mjs
@@ -1799,8 +1786,23 @@ packages/config-yaml/src/schemas/data/quickEdit/ (2)
 packages/config-yaml/src/schemas/data/tokensGenerated/ (3)
 packages/config-yaml/src/schemas/data/toolUsage/ (2)
 packages/config-yaml/src/schemas/mcp/
-packages/continue-sdk/
-packages/continue-sdk/typescript/
+packages/continue-sdk/ (8)
+packages/continue-sdk/python/
+packages/continue-sdk/python/api/ (12)
+packages/continue-sdk/python/api/.github/workflows/
+packages/continue-sdk/python/api/.openapi-generator/ (2)
+packages/continue-sdk/python/api/docs/ (16)
+packages/continue-sdk/python/api/openapi_client/ (7)
+packages/continue-sdk/python/api/openapi_client/api/ (2)
+packages/continue-sdk/python/api/openapi_client/models/ (16)
+packages/continue-sdk/python/api/test/ (17)
+packages/continue-sdk/typescript/ (7)
+packages/continue-sdk/typescript/api/ (7)
+packages/continue-sdk/typescript/api/.openapi-generator/ (2)
+packages/continue-sdk/typescript/api/src/ (2)
+packages/continue-sdk/typescript/api/src/apis/ (2)
+packages/continue-sdk/typescript/api/src/models/ (16)
+packages/continue-sdk/typescript/src/ (4)
 packages/continue-sdk/typescript/tests/
 packages/openai-adapters/
 packages/openai-adapters/src/ (4)
@@ -1832,8 +1834,6 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/skills/test-coverage/SKILL.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
-.continue/tools/schema_en_scan.py
-.continue/tools/shift_jis.py
 .continueignore
 .github/actions/build-vscode-extension/action.yml
 .github/actions/run-vscode-e2e-test/action.yml
@@ -1891,14 +1891,6 @@ packages/config-yaml/package-lock.json
 packages/config-yaml/package.json
 packages/config-yaml/src/__tests__/test-files/invokable-rules.yaml
 packages/config-yaml/tsconfig.json
-packages/continue-sdk/package-lock.json
-packages/continue-sdk/package.json
-packages/continue-sdk/README.md
-packages/continue-sdk/typescript/.gitignore
-packages/continue-sdk/typescript/api/package-lock.json
-packages/continue-sdk/typescript/package-lock.json
-packages/continue-sdk/typescript/package.json
-packages/continue-sdk/typescript/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
 packages/fetch/tsconfig.json

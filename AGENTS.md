@@ -18,7 +18,7 @@ copyright: © 2026 Schwarzemona All rights reserved.
 - `core/`: IDE・プラットフォーム非依存の中核ロジック。`llm/`(プロバイダ接続)、`indexing/`(埋め込み・コードマップ)、`context/`(context provider)、`tools/`(エージェントツール)、`edit/`・`diff/`(編集適用)、`autocomplete/`、`commands/`、`config/`(config.yaml読込)などに大別される
 - `gui/`: React 18 + Redux Toolkit + Vite のWebview UI。Coreへの通信は`core.invoke`経由のみ
 - `extensions/vscode/`: VS Code拡張のホスト側。GUIとの橋渡しは`VsCodeMessenger.ts`
-- `packages/`: 共有npmライブラリ（`config-yaml`, `config-types`, `openai-adapters`, `fetch`, `terminal-security`, `llm-info`, `continue-sdk`）。core/guiは`file:`依存で参照するため、これらの変更は下流の再ビルドを要する
+- `packages/`: 共有npmライブラリ（`config-yaml`, `config-types`, `openai-adapters`, `fetch`, `terminal-security`, `llm-info`）。core/guiは`file:`依存で参照するため、これらの変更は下流の再ビルドを要する
 
 ## 4. ビルド・テスト・リント
 

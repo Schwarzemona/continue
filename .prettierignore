@@ -30,7 +30,6 @@ CHANGELOG.md
 core/vendor
 coverage
 # e2e
-packages/continue-sdk
 .conductor
 extensions/vscode/NOTICE.txt
 FORK_CHANGES.md

@@ -64,9 +64,3 @@ updates:
     schedule:
       interval: weekly
       open-pull-requests-limit: 3
-
-  - package-ecosystem: npm
-    directory: "/packages/continue-sdk"
-    schedule:
-      interval: weekly
-      open-pull-requests-limit: 3
