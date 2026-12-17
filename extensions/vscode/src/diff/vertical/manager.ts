@@ -48,7 +48,10 @@ export class VerticalDiffManager {
     options: VerticalDiffHandlerOptions,
   ): VerticalDiffHandler | undefined {
     if (this.fileUriToHandler.has(fileUri)) {
-      void this.fileUriToHandler.get(fileUri)?.clear(false);
+      // Skip the status update: this is a handler swap, not a completion. The
+      // premature "closed" here would release the serialized edit-tool lock
+      // before the file is saved, advancing the agent turn too early.
+      void this.fileUriToHandler.get(fileUri)?.clear(false, true);
       this.fileUriToHandler.delete(fileUri);
     }
     const editor = vscode.window.activeTextEditor;
@@ -233,7 +236,9 @@ export class VerticalDiffManager {
     // Check for existing handlers in the same file the new one will be created in
     const existingHandler = this.getHandlerForFile(fileUri);
     if (existingHandler) {
-      void existingHandler.clear(false);
+      // Skip status update so this handler swap does not emit a premature
+      // "closed" that would release the edit-tool lock before saving.
+      void existingHandler.clear(false, true);
     }
 
     await new Promise((resolve) => {
@@ -436,7 +441,10 @@ export class VerticalDiffManager {
       // startLine += effectiveLineDelta;
       // endLine += effectiveLineDelta;
 
-      await existingHandler.clear(false);
+      // Skip status update: this is a handler swap, not a completion. The
+      // premature "closed" would release the serialized edit-tool lock before
+      // saving and advance the agent turn too early.
+      await existingHandler.clear(false, true);
     }
 
     await new Promise((resolve) => {
