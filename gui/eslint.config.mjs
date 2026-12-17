@@ -49,6 +49,7 @@ export default defineConfig(
       },
     },
     rules: {
+      "no-extra-boolean-cast": "error",
       "@typescript-eslint/naming-convention": "off",
       "@typescript-eslint/no-duplicate-type-constituents": "error",
       "@typescript-eslint/no-floating-promises": "error",

@@ -144,13 +144,11 @@ export class QuickEdit {
       return;
     }
 
-    if (!!params?.initialPrompt) {
+    if (params?.initialPrompt) {
       this.initialPrompt = params.initialPrompt;
     }
 
-    this.range = !!params?.range
-      ? params.range
-      : this.editorWhenOpened.selection;
+    this.range = params?.range ? params.range : this.editorWhenOpened.selection;
 
     const { label: selectedLabel, value: selectedValue } =
       await this._getInitialQuickPickVal();

@@ -20,6 +20,7 @@ export default defineConfig({
     // 移行前 (.eslintrc.json) と同等の厳格さを保つ。recommended 群は移行前には
     // 有効でなかったため適用しない（厳格化はルール単位で行う）。
     // 単位厳格化の方針により、warn は error へ昇格済み（ADR 033: 警告0が合格）。
+    "no-extra-boolean-cast": "error",
     "@typescript-eslint/naming-convention": "off",
     "@typescript-eslint/no-duplicate-type-constituents": "error",
     "@typescript-eslint/no-floating-promises": "error",

@@ -188,7 +188,7 @@ export function monitorBatteryChanges(battery: Battery): vscode.Disposable {
     const enabled = config.get<boolean>(
       ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
     );
-    if (!!enabled) {
+    if (enabled) {
       const pauseOnBattery = config.get<boolean>(
         ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
       );

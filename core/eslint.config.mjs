@@ -21,6 +21,7 @@ export default defineConfig(
       // 単位厳格化の方針により、warn は error へ昇格済み（ADR 033: 警告0が合格）。
       "no-negated-condition": "error",
       "no-throw-literal": "error",
+      "no-extra-boolean-cast": "error",
       "@typescript-eslint/naming-convention": "off",
       "@typescript-eslint/no-duplicate-type-constituents": "error",
       "@typescript-eslint/no-floating-promises": "error",
