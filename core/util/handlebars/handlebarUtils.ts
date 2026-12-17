@@ -1,6 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type * as Handlebars from "handlebars";
 import { v4 as uuidv4 } from "uuid";
 
-export type HandlebarsType = typeof import("handlebars");
+export type HandlebarsType = typeof Handlebars;
 
 function convertToLetter(num: number): string {
   let result = "";

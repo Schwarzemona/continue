@@ -1,16 +1,20 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { BlockType, ConfigResult, ModelRole } from "@continuedev/config-yaml";
-import { ToolPolicy } from "@continuedev/terminal-security";
+import type {
+  BlockType,
+  ConfigResult,
+  ModelRole,
+} from "@continuedev/config-yaml";
+import type { ToolPolicy } from "@continuedev/terminal-security";
 
-import {
+import type {
   AutocompleteInput,
   RecentlyEditedRange,
 } from "../autocomplete/util/types";
-import { ProfileDescription } from "../config/ProfileLifecycleManager";
-import { SharedConfigSchema } from "../config/sharedConfig";
-import { GlobalContextModelSelections } from "../util/GlobalContext";
+import type { ProfileDescription } from "../config/ProfileLifecycleManager";
+import type { SharedConfigSchema } from "../config/sharedConfig";
+import type { GlobalContextModelSelections } from "../util/GlobalContext";
 
-import {
+import type {
   BaseSessionMetadata,
   BrowserSerializedContinueConfig,
   ChatMessage,
@@ -38,12 +42,12 @@ import {
   StreamDiffLinesPayload,
   ToolCall,
 } from "../";
-import { AutocompleteCodeSnippet } from "../autocomplete/snippets/types";
-import { GetLspDefinitionsFunction } from "../autocomplete/types";
-import { ConfigHandler } from "../config/ConfigHandler";
-import { ProcessedItem } from "../nextEdit/NextEditPrefetchQueue";
-import { NextEditOutcome } from "../nextEdit/types";
-import { ContinueErrorReason } from "../util/errors";
+import type { AutocompleteCodeSnippet } from "../autocomplete/snippets/types";
+import type { GetLspDefinitionsFunction } from "../autocomplete/types";
+import type { ConfigHandler } from "../config/ConfigHandler";
+import type { ProcessedItem } from "../nextEdit/NextEditPrefetchQueue";
+import type { NextEditOutcome } from "../nextEdit/types";
+import type { ContinueErrorReason } from "../util/errors";
 
 export enum OnboardingModes {
   API_KEY = "API Key",

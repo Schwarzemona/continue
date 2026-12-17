@@ -1,17 +1,18 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as path from "path";
 
-import { RunResult } from "sqlite3";
+import type { RunResult } from "sqlite3";
 
-import { IContinueServerClient } from "../../continueServer/interface.js";
-import { Chunk, IndexTag, IndexingProgressUpdate } from "../../index.js";
-import { DatabaseConnection, SqliteDb } from "../refreshIndex.js";
-import {
-  IndexResultType,
+import type { IContinueServerClient } from "../../continueServer/interface.js";
+import type { Chunk, IndexTag, IndexingProgressUpdate } from "../../index.js";
+import type { DatabaseConnection } from "../refreshIndex.js";
+import { SqliteDb } from "../refreshIndex.js";
+import type {
   MarkCompleteCallback,
   PathAndCacheKey,
   RefreshIndexResults,
-  type CodebaseIndex,
 } from "../types.js";
+import { IndexResultType, type CodebaseIndex } from "../types.js";
 
 import { getUriPathBasename } from "../../util/uri.js";
 import { tagToString } from "../utils.js";

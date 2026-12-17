@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
+import type {
   InternalSseMcpOptions,
   InternalStdioMcpOptions,
   InternalWebsocketMcpOptions,

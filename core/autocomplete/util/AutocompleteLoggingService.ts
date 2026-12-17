@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { COUNT_COMPLETION_REJECTED_AFTER } from "../../util/parameters";
 
-import { AutocompleteOutcome } from "./types";
+import type { AutocompleteOutcome } from "./types";
 
 export class AutocompleteLoggingService {
   // Key is completionId
@@ -44,7 +44,7 @@ export class AutocompleteLoggingService {
 
   public cancelRejectionTimeout(completionId: string) {
     if (this._logRejectionTimeouts.has(completionId)) {
-      clearTimeout(this._logRejectionTimeouts.get(completionId)!);
+      clearTimeout(this._logRejectionTimeouts.get(completionId));
       this._logRejectionTimeouts.delete(completionId);
     }
 

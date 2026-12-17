@@ -1,11 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import path from "path";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  ContextItemId,
-  ContextItemWithId,
-  RuleWithSource,
-  UserChatMessage,
-} from "../..";
+import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
+import { ContextItemId } from "../..";
 
 import { getApplicableRules } from "../../llm/rules/getSystemMessageWithRules";
 
@@ -105,7 +102,7 @@ describe("Rule Colocation Application", () => {
 
     // Setup context items
     componentTsxContextItem = {
-      id: { providerTitle: "file", itemId: "context1" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context1" },
       uri: { type: "file", value: "src/components/Button.tsx" },
       content: "export const Button = () => {...}",
       name: "Button.tsx",
@@ -113,7 +110,7 @@ describe("Rule Colocation Application", () => {
     };
 
     componentJsxContextItem = {
-      id: { providerTitle: "file", itemId: "context1b" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context1b" },
       uri: { type: "file", value: "src/components/OldButton.jsx" },
       content: "export const OldButton = () => {...}",
       name: "OldButton.jsx",
@@ -121,7 +118,7 @@ describe("Rule Colocation Application", () => {
     };
 
     reduxContextItem = {
-      id: { providerTitle: "file", itemId: "context2" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context2" },
       uri: { type: "file", value: "src/redux/userSlice.ts" },
       content: 'import { createSlice } from "@reduxjs/toolkit";',
       name: "userSlice.ts",
@@ -129,7 +126,7 @@ describe("Rule Colocation Application", () => {
     };
 
     rootContextItem = {
-      id: { providerTitle: "file", itemId: "context3" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context3" },
       uri: { type: "file", value: "src/utils/helpers.ts" },
       content: "export const formatDate = (date) => {...}",
       name: "helpers.ts",
@@ -137,7 +134,7 @@ describe("Rule Colocation Application", () => {
     };
 
     apiUtilContextItem = {
-      id: { providerTitle: "file", itemId: "context4" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context4" },
       uri: { type: "file", value: "src/utils/api/requests.ts" },
       content: "export const fetchData = () => {...}",
       name: "requests.ts",
@@ -145,7 +142,7 @@ describe("Rule Colocation Application", () => {
     };
 
     otherUtilContextItem = {
-      id: { providerTitle: "file", itemId: "context5" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context5" },
       uri: { type: "file", value: "src/utils/format.ts" },
       content: "export const formatCurrency = (amount) => {...}",
       name: "format.ts",
@@ -340,7 +337,7 @@ describe("Rule Colocation Application", () => {
 
       // Create context items for different files
       const modelFileContext: ContextItemWithId = {
-        id: { providerTitle: "file", itemId: "models1" } as ContextItemId,
+        id: { providerTitle: "file", itemId: "models1" },
         uri: { type: "file", value: "src/models/user.ts" },
         content: "export interface User {...}",
         name: "user.ts",
@@ -348,7 +345,7 @@ describe("Rule Colocation Application", () => {
       };
 
       const serviceFileContext: ContextItemWithId = {
-        id: { providerTitle: "file", itemId: "services1" } as ContextItemId,
+        id: { providerTitle: "file", itemId: "services1" },
         uri: { type: "file", value: "src/services/auth.ts" },
         content: "export const login = () => {...}",
         name: "auth.ts",

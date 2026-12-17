@@ -1,10 +1,11 @@
-import { IDE } from "../..";
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { IDE } from "../..";
+import type {
   AutocompleteCodeSnippet,
-  AutocompleteSnippetType,
   AutocompleteStaticSnippet,
 } from "../snippets/types";
-import { HelperVars } from "../util/HelperVars";
+import { AutocompleteSnippetType } from "../snippets/types";
+import type { HelperVars } from "../util/HelperVars";
 
 import { ImportDefinitionsService } from "./ImportDefinitionsService";
 import { getSymbolsForSnippet } from "./ranking";

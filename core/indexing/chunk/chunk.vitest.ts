@@ -2,7 +2,7 @@
 // © 2026 Schwarzemona All rights reserved.
 import path from "path";
 
-import { Chunk, ChunkWithoutID } from "../../index.js";
+import type { Chunk, ChunkWithoutID } from "../../index.js";
 import { cleanupAsyncEncoders } from "../../llm/countTokens.js";
 import { chunkDocument, chunkDocumentWithoutId, shouldChunk } from "./chunk";
 

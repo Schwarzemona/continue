@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
-import { IDE } from "..";
+import type { IDE } from "..";
 import { getGlobalContinueIgnorePath } from "../util/paths";
 import { gitIgArrayFromFile } from "./ignore";
 

@@ -1,20 +1,22 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   AssistantUnrolled,
   AssistantUnrolledNonNullable,
-  BLOCK_TYPES,
   ConfigResult,
   ConfigValidationError,
-  mergeUnrolledAssistants,
   ModelRole,
   PackageIdentifier,
+} from "@continuedev/config-yaml";
+import {
+  BLOCK_TYPES,
+  mergeUnrolledAssistants,
   RegistryClient,
   unrollAssistant,
   validateConfigYaml,
 } from "@continuedev/config-yaml";
 import { dirname } from "node:path";
 
-import {
+import type {
   ContinueConfig,
   IDE,
   IdeInfo,

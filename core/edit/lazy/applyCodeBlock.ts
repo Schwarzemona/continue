@@ -1,4 +1,5 @@
-import { DiffLine, ILLM } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { DiffLine, ILLM } from "../..";
 import { generateLines } from "../../diff/util";
 import { supportedLanguages } from "../../util/treeSitter";
 import { getUriFileExtension } from "../../util/uri";
@@ -32,7 +33,7 @@ export async function applyCodeBlock(
     if (diffLines !== undefined) {
       return {
         isInstantApply: true,
-        diffLinesGenerator: generateLines(diffLines!),
+        diffLinesGenerator: generateLines(diffLines),
       };
     }
   }
@@ -43,7 +44,7 @@ export async function applyCodeBlock(
       const diffLines = applyUnifiedDiff(oldFile, newLazyFile);
       return {
         isInstantApply: true,
-        diffLinesGenerator: generateLines(diffLines!),
+        diffLinesGenerator: generateLines(diffLines),
       };
     } catch (e) {
       console.error("Failed to apply unified diff", e);

@@ -1,10 +1,11 @@
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
   ConfigResult,
   ConfigValidationError,
   FullSlug,
 } from "@continuedev/config-yaml";
 
-import {
+import type {
   BrowserSerializedContinueConfig,
   ContinueConfig,
   IContextProvider,
@@ -13,7 +14,7 @@ import {
 
 import { Logger } from "../util/Logger.js";
 import { finalToBrowserConfig } from "./load.js";
-import { IProfileLoader } from "./profile/IProfileLoader.js";
+import type { IProfileLoader } from "./profile/IProfileLoader.js";
 
 export interface ProfileDescription {
   fullSlug: FullSlug;

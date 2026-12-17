@@ -1,10 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  evaluateTerminalCommandSecurity,
-  ToolPolicy,
-} from "@continuedev/terminal-security";
+import type { ToolPolicy } from "@continuedev/terminal-security";
+import { evaluateTerminalCommandSecurity } from "@continuedev/terminal-security";
 import os from "os";
-import { Tool } from "../..";
+import type { Tool } from "../..";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 
 /**

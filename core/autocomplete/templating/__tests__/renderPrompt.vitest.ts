@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // ---------- Module mocks ----------
@@ -66,9 +67,9 @@ vi.mock("../AutocompleteTemplate", () => ({
 
 // ---------- Imports after mocks ----------
 import { renderPrompt, renderPromptWithTokenLimit } from "..";
-import { AutocompleteLanguageInfo } from "../../constants/AutocompleteLanguageInfo";
-import { SnippetPayload } from "../../snippets";
-import { HelperVars } from "../../util/HelperVars";
+import type { AutocompleteLanguageInfo } from "../../constants/AutocompleteLanguageInfo";
+import type { SnippetPayload } from "../../snippets";
+import type { HelperVars } from "../../util/HelperVars";
 
 // ---------- Helper builders ----------
 

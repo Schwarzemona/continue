@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { contextProviderClassFromName } from "../context/providers";
-import { BaseContextProvider } from "../context";
+import type { BaseContextProvider } from "../context";
 import { loadConfigContextProviders } from "./loadContextProviders";
 
 // Mock the contextProviderClassFromName function
@@ -54,8 +54,7 @@ const mockedContextProviderClassFromName = vi.mocked(
  * `BaseContextProvider` subclasses, so a cast is needed to feed them to the
  * mocked `contextProviderClassFromName` return type.
  */
-const asProviderClass = (mock: unknown) =>
-  mock as unknown as typeof BaseContextProvider;
+const asProviderClass = (mock: unknown) => mock as typeof BaseContextProvider;
 
 /** Helper that produces a mocked provider class with a fixed `description.title`. */
 function makeMockProviderClass(title: string) {

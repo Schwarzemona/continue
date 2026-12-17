@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs/promises";
 
-import { ConfigHandler } from "../config/ConfigHandler.js";
-import {
+import type { ConfigHandler } from "../config/ConfigHandler.js";
+import type {
   ContextIndexingType,
   ContinueConfig,
   IDE,
@@ -16,7 +16,7 @@ import { Logger } from "../util/Logger.js";
 import { getIndexSqlitePath, getLanceDbPath } from "../util/paths.js";
 import { findUriInDirs, getUriPathBasename } from "../util/uri.js";
 
-import { ConfigResult } from "@continuedev/config-yaml";
+import type { ConfigResult } from "@continuedev/config-yaml";
 import { ContinueServerClient } from "../continueServer/stubs/client";
 import { LLMError } from "../llm/index.js";
 import { BuiltInToolNames } from "../tools/builtIn.js";
@@ -27,12 +27,12 @@ import { embedModelsAreEqual } from "./docs/DocsService.js";
 import { FullTextSearchCodebaseIndex } from "./FullTextSearchCodebaseIndex.js";
 import { LanceDbIndex } from "./LanceDbIndex.js";
 import { getComputeDeleteAddRemove, IndexLock } from "./refreshIndex.js";
-import {
+import type {
   CodebaseIndex,
-  IndexResultType,
   PathAndCacheKey,
   RefreshIndexResults,
 } from "./types.js";
+import { IndexResultType } from "./types.js";
 import { walkDirAsync } from "./walkDir.js";
 
 export class PauseToken {
@@ -109,9 +109,9 @@ export class CodebaseIndexer {
   private async init(configHandler: ConfigHandler) {
     const result = await configHandler.loadConfig();
     await this.handleConfigUpdate(result);
-    configHandler.onConfigUpdate(
-      this.handleConfigUpdate.bind(this) as (arg: any) => void,
-    );
+    configHandler.onConfigUpdate((result) => {
+      void this.handleConfigUpdate(result);
+    });
   }
 
   set paused(value: boolean) {
@@ -651,7 +651,7 @@ export class CodebaseIndexer {
         completedIndexCount += 1;
       } catch (err) {
         // Handle errors during planning phase
-        const cause = getRootCause(err as Error);
+        const cause = getRootCause(err);
         if (cause instanceof LLMError) {
           // LLM errors are critical, re-throw them
           throw cause;

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Chunk, ContinueConfig, IDE, ILLM } from "../..";
+import type { Chunk, ContinueConfig, IDE, ILLM } from "../..";
 import { getModelByRole } from "../../config/util";
 import generateRepoMap from "../../util/generateRepoMap";
 import { resolveRelativePathInDir } from "../../util/ideUtils";
@@ -101,7 +101,7 @@ export async function requestFilesFromRepoMap(
       }),
     );
 
-    return chunks.filter((c) => c !== undefined) as Chunk[];
+    return chunks.filter((c): c is Chunk => c !== undefined);
   } catch (e) {
     console.debug("Error requesting files from repo map", e);
     return [];

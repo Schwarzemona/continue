@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { expect, test } from "vitest";
-import { LineStream } from "../diff/util";
+import type { LineStream } from "../diff/util";
 import {
   processBlockNesting,
   stopAtLinesWithMarkdownSupport,

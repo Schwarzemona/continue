@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs";
 
-import { BaseSessionMetadata, Session } from "../index.js";
-import { ListHistoryOptions } from "../protocol/core.js";
+import type { BaseSessionMetadata, Session } from "../index.js";
+import type { ListHistoryOptions } from "../protocol/core.js";
 
 import { NEW_SESSION_TITLE } from "./constants.js";
 import {

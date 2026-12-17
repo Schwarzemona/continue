@@ -1,10 +1,11 @@
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
   ChatMessage,
   ContextItem,
   MessageContent,
   MessagePart,
-  TextMessagePart,
 } from "../index";
+import { TextMessagePart } from "../index";
 
 export function stripImages(messageContent: MessageContent): string {
   if (typeof messageContent === "string") {
@@ -13,7 +14,7 @@ export function stripImages(messageContent: MessageContent): string {
 
   return messageContent
     .filter((part) => part.type === "text")
-    .map((part) => (part as TextMessagePart).text)
+    .map((part) => part.text)
     .join("\n");
 }
 

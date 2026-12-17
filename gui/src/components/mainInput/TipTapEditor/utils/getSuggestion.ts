@@ -156,14 +156,13 @@ export function getContextProviderDropdownOptions(
             provider.title.toLowerCase().startsWith(query.toLowerCase()) ||
             provider.displayTitle.toLowerCase().startsWith(query.toLowerCase()),
         )
-        .map((provider) => ({
-          name: provider.displayTitle,
+        .map((provider): ComboBoxItem => ({
           description: provider.description,
           id: provider.title,
           title: provider.displayTitle,
           label: provider.displayTitle,
           renderInlineAs: provider.renderInlineAs,
-          type: "contextProvider" as ComboBoxItemType,
+          type: "contextProvider",
           contextProvider: provider,
         }))
         .sort((c, _) => (c.id === "file" ? -1 : 1)) || [];
@@ -219,16 +218,17 @@ export function getSlashCommandDropdownOptions(
           })
         : options;
 
-    const commandItems = (filteredCommands || []).map((provider) => ({
-      name: provider.title,
-      description: provider.description,
-      id: provider.title,
-      title: provider.title,
-      label: provider.title,
-      type: (provider.type ?? SlashCommand.name) as ComboBoxItemType,
-      content: provider.content,
-      action: provider.action,
-    }));
+    const commandItems = (filteredCommands || []).map(
+      (provider): ComboBoxItem => ({
+        description: provider.description,
+        id: provider.title,
+        title: provider.title,
+        label: provider.title,
+        type: provider.type ?? SlashCommand.name,
+        content: provider.content,
+        action: provider.action,
+      }),
+    );
 
     if (query.length === 0 && commandItems.length === 0) {
       commandItems.push({
@@ -239,7 +239,6 @@ export function getSlashCommandDropdownOptions(
             blockType: "prompts",
           }),
         description: "",
-        name: "",
         id: "",
         label: "",
         content: "",

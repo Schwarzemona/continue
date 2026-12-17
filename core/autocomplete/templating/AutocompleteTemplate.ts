@@ -1,15 +1,16 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Fill in the middle prompts
 
-import { CompletionOptions } from "../../index.js";
+import type { CompletionOptions } from "../../index.js";
 import {
   getLastNUriRelativePathParts,
   getShortestUniqueRelativeUriPaths,
 } from "../../util/uri.js";
-import {
+import type {
   AutocompleteCodeSnippet,
   AutocompleteSnippet,
-  AutocompleteSnippetType,
 } from "../snippets/types.js";
+import { AutocompleteSnippetType } from "../snippets/types.js";
 
 export interface AutocompleteTemplate {
   compilePrefixSuffix?: (
@@ -377,8 +378,9 @@ const codegeexFimTemplate: AutocompleteTemplate = {
     workspaceUris,
   ): string => {
     const snippets = allSnippets.filter(
-      (snippet) => snippet.type === AutocompleteSnippetType.Code,
-    ) as AutocompleteCodeSnippet[];
+      (snippet): snippet is AutocompleteCodeSnippet =>
+        snippet.type === AutocompleteSnippetType.Code,
+    );
 
     const relativePaths = getShortestUniqueRelativeUriPaths(
       [...snippets.map((snippet) => snippet.filepath), filepath],

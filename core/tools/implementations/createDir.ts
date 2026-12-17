@@ -1,6 +1,6 @@
 // File name: createDir.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { throwIfFileIsSecurityConcern } from "../../indexing/ignore";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getCleanUriPath } from "../../util/uri";

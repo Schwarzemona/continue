@@ -33,7 +33,7 @@ import {
 import { getSymbolsForManyFiles } from "./util/treeSitter";
 import { TTS } from "./util/tts";
 
-import {
+import type {
   CompleteOnboardingPayload,
   ContextItemId,
   ContextItemWithId,
@@ -42,13 +42,15 @@ import {
   Position,
   RangeInFile,
   ToolCall,
+} from ".";
+import {
   type ContextItem,
   type ContextProviderName,
   type IContextProvider,
   type IDE,
 } from ".";
 
-import { ConfigYaml } from "@continuedev/config-yaml";
+import type { ConfigYaml } from "@continuedev/config-yaml";
 import { getDiffFn, GitDiffCache } from "./autocomplete/snippets/gitDiffCache";
 import { stringifyMcpPrompt } from "./commands/slash/mcpSlashCommand";
 import { createNewAssistantFile } from "./config/createNewAssistantFile";
@@ -77,7 +79,7 @@ import { shouldIgnore } from "./indexing/shouldIgnore";
 import { walkDirCache } from "./indexing/walkDir";
 import { LLMLogger } from "./llm/logger";
 import { llmStreamChat } from "./llm/streamChat";
-import { BeforeAfterDiff } from "./nextEdit/context/diffFormatting";
+import type { BeforeAfterDiff } from "./nextEdit/context/diffFormatting";
 import { processSmallEdit } from "./nextEdit/context/processSmallEdit";
 import { PrefetchQueue } from "./nextEdit/NextEditPrefetchQueue";
 import { NextEditProvider } from "./nextEdit/NextEditProvider";
@@ -1190,7 +1192,7 @@ export class Core {
 
     const tokens = countTokens(item.content, llm.model);
 
-    if (tokens > llm.contextLength - llm.completionOptions!.maxTokens!) {
+    if (tokens > llm.contextLength - llm.completionOptions.maxTokens!) {
       return true;
     }
 
@@ -1358,7 +1360,7 @@ export class Core {
       return undefined;
     }
 
-    const cls = contextProviderClassFromName(name as ContextProviderName);
+    const cls = contextProviderClassFromName(name);
     if (!cls) {
       return undefined;
     }

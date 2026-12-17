@@ -4,7 +4,7 @@
 // core/indexing/chunk/basic.test.ts
 
 import { vi, type Mock } from "vitest";
-import { ChunkWithoutID } from "../../index";
+import type { ChunkWithoutID } from "../../index";
 import { countTokensAsync } from "../../llm/countTokens";
 import { basicChunker } from "./basic.js";
 

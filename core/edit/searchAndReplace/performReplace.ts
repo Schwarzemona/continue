@@ -1,7 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { EditOperation } from "../../tools/definitions/multiEdit";
+import type { EditOperation } from "../../tools/definitions/multiEdit";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
-import { SearchMatchResult, findSearchMatches } from "./findSearchMatch";
+import type { SearchMatchResult } from "./findSearchMatch";
+import { findSearchMatches } from "./findSearchMatch";
 
 /**
  * Get the leading whitespace of the first non-empty line in a string.

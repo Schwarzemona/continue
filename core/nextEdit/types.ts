@@ -1,13 +1,14 @@
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
   DiffLine,
   Position,
   Range,
   RangeInFile,
   TabAutocompleteOptions,
 } from "../";
-import { SnippetPayload } from "../autocomplete/snippets";
-import { AutocompleteCodeSnippet } from "../autocomplete/snippets/types";
-import { HelperVars } from "../autocomplete/util/HelperVars";
+import type { SnippetPayload } from "../autocomplete/snippets";
+import type { AutocompleteCodeSnippet } from "../autocomplete/snippets/types";
+import type { HelperVars } from "../autocomplete/util/HelperVars";
 
 export type RecentlyEditedRange = RangeInFile & {
   timestamp: number;

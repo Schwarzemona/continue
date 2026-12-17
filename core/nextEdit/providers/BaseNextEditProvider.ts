@@ -2,17 +2,20 @@
 import * as path from "path";
 import { v4 as uuidv4 } from "uuid";
 
-import { HelperVars } from "../../autocomplete/util/HelperVars.js";
+import type { HelperVars } from "../../autocomplete/util/HelperVars.js";
 import { myersDiff } from "../../diff/myers.js";
-import { DiffLine, IDE, ILLM, Position, RangeInFile } from "../../index.js";
+import type {
+  DiffLine,
+  IDE,
+  ILLM,
+  Position,
+  RangeInFile,
+} from "../../index.js";
 import { countTokens } from "../../llm/countTokens.js";
-import {
-  calculateFinalCursorPosition,
-  DiffGroup,
-  groupDiffLines,
-} from "../diff/diff.js";
+import type { DiffGroup } from "../diff/diff.js";
+import { calculateFinalCursorPosition, groupDiffLines } from "../diff/diff.js";
 import { PrefetchQueue } from "../NextEditPrefetchQueue.js";
-import {
+import type {
   ModelSpecificContext,
   NextEditOutcome,
   Prompt,

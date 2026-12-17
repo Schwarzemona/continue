@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   AutocompleteClipboardSnippet,
   AutocompleteCodeSnippet,
   AutocompleteSnippet,
-  AutocompleteSnippetType,
 } from "../snippets/types";
+import { AutocompleteSnippetType } from "../snippets/types";
 
 const MAX_CLIPBOARD_AGE = 5 * 60 * 1000;
 

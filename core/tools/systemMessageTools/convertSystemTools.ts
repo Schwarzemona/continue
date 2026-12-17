@@ -1,4 +1,5 @@
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
   AssistantChatMessage,
   MessagePart,
   ToolCallState,
@@ -12,7 +13,7 @@ import {
   CANCELLED_TOOL_CALL_MESSAGE,
   NO_TOOL_CALL_OUTPUT_MESSAGE,
 } from "../constants";
-import { SystemMessageToolsFramework } from "./types";
+import type { SystemMessageToolsFramework } from "./types";
 
 function toolCallStateToSystemToolOutput(state: ToolCallState): string {
   let output = `Tool output for ${state.toolCall.function.name} tool call:\n\n`;

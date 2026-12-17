@@ -1,10 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import {
-  ContextItemId,
-  ContextItemWithId,
-  RuleWithSource,
-  UserChatMessage,
-} from "../..";
+import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
+import { ContextItemId } from "../..";
 import { getApplicableRules } from "./getSystemMessageWithRules";
 
 describe("Nested directory rules application", () => {
@@ -28,7 +25,7 @@ describe("Nested directory rules application", () => {
   it("should apply nested directory rules to files in that directory", () => {
     // Create a context with a file in the nested directory
     const nestedFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "nested1" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "nested1" },
       uri: {
         type: "file",
         value: "manual-testing-sandbox/nested-folder/hellonested.py",
@@ -75,7 +72,7 @@ describe("Nested directory rules application", () => {
   it("should NOT apply nested directory rules to files outside that directory", () => {
     // Context with a file outside the nested directory
     const outsideFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "outside1" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "outside1" },
       uri: { type: "file", value: "src/utils/helper.ts" },
       content: "export const helper = () => {...}",
       name: "helper.ts",
@@ -117,7 +114,7 @@ describe("Nested directory rules application", () => {
 
     // A file in src/
     const srcPythonFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "python1" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "python1" },
       uri: { type: "file", value: "src/pythonfile.py" },
       content: 'print("Hello")',
       name: "pythonfile.py",
@@ -126,7 +123,7 @@ describe("Nested directory rules application", () => {
 
     // A file in utils/
     const utilsPythonFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "python2" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "python2" },
       uri: { type: "file", value: "utils/pythonfile.py" },
       content: 'print("Hello")',
       name: "pythonfile.py",
@@ -135,7 +132,7 @@ describe("Nested directory rules application", () => {
 
     // A file in manual-testing-sandbox/
     const manualTestingPythonFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "python3" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "python3" },
       uri: { type: "file", value: "manual-testing-sandbox/pythonfile.py" },
       content: 'print("Hello")',
       name: "pythonfile.py",

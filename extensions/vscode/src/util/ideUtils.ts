@@ -291,7 +291,7 @@ export class VsCodeIdeUtils {
       .filter(
         (tab) =>
           tab.input instanceof vscode.TabInputText &&
-          this.documentIsCode((tab.input as vscode.TabInputText).uri),
+          this.documentIsCode(tab.input.uri),
       )
       .map((tab) => (tab.input as vscode.TabInputText).uri);
   }

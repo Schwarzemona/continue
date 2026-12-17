@@ -1,9 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  ConfigValidationError,
-  markdownToRule,
-} from "@continuedev/config-yaml";
-import { IDE, RuleWithSource } from "../..";
+import type { ConfigValidationError } from "@continuedev/config-yaml";
+import { markdownToRule } from "@continuedev/config-yaml";
+import type { IDE, RuleWithSource } from "../..";
 import { RULES_DIR_NAME } from "../../promptFiles";
 import { joinPathsToUri } from "../../util/uri";
 import { getAllDotContinueDefinitionFiles } from "../loadLocalAssistants";

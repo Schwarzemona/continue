@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createRuleMarkdown } from "@continuedev/config-yaml";
-import { ToolImpl } from ".";
-import { RuleWithSource } from "../..";
+import type { ToolImpl } from ".";
+import type { RuleWithSource } from "../..";
 import { createRuleFilePath } from "../../config/markdown/utils";
 import {
   getBooleanArg,

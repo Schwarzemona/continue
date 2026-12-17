@@ -1,6 +1,6 @@
 // File name: processTerminalStates.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ChildProcess } from "child_process";
+import type { ChildProcess } from "child_process";
 import { vi, type Mocked } from "vitest";
 import {
   clearAllBackgroundProcesses,

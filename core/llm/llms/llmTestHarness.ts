@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { expect, vi } from "vitest";
-import { ILLM } from "../../index.js";
+import type { ILLM } from "../../index.js";
 
 export interface LlmTestCase {
   llm: ILLM;

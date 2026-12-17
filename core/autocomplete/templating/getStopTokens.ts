@@ -1,5 +1,6 @@
-import { CompletionOptions } from "../..";
-import { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { CompletionOptions } from "../..";
+import type { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
 
 const DOUBLE_NEWLINE = "\n\n";
 const WINDOWS_DOUBLE_NEWLINE = "\r\n\r\n";

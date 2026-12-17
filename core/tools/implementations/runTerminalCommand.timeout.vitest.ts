@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IDE, ToolExtras } from "../..";
+import type { IDE, ToolExtras } from "../..";
 import { killTerminalProcess } from "../../util/processTerminalStates";
 import { runTerminalCommandImpl } from "./runTerminalCommand";
 

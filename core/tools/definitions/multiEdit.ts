@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Tool } from "../..";
+import type { Tool } from "../..";
 import { validateMultiEdit } from "../../edit/searchAndReplace/multiEditValidation";
 import { executeMultiFindAndReplace } from "../../edit/searchAndReplace/performReplace";
 import { validateSearchAndReplaceFilepath } from "../../edit/searchAndReplace/validateArgs";

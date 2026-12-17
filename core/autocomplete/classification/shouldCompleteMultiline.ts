@@ -1,5 +1,6 @@
-import { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
-import { HelperVars } from "../util/HelperVars";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
+import type { HelperVars } from "../util/HelperVars";
 
 function isMidlineCompletion(prefix: string, suffix: string): boolean {
   return !suffix.startsWith("\n");

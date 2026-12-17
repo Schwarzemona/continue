@@ -1,11 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IDE, Position } from "../..";
-import { GetLspDefinitionsFunction } from "../../autocomplete/types";
-import { ConfigHandler } from "../../config/ConfigHandler";
+import type { IDE, Position } from "../..";
+import type { GetLspDefinitionsFunction } from "../../autocomplete/types";
+import type { ConfigHandler } from "../../config/ConfigHandler";
 import { isSecurityConcern } from "../../indexing/ignore.js";
 import { NextEditProvider } from "../NextEditProvider";
 import { EditAggregator } from "./aggregateEdits";
-import { BeforeAfterDiff, createDiff, DiffFormatType } from "./diffFormatting";
+import type { BeforeAfterDiff } from "./diffFormatting";
+import { createDiff, DiffFormatType } from "./diffFormatting";
 import { processNextEditData } from "./processNextEditData";
 
 export const processSmallEdit = async (

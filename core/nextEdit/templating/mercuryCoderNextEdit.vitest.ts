@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import { Position } from "../..";
+import type { Position } from "../..";
 import {
   MERCURY_CODE_TO_EDIT_CLOSE,
   MERCURY_CODE_TO_EDIT_OPEN,

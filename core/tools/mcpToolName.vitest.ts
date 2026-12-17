@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { expect, test } from "vitest";
-import { MCPServerStatus, MCPTool } from "..";
+import type { MCPServerStatus, MCPTool } from "..";
 import { getMCPToolName } from "./mcpToolName";
 
 const createMcpServer = (name: string): MCPServerStatus => ({

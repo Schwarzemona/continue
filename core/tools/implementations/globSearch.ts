@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolImpl } from ".";
-import { ContextItem } from "../..";
+import type { ToolImpl } from ".";
+import type { ContextItem } from "../..";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { resolveInputPath } from "../../util/pathResolver";
 import { getStringArg } from "../parseArgs";

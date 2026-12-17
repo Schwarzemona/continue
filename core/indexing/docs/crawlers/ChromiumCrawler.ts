@@ -2,19 +2,19 @@
 import * as fs from "fs";
 import { URL } from "node:url";
 
-import { Handler, HTTPResponse, Page } from "puppeteer";
+import type { Handler, HTTPResponse, Page } from "puppeteer";
 
 // @ts-ignore
 // @prettier-ignore
 import PCR from "puppeteer-chromium-resolver";
 
-import { ContinueConfig, IDE } from "../../..";
+import type { ContinueConfig, IDE } from "../../..";
 import {
   editConfigFile,
   getChromiumPath,
   getContinueUtilsPath,
 } from "../../../util/paths";
-import { PageData } from "./DocsCrawler";
+import type { PageData } from "./DocsCrawler";
 
 export class ChromiumCrawler {
   private readonly LINK_GROUP_SIZE = 2;

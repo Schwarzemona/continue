@@ -1,8 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fetch from "node-fetch";
 
 import { afterAll, describe, expect, test } from "vitest";
 import { contextProviderClassFromName } from ".";
-import {
+import type {
   ContextProviderExtras,
   ContextProviderWithParams,
   IContextProvider,

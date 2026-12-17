@@ -3,9 +3,9 @@ import path from "path";
 
 import { distance } from "fastest-levenshtein";
 // web-tree-sitter 0.27 renamed `SyntaxNode` to `Node`.
-import { Parser, Node as SyntaxNode, Tree } from "web-tree-sitter";
+import type { Parser, Node as SyntaxNode, Tree } from "web-tree-sitter";
 
-import { DiffLine } from "../..";
+import type { DiffLine } from "../..";
 import { LANGUAGES } from "../../autocomplete/constants/AutocompleteLanguageInfo";
 import { myersDiff } from "../../diff/myers";
 import { getParserForFile } from "../../util/treeSitter";

@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getRangeInString } from "../../util/ranges";
 import { languageForFilepath } from "../constants/AutocompleteLanguageInfo";
-import { AutocompleteInput } from "../util/types";
+import type { AutocompleteInput } from "../util/types";
 
 /**
  * We have to handle a few edge cases in getting the entire prefix/suffix for the current file.

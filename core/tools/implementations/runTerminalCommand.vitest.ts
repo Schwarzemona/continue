@@ -13,7 +13,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { IDE, ToolExtras } from "../..";
+import type { IDE, ToolExtras } from "../..";
 import * as processTerminalStates from "../../util/processTerminalStates";
 import { runTerminalCommandTool } from "../definitions/runTerminalCommand";
 import { runTerminalCommandImpl } from "./runTerminalCommand";
@@ -177,7 +177,7 @@ describe("runTerminalCommandImpl", () => {
     // Verify that initial streaming updates have empty status for regular commands
     const firstCall = mockOutputFn.mock.calls[0][0];
     if (firstCall && typeof firstCall === "object") {
-      const contextItems = (firstCall as any).contextItems;
+      const contextItems = firstCall.contextItems;
       if (contextItems && Array.isArray(contextItems) && contextItems[0]) {
         // For commands with waitForCompletion=true, status should be empty while streaming
         expect(contextItems[0].status).toBe("");
@@ -219,7 +219,7 @@ describe("runTerminalCommandImpl", () => {
     // Check the first call contains background running message
     const firstCallData = mockOutputFn.mock.calls[0][0];
     if (firstCallData && typeof firstCallData === "object") {
-      const contextItems = (firstCallData as any).contextItems;
+      const contextItems = firstCallData.contextItems;
       if (contextItems && Array.isArray(contextItems) && contextItems[0]) {
         expect(contextItems[0].content).toContain("");
         expect(contextItems[0].status).toMatch(/バックグラウンドで実行中/);
@@ -244,7 +244,7 @@ describe("runTerminalCommandImpl", () => {
     for (let i = 0; i < mockOutputFn.mock.calls.length; i++) {
       const call = mockOutputFn.mock.calls[i][0];
       if (call && typeof call === "object") {
-        const contextItems = (call as any).contextItems;
+        const contextItems = call.contextItems;
         if (contextItems && Array.isArray(contextItems) && contextItems[0]) {
           if (
             contextItems[0].status === "\nBackground command completed" ||

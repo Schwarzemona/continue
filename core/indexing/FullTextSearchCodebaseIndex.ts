@@ -1,15 +1,18 @@
-import { BranchAndDir, Chunk, IndexTag, IndexingProgressUpdate } from "../";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
+  BranchAndDir,
+  Chunk,
+  IndexTag,
+  IndexingProgressUpdate,
+} from "../";
 import { RETRIEVAL_PARAMS } from "../util/parameters";
 import { getUriPathBasename } from "../util/uri";
 
 import { ChunkCodebaseIndex } from "./chunk/ChunkCodebaseIndex";
-import { DatabaseConnection, SqliteDb } from "./refreshIndex";
-import {
-  IndexResultType,
-  MarkCompleteCallback,
-  RefreshIndexResults,
-  type CodebaseIndex,
-} from "./types";
+import type { DatabaseConnection } from "./refreshIndex";
+import { SqliteDb } from "./refreshIndex";
+import type { MarkCompleteCallback, RefreshIndexResults } from "./types";
+import { IndexResultType, type CodebaseIndex } from "./types";
 import { tagToString } from "./utils";
 
 export interface RetrieveConfig {

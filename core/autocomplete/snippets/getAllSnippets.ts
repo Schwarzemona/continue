@@ -1,18 +1,19 @@
-import { IDE } from "../../index";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { IDE } from "../../index";
 import { findUriInDirs } from "../../util/uri";
-import { ContextRetrievalService } from "../context/ContextRetrievalService";
-import { GetLspDefinitionsFunction } from "../types";
-import { HelperVars } from "../util/HelperVars";
+import type { ContextRetrievalService } from "../context/ContextRetrievalService";
+import type { GetLspDefinitionsFunction } from "../types";
+import type { HelperVars } from "../util/HelperVars";
 import { openedFilesLruCache } from "../util/openedFilesLruCache";
 import { getDiffsFromCache } from "./gitDiffCache";
 
-import {
+import type {
   AutocompleteClipboardSnippet,
   AutocompleteCodeSnippet,
   AutocompleteDiffSnippet,
-  AutocompleteSnippetType,
   AutocompleteStaticSnippet,
 } from "./types";
+import { AutocompleteSnippetType } from "./types";
 
 const IDE_SNIPPETS_ENABLED = false; // ideSnippets is not used, so it's temporarily disabled
 

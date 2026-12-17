@@ -1,7 +1,7 @@
 // File name: openaiTypeConverters.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { toResponsesInput, isItemType } from "./openaiTypeConverters";
-import { ChatMessage } from "..";
+import type { ChatMessage } from "..";
 import type {
   EasyInputMessage,
   ResponseInputItem,
@@ -64,7 +64,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { responsesOutputItemId: "fc_abc123" },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -92,7 +92,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             // No metadata with fc_ ID
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -124,7 +124,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { responsesOutputItemId: "fc_xyz" },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -162,7 +162,7 @@ describe("openaiTypeConverters", () => {
               responsesOutputItemIds: ["msg_abc123", "fc_001"],
               responsesOutputItemId: "fc_001",
             },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -188,12 +188,12 @@ describe("openaiTypeConverters", () => {
                 function: { name: "list_files", arguments: "{}" },
               },
             ],
-          } as ChatMessage,
+          },
           {
             role: "tool",
             content: '{"files": ["a.txt", "b.txt"]}',
             toolCallId: "call_abc123",
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -209,7 +209,7 @@ describe("openaiTypeConverters", () => {
             role: "tool",
             content: '{"files": ["a.txt", "b.txt"]}',
             toolCallId: "call_abc123",
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -241,12 +241,12 @@ describe("openaiTypeConverters", () => {
             },
           ],
           metadata: { responsesOutputItemId: "fc_list" },
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: '["file1.txt", "file2.txt"]',
           toolCallId: "call_list",
-        } as ChatMessage,
+        },
       ];
 
       const result = toResponsesInput(messages);
@@ -303,22 +303,22 @@ describe("openaiTypeConverters", () => {
             responsesOutputItemIds: ["fc_001", "fc_002", "fc_003"],
             responsesOutputItemId: "fc_003",
           },
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: "# Python code",
           toolCallId: "call_001",
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: "// JS code",
           toolCallId: "call_002",
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: "// TS code",
           toolCallId: "call_003",
-        } as ChatMessage,
+        },
       ];
 
       const result = toResponsesInput(messages);
@@ -357,7 +357,7 @@ describe("openaiTypeConverters", () => {
             },
           ],
           metadata: { responsesOutputItemId: "fc_001" },
-        } as ChatMessage,
+        },
         {
           role: "assistant",
           content: "",
@@ -372,7 +372,7 @@ describe("openaiTypeConverters", () => {
             },
           ],
           metadata: { responsesOutputItemId: "fc_002" },
-        } as ChatMessage,
+        },
         {
           role: "assistant",
           content: "",
@@ -387,22 +387,22 @@ describe("openaiTypeConverters", () => {
             },
           ],
           metadata: { responsesOutputItemId: "fc_003" },
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: "# Python code",
           toolCallId: "call_001",
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: "// JS code",
           toolCallId: "call_002",
-        } as ChatMessage,
+        },
         {
           role: "tool",
           content: "// TS code",
           toolCallId: "call_003",
-        } as ChatMessage,
+        },
       ];
 
       const result = toResponsesInput(messages);
@@ -431,12 +431,12 @@ describe("openaiTypeConverters", () => {
               // No encrypted_content
             ],
             metadata: { reasoningId: "rs_001" },
-          } as ChatMessage,
+          },
           {
             role: "assistant",
             content: "Here is the answer.",
             metadata: { responsesOutputItemId: "msg_001" },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -463,7 +463,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { reasoningId: "rs_001" },
-          } as ChatMessage,
+          },
           {
             role: "assistant",
             content: "",
@@ -477,7 +477,7 @@ describe("openaiTypeConverters", () => {
             metadata: {
               responsesOutputItemIds: ["fc_001"],
             },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -501,7 +501,7 @@ describe("openaiTypeConverters", () => {
               // No encrypted_content — will be removed
             ],
             metadata: { reasoningId: "rs_001" },
-          } as ChatMessage,
+          },
           {
             role: "assistant",
             content: "",
@@ -515,12 +515,12 @@ describe("openaiTypeConverters", () => {
             metadata: {
               responsesOutputItemIds: ["fc_001"],
             },
-          } as ChatMessage,
+          },
           {
             role: "tool",
             content: "file contents",
             toolCallId: "call_001",
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -554,12 +554,12 @@ describe("openaiTypeConverters", () => {
               // No encrypted_content — will be removed
             ],
             metadata: { reasoningId: "rs_001" },
-          } as ChatMessage,
+          },
           {
             role: "assistant",
             content: "Here is the answer.",
             metadata: { responsesOutputItemId: "msg_001" },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -589,7 +589,7 @@ describe("openaiTypeConverters", () => {
               reasoningId: "rs_001",
               encrypted_content: "recovered_encrypted_data",
             },
-          } as ChatMessage,
+          },
           {
             role: "assistant",
             content: "",
@@ -601,7 +601,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { responsesOutputItemIds: ["fc_001"] },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -634,7 +634,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { reasoningId: "rs_001" },
-          } as ChatMessage,
+          },
           // No assistant/function_call follows — interrupted conversation
         ];
 
@@ -658,11 +658,11 @@ describe("openaiTypeConverters", () => {
             role: "tool",
             content: "result data",
             toolCallId: "call_orphan",
-          } as ChatMessage,
+          },
           {
             role: "assistant",
             content: "Here are the results.",
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -690,12 +690,12 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { responsesOutputItemIds: ["fc_valid"] },
-          } as ChatMessage,
+          },
           {
             role: "tool",
             content: "result",
             toolCallId: "call_valid",
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -719,7 +719,7 @@ describe("openaiTypeConverters", () => {
             content: "No tools needed",
             toolCalls: [],
             metadata: { responsesOutputItemId: "msg_empty" },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -748,7 +748,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             // metadata is undefined
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -786,7 +786,7 @@ describe("openaiTypeConverters", () => {
               // Only 2 IDs for 3 tool calls
               responsesOutputItemIds: ["fc_001", "fc_002"],
             },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -812,7 +812,7 @@ describe("openaiTypeConverters", () => {
               },
             ],
             metadata: { responsesOutputItemIds: ["fc_001"] },
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);
@@ -828,7 +828,7 @@ describe("openaiTypeConverters", () => {
           {
             role: "user",
             content: [{ type: "text", text: "Array content" }],
-          } as ChatMessage,
+          },
         ];
 
         const result = toResponsesInput(messages);

@@ -1,4 +1,5 @@
-import { ToolCallDelta } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ToolCallDelta } from "../..";
 
 export function closeTag(openingTag: string): string {
   return `</${openingTag.slice(1)}`;

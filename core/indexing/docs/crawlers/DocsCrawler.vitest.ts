@@ -2,15 +2,12 @@
 // © 2026 Schwarzemona All rights reserved.
 import os from "os";
 
-import { ContinueConfig } from "../../..";
+import type { ContinueConfig } from "../../..";
 import { testConfigHandler } from "../../../test/fixtures";
 import FileSystemIde from "../../../util/filesystem";
 
-import DocsCrawler, {
-  ChromiumInstaller,
-  DocsCrawlerType,
-  type PageData,
-} from "./DocsCrawler";
+import type { DocsCrawlerType } from "./DocsCrawler";
+import DocsCrawler, { ChromiumInstaller, type PageData } from "./DocsCrawler";
 import { commonDocsSites } from "./crawl-test-cases";
 
 // Temporary workaround until we have better caching of Chromium

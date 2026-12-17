@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { distance } from "fastest-levenshtein";
 
-import { DiffLine } from "../../..";
-import { LineStream } from "../../../diff/util";
+import type { DiffLine } from "../../..";
+import type { LineStream } from "../../../diff/util";
 
 import { headerIsMarkdown, isMarkdownFile } from "../../../util/markdownUtils";
 import { processBlockNesting as processBlockNestingUtil } from "../../../util/streamMarkdownUtils";

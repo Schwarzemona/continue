@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import { EditOperation } from "../../tools/definitions/multiEdit";
+import type { EditOperation } from "../../tools/definitions/multiEdit";
 import { ContinueErrorReason } from "../../util/errors";
 import { validateMultiEdit } from "./multiEditValidation";
 import { executeMultiFindAndReplace } from "./performReplace";

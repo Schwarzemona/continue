@@ -1,4 +1,5 @@
-import { SlashCommand } from "../../../index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { SlashCommand } from "../../../index.js";
 import { renderChatMessage } from "../../../util/messageContent.js";
 
 const CommitMessageCommand: SlashCommand = {

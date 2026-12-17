@@ -1,4 +1,5 @@
-import { RuleWithSource, SlashCommandWithSource } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { RuleWithSource, SlashCommandWithSource } from "../..";
 
 export function convertRuleBlockToSlashCommand(
   rule: RuleWithSource,

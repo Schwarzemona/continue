@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToIdeFromWebviewOrCoreProtocol } from "./ide";
-import { ToWebviewFromIdeOrCoreProtocol } from "./webview";
+import type { ToIdeFromWebviewOrCoreProtocol } from "./ide";
+import type { ToWebviewFromIdeOrCoreProtocol } from "./webview";
 
-import {
+import type {
   AcceptOrRejectDiffPayload,
   AddToChatPayload,
   ApplyState,

@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import path from "path";
 
-import { LLMOptions } from "../../index.js";
+import type { LLMOptions } from "../../index.js";
 import { BaseLLM } from "../../llm/index.js";
 // @ts-ignore
 // prettier-ignore

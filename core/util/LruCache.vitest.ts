@@ -1,6 +1,6 @@
 // File name: LruCache.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { MockedFunction } from "vitest";
+import type { MockedFunction } from "vitest";
 import { PrecalculatedLruCache } from "./LruCache";
 
 describe("PrecalculatedLruCache", () => {

@@ -667,8 +667,8 @@ export const sessionSlice = createSlice({
               message.metadata.responsesOutputItemId as string,
             );
             // Also keep singular for backwards compatibility
-            lastMessage.metadata.responsesOutputItemId = message.metadata
-              .responsesOutputItemId as string;
+            lastMessage.metadata.responsesOutputItemId =
+              message.metadata.responsesOutputItemId;
           }
 
           if (

@@ -1,8 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
-import { ContextItem, McpUiState, Tool, ToolCall, ToolExtras } from "..";
+import type { ContextItem, McpUiState, Tool, ToolCall, ToolExtras } from "..";
 import { MCPManagerSingleton } from "../context/mcp/MCPManagerSingleton";
-import { ContinueError, ContinueErrorReason } from "../util/errors";
+import type { ContinueErrorReason } from "../util/errors";
+import { ContinueError } from "../util/errors";
 import { canParseUrl } from "../util/url";
 import { BuiltInToolNames } from "./builtIn";
 

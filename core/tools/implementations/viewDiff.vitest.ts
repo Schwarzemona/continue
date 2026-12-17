@@ -7,7 +7,7 @@ vi.mock("../../autocomplete/snippets/gitDiffCache", () => ({
   getDiffsFromCache: vi.fn(),
 }));
 
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import { getDiffsFromCache } from "../../autocomplete/snippets/gitDiffCache";
 const mockExtras = {
   fetch: vi.fn() as any,

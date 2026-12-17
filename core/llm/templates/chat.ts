@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatMessage } from "../../index.js";
+import type { ChatMessage } from "../../index.js";
 
 function templateFactory(
   systemMessage: (msg: ChatMessage) => string,

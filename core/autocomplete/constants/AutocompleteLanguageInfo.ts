@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getUriFileExtension } from "../../util/uri";
 import { BracketMatchingService } from "../filtering/BracketMatchingService";
-import {
+import type {
   CharacterFilter,
   LineFilter,
 } from "../filtering/streamTransforms/lineStream";

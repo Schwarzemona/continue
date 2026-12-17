@@ -1,7 +1,8 @@
 // @ts-ignore
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import adf2md from "adf-to-md";
 
-import { RequestOptions } from "../../../";
+import type { RequestOptions } from "../../../";
 
 interface JiraClientOptions {
   domain: string;
@@ -108,7 +109,7 @@ export class JiraClient {
       },
     );
 
-    const issue = (await response.json()) as any;
+    const issue = await response.json();
 
     result.key = issue.key;
     result.summary = issue.fields.summary;
@@ -172,7 +173,7 @@ export class JiraClient {
       return Promise.resolve([]);
     }
 
-    const data = (await response.json()) as any;
+    const data = await response.json();
 
     return (
       data.issues?.map((issue: any) => ({

@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IndexTag } from "../..";
-import { IContinueServerClient } from "../../continueServer/interface";
+import type { IndexTag } from "../..";
+import type { IContinueServerClient } from "../../continueServer/interface";
 import { ChunkCodebaseIndex } from "../chunk/ChunkCodebaseIndex";
-import { CodebaseIndex, RefreshIndexResults } from "../types";
+import type { CodebaseIndex, RefreshIndexResults } from "../types";
 
 import { testIde } from "../../test/fixtures";
 import { addToTestDir, TEST_DIR } from "../../test/testDir";

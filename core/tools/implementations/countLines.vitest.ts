@@ -1,7 +1,7 @@
 // File name: countLines.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import { ContinueErrorReason } from "../../util/errors";
 import { countLinesImpl } from "./countLines";
 

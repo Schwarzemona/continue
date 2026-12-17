@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import isLocalhost from "is-localhost-ip";
-import {
+import type {
   ContextItem,
   ContextProviderDescription,
   ContextProviderExtras,

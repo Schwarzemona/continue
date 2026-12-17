@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IDE } from "../../index";
-import { ToIdeFromWebviewOrCoreProtocol } from "../ide";
+import type { IDE } from "../../index";
+import type { ToIdeFromWebviewOrCoreProtocol } from "../ide";
 
-import { Message } from ".";
+import type { Message } from ".";
 
 export class ReverseMessageIde {
   private on<T extends keyof ToIdeFromWebviewOrCoreProtocol>(

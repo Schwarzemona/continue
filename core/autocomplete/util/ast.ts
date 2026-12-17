@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 renamed `SyntaxNode` to `Node`.
-import { Node as SyntaxNode, Tree } from "web-tree-sitter";
+import type { Node as SyntaxNode, Tree } from "web-tree-sitter";
 
-import { RangeInFileWithContents } from "../../";
+import type { RangeInFileWithContents } from "../../";
 import { getParserForFile } from "../../util/treeSitter";
 
 export type AstPath = SyntaxNode[];

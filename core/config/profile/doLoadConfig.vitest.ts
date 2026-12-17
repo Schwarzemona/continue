@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type * as fs from "fs";
 import { describe, expect, it, vi } from "vitest";
 
 import type { PackageIdentifier } from "@continuedev/config-yaml";
@@ -79,7 +80,7 @@ vi.mock("../../promptFiles/initPrompt", () => ({
 
 // Mock fs.existsSync to simulate missing file on disk
 vi.mock("fs", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("fs")>();
+  const actual = await importOriginal<typeof fs>();
   return {
     ...actual,
     default: {

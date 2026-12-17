@@ -1,7 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Tiktoken, encodingForModel as _encodingForModel } from "js-tiktoken";
+import type { Tiktoken } from "js-tiktoken";
+import { encodingForModel as _encodingForModel } from "js-tiktoken";
 
-import {
+import type {
   ChatMessage,
   CompiledMessagesResult,
   MessageContent,
@@ -16,7 +17,8 @@ import {
 } from "./messages.js";
 
 import { renderChatMessage } from "../util/messageContent.js";
-import { AsyncEncoder, LlamaAsyncEncoder } from "./asyncEncoder.js";
+import type { AsyncEncoder } from "./asyncEncoder.js";
+import { LlamaAsyncEncoder } from "./asyncEncoder.js";
 import { DEFAULT_PRUNING_LENGTH } from "./constants.js";
 import { getAdjustedTokenCountFromModel } from "./getAdjustedTokenCount.js";
 import llamaTokenizer from "./llamaTokenizer.js";

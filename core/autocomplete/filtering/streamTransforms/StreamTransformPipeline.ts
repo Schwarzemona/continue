@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { streamLines } from "../../../diff/util";
-import { HelperVars } from "../../util/HelperVars";
+import type { HelperVars } from "../../util/HelperVars";
 
 import { stopAtStartOf, stopAtStopTokens } from "./charStream";
 import {
@@ -74,7 +75,7 @@ export class StreamTransformPipeline {
 
     const timeoutValue = helper.options.modelTimeout;
 
-    lineGenerator = showWhateverWeHaveAtXMs(lineGenerator, timeoutValue!);
+    lineGenerator = showWhateverWeHaveAtXMs(lineGenerator, timeoutValue);
 
     const finalGenerator = streamWithNewLines(lineGenerator);
     for await (const update of finalGenerator) {

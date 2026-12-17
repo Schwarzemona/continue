@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { NEXT_EDIT_MODELS } from "../llm/constants.js";
-import { BaseNextEditModelProvider } from "./providers/BaseNextEditProvider.js";
+import type { BaseNextEditModelProvider } from "./providers/BaseNextEditProvider.js";
 import { InstinctProvider } from "./providers/InstinctNextEditProvider.js";
 import { MercuryCoderProvider } from "./providers/MercuryCoderNextEditProvider.js";
 import { selectNextEditModelKind } from "./utils.js";

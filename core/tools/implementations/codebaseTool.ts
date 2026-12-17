@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolImpl } from ".";
-import { RangeInFile } from "../..";
+import type { ToolImpl } from ".";
+import type { RangeInFile } from "../..";
 import { retrieveContextItemsFromEmbeddings } from "../../context/retrieval/retrieval";
 import { getStringArg } from "../parseArgs";
 

@@ -1,4 +1,5 @@
-import { IndexTag, IndexingProgressUpdate } from "../index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { IndexTag, IndexingProgressUpdate } from "../index.js";
 
 export enum IndexResultType {
   Compute = "compute",

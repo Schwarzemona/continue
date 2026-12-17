@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { distance } from "fastest-levenshtein";
 
-import { ChatMessage } from "../index.js";
+import type { ChatMessage } from "../index.js";
 import { renderChatMessage } from "../util/messageContent.js";
 
 export type LineStream = AsyncGenerator<string>;

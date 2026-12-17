@@ -1,15 +1,16 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Comprehensive tests for formatOpenedFilesContext.ts
  *
  */
 
 import { describe, expect, test } from "vitest";
-import {
+import type {
   AutocompleteCodeSnippet,
   AutocompleteDiffSnippet,
-  AutocompleteSnippetType,
 } from "../../snippets/types";
-import { HelperVars } from "../../util/HelperVars";
+import { AutocompleteSnippetType } from "../../snippets/types";
+import type { HelperVars } from "../../util/HelperVars";
 import { formatOpenedFilesContext } from "../formatOpenedFilesContext";
 
 // Import the now-exported internal functions

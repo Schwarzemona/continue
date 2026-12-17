@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { minimatch } from "minimatch";
-import {
+import type {
   ContextItemWithId,
   RuleMetadata,
   RuleWithSource,
@@ -11,7 +11,7 @@ import { renderChatMessage } from "../../util/messageContent";
 import { getCleanUriPath } from "../../util/uri";
 import { extractContentFromCodeBlock } from "../util/extractContentFromCodeBlocks";
 import { extractPathsFromCodeBlocks } from "../util/extractPathsFromCodeBlocks";
-import { RulePolicies } from "./types";
+import type { RulePolicies } from "./types";
 
 /**
  * Checks if a path matches any of the provided globs

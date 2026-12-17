@@ -2,7 +2,7 @@
 import generateRepoMap from "../../util/generateRepoMap";
 import { resolveInputPath } from "../../util/pathResolver";
 
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getStringArg } from "../parseArgs";
 

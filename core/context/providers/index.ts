@@ -1,5 +1,6 @@
-import { BaseContextProvider } from "../";
-import { ContextProviderName } from "../../";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { BaseContextProvider } from "../";
+import type { ContextProviderName } from "../../";
 
 import ClipboardContextProvider from "./ClipboardContextProvider";
 import CodebaseContextProvider from "./CodebaseContextProvider";

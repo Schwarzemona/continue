@@ -1,4 +1,5 @@
-import { MCPServerStatus, MCPTool } from "..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { MCPServerStatus, MCPTool } from "..";
 export function getMCPToolName(server: MCPServerStatus, tool: MCPTool) {
   return getToolNameFromMCPServer(server.name, tool.name);
 }

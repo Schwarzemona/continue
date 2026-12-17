@@ -1,14 +1,14 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 
-import {
+import type {
   AssistantUnrolled,
   ConfigResult,
   ConfigValidationError,
   PackageIdentifier,
 } from "@continuedev/config-yaml";
 
-import {
+import type {
   ContinueConfig,
   IDE,
   ILLMLogger,
@@ -311,7 +311,7 @@ export default async function doLoadConfig(options: {
 
   Object.entries(counts).forEach(([toolName, count]) => {
     if (count > 1) {
-      errors!.push({
+      errors.push({
         fatal: false,
         message: `Duplicate (${count}) tools named "${toolName}" detected. Permissions will conflict and usage may be unpredictable`,
       });
@@ -331,7 +331,7 @@ export default async function doLoadConfig(options: {
 
   Object.entries(ruleCounts).forEach(([ruleName, count]) => {
     if (count > 1) {
-      errors!.push({
+      errors.push({
         fatal: false,
         message: `Duplicate (${count}) rules named "${ruleName}" detected. This may cause unexpected behavior`,
       });

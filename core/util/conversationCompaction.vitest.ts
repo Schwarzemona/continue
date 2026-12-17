@@ -1,7 +1,7 @@
 // File name: conversationCompaction.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { describe, expect, it, vi } from "vitest";
-import {
+import type {
   AssistantChatMessage,
   ChatHistoryItem,
   ILLM,
@@ -9,7 +9,7 @@ import {
   Session,
 } from "../index.js";
 import { compactConversation } from "./conversationCompaction";
-import { HistoryManager } from "./history";
+import type { HistoryManager } from "./history";
 
 const SESSION_ID = "compaction-abort-session";
 

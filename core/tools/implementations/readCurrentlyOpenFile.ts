@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getUriDescription } from "../../util/uri";
 
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { throwIfFileIsSecurityConcern } from "../../indexing/ignore";
 import { throwIfFileExceedsReadTokenLimit } from "./readFileLimit";
 

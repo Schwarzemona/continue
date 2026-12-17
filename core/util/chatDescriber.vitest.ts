@@ -1,6 +1,6 @@
 // File name: chatDescriber.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { LLMFullCompletionOptions } from "..";
+import type { LLMFullCompletionOptions } from "..";
 import { testLLM } from "../test/fixtures";
 import { ChatDescriber } from "./chatDescriber";
 import { vi } from "vitest";

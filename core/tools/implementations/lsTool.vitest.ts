@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { expect, test, vi } from "vitest";
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import * as walkDirModule from "../../indexing/walkDir";
 import { lsToolImpl, resolveLsToolDirPath } from "./lsTool";
 

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigHandler } from "../config/ConfigHandler.js";
-import { IDE, ILLM } from "../index.js";
+import type { ConfigHandler } from "../config/ConfigHandler.js";
+import type { IDE, ILLM } from "../index.js";
 import OpenAI from "../llm/llms/OpenAI.js";
 import { DEFAULT_AUTOCOMPLETE_OPTS } from "../util/parameters.js";
 
@@ -14,12 +14,12 @@ import { postprocessCompletion } from "./postprocessing/index.js";
 import { shouldPrefilter } from "./prefiltering/index.js";
 import { getAllSnippetsWithoutRace } from "./snippets/index.js";
 import { renderPromptWithTokenLimit } from "./templating/index.js";
-import { GetLspDefinitionsFunction } from "./types.js";
+import type { GetLspDefinitionsFunction } from "./types.js";
 import { AutocompleteDebouncer } from "./util/AutocompleteDebouncer.js";
 import { AutocompleteLoggingService } from "./util/AutocompleteLoggingService.js";
 import AutocompleteLruCache from "./util/AutocompleteLruCache.js";
 import { HelperVars } from "./util/HelperVars.js";
-import { AutocompleteInput, AutocompleteOutcome } from "./util/types.js";
+import type { AutocompleteInput, AutocompleteOutcome } from "./util/types.js";
 
 const autocompleteCachePromise = AutocompleteLruCache.get();
 

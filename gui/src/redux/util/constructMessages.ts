@@ -85,11 +85,11 @@ export function constructMessages(
       let content = normalizeToMessageParts(item.message);
 
       const ctxItemParts = item.contextItems
-        .map((ctxItem) => {
+        .map((ctxItem): TextMessagePart => {
           return {
             type: "text",
             text: `${ctxItem.content}\n`,
-          } as TextMessagePart;
+          };
         })
         .filter((part) => !!part.text.trim());
 
@@ -158,7 +158,7 @@ export function constructMessages(
             message: {
               role: "tool",
               content,
-              toolCallId: toolCall.id!,
+              toolCallId: toolCall.id,
             },
           });
         }

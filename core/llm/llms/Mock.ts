@@ -1,5 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatMessage, CompletionOptions, LLMOptions } from "../../index.js";
+import type {
+  ChatMessage,
+  CompletionOptions,
+  LLMOptions,
+} from "../../index.js";
 import { BaseLLM } from "../index.js";
 
 type MockMessage =

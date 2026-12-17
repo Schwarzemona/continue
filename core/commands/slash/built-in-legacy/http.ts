@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { streamResponse } from "@continuedev/fetch";
-import { SlashCommand } from "../../../index.js";
+import type { SlashCommand } from "../../../index.js";
 import { removeQuotesAndEscapes } from "../../../util/index.js";
 
 const HttpSlashCommand: SlashCommand = {

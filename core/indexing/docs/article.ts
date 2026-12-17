@@ -2,7 +2,7 @@
 import { Readability } from "@mozilla/readability";
 import { JSDOM } from "jsdom";
 
-import { Chunk } from "../../";
+import type { Chunk } from "../../";
 import { cleanFragment, cleanHeader, markdownChunker } from "../chunk/markdown";
 
 import { type PageData } from "./crawlers/DocsCrawler";

@@ -5,7 +5,8 @@ import { testConfigHandler, testIde } from "../test/fixtures";
 import { getLanceDbPath } from "../util/paths";
 
 import { LanceDbIndex } from "./LanceDbIndex";
-import { DatabaseConnection, SqliteDb } from "./refreshIndex";
+import type { DatabaseConnection } from "./refreshIndex";
+import { SqliteDb } from "./refreshIndex";
 import {
   mockPathAndCacheKey,
   mockTag,

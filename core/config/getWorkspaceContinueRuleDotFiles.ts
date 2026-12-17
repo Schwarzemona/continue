@@ -1,5 +1,6 @@
-import { ConfigValidationError } from "@continuedev/config-yaml";
-import { IDE, RuleWithSource } from "..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ConfigValidationError } from "@continuedev/config-yaml";
+import type { IDE, RuleWithSource } from "..";
 import { joinPathsToUri } from "../util/uri";
 export const SYSTEM_PROMPT_DOT_FILE = ".continuerules";
 

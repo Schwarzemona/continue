@@ -1,8 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fetchwithRequestOptions } from "@continuedev/fetch";
 import * as openAiAdapters from "@continuedev/openai-adapters";
 import * as dotenv from "dotenv";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { ChatMessage, ILLM } from "..";
+import type { ChatMessage, ILLM } from "..";
 import Anthropic from "./llms/Anthropic";
 import Gemini from "./llms/Gemini";
 import OpenAI from "./llms/OpenAI";

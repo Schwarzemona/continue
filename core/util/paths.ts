@@ -5,11 +5,11 @@ import * as path from "path";
 import * as URI from "uri-js";
 import * as YAML from "yaml";
 
-import { ConfigYaml } from "@continuedev/config-yaml";
+import type { ConfigYaml } from "@continuedev/config-yaml";
 import * as JSONC from "comment-json";
 import dotenv from "dotenv";
 
-import { IdeType, SerializedContinueConfig } from "../";
+import type { IdeType, SerializedContinueConfig } from "../";
 import { defaultConfig } from "../config/default";
 import Types from "../config/types";
 import { localPathToUri } from "./pathToUri";
@@ -259,7 +259,7 @@ function editConfigYaml(callback: (config: ConfigYaml) => ConfigYaml): void {
   let configYaml = YAML.parse(config);
   // Check if it's an object
   if (typeof configYaml === "object" && configYaml !== null) {
-    configYaml = callback(configYaml as any) as any;
+    configYaml = callback(configYaml) as any;
     fs.writeFileSync(configPath, YAML.stringify(configYaml));
     setConfigFilePermissions(configPath);
   } else {

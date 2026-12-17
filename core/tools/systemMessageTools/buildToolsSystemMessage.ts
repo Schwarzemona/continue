@@ -1,6 +1,7 @@
-import { Tool } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Tool } from "../..";
 import { closeTag } from "./systemToolUtils";
-import { SystemMessageToolsFramework } from "./types";
+import type { SystemMessageToolsFramework } from "./types";
 
 export const TOOL_INSTRUCTIONS_TAG = "<tool_use_instructions>";
 

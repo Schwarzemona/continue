@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { countTokens, pruneStringFromBottom } from "../../llm/countTokens";
-import {
+import type {
   AutocompleteCodeSnippet,
   AutocompleteSnippet,
-  AutocompleteSnippetType,
 } from "../snippets/types";
-import { HelperVars } from "../util/HelperVars";
+import { AutocompleteSnippetType } from "../snippets/types";
+import type { HelperVars } from "../util/HelperVars";
 
 let logMin: number;
 let logMax: number;

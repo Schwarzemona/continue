@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as path from "path";
 import untildify from "untildify";
-import { IDE } from "..";
+import type { IDE } from "..";
 import { resolveRelativePathInDir } from "./ideUtils";
 import { findUriInDirs } from "./uri";
 

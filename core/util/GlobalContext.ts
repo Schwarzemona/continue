@@ -1,17 +1,17 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "node:fs";
 
-import { ModelRole } from "@continuedev/config-yaml";
-import {
+import type { ModelRole } from "@continuedev/config-yaml";
+import type {
   OAuthClientInformationFull,
   OAuthTokens,
 } from "@modelcontextprotocol/sdk/shared/auth.js";
 
-import { SiteIndexingConfig } from "..";
+import type { SiteIndexingConfig } from "..";
+import type { SharedConfigSchema } from "../config/sharedConfig";
 import {
   salvageSharedConfig,
   sharedConfigSchema,
-  SharedConfigSchema,
 } from "../config/sharedConfig";
 
 import { getGlobalContextFilePath } from "./paths";

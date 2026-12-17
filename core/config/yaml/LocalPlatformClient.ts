@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   FQSN,
   PlatformClient,
   SecretResult,
-  SecretType,
 } from "@continuedev/config-yaml";
+import { SecretType } from "@continuedev/config-yaml";
 import * as dotenv from "dotenv";
-import { IDE } from "../..";
+import type { IDE } from "../..";
 import { getContinueDotEnv } from "../../util/paths";
 import { joinPathsToUri } from "../../util/uri";
 

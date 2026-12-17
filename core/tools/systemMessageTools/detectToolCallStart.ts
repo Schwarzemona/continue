@@ -1,4 +1,5 @@
-import { SystemMessageToolsFramework } from "./types";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { SystemMessageToolsFramework } from "./types";
 
 export function detectToolCallStart(
   buffer: string,

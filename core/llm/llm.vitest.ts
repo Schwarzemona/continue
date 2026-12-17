@@ -2,13 +2,13 @@
 // © 2026 Schwarzemona All rights reserved.
 import * as dotenv from "dotenv";
 
-import { AssistantChatMessage, CompletionOptions } from "..";
+import type { AssistantChatMessage, CompletionOptions } from "..";
 
 import Anthropic from "./llms/Anthropic";
 import Gemini from "./llms/Gemini";
 import OpenAI from "./llms/OpenAI";
 
-import { BaseLLM } from ".";
+import type { BaseLLM } from ".";
 
 dotenv.config();
 

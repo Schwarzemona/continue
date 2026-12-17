@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigResult } from "@continuedev/config-yaml";
+import type { ConfigResult } from "@continuedev/config-yaml";
 import type { ProfileDescription } from "../config/ProfileLifecycleManager.js";
 import type {
   BrowserSerializedContinueConfig,

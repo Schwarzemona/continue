@@ -1,6 +1,7 @@
-import { CompletionOptions, ILLM } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { CompletionOptions, ILLM } from "../..";
 import { StreamTransformPipeline } from "../filtering/streamTransforms/StreamTransformPipeline";
-import { HelperVars } from "../util/HelperVars";
+import type { HelperVars } from "../util/HelperVars";
 
 import { GeneratorReuseManager } from "./GeneratorReuseManager";
 import { stopAfterMaxProcessingTime } from "./utils";

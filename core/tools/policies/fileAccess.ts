@@ -1,4 +1,5 @@
-import { ToolPolicy } from "@continuedev/terminal-security";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ToolPolicy } from "@continuedev/terminal-security";
 
 /**
  * Evaluates file access policy based on whether the file is within workspace boundaries

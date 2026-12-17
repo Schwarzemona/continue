@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   AssistantUnrolledNonNullable,
   ConfigValidationError,
 } from "@continuedev/config-yaml";
-import { IContextProvider, IdeType } from "..";
+import type { IContextProvider, IdeType } from "..";
 import { contextProviderClassFromName } from "../context/providers";
 import DocsContextProvider from "../context/providers/DocsContextProvider";
 import ProblemsContextProvider from "../context/providers/ProblemsContextProvider";

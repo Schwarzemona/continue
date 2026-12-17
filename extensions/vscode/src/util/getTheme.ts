@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -168,14 +169,12 @@ export function getTheme() {
       any
     > = convertTheme(parsed);
 
-    convertedTheme.base = (
-      ["vs", "hc-black"].includes(convertedTheme.base)
-        ? convertedTheme.base
-        : activeColorTheme === vscode.ColorThemeKind.Light ||
-            activeColorTheme === vscode.ColorThemeKind.HighContrastLight
-          ? "vs"
-          : "vs-dark"
-    ) as any;
+    convertedTheme.base = ["vs", "hc-black"].includes(convertedTheme.base)
+      ? convertedTheme.base
+      : activeColorTheme === vscode.ColorThemeKind.Light ||
+          activeColorTheme === vscode.ColorThemeKind.HighContrastLight
+        ? "vs"
+        : "vs-dark";
 
     return convertedTheme;
   } catch (e) {

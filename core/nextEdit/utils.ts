@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { DiffLine } from "..";
+import type { DiffLine } from "..";
 import { NEXT_EDIT_MODELS } from "../llm/constants";
 
 export function isNextEditTest(): boolean {

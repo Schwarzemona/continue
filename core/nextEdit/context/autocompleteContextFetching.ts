@@ -1,16 +1,17 @@
-import { Position } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Position } from "../..";
 import { ContextRetrievalService } from "../../autocomplete/context/ContextRetrievalService";
 import { getAllSnippetsWithoutRace } from "../../autocomplete/snippets/getAllSnippets";
-import { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
+import type { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
 import { renderPrompt } from "../../autocomplete/templating";
-import { GetLspDefinitionsFunction } from "../../autocomplete/types";
+import type { GetLspDefinitionsFunction } from "../../autocomplete/types";
 import { HelperVars } from "../../autocomplete/util/HelperVars";
-import {
+import type {
   AutocompleteInput,
   RecentlyEditedRange,
 } from "../../autocomplete/util/types";
-import { ConfigHandler } from "../../config/ConfigHandler";
-import { IDE, ILLM } from "../../index";
+import type { ConfigHandler } from "../../config/ConfigHandler";
+import type { IDE, ILLM } from "../../index";
 import { isSecurityConcern } from "../../indexing/ignore";
 import { DEFAULT_AUTOCOMPLETE_OPTS } from "../../util/parameters";
 

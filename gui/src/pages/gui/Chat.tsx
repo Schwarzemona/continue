@@ -414,7 +414,7 @@ export function Chat() {
                 open={
                   typeof stepsOpen[index] === "undefined"
                     ? true
-                    : stepsOpen[index]!
+                    : stepsOpen[index]
                 }
                 onToggle={() => {}}
               >
@@ -477,7 +477,7 @@ export function Chat() {
             item={item}
             iconElement={<ChatBubbleOvalLeftIcon width="16px" height="16px" />}
             open={
-              typeof stepsOpen[index] === "undefined" ? true : stepsOpen[index]!
+              typeof stepsOpen[index] === "undefined" ? true : stepsOpen[index]
             }
             onToggle={() => {}}
           >

@@ -1,6 +1,6 @@
 // File name: gitPush.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { getBooleanArg, getOptionalStringArg } from "../parseArgs";
 import {
   assertValidRef,

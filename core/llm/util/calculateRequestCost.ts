@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Usage } from "../..";
+import type { Usage } from "../..";
 
 export interface CostBreakdown {
   cost: number;

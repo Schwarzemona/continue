@@ -1,6 +1,8 @@
-import { DiffLine, DiffType } from "../index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { DiffLine, DiffType } from "../index.js";
 
-import { LineStream, matchLine } from "./util.js";
+import type { LineStream } from "./util.js";
+import { matchLine } from "./util.js";
 
 /**
  * https://blog.jcoglan.com/2017/02/12/the-myers-diff-algorithm-part-1/

@@ -58,9 +58,9 @@ export const getBeforeCursorPos = (range: Range, activePos: Position) => {
     range.start.line === activePos.line &&
     range.start.character === activePos.character
   ) {
-    return range.end as Position;
+    return range.end;
   } else {
-    return range.start as Position;
+    return range.start;
   }
 };
 
@@ -102,14 +102,14 @@ export const handleTextDocumentChange = async (
   const editActions: RangeInFileWithNextEditInfo[] = changes.map((change) => ({
     filepath: event.document.uri.toString(),
     range: {
-      start: change.range.start as Position,
-      end: change.range.end as Position,
+      start: change.range.start,
+      end: change.range.end,
     },
     fileContents: event.document.getText(),
     fileContentsBefore,
     editText: change.text,
     beforeCursorPos: getBeforeCursorPos(change.range, activeCursorPos),
-    afterCursorPos: activeCursorPos as Position,
+    afterCursorPos: activeCursorPos,
     workspaceDir: workspaceDirUri,
   }));
 

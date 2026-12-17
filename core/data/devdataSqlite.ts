@@ -1,9 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 
 import { open } from "sqlite";
 import sqlite3 from "sqlite3";
 
-import { DatabaseConnection } from "../indexing/refreshIndex.js";
+import type { DatabaseConnection } from "../indexing/refreshIndex.js";
 
 import { getDevDataSqlitePath } from "../util/paths.js";
 
@@ -85,7 +86,7 @@ export class DevDataSqliteDb {
 
     await DevDataSqliteDb.db.exec("PRAGMA busy_timeout = 3000;");
 
-    await DevDataSqliteDb.createTables(DevDataSqliteDb.db!);
+    await DevDataSqliteDb.createTables(DevDataSqliteDb.db);
 
     return DevDataSqliteDb.db;
   }

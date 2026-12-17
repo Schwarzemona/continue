@@ -1,13 +1,14 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import ignore from "ignore";
 
-import { IDE } from "../..";
+import type { IDE } from "../..";
 import {
   getGlobalContinueIgArray,
   getWorkspaceContinueIgArray,
 } from "../../indexing/continueignore";
 import { getConfigJsonPath } from "../../util/paths";
 import { findUriInDirs } from "../../util/uri";
-import { HelperVars } from "../util/HelperVars";
+import type { HelperVars } from "../util/HelperVars";
 
 async function isDisabledForFile(
   currentFilepath: string,

@@ -3,7 +3,7 @@ import { exec } from "node:child_process";
 import * as fs from "node:fs";
 
 import { fileURLToPath } from "node:url";
-import {
+import type {
   DocumentSymbol,
   FileStatsMap,
   FileType,
@@ -109,11 +109,7 @@ class FileSystemIde implements IDE {
       .readdirSync(filepath, { withFileTypes: true })
       .map((dirent: any) => [
         dirent.name,
-        dirent.isDirectory()
-          ? (2 as FileType.Directory)
-          : dirent.isSymbolicLink()
-            ? (64 as FileType.SymbolicLink)
-            : (1 as FileType.File),
+        dirent.isDirectory() ? 2 : dirent.isSymbolicLink() ? 64 : 1,
       ]);
     return Promise.resolve(all);
   }
@@ -301,7 +297,7 @@ class FileSystemIde implements IDE {
     return [];
   }
 
-  async getProblems(fileUri?: string | undefined): Promise<Problem[]> {
+  async getProblems(fileUri?: string): Promise<Problem[]> {
     return Promise.resolve([]);
   }
 

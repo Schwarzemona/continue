@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolImpl } from ".";
-import { ContextItem } from "../..";
+import type { ToolImpl } from ".";
+import type { ContextItem } from "../..";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { formatGrepSearchResults } from "../../util/grepSearch";
 import { resolveInputPath } from "../../util/pathResolver";
@@ -18,9 +18,9 @@ function splitGrepResultsByFile(content: string): ContextItem[] {
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i];
     const filepath = match[1];
-    const startIndex = match.index!;
+    const startIndex = match.index;
     const endIndex =
-      i < matches.length - 1 ? matches[i + 1].index! : content.length;
+      i < matches.length - 1 ? matches[i + 1].index : content.length;
 
     // Extract grepped content for this file
     const fileContent = content

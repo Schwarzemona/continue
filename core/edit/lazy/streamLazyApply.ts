@@ -5,8 +5,9 @@ import {
   removeTrailingWhitespace,
 } from "../../autocomplete/filtering/streamTransforms/lineStream.js";
 import { streamDiff } from "../../diff/streamDiff.js";
-import { LineStream, streamLines } from "../../diff/util.js";
-import { DiffLine, ILLM } from "../../index.js";
+import type { LineStream } from "../../diff/util.js";
+import { streamLines } from "../../diff/util.js";
+import type { DiffLine, ILLM } from "../../index.js";
 import { stopAtLinesWithMarkdownSupport } from "../../util/streamMarkdownUtils.js";
 
 import { lazyApplyPromptForModel, UNCHANGED_CODE } from "./prompts.js";

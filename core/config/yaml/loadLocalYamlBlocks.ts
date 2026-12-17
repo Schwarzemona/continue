@@ -1,11 +1,12 @@
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
   AssistantUnrolled,
   ConfigResult,
   PackageIdentifier,
   RegistryClient,
-  unrollAssistantFromContent,
 } from "@continuedev/config-yaml";
-import { IDE } from "../..";
+import { unrollAssistantFromContent } from "@continuedev/config-yaml";
+import type { IDE } from "../..";
 import { LocalPlatformClient } from "./LocalPlatformClient";
 
 // This is a certain approach to unrolling local YAML where it

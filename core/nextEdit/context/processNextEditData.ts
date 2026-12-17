@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { IDE, Position } from "../..";
-import { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
-import { GetLspDefinitionsFunction } from "../../autocomplete/types";
-import { ConfigHandler } from "../../config/ConfigHandler";
+import type { IDE, Position } from "../..";
+import type { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
+import type { GetLspDefinitionsFunction } from "../../autocomplete/types";
+import type { ConfigHandler } from "../../config/ConfigHandler";
 import { NextEditProvider } from "../NextEditProvider";
-import { RecentlyEditedRange } from "../types";
+import type { RecentlyEditedRange } from "../types";
 import { getAutocompleteContext } from "./autocompleteContextFetching";
 
 const randomNumberBetween = (min: number, max: number) => {

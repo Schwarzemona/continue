@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 renamed `SyntaxNode` to `Node`.
-import { Node as SyntaxNode } from "web-tree-sitter";
+import type { Node as SyntaxNode } from "web-tree-sitter";
 
 export function findInAst(
   node: SyntaxNode,

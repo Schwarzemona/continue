@@ -1,7 +1,7 @@
 // File name: reasoningEfforts.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { describe, expect, test } from "vitest";
-import { LLMFullCompletionOptions, ModelDescription } from "../index.js";
+import type { LLMFullCompletionOptions, ModelDescription } from "../index.js";
 import {
   getSupportedReasoningEfforts,
   resolveReasoningEffort,

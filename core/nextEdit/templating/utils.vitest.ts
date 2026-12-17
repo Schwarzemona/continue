@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import { Position } from "../..";
+import type { Position } from "../..";
 import {
   INSTINCT_EDITABLE_REGION_END_TOKEN,
   INSTINCT_EDITABLE_REGION_START_TOKEN,

@@ -3,22 +3,20 @@ import { createHash } from "crypto";
 
 import { LRUCache } from "lru-cache";
 // web-tree-sitter 0.27 exports named members and renames `SyntaxNode` to `Node`.
-import { Node as SyntaxNode, Point, Query } from "web-tree-sitter";
+import type { Node as SyntaxNode, Point, Query } from "web-tree-sitter";
 
-import { IDE } from "../../..";
+import type { IDE } from "../../..";
+import type { LanguageName } from "../../../util/treeSitter";
 import {
   getFullLanguageName,
   getQueryForFile,
   IGNORE_PATH_PATTERNS,
-  LanguageName,
 } from "../../../util/treeSitter";
-import {
-  AutocompleteCodeSnippet,
-  AutocompleteSnippetType,
-} from "../../snippets/types";
-import { AutocompleteSnippetDeprecated } from "../../types";
-import { AstPath } from "../../util/ast";
-import { ImportDefinitionsService } from "../ImportDefinitionsService";
+import type { AutocompleteCodeSnippet } from "../../snippets/types";
+import { AutocompleteSnippetType } from "../../snippets/types";
+import type { AutocompleteSnippetDeprecated } from "../../types";
+import type { AstPath } from "../../util/ast";
+import type { ImportDefinitionsService } from "../ImportDefinitionsService";
 
 // function getSyntaxTreeString(
 //   node: SyntaxNode,

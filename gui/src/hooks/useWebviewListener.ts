@@ -31,11 +31,7 @@ export function useWebviewListener<T extends keyof ToWebviewProtocol>(
         ideMessenger.respond(messageType, result, event.data.messageId);
       } catch (error) {
         console.error(`Error handling webview message: ${messageType}`, error);
-        ideMessenger.respond(
-          messageType,
-          undefined as unknown as ToWebviewProtocol[T][1],
-          event.data.messageId,
-        );
+        ideMessenger.respond(messageType, undefined, event.data.messageId);
       }
     };
 

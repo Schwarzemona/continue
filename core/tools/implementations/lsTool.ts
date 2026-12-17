@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import ignore from "ignore";
 
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { walkDir } from "../../indexing/walkDir";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { resolveInputPath } from "../../util/pathResolver";

@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { RunResult } from "sqlite3";
+import type { RunResult } from "sqlite3";
 import { v4 as uuidv4 } from "uuid";
 
 import { isSupportedLanceDbCpuTargetForLinux } from "../config/util";
-import {
+import type {
   BranchAndDir,
   Chunk,
   ILLM,
@@ -15,14 +15,15 @@ import { getUriPathBasename } from "../util/uri";
 
 import { basicChunker } from "./chunk/basic.js";
 import { chunkDocument, shouldChunk } from "./chunk/chunk.js";
-import { DatabaseConnection, SqliteDb } from "./refreshIndex.js";
-import {
+import type { DatabaseConnection } from "./refreshIndex.js";
+import { SqliteDb } from "./refreshIndex.js";
+import type {
   CodebaseIndex,
-  IndexResultType,
   MarkCompleteCallback,
   PathAndCacheKey,
   RefreshIndexResults,
 } from "./types";
+import { IndexResultType } from "./types";
 
 import type * as LanceType from "vectordb";
 import { tagToString } from "./utils";
@@ -428,7 +429,7 @@ export class LanceDbIndex implements CodebaseIndex {
       query = query.limit(n);
     }
     const results = await query.execute();
-    return results.slice(0, n) as any;
+    return results.slice(0, n);
   }
 
   async retrieve(

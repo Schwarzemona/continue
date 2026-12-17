@@ -2,23 +2,21 @@
 import path from "path";
 import { pathToFileURL } from "url";
 // web-tree-sitter 0.27 exports named members and renames `SyntaxNode` to `Node`.
-import { Node as SyntaxNode } from "web-tree-sitter";
-import { FileType, IDE, Position } from "../../../";
+import type { Node as SyntaxNode } from "web-tree-sitter";
+import type { FileType, IDE, Position } from "../../../";
 import { localPathOrUriToPath } from "../../../util/pathToUri";
 import { getFullLanguageName, getQueryForFile } from "../../../util/treeSitter";
-import {
-  AutocompleteSnippetType,
-  AutocompleteStaticSnippet,
-} from "../../snippets/types";
+import type { AutocompleteStaticSnippet } from "../../snippets/types";
+import { AutocompleteSnippetType } from "../../snippets/types";
 import { getAst } from "../../util/ast";
-import { HelperVars } from "../../util/HelperVars";
+import type { HelperVars } from "../../util/HelperVars";
 import {
   extractFunctionTypeFromDecl,
   extractTopLevelDecls,
   findEnclosingTypeDeclaration,
   unwrapToBaseType,
 } from "./tree-sitter-utils";
-import {
+import type {
   HoleContext,
   RelevantHeaders,
   RelevantTypes,
@@ -561,7 +559,7 @@ export class StaticContextService {
         for (const c of node.namedChildren) {
           await this.extractRelevantHeadersHelper(
             originalDeclText,
-            c!,
+            c,
             targetTypes,
             relevantTypes,
             relevantContext,
@@ -727,27 +725,26 @@ export class StaticContextService {
           params?.namedChildren
             .map((param) =>
               this.normalize(
-                param!.childForFieldName("type")! ||
-                  param!.namedChildren.at(-1),
+                param.childForFieldName("type")! || param.namedChildren.at(-1),
                 relevantTypes,
               ),
             )
             .join(", ") || "";
 
-        const ret = this.normalize(returnType!, relevantTypes);
+        const ret = this.normalize(returnType, relevantTypes);
         return `(${paramTypes}) => ${ret}`;
       }
 
       case "tuple_type": {
         const elements = node.namedChildren.map((c) =>
-          this.normalize(c!, relevantTypes),
+          this.normalize(c, relevantTypes),
         );
         return `[${elements.join(", ")}]`;
       }
 
       case "union_type": {
         const parts = node.namedChildren.map((c) =>
-          this.normalize(c!, relevantTypes),
+          this.normalize(c, relevantTypes),
         );
         return parts.join(" | ");
       }

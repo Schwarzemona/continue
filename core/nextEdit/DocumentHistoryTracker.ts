@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 exports named members.
-import { Tree } from "web-tree-sitter";
+import type { Tree } from "web-tree-sitter";
 
 /**
  * Singleton class that keeps track of a map of document paths to their history.

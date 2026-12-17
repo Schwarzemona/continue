@@ -1,7 +1,7 @@
 // File name: readFileLimit.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { expect, test } from "vitest";
-import { ILLM } from "../..";
+import type { ILLM } from "../..";
 import { countTokensAsync } from "../../llm/countTokens";
 import { throwIfFileExceedsReadTokenLimit } from "./readFileLimit";
 

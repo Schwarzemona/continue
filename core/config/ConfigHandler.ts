@@ -1,7 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigResult, ConfigValidationError } from "@continuedev/config-yaml";
+import type {
+  ConfigResult,
+  ConfigValidationError,
+} from "@continuedev/config-yaml";
 
-import {
+import type {
   BrowserSerializedContinueConfig,
   ContinueConfig,
   IContextProvider,
@@ -15,15 +18,11 @@ import { getConfigYamlPath } from "../util/paths.js";
 import EventEmitter from "node:events";
 import { Logger } from "../util/Logger.js";
 
-import {
-  getAllDotContinueDefinitionFiles,
-  LoadAssistantFilesOptions,
-} from "./loadLocalAssistants.js";
+import type { LoadAssistantFilesOptions } from "./loadLocalAssistants.js";
+import { getAllDotContinueDefinitionFiles } from "./loadLocalAssistants.js";
 import LocalProfileLoader from "./profile/LocalProfileLoader.js";
-import {
-  ProfileDescription,
-  ProfileLifecycleManager,
-} from "./ProfileLifecycleManager.js";
+import type { ProfileDescription } from "./ProfileLifecycleManager.js";
+import { ProfileLifecycleManager } from "./ProfileLifecycleManager.js";
 
 export type { ProfileDescription };
 

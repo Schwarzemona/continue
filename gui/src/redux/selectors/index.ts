@@ -21,7 +21,7 @@ export const selectSlashCommandComboBoxInputs = createSelector(
         return {
           title: cmd.name,
           description: cmd.description,
-          type: "slashCommand" as ComboBoxItemType,
+          type: "slashCommand",
           content: content,
           source: cmd.source,
         } as ComboBoxItem;

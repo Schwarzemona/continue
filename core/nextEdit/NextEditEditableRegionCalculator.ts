@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 exports named members and renames `SyntaxNode` to `Node`.
-import { Node as SyntaxNode, Tree } from "web-tree-sitter";
-import { Chunk, IDE, ILLM, Position, Range, RangeInFile } from "..";
+import type { Node as SyntaxNode, Tree } from "web-tree-sitter";
+import type { Chunk, IDE, ILLM, Position, Range, RangeInFile } from "..";
 import { getAst } from "../autocomplete/util/ast";
-import { NEXT_EDIT_MODELS } from "../llm/constants";
+import type { NEXT_EDIT_MODELS } from "../llm/constants";
 import { DocumentHistoryTracker } from "./DocumentHistoryTracker";
 import { MODEL_WINDOW_SIZES } from "./constants";
 

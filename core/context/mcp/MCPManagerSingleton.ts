@@ -1,7 +1,9 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 
-import { InternalMcpOptions, MCPServerStatus } from "../..";
-import MCPConnection, { MCPExtras } from "./MCPConnection";
+import type { InternalMcpOptions, MCPServerStatus } from "../..";
+import type { MCPExtras } from "./MCPConnection";
+import MCPConnection from "./MCPConnection";
 
 export class MCPManagerSingleton {
   private static instance: MCPManagerSingleton;

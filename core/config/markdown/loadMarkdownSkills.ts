@@ -1,9 +1,8 @@
-import {
-  ConfigValidationError,
-  parseMarkdownRule,
-} from "@continuedev/config-yaml";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ConfigValidationError } from "@continuedev/config-yaml";
+import { parseMarkdownRule } from "@continuedev/config-yaml";
 import z from "zod";
-import { IDE, Skill } from "../..";
+import type { IDE, Skill } from "../..";
 import { walkDir } from "../../indexing/walkDir";
 import { localPathToUri } from "../../util/pathToUri";
 import { getGlobalFolderWithName } from "../../util/paths";

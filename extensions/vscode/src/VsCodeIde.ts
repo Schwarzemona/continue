@@ -669,7 +669,7 @@ class VsCodeIde implements IDE {
     }
   }
 
-  async getProblems(fileUri?: string | undefined): Promise<Problem[]> {
+  async getProblems(fileUri?: string): Promise<Problem[]> {
     const uri = fileUri
       ? vscode.Uri.parse(fileUri)
       : vscode.window.activeTextEditor?.document.uri;

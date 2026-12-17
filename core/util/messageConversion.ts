@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Message conversion utilities for transitioning to unified ChatHistoryItem type.
  *
@@ -241,7 +242,7 @@ function handleToolResult(
   if (toolState) {
     toolState.output = [
       {
-        content: unifiedMessage.content as string,
+        content: unifiedMessage.content,
         name: `Tool Result: ${toolCall.function.name}`,
         description: "Tool execution result",
       },
@@ -279,7 +280,7 @@ export function convertToUnifiedHistory(
           return {
             toolCallId: toolCall.id,
             toolCall,
-            status: "done" as ToolStatus, // Historical calls are complete
+            status: "done", // Historical calls are complete
             parsedArgs: tryParseJson(toolCall.function.arguments),
           };
         },

@@ -1,11 +1,10 @@
-import { ModelRole } from "@continuedev/config-yaml";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ModelRole } from "@continuedev/config-yaml";
 
-import { ContinueConfig, ILLM } from "..";
+import type { ContinueConfig, ILLM } from "..";
 import { LLMConfigurationStatuses } from "../llm/constants";
-import {
-  GlobalContext,
-  GlobalContextModelSelections,
-} from "../util/GlobalContext";
+import type { GlobalContextModelSelections } from "../util/GlobalContext";
+import { GlobalContext } from "../util/GlobalContext";
 
 export function rectifySelectedModelsFromGlobalContext(
   continueConfig: ContinueConfig,

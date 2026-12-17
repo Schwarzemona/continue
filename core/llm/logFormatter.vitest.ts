@@ -23,7 +23,7 @@ class MemoryWritable extends Writable {
 
   getText() {
     const decoder = new TextDecoder();
-    return decoder.decode(Buffer.concat(this.data as any));
+    return decoder.decode(Buffer.concat(this.data));
   }
 }
 

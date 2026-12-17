@@ -1,4 +1,5 @@
-import { Position, Range } from "../index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Position, Range } from "../index.js";
 
 export function getRangeInString(content: string, range: Range): string {
   const lines = content.split("\n");

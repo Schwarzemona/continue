@@ -1,8 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fetchwithRequestOptions } from "@continuedev/fetch";
-import { ChatMessage, IDE, PromptLog } from "..";
-import { ConfigHandler } from "../config/ConfigHandler";
-import { FromCoreProtocol, ToCoreProtocol } from "../protocol";
-import { IMessenger, Message } from "../protocol/messenger";
+import type { ChatMessage, IDE, PromptLog } from "..";
+import type { ConfigHandler } from "../config/ConfigHandler";
+import type { FromCoreProtocol, ToCoreProtocol } from "../protocol";
+import type { IMessenger, Message } from "../protocol/messenger";
 
 import { TTS } from "../util/tts";
 

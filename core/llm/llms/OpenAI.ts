@@ -1,17 +1,17 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   ChatCompletionCreateParams,
   ChatCompletionMessageParam,
 } from "openai/resources/index";
 
 import { streamSse } from "@continuedev/fetch";
-import {
+import type {
   ResponseCreateParamsBase,
   ResponseInputItem,
   ResponseInputMessageContentList,
   Tool as ResponsesTool,
 } from "openai/resources/responses/responses.mjs";
-import {
+import type {
   ChatMessage,
   CompletionOptions,
   LLMOptions,
@@ -19,10 +19,10 @@ import {
 } from "../../index.js";
 import { renderChatMessage } from "../../util/messageContent.js";
 import { BaseLLM } from "../index.js";
+import type { LlmApiRequestType } from "../openaiTypeConverters.js";
 import {
   fromChatCompletionChunk,
   fromResponsesChunk,
-  LlmApiRequestType,
   toChatBody,
   toResponsesInput,
 } from "../openaiTypeConverters.js";
@@ -286,8 +286,7 @@ class OpenAI extends BaseLLM {
     const reasoningEffort = resolveReasoningEffort(options);
     if (reasoningEffort) {
       // SDK の union よりフォーク側の強度が広いためこの位置で絞る
-      finalOptions.reasoning_effort =
-        reasoningEffort as typeof finalOptions.reasoning_effort;
+      finalOptions.reasoning_effort = reasoningEffort;
     }
 
     finalOptions.stop = options.stop?.slice(0, this.getMaxStopWords());
@@ -365,7 +364,7 @@ class OpenAI extends BaseLLM {
       body.tool_choice = {
         type: "function",
         name: options.toolChoice.function.name,
-      } as ResponseCreateParamsBase["tool_choice"];
+      };
     }
 
     if (typeof options.maxTokens === "number") {
@@ -742,7 +741,7 @@ class OpenAI extends BaseLLM {
       throw new Error(await resp.text());
     }
 
-    const data = (await resp.json()) as any;
+    const data = await resp.json();
     return data.data.map((result: { embedding: number[] }) => result.embedding);
   }
 }

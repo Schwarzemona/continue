@@ -4,7 +4,7 @@ import { JSDOM } from "jsdom";
 import { NodeHtmlMarkdown } from "node-html-markdown";
 
 import { BaseContextProvider } from "../";
-import {
+import type {
   ContextItem,
   ContextProviderDescription,
   ContextProviderExtras,

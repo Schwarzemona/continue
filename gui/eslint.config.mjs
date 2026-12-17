@@ -1,6 +1,6 @@
-import { defineConfig } from "eslint/config";
 import reactPlugin from "@eslint-react/eslint-plugin";
 import noBarrelFiles from "eslint-plugin-no-barrel-files";
+import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -50,7 +50,10 @@ export default defineConfig(
     },
     rules: {
       "@typescript-eslint/naming-convention": "off",
+      "@typescript-eslint/no-duplicate-type-constituents": "error",
       "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-unnecessary-type-assertion": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

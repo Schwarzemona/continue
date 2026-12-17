@@ -1,17 +1,17 @@
-import { IDE, TabAutocompleteOptions } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { IDE, TabAutocompleteOptions } from "../..";
 import {
   countTokens,
   pruneLinesFromBottom,
   pruneLinesFromTop,
 } from "../../llm/countTokens";
-import {
-  AutocompleteLanguageInfo,
-  languageForFilepath,
-} from "../constants/AutocompleteLanguageInfo";
+import type { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
+import { languageForFilepath } from "../constants/AutocompleteLanguageInfo";
 import { constructInitialPrefixSuffix } from "../templating/constructPrefixSuffix";
 
-import { AstPath, getAst, getTreePathAtCursor } from "./ast";
-import { AutocompleteInput } from "./types";
+import type { AstPath } from "./ast";
+import { getAst, getTreePathAtCursor } from "./ast";
+import type { AutocompleteInput } from "./types";
 
 /**
  * A collection of variables that are often accessed throughout the autocomplete pipeline

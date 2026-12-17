@@ -1,8 +1,9 @@
 // File name: createDir.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ToolPolicy } from "@continuedev/terminal-security";
-import { Tool } from "../..";
-import { ResolvedPath, resolveInputPath } from "../../util/pathResolver";
+import type { ToolPolicy } from "@continuedev/terminal-security";
+import type { Tool } from "../..";
+import type { ResolvedPath } from "../../util/pathResolver";
+import { resolveInputPath } from "../../util/pathResolver";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 import { evaluateFileAccessPolicy } from "../policies/fileAccess";
 

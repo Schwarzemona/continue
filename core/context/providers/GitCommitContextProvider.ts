@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import {
+import type {
   ContextItem,
   ContextProviderDescription,
   ContextProviderExtras,

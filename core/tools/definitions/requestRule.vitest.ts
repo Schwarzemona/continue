@@ -1,6 +1,6 @@
 // File name: requestRule.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { RuleWithSource } from "../..";
+import type { RuleWithSource } from "../..";
 import { getRequestRuleDescription } from "./requestRule";
 
 describe("getRequestRuleDescription", () => {

@@ -1,4 +1,5 @@
-import { DiffLine } from "../../index";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { DiffLine } from "../../index";
 
 /**
  * Checks if a string matches unified diff format by validating:

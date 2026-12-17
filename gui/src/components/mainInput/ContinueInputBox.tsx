@@ -100,10 +100,10 @@ function ContinueInputBox(props: ContinueInputBoxProps) {
         hideSelectModel: false,
         enterText:
           editModeState.applyState.status === "done" ? "再試行" : "編集",
-      } as ToolbarOptions;
+      };
     }
     // Stable empty object to avoid re-renders from identity changes
-    return {} as ToolbarOptions;
+    return {};
   }, [isInEdit, editModeState.applyState.status]);
 
   const { appliedRules = [], contextItems = [] } = props;

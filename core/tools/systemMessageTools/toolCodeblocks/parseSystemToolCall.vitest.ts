@@ -1,5 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it } from "vitest";
-import { getInitialToolCallParseState, ToolCallParseState } from "../types";
+import type { ToolCallParseState } from "../types";
+import { getInitialToolCallParseState } from "../types";
 import { handleToolCallBuffer } from "./parseSystemToolCall";
 
 describe("handleToolCallBuffer", () => {

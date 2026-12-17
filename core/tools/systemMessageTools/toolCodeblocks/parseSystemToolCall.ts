@@ -1,6 +1,7 @@
-import { ToolCallDelta } from "../../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ToolCallDelta } from "../../..";
 import { createDelta } from "../systemToolUtils";
-import { ToolCallParseState } from "../types";
+import type { ToolCallParseState } from "../types";
 
 /*
   Efficiently applies chunks to a tool call state as they come in

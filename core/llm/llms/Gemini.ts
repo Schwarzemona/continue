@@ -1,29 +1,31 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { streamResponse } from "@continuedev/fetch";
 import { v4 as uuidv4 } from "uuid";
-import {
+import type {
   AssistantChatMessage,
   ChatMessage,
   CompletionOptions,
   LLMOptions,
   MessagePart,
   TextMessagePart,
-  ThinkingChatMessage,
   ToolCallDelta,
 } from "../../index.js";
+import { ThinkingChatMessage } from "../../index.js";
 import { safeParseToolCallArgs } from "../../tools/parseArgs.js";
 import { renderChatMessage } from "../../util/messageContent.js";
 import { extractBase64FromDataUrl } from "../../util/url.js";
 import { BaseLLM } from "../index.js";
-import { LlmApiRequestType } from "../openaiTypeConverters.js";
+import type { LlmApiRequestType } from "../openaiTypeConverters.js";
 import { resolveReasoningEffort } from "../reasoningEfforts.js";
-import {
+import type {
   GeminiChatContent,
   GeminiChatContentPart,
   GeminiChatRequestBody,
   GeminiChatResponse,
   GeminiGenerationConfig,
   GeminiToolFunctionDeclaration,
+} from "./gemini-types";
+import {
   convertContinueToolToGeminiFunction,
   mergeConsecutiveGeminiMessages,
 } from "./gemini-types";
@@ -380,7 +382,7 @@ class Gemini extends BaseLLM {
             yield {
               role: "thinking",
               content: thinkingParts,
-            } as ThinkingChatMessage;
+            };
           }
 
           const assistantMessage: AssistantChatMessage = {

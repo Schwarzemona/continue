@@ -4,8 +4,8 @@ import path from "path";
 import { expect, vi } from "vitest";
 
 // web-tree-sitter 0.27 exports named members.
-import { Point } from "web-tree-sitter";
-import { Position } from "../../../..";
+import type { Point } from "web-tree-sitter";
+import type { Position } from "../../../..";
 import { testIde } from "../../../../test/fixtures";
 import { localPathOrUriToPath } from "../../../../util/pathToUri";
 import { getAst, getTreePathAtCursor } from "../../../util/ast";

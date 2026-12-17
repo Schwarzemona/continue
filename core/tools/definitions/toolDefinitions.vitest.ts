@@ -1,6 +1,6 @@
 // File name: toolDefinitions.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ConfigDependentToolParams, GetTool, Tool } from "../..";
+import type { ConfigDependentToolParams, GetTool, Tool } from "../..";
 import * as toolDefinitions from "./index";
 
 describe("Tool Definitions", () => {

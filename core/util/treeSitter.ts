@@ -3,14 +3,9 @@ import fs from "node:fs";
 import path from "path";
 
 // web-tree-sitter 0.27 exports named members and renames `SyntaxNode` to `Node`.
-import {
-  Language,
-  Node as SyntaxNode,
-  Parser,
-  Query,
-  Tree,
-} from "web-tree-sitter";
-import { FileSymbolMap, IDE, SymbolWithRange } from "..";
+import type { Node as SyntaxNode, Tree } from "web-tree-sitter";
+import { Language, Parser, Query } from "web-tree-sitter";
+import type { FileSymbolMap, IDE, SymbolWithRange } from "..";
 import { getUriFileExtension } from "./uri";
 
 export enum LanguageName {

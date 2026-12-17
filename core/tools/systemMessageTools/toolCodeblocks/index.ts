@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Tool, ToolCallState } from "../../..";
-import { SystemMessageToolsFramework } from "../types";
+import type { Tool, ToolCallState } from "../../..";
+import type { SystemMessageToolsFramework } from "../types";
 import { handleToolCallBuffer } from "./parseSystemToolCall";
 
 export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsFramework {

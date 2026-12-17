@@ -162,6 +162,6 @@ export class RecentlyEditedTracker {
       }),
     );
 
-    return results.filter((result) => result !== null) as any;
+    return results.filter((result) => result !== null);
   }
 }

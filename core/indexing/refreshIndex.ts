@@ -6,10 +6,14 @@ import plimit from "p-limit";
 import { open, type Database } from "sqlite";
 import sqlite3 from "sqlite3";
 
-import { FileStatsMap, IndexTag, IndexingProgressUpdate } from "../index.js";
+import type {
+  FileStatsMap,
+  IndexTag,
+  IndexingProgressUpdate,
+} from "../index.js";
 import { getIndexSqlitePath } from "../util/paths.js";
 
-import {
+import type {
   CodebaseIndex,
   IndexResultType,
   MarkCompleteCallback,
@@ -550,13 +554,15 @@ export class IndexLock {
   }
 
   static async isLocked(): Promise<
-    { locked: boolean; dirs: string; timestamp: number } | undefined | undefined
+    { locked: boolean; dirs: string; timestamp: number } | undefined
   > {
     const db = await SqliteDb.get();
-    const row = (await db.get(
+    const row = await db.get<
+      { locked: boolean; dirs: string; timestamp: number } | undefined
+    >(
       `SELECT locked, dirs, timestamp FROM ${IndexLock.getLockTableName()} WHERE locked = ?`,
       true,
-    )) as { locked: boolean; dirs: string; timestamp: number } | undefined;
+    );
     return row;
   }
 

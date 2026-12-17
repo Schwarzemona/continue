@@ -11,7 +11,8 @@ import {
   updateIndexAndAwaitGenerator,
 } from "../test/indexing";
 import { addToTestDir } from "../../test/testDir";
-import { DatabaseConnection, SqliteDb } from "../refreshIndex";
+import type { DatabaseConnection } from "../refreshIndex";
+import { SqliteDb } from "../refreshIndex";
 import { IndexResultType } from "../types";
 
 import { ChunkCodebaseIndex } from "./ChunkCodebaseIndex";

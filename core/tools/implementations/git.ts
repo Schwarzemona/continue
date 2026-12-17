@@ -1,6 +1,6 @@
 // File name: git.ts
 // © 2026 Schwarzemona All rights reserved.
-import { IDE } from "../..";
+import type { IDE } from "../..";
 import {
   getDiffFn,
   GitDiffCache,

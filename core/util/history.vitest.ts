@@ -2,7 +2,7 @@
 // © 2026 Schwarzemona All rights reserved.
 import { v4 as uuidv4 } from "uuid";
 
-import { Session } from "..";
+import type { Session } from "..";
 import { NEW_SESSION_TITLE } from "./constants";
 import historyManager from "./history";
 import { getSessionFilePath } from "./paths";

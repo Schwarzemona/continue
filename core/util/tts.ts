@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { exec, ChildProcess } from "child_process";
+import type { ChildProcess } from "child_process";
+import { exec } from "child_process";
 import os from "node:os";
 
 import { removeCodeBlocksAndTrim } from ".";

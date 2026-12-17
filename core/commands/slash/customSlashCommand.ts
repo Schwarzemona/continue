@@ -1,4 +1,5 @@
-import { CustomCommand, SlashCommandWithSource } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { CustomCommand, SlashCommandWithSource } from "../..";
 
 export function convertCustomCommandToSlashCommand(
   customCommand: CustomCommand,

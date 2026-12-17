@@ -1,12 +1,13 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { countTokens } from "../../llm/countTokens";
-import { SnippetPayload } from "../snippets";
-import {
+import type { SnippetPayload } from "../snippets";
+import type {
   AutocompleteCodeSnippet,
   AutocompleteSnippet,
-  AutocompleteSnippetType,
   AutocompleteStaticSnippet,
 } from "../snippets/types";
-import { HelperVars } from "../util/HelperVars";
+import { AutocompleteSnippetType } from "../snippets/types";
+import type { HelperVars } from "../util/HelperVars";
 import { formatOpenedFilesContext } from "./formatOpenedFilesContext";
 
 import { isValidSnippet } from "./validation";

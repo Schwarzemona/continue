@@ -1,6 +1,6 @@
 // File name: utils.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { IndexTag } from "..";
+import type { IndexTag } from "..";
 import { tagToString } from "./utils";
 
 test("tagToString returns full tag string when under length limit", () => {

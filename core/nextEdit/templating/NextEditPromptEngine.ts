@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import Handlebars from "handlebars";
-import { NEXT_EDIT_MODELS } from "../../llm/constants";
+import type { NEXT_EDIT_MODELS } from "../../llm/constants";
 import {
   INSTINCT_USER_PROMPT_PREFIX,
   MERCURY_CURRENT_FILE_CONTENT_CLOSE,
@@ -9,7 +10,7 @@ import {
   MERCURY_RECENTLY_VIEWED_CODE_SNIPPETS_CLOSE,
   MERCURY_RECENTLY_VIEWED_CODE_SNIPPETS_OPEN,
 } from "../constants";
-import { NextEditTemplate, TemplateVars } from "../types";
+import type { NextEditTemplate, TemplateVars } from "../types";
 
 // Keep the template registry
 export const NEXT_EDIT_MODEL_TEMPLATES: Record<

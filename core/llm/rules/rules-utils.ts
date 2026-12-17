@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { RuleMetadata } from "../..";
+import type { RuleMetadata } from "../..";
 import { getLastNPathParts } from "../../util/uri";
 
 export function getRuleDisplayName(rule: RuleMetadata): string {

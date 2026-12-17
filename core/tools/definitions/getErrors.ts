@@ -1,6 +1,6 @@
 // File name: getErrors.ts
 // © 2026 Schwarzemona All rights reserved.
-import { Tool } from "../..";
+import type { Tool } from "../..";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 
 export const getErrorsTool: Tool = {

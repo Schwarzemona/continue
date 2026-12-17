@@ -119,7 +119,7 @@ describe("constructMessages", () => {
         message: {
           role: "system",
           content: "I should be ignored",
-        } as ChatMessage,
+        },
         contextItems: [],
       },
       {
@@ -127,15 +127,15 @@ describe("constructMessages", () => {
           role: "tool",
           content: "I should be ignored",
           toolCallId: "123",
-        } as ToolResultChatMessage,
+        },
         contextItems: [],
       },
       {
-        message: { role: "user", content: "" } as ChatMessage, // Empty message
+        message: { role: "user", content: "" }, // Empty message
         contextItems: [],
       },
       {
-        message: { role: "user", content: "Valid user message" } as ChatMessage,
+        message: { role: "user", content: "Valid user message" },
         contextItems: [],
       },
     ];
@@ -170,7 +170,7 @@ describe("constructMessages", () => {
         message: {
           role: "user",
           content: "User message with context",
-        } as ChatMessage,
+        },
         contextItems,
       },
     ];
@@ -268,7 +268,7 @@ describe("constructMessages", () => {
         message: {
           role: "user",
           content: "Can you search for something?",
-        } as UserChatMessage,
+        },
         contextItems: [],
       },
       {
@@ -420,7 +420,7 @@ describe("constructMessages", () => {
   test("should start with system message using base message if provided", () => {
     mockHistory = [
       {
-        message: { role: "user", content: "Hello" } as UserChatMessage,
+        message: { role: "user", content: "Hello" },
         contextItems: [],
       },
     ];
@@ -565,7 +565,7 @@ describe("constructMessages", () => {
     mockHistory = [
       // First user message with non-triggering context
       {
-        message: { role: "user", content: "First message" } as UserChatMessage,
+        message: { role: "user", content: "First message" },
         contextItems: [createContextItem("normal", "Normal context")],
       },
       // Assistant response
@@ -573,12 +573,12 @@ describe("constructMessages", () => {
         message: {
           role: "assistant",
           content: "Assistant response",
-        } as AssistantChatMessage,
+        },
         contextItems: [],
       },
       // Last user message with triggering context
       {
-        message: { role: "user", content: "Last message" } as UserChatMessage,
+        message: { role: "user", content: "Last message" },
         contextItems: [triggeringContextItem],
       },
     ];
@@ -627,7 +627,7 @@ describe("constructMessages", () => {
         message: {
           role: "user",
           content: "Can you search for something?",
-        } as UserChatMessage,
+        },
         contextItems: [],
       },
       {
@@ -690,7 +690,7 @@ describe("constructMessages", () => {
         message: {
           role: "assistant",
           content: "First response",
-        } as AssistantChatMessage,
+        },
         contextItems: [],
       },
       {
@@ -1068,19 +1068,19 @@ describe("constructMessages", () => {
   test("appliedRuleIndex should reference full history when a summary filters earlier messages", () => {
     mockHistory = [
       {
-        message: { role: "user", content: "Old question" } as UserChatMessage,
+        message: { role: "user", content: "Old question" },
         contextItems: [],
       },
       {
         message: {
           role: "assistant",
           content: "Old answer",
-        } as AssistantChatMessage,
+        },
         contextItems: [],
         conversationSummary: "Summary of the first exchange",
       },
       {
-        message: { role: "user", content: "New question" } as UserChatMessage,
+        message: { role: "user", content: "New question" },
         contextItems: [],
       },
     ];

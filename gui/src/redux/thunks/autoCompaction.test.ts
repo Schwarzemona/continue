@@ -56,7 +56,7 @@ function createInitialState(
 ): RootState {
   const state = getEmptyRootState();
   state.session.id = SESSION_ID;
-  state.session.history = history as any;
+  state.session.history = history;
   state.config.config.selectedModelByRole.chat = model;
   if (autoCompactConversation !== undefined) {
     state.config.config.experimental = {
@@ -131,7 +131,7 @@ describe("streamNormalInput automatic compaction", () => {
     await store.dispatch(streamNormalInput({}) as any);
 
     const expectedCutoff = selectCompactionCutoffIndex({
-      history: history as any,
+      history: history,
       contextLength: modelWithContextLength.contextLength!,
     });
 
@@ -242,7 +242,7 @@ describe("streamNormalInput automatic compaction", () => {
     await store.dispatch(streamNormalInput({}) as any);
 
     const expectedCutoff = selectCompactionCutoffIndex({
-      history: history as any,
+      history: history,
       contextLength: modelWithContextLength.contextLength!,
     });
 
@@ -335,7 +335,7 @@ describe("streamNormalInput automatic compaction", () => {
     const store = createMockStoreFor(history, modelWithContextLength);
     const messenger = store.mockIdeMessenger;
     const expectedCutoff = selectCompactionCutoffIndex({
-      history: history as any,
+      history: history,
       contextLength: modelWithContextLength.contextLength!,
     });
 

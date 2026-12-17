@@ -1,4 +1,5 @@
-import { ChatMessage, CompletionOptions } from "../../index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ChatMessage, CompletionOptions } from "../../index.js";
 import { BaseLLM } from "../index.js";
 
 const HARDCODED_CHAT_RESPONSE = "THIS IS A HARDCODED RESPONSE";

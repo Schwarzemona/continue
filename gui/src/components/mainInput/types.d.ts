@@ -20,6 +20,7 @@ export interface ComboBoxItem {
   query?: string;
   label?: string;
   icon?: string;
+  renderInlineAs?: string;
   action?: () => void;
   subActions?: ComboBoxSubAction[];
   slashCommandSource?: SlashCommandSource;

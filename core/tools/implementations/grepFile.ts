@@ -1,7 +1,7 @@
 // File name: grepFile.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ToolImpl } from ".";
-import { ContextItem } from "../..";
+import type { ToolImpl } from ".";
+import type { ContextItem } from "../..";
 import { getStringArg } from "../parseArgs";
 import { readFileOrThrow } from "./readFileContent";
 import { resolveFileUri } from "./resolveFileUri";

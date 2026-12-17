@@ -1,8 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 import os from "os";
 
-import { ModelConfig } from "@continuedev/config-yaml";
-import {
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type {
   ContinueConfig,
   ExperimentalModelRoles,
   IDE,

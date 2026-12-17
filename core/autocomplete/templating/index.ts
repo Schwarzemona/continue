@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import Handlebars from "handlebars";
 
-import { CompletionOptions } from "../..";
-import { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
-import { HelperVars } from "../util/HelperVars";
+import type { CompletionOptions } from "../..";
+import type { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo";
+import type { HelperVars } from "../util/HelperVars";
 
-import { ILLM } from "../../index.js";
+import type { ILLM } from "../../index.js";
 import { DEFAULT_MAX_TOKENS } from "../../llm/constants.js";
 import {
   countTokens,
@@ -14,12 +14,10 @@ import {
   pruneLinesFromTop,
 } from "../../llm/countTokens";
 import { getUriPathBasename } from "../../util/uri";
-import { SnippetPayload } from "../snippets";
-import { AutocompleteSnippet } from "../snippets/types";
-import {
-  AutocompleteTemplate,
-  getTemplateForModel,
-} from "./AutocompleteTemplate";
+import type { SnippetPayload } from "../snippets";
+import type { AutocompleteSnippet } from "../snippets/types";
+import type { AutocompleteTemplate } from "./AutocompleteTemplate";
+import { getTemplateForModel } from "./AutocompleteTemplate";
 import { getSnippets } from "./filtering";
 import { formatSnippets } from "./formatting";
 import { getStopTokens } from "./getStopTokens";

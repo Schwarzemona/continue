@@ -1,9 +1,11 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { type Database } from "sqlite";
 import { type Table } from "vectordb";
 
 import { editConfigFile, migrate } from "../../util/paths.js";
 
-import DocsService, { SqliteDocsRow } from "./DocsService.js";
+import type { SqliteDocsRow } from "./DocsService.js";
+import DocsService from "./DocsService.js";
 
 export async function runLanceMigrations(table: Table) {
   await new Promise((resolve) => {

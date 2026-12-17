@@ -1,13 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Chunk } from "../../../";
+import type { Chunk } from "../../../";
 
 import { findUriInDirs } from "../../../util/uri";
 import { requestFilesFromRepoMap } from "../repoMapRequest";
 import { deduplicateChunks } from "../util";
 
-import BaseRetrievalPipeline, {
-  RetrievalPipelineRunArguments,
-} from "./BaseRetrievalPipeline";
+import type { RetrievalPipelineRunArguments } from "./BaseRetrievalPipeline";
+import BaseRetrievalPipeline from "./BaseRetrievalPipeline";
 
 export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
   async run(args: RetrievalPipelineRunArguments): Promise<Chunk[]> {

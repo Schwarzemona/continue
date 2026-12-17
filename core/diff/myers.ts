@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { diffChars, diffLines, type Change } from "diff";
 
-import { DiffChar, DiffLine } from "..";
+import type { DiffChar, DiffLine } from "..";
 
 export function convertMyersChangeToDiffLines(change: Change): DiffLine[] {
   const type: DiffLine["type"] = change.added

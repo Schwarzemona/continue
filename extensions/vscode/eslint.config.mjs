@@ -21,7 +21,10 @@ export default defineConfig({
     // 有効でなかったため適用しない（厳格化はルール単位で行う）。
     // 単位厳格化の方針により、warn は error へ昇格済み（ADR 033: 警告0が合格）。
     "@typescript-eslint/naming-convention": "off",
+    "@typescript-eslint/no-duplicate-type-constituents": "error",
     "@typescript-eslint/no-floating-promises": "error",
+    "@typescript-eslint/consistent-type-imports": "error",
+    "@typescript-eslint/no-unnecessary-type-assertion": "error",
     "@typescript-eslint/no-misused-promises": "error",
   },
 });

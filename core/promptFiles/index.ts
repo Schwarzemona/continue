@@ -1,4 +1,5 @@
-import { ContextProviderName } from "..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ContextProviderName } from "..";
 
 export const DEFAULT_PROMPTS_FOLDER_V1 = ".prompts";
 export const DEFAULT_PROMPTS_FOLDER_V2 = ".continue/prompts";

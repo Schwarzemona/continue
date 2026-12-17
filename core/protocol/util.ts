@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FromWebviewProtocol } from ".";
+import type { FromWebviewProtocol } from ".";
 
 export interface ErrorWebviewMessage {
   status: "error";

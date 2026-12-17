@@ -1,4 +1,5 @@
-import { Chunk } from "../index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Chunk } from "../index.js";
 
 export interface EmbeddingsCacheChunk {
   vector: number[];

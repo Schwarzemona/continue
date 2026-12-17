@@ -1,10 +1,8 @@
-import { DatabaseConnection, SqliteDb } from "./refreshIndex.js";
-import {
-  IndexResultType,
-  MarkCompleteCallback,
-  RefreshIndexResults,
-  type CodebaseIndex,
-} from "./types.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { DatabaseConnection } from "./refreshIndex.js";
+import { SqliteDb } from "./refreshIndex.js";
+import type { MarkCompleteCallback, RefreshIndexResults } from "./types.js";
+import { IndexResultType, type CodebaseIndex } from "./types.js";
 
 import type { IndexTag, IndexingProgressUpdate } from "../index.js";
 

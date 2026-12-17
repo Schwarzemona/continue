@@ -6,7 +6,7 @@ import {
   renderContextItems,
   normalizeToMessageParts,
 } from "./messageContent.js";
-import {
+import type {
   ChatMessage,
   ContextItem,
   MessageContent,

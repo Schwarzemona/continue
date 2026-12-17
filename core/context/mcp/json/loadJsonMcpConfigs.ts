@@ -1,17 +1,19 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
+  ConfigValidationError,
+  McpJsonConfig,
+  McpServersJsonConfigRecord,
+  RequestOptions,
+} from "@continuedev/config-yaml";
 import {
   claudeCodeLikeConfigFileSchema,
   claudeDesktopLikeConfigFileSchema,
-  ConfigValidationError,
   convertJsonMcpConfigToYamlMcpConfig,
-  McpJsonConfig,
-  McpServersJsonConfigRecord,
   mcpServersJsonSchema,
-  RequestOptions,
 } from "@continuedev/config-yaml";
 import * as JSONC from "comment-json";
 import ignore from "ignore";
-import { IDE, InternalMcpOptions } from "../../..";
+import type { IDE, InternalMcpOptions } from "../../..";
 import { convertYamlMcpConfigToInternalMcpOptions } from "../../../config/yaml/yamlToContinueConfig";
 import {
   DEFAULT_IGNORE_DIRS,

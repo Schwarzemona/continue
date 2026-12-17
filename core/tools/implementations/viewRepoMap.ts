@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import generateRepoMap from "../../util/generateRepoMap";
 
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 
 export const viewRepoMapImpl: ToolImpl = async (args, extras) => {
   const repoMap = await generateRepoMap(extras.llm, extras.ide, {

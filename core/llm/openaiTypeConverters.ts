@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FimCreateParamsStreaming } from "@continuedev/openai-adapters/dist/apis/base";
-import {
+import type { FimCreateParamsStreaming } from "@continuedev/openai-adapters/dist/apis/base";
+import type {
   ChatCompletion,
   ChatCompletionAssistantMessageParam,
   ChatCompletionChunk,
@@ -12,12 +12,10 @@ import {
 import type {
   EasyInputMessage,
   Response as OpenAIResponse,
-  ResponseFunctionCallArgumentsDeltaEvent,
   ResponseFunctionToolCall,
   ResponseInput,
   ResponseInputItem,
   ResponseInputMessageContentList,
-  ResponseOutputItem,
   ResponseOutputItemAddedEvent,
   ResponseOutputItemDoneEvent,
   ResponseOutputMessage,
@@ -31,7 +29,7 @@ import type {
   ResponseTextDeltaEvent,
 } from "openai/resources/responses/responses.mjs";
 
-import {
+import type {
   AssistantChatMessage,
   ChatMessage,
   CompletionOptions,
@@ -151,7 +149,7 @@ export function toChatMessage(
           ? message.content || " " // LM Studio (and other providers) don't accept empty content
           : message.content
               .filter((part) => part.type === "text")
-              .map((part) => part as TextMessagePart),
+              .map((part) => part),
     };
 
     // Add tool calls if present
@@ -167,14 +165,9 @@ export function toChatMessage(
     }
 
     // Preserving reasoning blocks
-    appendReasoningFieldsIfSupported(
-      msg as any,
-      options,
-      prevMessage,
-      providerFlags,
-    );
+    appendReasoningFieldsIfSupported(msg, options, prevMessage, providerFlags);
 
-    return msg as ChatCompletionMessageParam;
+    return msg;
   } else {
     if (typeof message.content === "string") {
       return {
@@ -222,7 +215,7 @@ export function toChatBody(
       .map((m, index) =>
         toChatMessage(m, options, messages[index - 1], providerFlags),
       )
-      .filter((m) => m !== null) as ChatCompletionMessageParam[],
+      .filter((m): m is ChatCompletionMessageParam => m !== null),
     model: options.model,
     max_tokens: options.maxTokens,
     temperature: options.temperature,
@@ -391,7 +384,7 @@ export function fromChatCompletionChunk(
       role: "thinking",
       content: delta.reasoning_content || delta.reasoning || "",
       signature: delta?.reasoning_details?.[0]?.signature,
-      reasoning_details: delta?.reasoning_details as any[],
+      reasoning_details: delta?.reasoning_details,
     };
     return message;
   }
@@ -406,7 +399,7 @@ function handleTextDeltaEvent(
 }
 
 function handleFunctionCallArgsDelta(e: any): ChatMessage | undefined {
-  const ev: any = e as any;
+  const ev: any = e;
   const item = ev.item || {};
   const name = item && typeof item.name === "string" ? item.name : undefined;
   const argDelta =
@@ -627,7 +620,7 @@ function handleResponsesFinal(
   if (Array.isArray(resp.output) && resp.output.length > 0) {
     const result: ChatMessage[] = [];
     for (const raw of resp.output as any[]) {
-      const item = raw as any;
+      const item = raw;
       if (!item || typeof item !== "object") continue;
       if (item.type === "reasoning") {
         const details: Array<{ [k: string]: unknown }> = [];
@@ -822,9 +815,9 @@ function emitFunctionCallsFromToolCalls(
     const tc = toolCalls[i];
     const fcId = fcIds[i];
 
-    const name = tc?.function?.name as string | undefined;
-    const args = tc?.function?.arguments as string | undefined;
-    const call_id = tc?.id as string | undefined;
+    const name = tc?.function?.name;
+    const args = tc?.function?.arguments;
+    const call_id = tc?.id;
 
     if (name && call_id) {
       const functionCallItem: ResponseFunctionToolCall = {
@@ -877,9 +870,9 @@ function convertThinkingMessageToReasoningItem(
   if (
     !encrypted &&
     typeof msg.metadata?.encrypted_content === "string" &&
-    (msg.metadata.encrypted_content as string).length > 0
+    msg.metadata.encrypted_content.length > 0
   ) {
-    encrypted = msg.metadata.encrypted_content as string;
+    encrypted = msg.metadata.encrypted_content;
   }
 
   if (!id) return undefined;
@@ -888,7 +881,7 @@ function convertThinkingMessageToReasoningItem(
     id,
     type: "reasoning",
     summary: [],
-  } as ResponseReasoningItem;
+  };
 
   if (summaryText) {
     reasoningItem.summary = [{ type: "summary_text", text: summaryText }];
@@ -959,7 +952,7 @@ function sanitizeResponsesInput(input: ResponseInput): ResponseInput {
     if (skipIndices.has(i)) continue;
     if (stripIdIndices.has(i)) {
       const { id: _id, ...rest } = input[i] as ResponseFunctionToolCall;
-      result.push(rest as ResponseInputItem);
+      result.push(rest);
     } else {
       result.push(input[i]);
     }
@@ -1003,7 +996,7 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
       content,
       type: "message",
     };
-    input.push(easyMsg as ResponseInputItem);
+    input.push(easyMsg);
   };
 
   for (let i = 0; i < messages.length; i++) {
@@ -1018,16 +1011,14 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
         if (typeof msg.content === "string") {
           pushMessage("user", msg.content);
         } else if (Array.isArray(msg.content)) {
-          const parts = toResponseInputContentList(
-            msg.content as MessagePart[],
-          );
+          const parts = toResponseInputContentList(msg.content);
           pushMessage("user", parts.length ? parts : "");
         }
         break;
       }
       case "assistant": {
         const text = getTextFromMessageContent(msg.content);
-        const toolCalls = msg.toolCalls as ToolCallDelta[] | undefined;
+        const toolCalls = msg.toolCalls;
 
         // Separate fc_ IDs (for function_calls) from msg_ IDs (for messages)
         const allRespIds =
@@ -1095,16 +1086,14 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
           type: "function_call_output",
           call_id,
           output,
-        } as ResponseInputItem;
+        };
         input.push(functionCallOutput);
         break;
       }
       case "thinking": {
-        const reasoningItem = convertThinkingMessageToReasoningItem(
-          msg as ThinkingChatMessage,
-        );
+        const reasoningItem = convertThinkingMessageToReasoningItem(msg);
         if (reasoningItem) {
-          input.push(reasoningItem as ResponseInputItem);
+          input.push(reasoningItem);
         }
         break;
       }

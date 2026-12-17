@@ -1,7 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AxiosError, AxiosInstance } from "axios";
+import type { AxiosInstance } from "axios";
+import { AxiosError } from "axios";
 
-import {
+import type {
   ContextItem,
   ContextProviderDescription,
   ContextProviderExtras,

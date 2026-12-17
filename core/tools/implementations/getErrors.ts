@@ -1,7 +1,7 @@
 // File name: getErrors.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ToolImpl } from ".";
-import { Problem } from "../..";
+import type { ToolImpl } from ".";
+import type { Problem } from "../..";
 import { getUriPathBasename } from "../../util/uri";
 import { resolveFileUri } from "./resolveFileUri";
 

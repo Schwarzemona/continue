@@ -33,7 +33,7 @@ test("createRuleBlockImpl should create a rule with glob pattern", async () => {
 
   await createRuleBlockImpl(args, mockExtras as any);
 
-  const fileContent = mockIde.writeFile.mock.calls[0][1] as string;
+  const fileContent = mockIde.writeFile.mock.calls[0][1];
 
   const { frontmatter, markdown } = parseMarkdownRule(fileContent);
 
@@ -70,7 +70,7 @@ test("createRuleBlockImpl should create a rule with description pattern", async 
 
   await createRuleBlockImpl(args, mockExtras as any);
 
-  const fileContent = mockIde.writeFile.mock.calls[0][1] as string;
+  const fileContent = mockIde.writeFile.mock.calls[0][1];
 
   const { frontmatter, markdown } = parseMarkdownRule(fileContent);
 
@@ -93,7 +93,7 @@ test("createRuleBlockImpl should include both globs and description in frontmatt
 
   await createRuleBlockImpl(args, mockExtras as any);
 
-  const fileContent = mockIde.writeFile.mock.calls[0][1] as string;
+  const fileContent = mockIde.writeFile.mock.calls[0][1];
 
   const { frontmatter, markdown } = parseMarkdownRule(fileContent);
 
@@ -116,7 +116,7 @@ test("createRuleBlockImpl should create a rule with alwaysApply set to false", a
 
   await createRuleBlockImpl(args, mockExtras as any);
 
-  const fileContent = mockIde.writeFile.mock.calls[0][1] as string;
+  const fileContent = mockIde.writeFile.mock.calls[0][1];
 
   const { frontmatter } = parseMarkdownRule(fileContent);
 

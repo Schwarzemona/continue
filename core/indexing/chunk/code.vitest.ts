@@ -1,6 +1,6 @@
 // File name: code.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ChunkWithoutID } from "../..";
+import type { ChunkWithoutID } from "../..";
 import { cleanupAsyncEncoders, countTokensAsync } from "../../llm/countTokens";
 import { codeChunker } from "./code";
 

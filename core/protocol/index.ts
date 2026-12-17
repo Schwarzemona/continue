@@ -1,10 +1,11 @@
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
   ToCoreFromWebviewProtocol,
   ToWebviewFromCoreProtocol,
 } from "./coreWebview";
-import { ToWebviewOrCoreFromIdeProtocol } from "./ide";
-import { ToCoreFromIdeProtocol, ToIdeFromCoreProtocol } from "./ideCore";
-import {
+import type { ToWebviewOrCoreFromIdeProtocol } from "./ide";
+import type { ToCoreFromIdeProtocol, ToIdeFromCoreProtocol } from "./ideCore";
+import type {
   ToIdeFromWebviewProtocol,
   ToWebviewFromIdeProtocol,
 } from "./ideWebview";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 import { ContinueErrorReason } from "../../util/errors";
 import { trimEmptyLines, validateSingleEdit } from "./findAndReplaceUtils";
@@ -68,7 +69,7 @@ describe("validateSingleEdit", () => {
   describe("invalid inputs", () => {
     it("should throw error when old_string is null", () => {
       expect(() => {
-        validateSingleEdit(null as any, "new", undefined);
+        validateSingleEdit(null, "new", undefined);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceMissingOldString,
@@ -78,7 +79,7 @@ describe("validateSingleEdit", () => {
 
     it("should throw error when old_string is undefined", () => {
       expect(() => {
-        validateSingleEdit(undefined as any, "new", undefined);
+        validateSingleEdit(undefined, "new", undefined);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceMissingOldString,
@@ -88,7 +89,7 @@ describe("validateSingleEdit", () => {
 
     it("should throw error when new_string is undefined", () => {
       expect(() => {
-        validateSingleEdit("old", undefined as any, undefined);
+        validateSingleEdit("old", undefined, undefined);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceMissingNewString,
@@ -118,7 +119,7 @@ describe("validateSingleEdit", () => {
 
     it("should throw error when replaceAll is not a boolean", () => {
       expect(() => {
-        validateSingleEdit("old", "new", "invalid" as any);
+        validateSingleEdit("old", "new", "invalid");
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceInvalidReplaceAll,
@@ -128,7 +129,7 @@ describe("validateSingleEdit", () => {
 
     it("should throw error when replaceAll is null", () => {
       expect(() => {
-        validateSingleEdit("old", "new", null as any);
+        validateSingleEdit("old", "new", null);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceInvalidReplaceAll,
@@ -138,7 +139,7 @@ describe("validateSingleEdit", () => {
 
     it("should throw error when replaceAll is a number", () => {
       expect(() => {
-        validateSingleEdit("old", "new", 1 as any);
+        validateSingleEdit("old", "new", 1);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceInvalidReplaceAll,
@@ -150,7 +151,7 @@ describe("validateSingleEdit", () => {
   describe("error messages with context", () => {
     it("should include edit number in error messages when index provided", () => {
       expect(() => {
-        validateSingleEdit(null as any, "new", undefined, 2);
+        validateSingleEdit(null, "new", undefined, 2);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceMissingOldString,
@@ -160,7 +161,7 @@ describe("validateSingleEdit", () => {
 
     it("should include edit number for new_string errors", () => {
       expect(() => {
-        validateSingleEdit("old", undefined as any, undefined, 0);
+        validateSingleEdit("old", undefined, undefined, 0);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceMissingNewString,
@@ -180,7 +181,7 @@ describe("validateSingleEdit", () => {
 
     it("should include edit number for replaceAll validation error", () => {
       expect(() => {
-        validateSingleEdit("old", "new", "invalid" as any, 3);
+        validateSingleEdit("old", "new", "invalid", 3);
       }).toThrowError(
         expect.objectContaining({
           reason: ContinueErrorReason.FindAndReplaceInvalidReplaceAll,

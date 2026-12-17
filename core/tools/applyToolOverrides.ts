@@ -1,5 +1,6 @@
-import { ConfigValidationError } from "@continuedev/config-yaml";
-import { Tool, ToolOverride } from "..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ConfigValidationError } from "@continuedev/config-yaml";
+import type { Tool, ToolOverride } from "..";
 
 export interface ApplyToolOverridesResult {
   tools: Tool[];

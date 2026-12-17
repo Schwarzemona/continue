@@ -1,12 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import {
-  ContextItemId,
-  ContextItemWithId,
-  RuleWithSource,
-  UserChatMessage,
-} from "../..";
+import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
+import { ContextItemId } from "../..";
 import { getApplicableRules } from "./getSystemMessageWithRules";
-import { RulePolicies } from "./types";
+import type { RulePolicies } from "./types";
 
 describe("Rule application with alwaysApply", () => {
   // Create an always-apply rule
@@ -51,7 +48,7 @@ describe("Rule application with alwaysApply", () => {
   it("should apply nested directory rules to files in that directory", () => {
     // Context with a file in the nested directory
     const nestedFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "context1" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context1" },
       uri: { type: "file", value: "nested-folder/example.ts" },
       content: "export const example = () => {...}",
       name: "example.ts",
@@ -76,7 +73,7 @@ describe("Rule application with alwaysApply", () => {
   it("should NOT apply nested directory rules to files outside that directory", () => {
     // Context with a file outside the nested directory
     const outsideFileContext: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "context2" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "context2" },
       uri: { type: "file", value: "src/utils/helper.ts" },
       content: "export const helper = () => {...}",
       name: "helper.ts",

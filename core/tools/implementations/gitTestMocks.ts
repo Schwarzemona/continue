@@ -2,7 +2,7 @@
 // © 2026 Schwarzemona All rights reserved.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 
 export interface GitCall {
   command: string;

@@ -1,6 +1,7 @@
-import { IDE, RangeInFileWithContents } from "../index";
-import { AutocompleteLanguageInfo } from "./constants/AutocompleteLanguageInfo";
-import { AutocompleteCodeSnippet } from "./snippets/types";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { IDE, RangeInFileWithContents } from "../index";
+import type { AutocompleteLanguageInfo } from "./constants/AutocompleteLanguageInfo";
+import type { AutocompleteCodeSnippet } from "./snippets/types";
 
 /**
  * @deprecated This type should be removed in the future or renamed.

@@ -4,7 +4,7 @@
 
 import { findInAst } from "./findInAst";
 // web-tree-sitter 0.27 renamed `SyntaxNode` to `Node`.
-import { Node as SyntaxNode } from "web-tree-sitter";
+import type { Node as SyntaxNode } from "web-tree-sitter";
 
 describe("findInAst", () => {
   it("should find a node matching the criterion", () => {

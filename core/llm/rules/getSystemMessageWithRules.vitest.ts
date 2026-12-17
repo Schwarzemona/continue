@@ -1,15 +1,12 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import {
-  ContextItemId,
-  ContextItemWithId,
-  RuleWithSource,
-  UserChatMessage,
-} from "../..";
+import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
+import { ContextItemId } from "../..";
 import {
   getApplicableRules,
   shouldApplyRule,
 } from "./getSystemMessageWithRules";
-import { RulePolicies } from "./types";
+import type { RulePolicies } from "./types";
 
 describe("Rule colocation glob matching", () => {
   // This test file demonstrates the expected behavior after our fix
@@ -383,7 +380,7 @@ describe("Content pattern matching", () => {
 
     // Create context item to match the file in the message
     const contextItem: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "formatter" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "formatter" },
       uri: { type: "file", value: "src/utils/formatter.ts" },
       content: "const format = (date) => {\n  return date.toISOString();\n};",
       name: "formatter.ts",
@@ -409,7 +406,7 @@ describe("Content pattern matching", () => {
 
     // Context item with non-matching content
     const nonMatchingContextItem: ContextItemWithId = {
-      id: { providerTitle: "file", itemId: "formatter2" } as ContextItemId,
+      id: { providerTitle: "file", itemId: "formatter2" },
       uri: { type: "file", value: "src/utils/formatter.ts" },
       content: "function format(date) {\n  return date.toISOString();\n}",
       name: "formatter.ts",

@@ -1,11 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { walkDirCache } from "../indexing/walkDir";
 import { testIde } from "../test/fixtures";
 import { addToTestDir, setUpTestDir, tearDownTestDir } from "../test/testDir";
-import {
-  getAllDotContinueDefinitionFiles,
-  LoadAssistantFilesOptions,
-} from "./loadLocalAssistants";
+import type { LoadAssistantFilesOptions } from "./loadLocalAssistants";
+import { getAllDotContinueDefinitionFiles } from "./loadLocalAssistants";
 describe("ASSISTANTS getAllDotContinueDefinitionFiles with fileExtType option", () => {
   beforeEach(() => {
     setUpTestDir();

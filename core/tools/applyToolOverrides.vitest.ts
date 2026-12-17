@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import { Tool, ToolOverride } from "..";
+import type { Tool, ToolOverride } from "..";
 import { applyToolOverrides } from "./applyToolOverrides";
 
 const mockTool = (name: string, description: string): Tool => ({

@@ -193,7 +193,7 @@ function filterOutput(
 }
 
 import { fileURLToPath } from "node:url";
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { resolveInputPath } from "../../util/pathResolver";
 import {
   isProcessBackgrounded,

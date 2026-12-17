@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import {
   addToTestDir,
@@ -6,10 +7,8 @@ import {
 } from "../../../test/testDir";
 
 import { TEST_CASES_WITH_DIFF, TEST_CASES_WITHOUT_DIFF } from "./testCases";
-import {
-  AutocompleteFileringTestInput,
-  testAutocompleteFiltering,
-} from "./util";
+import type { AutocompleteFileringTestInput } from "./util";
+import { testAutocompleteFiltering } from "./util";
 
 const filterTestCases = (tests: AutocompleteFileringTestInput[]) => {
   if (tests.some((test) => test.options?.only)) {

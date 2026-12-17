@@ -413,11 +413,11 @@ export async function executeSignatureHelpProvider(
   }
 
   try {
-    const definitions = (await vscode.commands.executeCommand(
+    const definitions = await vscode.commands.executeCommand<SignatureHelp>(
       input.name,
       input.uri,
       new vscode.Position(input.line, input.character),
-    )) as SignatureHelp;
+    );
 
     // Add to cache
     if (signatureHelpCache.size >= MAX_CACHE_SIZE) {
@@ -460,11 +460,13 @@ export async function executeSymbolProvider(
   }
 
   try {
-    const symbols = (await vscode.commands.executeCommand(
+    const symbols = await vscode.commands.executeCommand<
+      vscode.DocumentSymbol[]
+    >(
       input.name,
       input.uri,
       // )) as vscode.DocumentSymbol[] | vscode.SymbolInformation[];
-    )) as vscode.DocumentSymbol[];
+    );
 
     const results: DocumentSymbol[] = [];
 
@@ -500,9 +502,7 @@ export async function executeSymbolProvider(
         return result;
       }
 
-      results.push(
-        ...collectSymbols(symbols as vscode.DocumentSymbol[], input.uri),
-      );
+      results.push(...collectSymbols(symbols, input.uri));
       // }
     }
 

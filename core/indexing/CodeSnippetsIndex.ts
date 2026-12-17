@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 exports named members.
-import { QueryMatch } from "web-tree-sitter";
+import type { QueryMatch } from "web-tree-sitter";
 
 import { migrate } from "../util/paths";
 import {
@@ -9,13 +9,10 @@ import {
   getQueryForFile,
 } from "../util/treeSitter";
 
-import { DatabaseConnection, SqliteDb } from "./refreshIndex";
-import {
-  IndexResultType,
-  MarkCompleteCallback,
-  RefreshIndexResults,
-  type CodebaseIndex,
-} from "./types";
+import type { DatabaseConnection } from "./refreshIndex";
+import { SqliteDb } from "./refreshIndex";
+import type { MarkCompleteCallback, RefreshIndexResults } from "./types";
+import { IndexResultType, type CodebaseIndex } from "./types";
 
 import type {
   ChunkWithoutID,

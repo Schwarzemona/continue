@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Writable } from "stream";
-import {
+import type { Writable } from "stream";
+import type {
   AssistantChatMessage,
   ChatMessage,
   LLMInteractionCancel,
@@ -14,7 +14,7 @@ import {
   ToolCallDelta,
   UserChatMessage,
 } from "..";
-import { LLMLogger } from "./logger";
+import type { LLMLogger } from "./logger";
 
 // Markers for different overlapping interactions.
 const LOG_PREFIXES = [" ", "|", "&", "%", "#"];

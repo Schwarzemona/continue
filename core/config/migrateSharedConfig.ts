@@ -5,11 +5,11 @@
  * code to be removed in the future.
  */
 
-import { IDE } from "..";
+import type { IDE } from "..";
 import { deduplicateArray } from "../util";
 import { GlobalContext } from "../util/GlobalContext";
 import { resolveSerializedConfig } from "./load";
-import { SharedConfigSchema } from "./sharedConfig";
+import type { SharedConfigSchema } from "./sharedConfig";
 
 /*
   This migration function eliminates deprecated values from the json file

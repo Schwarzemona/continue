@@ -1,4 +1,5 @@
-import { Position } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Position } from "../..";
 import {
   INSTINCT_CONTEXT_FILE_TOKEN,
   INSTINCT_EDITABLE_REGION_END_TOKEN,

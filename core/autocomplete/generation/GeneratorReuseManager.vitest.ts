@@ -1,12 +1,6 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  Mock,
-  test,
-  vi,
-} from "vitest";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Mock } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GeneratorReuseManager } from "./GeneratorReuseManager";
 
 function createMockGenerator(

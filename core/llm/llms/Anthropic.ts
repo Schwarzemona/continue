@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   Tool as AnthropicTool,
   ContentBlockParam,
   MessageCreateParams,
@@ -18,7 +18,7 @@ import {
   getAnthropicHeaders,
   getAnthropicMediaTypeFromDataUrl,
 } from "@continuedev/openai-adapters";
-import {
+import type {
   ChatMessage,
   CompletionOptions,
   LLMOptions,

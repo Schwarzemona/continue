@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { InternalMcpOptions } from "../..";
+import type { InternalMcpOptions } from "../..";
 import MCPConnection from "./MCPConnection";
 import { MCPManagerSingleton } from "./MCPManagerSingleton";
 
@@ -105,10 +106,7 @@ describe("MCPManagerSingleton", () => {
 
     it("should remove old connections", () => {
       // Create initial connection
-      const connection = manager.createConnection(
-        "test-id",
-        testOptions,
-      ) as TestMCPConnection;
+      const connection = manager.createConnection("test-id", testOptions);
       const abortSpy = vi.spyOn(connection.abortController, "abort");
       const closeSpy = vi.spyOn(connection.client, "close");
 
@@ -123,10 +121,7 @@ describe("MCPManagerSingleton", () => {
 
   describe("refreshConnection", () => {
     it("should refresh specific connection", async () => {
-      const connection = manager.createConnection(
-        "test-id",
-        testOptions,
-      ) as TestMCPConnection;
+      const connection = manager.createConnection("test-id", testOptions);
 
       await manager.refreshConnection("test-id");
 
@@ -148,12 +143,12 @@ describe("MCPManagerSingleton", () => {
       const connection1 = manager.createConnection("test-id-1", {
         ...testOptions,
         id: "test-id-1",
-      }) as TestMCPConnection;
+      });
 
       const connection2 = manager.createConnection("test-id-2", {
         ...testOptions,
         id: "test-id-2",
-      }) as TestMCPConnection;
+      });
 
       await manager.refreshConnections(true);
 
@@ -180,10 +175,7 @@ describe("MCPManagerSingleton", () => {
 
   describe("getStatuses", () => {
     it("should return statuses for all connections", () => {
-      const connection = manager.createConnection(
-        "test-id",
-        testOptions,
-      ) as TestMCPConnection;
+      const connection = manager.createConnection("test-id", testOptions);
       const mockStatus = { status: "connected", errors: [] };
       connection.getStatus = vi.fn().mockReturnValue(mockStatus);
 

@@ -12,7 +12,7 @@ const mockExtras = {
   ide: {} as any,
 } as unknown as ToolExtras;
 
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import { fetchSearchResults } from "../../context/providers/WebContextProvider";
 
 test("searchWeb should not truncate results under character limit", async () => {

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolImpl } from ".";
-import { ContextItem } from "../..";
+import type { ToolImpl } from ".";
+import type { ContextItem } from "../..";
 import { getDiffsFromCache } from "../../autocomplete/snippets/gitDiffCache";
 
 export const DEFAULT_GIT_DIFF_LINE_LIMIT = 5000;

@@ -1,4 +1,5 @@
-import { SlashCommandWithSource } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { SlashCommandWithSource } from "../..";
 import { parsePromptFile } from "../../promptFiles/parsePromptFile";
 
 export function slashCommandFromPromptFile(

@@ -1,7 +1,6 @@
-import {
-  AssistantUnrolledNonNullable,
-  validateConfigYaml,
-} from "@continuedev/config-yaml";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { AssistantUnrolledNonNullable } from "@continuedev/config-yaml";
+import { validateConfigYaml } from "@continuedev/config-yaml";
 import { describe, expect, it } from "vitest";
 
 describe("MCP Server cwd configuration", () => {

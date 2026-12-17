@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { dedent } from "../../../util";
 
-import { AutocompleteFileringTestInput } from "./util";
+import type { AutocompleteFileringTestInput } from "./util";
 
 export const TEST_CASES_WITH_DIFF: AutocompleteFileringTestInput[] = [
   {

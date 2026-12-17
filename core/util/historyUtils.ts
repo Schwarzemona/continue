@@ -1,10 +1,11 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "path";
 
 import { languageForFilepath } from "../autocomplete/constants/AutocompleteLanguageInfo.js";
-import { ChatMessage, IDE } from "../index.js";
+import type { ChatMessage, IDE } from "../index.js";
 import { renderChatMessage } from "../util/messageContent.js";
 import { getContinueGlobalPath } from "../util/paths.js";
 

@@ -30,9 +30,9 @@ describe("DocumentHistoryTracker", () => {
 
     // Create mock ASTs
     //@ts-ignore
-    mockAst1 = new Tree() as Tree;
+    mockAst1 = new Tree();
     //@ts-ignore
-    mockAst2 = new Tree() as Tree;
+    mockAst2 = new Tree();
   });
 
   afterEach(() => {

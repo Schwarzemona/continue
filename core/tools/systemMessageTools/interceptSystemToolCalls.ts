@@ -1,12 +1,10 @@
-import { ChatMessage, PromptLog, TextMessagePart } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ChatMessage, PromptLog, TextMessagePart } from "../..";
 import { normalizeToMessageParts } from "../../util/messageContent";
 import { detectToolCallStart } from "./detectToolCallStart";
 import { createDelta, splitAtCodeblocksAndNewLines } from "./systemToolUtils";
-import {
-  getInitialToolCallParseState,
-  SystemMessageToolsFramework,
-  ToolCallParseState,
-} from "./types";
+import type { SystemMessageToolsFramework, ToolCallParseState } from "./types";
+import { getInitialToolCallParseState } from "./types";
 
 /*
     Function to intercept tool calls in markdown code blocks format from a chat message stream

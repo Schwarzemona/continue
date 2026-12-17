@@ -4,7 +4,8 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "path";
-import { Mock, MockedFunction, vi } from "vitest";
+import type { Mock, MockedFunction } from "vitest";
+import { vi } from "vitest";
 
 import { LLMError } from "../llm/index.js";
 import { testConfigHandler, testIde } from "../test/fixtures.js";
@@ -17,15 +18,15 @@ import {
 } from "../test/testDir.js";
 import { getIndexSqlitePath } from "../util/paths.js";
 
-import { ConfigResult } from "@continuedev/config-yaml";
+import type { ConfigResult } from "@continuedev/config-yaml";
 import CodebaseContextProvider from "../context/providers/CodebaseContextProvider.js";
-import { ContinueConfig } from "../index.js";
+import type { ContinueConfig } from "../index.js";
 import { localPathToUri } from "../util/pathToUri.js";
 import { CodebaseIndexer } from "./CodebaseIndexer.js";
 import { FullTextSearchCodebaseIndex } from "./FullTextSearchCodebaseIndex.js";
 import { getComputeDeleteAddRemove } from "./refreshIndex.js";
 import { TestCodebaseIndex } from "./TestCodebaseIndex.js";
-import { CodebaseIndex } from "./types.js";
+import type { CodebaseIndex } from "./types.js";
 import { walkDir, walkDirCache } from "./walkDir.js";
 
 vi.useFakeTimers();
@@ -114,7 +115,7 @@ describe("CodebaseIndexer", () => {
     codebaseIndexer = new TestCodebaseIndexer(
       testConfigHandler,
       testIde,
-      mockMessenger as any,
+      mockMessenger,
       false,
     );
     await codebaseIndexer.initPromise;
@@ -453,7 +454,7 @@ describe("CodebaseIndexer", () => {
       testIndexer = new TestCodebaseIndexer(
         testConfigHandler,
         testIde,
-        mockMessenger as any,
+        mockMessenger,
         false,
       );
 
@@ -549,7 +550,7 @@ describe("CodebaseIndexer", () => {
 
       test("should return early when newConfig is undefined", async () => {
         const configResult: ConfigResult<ContinueConfig> = {
-          config: undefined as any,
+          config: undefined,
           errors: [],
           configLoadInterrupted: false,
         };
@@ -728,7 +729,7 @@ describe("CodebaseIndexer", () => {
         indexer = new CodebaseIndexer(
           testConfigHandler,
           testIde,
-          mockMessenger as any,
+          mockMessenger,
           false,
         );
 
@@ -817,7 +818,7 @@ describe("CodebaseIndexer", () => {
       testIndexer = new TestCodebaseIndexer(
         testConfigHandler,
         testIde,
-        mockMessenger as any,
+        mockMessenger,
         false,
       );
 

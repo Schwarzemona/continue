@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import crypto from "crypto";
-import { IndexTag } from "..";
+import type { IndexTag } from "..";
 
 // Maximum length for table names to stay under OS filename limits
 const MAX_TABLE_NAME_LENGTH = 240;

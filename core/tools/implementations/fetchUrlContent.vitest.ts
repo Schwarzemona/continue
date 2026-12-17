@@ -6,7 +6,7 @@ vi.mock("../../context/providers/URLContextProvider", () => ({
   getUrlContextItems: vi.fn(),
 }));
 
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import { getUrlContextItems } from "../../context/providers/URLContextProvider";
 const mockExtras = {
   fetch: vi.fn() as any,

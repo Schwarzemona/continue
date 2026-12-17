@@ -4,15 +4,15 @@ import * as fs from "fs";
 import os from "os";
 import path from "path";
 
-import {
+import type {
   ConfigResult,
   ConfigValidationError,
-  mergeConfigYamlRequestOptions,
   ModelRole,
 } from "@continuedev/config-yaml";
+import { mergeConfigYamlRequestOptions } from "@continuedev/config-yaml";
 import * as JSONC from "comment-json";
 
-import {
+import type {
   BrowserSerializedContinueConfig,
   Config,
   ContextProviderWithParams,
@@ -37,7 +37,7 @@ import { getLegacyBuiltInSlashCommandFromDescription } from "../commands/slash/b
 import { convertCustomCommandToSlashCommand } from "../commands/slash/customSlashCommand";
 import { slashCommandFromPromptFile } from "../commands/slash/promptFileSlashCommand";
 import { MCPManagerSingleton } from "../context/mcp/MCPManagerSingleton";
-import { BaseLLM } from "../llm";
+import type { BaseLLM } from "../llm";
 import { LLMClasses, llmFromDescription } from "../llm/llms";
 import CustomLLMClass from "../llm/llms/CustomLLM";
 import { LLMReranker } from "../llm/llms/llm";
@@ -290,9 +290,7 @@ async function intermediateToFinalConfig({
               }),
             );
             models.push(
-              ...(detectedModels.filter(
-                (x) => typeof x !== "undefined",
-              ) as BaseLLM[]),
+              ...detectedModels.filter((x): x is BaseLLM => x !== undefined),
             );
           } catch (e) {
             console.warn("Error listing models: ", e);
@@ -303,7 +301,7 @@ async function intermediateToFinalConfig({
       } else {
         const llm = new CustomLLMClass({
           ...desc,
-          options: { ...desc.options, logger: llmLogger } as any,
+          options: { ...desc.options, logger: llmLogger },
         });
         if (llm.model === "AUTODETECT") {
           try {
@@ -376,8 +374,8 @@ async function intermediateToFinalConfig({
       config.contextProviders
         ?.filter((cp) => isContextProviderWithParams(cp))
         .map((cp) => ({
-          provider: (cp as ContextProviderWithParams).name,
-          params: (cp as ContextProviderWithParams).params,
+          provider: cp.name,
+          params: cp.params,
         })),
       !!config.docs?.length,
       ideInfo.ideType,

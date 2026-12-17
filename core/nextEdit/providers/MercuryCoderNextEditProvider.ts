@@ -1,4 +1,5 @@
-import { HelperVars } from "../../autocomplete/util/HelperVars.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { HelperVars } from "../../autocomplete/util/HelperVars.js";
 import { NEXT_EDIT_MODELS } from "../../llm/constants.js";
 import { getUriPathBasename } from "../../util/uri.js";
 import { MERCURY_SYSTEM_PROMPT, UNIQUE_TOKEN } from "../constants.js";
@@ -11,7 +12,7 @@ import {
   NEXT_EDIT_MODEL_TEMPLATES,
   PromptTemplateRenderer,
 } from "../templating/NextEditPromptEngine.js";
-import { ModelSpecificContext, Prompt, PromptMetadata } from "../types.js";
+import type { ModelSpecificContext, Prompt, PromptMetadata } from "../types.js";
 import { BaseNextEditModelProvider } from "./BaseNextEditProvider.js";
 
 export class MercuryCoderProvider extends BaseNextEditModelProvider {

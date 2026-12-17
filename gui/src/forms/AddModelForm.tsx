@@ -85,7 +85,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const allProviders = Object.entries(providers)
     .map(([, provider]) => provider)
     .filter((provider) => !!provider)
-    .map((provider) => provider!); // for type checking
+    .map((provider) => provider); // for type checking
 
   const popularProviders = allProviders
     .filter((provider) => popularProviderTitles.includes(provider.title))

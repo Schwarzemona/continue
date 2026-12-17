@@ -55,7 +55,7 @@ describe("CodeBlockPreview", () => {
     editor: {} as any,
     extension: {} as any,
     HTMLAttributes: {},
-    decorations: [] as any,
+    decorations: [],
     selected,
     updateAttributes: vi.fn(),
     deleteNode: vi.fn(),

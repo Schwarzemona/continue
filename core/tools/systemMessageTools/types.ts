@@ -1,4 +1,5 @@
-import { Tool, ToolCallDelta, ToolCallState } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Tool, ToolCallDelta, ToolCallState } from "../..";
 import { generateOpenAIToolCallId } from "./systemToolUtils";
 
 export interface SystemMessageToolsFramework {

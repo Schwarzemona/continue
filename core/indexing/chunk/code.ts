@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // web-tree-sitter 0.27 renamed `SyntaxNode` to `Node`.
-import { Node as SyntaxNode } from "web-tree-sitter";
+import type { Node as SyntaxNode } from "web-tree-sitter";
 
-import { ChunkWithoutID } from "../../index.js";
+import type { ChunkWithoutID } from "../../index.js";
 import { countTokensAsync } from "../../llm/countTokens.js";
 import { getParserForFile } from "../../util/treeSitter.js";
 
@@ -141,8 +141,8 @@ async function constructFunctionDefinitionChunk(
     ["class_definition", "impl_item"].includes(node.parent.parent.type);
 
   if (isInClass) {
-    const classNode = node.parent!.parent!;
-    const classBlock = node.parent!;
+    const classNode = node.parent.parent;
+    const classBlock = node.parent;
     const classHeader = code.slice(classNode.startIndex, classBlock.startIndex);
     const indent = " ".repeat(node.startPosition.column);
     const combined = `${classHeader}...\n\n${indent}${funcText}`;

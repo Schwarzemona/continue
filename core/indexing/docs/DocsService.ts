@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigResult } from "@continuedev/config-yaml";
+import type { ConfigResult } from "@continuedev/config-yaml";
 import { open, type Database } from "sqlite";
 import sqlite3 from "sqlite3";
 
-import {
+import type {
   Chunk,
   ContinueConfig,
   DocsIndexingDetails,
@@ -13,12 +13,12 @@ import {
   IndexingStatus,
   SiteIndexingConfig,
 } from "../..";
-import { ConfigHandler } from "../../config/ConfigHandler";
+import type { ConfigHandler } from "../../config/ConfigHandler";
 import { isSupportedLanceDbCpuTargetForLinux } from "../../config/util";
 import DocsContextProvider from "../../context/providers/DocsContextProvider";
 import TransformersJsEmbeddingsProvider from "../../llm/llms/TransformersJsEmbeddingsProvider";
-import { FromCoreProtocol, ToCoreProtocol } from "../../protocol";
-import { IMessenger } from "../../protocol/messenger";
+import type { FromCoreProtocol, ToCoreProtocol } from "../../protocol";
+import type { IMessenger } from "../../protocol/messenger";
 import { fetchFavicon } from "../../util/fetchFavicon";
 import { GlobalContext } from "../../util/GlobalContext";
 import {
@@ -27,12 +27,13 @@ import {
   getLanceDbPath,
 } from "../../util/paths";
 
+import type { ArticleWithChunks } from "./article";
 import {
-  ArticleWithChunks,
   htmlPageToArticleWithChunks,
   markdownPageToArticleWithChunks,
 } from "./article";
-import DocsCrawler, { DocsCrawlerType, PageData } from "./crawlers/DocsCrawler";
+import type { DocsCrawlerType, PageData } from "./crawlers/DocsCrawler";
+import DocsCrawler from "./crawlers/DocsCrawler";
 import { runLanceMigrations, runSqliteMigrations } from "./migrations";
 
 import type * as LanceType from "vectordb";
@@ -232,9 +233,9 @@ export default class DocsService {
   private async init(configHandler: ConfigHandler) {
     const result = await configHandler.loadConfig();
     await this.handleConfigUpdate(result);
-    configHandler.onConfigUpdate(
-      this.handleConfigUpdate.bind(this) as (arg: any) => void,
-    );
+    configHandler.onConfigUpdate((result) => {
+      void this.handleConfigUpdate(result);
+    });
   }
 
   readonly statuses: Map<string, IndexingStatus> = new Map();
@@ -798,10 +799,10 @@ export default class DocsService {
         initializationVector: [],
         startUrl,
       });
-      const rows = (await table
+      const rows = await table
         .filter(`starturl = '${startUrl}'`)
         .limit(1000)
-        .execute()) as LanceDbDocsRow[];
+        .execute<LanceDbDocsRow>();
 
       return {
         startUrl,
@@ -854,11 +855,11 @@ export default class DocsService {
         startUrl,
       });
 
-      const rows = (await table
+      const rows = await table
         .filter(`starturl = '${startUrl}'`)
         .select(["path"]) // Only select path to minimize data transfer
         .limit(99999999) // Default is 10, we want to show all
-        .execute()) as { path: string }[];
+        .execute<{ path: string }>();
 
       // Get unique paths (pages)
       return new Set(rows.map((row) => row.path));

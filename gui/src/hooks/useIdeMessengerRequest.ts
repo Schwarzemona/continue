@@ -20,7 +20,7 @@ export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
   const cacheKey = `${String(messageType)}:${JSON.stringify(data ?? null)}`;
   const [result, setResult] = useState<
     SuccessWebviewSingleMessage<FromWebviewProtocol[T][1]>["content"] | null
-  >(() => (responseCache.get(cacheKey) ?? null) as never);
+  >(() => responseCache.get(cacheKey) ?? null);
   const [isLoading, setIsLoading] = useState(false);
 
   async function makeRequest() {

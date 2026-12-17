@@ -1,10 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import {
-  ContextItemId,
-  ContextItemWithId,
-  RuleWithSource,
-  UserChatMessage,
-} from "../..";
+import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
+import { ContextItemId } from "../..";
 import { getApplicableRules } from "./getSystemMessageWithRules";
 
 describe("alwaysApply Behavior", () => {
@@ -15,7 +12,7 @@ describe("alwaysApply Behavior", () => {
 
   // File context items
   const matchingFileContext: ContextItemWithId = {
-    id: { providerTitle: "file", itemId: "match1" } as ContextItemId,
+    id: { providerTitle: "file", itemId: "match1" },
     uri: { type: "file", value: matchingFile },
     content: "export const Button = () => {...}",
     name: "Button.tsx",
@@ -23,7 +20,7 @@ describe("alwaysApply Behavior", () => {
   };
 
   const nonMatchingFileContext: ContextItemWithId = {
-    id: { providerTitle: "file", itemId: "nonmatch1" } as ContextItemId,
+    id: { providerTitle: "file", itemId: "nonmatch1" },
     uri: { type: "file", value: nonMatchingFile },
     content: "export const helper = () => {...}",
     name: "helper.js",

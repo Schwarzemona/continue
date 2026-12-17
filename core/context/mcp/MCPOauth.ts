@@ -1,19 +1,21 @@
-import {
-  OAuthClientProvider,
-  auth,
-} from "@modelcontextprotocol/sdk/client/auth.js";
-import {
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
+import { auth } from "@modelcontextprotocol/sdk/client/auth.js";
+import type {
   OAuthClientInformationFull,
-  OAuthClientInformationSchema,
   OAuthTokens,
+} from "@modelcontextprotocol/sdk/shared/auth.js";
+import {
+  OAuthClientInformationSchema,
   OAuthTokensSchema,
 } from "@modelcontextprotocol/sdk/shared/auth.js";
-import { IDE } from "../..";
+import type { IDE } from "../..";
 
 import http from "http";
 import url from "url";
 import { v4 as uuidv4 } from "uuid";
-import { GlobalContext, GlobalContextType } from "../../util/GlobalContext";
+import type { GlobalContextType } from "../../util/GlobalContext";
+import { GlobalContext } from "../../util/GlobalContext";
 
 // Use a Map to support concurrent authentications for different servers
 interface MCPOauthContext {

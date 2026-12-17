@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import FileSystemIde from "../../util/filesystem";
 import { localPathToUri } from "../../util/pathToUri";
 import { gitCommitImpl } from "./gitCommit";

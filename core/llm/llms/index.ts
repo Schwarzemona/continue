@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import Handlebars from "handlebars";
-import {
+import type {
   BaseCompletionOptions,
   IdeSettings,
   ILLM,
@@ -9,7 +9,7 @@ import {
   LLMOptions,
 } from "../..";
 import { renderTemplatedString } from "../../util/handlebars/renderTemplatedString";
-import { BaseLLM } from "../index";
+import type { BaseLLM } from "../index";
 import Anthropic from "./Anthropic";
 import Gemini from "./Gemini";
 import LlamaCpp from "./LlamaCpp";

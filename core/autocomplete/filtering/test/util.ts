@@ -1,9 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { expect } from "vitest";
 import MockLLM from "../../../llm/llms/Mock";
 import { testConfigHandler, testIde } from "../../../test/fixtures";
 import { joinPathsToUri } from "../../../util/uri";
 import { CompletionProvider } from "../../CompletionProvider";
-import { AutocompleteInput } from "../../util/types";
+import type { AutocompleteInput } from "../../util/types";
 
 const FIM_DELIMITER = "<|fim|>";
 

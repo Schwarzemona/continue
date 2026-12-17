@@ -1,14 +1,14 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigResult } from "@continuedev/config-yaml";
+import type { ConfigResult } from "@continuedev/config-yaml";
 
-import { ContinueConfig, IDE, ILLMLogger } from "../../index.js";
-import { ProfileDescription } from "../ProfileLifecycleManager.js";
+import type { ContinueConfig, IDE, ILLMLogger } from "../../index.js";
+import type { ProfileDescription } from "../ProfileLifecycleManager.js";
 
 import { getPrimaryConfigFilePath } from "../../util/paths.js";
 import { localPathToUri } from "../../util/pathToUri.js";
 import { getUriPathBasename } from "../../util/uri.js";
 import doLoadConfig from "./doLoadConfig.js";
-import { IProfileLoader } from "./IProfileLoader.js";
+import type { IProfileLoader } from "./IProfileLoader.js";
 
 export default class LocalProfileLoader implements IProfileLoader {
   static ID = "local";

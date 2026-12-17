@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as URI from "uri-js";
 import * as vscode from "vscode";
 
@@ -319,7 +320,7 @@ export async function showSuggestion(
   }
 
   return new Promise((resolve, reject) => {
-    editor!
+    editor
       .edit(
         (edit) => {
           edit.insert(
@@ -338,9 +339,9 @@ export async function showSuggestion(
               new vscode.Position(range.end.line, 0),
               new vscode.Position(range.end.line + suggestionLinesLength, 0),
             );
-            const content = editor!.document.getText(suggestionRange);
+            const content = editor.document.getText(suggestionRange);
 
-            const uriString = editor!.document.uri.toString();
+            const uriString = editor.document.uri.toString();
             if (editorToSuggestions.has(uriString)) {
               const suggestions = editorToSuggestions.get(uriString)!;
               suggestions.push({

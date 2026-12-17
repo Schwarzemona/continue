@@ -1,17 +1,17 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelRole } from "@continuedev/config-yaml";
+import type { ModelRole } from "@continuedev/config-yaml";
 import { fetchwithRequestOptions } from "@continuedev/fetch";
 import { findLlmInfo } from "@continuedev/llm-info";
-import {
+import type {
   BaseLlmApi,
   ChatCompletionCreateParams,
-  constructLlmApi,
 } from "@continuedev/openai-adapters";
+import { constructLlmApi } from "@continuedev/openai-adapters";
 import Handlebars from "handlebars";
 
 import plimit from "p-limit";
 import { DevDataSqliteDb } from "../data/devdataSqlite.js";
-import {
+import type {
   CacheBehavior,
   ChatMessage,
   Chunk,
@@ -58,10 +58,10 @@ import {
   countTokens,
   pruneRawPromptFromTop,
 } from "./countTokens.js";
+import type { LlmApiRequestType } from "./openaiTypeConverters.js";
 import {
   fromChatCompletionChunk,
   fromChatResponse,
-  LlmApiRequestType,
   toChatBody,
   toCompleteBody,
   toFimBody,
@@ -569,7 +569,7 @@ export abstract class BaseLLM implements ILLM {
         undefined,
       );
     } catch (e) {
-      Logger.error(e as Error, {
+      Logger.error(e, {
         context: "llm_stream_fim",
         model: completionOptions.model,
         provider: this.providerName,
@@ -699,7 +699,7 @@ export abstract class BaseLLM implements ILLM {
         undefined,
       );
     } catch (e) {
-      Logger.error(e as Error, {
+      Logger.error(e, {
         context: "llm_stream_complete",
         model: completionOptions.model,
         provider: this.providerName,
@@ -807,7 +807,7 @@ export abstract class BaseLLM implements ILLM {
         undefined,
       );
     } catch (e) {
-      Logger.error(e as Error, {
+      Logger.error(e, {
         context: "llm_complete",
         model: completionOptions.model,
         provider: this.providerName,
@@ -949,7 +949,7 @@ export abstract class BaseLLM implements ILLM {
       if (!this.lastRequestId && typeof (chunk as any).id === "string") {
         this.lastRequestId = (chunk as any).id;
       }
-      const chatChunk = fromChatCompletionChunk(chunk as any);
+      const chatChunk = fromChatCompletionChunk(chunk);
       if (chatChunk) {
         yield chatChunk;
       }
@@ -968,7 +968,7 @@ export abstract class BaseLLM implements ILLM {
       signal,
     );
     this.lastRequestId = response.id ?? this.lastRequestId;
-    const messages = fromChatResponse(response as any);
+    const messages = fromChatResponse(response);
     for (const msg of messages) {
       yield msg;
     }
@@ -1112,8 +1112,7 @@ export abstract class BaseLLM implements ILLM {
           const reasoningEffort = resolveReasoningEffort(completionOptions);
           if (reasoningEffort) {
             // SDK の union よりフォーク側の強度が広いためこの位置で絞る
-            body.reasoning_effort =
-              reasoningEffort as typeof body.reasoning_effort;
+            body.reasoning_effort = reasoningEffort;
           }
           body = this.modifyChatBody(body);
 
@@ -1189,7 +1188,7 @@ export abstract class BaseLLM implements ILLM {
         usage,
       );
     } catch (e) {
-      Logger.error(e as Error, {
+      Logger.error(e, {
         context: "llm_stream_chat",
         model: completionOptions.model,
         provider: this.providerName,

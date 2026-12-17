@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import { PromptTemplate } from "..";
+import type { PromptTemplate } from "..";
 import { serializePromptTemplates } from "./util";
 
 describe("serializePromptTemplates", () => {

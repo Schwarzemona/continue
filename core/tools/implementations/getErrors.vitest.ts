@@ -1,7 +1,7 @@
 // File name: getErrors.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { expect, test, vi } from "vitest";
-import { Problem, ToolExtras } from "../..";
+import type { Problem, ToolExtras } from "../..";
 import { formatProblems, getErrorsImpl } from "./getErrors";
 
 const problem: Problem = {

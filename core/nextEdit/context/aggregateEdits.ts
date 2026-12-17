@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Position, RangeInFileWithNextEditInfo } from "../..";
-import { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
-import { GetLspDefinitionsFunction } from "../../autocomplete/types";
-import { ConfigHandler } from "../../config/ConfigHandler";
-import { RecentlyEditedRange } from "../types";
+import type { Position, RangeInFileWithNextEditInfo } from "../..";
+import type { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
+import type { GetLspDefinitionsFunction } from "../../autocomplete/types";
+import type { ConfigHandler } from "../../config/ConfigHandler";
+import type { RecentlyEditedRange } from "../types";
+import type { BeforeAfterDiff } from "./diffFormatting";
 import {
-  BeforeAfterDiff,
   DiffFormatType,
   createBeforeAfterDiff,
   createDiff,

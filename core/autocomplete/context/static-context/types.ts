@@ -1,5 +1,6 @@
-import { Tree } from "web-tree-sitter";
-import { Range } from "../../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Tree } from "web-tree-sitter";
+import type { Range } from "../../..";
 
 export interface TypeSpanAndSourceFile {
   typeSpan: string;

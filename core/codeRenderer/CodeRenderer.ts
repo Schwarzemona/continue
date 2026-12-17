@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * CodeRenderer is a class that, when given a code string,
  * highlights the code string using shiki and
@@ -13,13 +14,9 @@ import {
   transformerNotationHighlight,
 } from "@shikijs/transformers";
 import { JSDOM } from "jsdom";
-import {
-  BundledLanguage,
-  BundledTheme,
-  getSingletonHighlighter,
-  Highlighter,
-} from "shiki";
-import { DiffChar, DiffLine } from "..";
+import type { BundledLanguage, BundledTheme, Highlighter } from "shiki";
+import { getSingletonHighlighter } from "shiki";
+import type { DiffChar, DiffLine } from "..";
 import { escapeForSVG, kebabOfThemeStr } from "../util/text";
 
 interface CodeRendererOptions {
@@ -47,9 +44,7 @@ interface Dimensions {
   height: number;
 }
 
-type DataUri = PngUri | SvgUri;
-type PngUri = string;
-type SvgUri = string;
+type DataUri = string;
 
 export class CodeRenderer {
   private static instance: CodeRenderer;

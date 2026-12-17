@@ -1,4 +1,5 @@
-import { ChatMessage } from "../..";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ChatMessage } from "../..";
 import { dedent } from "../../util";
 
 export const UNCHANGED_CODE = "UNCHANGED CODE";

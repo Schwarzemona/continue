@@ -1,6 +1,6 @@
 // File name: readFileTail.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ToolImpl } from ".";
+import type { ToolImpl } from ".";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getUriPathBasename } from "../../util/uri";
 import { getNumberArg, getStringArg } from "../parseArgs";

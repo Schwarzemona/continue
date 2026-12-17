@@ -1,6 +1,7 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 
-import { SlashCommandWithSource } from "../../index.js";
+import type { SlashCommandWithSource } from "../../index.js";
 
 export function constructMcpSlashCommand(
   client: Client,

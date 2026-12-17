@@ -1,8 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { URL } from "node:url";
 
 import { Octokit } from "@octokit/rest";
 
-import { PageData } from "./DocsCrawler";
+import type { PageData } from "./DocsCrawler";
 
 class GitHubCrawler {
   private readonly markdownRegex = new RegExp(/\.(md|mdx)$/);

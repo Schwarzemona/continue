@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { JSONSchema7Object } from "json-schema";
-import { ReasoningEffort, Tool } from "../..";
+import type { JSONSchema7Object } from "json-schema";
+import type { ReasoningEffort, Tool } from "../..";
 
 // https://ai.google.dev/api/generate-content
 export interface GeminiGenerationConfig {

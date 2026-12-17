@@ -1,7 +1,7 @@
 // File name: globSearch.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { expect, test, vi } from "vitest";
-import { ToolExtras } from "../..";
+import type { ToolExtras } from "../..";
 import { ContinueErrorReason } from "../../util/errors";
 import { fileGlobSearchImpl } from "./globSearch";
 

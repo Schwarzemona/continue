@@ -1,4 +1,5 @@
-import { NEXT_EDIT_MODELS } from "../llm/constants";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { NEXT_EDIT_MODELS } from "../llm/constants";
 
 export const IS_NEXT_EDIT_ACTIVE = false;
 export const NEXT_EDIT_EDITABLE_REGION_TOP_MARGIN = 0;

@@ -1,6 +1,6 @@
 // File name: index.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ChatMessage, LLMOptions } from "..";
+import type { ChatMessage, LLMOptions } from "..";
 
 import { allModelProviders } from "@continuedev/llm-info";
 import { BaseLLM } from ".";

@@ -1,5 +1,11 @@
-import { Position, Range, RangeInFile, TabAutocompleteOptions } from "../..";
-import { AutocompleteCodeSnippet } from "../snippets/types";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
+  Position,
+  Range,
+  RangeInFile,
+  TabAutocompleteOptions,
+} from "../..";
+import type { AutocompleteCodeSnippet } from "../snippets/types";
 
 export type RecentlyEditedRange = RangeInFile & {
   timestamp: number;

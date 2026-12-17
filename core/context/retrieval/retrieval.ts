@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { BranchAndDir, ContextItem, ContextProviderExtras } from "../../";
+import type { BranchAndDir, ContextItem, ContextProviderExtras } from "../../";
 import { getUriDescription } from "../../util/uri";
 import { INSTRUCTIONS_BASE_ITEM } from "../providers/utils";
 
-import { RetrievalPipelineOptions } from "./pipelines/BaseRetrievalPipeline";
+import type { RetrievalPipelineOptions } from "./pipelines/BaseRetrievalPipeline";
 import NoRerankerRetrievalPipeline from "./pipelines/NoRerankerRetrievalPipeline";
 import RerankerRetrievalPipeline from "./pipelines/RerankerRetrievalPipeline";
 

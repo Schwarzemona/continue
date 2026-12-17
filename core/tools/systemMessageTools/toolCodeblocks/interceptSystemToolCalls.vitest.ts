@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it } from "vitest";
 import { SystemMessageToolCodeblocksFramework } from ".";
-import { AssistantChatMessage, ChatMessage, PromptLog } from "../../..";
+import type { AssistantChatMessage, ChatMessage, PromptLog } from "../../..";
 import { interceptSystemToolCalls } from "../interceptSystemToolCalls";
 
 describe("interceptSystemToolCalls", () => {

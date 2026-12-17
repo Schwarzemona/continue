@@ -1,13 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { BlockType, ConfigYaml } from "@continuedev/config-yaml";
 import {
-  BlockType,
-  ConfigYaml,
   createPromptMarkdown,
   createRuleMarkdown,
   sanitizeRuleName,
 } from "@continuedev/config-yaml";
 import * as YAML from "yaml";
-import { IDE } from "../..";
+import type { IDE } from "../..";
 import { getContinueGlobalPath } from "../../util/paths";
 import { localPathToUri } from "../../util/pathToUri";
 import { joinPathsToUri } from "../../util/uri";

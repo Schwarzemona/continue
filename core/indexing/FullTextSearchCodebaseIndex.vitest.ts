@@ -9,7 +9,8 @@ import {
 } from "./test/indexing";
 
 import { FullTextSearchCodebaseIndex } from "./FullTextSearchCodebaseIndex";
-import { DatabaseConnection, SqliteDb } from "./refreshIndex";
+import type { DatabaseConnection } from "./refreshIndex";
+import { SqliteDb } from "./refreshIndex";
 import { IndexResultType } from "./types";
 
 describe.skip("FullTextSearchCodebaseIndex", () => {

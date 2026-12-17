@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { v4 as uuidv4 } from "uuid";
-import { ConfigHandler } from "../config/ConfigHandler.js";
-import { ChatMessage, IDE, ILLM, Range, RangeInFile } from "../index.js";
+import type { ConfigHandler } from "../config/ConfigHandler.js";
+import type { ChatMessage, IDE, ILLM, Range, RangeInFile } from "../index.js";
 import OpenAI from "../llm/llms/OpenAI.js";
 import { DEFAULT_AUTOCOMPLETE_OPTS } from "../util/parameters.js";
 
@@ -12,13 +12,13 @@ import { CompletionStreamer } from "../autocomplete/generation/CompletionStreame
 import { postprocessCompletion } from "../autocomplete/postprocessing/index.js";
 import { shouldPrefilter } from "../autocomplete/prefiltering/index.js";
 import { getAllSnippetsWithoutRace } from "../autocomplete/snippets/index.js";
-import { AutocompleteCodeSnippet } from "../autocomplete/snippets/types.js";
-import { GetLspDefinitionsFunction } from "../autocomplete/types.js";
+import type { AutocompleteCodeSnippet } from "../autocomplete/snippets/types.js";
+import type { GetLspDefinitionsFunction } from "../autocomplete/types.js";
 import { getAst } from "../autocomplete/util/ast.js";
 import { AutocompleteDebouncer } from "../autocomplete/util/AutocompleteDebouncer.js";
 import AutocompleteLruCache from "../autocomplete/util/AutocompleteLruCache.js";
 import { HelperVars } from "../autocomplete/util/HelperVars.js";
-import { AutocompleteInput } from "../autocomplete/util/types.js";
+import type { AutocompleteInput } from "../autocomplete/util/types.js";
 import { isSecurityConcern } from "../indexing/ignore.js";
 import { localPathOrUriToPath } from "../util/pathToUri.js";
 import { EditAggregator } from "./context/aggregateEdits.js";
@@ -27,8 +27,8 @@ import { DocumentHistoryTracker } from "./DocumentHistoryTracker.js";
 import { NextEditLoggingService } from "./NextEditLoggingService.js";
 import { PrefetchQueue } from "./NextEditPrefetchQueue.js";
 import { NextEditProviderFactory } from "./NextEditProviderFactory.js";
-import { BaseNextEditModelProvider } from "./providers/BaseNextEditProvider.js";
-import {
+import type { BaseNextEditModelProvider } from "./providers/BaseNextEditProvider.js";
+import type {
   ModelSpecificContext,
   NextEditOutcome,
   Prompt,

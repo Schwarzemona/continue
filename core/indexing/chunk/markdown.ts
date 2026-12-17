@@ -1,4 +1,5 @@
-import { ChunkWithoutID } from "../../";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ChunkWithoutID } from "../../";
 import { countTokens } from "../../llm/countTokens";
 
 import { basicChunker } from "./basic";

@@ -2,7 +2,12 @@
 import * as fs from "fs/promises";
 // web-tree-sitter 0.27 exports named members, renames `SyntaxNode` to `Node`, and
 // exposes the parser's language through the `language` property.
-import { Node as SyntaxNode, Parser, QueryMatch, Tree } from "web-tree-sitter";
+import type {
+  Node as SyntaxNode,
+  Parser,
+  QueryMatch,
+  Tree,
+} from "web-tree-sitter";
 import { getFullLanguageName, getQueryForFile } from "../../../util/treeSitter";
 import { getAst } from "../../util/ast";
 
@@ -191,7 +196,7 @@ export function extractFunctionTypeFromDecl(match: QueryMatch): string {
     );
   }
 
-  return `(${paramsNode!.text}) => ${returnNode!.text}`;
+  return `(${paramsNode.text}) => ${returnNode.text}`;
 }
 
 export function unwrapToBaseType(node: SyntaxNode): SyntaxNode {
@@ -207,7 +212,7 @@ export function unwrapToBaseType(node: SyntaxNode): SyntaxNode {
   }
 
   for (const child of node.namedChildren) {
-    const unwrapped = unwrapToBaseType(child!);
+    const unwrapped = unwrapToBaseType(child);
     if (
       unwrapped !== child ||
       [

@@ -1,5 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelCapability, ModelDescription, TemplateType } from "../index.js";
+import type {
+  ModelCapability,
+  ModelDescription,
+  TemplateType,
+} from "../index.js";
 
 import { chatmlTemplateMessages } from "./templates/chat.js";
 import { gptEditPrompt } from "./templates/edit/gpt.js";

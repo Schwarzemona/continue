@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as JSONC from "comment-json";
-import { ContinueRcJson, FileType, IDE } from "../..";
+import type { ContinueRcJson, FileType, IDE } from "../..";
 import { joinPathsToUri } from "../../util/uri";
 
 export async function getWorkspaceRcConfigs(

@@ -1,11 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  MCPServer,
-  mergeConfigYamlRequestOptions,
-  RequestOptions,
-  Rule,
-} from "@continuedev/config-yaml";
-import {
+import type { MCPServer, RequestOptions, Rule } from "@continuedev/config-yaml";
+import { mergeConfigYamlRequestOptions } from "@continuedev/config-yaml";
+import type {
   InternalMcpOptions,
   InternalSseMcpOptions,
   InternalStdioMcpOptions,

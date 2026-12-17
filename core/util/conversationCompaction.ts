@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChatHistoryItem, ILLM, ToolResultChatMessage } from "..";
-import { HistoryManager } from "./history";
+import type { ChatHistoryItem, ILLM, ToolResultChatMessage } from "..";
+import type { HistoryManager } from "./history";
 import { stripImages } from "./messageContent";
 
 export interface CompactionParams {

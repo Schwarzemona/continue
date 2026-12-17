@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import ignore, { Ignore } from "ignore";
+import type { Ignore } from "ignore";
+import ignore from "ignore";
 
 import type { FileType, IDE } from "..";
 
@@ -100,8 +101,8 @@ class DFSWalker {
         name: "",
         relativeUriPath: "",
         uri: this.uri,
-        type: 2 as FileType.Directory,
-        entry: ["", 2 as FileType.Directory],
+        type: 2,
+        entry: ["", 2],
       },
       ignoreContexts: [],
     };

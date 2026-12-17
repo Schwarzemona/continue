@@ -1,13 +1,14 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getLastNUriRelativePathParts } from "../../util/uri";
-import {
+import type {
   AutocompleteClipboardSnippet,
   AutocompleteCodeSnippet,
   AutocompleteDiffSnippet,
   AutocompleteSnippet,
-  AutocompleteSnippetType,
   AutocompleteStaticSnippet,
 } from "../snippets/types";
-import { HelperVars } from "../util/HelperVars";
+import { AutocompleteSnippetType } from "../snippets/types";
+import type { HelperVars } from "../util/HelperVars";
 
 const getCommentMark = (helper: HelperVars) => {
   return helper.lang.singleLineComment;

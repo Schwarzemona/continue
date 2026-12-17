@@ -1,15 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FQSN, SecretResult, SecretType } from "@continuedev/config-yaml";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  Mock,
-  test,
-  vi,
-} from "vitest";
-import { IDE } from "../..";
+import type { FQSN, SecretResult } from "@continuedev/config-yaml";
+import { SecretType } from "@continuedev/config-yaml";
+import type { Mock } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { IDE } from "../..";
 import { LocalPlatformClient } from "./LocalPlatformClient";
 
 vi.mock("../../util/paths", { spy: true });

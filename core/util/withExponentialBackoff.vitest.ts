@@ -4,8 +4,8 @@
 
 import { vi } from "vitest";
 
+import type { APIError } from "./withExponentialBackoff";
 import {
-  APIError,
   RETRY_AFTER_HEADER,
   withExponentialBackoff,
 } from "./withExponentialBackoff";

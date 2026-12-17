@@ -6,7 +6,7 @@
  *
  * The fix uses conditional access (item.uri &&) to safely handle null/undefined uri fields.
  */
-import { ContextProviderExtras } from "../../index.js";
+import type { ContextProviderExtras } from "../../index.js";
 import HttpContextProvider from "./HttpContextProvider.js";
 import { vi, type Mock } from "vitest";
 

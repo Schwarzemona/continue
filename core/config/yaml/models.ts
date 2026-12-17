@@ -1,11 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
-  mergeConfigYamlRequestOptions,
-  ModelConfig,
-} from "@continuedev/config-yaml";
+import type { ModelConfig } from "@continuedev/config-yaml";
+import { mergeConfigYamlRequestOptions } from "@continuedev/config-yaml";
 
-import { ContinueConfig, ILLMLogger, LLMOptions } from "../..";
-import { BaseLLM } from "../../llm";
+import type { ContinueConfig, ILLMLogger, LLMOptions } from "../..";
+import type { BaseLLM } from "../../llm";
 import { LLMClasses } from "../../llm/llms";
 
 const AUTODETECT = "AUTODETECT";
@@ -183,7 +181,7 @@ async function autodetectModels({
         });
       }),
     );
-    return detectedModels.filter((x) => typeof x !== "undefined") as BaseLLM[];
+    return detectedModels.filter((x): x is BaseLLM => x !== undefined);
   } catch (e) {
     console.warn("Error listing models: ", e);
     return [];

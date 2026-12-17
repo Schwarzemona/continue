@@ -469,7 +469,7 @@ export const models: { [key: string]: ModelPackage } = {
       "サーバーの/modelsエンドポイントを呼び出してモデルリストを自動取得します",
     params: {
       model: "AUTODETECT",
-    } as any,
+    },
     providerOptions: [],
     isOpenSource: false,
   },

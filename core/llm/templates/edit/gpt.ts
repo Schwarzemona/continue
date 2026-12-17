@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { PromptTemplateFunction } from "../../..";
+import type { PromptTemplateFunction } from "../../..";
 import { dedent } from "../../../util";
 
 export const EDIT_SYSTEM_PROMPT = dedent`

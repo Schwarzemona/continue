@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fileURLToPath } from "node:url";
 import path from "path";
 
-import { SlashCommand } from "../../../index.js";
+import type { SlashCommand } from "../../../index.js";
 import { shareSession } from "../../../util/historyUtils.js";
 
 const ShareSlashCommand: SlashCommand = {

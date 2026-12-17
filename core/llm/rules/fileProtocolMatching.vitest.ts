@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
-import { RuleWithSource } from "../..";
+import type { RuleWithSource } from "../..";
 import { shouldApplyRule } from "./getSystemMessageWithRules";
 
 describe("File Path Protocol Matching", () => {

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ILLM } from "../..";
+import type { ILLM } from "../..";
 import { countTokensAsync } from "../../llm/countTokens";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 
