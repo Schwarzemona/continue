@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { Tool, ToolCallState } from "core";
 import type { ComponentType } from "react";
 import { useContext, useMemo, useState } from "react";
@@ -7,7 +8,6 @@ import {
   openContextItem,
 } from "../../../components/mainInput/belowMainInput/ContextItemsPeek";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
-import { ToggleWithIcon } from "./ToggleWithIcon";
 import { ToolCallStatusMessage } from "./ToolCallStatusMessage";
 import { ToolTruncateHistoryIcon } from "./ToolTruncateHistoryIcon";
 import { toolCallStateToContextItems } from "./utils";
@@ -47,22 +47,24 @@ export function SimpleToolCallUI({
   }
 
   return (
-    <div className="mt-1 flex flex-col px-4">
+    <div className="mt-1 flex flex-col pr-4">
       <div className="flex min-w-0 flex-row items-center justify-between gap-2">
         <div
-          className={`text-description flex min-w-0 flex-row items-center justify-between gap-1.5 transition-colors duration-200 ease-in-out ${
+          className={`text-description flex min-w-0 items-center gap-1.5 transition-all duration-200 ${
             isClickable ? "cursor-pointer hover:brightness-125" : ""
           }`}
           onClick={isClickable ? handleClick : undefined}
           data-testid="context-items-peek"
         >
-          <ToggleWithIcon
-            icon={Icon}
-            isToggleable={isToggleable}
-            open={shouldShowContent}
-            isClickable={isSingleItem}
-          />
+          {Icon && <Icon className="h-4 w-4 shrink-0" />}
           <ToolCallStatusMessage tool={tool} toolCallState={toolCallState} />
+          {isToggleable && (
+            <ChevronRightIcon
+              className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-in-out ${
+                shouldShowContent ? "rotate-90" : "rotate-0"
+              }`}
+            />
+          )}
         </div>
 
         {!!toolCallState.output?.length && (

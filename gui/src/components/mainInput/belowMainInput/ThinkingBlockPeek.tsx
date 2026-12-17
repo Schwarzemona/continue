@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // src/components/ThinkingBlockPeek.tsx
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
-import { ChevronUpIcon } from "@heroicons/react/24/solid";
+import { ChevronRightIcon, CloudIcon } from "@heroicons/react/24/outline";
 import type { ChatHistoryItem } from "core";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
@@ -58,59 +57,59 @@ function ThinkingBlockPeek({
   }, [inProgress]);
 
   return duplicateRedactedThinkingBlock ? null : (
-    <div className="thread-message">
-      <div
-        className="mt-1 flex flex-col px-4"
-        style={{ fontSize: getFontSize() - 2 }}
+    <div
+      className="pr-3 pl-(--chat-indent)"
+      style={{ fontSize: getFontSize() - 2 }}
+    >
+      <Button
+        variant="ghost"
+        className="my-1 flex items-center gap-1.5 py-0 pl-0 hover:enabled:bg-transparent"
+        data-testid="thinking-block-peek"
+        aria-expanded={open}
+        aria-controls={`thinking-block-content-${index}`}
+        onClick={() => setOpen(!open)}
       >
-        <div>
-          <Button
-            variant="outline"
-            className="border-border text-description m-0 mb-0 flex min-w-0 flex-0 cursor-pointer flex-row items-center gap-1.5 rounded-full border-[0.5px] border-solid transition-colors duration-200 ease-in-out hover:brightness-125"
-            data-testid="thinking-block-peek"
-            aria-expanded={open}
-            aria-controls={`thinking-block-content-${index}`}
-            onClick={() => setOpen(!open)}
-          >
-            {inProgress ? (
-              <span>
-                {redactedThinking ? "検閲された推論中" : "推論中"}
-                <ThinkingSpinner />
-              </span>
-            ) : redactedThinking ? (
-              "検閲された推論"
-            ) : (
-              "推論" +
-              (elapsedTime ? `${elapsedTime}` : "") +
-              (tokens ? `(${tokens}トークン)` : "")
-            )}
-            {open ? (
-              <ChevronUpIcon className="h-3 w-3" />
-            ) : (
-              <ChevronDownIcon className="h-3 w-3" />
-            )}
-          </Button>
-        </div>
-        <div
-          id={`thinking-block-content-${index}`}
-          className={`overflow-y-auto transition-all duration-300 ease-in-out ${
-            open ? "max-h-[50vh] opacity-100" : "max-h-0 opacity-0"
+        {inProgress ? (
+          <ThinkingSpinner />
+        ) : (
+          <CloudIcon className="h-[1em] w-[1em] shrink-0" />
+        )}
+        <span>
+          {inProgress
+            ? redactedThinking
+              ? "検閲された推論中"
+              : "推論中"
+            : redactedThinking
+              ? "検閲された推論"
+              : "推論" +
+                (elapsedTime ? `${elapsedTime}` : "") +
+                (tokens ? `(${tokens}トークン)` : "")}
+        </span>
+        <ChevronRightIcon
+          className={`h-3 w-3 transition-transform duration-200 ease-in-out ${
+            open ? "rotate-90" : "rotate-0"
           }`}
-        >
-          {redactedThinking ? (
-            <div className="text-description pl-5 italic">
-              安全上の理由により、思考内容は検閲されています。
-            </div>
-          ) : (
-            <MarkdownWrapper>
-              <StyledMarkdownPreview
-                isRenderingInStepContainer
-                source={content}
-                itemIndex={index}
-              />
-            </MarkdownWrapper>
-          )}
-        </div>
+        />
+      </Button>
+      <div
+        id={`thinking-block-content-${index}`}
+        className={`overflow-y-auto transition-all duration-300 ease-in-out ${
+          open ? "max-h-[50vh] opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        {redactedThinking ? (
+          <div className="text-description pl-5 italic">
+            安全上の理由により、思考内容は検閲されています。
+          </div>
+        ) : (
+          <MarkdownWrapper>
+            <StyledMarkdownPreview
+              isRenderingInStepContainer
+              source={content}
+              itemIndex={index}
+            />
+          </MarkdownWrapper>
+        )}
       </div>
     </div>
   );

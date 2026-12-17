@@ -21,7 +21,7 @@ export const ToolCallDiv = memo(function ToolCallDiv({
   toolCallStates,
   historyIndex,
 }: ToolCallDivProps) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const availableTools = useAppSelector(
     (state: RootState) => state.config.config.tools,
   );
@@ -81,7 +81,7 @@ export const ToolCallDiv = memo(function ToolCallDiv({
       functionName === BuiltInToolNames.RunTerminalCommand
     ) {
       return (
-        <div className="flex flex-col px-1">
+        <div className="flex flex-col pr-1">
           <FunctionSpecificToolCallDiv
             toolCallState={toolCallState}
             historyIndex={historyIndex}
@@ -107,7 +107,7 @@ export const ToolCallDiv = memo(function ToolCallDiv({
 
   if (shouldShowGroupedUI) {
     return (
-      <div className="border-border rounded-lg border px-4 py-3 pb-0">
+      <div className="py-1 pr-1 pl-(--chat-indent)">
         <GroupedToolCallHeader
           toolCallStates={toolCallStates}
           activeCalls={pendingCalls.length > 0 ? pendingCalls : activeCalls}
@@ -120,7 +120,7 @@ export const ToolCallDiv = memo(function ToolCallDiv({
           }`}
         >
           {toolCallStates.map((toolCallState) => (
-            <div className="py-1 pl-6" key={toolCallState.toolCallId}>
+            <div className="pr-1 pl-3" key={toolCallState.toolCallId}>
               {renderToolCall(toolCallState)}
             </div>
           ))}
@@ -130,7 +130,7 @@ export const ToolCallDiv = memo(function ToolCallDiv({
   }
 
   return toolCallStates.map((toolCallState) => (
-    <div className="py-1" key={toolCallState.toolCallId}>
+    <div className="pr-1 pl-(--chat-indent)" key={toolCallState.toolCallId}>
       {renderToolCall(toolCallState)}
     </div>
   ));

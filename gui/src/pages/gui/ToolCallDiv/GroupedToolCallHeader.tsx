@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FolderIcon } from "@heroicons/react/24/outline";
+import { ChevronRightIcon, FolderIcon } from "@heroicons/react/24/outline";
 import type { ToolCallState } from "core";
-import { ToggleWithIcon } from "./ToggleWithIcon";
 import { getGroupActionVerb } from "./utils";
 
 interface GroupedToolCallHeaderProps {
@@ -18,22 +17,20 @@ export function GroupedToolCallHeader({
   onToggle,
 }: GroupedToolCallHeaderProps) {
   return (
-    <div className="mb-2">
-      <div
-        className="text-description flex cursor-pointer items-center gap-1.5 transition-colors duration-200 ease-in-out hover:brightness-125"
-        data-testid="performing-actions"
-        onClick={onToggle}
-      >
-        <ToggleWithIcon
-          isToggleable
-          icon={FolderIcon}
-          open={open}
-          onClick={onToggle}
-        />
-        {activeCalls.length}
-        {"つの行動が"}
-        {getGroupActionVerb(toolCallStates)}
-      </div>
+    <div
+      className="flex cursor-pointer items-center gap-1.5 transition-all duration-200 hover:brightness-125"
+      data-testid="performing-actions"
+      onClick={onToggle}
+    >
+      <FolderIcon className="text-description h-4 w-4 shrink-0" />
+      {activeCalls.length}
+      {"つの行動が"}
+      {getGroupActionVerb(toolCallStates)}
+      <ChevronRightIcon
+        className={`text-description h-4 w-4 shrink-0 transition-transform duration-200 ease-in-out ${
+          open ? "rotate-90" : "rotate-0"
+        }`}
+      />
     </div>
   );
 }

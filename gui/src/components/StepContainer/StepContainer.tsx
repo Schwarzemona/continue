@@ -6,7 +6,6 @@ import { useDispatch } from "react-redux";
 import { useAppSelector } from "../../redux/hooks";
 import { selectUIConfig } from "../../redux/slices/configSlice";
 import { deleteMessage } from "../../redux/slices/sessionSlice";
-import ThinkingBlockPeek from "../mainInput/belowMainInput/ThinkingBlockPeek";
 import StyledMarkdownPreview from "../StyledMarkdownPreview";
 import ConversationSummary from "./ConversationSummary";
 import ResponseActions from "./ResponseActions";
@@ -77,23 +76,14 @@ export default memo(function StepContainer(props: StepContainerProps) {
   return (
     <div>
       <div
-        className={`bg-background p-1 px-1.5 ${isBeforeLatestSummary ? "opacity-35" : ""}`}
+        className={`bg-background ${isBeforeLatestSummary ? "opacity-35" : ""}`}
       >
         {uiConfig?.displayRawMarkdown ? (
-          <pre className="max-w-full overflow-x-auto wrap-break-word whitespace-pre-wrap">
+          <pre className="max-w-full wrap-break-word whitespace-pre-wrap">
             {renderChatMessage(props.item.message)}
           </pre>
         ) : (
           <>
-            {props.item.reasoning?.text?.trim() && (
-              <ThinkingBlockPeek
-                content={props.item.reasoning.text}
-                index={props.index}
-                prevItem={props.index > 0 ? props.item : null}
-                inProgress={!props.item.reasoning?.endAt}
-              />
-            )}
-
             <StyledMarkdownPreview
               isRenderingInStepContainer
               source={stripImages(props.item.message.content)}
@@ -120,7 +110,7 @@ export default memo(function StepContainer(props: StepContainerProps) {
       )}
 
       {/* ConversationSummary is outside the dimmed container so it's always at full opacity */}
-      <div className="-mt-2">
+      <div>
         <ConversationSummary
           item={props.item}
           index={props.index}

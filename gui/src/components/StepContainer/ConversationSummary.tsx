@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { TrashIcon } from "@heroicons/react/24/outline";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/solid";
+import { ChevronRightIcon, TrashIcon } from "@heroicons/react/24/outline";
 import type { ChatHistoryItem } from "core";
 import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { useDeleteCompaction } from "../../util/compactConversation";
+import { CopyIconButton } from "../gui/CopyIconButton";
 import HeaderButtonWithToolTip from "../gui/HeaderButtonWithToolTip";
 import { GeneratingIndicator } from "../mainInput/Lump/LumpToolbar/GeneratingIndicator";
 import StyledMarkdownPreview from "../StyledMarkdownPreview";
@@ -64,11 +64,11 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
             className="text-description flex cursor-pointer items-center gap-2 px-3 py-2 transition-colors duration-200 hover:brightness-105"
             onClick={() => setOpen(!open)}
           >
-            {open ? (
-              <ChevronUpIcon className="h-3 w-3" />
-            ) : (
-              <ChevronDownIcon className="h-3 w-3" />
-            )}
+            <ChevronRightIcon
+              className={`h-3 w-3 transition-transform duration-200 ease-in-out ${
+                open ? "rotate-90" : "rotate-0"
+              }`}
+            />
             <span className="flex-1">会話の要約</span>
             <HeaderButtonWithToolTip
               text="要約を削除"
@@ -79,11 +79,18 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
             >
               <TrashIcon className="text-description-muted h-3 w-3" />
             </HeaderButtonWithToolTip>
+            <div onClick={(e) => e.stopPropagation()}>
+              <CopyIconButton
+                text={props.item.conversationSummary ?? ""}
+                clipboardIconClassName="text-description-muted h-3 w-3"
+                checkIconClassName="text-green-400 h-3 w-3"
+              />
+            </div>
           </div>
           {open && (
             <>
               <div className="border-border border-0 border-t border-solid"></div>
-              <div className="max-h-[400px] overflow-y-auto px-3 pt-2 pb-3">
+              <div className="max-h-[50vh] overflow-y-auto px-3 pt-2 pb-3">
                 <StyledMarkdownPreview
                   isRenderingInStepContainer
                   source={props.item.conversationSummary}

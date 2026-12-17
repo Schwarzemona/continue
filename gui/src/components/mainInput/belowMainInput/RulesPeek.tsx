@@ -22,15 +22,15 @@ export function RulesPeekItem({ rule }: RulesPeekItemProps) {
 
   return (
     <div
-      className={`group mr-2 flex flex-col overflow-hidden rounded px-1.5 py-1 hover:bg-white/10`}
+      className="group mr-2 flex flex-col gap-0.5 overflow-hidden rounded px-1 py-0 hover:bg-white/10"
       data-testid="rules-peek-item"
       onClick={() => openRule(rule)}
     >
-      <div className="flex w-full items-center">
+      <div className="flex items-center gap-1">
         {isGlobal ? (
-          <GlobeAltIcon className="text-description-muted mr-2 h-4 w-4 shrink-0" />
+          <GlobeAltIcon className="text-description-muted h-4 w-4 shrink-0" />
         ) : (
-          <DocumentTextIcon className="text-description-muted mr-2 h-4 w-4 shrink-0" />
+          <DocumentTextIcon className="text-description-muted h-4 w-4 shrink-0" />
         )}
 
         <div className="flex min-w-0 flex-1 gap-2">
@@ -45,14 +45,17 @@ export function RulesPeekItem({ rule }: RulesPeekItemProps) {
           </div>
         </div>
       </div>
-      <div className="mt-1 pr-2 pl-6 text-gray-500">
+      <div className="pl-5 text-gray-500">
         ソース: {getRuleSourceDisplayName(rule)}
       </div>
     </div>
   );
 }
 
-export function RulesPeek({ appliedRules, icon }: RulesPeekProps) {
+export function RulesPeek({
+  appliedRules,
+  icon = GlobeAltIcon,
+}: RulesPeekProps) {
   const rules = useMemo(() => {
     return appliedRules ?? [];
   }, [appliedRules]);

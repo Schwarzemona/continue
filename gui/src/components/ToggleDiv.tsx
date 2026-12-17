@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { ComponentType } from "react";
 import { useState } from "react";
 import { vscBackground } from ".";
@@ -20,7 +20,6 @@ function ToggleDiv({
   defaultOpen = false,
 }: ToggleProps) {
   const [open, setOpen] = useState(defaultOpen);
-  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div
@@ -30,35 +29,21 @@ function ToggleDiv({
       }}
     >
       <div
-        className="text-description flex cursor-pointer items-center justify-start hover:brightness-125"
+        className="text-description flex cursor-pointer items-center justify-start gap-1 hover:brightness-125"
         onClick={() => setOpen((prev) => !prev)}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
         data-testid={testId}
       >
-        <div className="relative h-4 w-4">
-          {Icon && !isHovered && !open ? (
-            <Icon className="absolute h-4 w-4" />
-          ) : (
-            <>
-              <ChevronRightIcon
-                className={`absolute h-4 w-4 transition-all duration-200 ease-in-out ${
-                  open ? "rotate-90 opacity-0" : "rotate-0 opacity-100"
-                }`}
-              />
-              <ChevronDownIcon
-                className={`absolute h-4 w-4 transition-all duration-200 ease-in-out ${
-                  open ? "rotate-0 opacity-100" : "-rotate-90 opacity-0"
-                }`}
-              />
-            </>
-          )}
-        </div>
-        <span className="ml-1 transition-colors duration-200">{title}</span>
+        {Icon && <Icon className="h-4 w-4 shrink-0" />}
+        <span className="transition-colors duration-200">{title}</span>
+        <ChevronRightIcon
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-in-out ${
+            open ? "rotate-90" : "rotate-0"
+          }`}
+        />
       </div>
 
       <div
-        className={`mt-2 overflow-y-auto transition-all duration-300 ease-in-out ${
+        className={`overflow-y-auto transition-all duration-300 ease-in-out ${
           open ? "max-h-[50vh] opacity-100" : "max-h-0 opacity-0"
         }`}
       >

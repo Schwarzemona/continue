@@ -71,6 +71,8 @@ function findLatestSummaryIndex(history: ChatHistoryItem[]): number {
 const StepsDiv = styled.div`
   position: relative;
   background-color: transparent;
+  /* 本文からの左字下げ幅の単一の源。推論・ツール実行のルートで参照する */
+  --chat-indent: 1.25rem;
 
   .thread-message {
     margin: 0 0 0 1px;
@@ -198,7 +200,7 @@ export function Chat() {
     if (!el) return;
     const handleScroll = () => {
       const isAtBottom =
-        Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight) < 5;
+        Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight) < 1;
       const anchor = topAnchorIndexRef.current;
       // 上部固定中の programmatic なスクロールはアンカー位置に着地する。
       // これをユーザーのスクロールと誤認しない
@@ -209,7 +211,7 @@ export function Chat() {
               .find((v) => v.index === anchor)?.start
           : undefined;
       const isAtAnchor =
-        anchorStart !== undefined && Math.abs(el.scrollTop - anchorStart) < 5;
+        anchorStart !== undefined && Math.abs(el.scrollTop - anchorStart) < 0; // 5だと判定が広くスクロールできないことがある
       if (isAtBottom || isAtAnchor) {
         setUserHasScrolled(false);
       } else {

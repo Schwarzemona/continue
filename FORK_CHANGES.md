@@ -825,7 +825,6 @@ gui/src/pages/gui/ToolCallDiv/RunTerminalCommand.test.tsx
 gui/src/pages/gui/ToolCallDiv/RunTerminalCommand.tsx
 gui/src/pages/gui/ToolCallDiv/SimpleToolCallUI.tsx
 gui/src/pages/gui/ToolCallDiv/TerminalCollapsibleContainer.tsx
-gui/src/pages/gui/ToolCallDiv/ToggleWithIcon.tsx
 gui/src/pages/gui/ToolCallDiv/ToolCallArgs.tsx
 gui/src/pages/gui/ToolCallDiv/ToolCallDisplay.tsx
 gui/src/pages/gui/ToolCallDiv/ToolCallStatusMessage.tsx
@@ -1910,7 +1909,7 @@ gui/src/components/svg/
 gui/src/components/ui/ (3)
 gui/src/hooks/
 gui/src/pages/config/features/indexing/
-gui/src/pages/gui/ToolCallDiv/
+gui/src/pages/gui/ToolCallDiv/ (2)
 gui/src/util/ (2)
 manual-testing-sandbox/ (20)
 manual-testing-sandbox/calculator_test/ (2)

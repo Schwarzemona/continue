@@ -4,8 +4,8 @@ import { useContext, useMemo } from "react";
 import { openContextItem } from "../../../components/mainInput/belowMainInput/ContextItemsPeek";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { ToolCallStatusMessage } from "./ToolCallStatusMessage";
-import { toolCallStateToContextItems } from "./utils";
 import { ToolTruncateHistoryIcon } from "./ToolTruncateHistoryIcon";
+import { toolCallStateToContextItems } from "./utils";
 
 interface ToolCallDisplayProps {
   children: React.ReactNode;
@@ -36,11 +36,11 @@ export function ToolCallDisplay({
     }
   }
   return (
-    <div className="flex flex-col justify-center px-4">
-      <div className="mb-2 flex flex-col">
-        <div className="flex flex-row items-start justify-between gap-1.5">
+    <div className="flex flex-col pr-4">
+      <div className="mb-2">
+        <div className="flex items-start justify-between gap-1.5">
           <div
-            className={`flex min-w-0 flex-row items-center gap-2 transition-colors duration-200 ease-in-out ${
+            className={`flex min-w-0 items-center gap-2 transition-all duration-200 ${
               isClickable ? "cursor-pointer hover:brightness-125" : ""
             }`}
             onClick={isClickable ? handleClick : undefined}
