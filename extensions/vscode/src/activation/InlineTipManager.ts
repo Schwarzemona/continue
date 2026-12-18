@@ -235,7 +235,7 @@ export class InlineTipManager {
   }
 
   private createSvgTooltipDecoration() {
-    var backgroundColour = "#333333";
+    let backgroundColour = "#333333";
     if (this.theme) {
       backgroundColour = this.theme.colors["editor.background"];
     }

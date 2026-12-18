@@ -2,13 +2,11 @@
 import type { Disposable, Event } from "vscode";
 import { EventEmitter } from "vscode";
 
-export interface PromiseAdapter<T, U> {
-  (
-    value: T,
-    resolve: (value: U | PromiseLike<U>) => void,
-    reject: (reason: any) => void,
-  ): any;
-}
+export type PromiseAdapter<T, U> = (
+  value: T,
+  resolve: (value: U | PromiseLike<U>) => void,
+  reject: (reason: any) => void,
+) => any;
 
 const passthrough = (value: any, resolve: (value?: any) => void) =>
   resolve(value);

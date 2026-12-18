@@ -54,17 +54,14 @@ class VsCodeIde implements IDE {
     const secretValuePromises = keys.map((key) => this.secretStorage.get(key));
     const secretValues = await Promise.all(secretValuePromises);
 
-    return keys.reduce(
-      (acc, key, index) => {
-        if (secretValues[index] === undefined) {
-          return acc;
-        }
-
-        acc[key] = secretValues[index];
+    return keys.reduce<Record<string, string>>((acc, key, index) => {
+      if (secretValues[index] === undefined) {
         return acc;
-      },
-      {} as Record<string, string>,
-    );
+      }
+
+      acc[key] = secretValues[index];
+      return acc;
+    }, {});
   }
 
   async writeSecrets(secrets: { [key: string]: string }): Promise<void> {

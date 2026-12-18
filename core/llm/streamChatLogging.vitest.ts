@@ -82,7 +82,7 @@ async function collectStream(llm: BaseLLM, tools: Tool[]) {
       tools,
     },
   )) {
-    void chunk;
+    // chunk 自体は使わず、最後まで消費して logger にアイテムを収集する
   }
 
   return items;

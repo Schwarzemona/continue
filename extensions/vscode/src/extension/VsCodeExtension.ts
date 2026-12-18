@@ -549,7 +549,7 @@ export class VsCodeExtension {
     context.subscriptions.push(linkProvider);
 
     this.ide.onDidChangeActiveTextEditor((filepath) => {
-      void this.core.invoke("files/opened", { uris: [filepath] });
+      this.core.invoke("files/opened", { uris: [filepath] });
     });
 
     // initializes openedFileLruCache with files that are already open when the extension is activated
@@ -563,7 +563,7 @@ export class VsCodeExtension {
     vscode.workspace.onDidChangeConfiguration(async (event) => {
       if (event.affectsConfiguration(EXTENSION_NAME)) {
         const settings = await this.ide.getIdeSettings();
-        void this.core.invoke("config/ideSettingsUpdate", settings);
+        this.core.invoke("config/ideSettingsUpdate", settings);
 
         if (
           event.affectsConfiguration(

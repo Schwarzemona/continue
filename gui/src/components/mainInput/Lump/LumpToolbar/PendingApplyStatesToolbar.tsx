@@ -12,17 +12,16 @@ export function PendingApplyStatesToolbar({
   pendingApplyStates,
 }: PendingApplyStatesToolbarProps) {
   // Group apply states by filepath
-  const applyStatesByFilepath = pendingApplyStates.reduce(
-    (acc, state) => {
-      const filepath = state.filepath || ""; // Use empty string as fallback
-      if (!acc[filepath]) {
-        acc[filepath] = [];
-      }
-      acc[filepath].push(state);
-      return acc;
-    },
-    {} as Record<string, ApplyState[]>,
-  );
+  const applyStatesByFilepath = pendingApplyStates.reduce<
+    Record<string, ApplyState[]>
+  >((acc, state) => {
+    const filepath = state.filepath || ""; // Use empty string as fallback
+    if (!acc[filepath]) {
+      acc[filepath] = [];
+    }
+    acc[filepath].push(state);
+    return acc;
+  }, {});
 
   return (
     <div className="flex flex-col gap-2">

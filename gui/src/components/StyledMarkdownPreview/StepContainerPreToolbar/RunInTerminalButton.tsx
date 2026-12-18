@@ -15,7 +15,7 @@ export function RunInTerminalButton({ command }: RunInTerminalButtonProps) {
   function runInTerminal() {
     // Extract just the command line
     const extractedCommand = extractCommand(command);
-    void ideMessenger.post("runCommand", { command: extractedCommand });
+    ideMessenger.post("runCommand", { command: extractedCommand });
   }
 
   return (

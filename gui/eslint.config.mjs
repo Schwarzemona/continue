@@ -61,6 +61,8 @@ export default defineConfig(
       "@typescript-eslint/dot-notation": "error",
       "@typescript-eslint/consistent-type-definitions": "error",
       "@typescript-eslint/consistent-generic-constructors": "error",
+      "@typescript-eslint/no-meaningless-void-operator": "error",
+      "@typescript-eslint/prefer-reduce-type-parameter": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

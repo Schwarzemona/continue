@@ -72,7 +72,7 @@ export function ModeSelect() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "." && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        void cycleMode();
+        cycleMode();
       }
     };
 

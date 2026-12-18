@@ -190,23 +190,21 @@ export const THEME_CSS_VARS = Object.values(THEME_COLORS)
   .map((value) => value.vars)
   .flat();
 
-export const THEME_CSS_VAR_DEFAULTS = Object.entries(THEME_COLORS).reduce(
-  (acc, [_, value]) => {
-    value.vars.forEach((varName) => {
-      acc[varName] = value.default;
-    });
-    return acc;
-  },
-  {} as Record<string, string>,
-);
+export const THEME_CSS_VAR_DEFAULTS = Object.entries(THEME_COLORS).reduce<
+  Record<string, string>
+>((acc, [_, value]) => {
+  value.vars.forEach((varName) => {
+    acc[varName] = value.default;
+  });
+  return acc;
+}, {});
 
-export const THEME_DEFAULTS = Object.entries(THEME_COLORS).reduce(
-  (acc, [key, value]) => {
-    acc[key] = value.default;
-    return acc;
-  },
-  {} as Record<string, string>,
-);
+export const THEME_DEFAULTS = Object.entries(THEME_COLORS).reduce<
+  Record<string, string>
+>((acc, [key, value]) => {
+  acc[key] = value.default;
+  return acc;
+}, {});
 
 // Generates recursive CSS variable fallback for a given color name
 // e.g. var(--vscode-button-background, var(--vscode-button-foreground, #ffffff))

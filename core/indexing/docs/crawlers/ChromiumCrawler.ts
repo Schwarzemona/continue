@@ -183,7 +183,7 @@ export class ChromiumCrawler {
   private async getLinkGroupsFromPage(page: Page, curUrl: URL) {
     const links = await this.getLinksFromPage(page, curUrl);
 
-    const groups = links.reduce((acc, link, i) => {
+    const groups = links.reduce<string[][]>((acc, link, i) => {
       const groupIndex = Math.floor(i / this.LINK_GROUP_SIZE);
 
       if (!acc[groupIndex]) {
@@ -193,7 +193,7 @@ export class ChromiumCrawler {
       acc[groupIndex].push(link);
 
       return acc;
-    }, [] as string[][]);
+    }, []);
 
     return groups;
   }
