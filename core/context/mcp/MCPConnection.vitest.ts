@@ -1,5 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import path from "path";
+import { pathToFileURL } from "url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   InternalSseMcpOptions,
@@ -8,8 +11,6 @@ import type {
 } from "../..";
 import * as ideUtils from "../../util/ideUtils";
 import MCPConnection from "./MCPConnection";
-import path from "path";
-import { pathToFileURL } from "url";
 
 // Mock the shell path utility
 vi.mock("../../util/shellPath", () => ({
@@ -313,6 +314,69 @@ describe("MCPConnection", () => {
       expect(conn.status).toBe("error");
       expect(conn.errors[0]).toContain('コマンド "test-cmd" が見つかりません');
       expect(mockConnect).toHaveBeenCalled();
+    });
+
+    it("connectClient reconnect: closes the previous connection before reconnecting", async () => {
+      const conn = new MCPConnection(options);
+      const events: string[] = [];
+
+      vi.spyOn(Client.prototype, "connect").mockImplementation(async () => {
+        events.push("connect");
+      });
+      vi.spyOn(Client.prototype, "close").mockImplementation(async () => {
+        events.push("close");
+      });
+      vi.spyOn(Client.prototype, "getServerCapabilities").mockReturnValue({});
+
+      const abortController = new AbortController();
+      await conn.connectClient(false, abortController.signal);
+      const firstClient = conn.client;
+
+      await conn.connectClient(true, abortController.signal);
+
+      // 再接続は新しい接続を重ねず、前の接続を閉じてから接続し直す
+      expect(events).toEqual(["close", "connect", "close", "connect"]);
+      // 接続試行ごとに別の Client を使う(SDKは Client 1つにつき1 transport)
+      expect(conn.client).not.toBe(firstClient);
+      expect(conn.status).toBe("connected");
+    });
+
+    it("connectClient reconnect: does not launch a second server while connecting", async () => {
+      const conn = new MCPConnection(options);
+      const mockConnect = vi
+        .spyOn(Client.prototype, "connect")
+        .mockImplementation(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        });
+      vi.spyOn(Client.prototype, "getServerCapabilities").mockReturnValue({});
+
+      const abortController = new AbortController();
+      const first = conn.connectClient(false, abortController.signal);
+      const reconnect = conn.connectClient(true, abortController.signal);
+      await Promise.all([first, reconnect]);
+
+      // 進行中の試行は新しい再接続に取って代わられ、サーバーの起動は1回だけ
+      expect(mockConnect).toHaveBeenCalledTimes(1);
+      expect(conn.status).toBe("connected");
+    });
+
+    it("connectClient reconnect: closes the transport when the attempt times out", async () => {
+      const conn = new MCPConnection({ ...options, timeout: 50 });
+      vi.spyOn(Client.prototype, "connect").mockImplementation(
+        () => new Promise((resolve) => setTimeout(resolve, 100)),
+      );
+      // close() こそが spawn された stdio サーバーを止める処理
+      const mockTransportClose = vi
+        .spyOn(StdioClientTransport.prototype, "close")
+        .mockResolvedValue(undefined);
+
+      const abortController = new AbortController();
+      await conn.connectClient(false, abortController.signal);
+
+      expect(conn.status).toBe("error");
+      expect(conn.errors[0]).toContain("Connection timed out");
+      // タイムアウト後も transport を閉じ、孤児プロセスを残さない
+      expect(mockTransportClose).toHaveBeenCalled();
     });
 
     it.skip("should include stderr output in error message when stdio command fails", async () => {

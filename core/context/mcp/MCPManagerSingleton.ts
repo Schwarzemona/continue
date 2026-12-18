@@ -53,15 +53,15 @@ export class MCPManagerSingleton {
   }
 
   async shutdown() {
-    if (this.connections.size > 0) {
+    const entries = Array.from(this.connections.entries());
+    this.connections.clear();
+    if (entries.length > 0) {
       await Promise.allSettled(
-        Array.from(this.connections.entries()).map(([id, connection]) => {
-          try {
-            connection.abortController.abort();
-            void connection.client.close();
-          } finally {
-            this.connections.delete(id);
-          }
+        entries.map(async ([, connection]) => {
+          connection.abortController.abort();
+          // disconnect() closes the transport as well, which is what actually
+          // stops a spawned stdio MCP server.
+          await connection.disconnect();
         }),
       );
     }
@@ -84,8 +84,9 @@ export class MCPManagerSingleton {
         )
       ) {
         refresh = true;
-        connection.abortController.abort();
-        void connection.client.close();
+        // disconnect() also closes the transport, so the server process started
+        // for a removed/changed entry does not keep running.
+        void connection.disconnect();
         this.connections.delete(id);
       }
     });

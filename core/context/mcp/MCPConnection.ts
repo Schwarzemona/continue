@@ -57,6 +57,25 @@ function is401Error(error: unknown) {
   );
 }
 
+/**
+ * Close a client/transport without letting a cleanup error break the caller.
+ * Closing is what actually stops a spawned stdio MCP server process, so it must
+ * never be skipped because of an unrelated error.
+ */
+async function closeQuietly(
+  target: { close: () => Promise<void> } | undefined,
+  description: string,
+): Promise<void> {
+  if (!target) {
+    return;
+  }
+  try {
+    await target.close();
+  } catch (error) {
+    console.error(`Error closing ${description}`, error);
+  }
+}
+
 export type MCPExtras = {
   ide: IDE;
 };
@@ -72,8 +91,15 @@ class MCPConnection {
   public tools: MCPTool[] = [];
   public resources: MCPResource[] = [];
   public resourceTemplates: MCPResourceTemplate[] = [];
-  private transport: Transport;
+  /**
+   * The transport owned by the most recent connection attempt.
+   * It is assigned as soon as it is constructed (before connecting), so that a
+   * failed or timed out handshake cannot leave the server process unreachable.
+   */
+  private transport: Transport | undefined;
   private connectionPromise: Promise<unknown> | null = null;
+  /** True while a connection attempt owns this connection. */
+  private connecting = false;
   private stdioOutput: { stdout: string; stderr: string } = {
     stdout: "",
     stderr: "",
@@ -84,9 +110,12 @@ class MCPConnection {
     public extras?: MCPExtras,
   ) {
     // Don't construct transport in constructor to avoid blocking
-    this.transport = {} as Transport; // Will be set in connectClient
+    this.client = MCPConnection.createClient();
+    this.abortController = new AbortController();
+  }
 
-    this.client = new Client(
+  private static createClient(): Client {
+    return new Client(
       {
         name: "continue-client",
         version: "1.0.0",
@@ -95,15 +124,30 @@ class MCPConnection {
         capabilities: {},
       },
     );
-
-    this.abortController = new AbortController();
   }
 
   async disconnect(disable = false) {
     this.abortController.abort();
-    await this.client.close();
-    await this.transport.close();
+    if (this.connectionPromise) {
+      await this.connectionPromise.catch(() => undefined);
+    }
+    await this.closeCurrentConnection();
     this.status = disable ? "disabled" : "not-connected";
+  }
+
+  /**
+   * Release the client/transport pair currently held by this connection.
+   * The transport is closed explicitly as well, because a transport that was
+   * started (process already spawned) but never handshaked successfully is not
+   * owned by the Client anymore.
+   */
+  private async closeCurrentConnection(): Promise<void> {
+    const client = this.client;
+    const transport = this.transport;
+    this.transport = undefined;
+
+    await closeQuietly(client, `MCP client ${this.options.name}`);
+    await closeQuietly(transport, `MCP transport ${this.options.name}`);
   }
 
   getStatus(): MCPServerStatus {
@@ -131,13 +175,44 @@ class MCPConnection {
       }
 
       // Connection is already in progress; wait for it to complete
-      if (this.connectionPromise) {
+      if (this.connectionPromise || this.connecting) {
         await this.connectionPromise;
         return;
       }
     }
 
+    // Ownership of the connection is taken synchronously: an attempt that is
+    // still running is marked as superseded before it can launch another server
+    // process, and it stops touching status/tools/errors from here on.
+    this.abortController.abort();
+    this.abortController = new AbortController();
+    const attemptController = this.abortController;
+    // True once another refresh or a disconnect has taken this connection over.
+    const isSuperseded = () =>
+      attemptController.signal.aborted || externalSignal.aborted;
+    // A newer attempt replaces the connection's controller and owns the status
+    // and the cleanup from then on, so this attempt must not act behind its back.
+    const ownsConnection = () => this.abortController === attemptController;
     this.status = "connecting";
+    this.connecting = true;
+
+    // Wait until the previous attempt released its transport before connecting
+    // again. Otherwise a reconnect stacks a second attempt on top of the running
+    // one and the same MCP server ends up launched more than once.
+    if (this.connectionPromise) {
+      await this.connectionPromise.catch(() => undefined);
+    }
+
+    // Release the previous connection (server process/socket included) before
+    // connecting again. Skipping this is what made "再接続" keep the old server
+    // alive and fail the new handshake with "Already connected to a transport".
+    await this.closeCurrentConnection();
+
+    if (!ownsConnection()) {
+      // A newer request took over while awaiting; that request owns the rest.
+      return;
+    }
+
     this.tools = [];
     this.prompts = [];
     this.resources = [];
@@ -145,9 +220,6 @@ class MCPConnection {
     this.errors = [];
     this.infos = [];
     this.stdioOutput = { stdout: "", stderr: "" };
-
-    this.abortController.abort();
-    this.abortController = new AbortController();
 
     // currently support oauth for sse transports only
     if (this.options.type === "sse") {
@@ -187,7 +259,16 @@ class MCPConnection {
       );
     }
 
-    this.connectionPromise = Promise.race([
+    // Every attempt uses its own Client: the MCP SDK allows only one transport
+    // per Client instance, and reusing the previous instance is what made a
+    // reconnect throw while the previous server kept running.
+    if (!ownsConnection()) {
+      return;
+    }
+    const client = MCPConnection.createClient();
+    this.client = client;
+
+    const attemptPromise = Promise.race([
       // If aborted by a refresh or other, cancel and don't do anything
       new Promise((resolve) => {
         externalSignal.addEventListener("abort", () => {
@@ -195,7 +276,7 @@ class MCPConnection {
         });
       }),
       new Promise((resolve) => {
-        this.abortController.signal.addEventListener("abort", () => {
+        attemptController.signal.addEventListener("abort", () => {
           resolve(undefined);
         });
       }),
@@ -205,6 +286,12 @@ class MCPConnection {
           () => timeoutController.abort(),
           this.options.timeout ?? DEFAULT_MCP_TIMEOUT,
         );
+        // Set once this attempt is over (timed out or failed). A handshake that
+        // finishes later must not resurrect an attempt whose transport was
+        // already closed, otherwise the status would claim "connected" for a
+        // server that is not reachable anymore.
+        let attemptAbandoned = false;
+        const isAttemptLive = () => !attemptAbandoned && !isSuperseded();
 
         try {
           await Promise.race([
@@ -214,72 +301,16 @@ class MCPConnection {
               });
             }),
             (async () => {
-              if ("command" in this.options) {
-                // STDIO: no need to check type, just if command is present
-                const transport = await this.constructStdioTransport(
-                  this.options,
-                );
-                try {
-                  await this.client.connect(transport, {});
-                  this.transport = transport;
-                } catch (error) {
-                  // Allow the case where for whatever reason is already connected
-                  if (
-                    error instanceof Error &&
-                    error.message.startsWith(
-                      "StdioClientTransport already started",
-                    )
-                  ) {
-                    await this.client.close();
-                    await this.client.connect(transport);
-                    this.transport = transport;
-                  } else {
-                    throw error;
-                  }
-                }
-              } else {
-                // SSE/HTTP: if type isn't explicit: try http and fall back to sse
-                if (this.options.type === "sse") {
-                  const transport = this.constructSseTransport(this.options);
-                  await this.client.connect(transport, {});
-                  this.transport = transport;
-                } else if (this.options.type === "streamable-http") {
-                  const transport = this.constructHttpTransport(this.options);
-                  await this.client.connect(transport, {});
-                  this.transport = transport;
-                } else if (this.options.type === "websocket") {
-                  const transport = this.constructWebsocketTransport(
-                    this.options,
-                  );
-                  await this.client.connect(transport, {});
-                  this.transport = transport;
-                } else if (this.options.type) {
-                  throw new Error(
-                    `サポートされていないトランスポートタイプです: ${this.options.type}`,
-                  );
-                } else {
-                  try {
-                    const transport = this.constructHttpTransport({
-                      ...this.options,
-                      type: "streamable-http",
-                    });
-                    await this.client.connect(transport, {});
-                    this.transport = transport;
-                  } catch (e) {
-                    try {
-                      const transport = this.constructSseTransport({
-                        ...this.options,
-                        type: "sse",
-                      });
-                      await this.client.connect(transport, {});
-                      this.transport = transport;
-                    } catch (e) {
-                      throw new Error(
-                        `URLは指定されていますがタイプが指定されていないMCP設定は、SSEとHTTPの両方の接続に失敗しました: ${e instanceof Error ? e.message : String(e)}`,
-                      );
-                    }
-                  }
-                }
+              const opened = await this.connectTransport(client, isAttemptLive);
+              if (!opened) {
+                // This attempt was superseded: no server was launched for it and
+                // the attempt that took over owns the cleanup.
+                return;
+              }
+              if (!isAttemptLive()) {
+                // The attempt was given up on while the handshake was still
+                // running, so its transport is closed and requests would fail.
+                return;
               }
 
               // TODO register server notification handlers
@@ -287,12 +318,12 @@ class MCPConnection {
               // this.client.setNotificationHandler(, notification => {
               //   console.log(notification)
               // })
-              const capabilities = this.client.getServerCapabilities();
+              const capabilities = client.getServerCapabilities();
 
               // Resources <—> Context Provider
               if (capabilities?.resources) {
                 try {
-                  const { resources } = await this.client.listResources(
+                  const { resources } = await client.listResources(
                     {},
                     { signal: timeoutController.signal },
                   );
@@ -308,7 +339,7 @@ class MCPConnection {
                 // Resource templates
                 try {
                   const { resourceTemplates } =
-                    await this.client.listResourceTemplates(
+                    await client.listResourceTemplates(
                       {},
                       { signal: timeoutController.signal },
                     );
@@ -326,7 +357,7 @@ class MCPConnection {
               // Tools <—> Tools
               if (capabilities?.tools) {
                 try {
-                  const { tools } = await this.client.listTools(
+                  const { tools } = await client.listTools(
                     {},
                     { signal: timeoutController.signal },
                   );
@@ -343,7 +374,7 @@ class MCPConnection {
               // Prompts <—> Slash commands
               if (capabilities?.prompts) {
                 try {
-                  const { prompts } = await this.client.listPrompts(
+                  const { prompts } = await client.listPrompts(
                     {},
                     { signal: timeoutController.signal },
                   );
@@ -356,11 +387,16 @@ class MCPConnection {
                   this.errors.push(errorMessage);
                 }
               }
-
-              this.status = "connected";
             })(),
           ]);
+
+          if (!isAttemptLive()) {
+            // A newer attempt owns this connection (and its status) by now.
+            return;
+          }
+          this.status = "connected";
         } catch (error) {
+          attemptAbandoned = true;
           // Otherwise it's a connection error
           let errorMessage = `"${this.options.name}" への接続に失敗しました\n`;
           if (error instanceof Error) {
@@ -401,16 +437,109 @@ class MCPConnection {
             }
           }
 
-          this.status = "error";
-          this.errors.push(errorMessage);
+          // An attempt that was taken over must not report a status for a
+          // connection it no longer owns.
+          if (!isSuperseded()) {
+            this.status = "error";
+            this.errors.push(errorMessage);
+          }
+
+          // Never leave a half-open transport (and the server process it spawned)
+          // behind. When a newer attempt already took over, that attempt performs
+          // the cleanup instead.
+          if (ownsConnection()) {
+            await this.closeCurrentConnection();
+          }
         } finally {
-          this.connectionPromise = null;
+          if (ownsConnection()) {
+            this.connectionPromise = null;
+            this.connecting = false;
+          }
           clearTimeout(connectionTimeout);
         }
       })(),
     ]);
 
-    await this.connectionPromise;
+    this.connectionPromise = attemptPromise;
+    await attemptPromise;
+  }
+
+  /**
+   * Create the transport for the current attempt and connect it with the
+   * attempt's own Client.
+   * Returns false when the attempt is no longer live (superseded or abandoned)
+   * before a transport was opened, so that the caller knows that no server was
+   * launched for this attempt.
+   */
+  private async connectTransport(
+    client: Client,
+    isAttemptLive: () => boolean,
+  ): Promise<boolean> {
+    const openTransport = async (transport: Transport): Promise<boolean> => {
+      if (!isAttemptLive()) {
+        // A dead attempt must not launch a server that nobody keeps a handle
+        // on. Nothing is spawned yet, so closing the transport is enough.
+        await closeQuietly(transport, `MCP transport ${this.options.name}`);
+        return false;
+      }
+      // Tracked before connecting: connect() is what spawns a stdio server, and
+      // even a failed handshake has to stay closable.
+      this.transport = transport;
+      await client.connect(transport, {});
+      return true;
+    };
+
+    if ("command" in this.options) {
+      // STDIO: no need to check type, just if command is present
+      return openTransport(await this.constructStdioTransport(this.options));
+    }
+
+    // SSE/HTTP: if type isn't explicit: try http and fall back to sse
+    if (this.options.type === "sse") {
+      return openTransport(this.constructSseTransport(this.options));
+    }
+    if (this.options.type === "streamable-http") {
+      return openTransport(this.constructHttpTransport(this.options));
+    }
+    if (this.options.type === "websocket") {
+      return openTransport(this.constructWebsocketTransport(this.options));
+    }
+    if (this.options.type) {
+      throw new Error(
+        `サポートされていないトランスポートタイプです: ${this.options.type}`,
+      );
+    }
+
+    const httpTransport = this.constructHttpTransport({
+      ...this.options,
+      type: "streamable-http",
+    });
+    try {
+      return await openTransport(httpTransport);
+    } catch {
+      if (!isAttemptLive()) {
+        return false;
+      }
+
+      // The Client still holds the transport that failed, so it has to be
+      // released before another transport is handed to the same Client.
+      await closeQuietly(client, `MCP client ${this.options.name}`);
+      await closeQuietly(httpTransport, `MCP transport ${this.options.name}`);
+      this.transport = undefined;
+
+      try {
+        return await openTransport(
+          this.constructSseTransport({
+            ...this.options,
+            type: "sse",
+          }),
+        );
+      } catch (sseError) {
+        throw new Error(
+          `URLは指定されていますがタイプが指定されていないMCP設定は、SSEとHTTPの両方の接続に失敗しました: ${sseError instanceof Error ? sseError.message : String(sseError)}`,
+        );
+      }
+    }
   }
 
   /**
