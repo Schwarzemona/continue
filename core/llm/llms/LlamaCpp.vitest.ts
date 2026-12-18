@@ -45,7 +45,10 @@ describe("LlamaCpp modifyChatBody", () => {
       buildBody({ reasoning_effort: "medium" }),
     );
 
-    expect(body.chat_template_kwargs).toEqual({ enable_thinking: true });
+    expect(body.chat_template_kwargs).toEqual({
+      enable_thinking: true,
+      reasoning_effort: "medium",
+    });
   });
 
   test("reasoning_effortがなければthinkingを明示的に無効化する", () => {

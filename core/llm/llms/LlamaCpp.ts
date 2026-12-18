@@ -12,7 +12,10 @@ type ChatCompletionCreateParamsWithSamplers = ChatCompletionCreateParams & {
   min_p?: number;
   top_k?: number;
   mirostat?: number;
-  chat_template_kwargs?: { enable_thinking: boolean };
+  chat_template_kwargs?: {
+    enable_thinking: boolean;
+    reasoning_effort?: ChatCompletionCreateParams["reasoning_effort"];
+  };
 };
 
 class LlamaCpp extends OpenAI {
@@ -42,6 +45,9 @@ class LlamaCpp extends OpenAI {
     // reasoning_effortの有無に応じて明示的に切替する（llama.cpp固有の拡張）。
     withSamplers.chat_template_kwargs = {
       enable_thinking: body.reasoning_effort !== undefined,
+      ...(body.reasoning_effort !== undefined && {
+        reasoning_effort: body.reasoning_effort,
+      }),
     };
     return withSamplers;
   }
