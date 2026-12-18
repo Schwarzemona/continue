@@ -5,8 +5,8 @@ import os from "node:os";
 
 import { removeCodeBlocksAndTrim } from ".";
 
-import type { IMessenger } from "../protocol/messenger";
 import type { FromCoreProtocol, ToCoreProtocol } from "../protocol";
+import type { IMessenger } from "../protocol/messenger";
 
 // The amount of time before a process is declared
 // a zombie after executing .kill()
@@ -82,7 +82,7 @@ export class TTS {
   static async kill(): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       // Only kill a TTS process if it's still running
-      if (TTS.handle && TTS.handle.exitCode === null) {
+      if (TTS.handle?.exitCode === null) {
         // Use a timeout in case of zombie processes
         const killTimeout: NodeJS.Timeout = setTimeout(() => {
           reject(`Unable to kill TTS process: ${TTS.handle?.pid}`);

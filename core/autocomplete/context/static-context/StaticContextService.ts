@@ -475,7 +475,7 @@ export class StaticContextService {
           // console.log(ast.rootNode);
           const alias = ast.rootNode.namedChild(0);
           // console.log(alias);
-          if (!alias || alias.type !== "type_alias_declaration") {
+          if (alias?.type !== "type_alias_declaration") {
             throw new Error(
               "extractRelevantHeaders: Failed to parse type alias",
             );
@@ -541,7 +541,7 @@ export class StaticContextService {
 
       if (node.type === "function_type") {
         const retTypeNode = node.namedChildren.find(
-          (c) => c && c.type === "return_type",
+          (c) => c?.type === "return_type",
         );
         if (retTypeNode) {
           await this.extractRelevantHeadersHelper(
@@ -584,7 +584,7 @@ export class StaticContextService {
     }
 
     const alias = ast.rootNode.namedChild(0);
-    if (!alias || alias.type !== "type_alias_declaration") {
+    if (alias?.type !== "type_alias_declaration") {
       throw new Error("generateTargetTypes: Failed to parse type alias");
     }
 
@@ -649,7 +649,7 @@ export class StaticContextService {
       }
 
       const alias = ast.rootNode.namedChild(0);
-      if (!alias || alias.type !== "type_alias_declaration") {
+      if (alias?.type !== "type_alias_declaration") {
         console.error("generateTargetTypesHelper: Failed to parse type alias");
         return;
         // throw new Error(

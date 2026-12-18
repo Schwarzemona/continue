@@ -329,11 +329,7 @@ async function staticRerankJump(ctx: {
     let targetNode = null;
     while (nodeQueue.length > 0 && !targetNode) {
       const candidate = nodeQueue.shift();
-      if (
-        candidate &&
-        candidate.oldNode &&
-        candidate.oldNode.type !== "program"
-      ) {
+      if (candidate?.oldNode && candidate.oldNode.type !== "program") {
         targetNode = candidate.oldNode;
       }
     }

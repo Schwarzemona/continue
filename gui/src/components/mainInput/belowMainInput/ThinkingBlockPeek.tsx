@@ -39,8 +39,7 @@ function ThinkingBlockPeek({
   const [elapsedTime, setElapsedTime] = useState<string>("");
 
   const duplicateRedactedThinkingBlock =
-    prevItem &&
-    prevItem.message.role === "thinking" &&
+    prevItem?.message.role === "thinking" &&
     redactedThinking &&
     prevItem.message.redactedThinking;
 

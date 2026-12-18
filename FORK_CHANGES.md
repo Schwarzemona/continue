@@ -550,6 +550,7 @@ extensions/vscode/src/ContinueConsoleWebviewViewProvider.ts
 extensions/vscode/src/ContinueGUIWebviewViewProvider.ts
 extensions/vscode/src/debug/debug.ts
 extensions/vscode/src/diff/processDiff.ts
+extensions/vscode/src/diff/vertical/decorations.ts
 extensions/vscode/src/diff/vertical/handler.ts
 extensions/vscode/src/diff/vertical/manager.ts
 extensions/vscode/src/diff/vertical/util.ts
@@ -638,6 +639,7 @@ gui/src/components/gui/Alert.tsx
 gui/src/components/gui/CopyIconButton.tsx
 gui/src/components/gui/HeaderButtonWithToolTip.tsx
 gui/src/components/gui/Shortcut.test.tsx
+gui/src/components/gui/Shortcut.tsx
 gui/src/components/gui/Switch.tsx
 gui/src/components/gui/TimelineItem.tsx
 gui/src/components/gui/Tooltip.tsx
@@ -968,6 +970,7 @@ worktree-config.yaml
 ## 追加したファイル
 
 ```text
+.continue/mcpServers/new-mcp-server.yaml
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
@@ -1979,6 +1982,7 @@ sync/src/utils/
 JSON・Markdown・設定ファイルなどはこの一覧による通知で代替しています。
 
 ```text
+.continue/mcpServers/new-mcp-server.yaml
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md

@@ -59,8 +59,7 @@ export function fontSize(n: number): string {
 export function isWebEnvironment(): boolean {
   return (
     typeof window !== "undefined" &&
-    window.navigator &&
-    window.navigator.userAgent.indexOf("Electron") === -1
+    window.navigator?.userAgent.indexOf("Electron") === -1
   );
 }
 

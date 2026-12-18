@@ -9,7 +9,7 @@ export const requestRuleImpl: ToolImpl = async (args, extras) => {
   // Find the rule by name in the config
   const rule = extras.config.rules.find((r) => r.name === name);
 
-  if (!rule || !rule.sourceFile) {
+  if (!rule?.sourceFile) {
     throw new ContinueError(
       ContinueErrorReason.RuleNotFound,
       `「${name}」が見つかりません`,

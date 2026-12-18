@@ -393,7 +393,7 @@ export class VsCodeExtension {
     const globalRulesDir = path.join(getContinueGlobalPath(), "rules");
     if (fs.existsSync(globalRulesDir)) {
       fs.watch(globalRulesDir, { recursive: true }, (eventType, filename) => {
-        if (filename && filename.endsWith(".md")) {
+        if (filename?.endsWith(".md")) {
           void this.configHandler.reloadConfig(
             "Global rules directory updated - fs file watch",
           );

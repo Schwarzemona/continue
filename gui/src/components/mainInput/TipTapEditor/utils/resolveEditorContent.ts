@@ -216,8 +216,7 @@ async function gatherContextItems({
             (i.id.providerTitle === item.id.providerTitle &&
               i.id.itemId === item.id.itemId) ||
             (i.uri &&
-              item.uri &&
-              i.uri.type === item.uri.type &&
+              i.uri.type === item.uri?.type &&
               i.uri.value === item.uri.value),
         )
       ) {

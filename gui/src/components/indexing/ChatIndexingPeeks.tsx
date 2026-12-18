@@ -82,7 +82,7 @@ function ChatIndexingPeeks() {
     const docsIndexing: IndexingStatus[] = [];
     configDocs.forEach((doc) => {
       const status = indexingStatuses[doc.startUrl];
-      if (status && status.status === "indexing") {
+      if (status?.status === "indexing") {
         docsIndexing.push(status);
       }
     });

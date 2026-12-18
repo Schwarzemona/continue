@@ -27,7 +27,7 @@ function focusWhenReady(
       return;
     }
     const dom = editor.view?.dom;
-    if (dom && dom.isConnected) {
+    if (dom?.isConnected) {
       if (blurFirst) {
         editor.commands.blur();
       }

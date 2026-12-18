@@ -103,8 +103,7 @@ export class AutocompleteLruCache {
     }
 
     if (
-      bestMatch &&
-      bestMatch.entry.value.startsWith(
+      bestMatch?.entry.value.startsWith(
         truncatedPrefix.slice(bestMatch.key.length),
       )
     ) {

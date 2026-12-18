@@ -205,10 +205,7 @@ export class ConfigHandler {
 
   // Profile id: check id validity, save selection, switch and reload
   async setSelectedProfileId(profileId: string) {
-    if (
-      this.currentProfile &&
-      profileId === this.currentProfile.profileDescription.id
-    ) {
+    if (profileId === this.currentProfile?.profileDescription.id) {
       return;
     }
     const profile = this.profiles.find(

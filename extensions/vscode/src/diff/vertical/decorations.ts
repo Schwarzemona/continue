@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as vscode from "vscode";
 
 const removedLineDecorationType = (line: string) =>
@@ -63,7 +64,7 @@ export class AddedLineDecorationManager {
 
   addLines(startIndex: number, numLines: number) {
     const lastRange = this.ranges[this.ranges.length - 1];
-    if (lastRange && lastRange.end.line === startIndex - 1) {
+    if (lastRange?.end.line === startIndex - 1) {
       this.ranges[this.ranges.length - 1] = lastRange.with(
         undefined,
         lastRange.end.translate(numLines),

@@ -61,7 +61,7 @@ function appendReasoningFieldsIfSupported(
   if (!includeReasoning && !includeReasoningDetails && !includeReasoningContent)
     return;
 
-  const hasThinkingContent = prevMessage && prevMessage.role === "thinking";
+  const hasThinkingContent = prevMessage?.role === "thinking";
 
   // DeepSeek Reasoner requires reasoning_content on every assistant message,
   // even when no thinking message precedes it (e.g. resumed sessions).
@@ -88,7 +88,7 @@ function appendReasoningFieldsIfSupported(
     options.model.includes("claude") &&
     !(
       Array.isArray(reasoningDetailsValue) &&
-      reasoningDetailsValue.some((d) => d && d.signature)
+      reasoningDetailsValue.some((d) => d?.signature)
     )
   ) {
     console.warn(
@@ -1036,7 +1036,7 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
         if (Array.isArray(toolCalls) && toolCalls.length > 0) {
           emitFunctionCallsFromToolCalls(toolCalls, fcIds, input);
 
-          if (text && text.trim()) {
+          if (text?.trim()) {
             if (msgId) {
               const outputMessageItem: ResponseOutputMessage = {
                 id: msgId,

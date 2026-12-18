@@ -216,7 +216,7 @@ export function withRetry(options: RetryOptions = {}) {
 
     // Get the original method
     let originalMethod: Function;
-    if (descriptor && descriptor.value) {
+    if (descriptor?.value) {
       originalMethod = descriptor.value;
     } else {
       // Get method from prototype

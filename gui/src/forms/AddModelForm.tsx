@@ -343,32 +343,31 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
               </div>
             )}
 
-            {selectedProvider.collectInputFor &&
-              selectedProvider.collectInputFor
-                .filter(
-                  (field) =>
-                    !Object.values(completionParamsInputs).some(
-                      (input) => input.key === field.key,
-                    ) &&
-                    field.required &&
-                    field.key !== "apiKey",
-                )
-                .map((field) => (
-                  <div key={field.key}>
-                    <>
-                      <label className="mb-1 block font-medium">
-                        {field.label}
-                      </label>
-                      <Input
-                        id={field.key}
-                        className="w-full"
-                        defaultValue={field.defaultValue}
-                        placeholder={`${field.placeholder}`}
-                        {...formMethods.register(field.key)}
-                      />
-                    </>
-                  </div>
-                ))}
+            {selectedProvider.collectInputFor
+              ?.filter(
+                (field) =>
+                  !Object.values(completionParamsInputs).some(
+                    (input) => input.key === field.key,
+                  ) &&
+                  field.required &&
+                  field.key !== "apiKey",
+              )
+              .map((field) => (
+                <div key={field.key}>
+                  <>
+                    <label className="mb-1 block font-medium">
+                      {field.label}
+                    </label>
+                    <Input
+                      id={field.key}
+                      className="w-full"
+                      defaultValue={field.defaultValue}
+                      placeholder={`${field.placeholder}`}
+                      {...formMethods.register(field.key)}
+                    />
+                  </>
+                </div>
+              ))}
           </div>
 
           <div className="mt-4 w-full">

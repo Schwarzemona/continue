@@ -225,7 +225,7 @@ class Gemini extends BaseLLM {
                   : msg.content.map(this.continuePartToGeminiPart),
             };
 
-            if (msg.toolCalls && msg.toolCalls.length) {
+            if (msg.toolCalls?.length) {
               (msg.toolCalls as GeminiToolCallDelta[]).forEach(
                 (toolCall, index) => {
                   if (toolCall.function?.name) {

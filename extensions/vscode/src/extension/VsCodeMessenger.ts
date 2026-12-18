@@ -169,7 +169,7 @@ export class VsCodeMessenger {
 
     this.onWebview("insertAtCursor", async (msg) => {
       const editor = vscode.window.activeTextEditor;
-      if (editor === undefined || !editor.selection) {
+      if (!editor?.selection) {
         return;
       }
 

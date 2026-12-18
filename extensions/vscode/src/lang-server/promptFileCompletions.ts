@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { IDE } from "core";
-import { getUriPathBasename, getLastNPathParts } from "core/util/uri";
+import { getLastNPathParts, getUriPathBasename } from "core/util/uri";
 import vscode from "vscode";
 
 import type { FileSearch } from "../util/FileSearch";
@@ -226,7 +226,7 @@ export function registerAllPromptFilesCompletionProviders(
   context.subscriptions.push(
     vscode.workspace.onDidChangeTextDocument((event) => {
       const editor = vscode.window.activeTextEditor;
-      if (!editor || event.document !== editor.document) {
+      if (event.document !== editor?.document) {
         return;
       }
 

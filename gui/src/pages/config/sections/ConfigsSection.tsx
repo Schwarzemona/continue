@@ -38,8 +38,7 @@ export function ConfigsSection() {
           profiles.map((profile, index) => {
             const isSelected = profile.id === selectedProfile?.id;
             const errors = isSelected ? configError : profile.errors;
-            const hasFatalErrors =
-              errors && errors.some((error) => error.fatal);
+            const hasFatalErrors = errors?.some((error) => error.fatal);
             const hasErrors = errors && errors.length > 0;
             return (
               <div key={profile.id}>

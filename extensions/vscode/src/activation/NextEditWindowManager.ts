@@ -979,7 +979,7 @@ export class NextEditWindowManager {
 
       // Example accessing through reflection (this is pseudocode)
       const editorInstance = activeEditor as any;
-      if (editorInstance._modelData && editorInstance._modelData.viewModel) {
+      if (editorInstance._modelData?.viewModel) {
         const viewModel = editorInstance._modelData.viewModel;
         return (
           viewModel.getLineWidth(0) /

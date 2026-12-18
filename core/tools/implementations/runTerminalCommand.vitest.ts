@@ -248,8 +248,7 @@ describe("runTerminalCommandImpl", () => {
         if (contextItems && Array.isArray(contextItems) && contextItems[0]) {
           if (
             contextItems[0].status === "\nBackground command completed" ||
-            (contextItems[0].status &&
-              contextItems[0].status.includes("Background command"))
+            contextItems[0].status?.includes("Background command")
           ) {
             foundCompletionMessage = true;
             break;
