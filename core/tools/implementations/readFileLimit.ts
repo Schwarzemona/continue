@@ -9,8 +9,7 @@ export async function throwIfFileExceedsReadTokenLimit(
 ) {
   if (model) {
     const tokens = await countTokensAsync(content, model.title);
-    // 読み取りは窓の 1/10 まで。自動圧縮の閾値(0.9)に対し、1 回の読みで逼迫させない上限
-    const tokenLimit = model.contextLength / 10;
+    const tokenLimit = model.contextLength / 32;
     if (tokens > tokenLimit) {
       throw new ContinueError(
         ContinueErrorReason.FileTooLarge,
