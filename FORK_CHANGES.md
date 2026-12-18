@@ -970,7 +970,6 @@ worktree-config.yaml
 ## 追加したファイル
 
 ```text
-.continue/mcpServers/new-mcp-server.yaml
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
@@ -1650,6 +1649,8 @@ gui/.continueignore
 gui/eslint.config.mjs
 gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
+gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts
+gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.ts
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
@@ -1982,7 +1983,6 @@ sync/src/utils/
 JSON・Markdown・設定ファイルなどはこの一覧による通知で代替しています。
 
 ```text
-.continue/mcpServers/new-mcp-server.yaml
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md

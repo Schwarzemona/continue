@@ -24,6 +24,7 @@ import { exitEdit } from "../../../../redux/thunks/edit";
 import { getFontSize } from "../../../../util";
 import { CodeBlock } from "../extensions/CodeBlock/CodeBlock";
 import { Mention } from "../extensions/Mention";
+import { PlainTextPaste } from "../extensions/PlainTextPaste";
 import { PromptBlock } from "../extensions/Prompt/PromptBlock";
 import { SlashCommand } from "../extensions/SlashCommand";
 import type { TipTapEditorProps } from "../TipTapEditor";
@@ -373,6 +374,7 @@ export function createEditorConfig(options: {
       }),
       PromptBlock,
       CodeBlock,
+      PlainTextPaste,
     ],
     editorProps: {
       attributes: {

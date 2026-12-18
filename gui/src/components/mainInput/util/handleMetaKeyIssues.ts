@@ -2,6 +2,7 @@
 import type { Editor } from "@tiptap/react";
 import type { KeyboardEvent } from "react";
 import { isWebEnvironment } from "../../../util";
+import { insertPlainText } from "../TipTapEditor/extensions/PlainTextPaste";
 
 const isWebEnv = isWebEnvironment();
 
@@ -54,9 +55,15 @@ export const handleCopyOperation = async (text: string) => {
 
 export const handlePasteOperation = async (editor: Editor) => {
   if (isWebEnv) {
+    // Plain-text-only paste: insert the clipboard text verbatim, converting
+    // newlines into paragraphs (mirrors the PlainTextPaste editor extension).
     const clipboardText = await navigator.clipboard.readText();
-    editor.commands.insertContent(clipboardText);
+    if (clipboardText) {
+      insertPlainText(editor.view, clipboardText);
+    }
   } else {
+    // The resulting paste event is intercepted by the PlainTextPaste
+    // extension, which inserts text/plain only.
     document.execCommand("paste");
   }
 };
