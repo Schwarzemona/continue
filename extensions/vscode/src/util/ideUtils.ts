@@ -296,14 +296,18 @@ export class VsCodeIdeUtils {
       .map((tab) => (tab.input as vscode.TabInputText).uri);
   }
 
-  saveFile(uri: vscode.Uri) {
-    vscode.window.visibleTextEditors
+  async saveFile(uri: vscode.Uri): Promise<void> {
+    const saves = vscode.window.visibleTextEditors
       .filter((editor) => this.documentIsCode(editor.document.uri))
-      .forEach((editor) => {
-        if (URI.equal(editor.document.uri.toString(), uri.toString())) {
-          editor.document.save();
-        }
-      });
+      .filter((editor) =>
+        URI.equal(editor.document.uri.toString(), uri.toString()),
+      )
+      .map((editor) => Promise.resolve(editor.document.save()));
+    // Await the save (including any formatter running on save) so callers can
+    // treat completion as "content is persisted". Without this, the returned
+    // promise resolves at save-request time and the agent turn can advance
+    // before slow formatters finish.
+    await Promise.all(saves);
   }
 
   async readRangeInFile(uri: vscode.Uri, range: vscode.Range): Promise<string> {
