@@ -38,37 +38,39 @@ export const streamEditThunk = createAsyncThunk<
   "edit/streamResponse",
   async ({ editorState, codeToEdit }, { dispatch, extra, getState }) => {
     await dispatch(
-      streamThunkWrapper(async () => {
-        dispatch(setActive());
+      streamThunkWrapper({
+        runStream: async () => {
+          dispatch(setActive());
 
-        const { selectedContextItems, content } = await resolveEditorContent({
-          editorState,
-          modifiers: {
-            noContext: true,
-            useCodebase: false,
-          },
-          ideMessenger: extra.ideMessenger,
-          defaultContextProviders: [],
-          availableSlashCommands: [],
-          dispatch,
-          getState,
-        });
+          const { selectedContextItems, content } = await resolveEditorContent({
+            editorState,
+            modifiers: {
+              noContext: true,
+              useCodebase: false,
+            },
+            ideMessenger: extra.ideMessenger,
+            defaultContextProviders: [],
+            availableSlashCommands: [],
+            dispatch,
+            getState,
+          });
 
-        const prompt = [
-          ...selectedContextItems.map((item) => item.content),
-          stripImages(content),
-        ].join("\n\n");
+          const prompt = [
+            ...selectedContextItems.map((item) => item.content),
+            stripImages(content),
+          ].join("\n\n");
 
-        const response = await extra.ideMessenger.request("edit/sendPrompt", {
-          prompt,
-          range: codeToEdit[0] as RangeInFileWithContents,
-        });
+          const response = await extra.ideMessenger.request("edit/sendPrompt", {
+            prompt,
+            range: codeToEdit[0] as RangeInFileWithContents,
+          });
 
-        dispatch(setInactive());
+          dispatch(setInactive());
 
-        if (response.status === "error") {
-          throw new Error(response.error);
-        }
+          if (response.status === "error") {
+            throw new Error(response.error);
+          }
+        },
       }),
     );
   },

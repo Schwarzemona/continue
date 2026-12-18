@@ -664,7 +664,7 @@ describe("streamResponseThunk - tool calls", () => {
       {
         type: "chat/streamWrapper/pending",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "pending",
         },
@@ -896,7 +896,7 @@ describe("streamResponseThunk - tool calls", () => {
       {
         type: "chat/streamWrapper/fulfilled",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "fulfilled",
         },
@@ -1218,7 +1218,7 @@ describe("streamResponseThunk - tool calls", () => {
       {
         type: "chat/streamWrapper/pending",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "pending",
         },
@@ -1450,7 +1450,7 @@ describe("streamResponseThunk - tool calls", () => {
       {
         type: "chat/streamWrapper/fulfilled",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "fulfilled",
         },
@@ -1504,6 +1504,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/updateToolCallOutput",
         payload: {
           toolCallId: "tool-approval-flow-1",
+          mcpUiState: undefined,
           contextItems: [
             {
               name: "Search Results",
@@ -1535,7 +1536,7 @@ describe("streamResponseThunk - tool calls", () => {
       {
         type: "chat/streamWrapper/pending",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "pending",
         },
@@ -1627,7 +1628,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/pending",
         meta: {
           arg: {
-            generateTitle: true,
+            generateTitle: false,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -1700,7 +1701,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/fulfilled",
         meta: {
           arg: {
-            generateTitle: true,
+            generateTitle: false,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -1711,7 +1712,7 @@ describe("streamResponseThunk - tool calls", () => {
       {
         type: "chat/streamWrapper/fulfilled",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "fulfilled",
         },

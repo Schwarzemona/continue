@@ -116,7 +116,7 @@ describe("streamResponseThunk", () => {
       {
         type: "chat/streamWrapper/pending",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "pending",
         },
@@ -169,7 +169,7 @@ describe("streamResponseThunk", () => {
       {
         type: "chat/streamWrapper/fulfilled",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "fulfilled",
         },
@@ -274,7 +274,7 @@ describe("streamResponseThunk", () => {
       {
         type: "chat/streamWrapper/pending",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "pending",
         },
@@ -456,7 +456,7 @@ describe("streamResponseThunk", () => {
       {
         type: "chat/streamWrapper/fulfilled",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "fulfilled",
         },
@@ -616,7 +616,7 @@ describe("streamResponseThunk", () => {
       {
         type: "chat/streamWrapper/pending",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "pending",
         },
@@ -757,7 +757,7 @@ describe("streamResponseThunk", () => {
       {
         type: "chat/streamWrapper/fulfilled",
         meta: {
-          arg: expect.any(Function),
+          arg: expect.objectContaining({ runStream: expect.any(Function) }),
           requestId: expect.any(String),
           requestStatus: "fulfilled",
         },
