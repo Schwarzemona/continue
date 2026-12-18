@@ -187,3 +187,5 @@ keys
 .continue/knowledge/
 .continue/logs/
 .continue/themes/
+.continue/tmp/
+.continue/scripts/
