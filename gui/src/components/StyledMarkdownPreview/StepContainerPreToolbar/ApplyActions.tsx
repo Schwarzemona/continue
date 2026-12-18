@@ -31,6 +31,21 @@ export function ApplyActions(props: ApplyActionsProps) {
         </div>
       );
     case "done":
+      // When manual apply is disabled (e.g. auto-approved edit tools), do not
+      // show accept/reject buttons. The apply is already progressing toward
+      // its post-save "closed", so keep showing the in-progress state instead
+      // of a manual decision window.
+      if (props.disableManualApply) {
+        return (
+          <div className="bg-badge flex items-center rounded pr-1 pl-2 select-none">
+            <span className="text-lightgray inline-flex items-center gap-2 text-center">
+              適用中
+              <Spinner />
+            </span>
+          </div>
+        );
+      }
+
       return (
         <div className="bg-badge flex items-center rounded select-none sm:gap-1 md:px-1.5">
           <span className="text-lightgray flex items-center text-center max-md:hidden">
