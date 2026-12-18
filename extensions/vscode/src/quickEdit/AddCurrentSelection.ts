@@ -37,7 +37,7 @@ export async function addCurrentSelectionToEdit({
 
   const startFromCharZero = editor.selection.start.with(undefined, 0);
   const document = editor.document;
-  let lastLine, lastChar;
+  let lastLine;
   // If the user selected onto a trailing line but didn't actually include any characters in it
   // they don't want to include that line, so trim it off.
   if (editor.selection.end.character === 0) {
@@ -51,7 +51,7 @@ export async function addCurrentSelectionToEdit({
   } else {
     lastLine = editor.selection.end.line;
   }
-  lastChar = document.lineAt(lastLine).range.end.character;
+  const lastChar = document.lineAt(lastLine).range.end.character;
   const endAtCharLast = new vscode.Position(lastLine, lastChar);
   const range =
     args?.range ?? new vscode.Range(startFromCharZero, endAtCharLast);

@@ -7,11 +7,11 @@ export type Platform = "mac" | "linux" | "windows" | "unknown";
 
 export function getPlatform(): Platform {
   const platform = window.navigator.platform.toUpperCase();
-  if (platform.indexOf("MAC") >= 0) {
+  if (platform.includes("MAC")) {
     return "mac";
-  } else if (platform.indexOf("LINUX") >= 0) {
+  } else if (platform.includes("LINUX")) {
     return "linux";
-  } else if (platform.indexOf("WIN") >= 0) {
+  } else if (platform.includes("WIN")) {
     return "windows";
   } else {
     return "unknown";
@@ -59,7 +59,7 @@ export function fontSize(n: number): string {
 export function isWebEnvironment(): boolean {
   return (
     typeof window !== "undefined" &&
-    window.navigator?.userAgent.indexOf("Electron") === -1
+    !window.navigator?.userAgent.includes("Electron")
   );
 }
 

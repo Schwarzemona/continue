@@ -36,7 +36,20 @@ export default defineConfig(
       "@typescript-eslint/no-meaningless-void-operator": "error",
       "@typescript-eslint/prefer-reduce-type-parameter": "error",
       "no-var": "error",
+      "prefer-const": "error",
+      "@typescript-eslint/prefer-includes": "error",
       "@typescript-eslint/prefer-function-type": "error",
+    },
+  },
+  {
+    files: ["src/webviewProtocol.ts"],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // `disposable` / `timeout` は cleanup クロージャから参照され、宣言後に代入する。
+      // `const` へ直代入すると TDZ で参照できず、`let` が正しい。
+      "prefer-const": "off",
     },
   },
   {

@@ -132,7 +132,9 @@ export function looksLikeLiteralSearch(query: string): boolean {
     hasCharacterClasses = brackets.some((bracket) => {
       const inside = bracket.slice(1, -1); // Remove [ ]
       // Character class indicators: ranges (a-z), multiple chars, negation (^)
-      return /-/.test(inside) || inside.length > 1 || inside.startsWith("^");
+      return (
+        inside.includes("-") || inside.length > 1 || inside.startsWith("^")
+      );
     });
   }
 

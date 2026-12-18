@@ -195,7 +195,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
   }
 
   async run(diffLineGenerator: AsyncGenerator<DiffLine>) {
-    let diffLines = [];
+    const diffLines = [];
 
     try {
       // As an indicator of loading

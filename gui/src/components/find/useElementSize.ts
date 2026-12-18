@@ -29,11 +29,9 @@ export const useElementSize = (
   // Debounced update function
   const debouncedSetSize = useCallback(
     (measurements: Omit<ElementSize, "isResizing">) => {
-      let timeoutId: NodeJS.Timeout;
-
       setSize((prev) => ({ ...prev, isResizing: true }));
 
-      timeoutId = setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         setSize({
           ...measurements,
           isResizing: false,

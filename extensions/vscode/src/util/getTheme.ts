@@ -164,7 +164,7 @@ export function getTheme() {
       return undefined;
     }
 
-    let convertedTheme: { base: string; include?: string } & Record<
+    const convertedTheme: { base: string; include?: string } & Record<
       string,
       any
     > = convertTheme(parsed);

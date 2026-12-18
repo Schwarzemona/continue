@@ -92,13 +92,12 @@ class DiscordContextProvider extends BaseContextProvider {
   ): Promise<ContextItem[]> {
     const channels = await this.fetchChannels(extras.fetch);
 
-    let channelId: string;
     // Find the channel by ID or name in the query string. If not found, use the first channel
     const selectedChannel = channels.find(
       (channel) => channel.id === query || channel.name === query,
     );
 
-    channelId = selectedChannel ? selectedChannel.id : channels[0].id;
+    const channelId = selectedChannel ? selectedChannel.id : channels[0].id;
 
     const parts = [
       "# Discord チャンネルのメッセージ",

@@ -1026,8 +1026,9 @@ export abstract class BaseLLM implements ILLM {
     // Use effectiveTools for the rest of this method
     const optionsWithOverrides = { ...options, tools: effectiveTools };
 
-    let { completionOptions, logEnabled } =
-      this._parseCompletionOptions(optionsWithOverrides);
+    const parsed = this._parseCompletionOptions(optionsWithOverrides);
+    let { completionOptions } = parsed;
+    const { logEnabled } = parsed;
     const interaction = logEnabled
       ? this.logger?.createInteractionLog()
       : undefined;

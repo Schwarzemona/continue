@@ -70,7 +70,7 @@ function autodetectTemplateType(model: string): TemplateType | undefined {
   }
 
   // Claude は Messages APIで送信され整形不要
-  if (/claude/.test(lower)) {
+  if (lower.includes("claude")) {
     return "none";
   }
 

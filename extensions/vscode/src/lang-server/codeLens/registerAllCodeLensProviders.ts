@@ -15,10 +15,10 @@ const { registerCodeLensProvider } = vscode.languages;
 
 export let verticalPerLineCodeLensProvider: vscode.Disposable | undefined =
   undefined;
-let diffsCodeLensDisposable: vscode.Disposable | undefined = undefined;
+const diffsCodeLensDisposable: vscode.Disposable | undefined = undefined;
 let suggestionsCodeLensDisposable: vscode.Disposable | undefined = undefined;
-let configPyCodeLensDisposable: vscode.Disposable | undefined = undefined;
-let tutorialCodeLensDisposable: vscode.Disposable | undefined = undefined;
+const configPyCodeLensDisposable: vscode.Disposable | undefined = undefined;
+const tutorialCodeLensDisposable: vscode.Disposable | undefined = undefined;
 let quickActionsCodeLensDisposable: vscode.Disposable | undefined = undefined;
 let configJsonConverterCodeLensDisposable: vscode.Disposable | undefined =
   undefined;

@@ -225,7 +225,7 @@ export class VerticalDiffManager {
     vscode.commands.executeCommand("setContext", "continue.diffVisible", true);
 
     // Get the current editor fileUri/range
-    let editor = vscode.window.activeTextEditor;
+    const editor = vscode.window.activeTextEditor;
     if (!editor) {
       return;
     }
@@ -391,7 +391,7 @@ export class VerticalDiffManager {
       true,
     );
 
-    let editor = vscode.window.activeTextEditor;
+    const editor = vscode.window.activeTextEditor;
 
     if (!editor) {
       return undefined;
@@ -416,12 +416,12 @@ export class VerticalDiffManager {
       if (quickEdit) {
         // Previous diff was a quickEdit
         // Check if user has highlighted a range
-        let rangeBool =
+        const rangeBool =
           startLine !== endLine ||
           editor.selection.start.character !== editor.selection.end.character;
 
         // Check if the range is different from the previous range
-        let newRangeBool =
+        const newRangeBool =
           startLine !== existingHandler.range.start.line ||
           endLine !== existingHandler.range.end.line;
 

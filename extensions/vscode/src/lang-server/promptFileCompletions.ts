@@ -104,7 +104,7 @@ function registerPromptFilesCompletionProvider(
   fileSearch: FileSearch,
   ide: IDE,
 ) {
-  let provider = vscode.languages.registerCompletionItemProvider(
+  const provider = vscode.languages.registerCompletionItemProvider(
     "promptLanguage",
     new PromptFilesCompletionItemProvider(fileSearch, ide),
     "@", // Trigger completion when '@' is typed

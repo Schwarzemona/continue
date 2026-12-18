@@ -121,7 +121,7 @@ export class ContinueConsoleWebviewViewProvider
       this._completedInteractions.length + this._currentInteractions.size >
         MAX_INTERACTIONS
     ) {
-      let toRemove = this._completedInteractions.shift();
+      const toRemove = this._completedInteractions.shift();
       void this._webview?.postMessage({
         type: "remove",
         uuid: this._currentUuid,
@@ -131,7 +131,7 @@ export class ContinueConsoleWebviewViewProvider
   }
 
   private getAllItems() {
-    let items = this._completedInteractions.flat();
+    const items = this._completedInteractions.flat();
 
     for (const interactionItems of this._currentInteractions.values()) {
       items.push(...interactionItems);

@@ -749,7 +749,7 @@ const getCommandsMap: (
 
       // Full screen not open - open it
       // Create the full screen panel
-      let panel = vscode.window.createWebviewPanel(
+      const panel = vscode.window.createWebviewPanel(
         "schwarzemona.continueGUIView",
         "Continue",
         vscode.ViewColumn.One,

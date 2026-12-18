@@ -299,7 +299,7 @@ export class VsCodeExtension {
     // Handle uri events
     this.uriHandler.event((uri) => {
       const queryParams = new URLSearchParams(uri.query);
-      let profileId = queryParams.get("profile_id");
+      const profileId = queryParams.get("profile_id");
 
       this.core.invoke("config/refreshProfiles", {
         reason: "VS Code deep link",
@@ -553,7 +553,7 @@ export class VsCodeExtension {
     });
 
     // initializes openedFileLruCache with files that are already open when the extension is activated
-    let initialOpenedFilePaths = this.ideUtils
+    const initialOpenedFilePaths = this.ideUtils
       .getOpenFiles()
       .map((uri) => uri.toString());
     this.core.invoke("files/opened", { uris: initialOpenedFilePaths });

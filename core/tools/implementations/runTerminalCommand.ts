@@ -75,7 +75,7 @@ function getDecodedOutput(data: Buffer): string {
   if (process.platform === "win32") {
     try {
       let out = iconv.decode(data, "utf-8");
-      if (/�/.test(out)) {
+      if (out.includes("�")) {
         out = iconv.decode(data, "gbk");
       }
       return out;
@@ -551,7 +551,6 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           const output = await new Promise<{ stdout: string; stderr: string }>(
             (resolve, reject) => {
               let timedOut = false;
-              let timeoutId: ReturnType<typeof setTimeout> | undefined;
               let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
               const childProc = childProcess.spawn(
@@ -578,7 +577,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                 childProc.exitCode === null && childProc.signalCode === null;
 
               // Set up timeout
-              timeoutId = setTimeout(() => {
+              const timeoutHandle = setTimeout(() => {
                 if (isRunning()) {
                   timedOut = true;
                   stderr += timeoutMsg;
@@ -599,8 +598,8 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
 
               childProc.on("close", (code, signal) => {
                 // Clear outer timeout
-                if (timeoutId) {
-                  clearTimeout(timeoutId);
+                if (timeoutHandle) {
+                  clearTimeout(timeoutHandle);
                 }
 
                 // Clear inner SIGKILL timeout if process exits before grace period
@@ -634,8 +633,8 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
 
               childProc.on("error", (error) => {
                 // Clear timeout on error
-                if (timeoutId) {
-                  clearTimeout(timeoutId);
+                if (timeoutHandle) {
+                  clearTimeout(timeoutHandle);
                 }
 
                 // Clear SIGKILL timeout to prevent delayed kill after rejection
