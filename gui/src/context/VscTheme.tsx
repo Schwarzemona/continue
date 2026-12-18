@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createContext, useContext, useState } from "react";
 import { useWebviewListener } from "../hooks/useWebviewListener";
 import { parseHexColor } from "../styles/utils";
@@ -56,7 +57,7 @@ const hljsToTextMate: Record<string, string[]> = {
 function constructTheme(
   tmTheme: typeof window.fullColorTheme,
 ): Record<string, string> {
-  const rules = tmTheme?.["rules"] || [];
+  const rules = tmTheme?.rules || [];
 
   const tokenToForeground: Record<string, string> = {};
   rules.forEach(({ token, foreground }) => {

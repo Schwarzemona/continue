@@ -24,9 +24,9 @@ export function OnboardingProvidersTab({
   );
 
   const providerConfigs = [
-    providers["openai"],
-    providers["anthropic"],
-    providers["gemini"],
+    providers.openai,
+    providers.anthropic,
+    providers.gemini,
   ];
 
   const handleFormSubmit = () => {

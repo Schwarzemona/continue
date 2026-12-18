@@ -38,7 +38,7 @@ export function markProcessAsRunning(
     toolCallId: string;
     contextItems: any[];
   }) => void,
-  currentOutput: string = "",
+  currentOutput = "",
 ): void {
   processTerminalForegroundStates.set(toolCallId, {
     process,

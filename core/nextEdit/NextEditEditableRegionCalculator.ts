@@ -704,7 +704,7 @@ function compareAsts(oldAst: Tree, newAst: Tree) {
   function traverse(
     oldNode: SyntaxNode | null,
     newNode: SyntaxNode | null,
-    depth: number = 0,
+    depth = 0,
   ) {
     if (!oldNode && !newNode) return;
 

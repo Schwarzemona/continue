@@ -10,7 +10,7 @@ import type { IMessenger } from "../protocol/messenger";
 
 // The amount of time before a process is declared
 // a zombie after executing .kill()
-const ttsKillTimeout: number = 5000;
+const ttsKillTimeout = 5000;
 
 /**
  * Cleans a message text to safely be used in 'exec' context on host.

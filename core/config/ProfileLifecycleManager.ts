@@ -59,7 +59,7 @@ export class ProfileLifecycleManager {
 
   async loadConfig(
     additionalContextProviders: IContextProvider[],
-    forceReload: boolean = false,
+    forceReload = false,
   ): Promise<ConfigResult<ContinueConfig>> {
     // If we already have a config, return it
     if (!forceReload) {

@@ -631,7 +631,7 @@ export async function* stopAtRepeatingLines(
  */
 export async function* logLines(
   lines: LineStream,
-  prefix: string = "STREAMED LINES",
+  prefix = "STREAMED LINES",
 ): LineStream {
   const linesToLog = [];
   for await (const line of lines) {

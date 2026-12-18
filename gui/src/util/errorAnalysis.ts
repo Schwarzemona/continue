@@ -75,9 +75,9 @@ export function analyzeError(
     error &&
     (error instanceof Error || typeof error === "object") &&
     "message" in error &&
-    typeof error["message"] === "string"
+    typeof error.message === "string"
   ) {
-    message = error["message"];
+    message = error.message;
     const parts = message?.split(" ") ?? [];
 
     // Handle single word case (like "404")

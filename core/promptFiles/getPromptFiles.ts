@@ -36,7 +36,7 @@ export async function getPromptFilesFromDir(
 export async function getAllPromptFiles(
   ide: IDE,
   overridePromptFolder?: string,
-  checkV1DefaultFolder: boolean = false,
+  checkV1DefaultFolder = false,
 ): Promise<{ path: string; content: string }[]> {
   const workspaceDirs = await ide.getWorkspaceDirs();
   let promptFiles: { path: string; content: string }[] = [];

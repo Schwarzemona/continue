@@ -19,7 +19,7 @@ import { tagToString } from "../utils.js";
 import { chunkDocument, shouldChunk } from "./chunk.js";
 
 export class ChunkCodebaseIndex implements CodebaseIndex {
-  relativeExpectedTime: number = 1;
+  relativeExpectedTime = 1;
   static artifactId = "chunks";
   artifactId: string = ChunkCodebaseIndex.artifactId;
 

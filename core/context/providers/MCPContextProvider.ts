@@ -25,9 +25,9 @@ class MCPContextProvider extends BaseContextProvider {
   };
   override get description(): ContextProviderDescription {
     return {
-      title: `${MCPContextProvider.description.title}-${this.options["mcpId"]}`,
-      displayTitle: this.options["serverName"]
-        ? `${this.options["serverName"]} のリソース`
+      title: `${MCPContextProvider.description.title}-${this.options.mcpId}`,
+      displayTitle: this.options.serverName
+        ? `${this.options.serverName} のリソース`
         : "MCP",
       renderInlineAs: "",
       description: "MCP リソース",

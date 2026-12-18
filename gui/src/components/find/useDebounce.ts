@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useEffect, useRef, useState } from "react";
 
-export function useDebounceValue<T>(value: T, delay: number = 500): T {
+export function useDebounceValue<T>(value: T, delay = 500): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
 
   useEffect(() => {

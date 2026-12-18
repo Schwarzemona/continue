@@ -9,7 +9,7 @@ export class Battery implements Disposable {
   private updateTimeout: NodeJS.Timeout | undefined;
   private readonly onChangeACEmitter = new EventEmitter<boolean>();
   private readonly onChangeLevelEmitter = new EventEmitter<number>();
-  private acConnected: boolean = true;
+  private acConnected = true;
   private level = 100;
   private readonly batteryStatsPromise = si.battery();
 

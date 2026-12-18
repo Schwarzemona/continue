@@ -146,7 +146,7 @@ function findTypeIdentifiers(node: SyntaxNode): SyntaxNode[] {
 async function crawlTypes(
   rif: RangeInFile | RangeInFileWithContents,
   ide: IDE,
-  depth: number = 1,
+  depth = 1,
   results: RangeInFileWithContents[] = [],
   searchedLabels: Set<string> = new Set(),
 ): Promise<RangeInFileWithContents[]> {

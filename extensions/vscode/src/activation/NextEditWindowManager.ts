@@ -117,7 +117,7 @@ export class NextEditWindowManager {
   private currentDecoration: vscode.TextEditorDecorationType | null = null;
   // A short-lived checker to determine if the cursor moved because of us accepting the next edit, or not.
   // Distinguishing the two is necessary to determine if we should log it as an accepted or rejected.
-  private accepted: boolean = false;
+  private accepted = false;
   // Track which editor has the active decoration
   private activeEditor: vscode.TextEditor | null = null;
   // Store the current tooltip text for accepting
@@ -126,8 +126,8 @@ export class NextEditWindowManager {
   private loggingService: NextEditLoggingService;
   private mostRecentCompletionId: string | null = null;
   // Helps us skip redundant calculations. No need for cleanup because this always gets reassigned with new values at showNextEditWindow, and we don't reuse windows.
-  private editableRegionStartLine: number = 0;
-  private editableRegionEndLine: number = 0;
+  private editableRegionStartLine = 0;
+  private editableRegionEndLine = 0;
 
   // State tracking for key reservation.
   // By default it is set to free, and is only set to reserved when the transition is done.
@@ -141,7 +141,7 @@ export class NextEditWindowManager {
 
   private finalCursorPos: vscode.Position | null = null;
 
-  private isLineDelete: boolean = false;
+  private isLineDelete = false;
 
   private context: vscode.ExtensionContext | null = null;
 

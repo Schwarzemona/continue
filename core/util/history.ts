@@ -12,7 +12,7 @@ import {
 } from "./paths.js";
 function safeParseArray<T>(
   value: string,
-  errorMessage: string = "Error parsing array",
+  errorMessage = "Error parsing array",
 ): T[] | undefined {
   try {
     return JSON.parse(value) as T[];

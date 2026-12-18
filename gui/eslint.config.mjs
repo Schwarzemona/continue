@@ -57,7 +57,27 @@ export default defineConfig(
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
       "@typescript-eslint/prefer-optional-chain": "error",
+      "@typescript-eslint/no-inferrable-types": "error",
+      "@typescript-eslint/dot-notation": "error",
       "no-barrel-files/no-barrel-files": "error",
+    },
+  },
+  {
+    files: [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "**/*.spec.ts",
+      "**/*.spec.tsx",
+      "**/*.vitest.ts",
+    ],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // テストは private メンバーへ括弧表記でアクセスする（TS の private 検査は括弧
+      // アクセスを通し、dot 表記は通さない）。dot-notation の autofix はそれを dot
+      // 表記へ変えて型エラーにする。
+      "@typescript-eslint/dot-notation": "off",
     },
   },
   {

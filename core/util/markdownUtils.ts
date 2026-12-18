@@ -41,8 +41,8 @@ export function isMarkdownFile(filepath?: string): boolean {
 export class MarkdownBlockStateTracker {
   protected trimmedLines: string[];
   protected bareBacktickPositions: number[];
-  private markdownNestCount: number = 0;
-  private lastProcessedIndex: number = -1;
+  private markdownNestCount = 0;
+  private lastProcessedIndex = -1;
 
   constructor(allLines: string[]) {
     this.trimmedLines = allLines.map((l) => l.trim());

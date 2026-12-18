@@ -25,7 +25,7 @@ export interface RetrieveConfig {
 }
 
 export class FullTextSearchCodebaseIndex implements CodebaseIndex {
-  relativeExpectedTime: number = 0.2;
+  relativeExpectedTime = 0.2;
   static artifactId = "sqliteFts";
   artifactId: string = FullTextSearchCodebaseIndex.artifactId;
   pathWeightMultiplier = 10.0;

@@ -125,6 +125,7 @@ core/autocomplete/context/static-context/StaticContextService.ts
 core/autocomplete/context/static-context/tree-sitter-utils.ts
 core/autocomplete/context/static-context/types.ts
 core/autocomplete/filtering/BracketMatchingService.ts
+core/autocomplete/filtering/streamTransforms/charStream.ts
 core/autocomplete/filtering/streamTransforms/filterCodeBlock.ts
 core/autocomplete/filtering/streamTransforms/filterCodeBlock.vitest.ts
 core/autocomplete/filtering/streamTransforms/lineStream.ts
@@ -160,6 +161,7 @@ core/commands/slash/built-in-legacy/cmd.ts
 core/commands/slash/built-in-legacy/commit.ts
 core/commands/slash/built-in-legacy/http.ts
 core/commands/slash/built-in-legacy/index.ts
+core/commands/slash/built-in-legacy/onboard.ts
 core/commands/slash/built-in-legacy/review.ts
 core/commands/slash/built-in-legacy/share.ts
 core/commands/slash/customSlashCommand.ts
@@ -276,6 +278,7 @@ core/edit/lazy/unifiedDiffApply.ts
 core/edit/recursiveStream.ts
 core/edit/searchAndReplace/findAndReplaceUtils.ts
 core/edit/searchAndReplace/findAndReplaceUtils.vitest.ts
+core/edit/searchAndReplace/findSearchMatch.ts
 core/edit/searchAndReplace/multiEdit.vitest.ts
 core/edit/searchAndReplace/multiEditValidation.ts
 core/edit/searchAndReplace/performReplace.ts
@@ -634,6 +637,7 @@ gui/src/components/dialogs/index.tsx
 gui/src/components/DropdownButton.tsx
 gui/src/components/find/FindWidget.tsx
 gui/src/components/find/findWidgetSearch.ts
+gui/src/components/find/useDebounce.ts
 gui/src/components/find/useElementSize.ts
 gui/src/components/gui/Alert.tsx
 gui/src/components/gui/CopyIconButton.tsx
@@ -755,6 +759,7 @@ gui/src/context/IdeMessenger.tsx
 gui/src/context/LocalStorage.tsx
 gui/src/context/MockIdeMessenger.ts
 gui/src/context/SubmenuContextProviders.tsx
+gui/src/context/VscTheme.tsx
 gui/src/forms/AddModelForm.tsx
 gui/src/hooks/ParallelListeners.tsx
 gui/src/hooks/useArrayState.ts

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import ignore from "ignore";
 
 import type { FileType, IDE, SlashCommand } from "../../..";
@@ -95,7 +96,7 @@ async function gatherProjectContext(
   ide: IDE,
 ): Promise<string> {
   let context = "";
-  async function exploreDirectory(dir: string, currentDepth: number = 0) {
+  async function exploreDirectory(dir: string, currentDepth = 0) {
     if (currentDepth > MAX_EXPLORE_DEPTH) {
       return;
     }

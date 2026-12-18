@@ -38,7 +38,7 @@ export class ConfigHandler {
     return this.profiles.map((p) => p.profileDescription);
   }
   currentProfile: ProfileLifecycleManager | null;
-  totalConfigReloads: number = 0;
+  totalConfigReloads = 0;
 
   public isInitialized: Promise<void>;
   private initter: EventEmitter;

@@ -5,7 +5,7 @@ import { GeneratorReuseManager } from "./GeneratorReuseManager";
 
 function createMockGenerator(
   data: string[],
-  delay: number = 0,
+  delay = 0,
 ): (abortSignal: AbortSignal) => AsyncGenerator<string> {
   const mockGenerator = async function* () {
     for (const chunk of data) {

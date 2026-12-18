@@ -11,7 +11,7 @@ import type { IndexTag, IndexingProgressUpdate } from "../index.js";
  * It maintains a SQLite database of all file/tag pairs
  */
 export class TestCodebaseIndex implements CodebaseIndex {
-  relativeExpectedTime: number = 0.1;
+  relativeExpectedTime = 0.1;
   artifactId = "__test__";
 
   private static async _createTables(db: DatabaseConnection) {

@@ -43,7 +43,7 @@ type ChunkMap = Map<string, ItemWithChunks>;
 export class LanceDbIndex implements CodebaseIndex {
   private static lance: typeof LanceType | null = null;
 
-  relativeExpectedTime: number = 13;
+  relativeExpectedTime = 13;
   get artifactId(): string {
     return `vectordb::${this.embeddingsProvider?.embeddingId}`;
   }

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Represents a basic match result with start and end character positions
  */
@@ -224,7 +225,7 @@ function jaroWinklerSimilarity(
 function findFuzzyMatch(
   fileContent: string,
   searchContent: string,
-  threshold: number = 0.9,
+  threshold = 0.9,
 ): BasicMatchResult | null {
   const searchLines = searchContent.split("\n");
   const fileLines = fileContent.split("\n");

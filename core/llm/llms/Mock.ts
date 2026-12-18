@@ -10,7 +10,7 @@ type MockMessage =
   ChatMessage | "REPEAT_LAST_MSG" | "REPEAT_SYSTEM_MSG" | "ERROR";
 
 class MockLLM extends BaseLLM {
-  public completion: string = "Test Completion";
+  public completion = "Test Completion";
   public chatStreams: MockMessage[][] | undefined;
   static providerName = "mock";
 

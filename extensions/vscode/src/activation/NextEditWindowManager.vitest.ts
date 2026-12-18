@@ -55,9 +55,9 @@ vi.mock("vscode", () => ({
     ClosedClosed: 1,
   },
   MarkdownString: class {
-    value: string = "";
-    isTrusted: boolean = false;
-    supportHtml: boolean = false;
+    value = "";
+    isTrusted = false;
+    supportHtml = false;
     constructor(value: string) {
       this.value = value;
     }

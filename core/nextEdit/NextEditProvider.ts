@@ -65,7 +65,7 @@ export class NextEditProvider {
   private contextRetrievalService: ContextRetrievalService;
   private endpointType: "default" | "fineTuned";
   private diffContext: string[] = [];
-  private autocompleteContext: string = "";
+  private autocompleteContext = "";
   private promptMetadata: PromptMetadata | null = null;
   private currentEditChainId: string | null = null;
   private previousRequest: AutocompleteInput | null = null;

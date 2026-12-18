@@ -48,10 +48,10 @@ type DataUri = string;
 
 export class CodeRenderer {
   private static instance: CodeRenderer;
-  private currentTheme: string = "dark-plus";
-  private editorBackground: string = "#000000";
-  private editorForeground: string = "#FFFFFF";
-  private editorLineHighlight: string = "#000000";
+  private currentTheme = "dark-plus";
+  private editorBackground = "#000000";
+  private editorForeground = "#FFFFFF";
+  private editorLineHighlight = "#000000";
   private highlighter: Highlighter | null = null;
 
   private constructor() {}
@@ -163,7 +163,7 @@ export class CodeRenderer {
 
   async highlightCode(
     code: string,
-    language: string = "javascript",
+    language = "javascript",
     currLineOffsetFromTop: number,
     newDiffLines: DiffLine[],
   ): Promise<string> {
@@ -219,7 +219,7 @@ export class CodeRenderer {
 
   async convertToSVG(
     code: string,
-    language: string = "javascript",
+    language = "javascript",
     options: ConversionOptions,
     currLineOffsetFromTop: number,
     newDiffLines: DiffLine[],
@@ -408,7 +408,7 @@ export class CodeRenderer {
 
   async getDataUri(
     code: string,
-    language: string = "javascript",
+    language = "javascript",
     options: ConversionOptions,
     currLineOffsetFromTop: number,
     newDiffLines: DiffLine[],

@@ -33,7 +33,7 @@ import { tagToString } from "./utils";
 type SnippetChunk = ChunkWithoutID & { title: string; signature: string };
 
 export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
-  relativeExpectedTime: number = 1;
+  relativeExpectedTime = 1;
   static artifactId = "codeSnippets";
   artifactId: string = CodeSnippetsCodebaseIndex.artifactId;
 
@@ -397,10 +397,10 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
 
   static async getPathsAndSignatures(
     workspaceDirs: string[],
-    uriOffset: number = 0,
-    uriBatchSize: number = 100,
-    snippetOffset: number = 0,
-    snippetBatchSize: number = 100,
+    uriOffset = 0,
+    uriBatchSize = 100,
+    snippetOffset = 0,
+    snippetBatchSize = 100,
   ): Promise<{
     groupedByUri: { [path: string]: string[] };
     hasMoreSnippets: boolean;

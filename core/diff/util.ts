@@ -100,7 +100,7 @@ export function matchLine(
  */
 export async function* streamLines(
   streamCompletion: AsyncGenerator<string | ChatMessage>,
-  log: boolean = false,
+  log = false,
 ): LineStream {
   const allLines = [];
 

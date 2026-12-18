@@ -65,8 +65,8 @@ export class ContinueCompletionProvider
   public recentlyVisitedRanges: RecentlyVisitedRangesService;
   public recentlyEditedTracker: RecentlyEditedTracker;
 
-  private isNextEditActive: boolean = false;
-  private usingFullFileDiff: boolean = true;
+  private isNextEditActive = false;
+  private usingFullFileDiff = true;
 
   public activateNextEdit() {
     this.isNextEditActive = true;

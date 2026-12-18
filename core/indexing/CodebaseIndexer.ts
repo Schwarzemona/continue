@@ -88,7 +88,7 @@ export class CodebaseIndexer {
     private readonly configHandler: ConfigHandler,
     protected readonly ide: IDE,
     private readonly messenger?: IMessenger<ToCoreProtocol, FromCoreProtocol>,
-    initialPaused: boolean = false,
+    initialPaused = false,
   ) {
     this.codebaseIndexingState = {
       status: "loading",
@@ -491,7 +491,7 @@ export class CodebaseIndexer {
 
   private errorToProgressUpdate(err: Error): IndexingProgressUpdate {
     const cause = getRootCause(err);
-    const errMsg: string = `${cause}`;
+    const errMsg = `${cause}`;
     let shouldClearIndexes = false;
 
     // Check if any of the error regexes match

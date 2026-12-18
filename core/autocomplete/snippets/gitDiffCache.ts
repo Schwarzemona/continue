@@ -6,12 +6,12 @@ type GetDiffFn = () => Promise<string[]>;
 export class GitDiffCache {
   private static instance: GitDiffCache | null = null;
   private cachedDiff: string[] | undefined = undefined;
-  private lastFetchTime: number = 0;
+  private lastFetchTime = 0;
   private pendingRequest: Promise<string[]> | null = null;
   private getDiffFn: GetDiffFn;
   private cacheTimeMs: number;
 
-  private constructor(getDiffFn: GetDiffFn, cacheTimeSeconds: number = 60) {
+  private constructor(getDiffFn: GetDiffFn, cacheTimeSeconds = 60) {
     this.getDiffFn = getDiffFn;
     this.cacheTimeMs = cacheTimeSeconds * 1000;
   }

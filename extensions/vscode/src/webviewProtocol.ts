@@ -135,7 +135,7 @@ export class VsCodeWebviewProtocol implements IMessenger<
   public request<T extends keyof ToWebviewProtocol>(
     messageType: T,
     data: ToWebviewProtocol[T][0],
-    retry: boolean = true,
+    retry = true,
   ): Promise<ToWebviewProtocol[T][1]> {
     const messageId = uuidv4();
     return new Promise((resolve) => {

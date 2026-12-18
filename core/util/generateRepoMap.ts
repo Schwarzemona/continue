@@ -20,7 +20,7 @@ class RepoMapGenerator {
 
   private repoMapPath: string = getRepoMapFilePath();
   private writeStream: fs.WriteStream = fs.createWriteStream(this.repoMapPath);
-  private contentTokens: number = 0;
+  private contentTokens = 0;
   private dirs: string[] = [];
   private allUris: string[] = [];
   private pathsInDirsWithSnippets: Set<string> = new Set();

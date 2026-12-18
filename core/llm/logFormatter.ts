@@ -81,8 +81,8 @@ export class LLMLogFormatter {
   // Item that started the current line; we use this to determine
   // if the next line needs a timestamp.
   private lastLineStartItem: LLMInteractionItem | null = null;
-  private openLine: boolean = false;
-  private openLineChars: number = 0;
+  private openLine = false;
+  private openLineChars = 0;
   private lastFreedPrefix: string | null = null;
 
   /**
@@ -159,10 +159,10 @@ export class LLMLogFormatter {
     item: LLMInteractionItem,
     fragment: string,
     startAt: number,
-    marker: string = "",
-    joinBefore: boolean = false,
-    joinAfter: boolean = false,
-    wrap: boolean = false,
+    marker = "",
+    joinBefore = false,
+    joinAfter = false,
+    wrap = false,
   ) {
     const interaction = this.getInteractionData(item);
 
@@ -221,11 +221,7 @@ export class LLMLogFormatter {
 
   // Use for everything but text content; a newline is
   // implicitly added at the end of content
-  private logLines(
-    item: LLMInteractionItem,
-    content: string,
-    marker: string = "",
-  ) {
+  private logLines(item: LLMInteractionItem, content: string, marker = "") {
     for (const line of content.split("\n")) {
       this.logFragment(item, line, 0, marker);
     }
@@ -287,7 +283,7 @@ export class LLMLogFormatter {
   private logMessage(
     item: LLMInteractionItem,
     message: ChatMessage,
-    forceRole: boolean = false,
+    forceRole = false,
   ) {
     let showRole = true;
     if (

@@ -27,7 +27,7 @@ import {
 // Mock ChildProcess
 const createMockProcess = (
   pid?: number,
-  killed: boolean = false,
+  killed = false,
 ): Mocked<ChildProcess> => {
   const mockProcess = {
     pid,

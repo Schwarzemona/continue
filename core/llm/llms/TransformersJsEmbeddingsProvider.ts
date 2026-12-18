@@ -46,8 +46,8 @@ class EmbeddingsPipeline {
 
 export class TransformersJsEmbeddingsProvider extends BaseLLM {
   static providerName = "transformers.js";
-  static maxGroupSize: number = 1;
-  static model: string = "all-MiniLM-L6-v2";
+  static maxGroupSize = 1;
+  static model = "all-MiniLM-L6-v2";
   static mockVector: number[] = Array.from({ length: 384 }).fill(2) as number[];
 
   static defaultOptions: Partial<LLMOptions> | undefined = {

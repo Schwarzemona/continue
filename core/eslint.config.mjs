@@ -29,6 +29,8 @@ export default defineConfig(
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/prefer-optional-chain": "error",
+      "@typescript-eslint/no-inferrable-types": "error",
+      "@typescript-eslint/dot-notation": "error",
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",
@@ -52,6 +54,9 @@ export default defineConfig(
     ],
     rules: {
       "max-lines-per-function": "off",
+      // テストは private メンバーへ括弧表記でアクセスする（TS の private 検査は括弧アクセスを通し、
+      // dot 表記は通さない）。dot-notation の autofix はそれを dot 表記へ変えて型エラーになる。
+      "@typescript-eslint/dot-notation": "off",
     },
   },
   {

@@ -185,7 +185,7 @@ export class MockIdeMessenger implements IIdeMessenger {
     ...DEFAULT_MOCK_CORE_RESPONSE_HANDLERS,
   };
   chatResponse: ChatMessage[] = DEFAULT_CHAT_RESPONSE;
-  chatStreamDelay: number = 0;
+  chatStreamDelay = 0;
   setChatResponseText(text: string): void {
     this.chatResponse = [
       {

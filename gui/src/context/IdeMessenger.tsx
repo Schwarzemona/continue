@@ -103,7 +103,7 @@ export class IdeMessenger implements IIdeMessenger {
     messageType: T,
     data: FromWebviewProtocol[T][0],
     messageId?: string,
-    attempt: number = 0,
+    attempt = 0,
   ) {
     try {
       this._postToIde(messageType, data, messageId);

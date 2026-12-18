@@ -215,7 +215,7 @@ export class ApplyManager {
     streamId: string,
     verticalDiffManager: VerticalDiffManager,
     toolCallId?: string,
-    streaming: boolean = true,
+    streaming = true,
   ) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {

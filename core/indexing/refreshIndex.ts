@@ -472,7 +472,7 @@ export async function getComputeDeleteAddRemove(
 }
 
 export class GlobalCacheCodeBaseIndex implements CodebaseIndex {
-  relativeExpectedTime: number = 1;
+  relativeExpectedTime = 1;
 
   constructor(private db: DatabaseConnection) {}
 
@@ -544,7 +544,7 @@ export function truncateToLastNBytes(input: string, maxBytes: number): string {
   return input.substring(startIndex, input.length);
 }
 
-export function truncateSqliteLikePattern(input: string, safety: number = 100) {
+export function truncateSqliteLikePattern(input: string, safety = 100) {
   return truncateToLastNBytes(input, SQLITE_MAX_LIKE_PATTERN_LENGTH - safety);
 }
 

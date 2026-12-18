@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Asynchronous generator that yields characters from the input stream until it encounters
  * an end-of-line character followed by a non-whitespace character.
@@ -125,7 +126,7 @@ export async function* stopAtStopTokens(
 export async function* stopAtStartOf(
   stream: AsyncGenerator<string>,
   suffix: string,
-  sequenceLength: number = 20,
+  sequenceLength = 20,
 ): AsyncGenerator<string> {
   if (suffix.length < sequenceLength) {
     for await (const chunk of stream) {

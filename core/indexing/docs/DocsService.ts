@@ -173,7 +173,7 @@ export default class DocsService {
   static defaultEmbeddingsProvider = new TransformersJsEmbeddingsProvider();
 
   public isInitialized: Promise<void>;
-  public isSyncing: boolean = false;
+  public isSyncing = false;
 
   private docsIndexingQueue = new Set<string>();
   private lanceTableNamesSet = new Set<string>();
@@ -383,7 +383,7 @@ export default class DocsService {
     }
   }
 
-  async syncDocsWithPrompt(reIndex: boolean = false) {
+  async syncDocsWithPrompt(reIndex = false) {
     await this.syncDocs(undefined, this.config, reIndex);
 
     void this.ide.showToast("info", "Docs indexing completed");
@@ -431,7 +431,7 @@ export default class DocsService {
   // eslint-disable-next-line complexity
   async indexAndAdd(
     siteIndexingConfig: SiteIndexingConfig,
-    forceReindex: boolean = false,
+    forceReindex = false,
   ): Promise<void> {
     const { startUrl, maxDepth, faviconUrl } = siteIndexingConfig;
 
@@ -820,7 +820,7 @@ export default class DocsService {
     startUrl: string,
     vector: number[],
     nRetrieve: number,
-    isRetry: boolean = false,
+    isRetry = false,
   ): Promise<Chunk[]> {
     // Get the appropriate embeddings provider
     const { provider } = await this.getEmbeddingsProvider();

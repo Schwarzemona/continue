@@ -74,7 +74,7 @@ const jsonSchemaTypeToGeminiType = (
 };
 
 function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
-  const jsonSchemaType = jsonSchema["type"];
+  const jsonSchemaType = jsonSchema.type;
   if (!jsonSchemaType || typeof jsonSchema.type !== "string") {
     throw new Error(
       `Invalid type property in function declaration\n${JSON.stringify(jsonSchema, null, 2)}`,

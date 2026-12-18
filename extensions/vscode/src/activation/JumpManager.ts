@@ -83,8 +83,8 @@ export class JumpManager {
   private _disposables: vscode.Disposable[] = [];
   private _theme = getTheme();
 
-  private _jumpInProgress: boolean = false;
-  private _jumpAccepted: boolean = false;
+  private _jumpInProgress = false;
+  private _jumpAccepted = false;
   private _completionAfterJump: CompletionDataForAfterJump | null = null;
   private _oldCursorPosition: vscode.Position | undefined;
 

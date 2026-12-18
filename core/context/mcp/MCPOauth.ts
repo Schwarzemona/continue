@@ -40,12 +40,12 @@ const createServerForOAuth = () =>
       }
 
       const parsedUrl = url.parse(req.url, true);
-      if (!parsedUrl.query["code"]) {
+      if (!parsedUrl.query.code) {
         throw new Error("no query params found");
       }
 
-      const code = parsedUrl.query["code"] as string;
-      const state = parsedUrl.query["state"] as string | undefined;
+      const code = parsedUrl.query.code as string;
+      const state = parsedUrl.query.state as string | undefined;
 
       void handleMCPOauthCode(code, state);
 

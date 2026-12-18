@@ -106,7 +106,7 @@ const statusBarItemTooltip = (status: StatusBarStatus | undefined) => {
 let statusBarStatus: StatusBarStatus | undefined = undefined;
 let statusBarItem: vscode.StatusBarItem | undefined = undefined;
 let statusBarFalseTimeout: NodeJS.Timeout | undefined = undefined;
-let statusBarError: boolean = false;
+let statusBarError = false;
 let configListenerRegistered = false;
 
 export function stopStatusBarLoading() {

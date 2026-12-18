@@ -286,7 +286,7 @@ export interface DiffGroup {
  */
 export function groupDiffLines(
   diffLines: DiffLine[],
-  offset: number = 0,
+  offset = 0,
   maxGroupSize?: number,
 ): DiffGroup[] {
   const groups: DiffGroup[] = [];

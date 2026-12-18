@@ -114,7 +114,7 @@ export class SelectionChangeManager {
   private static instance: SelectionChangeManager;
   private listeners: HandlerRegistration[] = [];
   private ide: VsCodeIde | null = null;
-  private usingFullFileDiff: boolean = true;
+  private usingFullFileDiff = true;
 
   // Event bus-related attributes.
   private eventQueue: vscode.TextEditorSelectionChangeEvent[] = [];

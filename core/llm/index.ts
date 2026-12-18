@@ -91,9 +91,9 @@ export abstract class BaseLLM implements ILLM {
   static providerName: string;
   static defaultOptions: Partial<LLMOptions> | undefined = undefined;
   // Provider capabilities (overridable by subclasses)
-  protected supportsReasoningField: boolean = false;
-  protected supportsReasoningDetailsField: boolean = false;
-  protected supportsReasoningContentField: boolean = true;
+  protected supportsReasoningField = false;
+  protected supportsReasoningDetailsField = false;
+  protected supportsReasoningContentField = true;
 
   get providerName(): string {
     return (this.constructor as typeof BaseLLM).providerName;
@@ -776,7 +776,7 @@ export abstract class BaseLLM implements ILLM {
       }
     }
 
-    let completion: string = "";
+    let completion = "";
 
     try {
       if (this.shouldUseOpenAIAdapter("complete") && this.openaiAdapter) {

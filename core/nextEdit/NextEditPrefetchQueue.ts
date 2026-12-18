@@ -24,14 +24,14 @@ export class PrefetchQueue {
   private prefetchLimit: number;
   private abortController: AbortController;
 
-  private usingFullFileDiff: boolean = true;
+  private usingFullFileDiff = true;
 
-  private constructor(prefetchLimit: number = 3) {
+  private constructor(prefetchLimit = 3) {
     this.prefetchLimit = prefetchLimit;
     this.abortController = new AbortController();
   }
 
-  public static getInstance(prefetchLimit: number = 3): PrefetchQueue {
+  public static getInstance(prefetchLimit = 3): PrefetchQueue {
     if (!PrefetchQueue.instance) {
       PrefetchQueue.instance = new PrefetchQueue(prefetchLimit);
     }

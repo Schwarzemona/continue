@@ -29,7 +29,7 @@ interface AddModelFormProps {
 
 export function AddModelForm({ onDone }: AddModelFormProps) {
   const [selectedProvider, setSelectedProvider] = useState<ProviderInfo>(
-    providers["openai"]!,
+    providers.openai!,
   );
   const { selectedProfile } = useAuth();
   const [selectedModel, setSelectedModel] = useState(
@@ -76,9 +76,9 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   }, [ideMessenger, selectedProvider, formMethods]);
 
   const popularProviderTitles = [
-    providers["openai"]?.title || "",
-    providers["anthropic"]?.title || "",
-    providers["gemini"]?.title || "",
+    providers.openai?.title || "",
+    providers.anthropic?.title || "",
+    providers.gemini?.title || "",
     providers["llama.cpp"]?.title || "",
   ];
 

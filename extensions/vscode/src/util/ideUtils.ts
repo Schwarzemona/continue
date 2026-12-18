@@ -128,7 +128,7 @@ export class VsCodeIdeUtils {
    */
   async readFile(
     uri: vscode.Uri,
-    ignoreMissingProviders: boolean = true,
+    ignoreMissingProviders = true,
   ): Promise<Uint8Array | null> {
     // First check if there's an open document with this URI that might have unsaved changes.
     const openDocuments = vscode.workspace.textDocuments;
@@ -161,7 +161,7 @@ export class VsCodeIdeUtils {
    */
   async stat(
     uri: vscode.Uri,
-    ignoreMissingProviders: boolean = true,
+    ignoreMissingProviders = true,
   ): Promise<vscode.FileStat | null> {
     return await this.fsOperation(
       uri,
@@ -182,7 +182,7 @@ export class VsCodeIdeUtils {
    */
   async readDirectory(
     uri: vscode.Uri,
-    ignoreMissingProviders: boolean = true,
+    ignoreMissingProviders = true,
   ): Promise<[string, vscode.FileType][] | null> {
     return await this.fsOperation(
       uri,
@@ -206,7 +206,7 @@ export class VsCodeIdeUtils {
   private async fsOperation<T>(
     uri: vscode.Uri,
     delegate: (uri: vscode.Uri) => T,
-    ignoreMissingProviders: boolean = true,
+    ignoreMissingProviders = true,
   ): Promise<T | null> {
     const scheme = uri.scheme;
     if (ignoreMissingProviders && UNSUPPORTED_SCHEMES.has(scheme)) {
@@ -543,7 +543,7 @@ export class VsCodeIdeUtils {
     }
   }
 
-  private _repoWasNone: boolean = false;
+  private _repoWasNone = false;
   private repoCache: Map<string, Repository> = new Map();
   private static secondsToWaitForGitToLoad =
     process.env.NODE_ENV === "test" ? 1 : 20;

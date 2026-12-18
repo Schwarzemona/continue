@@ -22,8 +22,8 @@ class DocsCrawler {
   constructor(
     private readonly ide: IDE,
     private readonly config: ContinueConfig,
-    private readonly maxDepth: number = 4,
-    private readonly maxRequestsPerCrawl: number = 1000,
+    private readonly maxDepth = 4,
+    private readonly maxRequestsPerCrawl = 1000,
     private readonly githubToken: string | undefined = undefined,
   ) {
     this.chromiumInstaller = new ChromiumInstaller(this.ide, this.config);

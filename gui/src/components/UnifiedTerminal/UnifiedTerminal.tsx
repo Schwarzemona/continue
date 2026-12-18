@@ -123,10 +123,7 @@ const TerminalContent = styled.div`
   }
 `;
 
-function ansiToJSON(
-  input: string,
-  use_classes: boolean = false,
-): AnserJsonEntry[] {
+function ansiToJSON(input: string, use_classes = false): AnserJsonEntry[] {
   input = escapeCarriageReturn(fixBackspace(input));
   return Anser.ansiToJson(input, {
     json: true,
@@ -136,7 +133,7 @@ function ansiToJSON(
 }
 
 function createClass(bundle: AnserJsonEntry): string | null {
-  let classNames: string = "";
+  let classNames = "";
 
   if (bundle.bg) {
     classNames += `${bundle.bg}-bg `;

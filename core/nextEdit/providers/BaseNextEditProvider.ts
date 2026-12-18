@@ -385,7 +385,7 @@ export abstract class BaseNextEditModelProvider {
   // Shared utility for calculating editable regions.
   protected calculateOptimalEditableRegion(
     helper: HelperVars,
-    maxTokens: number = 512,
+    maxTokens = 512,
     heuristic: "fourChars" | "tokenizer" = "tokenizer",
   ): {
     editableRegionStartLine: number;
