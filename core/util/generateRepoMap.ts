@@ -23,7 +23,7 @@ class RepoMapGenerator {
   private contentTokens = 0;
   private dirs: string[] = [];
   private allUris: string[] = [];
-  private pathsInDirsWithSnippets: Set<string> = new Set();
+  private pathsInDirsWithSnippets = new Set<string>();
 
   private SNIPPETS_BATCH_SIZE = 100;
   private URI_BATCH_SIZE = 100;

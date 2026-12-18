@@ -6,7 +6,10 @@ import { deduplicateArray, splitCamelCaseAndNonAlphaNumeric } from "core/util";
 import MiniSearch from "minisearch";
 import * as vscode from "vscode";
 
-type FileMiniSearchResult = { relativePath: string; id: string };
+interface FileMiniSearchResult {
+  relativePath: string;
+  id: string;
+}
 
 /*
   id = file URI

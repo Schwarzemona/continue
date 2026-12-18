@@ -13,13 +13,23 @@ export type RulePolicy = "on" | "off";
 
 export type ToolGroupPolicy = "include" | "exclude";
 
-export type ToolPolicies = { [toolName: string]: ToolPolicy };
-export type RulePolicies = { [ruleName: string]: RulePolicy };
-export type ToolGroupPolicies = { [toolGroupName: string]: ToolGroupPolicy };
-export type ReasoningSettings = { [modelTitle: string]: boolean };
-export type ReasoningEffortSettings = { [modelTitle: string]: ReasoningEffort };
+export interface ToolPolicies {
+  [toolName: string]: ToolPolicy;
+}
+export interface RulePolicies {
+  [ruleName: string]: RulePolicy;
+}
+export interface ToolGroupPolicies {
+  [toolGroupName: string]: ToolGroupPolicy;
+}
+export interface ReasoningSettings {
+  [modelTitle: string]: boolean;
+}
+export interface ReasoningEffortSettings {
+  [modelTitle: string]: ReasoningEffort;
+}
 
-type UIState = {
+interface UIState {
   showDialog: boolean;
   dialogMessage: JSX.Element | undefined;
   onboardingCard: OnboardingCardState;
@@ -32,7 +42,7 @@ type UIState = {
   reasoningSettings: ReasoningSettings;
   reasoningEffortSettings: ReasoningEffortSettings;
   ttsActive: boolean;
-};
+}
 
 export const DEFAULT_TOOL_SETTING: ToolPolicy = "allowedWithoutPermission";
 export const DEFAULT_RULE_SETTING: RulePolicy = "on";

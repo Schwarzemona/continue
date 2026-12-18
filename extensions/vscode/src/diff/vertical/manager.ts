@@ -26,8 +26,8 @@ export interface VerticalDiffCodeLens {
 export class VerticalDiffManager {
   public refreshCodeLens: () => void = () => {};
 
-  private fileUriToHandler: Map<string, VerticalDiffHandler> = new Map();
-  fileUriToCodeLens: Map<string, VerticalDiffCodeLens[]> = new Map();
+  private fileUriToHandler = new Map<string, VerticalDiffHandler>();
+  fileUriToCodeLens = new Map<string, VerticalDiffCodeLens[]>();
 
   private userChangeListener: vscode.Disposable | undefined;
 

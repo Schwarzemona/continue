@@ -183,52 +183,52 @@ export function convertContinueToolToGeminiFunction(
   return fn;
 }
 
-export type GeminiTextContentPart = {
+export interface GeminiTextContentPart {
   text: string;
   /** 思考パートのテキスト (thought: true)。応答でのみ現れる */
   thought?: boolean;
   thoughtSignature?: string;
-};
+}
 
-export type GeminiInlineDataContentPart = {
+export interface GeminiInlineDataContentPart {
   inlineData: {
     mimeType: string;
     data: string;
   };
-};
+}
 
-export type GeminiFunctionCallContentPart = {
+export interface GeminiFunctionCallContentPart {
   functionCall: {
     id?: string;
     name: string;
     args: JSONSchema7Object;
   };
   thoughtSignature?: string;
-};
+}
 
-export type GeminiFunctionResponseContentPart = {
+export interface GeminiFunctionResponseContentPart {
   functionResponse: {
     id?: string;
     name: string;
     response: JSONSchema7Object;
   };
-};
+}
 
-export type GeminiFileDataContentPart = {
+export interface GeminiFileDataContentPart {
   fileData: {
     fileUri: string;
     mimeType: string; // See possible values here: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference#filedata
   };
-};
+}
 
-export type GeminiExecutableCodeContentPart = {
+export interface GeminiExecutableCodeContentPart {
   executableCode: {
     language: "PYTHON" | "LANGUAGE_UNSPECIFIED";
     code: string;
   };
-};
+}
 
-export type GeminiCodeExecutionResultContentPart = {
+export interface GeminiCodeExecutionResultContentPart {
   codeExecutionResult: {
     outcome:
       | "OUTCOME_UNSPECIFIED"
@@ -237,7 +237,7 @@ export type GeminiCodeExecutionResultContentPart = {
       | "OUTCOME_DEADLINE_EXCEEDED";
     output: string;
   };
-};
+}
 
 export type GeminiChatContentPart =
   | GeminiTextContentPart

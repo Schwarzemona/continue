@@ -25,8 +25,8 @@ export class AutocompleteLruCache {
   private static flushInterval = 30000;
   private static instancePromise?: Promise<AutocompleteLruCache>;
   private mutex = new Mutex();
-  private cache: Map<string, CacheEntry> = new Map();
-  private dirty: Set<string> = new Set();
+  private cache = new Map<string, CacheEntry>();
+  private dirty = new Set<string>();
   private flushTimer?: NodeJS.Timeout;
 
   constructor(private db: DatabaseConnection) {}

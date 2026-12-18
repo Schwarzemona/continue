@@ -148,7 +148,7 @@ async function crawlTypes(
   ide: IDE,
   depth = 1,
   results: RangeInFileWithContents[] = [],
-  searchedLabels: Set<string> = new Set(),
+  searchedLabels = new Set<string>(),
 ): Promise<RangeInFileWithContents[]> {
   // Get the file contents if not already attached
   const contents = isRifWithContents(rif)

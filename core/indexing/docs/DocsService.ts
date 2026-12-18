@@ -58,12 +58,12 @@ export interface SqliteDocsRow {
   favicon: string;
 }
 
-export type AddParams = {
+export interface AddParams {
   siteIndexingConfig: SiteIndexingConfig;
   chunks: Chunk[];
   embeddings: number[][];
   favicon?: string;
-};
+}
 
 const markFailedInGlobalContext = (siteIndexingConfig: SiteIndexingConfig) => {
   const globalContext = new GlobalContext();
@@ -238,7 +238,7 @@ export default class DocsService {
     });
   }
 
-  readonly statuses: Map<string, IndexingStatus> = new Map();
+  readonly statuses = new Map<string, IndexingStatus>();
 
   handleStatusUpdate(update: IndexingStatus) {
     this.statuses.set(update.id, update);

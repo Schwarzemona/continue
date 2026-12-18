@@ -7,12 +7,12 @@ import { getUriFileExtension, getUriPathBasename } from "../../util/uri.js";
 import { basicChunker } from "./basic.js";
 import { codeChunker } from "./code.js";
 
-export type ChunkDocumentParam = {
+export interface ChunkDocumentParam {
   filepath: string;
   contents: string;
   maxChunkSize: number;
   digest: string;
-};
+}
 
 export async function* chunkDocumentWithoutId(
   fileUri: string,

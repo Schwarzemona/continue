@@ -103,7 +103,7 @@ export class ChromiumCrawler {
     page: Page,
     curUrl: URL,
     depth: number,
-    visitedLinks: Set<string> = new Set(),
+    visitedLinks = new Set<string>(),
   ): AsyncGenerator<PageData> {
     const urlStr = curUrl.toString();
 

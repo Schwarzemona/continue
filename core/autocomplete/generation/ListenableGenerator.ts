@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export class ListenableGenerator<T> {
   private _source: AsyncGenerator<T>;
   private _buffer: T[] = [];
-  private _listeners: Set<(value: T) => void> = new Set();
+  private _listeners = new Set<(value: T) => void>();
   private _isEnded = false;
   private _abortController: AbortController;
 

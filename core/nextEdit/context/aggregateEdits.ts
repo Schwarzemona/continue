@@ -49,7 +49,7 @@ export interface EditClusterConfig {
 }
 
 export class EditAggregator {
-  private fileStates: Map<string, FileState> = new Map();
+  private fileStates = new Map<string, FileState>();
   public config: EditClusterConfig;
   public latestContextData?: NextEditContextData;
   private previousEditFinalCursorPosition: Position;

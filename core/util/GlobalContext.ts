@@ -20,7 +20,7 @@ export type GlobalContextModelSelections = Partial<
   Record<ModelRole, string | null>
 >;
 
-export type GlobalContextType = {
+export interface GlobalContextType {
   indexingPaused: boolean;
   lastSelectedProfileForWorkspace: {
     [workspaceIdentifier: string]: string | null;
@@ -55,7 +55,7 @@ export type GlobalContextType = {
       codeVerifier?: string;
     };
   };
-};
+}
 
 /**
  * A way to persist global state

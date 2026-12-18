@@ -12,11 +12,11 @@ export interface SuggestionRanges {
 }
 
 /* Keyed by editor.document.uri.toString() */
-export const editorToSuggestions: Map<
+export const editorToSuggestions = new Map<
   string, // URI of file
   SuggestionRanges[]
-> = new Map();
-export const currentSuggestion: Map<string, number> = new Map(); // Map from editor URI to index of current SuggestionRanges in editorToSuggestions
+>();
+export const currentSuggestion = new Map<string, number>(); // Map from editor URI to index of current SuggestionRanges in editorToSuggestions
 
 // When tab is reopened, rerender the decorations:
 vscode.window.onDidChangeActiveTextEditor((editor) => {

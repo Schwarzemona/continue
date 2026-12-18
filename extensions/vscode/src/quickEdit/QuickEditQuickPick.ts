@@ -29,14 +29,14 @@ enum UserPromptLabels {
   CloseDialog = "ダイアログを閉じる",
 }
 
-export type QuickEditShowParams = {
+export interface QuickEditShowParams {
   initialPrompt?: string;
   /**
    * Used for Quick Actions where the user has not highlighted code.
    * Instead the range comes from the document symbol.
    */
   range?: vscode.Range;
-};
+}
 
 const FILE_SEARCH_CHAR = "@";
 

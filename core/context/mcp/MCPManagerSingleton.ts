@@ -9,7 +9,7 @@ export class MCPManagerSingleton {
   private static instance: MCPManagerSingleton;
 
   public onConnectionsRefreshed?: () => void;
-  public connections: Map<string, MCPConnection> = new Map();
+  public connections = new Map<string, MCPConnection>();
 
   private abortController: AbortController = new AbortController();
 

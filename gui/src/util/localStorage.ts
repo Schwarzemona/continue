@@ -2,7 +2,7 @@
 import type { JSONContent } from "@tiptap/react";
 import type { OnboardingStatus } from "../components/OnboardingCard/utils";
 
-type LocalStorageTypes = {
+interface LocalStorageTypes {
   isExploreDialogOpen: boolean;
   hasDismissedExploreDialog: boolean;
   onboardingStatus?: OnboardingStatus;
@@ -18,7 +18,7 @@ type LocalStorageTypes = {
   hasDismissedDeprecationBanner: boolean;
   historySidebarOpen: boolean;
   historySidebarWidth: number;
-};
+}
 
 export enum LocalStorageKey {
   IsExploreDialogOpen = "isExploreDialogOpen",

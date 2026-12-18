@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createPatch } from "diff";
 import { getUriPathBasename } from "../../util/uri";
 
@@ -7,11 +8,11 @@ export enum DiffFormatType {
   TokenLineDiff = "linediff",
 }
 
-export type BeforeAfterDiff = {
+export interface BeforeAfterDiff {
   filePath: string;
   beforeContent: string;
   afterContent: string;
-};
+}
 
 export interface CreateDiffArgs {
   beforeContent: string;

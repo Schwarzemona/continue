@@ -3,7 +3,7 @@ import type { ContextItem, ToolCallState } from "core";
 import { getMarkdownLanguageTagForFile } from "core/util";
 import StyledMarkdownPreview from "../../../components/StyledMarkdownPreview";
 
-type EditToolCallProps = {
+interface EditToolCallProps {
   showToolCallStatusIcon?: boolean;
   relativeFilePath: string;
   changes: string;
@@ -11,7 +11,7 @@ type EditToolCallProps = {
   toolCallId?: string;
   output?: undefined | ContextItem[];
   status?: ToolCallState["status"];
-};
+}
 
 export function EditFile(props: EditToolCallProps) {
   if (!props.relativeFilePath) {

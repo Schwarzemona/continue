@@ -200,7 +200,7 @@ export type ChatHistoryItemWithMessageId = ChatHistoryItem & {
   message: ChatMessage & { id: string };
 };
 
-type SessionState = {
+interface SessionState {
   lastSessionId?: string;
   isSessionMetadataLoading: boolean;
   allSessionMetadata: BaseSessionMetadata[];
@@ -224,7 +224,7 @@ type SessionState = {
   contextPercentage?: number;
   inlineErrorMessage?: InlineErrorMessageType;
   compactionLoading: Record<number, boolean>; // Track compaction loading by message index
-};
+}
 
 export const INITIAL_SESSION_STATE: SessionState = {
   isSessionMetadataLoading: false,

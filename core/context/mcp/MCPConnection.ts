@@ -76,9 +76,9 @@ async function closeQuietly(
   }
 }
 
-export type MCPExtras = {
+export interface MCPExtras {
   ide: IDE;
-};
+}
 
 class MCPConnection {
   public client: Client;

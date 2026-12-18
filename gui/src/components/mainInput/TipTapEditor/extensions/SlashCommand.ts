@@ -7,9 +7,9 @@ import type { SuggestionOptions } from "@tiptap/suggestion";
 import Suggestion from "@tiptap/suggestion";
 import type { ComboBoxItem } from "../../types";
 
-export type SlashCommandOptions = {
+export interface SlashCommandOptions {
   suggestion: Omit<SuggestionOptions<ComboBoxItem, ComboBoxItem>, "editor">;
-};
+}
 
 export const SlashCommand = Node.create<SlashCommandOptions>({
   name: "slash-command",

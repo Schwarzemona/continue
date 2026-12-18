@@ -44,8 +44,8 @@ export async function prepareTemplatedFilepaths(
   // First, replace filepaths with letters to avoid escaping issues
   const ast = handlebars.parse(template);
 
-  const filepathLetters: Map<string, string> = new Map();
-  const requiredContextProviders: Set<string> = new Set();
+  const filepathLetters = new Map<string, string>();
+  const requiredContextProviders = new Set<string>();
   let withLetterKeys = template;
 
   let letterIndex = 1;

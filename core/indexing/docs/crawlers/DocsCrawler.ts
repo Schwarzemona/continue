@@ -7,11 +7,11 @@ import CheerioCrawler from "./CheerioCrawler";
 import { ChromiumCrawler, ChromiumInstaller } from "./ChromiumCrawler";
 import GitHubCrawler from "./GitHubCrawler";
 
-export type PageData = {
+export interface PageData {
   url: string;
   path: string;
   content: string;
-};
+}
 
 export type DocsCrawlerType = "cheerio" | "chromium" | "github";
 

@@ -7,22 +7,22 @@ import { cleanFragment, cleanHeader, markdownChunker } from "../chunk/markdown";
 
 import { type PageData } from "./crawlers/DocsCrawler";
 
-export type ArticleComponent = {
+export interface ArticleComponent {
   title: string;
   body: string;
-};
+}
 
-export type Article = {
+export interface Article {
   url: string;
   subpath: string;
   title: string;
   article_components: ArticleComponent[];
-};
+}
 
-export type ArticleWithChunks = {
+export interface ArticleWithChunks {
   article: Article;
   chunks: Chunk[];
-};
+}
 
 function breakdownArticleComponent(
   url: string,

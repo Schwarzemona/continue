@@ -25,16 +25,16 @@ export interface CodebaseIndex {
   ): AsyncGenerator<IndexingProgressUpdate>;
 }
 
-export type PathAndCacheKey = {
+export interface PathAndCacheKey {
   path: string;
   cacheKey: string;
-};
+}
 
-export type RefreshIndexResults = {
+export interface RefreshIndexResults {
   compute: PathAndCacheKey[];
   del: PathAndCacheKey[];
   addTag: PathAndCacheKey[];
   removeTag: PathAndCacheKey[];
-};
+}
 
 export type RefreshIndex = (tag: IndexTag) => Promise<RefreshIndexResults>;

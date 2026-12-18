@@ -5,7 +5,7 @@ import type React from "react";
 import { vscButtonBackground } from "..";
 import { ToolTip } from "./Tooltip";
 
-type ToggleSwitchProps = {
+interface ToggleSwitchProps {
   isToggled: boolean;
   onToggle: () => void;
   text: string;
@@ -13,7 +13,7 @@ type ToggleSwitchProps = {
   showIfToggled?: ReactNode;
   disabled?: boolean;
   tooltip?: string;
-};
+}
 
 const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   isToggled,

@@ -79,13 +79,13 @@ class TestCodebaseIndexer extends CodebaseIndexer {
 }
 
 // Create a mock messenger type that doesn't require actual protocol imports
-type MockMessengerType = {
+interface MockMessengerType {
   send: Mock;
   request: Mock;
   invoke: Mock;
   on: Mock;
   onError: Mock;
-};
+}
 
 // These are more like integration tests, whereas we should separately test
 // the individual CodebaseIndex classes

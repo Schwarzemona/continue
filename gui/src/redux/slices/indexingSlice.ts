@@ -3,12 +3,12 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 import { createSlice } from "@reduxjs/toolkit";
 import type { IndexingStatus } from "core";
 
-export type IndexingState = {
+export interface IndexingState {
   indexing: {
     hiddenChatPeekTypes: Record<IndexingStatus["type"], boolean>;
     statuses: Record<string, IndexingStatus>; // status id -> status
   };
-};
+}
 
 export const INITIAL_INDEXING_STATE: IndexingState = {
   indexing: {

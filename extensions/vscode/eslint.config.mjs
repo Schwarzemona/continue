@@ -31,6 +31,8 @@ export default defineConfig(
       "@typescript-eslint/prefer-optional-chain": "error",
       "@typescript-eslint/no-inferrable-types": "error",
       "@typescript-eslint/dot-notation": "error",
+      "@typescript-eslint/consistent-type-definitions": "error",
+      "@typescript-eslint/consistent-generic-constructors": "error",
     },
   },
   {

@@ -29,9 +29,9 @@ import { getUriPathBasename, joinPathsToUri } from "../../../util/uri";
  * Zod 4 loses the value type of `z.record(valueSchema)` inference for the
  * `projects` field, so the project entries are typed explicitly here.
  */
-type ClaudeCodeProjectJsonConfig = {
+interface ClaudeCodeProjectJsonConfig {
   mcpServers?: McpServersJsonConfigRecord;
-};
+}
 
 /**
  * Loads MCP configs from JSON files in ~/.continue/mcpServers and workspace .continue/mcpServers

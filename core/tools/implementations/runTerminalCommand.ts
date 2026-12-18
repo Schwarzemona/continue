@@ -33,11 +33,11 @@ function armKillEscalation(
 
 // Node reports `code === null` when the shell was killed (timeout, user cancel).
 // GUI の status 判定は /失敗|タイムアウト|停止/ で failed に、バックグラウンド で background に分流する。
-type CommandCompletion = {
+interface CommandCompletion {
   succeeded: boolean;
   status: string;
   reason: string;
-};
+}
 
 function getCompletionStatus(
   code: number | null,

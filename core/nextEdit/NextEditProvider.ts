@@ -57,7 +57,7 @@ export class NextEditProvider {
   private static instance: NextEditProvider | null = null;
 
   private autocompleteCache = AutocompleteLruCache.get();
-  public errorsShown: Set<string> = new Set();
+  public errorsShown = new Set<string>();
   private bracketMatchingService = new BracketMatchingService();
   private debouncer = new AutocompleteDebouncer();
   private completionStreamer: CompletionStreamer;

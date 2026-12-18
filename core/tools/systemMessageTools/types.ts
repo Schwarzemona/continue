@@ -29,7 +29,7 @@ export interface SystemMessageToolsFramework {
   ): string;
 }
 
-export type ToolCallParseState = {
+export interface ToolCallParseState {
   toolCallId: string;
   isWithinArgStart: boolean;
   currentArgName: string | undefined;
@@ -38,7 +38,7 @@ export type ToolCallParseState = {
   currentLineIndex: number;
   lineChunks: string[][];
   done: boolean;
-};
+}
 
 export const getInitialToolCallParseState = (): ToolCallParseState => ({
   toolCallId: generateOpenAIToolCallId(),

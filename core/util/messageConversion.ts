@@ -257,7 +257,7 @@ export function convertToUnifiedHistory(
   messages: ChatCompletionMessageParam[],
 ): ChatHistoryItem[] {
   const historyItems: ChatHistoryItem[] = [];
-  const pendingToolCalls: Map<string, ToolCall> = new Map();
+  const pendingToolCalls = new Map<string, ToolCall>();
 
   for (const message of messages) {
     const unifiedMessage = convertToUnifiedMessage(message);

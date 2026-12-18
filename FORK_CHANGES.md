@@ -136,6 +136,7 @@ core/autocomplete/filtering/test/testCases.ts
 core/autocomplete/filtering/test/util.ts
 core/autocomplete/generation/CompletionStreamer.ts
 core/autocomplete/generation/GeneratorReuseManager.vitest.ts
+core/autocomplete/generation/ListenableGenerator.ts
 core/autocomplete/postprocessing/index.ts
 core/autocomplete/prefiltering/index.ts
 core/autocomplete/snippets/getAllSnippets.ts
@@ -344,6 +345,7 @@ core/llm/rules/implicitGlobalRules.vitest.ts
 core/llm/rules/nestedDirectoryRules.vitest.ts
 core/llm/rules/ruleColocation.vitest.ts
 core/llm/rules/rules-utils.ts
+core/llm/rules/types.ts
 core/llm/streamChat.ts
 core/llm/templates/chat.ts
 core/llm/templates/edit/gpt.ts
@@ -351,6 +353,7 @@ core/llm/toolSupport.ts
 core/nextEdit/constants.ts
 core/nextEdit/context/aggregateEdits.ts
 core/nextEdit/context/autocompleteContextFetching.ts
+core/nextEdit/context/diffFormatting.ts
 core/nextEdit/context/diffFormatting.vitest.ts
 core/nextEdit/context/processNextEditData.ts
 core/nextEdit/context/processSmallEdit.ts
@@ -570,6 +573,7 @@ extensions/vscode/src/lang-server/promptFileCompletions.ts
 extensions/vscode/src/otherExtensions/git.d.ts
 extensions/vscode/src/quickEdit/AddCurrentSelection.ts
 extensions/vscode/src/quickEdit/ContextProvidersQuickPick.ts
+extensions/vscode/src/quickEdit/EditDecorationManager.ts
 extensions/vscode/src/quickEdit/HistoryQuickPick.ts
 extensions/vscode/src/quickEdit/QuickEditQuickPick.ts
 extensions/vscode/src/stubs/promiseUtils.ts

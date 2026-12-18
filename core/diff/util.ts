@@ -6,7 +6,7 @@ import { renderChatMessage } from "../util/messageContent.js";
 
 export type LineStream = AsyncGenerator<string>;
 
-export type MatchLineResult = {
+export interface MatchLineResult {
   /**
    * -1 if it's a new line, otherwise the index of the first match
    * in the old lines.
@@ -14,7 +14,7 @@ export type MatchLineResult = {
   matchIndex: number;
   isPerfectMatch: boolean;
   newLine: string;
-};
+}
 
 function linesMatchPerfectly(lineA: string, lineB: string): boolean {
   return lineA === lineB && lineA !== "";

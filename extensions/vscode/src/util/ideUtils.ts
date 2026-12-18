@@ -23,10 +23,10 @@ const util = require("node:util");
 const asyncExec = util.promisify(require("node:child_process").exec);
 
 const NO_FS_PROVIDER_ERROR = "ENOPRO";
-const UNSUPPORTED_SCHEMES: Set<string> = new Set();
+const UNSUPPORTED_SCHEMES = new Set<string>();
 
 export class VsCodeIdeUtils {
-  visibleMessages: Set<string> = new Set();
+  visibleMessages = new Set<string>();
 
   async gotoDefinition(
     uri: vscode.Uri,
@@ -544,7 +544,7 @@ export class VsCodeIdeUtils {
   }
 
   private _repoWasNone = false;
-  private repoCache: Map<string, Repository> = new Map();
+  private repoCache = new Map<string, Repository>();
   private static secondsToWaitForGitToLoad =
     process.env.NODE_ENV === "test" ? 1 : 20;
   async getRepo(forDirectory: vscode.Uri): Promise<Repository | undefined> {

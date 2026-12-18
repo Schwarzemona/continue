@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import type { VsCodeIde } from "../VsCodeIde";
 import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 
-export const threadStopped: Map<number, boolean> = new Map();
+export const threadStopped = new Map<number, boolean>();
 // Arrays has better perf but you probably won't have thousands of threads in a single debug session
 
 export function registerDebugTracker(

@@ -122,7 +122,7 @@ function appendItemsToLLMLog(
   items: LLMInteractionItem[],
 ): LLMLog {
   const oldInteractions = oldLog.interactions;
-  const newInteractions: Map<string, LLMInteraction> = new Map();
+  const newInteractions = new Map<string, LLMInteraction>();
   let order = oldLog.order;
   let interactionsAdded = false;
 

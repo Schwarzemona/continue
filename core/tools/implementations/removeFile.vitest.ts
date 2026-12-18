@@ -5,13 +5,13 @@ import type { ToolExtras } from "../..";
 import { ContinueErrorReason } from "../../util/errors";
 import { removeFileImpl } from "./removeFile";
 
-type IdeMock = {
+interface IdeMock {
   getWorkspaceDirs: () => Promise<string[]>;
   getCurrentFile: () => Promise<undefined>;
   fileExists: (uri: string) => Promise<boolean>;
   listDir: (uri: string) => Promise<[string, boolean][]>;
   removeFile: (uri: string) => Promise<void>;
-};
+}
 
 function makeExtras(overrides: Partial<IdeMock> = {}) {
   const removeFile = vi.fn(async (_uri: string) => {});

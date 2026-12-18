@@ -32,7 +32,7 @@ const ERRORS_TO_IGNORE = [
 
 export class CompletionProvider {
   private autocompleteCache?: AutocompleteLruCache;
-  public errorsShown: Set<string> = new Set();
+  public errorsShown = new Set<string>();
   private bracketMatchingService = new BracketMatchingService();
   private debouncer = new AutocompleteDebouncer();
   private completionStreamer: CompletionStreamer;

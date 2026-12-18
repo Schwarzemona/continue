@@ -36,7 +36,10 @@ interface LanceDbRow {
   [key: string]: any;
 }
 
-type ItemWithChunks = { item: PathAndCacheKey; chunks: Chunk[] };
+interface ItemWithChunks {
+  item: PathAndCacheKey;
+  chunks: Chunk[];
+}
 
 type ChunkMap = Map<string, ItemWithChunks>;
 

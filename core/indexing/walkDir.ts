@@ -22,40 +22,40 @@ const LIST_DIR_CACHE_TIME = 30_000; // 30 seconds
 const IGNORE_FILE_CACHE_TIME = 30_000; // 30 seconds
 
 // helper struct used for the DFS walk
-type WalkableEntry = {
+interface WalkableEntry {
   name: string;
   relativeUriPath: string;
   uri: string;
   type: FileType;
   entry: Entry;
-};
+}
 
 // helper struct used for the DFS walk
-type WalkContext = {
+interface WalkContext {
   walkableEntry: WalkableEntry;
   ignoreContexts: IgnoreContext[];
-};
+}
 
-type IgnoreContext = {
+interface IgnoreContext {
   ignore: Ignore;
   dirname: string;
-};
+}
 
 class WalkDirCache {
-  dirListCache: Map<
+  dirListCache = new Map<
     string,
     {
       time: number;
       entries: Promise<[string, FileType][]>;
     }
-  > = new Map();
-  dirIgnoreCache: Map<
+  >();
+  dirIgnoreCache = new Map<
     string,
     {
       time: number;
       ignore: Promise<Ignore>;
     }
-  > = new Map();
+  >();
   // The super safe approach for now
   invalidate() {
     this.dirListCache.clear();

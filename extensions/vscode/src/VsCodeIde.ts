@@ -524,7 +524,7 @@ class VsCodeIde implements IDE {
         null,
       );
 
-      const ignoreGlobs: Set<string> = new Set();
+      const ignoreGlobs = new Set<string>();
       // Add default ignores from core
       for (const pattern of DEFAULT_IGNORES) {
         ignoreGlobs.add(pattern);

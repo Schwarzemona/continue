@@ -126,12 +126,14 @@ export function setupStore(options: { ideMessenger?: IIdeMessenger }) {
   });
 }
 
-export type ThunkExtrasType = { ideMessenger: IIdeMessenger };
+export interface ThunkExtrasType {
+  ideMessenger: IIdeMessenger;
+}
 
-export type ThunkApiType = {
+export interface ThunkApiType {
   state: RootState;
   extra: ThunkExtrasType;
-};
+}
 
 export type AppThunkDispatch = ThunkDispatch<
   RootState,

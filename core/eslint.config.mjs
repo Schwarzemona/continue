@@ -31,6 +31,8 @@ export default defineConfig(
       "@typescript-eslint/prefer-optional-chain": "error",
       "@typescript-eslint/no-inferrable-types": "error",
       "@typescript-eslint/dot-notation": "error",
+      "@typescript-eslint/consistent-type-definitions": "error",
+      "@typescript-eslint/consistent-generic-constructors": "error",
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",
@@ -57,6 +59,18 @@ export default defineConfig(
       // テストは private メンバーへ括弧表記でアクセスする（TS の private 検査は括弧アクセスを通し、
       // dot 表記は通さない）。dot-notation の autofix はそれを dot 表記へ変えて型エラーになる。
       "@typescript-eslint/dot-notation": "off",
+    },
+  },
+  {
+    files: ["protocol/**/*.ts"],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // TypeScript は object literal の type 別名には暗黙の index signature を与えるが、
+      // interface には与えない。`IMessenger` の `IProtocol` 制約はこの暗黙 index
+      // signature に依存しているため、protocol 配下を interface へ変換すると型エラーになる。
+      "@typescript-eslint/consistent-type-definitions": "off",
     },
   },
   {

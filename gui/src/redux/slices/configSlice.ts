@@ -8,11 +8,11 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { BrowserSerializedContinueConfig } from "core";
 import { DEFAULT_CONTEXT_LENGTH } from "core/llm/constants";
 
-export type ConfigState = {
+export interface ConfigState {
   configError: ConfigValidationError[] | undefined;
   config: BrowserSerializedContinueConfig;
   loading: boolean;
-};
+}
 
 export const EMPTY_CONFIG: BrowserSerializedContinueConfig = {
   slashCommands: [],
