@@ -352,7 +352,9 @@ export function createEditorConfig(options: {
         suggestion: getContextProviderDropdownOptions(
           availableContextProvidersRef,
           getSubmenuContextItemsRef,
-          enterSubmenu,
+          (editor, providerId) => {
+            void enterSubmenu(editor, providerId);
+          },
           onClose,
           onOpen,
           inSubmenuRef,

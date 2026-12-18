@@ -174,7 +174,11 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
 
   return (
     <FormProvider {...formMethods}>
-      <form onSubmit={formMethods.handleSubmit(onSubmit)}>
+      <form
+        onSubmit={(e) => {
+          void formMethods.handleSubmit(onSubmit)(e);
+        }}
+      >
         <div className="mx-auto max-w-md p-6">
           <h1 className="mb-0 text-center">追加の会話モデル</h1>
 
@@ -264,7 +268,9 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                       ? `text-description-muted hover:text-foreground`
                       : "invisible"
                   }`}
-                  onClick={handleFetchModels}
+                  onClick={() => {
+                    void handleFetchModels();
+                  }}
                   disabled={isFetchingModels}
                 >
                   <ArrowPathIcon

@@ -74,23 +74,27 @@ export function HistoryTableRow({
     }
   };
 
+  const handleRowClick = async () => {
+    await dispatch(exitEdit({}));
+    if (sessionMetadata.sessionId !== currentSessionId) {
+      await dispatch(
+        loadSession({
+          sessionId: sessionMetadata.sessionId,
+          saveCurrentSession: true,
+        }),
+      );
+    }
+    void navigate("/");
+  };
+
   return (
     <tr
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       data-testid={`history-row-${index}`}
       className="hover:bg-input relative mb-2 box-border flex w-full cursor-pointer overflow-hidden rounded-lg p-3"
-      onClick={async () => {
-        await dispatch(exitEdit({}));
-        if (sessionMetadata.sessionId !== currentSessionId) {
-          await dispatch(
-            loadSession({
-              sessionId: sessionMetadata.sessionId,
-              saveCurrentSession: true,
-            }),
-          );
-        }
-        void navigate("/");
+      onClick={() => {
+        void handleRowClick();
       }}
     >
       <td className="flex-1 cursor-pointer space-y-1">
@@ -104,7 +108,9 @@ export function HistoryTableRow({
               }}
               value={sessionTitleEditValue}
               onChange={(e) => setSessionTitleEditValue(e.target.value)}
-              onKeyUp={(e) => handleKeyUp(e)}
+              onKeyUp={(e) => {
+                void handleKeyUp(e);
+              }}
               onBlur={() => setEditing(false)}
             />
           </div>
@@ -152,7 +158,7 @@ export function HistoryTableRow({
             <>
               <HeaderButtonWithToolTip
                 text="タイトル変更"
-                onClick={async (e) => {
+                onClick={(e) => {
                   e.stopPropagation();
                   setEditing(true);
                 }}
@@ -161,18 +167,18 @@ export function HistoryTableRow({
               </HeaderButtonWithToolTip>
               <HeaderButtonWithToolTip
                 text="会話をMarkdownとして保存"
-                onClick={async (e) => {
+                onClick={(e) => {
                   e.stopPropagation();
-                  await shareSession(sessionMetadata.sessionId);
+                  void shareSession(sessionMetadata.sessionId);
                 }}
               >
                 <ArrowDownOnSquareIcon width="1em" height="1em" />
               </HeaderButtonWithToolTip>
               <HeaderButtonWithToolTip
                 text="消去"
-                onClick={async (e) => {
+                onClick={(e) => {
                   e.stopPropagation();
-                  await dispatch(deleteSession(sessionMetadata.sessionId));
+                  void dispatch(deleteSession(sessionMetadata.sessionId));
                 }}
               >
                 <TrashIcon width="1em" height="1em" />

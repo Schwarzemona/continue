@@ -67,7 +67,9 @@ const ContextStatus = () => {
                 <div>
                   <span
                     className="hover:text-link inline-block cursor-pointer underline"
-                    onClick={() => compactConversation(history.length - 1)}
+                    onClick={() => {
+                      void compactConversation(history.length - 1);
+                    }}
                   >
                     会話を圧縮
                   </span>

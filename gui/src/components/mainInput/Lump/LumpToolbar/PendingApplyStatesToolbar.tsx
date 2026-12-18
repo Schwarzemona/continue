@@ -36,7 +36,7 @@ export function PendingApplyStatesToolbar({
           )}
           <AcceptRejectDiffButtons
             applyStates={states}
-            onAcceptOrReject={async () => {}}
+            onAcceptOrReject={() => {}}
           />
         </div>
       ))}

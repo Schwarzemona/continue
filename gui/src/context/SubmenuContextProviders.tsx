@@ -207,7 +207,9 @@ export const SubmenuContextProvidersProvider = ({
       lastOpenFilesRef.current = openFileItems;
     };
 
-    const interval = setInterval(refreshOpenFiles, 2000);
+    const interval = setInterval(() => {
+      void refreshOpenFiles();
+    }, 2000);
 
     void refreshOpenFiles(); // Initial call
 

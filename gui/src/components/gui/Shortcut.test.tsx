@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as util from "../../util";
 import type { Platform } from "../../util";
+import * as util from "../../util";
 import Shortcut from "./Shortcut";
 
-vi.mock("../../util", () => ({
-  ...vi.importActual("../../util"),
+vi.mock("../../util", async () => ({
+  ...(await vi.importActual("../../util")),
   getPlatform: vi.fn(),
   getMetaKeyLabel: vi.fn(),
   getAltKeyLabel: vi.fn(),

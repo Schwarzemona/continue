@@ -277,14 +277,26 @@ export function StepContainerPreToolbar({
         <ApplyActions
           disableManualApply={disableManualApply}
           applyState={toolCallApplyState ?? applyState}
-          onClickApply={onClickApply}
-          onClickAccept={() => handleDiffAction("accept")}
-          onClickReject={() => handleDiffAction("reject")}
+          onClickApply={() => {
+            void onClickApply();
+          }}
+          onClickAccept={() => {
+            void handleDiffAction("accept");
+          }}
+          onClickReject={() => {
+            void handleDiffAction("reject");
+          }}
         />
       );
     }
 
-    return <CreateFileButton onClick={onClickApply} />;
+    return (
+      <CreateFileButton
+        onClick={() => {
+          void onClickApply();
+        }}
+      />
+    );
   };
 
   // We wait until there is an extension in the filepath to avoid rendering
@@ -312,7 +324,13 @@ export function StepContainerPreToolbar({
             <FileInfo
               filepath={displayFilepath}
               range={range}
-              onClick={fileExists ? onClickFilename : undefined}
+              onClick={
+                fileExists
+                  ? () => {
+                      void onClickFilename();
+                    }
+                  : undefined
+              }
             />
           ) : (
             <span className="text-lightgray ml-2 capitalize select-none">

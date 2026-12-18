@@ -14,7 +14,9 @@ export default function HistoryPage() {
     >
       <PageHeader
         showBorder
-        onTitleClick={() => navigate("/")}
+        onTitleClick={() => {
+          void navigate("/");
+        }}
         title="会話へ戻る"
       />
       <History />

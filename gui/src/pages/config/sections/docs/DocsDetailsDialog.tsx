@@ -57,7 +57,13 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
       comp = (
         <div>
           <div>ドキュメント詳細の取得にエラーが発生しました</div>
-          <SecondaryButton onClick={fetchData}>再試行</SecondaryButton>
+          <SecondaryButton
+            onClick={() => {
+              void fetchData();
+            }}
+          >
+            再試行
+          </SecondaryButton>
         </div>
       );
     }

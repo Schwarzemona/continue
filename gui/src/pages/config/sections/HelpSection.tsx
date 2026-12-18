@@ -124,6 +124,24 @@ export function HelpSection() {
     }
   };
 
+  const handleQuickStart = async () => {
+    void navigate("/");
+    // Used to clear the chat panel before showing onboarding card
+    await dispatch(
+      saveCurrentSession({
+        openNewSession: true,
+        generateTitle: true,
+      }),
+    );
+    dispatch(
+      setOnboardingCard({
+        show: true,
+        activeTab: undefined,
+      }),
+    );
+    ideMessenger.post("showTutorial", undefined);
+  };
+
   return (
     <div className="flex flex-col">
       <ConfigHeader title="ヘルプ" />
@@ -154,7 +172,9 @@ export function HelpSection() {
                 title="トークン使用量"
                 description="モデルごとの日次トークン使用量です。"
                 icon={TableCellsIcon}
-                onClick={() => navigate(ROUTES.STATS)}
+                onClick={() => {
+                  void navigate(ROUTES.STATS);
+                }}
               />
 
               {currentSession.history.length > 0 &&
@@ -163,7 +183,9 @@ export function HelpSection() {
                     title="現在のセッション履歴を表示"
                     description="トラブルシューティングとして現在の会話セッションファイルを開きます。"
                     icon={NumberedListIcon}
-                    onClick={handleViewSessionData}
+                    onClick={() => {
+                      void handleViewSessionData();
+                    }}
                   />
                 )}
 
@@ -171,22 +193,8 @@ export function HelpSection() {
                 title="クイックスタート"
                 description="クイックスタートとチュートリアルのファイルを開きます。"
                 icon={DocumentArrowUpIcon}
-                onClick={async () => {
-                  void navigate("/");
-                  // Used to clear the chat panel before showing onboarding card
-                  await dispatch(
-                    saveCurrentSession({
-                      openNewSession: true,
-                      generateTitle: true,
-                    }),
-                  );
-                  dispatch(
-                    setOnboardingCard({
-                      show: true,
-                      activeTab: undefined,
-                    }),
-                  );
-                  ideMessenger.post("showTutorial", undefined);
+                onClick={() => {
+                  void handleQuickStart();
                 }}
               />
 
@@ -195,7 +203,7 @@ export function HelpSection() {
                   title="Theme Test Page"
                   description="Development page for testing themes"
                   icon={PaintBrushIcon}
-                  onClick={async () => {
+                  onClick={() => {
                     void navigate(ROUTES.THEME);
                   }}
                 />

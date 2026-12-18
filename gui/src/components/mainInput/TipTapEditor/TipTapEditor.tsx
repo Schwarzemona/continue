@@ -210,7 +210,9 @@ function TipTapEditorInner(props: TipTapEditorProps) {
     <InputBoxDiv
       onFocus={handleFocus}
       onBlur={handleBlur}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(e) => {
+        void handleKeyDown(e);
+      }}
       onKeyUp={handleKeyUp}
       className={
         !props.isMainInput && shouldHideToolbar

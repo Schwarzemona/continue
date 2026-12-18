@@ -178,20 +178,24 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
       return;
     }
 
+    const deleteRuleFile = async () => {
+      try {
+        await ideMessenger.request("config/deleteRule", {
+          filepath: rule.sourceFile!,
+        });
+      } catch (error) {
+        console.error("Failed to delete rule file:", error);
+      }
+    };
+
     dispatch(
       setDialogMessage(
         <ConfirmationDialog
           title="ルール削除"
           text="このルールファイルを削除しますか？"
           confirmText="削除"
-          onConfirm={async () => {
-            try {
-              await ideMessenger.request("config/deleteRule", {
-                filepath: rule.sourceFile!,
-              });
-            } catch (error) {
-              console.error("Failed to delete rule file:", error);
-            }
+          onConfirm={() => {
+            void deleteRuleFile();
           }}
         />,
       ),

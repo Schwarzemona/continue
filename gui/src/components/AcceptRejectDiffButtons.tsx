@@ -62,7 +62,9 @@ export default function AcceptRejectAllButtons({
       <ToolTip content={`全て却下(${rejectShortcut})`}>
         <button
           className="text-foreground flex cursor-pointer flex-row flex-wrap justify-center gap-1 border-none bg-transparent p-0 opacity-80 hover:opacity-100 hover:brightness-125"
-          onClick={() => handleAcceptOrReject("rejectDiff")}
+          onClick={() => {
+            void handleAcceptOrReject("rejectDiff");
+          }}
           data-testid="edit-reject-button"
         >
           <div className="flex flex-row items-center gap-1">
@@ -78,7 +80,9 @@ export default function AcceptRejectAllButtons({
       <ToolTip content={`全て承認(${acceptShortcut})`}>
         <button
           className="text-foreground flex cursor-pointer flex-row flex-wrap justify-center gap-1 border-none bg-transparent p-0 opacity-80 hover:opacity-100 hover:brightness-125"
-          onClick={() => handleAcceptOrReject("acceptDiff")}
+          onClick={() => {
+            void handleAcceptOrReject("acceptDiff");
+          }}
           data-testid="edit-accept-button"
         >
           <div className="flex flex-row items-center gap-1">

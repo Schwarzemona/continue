@@ -232,7 +232,9 @@ export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
         <Tab
           key={tab.id}
           isActive={tab.isActive}
-          onClick={() => handleTabClick(tab.id)}
+          onClick={() => {
+            void handleTabClick(tab.id);
+          }}
           onAuxClick={(e) => {
             // Middle mouse button
             if (e.button === 1) {

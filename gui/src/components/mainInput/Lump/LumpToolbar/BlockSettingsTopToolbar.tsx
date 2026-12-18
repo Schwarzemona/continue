@@ -76,7 +76,9 @@ export function BlockSettingsTopToolbar() {
             <div
               role="button"
               tabIndex={0}
-              onClick={() => navigate(CONFIG_ROUTES.CONFIGS)}
+              onClick={() => {
+                void navigate(CONFIG_ROUTES.CONFIGS);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();

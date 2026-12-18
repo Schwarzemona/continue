@@ -23,7 +23,9 @@ export function EditToolbar() {
     <div className="text-description-muted flex items-center justify-between gap-3">
       <span
         className="flex cursor-pointer items-center whitespace-nowrap hover:brightness-125"
-        onClick={handleBackClick}
+        onClick={() => {
+          void handleBackClick();
+        }}
       >
         <ArrowLeftIcon className="mr-1 h-2.5 w-2.5" />
         Back to {mode.charAt(0).toUpperCase() + mode.slice(1)}

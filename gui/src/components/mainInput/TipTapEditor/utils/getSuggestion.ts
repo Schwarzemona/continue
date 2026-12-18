@@ -234,10 +234,11 @@ export function getSlashCommandDropdownOptions(
       commandItems.push({
         title: "プロンプトを作成",
         type: "action",
-        action: () =>
-          ideMessenger.request("config/addLocalWorkspaceBlock", {
+        action: () => {
+          void ideMessenger.request("config/addLocalWorkspaceBlock", {
             blockType: "prompts",
-          }),
+          });
+        },
         description: "",
         id: "",
         label: "",

@@ -49,7 +49,9 @@ export default function ResponseActions({
         testId={`compact-button-${index}`}
         text={showLabel ? "会話を要約してコンテキスト量を削減" : "会話を圧縮"}
         tabIndex={-1}
-        onClick={() => compactConversation(index)}
+        onClick={() => {
+          void compactConversation(index);
+        }}
       >
         <div className="flex items-center space-x-1">
           <ArrowsPointingInIcon

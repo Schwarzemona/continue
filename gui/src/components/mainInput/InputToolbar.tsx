@@ -212,7 +212,7 @@ function InputToolbar(props: InputToolbarProps) {
           {isInEdit && (
             <HoverItem
               className="hidden hover:underline sm:flex"
-              onClick={async () => {
+              onClick={() => {
                 void dispatch(exitEdit({}));
                 ideMessenger.post("focusEditor", undefined);
               }}
@@ -226,7 +226,7 @@ function InputToolbar(props: InputToolbarProps) {
             <Button
               variant={props.isMainInput ? "primary" : "secondary"}
               data-testid="submit-input-button"
-              onClick={async (e) => {
+              onClick={(e) => {
                 if (props.onEnter) {
                   props.onEnter({
                     useCodebase: false,

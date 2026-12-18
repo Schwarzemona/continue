@@ -38,7 +38,7 @@ export function useOnboardingCard(): UseOnboardingCard {
     show = onboardingStatus !== "Completed" && !hasDismissedOnboardingCard;
   }
 
-  async function open(tab?: OnboardingModes) {
+  function open(tab?: OnboardingModes) {
     void navigate("/");
     dispatch(
       setOnboardingCard({

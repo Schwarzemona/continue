@@ -57,7 +57,9 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const checkKeysButton = apiKeyUrl ? (
     <GhostButton
       className="flex items-center"
-      onClick={() => ideMessenger.ide.openUrl(apiKeyUrl)}
+      onClick={() => {
+        void ideMessenger.ide.openUrl(apiKeyUrl);
+      }}
     >
       <KeyIcon className="mr-1.5 h-3.5 w-3.5" />
       <span>APIキーを確認</span>
@@ -225,7 +227,9 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
           {helpUrl && (
             <GhostButton
               className="flex items-center"
-              onClick={() => ideMessenger.ide.openUrl(helpUrl)}
+              onClick={() => {
+                void ideMessenger.ide.openUrl(helpUrl);
+              }}
             >
               <ArrowTopRightOnSquareIcon className="mr-1.5 h-3.5 w-3.5" />
               <span>ヘルプドキュメントを表示</span>
@@ -234,7 +238,9 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
           {apiKeyUrl && (
             <GhostButton
               className="flex items-center"
-              onClick={() => ideMessenger.ide.openUrl(apiKeyUrl)}
+              onClick={() => {
+                void ideMessenger.ide.openUrl(apiKeyUrl);
+              }}
             >
               <KeyIcon className="mr-1.5 h-3.5 w-3.5" />
               <span>APIキーを確認</span>

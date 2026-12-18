@@ -19,7 +19,7 @@ export function useWebviewListener<T extends keyof ToWebviewProtocol>(
       return;
     }
 
-    const listener = async (event: {
+    const handleEvent = async (event: {
       data: Message<ToWebviewProtocol[T][0]>;
     }) => {
       if (event.data.messageType !== messageType) {
@@ -33,6 +33,10 @@ export function useWebviewListener<T extends keyof ToWebviewProtocol>(
         console.error(`Error handling webview message: ${messageType}`, error);
         ideMessenger.respond(messageType, undefined, event.data.messageId);
       }
+    };
+
+    const listener = (event: { data: Message<ToWebviewProtocol[T][0]> }) => {
+      void handleEvent(event);
     };
 
     window.addEventListener("message", listener);

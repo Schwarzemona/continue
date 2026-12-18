@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { LOCAL_ONBOARDING_CHAT_TITLE } from "core/config/onboarding";
-import { OnboardingModes } from "core/protocol/core";
 import {
   ArrowTopRightOnSquareIcon,
   CheckCircleIcon,
   CommandLineIcon,
 } from "@heroicons/react/24/outline";
+import { LOCAL_ONBOARDING_CHAT_TITLE } from "core/config/onboarding";
+import { OnboardingModes } from "core/protocol/core";
 import { useContext, useEffect, useState } from "react";
 import { Button, StyledActionButton } from "../..";
 import { useAuth } from "../../../context/Auth";
@@ -47,10 +47,9 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
     };
 
     void checkConnection();
-    const intervalId = setInterval(
-      checkConnection,
-      CONNECTION_CHECK_INTERVAL_MS,
-    );
+    const intervalId = setInterval(() => {
+      void checkConnection();
+    }, CONNECTION_CHECK_INTERVAL_MS);
     return () => clearInterval(intervalId);
   }, [ideMessenger]);
 

@@ -236,7 +236,7 @@ function ModelSelect() {
 
   return (
     <Listbox
-      onChange={async (val: string) => {
+      onChange={(val: string) => {
         if (val === selectedModel?.title) return;
         void dispatch(
           updateSelectedModelByRole({

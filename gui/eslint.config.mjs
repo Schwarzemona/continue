@@ -53,6 +53,7 @@ export default defineConfig(
       "@typescript-eslint/naming-convention": "off",
       "@typescript-eslint/no-duplicate-type-constituents": "error",
       "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
       "no-barrel-files/no-barrel-files": "error",

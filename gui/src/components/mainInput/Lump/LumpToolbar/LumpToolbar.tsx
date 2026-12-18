@@ -183,7 +183,12 @@ export function LumpToolbar() {
     const count = runningTerminalCalls.length;
     const stopText = `端末の停止${count > 1 ? ` (${count})` : ""}`;
     return (
-      <StreamingToolbar onStop={handleStopAction} displayText={stopText} />
+      <StreamingToolbar
+        onStop={() => {
+          void handleStopAction();
+        }}
+        displayText={stopText}
+      />
     );
   }
 
@@ -191,7 +196,9 @@ export function LumpToolbar() {
   if (isStreaming) {
     return (
       <StreamingToolbar
-        onStop={() => dispatch(cancelStream())}
+        onStop={() => {
+          void dispatch(cancelStream());
+        }}
         indicatorText={
           isCompactingConversation ? "会話の要約を生成中" : undefined
         }

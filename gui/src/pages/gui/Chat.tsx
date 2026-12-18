@@ -582,8 +582,8 @@ export function Chat() {
             <div className="xs:inline hidden">
               {history.length === 0 && lastSessionId && !isInEdit && (
                 <NewSessionButton
-                  onClick={async () => {
-                    await dispatch(loadLastSession());
+                  onClick={() => {
+                    void dispatch(loadLastSession());
                   }}
                   className="flex items-center gap-2"
                 >

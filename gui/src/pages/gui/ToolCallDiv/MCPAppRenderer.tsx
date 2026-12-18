@@ -385,7 +385,9 @@ ${html}
         srcDoc={srcdoc}
         sandbox={sandboxAttribute}
         allow={allowAttribute}
-        onLoad={handleIframeLoad}
+        onLoad={() => {
+          void handleIframeLoad();
+        }}
         className={`bg-input w-full ${
           prefersBorder ? "border-input rounded border" : "border-none"
         }`}

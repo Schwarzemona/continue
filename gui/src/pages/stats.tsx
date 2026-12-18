@@ -68,7 +68,13 @@ function Stats() {
         backgroundColor: vscBackground,
       }}
     >
-      <PageHeader title="戻る" onTitleClick={() => navigate(-1)} showBorder />
+      <PageHeader
+        title="戻る"
+        onTitleClick={() => {
+          void navigate(-1);
+        }}
+        showBorder
+      />
 
       <div className="p-2">
         <div className="flex items-center gap-2">

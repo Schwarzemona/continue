@@ -246,10 +246,14 @@ function MCPServerPreview({
                 <Button
                   onClick={
                     server.status === "error"
-                      ? onAuthenticate
+                      ? () => {
+                          void onAuthenticate();
+                        }
                       : server.status === "authenticating"
                         ? undefined
-                        : onRemoveAuth
+                        : () => {
+                            void onRemoveAuth();
+                          }
                   }
                   variant="ghost"
                   size="sm"

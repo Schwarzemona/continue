@@ -121,22 +121,26 @@ export function History() {
   }, [filteredAndSortedSessions]);
 
   const showClearSessionsDialog = () => {
+    const clearSessions = async () => {
+      // optimistic update
+      dispatch(setAllSessionMetadata([]));
+
+      // actual update + refresh
+      await ideMessenger.request("history/clear", undefined);
+      void dispatch(refreshSessionMetadata({}));
+
+      // start a new session
+      dispatch(newSession());
+      void navigate(ROUTES.HOME);
+    };
+
     dispatch(
       setDialogMessage(
         <ConfirmationDialog
           title={`履歴の消去`}
           text={`現在の会話を含む全ての履歴を、完全に削除してもよろしいですか？`}
-          onConfirm={async () => {
-            // optimistic update
-            dispatch(setAllSessionMetadata([]));
-
-            // actual update + refresh
-            await ideMessenger.request("history/clear", undefined);
-            void dispatch(refreshSessionMetadata({}));
-
-            // start a new session
-            dispatch(newSession());
-            void navigate(ROUTES.HOME);
+          onConfirm={() => {
+            void clearSessions();
           }}
         />,
       ),
