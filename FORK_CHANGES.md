@@ -592,6 +592,10 @@ extensions/vscode/vsc-extension-quickstart.md
 gui/package-lock.json
 gui/package.json
 gui/postcss.config.cjs
+gui/public/logos/anthropic.png
+gui/public/logos/gemini.png
+gui/public/logos/llamacpp.png
+gui/public/logos/openai.png
 gui/README.md
 gui/src/App.tsx
 gui/src/components/AcceptRejectDiffButtons.tsx
@@ -1896,6 +1900,8 @@ extensions/vscode/media/ (4)
 extensions/vscode/src/extension/
 extensions/vscode/src/util/
 gui/ (2)
+gui/public/ (2)
+gui/public/logos/ (42)
 gui/src/components/ (2)
 gui/src/components/ConversationStarters/
 gui/src/components/dialogs/
@@ -2027,6 +2033,10 @@ extensions/vscode/vsc-extension-quickstart.md
 FORK_CHANGES.md
 gui/package-lock.json
 gui/package.json
+gui/public/logos/anthropic.png
+gui/public/logos/gemini.png
+gui/public/logos/llamacpp.png
+gui/public/logos/openai.png
 gui/README.md
 gui/tsconfig.json
 gui/tsconfig.node.json

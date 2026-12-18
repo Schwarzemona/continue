@@ -161,7 +161,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     description:
       "llama-server の OpenAI 互換サーバーで GGUF モデルをローカル実行します",
     longDescription: `llama.cpp を使い始めるには、[llama.cpp リポジトリ](https://github.com/ggml-org/llama.cpp)からビルドした llama-server を次のコマンドで起動します:\n\n\`\`\`shell\nllama-server -m model.gguf --port 8080\n\`\`\`\n\nAPI Base はデフォルト値のまま（http://127.0.0.1:8080/v1/）で「接続」できます。`,
-    icon: "huggingface.png",
+    icon: "llamacpp.png",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     params: {
       apiBase: "http://127.0.0.1:8080/v1/",
