@@ -980,6 +980,7 @@ worktree-config.yaml
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
 AGENTS.md
+core/.continueignore
 core/autocomplete/postprocessing/index.vitest.ts
 core/autocomplete/util/AutocompleteLruCache.vitest.ts
 core/config/markdown/loadMarkdownRules.vitest.ts
@@ -1642,6 +1643,7 @@ extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 extensions/vscode/src/util/settingsKeys.ts
 FORK_CHANGES.md
+gui/.continueignore
 gui/eslint.config.mjs
 gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
@@ -2008,6 +2010,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 AGENTS.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
+core/.continueignore
 core/nextEdit/README.md
 core/package-lock.json
 core/package.json
@@ -2031,6 +2034,7 @@ extensions/vscode/tsconfig.e2e.json
 extensions/vscode/tsconfig.json
 extensions/vscode/vsc-extension-quickstart.md
 FORK_CHANGES.md
+gui/.continueignore
 gui/package-lock.json
 gui/package.json
 gui/public/logos/anthropic.png
