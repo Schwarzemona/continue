@@ -24,11 +24,11 @@ describe("ChunkCodebaseIndex", () => {
   let db: DatabaseConnection;
 
   async function getAllChunks() {
-    return await db.all("SELECT * FROM chunks");
+    return db.all("SELECT * FROM chunks");
   }
 
   async function getAllChunkTags() {
-    return await db.all("SELECT * FROM chunk_tags");
+    return db.all("SELECT * FROM chunk_tags");
   }
 
   beforeAll(async () => {

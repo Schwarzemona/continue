@@ -754,7 +754,7 @@ export default class DocsService {
     const [vector] = await provider.embed([query], "query");
 
     // Retrieve chunks using the query vector
-    return await this.retrieveChunks(startUrl, vector, nRetrieve);
+    return this.retrieveChunks(startUrl, vector, nRetrieve);
   }
 
   private lanceDBRowToChunk(row: LanceDbDocsRow): Chunk {

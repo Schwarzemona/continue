@@ -199,7 +199,7 @@ export class MCPManagerSingleton {
         `Error getting prompt: MCP Connection ${serverName} not found`,
       );
     }
-    return await connection.client.getPrompt({
+    return connection.client.getPrompt({
       name: promptName,
       arguments: args,
     });

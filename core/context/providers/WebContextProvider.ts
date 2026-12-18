@@ -83,6 +83,6 @@ export default class WebContextProvider extends BaseContextProvider {
         "ウェブのコンテキストプロバイダーには url の設定が必要です(自前で用意した検索サーバーの URL を params に指定してください)",
       );
     }
-    return await fetchSearchResults(extras.fullInput, url, extras.fetch);
+    return fetchSearchResults(extras.fullInput, url, extras.fetch);
   }
 }

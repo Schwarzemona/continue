@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
   ContextItem,
   ContextProviderDescription,
@@ -24,7 +25,7 @@ class CustomContextProviderClass implements IContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    return await this.custom.getContextItems(query, extras);
+    return this.custom.getContextItems(query, extras);
   }
 
   async loadSubmenuItems(args: LoadSubmenuItemsArgs) {

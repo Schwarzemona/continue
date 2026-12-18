@@ -27,7 +27,7 @@ class OpenFilesContextProvider extends BaseContextProvider {
       : await ide.getOpenFiles();
     const workspaceDirs = await extras.ide.getWorkspaceDirs();
 
-    return await Promise.all(
+    return Promise.all(
       openFiles.map(async (filepath: string) => {
         const { relativePathOrBasename, last2Parts, baseName } =
           getUriDescription(filepath, workspaceDirs);

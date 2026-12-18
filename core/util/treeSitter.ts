@@ -210,7 +210,7 @@ async function loadLanguageForFileExt(
       : ["tree-sitter-wasms"]),
     `tree-sitter-${supportedLanguages[fileExtension]}.wasm`,
   );
-  return await Language.load(wasmPath);
+  return Language.load(wasmPath);
 }
 
 // See https://tree-sitter.github.io/tree-sitter/using-parsers

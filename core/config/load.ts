@@ -273,7 +273,7 @@ async function intermediateToFinalConfig({
             const modelNames = await llm.listModels();
             const detectedModels = await Promise.all(
               modelNames.map(async (modelName) => {
-                return await llmFromDescription(
+                return llmFromDescription(
                   {
                     ...desc,
                     model: modelName,

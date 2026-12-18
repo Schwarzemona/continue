@@ -168,7 +168,7 @@ async function autodetectModels({
         if (modelName === AUTODETECT) {
           return undefined;
         }
-        return await modelConfigToBaseLLM({
+        return modelConfigToBaseLLM({
           model: {
             ...model,
             model: modelName,

@@ -38,6 +38,7 @@ export default defineConfig(
       "no-var": "error",
       "prefer-const": "error",
       "@typescript-eslint/prefer-includes": "error",
+      "@typescript-eslint/return-await": "error",
       "@typescript-eslint/prefer-function-type": "error",
     },
   },

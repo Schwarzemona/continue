@@ -743,7 +743,7 @@ class MCPConnection {
   }
 
   async getResource(uri: string) {
-    return await this.client.readResource(
+    return this.client.readResource(
       { uri },
       {
         timeout: this.options.timeout,

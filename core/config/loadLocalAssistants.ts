@@ -89,7 +89,7 @@ async function getDefinitionFilesInDir(
       const content = await ide.readFile(uri); // make a try catch
       return { path: uri, content };
     });
-    return Promise.all(results);
+    return await Promise.all(results);
   } catch (e) {
     console.error(e);
     return [];

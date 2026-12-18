@@ -70,5 +70,5 @@ export function getDiffFn(ide: IDE): GetDiffFn {
 
 export async function getDiffsFromCache(ide: IDE): Promise<string[]> {
   const diffCache = GitDiffCache.getInstance(getDiffFn(ide));
-  return await diffCache.get();
+  return diffCache.get();
 }

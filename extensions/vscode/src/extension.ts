@@ -11,7 +11,7 @@ export { default as buildTimestamp } from "./.buildTimestamp";
 async function dynamicImportAndActivate(context: vscode.ExtensionContext) {
   await setupCa();
   const { activateExtension } = await import("./activation/activate");
-  return await activateExtension(context);
+  return activateExtension(context);
 }
 
 export function activate(context: vscode.ExtensionContext) {

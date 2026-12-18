@@ -14,5 +14,5 @@ export async function resolveFileUri(ide: IDE, path: string): Promise<string> {
   if (resolved) {
     return resolved.uri;
   }
-  return await inferResolvedUriFromRelativePath(path, ide);
+  return inferResolvedUriFromRelativePath(path, ide);
 }

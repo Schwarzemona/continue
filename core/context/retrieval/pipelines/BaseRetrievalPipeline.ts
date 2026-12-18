@@ -131,7 +131,7 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
 
     const tokens = this.getCleanedTrigrams(args.query).join(" OR ");
 
-    return await this.ftsIndex.retrieve({
+    return this.ftsIndex.retrieve({
       n,
       text: tokens,
       tags: args.tags,

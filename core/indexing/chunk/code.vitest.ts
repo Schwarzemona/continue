@@ -87,7 +87,7 @@ async function collectContents(
 }
 
 describe("codeChunker function definition", () => {
-  afterAll(async () => await cleanupAsyncEncoders());
+  afterAll(async () => cleanupAsyncEncoders());
 
   test("class methods never exceed maxChunkSize", async () => {
     const body = Array.from(

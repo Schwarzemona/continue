@@ -23,7 +23,7 @@ async function isUriWithinWorkspace(ide: IDE, uri: string): Promise<boolean> {
 
   // Check both: within workspace path AND file exists
   if (foundInDir !== null) {
-    return await ide.fileExists(uri);
+    return ide.fileExists(uri);
   }
 
   return false;

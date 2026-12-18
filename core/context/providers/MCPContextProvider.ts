@@ -78,7 +78,7 @@ class MCPContextProvider extends BaseContextProvider {
     const resourceuri = this.insertInputToUriTemplate(uri, extras.fullInput);
     const { contents } = await connection.getResource(resourceuri);
 
-    return await Promise.all(
+    return Promise.all(
       contents.map(async (resource) => {
         if (!("text" in resource) || typeof resource.text !== "string") {
           throw new Error(

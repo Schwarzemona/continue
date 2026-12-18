@@ -240,7 +240,7 @@ describe("streamResponseThunk", () => {
           error: "Not enough context available for this request",
         };
       } else {
-        return await new MockIdeMessenger().request(message, data);
+        return new MockIdeMessenger().request(message, data);
       }
     });
 
@@ -583,7 +583,7 @@ describe("streamResponseThunk", () => {
           error: "Model configuration is invalid",
         };
       } else {
-        return await mockIdeMessenger.request(message, data);
+        return mockIdeMessenger.request(message, data);
       }
     });
 

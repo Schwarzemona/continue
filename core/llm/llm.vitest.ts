@@ -32,7 +32,7 @@ const retryOnce = (testFn: () => Promise<any>) => async () => {
     return await testFn();
   } catch (error) {
     console.log("Test failed on first attempt, retrying once...");
-    return await testFn();
+    return testFn();
   }
 };
 

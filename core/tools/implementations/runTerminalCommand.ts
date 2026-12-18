@@ -304,7 +304,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
     // For streaming output
     if (extras.onPartialOutput) {
       try {
-        return new Promise((resolve, reject) => {
+        return await new Promise((resolve, reject) => {
           let terminalOutput = "";
           let timedOut = false;
           let timeoutId: ReturnType<typeof setTimeout> | undefined;

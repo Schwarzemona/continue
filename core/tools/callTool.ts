@@ -209,73 +209,73 @@ export async function callBuiltInTool(
 ): Promise<ContextItem[]> {
   switch (functionName) {
     case BuiltInToolNames.ReadFile:
-      return await readFileImpl(args, extras);
+      return readFileImpl(args, extras);
     case BuiltInToolNames.ReadFileRange:
-      return await readFileRangeImpl(args, extras);
+      return readFileRangeImpl(args, extras);
     case BuiltInToolNames.CreateNewFile:
-      return await createNewFileImpl(args, extras);
+      return createNewFileImpl(args, extras);
     case BuiltInToolNames.MoveFile:
-      return await moveFileImpl(args, extras);
+      return moveFileImpl(args, extras);
     case BuiltInToolNames.RemoveFile:
-      return await removeFileImpl(args, extras);
+      return removeFileImpl(args, extras);
     case BuiltInToolNames.CreateDir:
-      return await createDirImpl(args, extras);
+      return createDirImpl(args, extras);
     case BuiltInToolNames.GrepFile:
-      return await grepFileImpl(args, extras);
+      return grepFileImpl(args, extras);
     case BuiltInToolNames.CountLines:
-      return await countLinesImpl(args, extras);
+      return countLinesImpl(args, extras);
     case BuiltInToolNames.ReadFileTail:
-      return await readFileTailImpl(args, extras);
+      return readFileTailImpl(args, extras);
     case BuiltInToolNames.ReadGrepFile:
-      return await readGrepFileImpl(args, extras);
+      return readGrepFileImpl(args, extras);
     case BuiltInToolNames.GitShow:
-      return await gitShowImpl(args, extras);
+      return gitShowImpl(args, extras);
     case BuiltInToolNames.GitStatus:
-      return await gitStatusImpl(args, extras);
+      return gitStatusImpl(args, extras);
     case BuiltInToolNames.GitLog:
-      return await gitLogImpl(args, extras);
+      return gitLogImpl(args, extras);
     case BuiltInToolNames.GitDiff:
-      return await gitDiffImpl(args, extras);
+      return gitDiffImpl(args, extras);
     case BuiltInToolNames.GitBranch:
-      return await gitBranchImpl(args, extras);
+      return gitBranchImpl(args, extras);
     case BuiltInToolNames.GitCheckout:
-      return await gitCheckoutImpl(args, extras);
+      return gitCheckoutImpl(args, extras);
     case BuiltInToolNames.GitCommit:
-      return await gitCommitImpl(args, extras);
+      return gitCommitImpl(args, extras);
     case BuiltInToolNames.GitPull:
-      return await gitPullImpl(args, extras);
+      return gitPullImpl(args, extras);
     case BuiltInToolNames.GitPush:
-      return await gitPushImpl(args, extras);
+      return gitPushImpl(args, extras);
     case BuiltInToolNames.GetErrors:
-      return await getErrorsImpl(args, extras);
+      return getErrorsImpl(args, extras);
     case BuiltInToolNames.GrepSearch:
-      return await grepSearchImpl(args, extras);
+      return grepSearchImpl(args, extras);
     case BuiltInToolNames.FileGlobSearch:
-      return await fileGlobSearchImpl(args, extras);
+      return fileGlobSearchImpl(args, extras);
     case BuiltInToolNames.RunTerminalCommand:
-      return await runTerminalCommandImpl(args, extras);
+      return runTerminalCommandImpl(args, extras);
     case BuiltInToolNames.SearchWeb:
-      return await searchWebImpl(args, extras);
+      return searchWebImpl(args, extras);
     case BuiltInToolNames.FetchUrlContent:
-      return await fetchUrlContentImpl(args, extras);
+      return fetchUrlContentImpl(args, extras);
     case BuiltInToolNames.ViewDiff:
-      return await viewDiffImpl(args, extras);
+      return viewDiffImpl(args, extras);
     case BuiltInToolNames.LSTool:
-      return await lsToolImpl(args, extras);
+      return lsToolImpl(args, extras);
     case BuiltInToolNames.ReadCurrentlyOpenFile:
-      return await readCurrentlyOpenFileImpl(args, extras);
+      return readCurrentlyOpenFileImpl(args, extras);
     case BuiltInToolNames.CreateRuleBlock:
-      return await createRuleBlockImpl(args, extras);
+      return createRuleBlockImpl(args, extras);
     case BuiltInToolNames.RequestRule:
-      return await requestRuleImpl(args, extras);
+      return requestRuleImpl(args, extras);
     case BuiltInToolNames.CodebaseTool:
-      return await codebaseToolImpl(args, extras);
+      return codebaseToolImpl(args, extras);
     case BuiltInToolNames.ReadSkill:
-      return await readSkillImpl(args, extras);
+      return readSkillImpl(args, extras);
     case BuiltInToolNames.ViewRepoMap:
-      return await viewRepoMapImpl(args, extras);
+      return viewRepoMapImpl(args, extras);
     case BuiltInToolNames.ViewSubdirectory:
-      return await viewSubdirectoryImpl(args, extras);
+      return viewSubdirectoryImpl(args, extras);
     default:
       throw new Error(`Tool "${functionName}" not found`);
   }

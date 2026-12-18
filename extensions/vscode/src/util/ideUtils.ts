@@ -41,7 +41,7 @@ export class VsCodeIdeUtils {
   }
 
   async documentSymbol(uri: vscode.Uri): Promise<vscode.DocumentSymbol[]> {
-    return await vscode.commands.executeCommand(
+    return vscode.commands.executeCommand(
       "vscode.executeDocumentSymbolProvider",
       uri,
     );
@@ -51,7 +51,7 @@ export class VsCodeIdeUtils {
     uri: vscode.Uri,
     position: vscode.Position,
   ): Promise<vscode.Location[]> {
-    return await vscode.commands.executeCommand(
+    return vscode.commands.executeCommand(
       "vscode.executeReferenceProvider",
       uri,
       position,
@@ -59,7 +59,7 @@ export class VsCodeIdeUtils {
   }
 
   async foldingRanges(uri: vscode.Uri): Promise<vscode.FoldingRange[]> {
-    return await vscode.commands.executeCommand(
+    return vscode.commands.executeCommand(
       "vscode.executeFoldingRangeProvider",
       uri,
     );
@@ -98,12 +98,7 @@ export class VsCodeIdeUtils {
 
   async openFile(uri: vscode.Uri, range?: vscode.Range) {
     // vscode has a builtin open/get open files
-    return await openEditorAndRevealRange(
-      uri,
-      range,
-      vscode.ViewColumn.One,
-      false,
-    );
+    return openEditorAndRevealRange(uri, range, vscode.ViewColumn.One, false);
   }
 
   async fileExists(uri: vscode.Uri): Promise<boolean> {
@@ -142,10 +137,10 @@ export class VsCodeIdeUtils {
     }
 
     // If no open document found or if it's not dirty, fall back to reading from disk.
-    return await this.fsOperation(
+    return this.fsOperation(
       uri,
       async (u) => {
-        return await vscode.workspace.fs.readFile(u);
+        return vscode.workspace.fs.readFile(u);
       },
       ignoreMissingProviders,
     );
@@ -163,10 +158,10 @@ export class VsCodeIdeUtils {
     uri: vscode.Uri,
     ignoreMissingProviders = true,
   ): Promise<vscode.FileStat | null> {
-    return await this.fsOperation(
+    return this.fsOperation(
       uri,
       async (u) => {
-        return await vscode.workspace.fs.stat(uri);
+        return vscode.workspace.fs.stat(uri);
       },
       ignoreMissingProviders,
     );
@@ -184,10 +179,10 @@ export class VsCodeIdeUtils {
     uri: vscode.Uri,
     ignoreMissingProviders = true,
   ): Promise<[string, vscode.FileType][] | null> {
-    return await this.fsOperation(
+    return this.fsOperation(
       uri,
       async (u) => {
-        return await vscode.workspace.fs.readDirectory(uri);
+        return vscode.workspace.fs.readDirectory(uri);
       },
       ignoreMissingProviders,
     );
@@ -448,7 +443,7 @@ export class VsCodeIdeUtils {
 
             const scope = scopeResponse.scopes[0];
 
-            return await this.retrieveSource(
+            return this.retrieveSource(
               scope.source && !_.isEmpty(scope.source) ? scope : stackFrame,
             );
           }),
@@ -473,7 +468,7 @@ export class VsCodeIdeUtils {
         });
       return sourceResponse.content;
     } else if (sourceContainer.line && sourceContainer.endLine) {
-      return await this.readRangeInFile(
+      return this.readRangeInFile(
         sourceContainer.source.path,
         new vscode.Range(
           sourceContainer.line - 1, // The line number from scope response starts from 1
@@ -484,7 +479,7 @@ export class VsCodeIdeUtils {
       );
     } else if (sourceContainer.line) {
       // fall back to 5 line of context
-      return await this.readRangeInFile(
+      return this.readRangeInFile(
         sourceContainer.source.path,
         new vscode.Range(
           Math.max(0, sourceContainer.line - 3),

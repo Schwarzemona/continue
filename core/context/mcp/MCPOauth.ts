@@ -173,9 +173,7 @@ class MCPConnectionOauthProvider implements OAuthClientProvider {
     if (!existingClientInformation) {
       return undefined;
     }
-    return await OAuthClientInformationSchema.parseAsync(
-      existingClientInformation,
-    );
+    return OAuthClientInformationSchema.parseAsync(existingClientInformation);
   }
 
   async tokens() {
@@ -183,7 +181,7 @@ class MCPConnectionOauthProvider implements OAuthClientProvider {
     if (!existingTokens) {
       return undefined;
     }
-    return await OAuthTokensSchema.parseAsync(existingTokens);
+    return OAuthTokensSchema.parseAsync(existingTokens);
   }
 
   saveTokens(tokens: OAuthTokens) {

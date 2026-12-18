@@ -131,7 +131,7 @@ export class MessageIde implements IDE {
   }
 
   async getDiff(includeUnstaged: boolean) {
-    return await this.request("getDiff", { includeUnstaged });
+    return this.request("getDiff", { includeUnstaged });
   }
 
   async getClipboardContent(): Promise<{ text: string; copiedAt: string }> {
@@ -142,11 +142,11 @@ export class MessageIde implements IDE {
   }
 
   async getTerminalContents() {
-    return await this.request("getTerminalContents", undefined);
+    return this.request("getTerminalContents", undefined);
   }
 
   async getWorkspaceDirs(): Promise<string[]> {
-    return await this.request("getWorkspaceDirs", undefined);
+    return this.request("getWorkspaceDirs", undefined);
   }
 
   async showLines(
@@ -154,7 +154,7 @@ export class MessageIde implements IDE {
     startLine: number,
     endLine: number,
   ): Promise<void> {
-    return await this.request("showLines", {
+    return this.request("showLines", {
       filepath: fileUri,
       startLine,
       endLine,
@@ -182,23 +182,23 @@ export class MessageIde implements IDE {
   }
 
   async openFile(fileUri: string): Promise<void> {
-    return await this.request("openFile", { path: fileUri });
+    return this.request("openFile", { path: fileUri });
   }
 
   async openUrl(url: string): Promise<void> {
-    return await this.request("openUrl", url);
+    return this.request("openUrl", url);
   }
 
   async runCommand(command: string, options?: TerminalOptions): Promise<void> {
-    return await this.request("runCommand", { command, options });
+    return this.request("runCommand", { command, options });
   }
 
   async saveFile(fileUri: string): Promise<void> {
-    return await this.request("saveFile", { filepath: fileUri });
+    return this.request("saveFile", { filepath: fileUri });
   }
 
   async readFile(fileUri: string): Promise<string> {
-    return await this.request("readFile", { filepath: fileUri });
+    return this.request("readFile", { filepath: fileUri });
   }
 
   getOpenFiles(): Promise<string[]> {

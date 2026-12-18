@@ -51,7 +51,7 @@ export async function handleImageFile(
     const img = new window.Image();
     img.src = _URL.createObjectURL(file);
 
-    return await new Promise((resolve) => {
+    return new Promise((resolve) => {
       img.onload = function () {
         const dataUrl = getDataUrlForFile(file, img);
         if (!dataUrl) {

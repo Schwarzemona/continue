@@ -65,6 +65,7 @@ export default defineConfig(
       "@typescript-eslint/prefer-reduce-type-parameter": "error",
       "prefer-const": "error",
       "@typescript-eslint/prefer-includes": "error",
+      "@typescript-eslint/return-await": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

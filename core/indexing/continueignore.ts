@@ -11,7 +11,7 @@ export const getGlobalContinueIgArray = () => {
 
 export const getWorkspaceContinueIgArray = async (ide: IDE) => {
   const dirs = await ide.getWorkspaceDirs();
-  return await dirs.reduce(
+  return dirs.reduce(
     async (accPromise, dir) => {
       const acc = await accPromise;
       try {

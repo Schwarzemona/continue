@@ -294,7 +294,7 @@ export async function migrate(
   onAlreadyComplete?: () => void,
 ) {
   if (process.env.NODE_ENV === "test") {
-    return await Promise.resolve(callback());
+    return Promise.resolve(callback());
   }
 
   const migrationsPath = getMigrationsFolderPath();

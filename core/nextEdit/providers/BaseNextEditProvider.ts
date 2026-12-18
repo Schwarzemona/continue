@@ -147,7 +147,7 @@ export abstract class BaseNextEditModelProvider {
     });
 
     if (cursorLocalDiffGroup) {
-      return await this.createOutcomeFromDiffGroup({
+      return this.createOutcomeFromDiffGroup({
         diffGroup: cursorLocalDiffGroup,
         helper,
         startTime,

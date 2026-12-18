@@ -19,11 +19,11 @@ describe.skip("CodeSnippetsCodebaseIndex", () => {
   let db: DatabaseConnection;
 
   async function getAllSnippets() {
-    return await db.all("SELECT * FROM code_snippets");
+    return db.all("SELECT * FROM code_snippets");
   }
 
   async function getAllSnippetTags() {
-    return await db.all("SELECT * FROM code_snippets_tags");
+    return db.all("SELECT * FROM code_snippets_tags");
   }
 
   beforeAll(async () => {

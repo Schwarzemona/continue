@@ -236,7 +236,7 @@ export class VsCodeMessenger {
     /** PASS THROUGH FROM WEBVIEW TO CORE AND BACK **/
     WEBVIEW_TO_CORE_PASS_THROUGH.forEach((messageType) => {
       this.onWebview(messageType, async (msg) => {
-        return await this.inProcessMessenger.externalRequest(
+        return this.inProcessMessenger.externalRequest(
           messageType,
           msg.data,
           msg.messageId,
@@ -256,7 +256,7 @@ export class VsCodeMessenger {
 
     /** BOTH CORE AND WEBVIEW **/
     this.onWebviewOrCore("readRangeInFile", async (msg) => {
-      return await vscode.workspace
+      return vscode.workspace
         .openTextDocument(msg.data.filepath)
         .then((document) => {
           const start = new vscode.Position(0, 0);
@@ -351,57 +351,57 @@ export class VsCodeMessenger {
       void this.ide.showToast(...msg.data);
     });
     this.onWebviewOrCore("saveFile", async (msg) => {
-      return await ide.saveFile(msg.data.filepath);
+      return ide.saveFile(msg.data.filepath);
     });
     this.onWebviewOrCore("readFile", async (msg) => {
-      return await ide.readFile(msg.data.filepath);
+      return ide.readFile(msg.data.filepath);
     });
     this.onWebviewOrCore("openUrl", (msg) => {
       vscode.env.openExternal(vscode.Uri.parse(msg.data));
     });
 
     this.onWebviewOrCore("fileExists", async (msg) => {
-      return await ide.fileExists(msg.data.filepath);
+      return ide.fileExists(msg.data.filepath);
     });
 
     this.onWebviewOrCore("gotoDefinition", async (msg) => {
-      return await ide.gotoDefinition(msg.data.location);
+      return ide.gotoDefinition(msg.data.location);
     });
 
     this.onWebviewOrCore("getReferences", async (msg) => {
-      return await ide.getReferences(msg.data.location);
+      return ide.getReferences(msg.data.location);
     });
 
     this.onWebviewOrCore("getDocumentSymbols", async (msg) => {
-      return await ide.getDocumentSymbols(msg.data.textDocumentIdentifier);
+      return ide.getDocumentSymbols(msg.data.textDocumentIdentifier);
     });
 
     this.onWebviewOrCore("getFileStats", async (msg) => {
-      return await ide.getFileStats(msg.data.files);
+      return ide.getFileStats(msg.data.files);
     });
 
     this.onWebviewOrCore("getGitRootPath", async (msg) => {
-      return await ide.getGitRootPath(msg.data.dir);
+      return ide.getGitRootPath(msg.data.dir);
     });
 
     this.onWebviewOrCore("listDir", async (msg) => {
-      return await ide.listDir(msg.data.dir);
+      return ide.listDir(msg.data.dir);
     });
 
     this.onWebviewOrCore("getRepoName", async (msg) => {
-      return await ide.getRepoName(msg.data.dir);
+      return ide.getRepoName(msg.data.dir);
     });
 
     this.onWebviewOrCore("getTags", async (msg) => {
-      return await ide.getTags(msg.data);
+      return ide.getTags(msg.data);
     });
 
     this.onWebviewOrCore("getIdeInfo", async (msg) => {
-      return await ide.getIdeInfo();
+      return ide.getIdeInfo();
     });
 
     this.onWebviewOrCore("getUniqueId", async (msg) => {
-      return await ide.getUniqueId();
+      return ide.getUniqueId();
     });
   }
 }

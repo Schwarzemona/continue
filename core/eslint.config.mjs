@@ -37,6 +37,7 @@ export default defineConfig(
       "@typescript-eslint/prefer-reduce-type-parameter": "error",
       "prefer-const": "error",
       "@typescript-eslint/prefer-includes": "error",
+      "@typescript-eslint/return-await": "error",
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",

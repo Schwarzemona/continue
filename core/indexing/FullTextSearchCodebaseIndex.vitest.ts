@@ -18,11 +18,11 @@ describe.skip("FullTextSearchCodebaseIndex", () => {
   let db: DatabaseConnection;
 
   async function getFts() {
-    return await db.all("SELECT * FROM fts");
+    return db.all("SELECT * FROM fts");
   }
 
   async function getFtsMetadata() {
-    return await db.all("SELECT * FROM fts_metadata");
+    return db.all("SELECT * FROM fts_metadata");
   }
 
   beforeEach(async () => {

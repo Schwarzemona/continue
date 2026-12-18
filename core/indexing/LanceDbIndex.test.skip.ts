@@ -23,7 +23,7 @@ describe.skip("ChunkCodebaseIndex", () => {
   let lanceDb: lance.Connection;
 
   async function getAllSqliteLanceDbCache() {
-    return await sqliteDb.all("SELECT * FROM lance_db_cache");
+    return sqliteDb.all("SELECT * FROM lance_db_cache");
   }
 
   beforeAll(async () => {

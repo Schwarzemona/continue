@@ -541,7 +541,7 @@ export class Core {
 
     on("context/getSymbolsForFiles", async (msg) => {
       const { uris } = msg.data;
-      return await getSymbolsForManyFiles(uris, this.ide);
+      return getSymbolsForManyFiles(uris, this.ide);
     });
 
     on("config/getSerializedProfileInfo", async (msg) => {
@@ -609,7 +609,7 @@ export class Core {
         throw new Error("No chat model selected");
       }
 
-      return await ChatDescriber.describe(currentModel, {}, msg.data.text);
+      return ChatDescriber.describe(currentModel, {}, msg.data.text);
     });
 
     on("conversation/compact", async (msg) => {
@@ -1018,7 +1018,7 @@ export class Core {
       void this.docsService.initStatuses();
     });
     on("docs/getDetails", async (msg) => {
-      return await this.docsService.getDetails(msg.data.startUrl);
+      return this.docsService.getDetails(msg.data.startUrl);
     });
     on("docs/getIndexedPages", async (msg) => {
       const pages = await this.docsService.getIndexedPages(msg.data.startUrl);

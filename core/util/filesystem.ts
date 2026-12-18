@@ -303,7 +303,7 @@ class FileSystemIde implements IDE {
 
   async subprocess(command: string, cwd?: string): Promise<[string, string]> {
     const cwdPath = localPathOrUriToPath(cwd ?? this.workspaceDir);
-    return await new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       exec(
         command,
         {

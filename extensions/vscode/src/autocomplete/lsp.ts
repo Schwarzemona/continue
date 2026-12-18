@@ -331,7 +331,7 @@ export async function getDefinitionsForNode(
       // function definition -> implementations?
       break;
   }
-  return await Promise.all(
+  return Promise.all(
     ranges.map(async (rif) => {
       // Convert the VS Code Range type to ours
       const range: Range = {

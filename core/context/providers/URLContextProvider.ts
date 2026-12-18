@@ -24,7 +24,7 @@ class URLContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    return await getUrlContextItems(query, extras.fetch);
+    return getUrlContextItems(query, extras.fetch);
   }
 }
 

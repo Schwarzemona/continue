@@ -250,7 +250,7 @@ class VsCodeIde implements IDE {
   }
 
   async getDiff(includeUnstaged: boolean): Promise<string[]> {
-    return await this.ideUtils.getDiff(includeUnstaged);
+    return this.ideUtils.getDiff(includeUnstaged);
   }
 
   async getClipboardContent() {
@@ -261,24 +261,21 @@ class VsCodeIde implements IDE {
   }
 
   async getTerminalContents(): Promise<string> {
-    return await this.ideUtils.getTerminalContents(1);
+    return this.ideUtils.getTerminalContents(1);
   }
 
   async getDebugLocals(threadIndex: number): Promise<string> {
-    return await this.ideUtils.getDebugLocals(threadIndex);
+    return this.ideUtils.getDebugLocals(threadIndex);
   }
 
   async getTopLevelCallStackSources(
     threadIndex: number,
     stackDepth: number,
   ): Promise<string[]> {
-    return await this.ideUtils.getTopLevelCallStackSources(
-      threadIndex,
-      stackDepth,
-    );
+    return this.ideUtils.getTopLevelCallStackSources(threadIndex, stackDepth);
   }
   async getAvailableThreads(): Promise<Thread[]> {
-    return await this.ideUtils.getAvailableThreads();
+    return this.ideUtils.getAvailableThreads();
   }
 
   async getWorkspaceDirs(): Promise<string[]> {

@@ -224,6 +224,7 @@ core/context/providers/ClipboardContextProvider.ts
 core/context/providers/CodebaseContextProvider.ts
 core/context/providers/CodeContextProvider.ts
 core/context/providers/CurrentFileContextProvider.ts
+core/context/providers/CustomContextProvider.ts
 core/context/providers/DatabaseContextProvider.ts
 core/context/providers/DebugLocalsProvider.ts
 core/context/providers/DiffContextProvider.ts

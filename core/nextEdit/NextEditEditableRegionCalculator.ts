@@ -29,11 +29,11 @@ export async function getNextEditableRegion(
     case EditableRegionStrategy.Sliding:
       return slidingJump(ctx);
     case EditableRegionStrategy.Rerank:
-      return await rerankJump(ctx);
+      return rerankJump(ctx);
     case EditableRegionStrategy.StaticRerank:
-      return await staticRerankJump(ctx);
+      return staticRerankJump(ctx);
     case EditableRegionStrategy.Static:
-      return await staticJump(ctx);
+      return staticJump(ctx);
     default:
       return null;
   }

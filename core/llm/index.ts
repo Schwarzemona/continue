@@ -1284,7 +1284,7 @@ export abstract class BaseLLM implements ILLM {
                   return result.data.map((chunk) => chunk.embedding);
                 }
 
-                return await this._embed(batch);
+                return this._embed(batch);
               },
             );
 

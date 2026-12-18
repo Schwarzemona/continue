@@ -276,9 +276,8 @@ export class NextEditWindowManager {
       void NextEditProvider.getInstance().deleteChain();
       await this.hideAllNextEditWindowsAndResetCompletionId();
     });
-    this.registerCommandSafely(
-      ACCEPT_NEXT_EDIT_SUGGESTION_COMMAND,
-      async () => await this.acceptNextEdit(),
+    this.registerCommandSafely(ACCEPT_NEXT_EDIT_SUGGESTION_COMMAND, async () =>
+      this.acceptNextEdit(),
     );
 
     // Add this class to context disposables.

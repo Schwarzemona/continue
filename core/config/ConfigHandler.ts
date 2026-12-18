@@ -306,7 +306,7 @@ export class ConfigHandler {
         configLoadInterrupted: true,
       };
     }
-    return await this.currentProfile.getSerializedConfig(
+    return this.currentProfile.getSerializedConfig(
       this.additionalContextProviders,
     );
   }
