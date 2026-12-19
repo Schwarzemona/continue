@@ -281,6 +281,7 @@ core/edit/recursiveStream.ts
 core/edit/searchAndReplace/findAndReplaceUtils.ts
 core/edit/searchAndReplace/findAndReplaceUtils.vitest.ts
 core/edit/searchAndReplace/findSearchMatch.ts
+core/edit/searchAndReplace/findSearchMatch.vitest.ts
 core/edit/searchAndReplace/multiEdit.vitest.ts
 core/edit/searchAndReplace/multiEditValidation.ts
 core/edit/searchAndReplace/performReplace.ts

@@ -4,7 +4,7 @@ import { countTokens } from "../../../llm/countTokens";
 import type { AutocompleteSnippetDeprecated } from "../../types";
 import type { HelperVars } from "../../util/HelperVars";
 
-const rx = /[\s.,\/#!$%\^&\*;:{}=\-_`~()\[\]]/g;
+const rx = /[\s.,/#!$%^&*;:{}=\-_`~()[\]]/g;
 export function getSymbolsForSnippet(snippet: string): Set<string> {
   const symbols = snippet
     .split(rx)

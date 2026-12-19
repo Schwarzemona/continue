@@ -73,6 +73,7 @@ export default defineConfig(
       "no-useless-concat": "error",
       "no-ex-assign": "error",
       "@typescript-eslint/no-for-in-array": "error",
+      "no-useless-escape": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

@@ -46,6 +46,7 @@ export default defineConfig(
       "no-useless-concat": "error",
       "no-ex-assign": "error",
       "@typescript-eslint/no-for-in-array": "error",
+      "no-useless-escape": "error",
       "@typescript-eslint/prefer-function-type": "error",
     },
   },

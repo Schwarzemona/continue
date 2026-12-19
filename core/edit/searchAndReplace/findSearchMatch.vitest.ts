@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 import { findSearchMatch } from "./findSearchMatch";
 
@@ -330,7 +331,7 @@ export default MyComponent;`;
     });
 
     it("should handle regex-like patterns with escaped characters", () => {
-      const fileContent = `const pattern = /\\d+\\.\\d+/g;\nconst test = \"123.456\";\nif (pattern.test(test)) {\n  console.log(\"Match found\");\n}`;
+      const fileContent = `const pattern = /\\d+\\.\\d+/g;\nconst test = "123.456";\nif (pattern.test(test)) {\n  console.log("Match found");\n}`;
       const searchContent = `consttest="123.456";if(pattern.test(test)){console.log("Matchfound");}`;
       const result = findSearchMatch(fileContent, searchContent);
 
@@ -366,8 +367,8 @@ export default MyComponent;`;
     });
 
     it("should match content with Windows-style CRLF line endings", () => {
-      const fileContent = `@echo off\r\nset PATH=%PATH%;C:\\tools\r\nif \"%1\"==\"\" (\r\n    echo Usage: script.bat filename\r\n    exit /b 1\r\n)\r\necho Processing %1...\r\necho Done.`;
-      const searchContent = `if\"%1\"==\"\"(echo Usage: script.bat filename exit/b 1)`;
+      const fileContent = `@echo off\r\nset PATH=%PATH%;C:\\tools\r\nif "%1"=="" (\r\n    echo Usage: script.bat filename\r\n    exit /b 1\r\n)\r\necho Processing %1...\r\necho Done.`;
+      const searchContent = `if"%1"==""(echo Usage: script.bat filename exit/b 1)`;
       const result = findSearchMatch(fileContent, searchContent);
 
       expect(result).toEqual({
@@ -378,8 +379,8 @@ export default MyComponent;`;
     });
 
     it("should handle deeply nested JSON with mixed formatting", () => {
-      const fileContent = `{\n  \"config\": {\n    \"database\": {\n      \"host\": \"localhost\",\n      \"port\": 5432,\n      \"credentials\": {\n        \"username\": \"admin\",\n        \"password\": \"secret\"\n      },\n      \"options\": {\n        \"ssl\": true,\n        \"timeout\": 30000\n      }\n    }\n  }\n}`;
-      const searchContent = `\"credentials\":{\"username\":\"admin\",\"password\":\"secret\"},\"options\":{\"ssl\":true,\"timeout\":30000}`;
+      const fileContent = `{\n  "config": {\n    "database": {\n      "host": "localhost",\n      "port": 5432,\n      "credentials": {\n        "username": "admin",\n        "password": "secret"\n      },\n      "options": {\n        "ssl": true,\n        "timeout": 30000\n      }\n    }\n  }\n}`;
+      const searchContent = `"credentials":{"username":"admin","password":"secret"},"options":{"ssl":true,"timeout":30000}`;
       const result = findSearchMatch(fileContent, searchContent);
 
       expect(result).toEqual({
@@ -390,8 +391,8 @@ export default MyComponent;`;
     });
 
     it("should match XML content with attribute spacing differences", () => {
-      const fileContent = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root>\n  <item id = \"1\"   type= \"primary\" >\n    <name>Test Item</name>\n    <value   unit=\"px\" >100</value>\n  </item>\n</root>`;
-      const searchContent = `<itemid=\"1\"type=\"primary\"><name>TestItem</name><valueunit=\"px\">100</value></item>`;
+      const fileContent = `<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <item id = "1"   type= "primary" >\n    <name>Test Item</name>\n    <value   unit="px" >100</value>\n  </item>\n</root>`;
+      const searchContent = `<itemid="1"type="primary"><name>TestItem</name><valueunit="px">100</value></item>`;
       const result = findSearchMatch(fileContent, searchContent);
 
       expect(result).toEqual({
