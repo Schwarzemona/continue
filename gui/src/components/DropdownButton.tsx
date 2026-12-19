@@ -39,7 +39,12 @@ export function DropdownButton({
       className={`${marginBottom} flex items-center justify-between ${className}`}
     >
       <h3 className={`my-0 ${titleSize}`}>{title}</h3>
-      <Listbox value={null} onChange={() => {}}>
+      <Listbox
+        value={null}
+        onChange={() => {
+          // no-op: 選択値を持たない UI のため、変更を処理しない
+        }}
+      >
         <div className="relative">
           <ToolTip content={addButtonTooltip}>
             <ListboxButton

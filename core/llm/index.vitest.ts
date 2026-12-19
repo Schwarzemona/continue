@@ -51,7 +51,9 @@ describe("BaseLLM", () => {
         promptTemplates: {},
         templateMessages: templatMessagesFunction,
         logger: llmLogger,
-        llmRequestHook: () => {},
+        llmRequestHook: () => {
+          // no-op: リクエストフックでは検証しない
+        },
         apiKey: "testApiKey",
         aiGatewaySlug: "testSlug",
         apiBase: "https://api.example.com",

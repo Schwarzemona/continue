@@ -25,10 +25,19 @@ interface MainEditorContextType {
 
 const initialState: MainEditorContextType = {
   mainEditor: null,
-  setMainEditor: () => {},
+  // Provider 外で参照された場合の既定値（実体は Provider 内で差し替わる）
+  setMainEditor: () => {
+    // no-op
+  },
   inputId: null,
-  setInputId: () => {},
-  onEnterRef: { current: () => {} },
+  setInputId: () => {
+    // no-op
+  },
+  onEnterRef: {
+    current: () => {
+      // no-op: 上記と同じ既定値
+    },
+  },
 };
 
 const MainEditorContext = createContext<MainEditorContextType>(initialState);
@@ -44,7 +53,9 @@ export const MainEditorProvider: React.FC<{ children: React.ReactNode }> = ({
     initialState.mainEditor,
   );
   const [inputId, setInputId] = useState<string | null>(initialState.inputId);
-  const onEnterRef = useRef<(modifiers: InputModifiers) => void>(() => {});
+  const onEnterRef = useRef<(modifiers: InputModifiers) => void>(() => {
+    // no-op: Provider 内で実際の値へ差し替わる
+  });
   const editorFocusedRef = useRef<boolean>(false);
   const historyLength = useAppSelector((store) => store.session.history.length);
 

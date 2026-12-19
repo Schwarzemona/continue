@@ -4,7 +4,9 @@ import { vi } from "vitest";
 import { retryAsync, withLLMRetry, withRetry } from "./retry";
 
 // Mock console.warn to avoid noise in tests
-const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {
+  // no-op: console.warn の出力を抑止する（内容は検証しない）
+});
 
 describe("Retry Functionality", () => {
   beforeEach(() => {

@@ -21,9 +21,15 @@ import { SlashCommand } from "../extensions/SlashCommand";
 
 function getSuggestion(
   items: (props: { query: string }) => Promise<ComboBoxItem[]>,
-  enterSubmenu: (editor: Editor, providerId: string) => void = (editor) => {},
-  onClose: () => void = () => {},
-  onOpen: () => void = () => {},
+  enterSubmenu: (editor: Editor, providerId: string) => void = (editor) => {
+    // no-op: 既定値ではサブメニューを開かない
+  },
+  onClose: () => void = () => {
+    // no-op: 既定値では閉じる処理しない
+  },
+  onOpen: () => void = () => {
+    // no-op: 既定値では開く処理しない
+  },
 ) {
   return {
     items,

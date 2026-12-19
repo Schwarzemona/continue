@@ -101,7 +101,9 @@ export class JumpManager {
     });
   }
 
-  initialize() {}
+  initialize() {
+    // no-op: 初期化は getInstance 側の構築で行うため、追加処理を持たない
+  }
 
   public static getInstance(): JumpManager {
     if (!JumpManager._instance) {

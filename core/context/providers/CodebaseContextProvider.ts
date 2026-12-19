@@ -23,7 +23,9 @@ class CodebaseContextProvider extends BaseContextProvider {
   ): Promise<ContextItem[]> {
     return retrieveContextItemsFromEmbeddings(extras, this.options, undefined);
   }
-  async load(): Promise<void> {}
+  async load(): Promise<void> {
+    // no-op: 索引の構築・更新は CodebaseIndexer が担当するため、provider 側の起動時処理は持たない
+  }
 }
 
 export default CodebaseContextProvider;

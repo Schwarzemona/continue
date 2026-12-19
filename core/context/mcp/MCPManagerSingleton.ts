@@ -13,7 +13,9 @@ export class MCPManagerSingleton {
 
   private abortController: AbortController = new AbortController();
 
-  private constructor() {}
+  private constructor() {
+    // シングルトン: getInstance 経由でのみ構築するため、構築時の処理は持たない
+  }
 
   public static getInstance(): MCPManagerSingleton {
     if (!MCPManagerSingleton.instance) {

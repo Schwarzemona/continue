@@ -72,7 +72,9 @@ export class IdeMessenger implements IIdeMessenger {
         }
         return result.content;
       },
-      () => {},
+      () => {
+        // no-op: MessageIde の onError は使わず、request の error 結果で処理する
+      },
     );
   }
 

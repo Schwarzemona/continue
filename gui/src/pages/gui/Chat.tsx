@@ -420,7 +420,9 @@ export function Chat() {
                     ? true
                     : stepsOpen[index]
                 }
-                onToggle={() => {}}
+                onToggle={() => {
+                  // no-op: 開閉状態は stepsOpen で管理し、この UI では切り替えない
+                }}
               >
                 <StepContainer
                   index={index}
@@ -483,7 +485,9 @@ export function Chat() {
             open={
               typeof stepsOpen[index] === "undefined" ? true : stepsOpen[index]
             }
-            onToggle={() => {}}
+            onToggle={() => {
+              // no-op: 開閉状態は stepsOpen で管理し、この UI では切り替えない
+            }}
           >
             <StepContainer
               index={index}

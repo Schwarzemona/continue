@@ -66,5 +66,7 @@ export default class LocalProfileLoader implements IProfileLoader {
     return result;
   }
 
-  setIsActive(isActive: boolean): void {}
+  setIsActive(isActive: boolean): void {
+    // no-op: ローカルプロファイルは常時 active。IProfileLoader の契約を満たすための空実装
+  }
 }

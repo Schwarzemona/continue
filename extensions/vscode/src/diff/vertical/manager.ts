@@ -24,7 +24,9 @@ export interface VerticalDiffCodeLens {
 }
 
 export class VerticalDiffManager {
-  public refreshCodeLens: () => void = () => {};
+  public refreshCodeLens: () => void = () => {
+    // no-op: 既定値。実際の更新処理は後続の初期化で差し替わる
+  };
 
   private fileUriToHandler = new Map<string, VerticalDiffHandler>();
   fileUriToCodeLens = new Map<string, VerticalDiffCodeLens[]>();

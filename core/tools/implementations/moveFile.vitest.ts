@@ -6,8 +6,12 @@ import { ContinueErrorReason } from "../../util/errors";
 import { moveFileImpl } from "./moveFile";
 
 function makeExtras(exists: (uri: string) => Promise<boolean>) {
-  const renameFile = vi.fn(async (_from: string, _to: string) => {});
-  const refreshCodebaseIndexFiles = vi.fn(async (_uris: string[]) => {});
+  const renameFile = vi.fn(async (_from: string, _to: string) => {
+    // no-op: 戻り値不要な test mock
+  });
+  const refreshCodebaseIndexFiles = vi.fn(async (_uris: string[]) => {
+    // no-op: 戻り値不要な test mock
+  });
   const extras = {
     ide: {
       getWorkspaceDirs: async () => ["file:///w"],

@@ -1039,10 +1039,17 @@ function addPassthroughCases(
   thunks: AsyncThunk<any, any, any>[],
 ) {
   thunks.forEach((thunk) => {
+    // no-op: 状態を変えない passthrough の reducer
     builder
-      .addCase(thunk.fulfilled, (_state, _action) => {})
-      .addCase(thunk.rejected, (_state, _action) => {})
-      .addCase(thunk.pending, (_state, _action) => {});
+      .addCase(thunk.fulfilled, (_state, _action) => {
+        // no-op
+      })
+      .addCase(thunk.rejected, (_state, _action) => {
+        // no-op
+      })
+      .addCase(thunk.pending, (_state, _action) => {
+        // no-op
+      });
   });
 }
 

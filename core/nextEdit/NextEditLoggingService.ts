@@ -23,7 +23,9 @@ export class NextEditLoggingService {
   _lastDisplayedCompletion: { id: string; displayedAt: number } | undefined =
     undefined;
 
-  private constructor() {}
+  private constructor() {
+    // シングルトン: getInstance 経由でのみ構築するため、構築時の処理は持たない
+  }
 
   public static getInstance(): NextEditLoggingService {
     if (!NextEditLoggingService.instance) {

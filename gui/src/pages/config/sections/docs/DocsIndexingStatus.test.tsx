@@ -297,7 +297,9 @@ describe("DocsIndexingStatus", () => {
   });
 
   it("handles error when fetching indexed pages", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {
+      // no-op: console.error の出力を抑止する（内容は検証しない）
+    });
 
     const storeState = {
       indexing: {

@@ -552,6 +552,7 @@ extensions/vscode/src/apply/ApplyManager.ts
 extensions/vscode/src/apply/utils.ts
 extensions/vscode/src/autocomplete/__tests__/ContinueCompletionProvider.vitest.ts
 extensions/vscode/src/autocomplete/completionProvider.ts
+extensions/vscode/src/autocomplete/GhostTextAcceptanceTracker.ts
 extensions/vscode/src/autocomplete/GhostTextAcceptanceTracker.vitest.ts
 extensions/vscode/src/autocomplete/lsp.ts
 extensions/vscode/src/autocomplete/recentlyEdited.ts

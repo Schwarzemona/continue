@@ -54,7 +54,9 @@ export class CodeRenderer {
   private editorLineHighlight = "#000000";
   private highlighter: Highlighter | null = null;
 
-  private constructor() {}
+  private constructor() {
+    // シングルトン: getInstance 経由でのみ構築するため、構築時の処理は持たない
+  }
 
   static getInstance(): CodeRenderer {
     if (!CodeRenderer.instance) {
@@ -90,9 +92,13 @@ export class CodeRenderer {
       th.colors!["editor.lineHighlightBackground"] ?? "#000000";
   }
 
-  async init(): Promise<void> {}
+  async init(): Promise<void> {
+    // no-op: highlighter は setTheme で構築する。init 経由の初期化は持たない
+  }
 
-  async close(): Promise<void> {}
+  async close(): Promise<void> {
+    // no-op: highlighter は getSingletonHighlighter の共有シングルトンであり、破棄しない
+  }
 
   themeExists(themeNameKebab: string): themeNameKebab is BundledTheme {
     const themeArray: BundledTheme[] = [

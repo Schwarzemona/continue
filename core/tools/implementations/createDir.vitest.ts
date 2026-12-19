@@ -6,7 +6,9 @@ import { ContinueErrorReason } from "../../util/errors";
 import { createDirImpl } from "./createDir";
 
 function makeExtras(fileExists: (uri: string) => Promise<boolean>) {
-  const createDirectory = vi.fn(async (_uri: string) => {});
+  const createDirectory = vi.fn(async (_uri: string) => {
+    // no-op: 戻り値不要な test mock
+  });
   const extras = {
     ide: {
       getWorkspaceDirs: async () => ["file:///w"],

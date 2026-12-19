@@ -29,7 +29,9 @@ class FileSystemIde implements IDE {
     return {};
   }
 
-  async writeSecrets(secrets: { [key: string]: string }): Promise<void> {}
+  async writeSecrets(secrets: { [key: string]: string }): Promise<void> {
+    // no-op: ファイルシステム上の IDE にはシークレットの保存先がない
+  }
 
   showToast(
     type: ToastType,

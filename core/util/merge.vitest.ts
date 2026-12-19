@@ -89,7 +89,11 @@ describe("mergeJson", () => {
 
   it("should handle errors gracefully", () => {
     const first = { a: 1 };
-    const second = { b: () => {} }; // Functions are not serializable in JSON
+    const second = {
+      b: () => {
+        // no-op: JSON で直列化できない関数値であることが検証対象
+      },
+    }; // Functions are not serializable in JSON
     const result = mergeJson(first, second);
     expect(result).toEqual({ a: 1, b: expect.any(Function) });
   });

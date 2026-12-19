@@ -93,7 +93,9 @@ describe("CodebaseIndexer", () => {
   // Replace mockProgressReporter with mockMessenger
   const mockMessenger: MockMessengerType = {
     send: vi.fn(),
-    request: vi.fn(async () => {}),
+    request: vi.fn(async () => {
+      // no-op: test stub の request は応答しない
+    }),
     invoke: vi.fn(),
     on: vi.fn(),
     onError: vi.fn(),
@@ -353,9 +355,9 @@ describe("CodebaseIndexer", () => {
       const testError = new Error("Test indexing error");
 
       // Mock console.log to avoid printing errors
-      const consoleLogSpy = vi
-        .spyOn(console, "log")
-        .mockImplementation(() => {});
+      const consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {
+        // no-op: console.log の出力を抑止する（内容は検証しない）
+      });
 
       // Mock refreshDirs to throw an error
       vi.spyOn(codebaseIndexer as any, "refreshDirs").mockImplementation(() => {
@@ -390,7 +392,9 @@ describe("CodebaseIndexer", () => {
       const llmError = new LLMError("Test LLM error", mockLlm);
 
       // Mock console.log to avoid printing errors
-      vi.spyOn(console, "log").mockImplementation(() => {});
+      vi.spyOn(console, "log").mockImplementation(() => {
+        // no-op: console.log の出力を抑止する（内容は検証しない）
+      });
 
       // Mock refreshDirs to throw an LLMError
       vi.spyOn(codebaseIndexer as any, "refreshDirs").mockImplementation(() => {
@@ -461,7 +465,9 @@ describe("CodebaseIndexer", () => {
       // Mock the refreshCodebaseIndex method to avoid actual indexing
       mockRefreshCodebaseIndex = vi
         .spyOn(testIndexer, "refreshCodebaseIndex")
-        .mockImplementation(async () => {});
+        .mockImplementation(async () => {
+          // no-op: 実 indexing を実行しない test stub
+        });
 
       // Mock getWorkspaceDirs to return test directories
       mockGetWorkspaceDirs = vi
@@ -828,7 +834,9 @@ describe("CodebaseIndexer", () => {
         .mockResolvedValue([]);
 
       vi.spyOn(testIndexer, "refreshCodebaseIndex").mockImplementation(
-        async () => {},
+        async () => {
+          // no-op: 実 indexing を実行しない test stub
+        },
       );
     });
 

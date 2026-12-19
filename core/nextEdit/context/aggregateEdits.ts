@@ -107,7 +107,9 @@ export class EditAggregator {
       diff: BeforeAfterDiff,
       beforeCursorPos: Position,
       afterPrevEditCursorPos: Position,
-    ) => void = () => {},
+    ) => void = () => {
+      // no-op: 比較確定時のコールバック未指定時の既定値
+    },
   ) {
     this.config = {
       deltaT: config.deltaT ?? 1.0,

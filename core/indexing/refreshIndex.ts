@@ -464,7 +464,9 @@ export async function getComputeDeleteAddRemove(
       for await (const _ of globalCacheIndex.update(
         tag,
         results,
-        async () => {},
+        async () => {
+          // no-op: 進捗のコールバックは使わない
+        },
         repoName,
       )) {
         // noop

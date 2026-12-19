@@ -156,7 +156,9 @@ export async function* streamDiffLines(
 
   lines = filterEnglishLinesAtStart(lines);
   lines = filterCodeBlockLines(lines);
-  lines = stopAtLines(lines, () => {});
+  lines = stopAtLines(lines, () => {
+    // no-op: 停止時の追加処理は持たない
+  });
   lines = skipLines(lines);
   lines = removeTrailingWhitespace(lines);
   if (inept) {

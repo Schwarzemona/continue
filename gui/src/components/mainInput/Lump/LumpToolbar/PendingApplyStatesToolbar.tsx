@@ -35,7 +35,9 @@ export function PendingApplyStatesToolbar({
           )}
           <AcceptRejectDiffButtons
             applyStates={states}
-            onAcceptOrReject={() => {}}
+            onAcceptOrReject={() => {
+              // no-op: 表示専用のツールバーでは承認/拒否を処理しない
+            }}
           />
         </div>
       ))}

@@ -223,7 +223,9 @@ export class MockIdeMessenger implements IIdeMessenger {
     data: FromWebviewProtocol[T][0],
     messageId?: string,
     attempt?: number,
-  ): void {}
+  ): void {
+    // no-op: mock は IDE へ送信しない
+  }
 
   async request<T extends keyof FromWebviewProtocol>(
     messageType: T,
@@ -256,7 +258,9 @@ export class MockIdeMessenger implements IIdeMessenger {
     messageType: T,
     data: ToWebviewProtocol[T][1],
     messageId: string,
-  ): void {}
+  ): void {
+    // no-op: mock は IDE へ応答しない
+  }
 
   async *streamRequest<T extends keyof FromWebviewProtocol>(
     messageType: T,

@@ -34,4 +34,6 @@ export function activate(context: vscode.ExtensionContext) {
   });
 }
 
-export function deactivate() {}
+export function deactivate() {
+  // no-op: VS Code が拡張停止時に呼ぶフック。破棄するリソースは持たない
+}

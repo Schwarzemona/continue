@@ -40,7 +40,9 @@ class LlamaEncoding implements Encoding {
 class NonWorkerAsyncEncoder implements AsyncEncoder {
   constructor(private readonly encoding: Encoding) {}
 
-  async close(): Promise<void> {}
+  async close(): Promise<void> {
+    // no-op: worker pool を持たないため、閉じる対象がない
+  }
 
   async encode(text: string): Promise<number[]> {
     return this.encoding.encode(text);

@@ -14,7 +14,9 @@ interface IdeMock {
 }
 
 function makeExtras(overrides: Partial<IdeMock> = {}) {
-  const removeFile = vi.fn(async (_uri: string) => {});
+  const removeFile = vi.fn(async (_uri: string) => {
+    // no-op: 戻り値不要な test mock
+  });
   const ide: IdeMock = {
     getWorkspaceDirs: async () => ["file:///w"],
     getCurrentFile: async () => undefined,

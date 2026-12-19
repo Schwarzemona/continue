@@ -79,6 +79,7 @@ export default defineConfig(
       "@typescript-eslint/no-base-to-string": "error",
       "@typescript-eslint/no-unsafe-enum-comparison": "error",
       "@typescript-eslint/no-redundant-type-constituents": "error",
+      "@typescript-eslint/no-empty-function": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

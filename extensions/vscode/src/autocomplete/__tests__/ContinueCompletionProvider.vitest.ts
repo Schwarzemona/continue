@@ -252,7 +252,9 @@ function createMockNextEditProvider() {
   return {
     chainExists: vi.fn(() => false),
     startChain: vi.fn(),
-    deleteChain: vi.fn(async () => {}),
+    deleteChain: vi.fn(async () => {
+      // no-op: 戻り値不要な test mock
+    }),
     provideInlineCompletionItems: vi.fn(async () => mockOutcome),
     provideInlineCompletionItemsWithChain: vi.fn(async () => mockOutcome),
     markDisplayed: vi.fn(),

@@ -249,8 +249,12 @@ export class CapturedTerminal {
 
     const newPty: vscode.Pseudoterminal = {
       onDidWrite: this.writeEmitter.event,
-      open: () => {},
-      close: () => {},
+      open: () => {
+        // no-op: pty は上記の構築で起動済みのため、open 時の処理は不要
+      },
+      close: () => {
+        // no-op: pty の停止は process の exit handler で行う
+      },
       handleInput: (data) => {
         this.ptyProcess.write(data);
       },

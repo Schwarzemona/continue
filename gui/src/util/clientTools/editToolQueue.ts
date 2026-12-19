@@ -19,7 +19,9 @@ let queueTail: Promise<void> = Promise.resolve();
 const pendingReleases = new Map<string, () => void>();
 
 export async function acquireEditToolLock(toolCallId: string): Promise<void> {
-  let release: () => void = () => {};
+  let release: () => void = () => {
+    // no-op: 下記の Promise 生成時で resolve を使う実体へ差し替わる
+  };
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });

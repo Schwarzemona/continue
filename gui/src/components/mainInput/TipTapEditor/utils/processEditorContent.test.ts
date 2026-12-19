@@ -444,7 +444,9 @@ describe("processEditorContent", () => {
     };
 
     // Spy on console.warn to verify it's called
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     const result = processEditorContent(editorState);
 
@@ -478,7 +480,9 @@ describe("processEditorContent", () => {
     };
 
     // Spy on console.warn to verify it's called
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     const result = processEditorContent(editorState);
 
@@ -514,7 +518,9 @@ describe("processEditorContent", () => {
     };
 
     // Spy on console.warn to verify it's called
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     const result = processEditorContent(editorState);
 

@@ -42,7 +42,9 @@ export function makeGitExtras(
       writeFile: async (uri: string, contents: string) => {
         writes.push({ uri, contents });
       },
-      removeFile: async () => {},
+      removeFile: async () => {
+        // no-op: test の IDE stub は削除を記録しない
+      },
       subprocess: async (command: string, cwd?: string) => {
         calls.push({ command, cwd });
         if (command.includes("rev-parse --absolute-git-dir")) {

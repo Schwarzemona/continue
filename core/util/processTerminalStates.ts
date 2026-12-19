@@ -100,7 +100,9 @@ export function killProcessTree(
   if (treeKill) {
     const killer = spawn(treeKill.command, treeKill.args, { stdio: "ignore" });
     // taskkill自体の失敗(既に終ったPID等)で停止処理を壊さない
-    killer.once("error", () => {});
+    killer.once("error", () => {
+      // no-op: 上記のとおり taskkill の失敗は無視する
+    });
     // 親を taskkill より先に kill すると親が死んで孫を列挙できず遗跡する。
     // taskkill 完了後も親が生きている場合のみ直接 kill にフォールバックする。
     killer.once("close", () => {

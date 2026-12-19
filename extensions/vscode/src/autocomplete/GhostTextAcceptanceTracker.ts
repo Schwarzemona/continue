@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as vscode from "vscode";
 import {
   HandlerPriority,
@@ -27,7 +28,9 @@ export class GhostTextAcceptanceTracker {
   private static instance: GhostTextAcceptanceTracker | undefined;
   private expectedAcceptance: ExpectedGhostTextAcceptance | null = null;
 
-  private constructor() {}
+  private constructor() {
+    // シングルトン: getInstance 経由でのみ構築するため、構築時の処理は持たない
+  }
 
   public static getInstance(): GhostTextAcceptanceTracker {
     if (!GhostTextAcceptanceTracker.instance) {

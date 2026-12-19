@@ -23,7 +23,9 @@ export function useDebouncedEffect(
   deps: unknown[],
 ) {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const callBackRef = useRef(() => {});
+  const callBackRef = useRef(() => {
+    // no-op: 初期値。下記の useEffect で effect へ差し替わる
+  });
 
   useEffect(() => {
     // do not want the timeout to reset on effect dep change

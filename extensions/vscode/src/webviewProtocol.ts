@@ -118,7 +118,9 @@ export class VsCodeWebviewProtocol implements IMessenger<
     this._webviewListener = this._webview.onDidReceiveMessage(handleMessage);
   }
 
-  constructor() {}
+  constructor() {
+    // no-op: 初期化はフィールドの初期化子で行うため、構築時の追加処理は持たない
+  }
 
   invoke<T extends keyof FromWebviewProtocol>(
     _messageType: T,

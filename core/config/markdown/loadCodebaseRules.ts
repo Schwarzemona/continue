@@ -8,7 +8,9 @@ import { findUriInDirs, getUriPathBasename } from "../../util/uri";
 
 export class CodebaseRulesCache {
   private static instance: CodebaseRulesCache | null = null;
-  private constructor() {}
+  private constructor() {
+    // シングルトン: getInstance 経由でのみ構築するため、構築時の処理は持たない
+  }
 
   public static getInstance(): CodebaseRulesCache {
     if (CodebaseRulesCache.instance === null) {

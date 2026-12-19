@@ -47,7 +47,9 @@ export async function testAutocompleteFiltering(
     configHandler,
     ide,
     async () => llm,
-    () => {},
+    () => {
+      // no-op: onError はテストでは使わない
+    },
     async () => [],
   );
 

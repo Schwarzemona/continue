@@ -165,7 +165,9 @@ describe("streamLines", () => {
   });
 
   it("should log lines if log parameter is true", async () => {
-    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {
+      // no-op: console.log の出力を抑止する（内容は検証しない）
+    });
 
     async function* streamCompletion(): AsyncGenerator<string> {
       yield "line1\nline2\n";

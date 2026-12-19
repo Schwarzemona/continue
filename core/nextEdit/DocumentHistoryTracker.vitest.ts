@@ -95,7 +95,9 @@ describe("DocumentHistoryTracker", () => {
       // Spy on console.error
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       const ast = tracker.getMostRecentAst("nonexistent-path");
 
@@ -118,7 +120,9 @@ describe("DocumentHistoryTracker", () => {
       // Spy on console.error
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       const ast = tracker.getMostRecentAst(testDocPath);
 
@@ -145,7 +149,9 @@ describe("DocumentHistoryTracker", () => {
       // Spy on console.error
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       const content = tracker.getMostRecentDocumentHistory("nonexistent-path");
 
@@ -166,7 +172,9 @@ describe("DocumentHistoryTracker", () => {
       // Spy on console.error
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       const content = tracker.getMostRecentDocumentHistory(testDocPath);
 
@@ -187,7 +195,9 @@ describe("DocumentHistoryTracker", () => {
       // Spy on console.error
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       const ast = tracker.getMostRecentAst(testDocPath);
       const content = tracker.getMostRecentDocumentHistory(testDocPath);
@@ -214,7 +224,9 @@ describe("DocumentHistoryTracker", () => {
       // Spy on console.error
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       expect(tracker.getMostRecentAst(testDocPath)).toBeNull();
       expect(tracker.getMostRecentAst(anotherDocPath)).toBeNull();

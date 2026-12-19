@@ -528,7 +528,9 @@ describe("SelectionChangeManager", () => {
 
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       // Start processing and advance past timeout
       console.log("Starting event processing");
@@ -571,7 +573,9 @@ describe("SelectionChangeManager", () => {
 
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       await selectionChangeManager.handleSelectionChange(mockEvent);
 
@@ -747,7 +751,9 @@ describe("SelectionChangeManager", () => {
 
       const consoleErrorSpy = vi
         .spyOn(console, "error")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.error の出力を抑止する（内容は検証しない）
+        });
 
       const result = await privateManager.defaultFallbackHandler(
         mockEvent,

@@ -63,9 +63,9 @@ describe("GlobalContext", () => {
     // Write invalid JSON to the file
     fs.writeFileSync(globalContextFilePath, "{ invalid json }");
 
-    const consoleWarnMock = vi
-      .spyOn(console, "warn")
-      .mockImplementation(() => {});
+    const consoleWarnMock = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     const value = globalContext.get("indexingPaused");
     expect(value).toBeUndefined();
@@ -84,9 +84,9 @@ describe("GlobalContext", () => {
     fs.writeFileSync(globalContextFilePath, "{ invalid json }");
     expect(fs.existsSync(globalContextFilePath)).toBe(true);
 
-    const consoleWarnMock = vi
-      .spyOn(console, "warn")
-      .mockImplementation(() => {});
+    const consoleWarnMock = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     // Try to get a value - this should delete the corrupted file
     const value = globalContext.get("indexingPaused");
@@ -108,9 +108,9 @@ describe("GlobalContext", () => {
     // Write invalid JSON to the file
     fs.writeFileSync(globalContextFilePath, "{ invalid json }");
 
-    const consoleWarnMock = vi
-      .spyOn(console, "warn")
-      .mockImplementation(() => {});
+    const consoleWarnMock = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     // Attempt to update
     globalContext.update("indexingPaused", true);
@@ -134,9 +134,9 @@ describe("GlobalContext", () => {
     fs.writeFileSync(globalContextFilePath, "{ invalid json }");
     expect(fs.existsSync(globalContextFilePath)).toBe(true);
 
-    const consoleWarnMock = vi
-      .spyOn(console, "warn")
-      .mockImplementation(() => {});
+    const consoleWarnMock = vi.spyOn(console, "warn").mockImplementation(() => {
+      // no-op: console.warn の出力を抑止する（内容は検証しない）
+    });
 
     // Try to update - this should delete the corrupted file and recreate it
     globalContext.update("indexingPaused", true);
@@ -189,7 +189,9 @@ describe("GlobalContext", () => {
 
       const consoleWarnMock = vi
         .spyOn(console, "warn")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.warn の出力を抑止する（内容は検証しない）
+        });
 
       // Try to update - this should salvage the disableIndexing value
       globalContext.update("indexingPaused", false);
@@ -219,7 +221,9 @@ describe("GlobalContext", () => {
 
       const consoleWarnMock = vi
         .spyOn(console, "warn")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.warn の出力を抑止する（内容は検証しない）
+        });
 
       globalContext.update("hasAlreadyCreatedAPromptFile", true);
 
@@ -248,7 +252,9 @@ describe("GlobalContext", () => {
 
       const consoleWarnMock = vi
         .spyOn(console, "warn")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.warn の出力を抑止する（内容は検証しない）
+        });
 
       globalContext.update("indexingPaused", false);
 
@@ -269,7 +275,9 @@ describe("GlobalContext", () => {
 
       const consoleWarnMock = vi
         .spyOn(console, "warn")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.warn の出力を抑止する（内容は検証しない）
+        });
 
       globalContext.update("hasAlreadyCreatedAPromptFile", true);
 
@@ -288,7 +296,9 @@ describe("GlobalContext", () => {
 
       const consoleWarnMock = vi
         .spyOn(console, "warn")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.warn の出力を抑止する（内容は検証しない）
+        });
 
       globalContext.update("indexingPaused", true);
 
@@ -310,7 +320,9 @@ describe("GlobalContext", () => {
 
       const consoleWarnMock = vi
         .spyOn(console, "warn")
-        .mockImplementation(() => {});
+        .mockImplementation(() => {
+          // no-op: console.warn の出力を抑止する（内容は検証しない）
+        });
 
       // Update a different key - should salvage and preserve existing data
       globalContext.update("showConfigUpdateToast", false);

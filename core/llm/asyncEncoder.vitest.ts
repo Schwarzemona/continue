@@ -10,7 +10,9 @@ describe("llama encoder", () => {
   });
 
   afterAll(() => {
-    tokenizer.close().catch((e) => {});
+    tokenizer.close().catch((e) => {
+      // no-op: afterAll のクリーンアップでの close 失敗は無視する
+    });
   });
 
   test("hello world", async () => {
@@ -32,7 +34,9 @@ describe("tiktoken encoder", () => {
   });
 
   afterAll(() => {
-    tokenizer.close().catch((e) => {});
+    tokenizer.close().catch((e) => {
+      // no-op: afterAll のクリーンアップでの close 失敗は無視する
+    });
   });
 
   test("hello world", async () => {

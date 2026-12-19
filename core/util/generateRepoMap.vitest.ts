@@ -4,6 +4,7 @@
 
 import fs from "fs";
 import path from "path";
+import { vi } from "vitest";
 import { CodeSnippetsCodebaseIndex } from "../indexing/CodeSnippetsIndex";
 import { testIde, testLLM } from "../test/fixtures";
 import {
@@ -14,7 +15,6 @@ import {
 } from "../test/testDir";
 import generateRepoMap from "./generateRepoMap";
 import { getRepoMapFilePath } from "./paths";
-import { vi } from "vitest";
 
 describe.skip("generateRepoMap", () => {
   beforeEach(() => {
@@ -187,7 +187,9 @@ describe.skip("generateRepoMap", () => {
     // Spy on console.error
     const consoleErrorSpy = vi
       .spyOn(console, "error")
-      .mockImplementation(() => {});
+      .mockImplementation(() => {
+        // no-op: console.error の出力を抑止する（内容は検証しない）
+      });
 
     // Set testLLM properties
     testLLM._contextLength = 2048;

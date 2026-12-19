@@ -71,7 +71,9 @@ vi.mock("../../util/GlobalContext", () => ({
     get() {
       return {};
     }
-    update() {}
+    update() {
+      // no-op: 更新を記録しない test stub
+    }
   },
 }));
 vi.mock("../../promptFiles/initPrompt", () => ({

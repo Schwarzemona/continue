@@ -132,7 +132,9 @@ export class SelectionChangeManager {
   private lastDocumentChangeTime = 0;
   private readonly TYPING_SESSION_TIMEOUT = 2000; // ms
 
-  private constructor() {}
+  private constructor() {
+    // シングルトン: getInstance 経由でのみ構築するため、構築時の処理は持たない
+  }
 
   public static getInstance() {
     if (!SelectionChangeManager.instance) {

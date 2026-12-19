@@ -232,7 +232,9 @@ export class Core {
         this.configHandler,
         ide,
         getLlm,
-        (e) => {},
+        (e) => {
+          // no-op: `_onError` は未使用。autocomplete のエラーは Provider 内で処理し、上位へは伝播しない
+        },
         (..._) => Promise.resolve([]),
       );
 
@@ -251,7 +253,9 @@ export class Core {
         this.configHandler,
         ide,
         getLlm,
-        (e) => {},
+        (e) => {
+          // no-op: `_onError` は未使用。next-edit のエラーは Provider 内で処理し、上位へは伝播しない
+        },
         (..._) => Promise.resolve([]),
         "fineTuned",
       );

@@ -11,8 +11,12 @@ class TestMCPConnection extends MCPConnection {
 
     // Override with test implementations
     this.client = {
-      close: async () => {},
-      connect: async () => {},
+      close: async () => {
+        // no-op: test stub の client は閉じる対象を持たない
+      },
+      connect: async () => {
+        // no-op: test stub の client は接続しない
+      },
       getServerCapabilities: () => ({}),
       listResources: async () => ({ resources: [] }),
       listTools: async () => ({ tools: [] }),
