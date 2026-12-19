@@ -2,13 +2,13 @@
 export class ListenableGenerator<T> {
   private _source: AsyncGenerator<T>;
   private _buffer: T[] = [];
-  private _listeners = new Set<(value: T) => void>();
+  private _listeners = new Set<(value: T | null) => void>();
   private _isEnded = false;
   private _abortController: AbortController;
 
   constructor(
     source: AsyncGenerator<T>,
-    private readonly onError: (e: any) => void,
+    private readonly onError: (e: unknown) => void,
     abortController: AbortController,
   ) {
     this._source = source;
@@ -39,18 +39,18 @@ export class ListenableGenerator<T> {
     } finally {
       this._isEnded = true;
       for (const listener of this._listeners) {
-        listener(null as any);
+        listener(null);
       }
     }
   }
 
-  listen(listener: (value: T) => void) {
+  listen(listener: (value: T | null) => void) {
     this._listeners.add(listener);
     for (const value of this._buffer) {
       listener(value);
     }
     if (this._isEnded) {
-      listener(null as any);
+      listener(null);
     }
   }
 
@@ -61,7 +61,7 @@ export class ListenableGenerator<T> {
         yield this._buffer[i++];
       }
       while (!this._isEnded) {
-        let resolve: (value: any) => void;
+        let resolve: (value: unknown) => void;
         const promise = new Promise<T>((res) => {
           resolve = res;
           this._listeners.add(resolve!);

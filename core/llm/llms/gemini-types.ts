@@ -73,7 +73,9 @@ const jsonSchemaTypeToGeminiType = (
   }
 };
 
-function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
+function convertJsonSchemaToGeminiSchema(
+  jsonSchema: Record<string, unknown>,
+): GeminiObjectSchema {
   const jsonSchemaType = jsonSchema.type;
   if (!jsonSchemaType || typeof jsonSchema.type !== "string") {
     throw new Error(

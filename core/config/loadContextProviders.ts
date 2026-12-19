@@ -32,7 +32,7 @@ export function loadConfigContextProviders(
   // Add from config
   if (configContext) {
     for (const config of configContext) {
-      const cls = contextProviderClassFromName(config.provider) as any;
+      const cls = contextProviderClassFromName(config.provider);
       if (
         !cls &&
         !defaultProviders.find((p) => p.description.title === config.provider)

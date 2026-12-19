@@ -1,10 +1,11 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Recursively retrieves the root cause of an error by traversing through its `cause` property.
  *
  * @param err - The error object to analyze. It can be of any type.
  * @returns The root cause of the error, or the original error if no further cause is found.
  */
-export function getRootCause(err: any): any {
+export function getRootCause(err: unknown): unknown {
   if (err.cause) {
     return getRootCause(err.cause);
   }

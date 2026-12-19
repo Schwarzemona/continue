@@ -40,5 +40,8 @@ export type ToWebviewFromIdeOrCoreProtocol = {
   getWebviewHistoryLength: [undefined, number];
   getCurrentSessionId: [undefined, string];
   sessionUpdate: [{ sessionInfo: unknown }, void];
-  toolCallPartialOutput: [{ toolCallId: string; contextItems: any[] }, void];
+  toolCallPartialOutput: [
+    { toolCallId: string; contextItems: unknown[] },
+    void,
+  ];
 };

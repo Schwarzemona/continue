@@ -113,7 +113,7 @@ function sanitizeExtension(ext?: string): string | undefined {
   return ext;
 }
 
-export function copyOf(obj: any): any {
+export function copyOf<T>(obj: T): T {
   if (obj === null || obj === undefined) {
     return obj;
   }
@@ -135,9 +135,9 @@ export function deduplicateArray<T>(
   return result;
 }
 
-export type TODO = any;
+export type TODO = unknown;
 
-export function dedent(strings: TemplateStringsArray, ...values: any[]) {
+export function dedent(strings: TemplateStringsArray, ...values: unknown[]) {
   let raw = "";
   for (let i = 0; i < strings.length; i++) {
     raw += strings[i];
@@ -176,7 +176,7 @@ export function dedent(strings: TemplateStringsArray, ...values: any[]) {
   }
 
   // Calculate minimum indentation (excluding empty lines)
-  const minIndent = lines.reduce((min: any, line: any) => {
+  const minIndent = lines.reduce((min: number, line: string) => {
     if (line.trim() === "") return min;
     const match = line.match(/^(\s*)/);
     const indent = match ? match[1].length : 0;

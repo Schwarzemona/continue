@@ -49,7 +49,7 @@ export interface LanceDbDocsRow {
   startline: number;
   endline: number;
   vector: number[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface SqliteDocsRow {
@@ -841,7 +841,7 @@ export default class DocsService {
         .limit(nRetrieve)
         .where(`starturl = '${startUrl}'`)
         .execute();
-    } catch (e: any) {
+    } catch (e) {
       console.warn("Error retrieving chunks from LanceDB", e);
     }
 
@@ -1200,7 +1200,9 @@ export default class DocsService {
           ...config,
           docs: [
             ...(config.docs?.filter(
-              (doc) => (doc as any).startUrl !== siteIndexingConfig.startUrl,
+              (doc) =>
+                (doc as { startUrl?: string }).startUrl !==
+                siteIndexingConfig.startUrl,
             ) ?? []),
             {
               name: siteIndexingConfig.title,

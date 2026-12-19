@@ -148,7 +148,7 @@ class GitCommitContextProvider extends BaseContextProvider {
           };
         });
       return recentCommits.concat(allCommits);
-    } catch (err: any) {
+    } catch (err) {
       //could be nice to toast the error eg. not a git repo or git is not installed
       return [];
     }

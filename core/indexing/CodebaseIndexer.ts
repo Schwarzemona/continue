@@ -487,7 +487,9 @@ export class CodebaseIndexer {
       progress: 0,
       desc: `Indexing failed: ${err}`,
       status: "failed",
-      debugInfo: extractMinimalStackTraceInfo((err as any)?.stack),
+      debugInfo: extractMinimalStackTraceInfo(
+        (err as { stack?: string })?.stack,
+      ),
     };
   }
 
@@ -765,7 +767,7 @@ export class CodebaseIndexer {
           await this.sendIndexingErrorTelemetry(update);
         }
       }
-    } catch (e: any) {
+    } catch (e) {
       console.log(`Failed refreshing codebase index directories: ${e}`);
       await this.handleIndexingError(e);
     }
@@ -800,7 +802,7 @@ export class CodebaseIndexer {
           await this.sendIndexingErrorTelemetry(update);
         }
       }
-    } catch (e: any) {
+    } catch (e) {
       console.log(`Failed refreshing codebase index files: ${e}`);
       await this.handleIndexingError(e);
     }
@@ -816,7 +818,7 @@ export class CodebaseIndexer {
     }
   }
 
-  public async handleIndexingError(e: any) {
+  public async handleIndexingError(e: unknown) {
     if (e instanceof LLMError && this.messenger) {
       // Need to report this specific error to the IDE for special handling
       void this.messenger.request("reportError", e);

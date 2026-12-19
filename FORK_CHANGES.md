@@ -135,6 +135,7 @@ core/autocomplete/filtering/test/filter.vitest.ts
 core/autocomplete/filtering/test/testCases.ts
 core/autocomplete/filtering/test/util.ts
 core/autocomplete/generation/CompletionStreamer.ts
+core/autocomplete/generation/GeneratorReuseManager.ts
 core/autocomplete/generation/GeneratorReuseManager.vitest.ts
 core/autocomplete/generation/ListenableGenerator.ts
 core/autocomplete/postprocessing/index.ts
@@ -214,6 +215,7 @@ core/config/yaml/LocalPlatformClient.vitest.ts
 core/config/yaml/models.ts
 core/config/yaml/models.vitest.ts
 core/config/yaml/yamlToContinueConfig.ts
+core/context/index.ts
 core/context/mcp/json/loadJsonMcpConfigs.ts
 core/context/mcp/MCPConnection.ts
 core/context/mcp/MCPConnection.vitest.ts
@@ -481,7 +483,9 @@ core/tsconfig.npm.json
 core/util/ca.ts
 core/util/chatDescriber.ts
 core/util/conversationCompaction.ts
+core/util/errors.ts
 core/util/filesystem.ts
+core/util/findLast.ts
 core/util/generateRepoMap.ts
 core/util/GlobalContext.ts
 core/util/grepSearch.ts
@@ -490,7 +494,9 @@ core/util/handlebars/handlebarUtils.ts
 core/util/history.ts
 core/util/historyUtils.ts
 core/util/ideUtils.ts
+core/util/incrementalParseJson.ts
 core/util/index.ts
+core/util/isAbortError.ts
 core/util/Logger.ts
 core/util/merge.ts
 core/util/messageContent.ts
@@ -506,6 +512,8 @@ core/util/sanitization.vitest.ts
 core/util/treeSitter.ts
 core/util/tts.ts
 core/util/uri.ts
+core/util/url.ts
+core/util/withExponentialBackoff.ts
 core/vendor/package-lock.json
 core/vendor/package.json
 core/vitest.config.ts
@@ -1042,6 +1050,7 @@ core/llm/templates/chat.vitest.ts
 core/llm/toolSupport.vitest.ts
 core/llm/util/extractContentFromCodeBlocks.vitest.ts
 core/llm/util/extractPathsFromCodeBlocks.vitest.ts
+core/llm/util/getSecureID.ts
 core/llm/util/getSecureID.vitest.ts
 core/llm/util/retry.vitest.ts
 core/promptFiles/getPromptFiles.vitest.ts
@@ -1763,7 +1772,7 @@ core/llm/llms/test-utils/
 core/llm/llms/test/
 core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
-core/llm/utils/ (4)
+core/llm/utils/ (5)
 core/nextEdit/context/
 core/protocol/messenger/
 core/test/ (3)

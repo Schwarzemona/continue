@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
   ContextItem,
   ContextProviderDescription,
@@ -8,16 +9,16 @@ import type {
 } from "../index.js";
 
 export abstract class BaseContextProvider implements IContextProvider {
-  options: { [key: string]: any };
+  options: Record<string, unknown>;
 
-  constructor(options: { [key: string]: any }) {
+  constructor(options: Record<string, unknown>) {
     this.options = options;
   }
 
   static description: ContextProviderDescription;
 
   get description(): ContextProviderDescription {
-    return (this.constructor as any).description;
+    return (this.constructor as { description?: string }).description;
   }
 
   // Maybe just include the chat message in here. Should never have to go back to the context provider once you have the information.

@@ -69,7 +69,7 @@ class HttpContextProvider extends BaseContextProvider {
     const json = await response.json();
 
     try {
-      const createContextItem = (item: any) => ({
+      const createContextItem = (item: Record<string, unknown>) => ({
         description: item.description ?? "HTTP コンテキスト項目",
         content: item.content ?? "",
         name: item.name ?? this.options.title ?? "HTTP",

@@ -45,7 +45,7 @@ import { coerceArgsToSchema, safeParseToolCallArgs } from "./parseArgs";
 
 async function callHttpTool(
   url: string,
-  args: any,
+  args: Record<string, unknown>,
   extras: ToolExtras,
 ): Promise<ContextItem[]> {
   const response = await extras.fetch(url, {
@@ -84,7 +84,7 @@ export function decodeMCPToolUri(uri: string): [string, string] | null {
 
 async function callToolFromUri(
   uri: string,
-  args: any,
+  args: Record<string, unknown>,
   extras: ToolExtras,
 ): Promise<{
   contextItems: ContextItem[];
@@ -160,7 +160,7 @@ async function callToolFromUri(
       }
 
       const contextItems: ContextItem[] = [];
-      (response.content as any).forEach((item: any) => {
+      (response.content as unknown[]).forEach((item) => {
         if (item.type === "text") {
           contextItems.push({
             name: extras.tool.displayTitle,
@@ -205,7 +205,7 @@ async function callToolFromUri(
 
 export async function callBuiltInTool(
   functionName: string,
-  args: any,
+  args: Record<string, unknown>,
   extras: ToolExtras,
 ): Promise<ContextItem[]> {
   // `functionName` は LLM 応答や設定由来の文字列。case は組み込みツール名の enum で

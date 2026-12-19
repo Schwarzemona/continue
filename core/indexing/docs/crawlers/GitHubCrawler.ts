@@ -20,7 +20,7 @@ class GitHubCrawler {
   async *crawl(): AsyncGenerator<PageData> {
     console.debug(
       `[${
-        (this.constructor as any).name
+        (this.constructor as { name: string }).name
       }] Crawling GitHub repo: ${this.startUrl.toString()}`,
     );
     const [_, owner, repo] = this.startUrl.pathname.split("/");
@@ -67,10 +67,10 @@ class GitHubCrawler {
 
     return tree.data.tree
       .filter(
-        (file: any) =>
+        (file: { path: string }) =>
           file.type === "blob" && this.markdownRegex.test(file.path ?? ""),
       )
-      .map((file: any) => file.path);
+      .map((file: { path: string }) => file.path);
   }
 
   private async getGithubRepoFileContent(

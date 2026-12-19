@@ -10,7 +10,7 @@ interface RunningProcessInfo {
   process: ChildProcess;
   onPartialOutput?: (params: {
     toolCallId: string;
-    contextItems: any[];
+    contextItems: unknown[];
   }) => void;
   currentOutput: string;
 }
@@ -36,7 +36,7 @@ export function markProcessAsRunning(
   process: ChildProcess,
   onPartialOutput?: (params: {
     toolCallId: string;
-    contextItems: any[];
+    contextItems: unknown[];
   }) => void,
   currentOutput = "",
 ): void {

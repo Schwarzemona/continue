@@ -14,9 +14,9 @@ export interface RetryOptions {
   /** Jitter factor between 0 and 1 (default: 0.3) */
   jitterFactor?: number;
   /** Custom function to determine if an error should be retried */
-  shouldRetry?: (error: any, attempt: number) => boolean;
+  shouldRetry?: (error: unknown, attempt: number) => boolean;
   /** Custom function called on each retry attempt */
-  onRetry?: (error: any, attempt: number, delay: number) => void;
+  onRetry?: (error: unknown, attempt: number, delay: number) => void;
 }
 
 /**
@@ -40,23 +40,26 @@ const DEFAULT_RETRY_OPTIONS: Required<RetryOptions> = {
  * - Specific AWS errors
  * - Timeout errors
  */
-function defaultShouldRetry(error: any, attempt: number): boolean {
+function defaultShouldRetry(error: unknown, attempt: number): boolean {
   // Note: maxAttempts check is handled by the retry logic itself
   // This function only determines if the error type is retryable
 
+  const err = (
+    typeof error === "object" && error !== null ? error : {}
+  ) as Record<string, unknown>;
+
   // Network/connection errors
   if (
-    error.code === "ENOTFOUND" ||
-    error.code === "ECONNRESET" ||
-    error.code === "ECONNREFUSED" ||
-    error.code === "ETIMEDOUT"
+    err.code === "ENOTFOUND" ||
+    err.code === "ECONNRESET" ||
+    err.code === "ECONNREFUSED" ||
+    err.code === "ETIMEDOUT"
   ) {
     return true;
   }
 
   // AWS SDK specific errors (v3 - check for AWS error structure and retryable types)
-  const isAwsError =
-    error.$fault || error.$metadata || (error.name && error.__type);
+  const isAwsError = err.$fault || err.$metadata || (err.name && err.__type);
   const awsRetryableErrors = [
     "ThrottlingException",
     "ServiceUnavailableException",
@@ -67,18 +70,22 @@ function defaultShouldRetry(error: any, attempt: number): boolean {
     "ResourceNotFoundException",
   ];
 
-  if (isAwsError && error.name && awsRetryableErrors.includes(error.name)) {
+  if (
+    isAwsError &&
+    err.name &&
+    awsRetryableErrors.includes(err.name as string)
+  ) {
     return true;
   }
 
   // Embedded rate limiting (e.g., Gemini/VertexAI return 429 in response body)
-  if (/"code"\s*:\s*429/.test(error.message ?? "")) {
+  if (/"code"\s*:\s*429/.test((err.message as string) ?? "")) {
     return true;
   }
 
   // HTTP status codes
-  if (error.status || error.statusCode) {
-    const status = error.status || error.statusCode;
+  if (err.status || err.statusCode) {
+    const status = (err.status as number) || (err.statusCode as number);
 
     // Rate limiting
     if (status === 429) {
@@ -98,15 +105,15 @@ function defaultShouldRetry(error: any, attempt: number): boolean {
 
   // Timeout errors
   if (
-    error.name === "TimeoutError" ||
-    error.message?.includes("timeout") ||
-    error.message?.includes("TIMEOUT")
+    err.name === "TimeoutError" ||
+    (err.message as string)?.includes("timeout") ||
+    (err.message as string)?.includes("TIMEOUT")
   ) {
     return true;
   }
 
   // Overloaded / malformed stream errors (e.g. Anthropic 529, interrupted SSE)
-  const lowerMessage = (error.message ?? "").toLowerCase();
+  const lowerMessage = ((err.message as string) ?? "").toLowerCase();
   if (
     lowerMessage.includes("overloaded") ||
     lowerMessage.includes("malformed json")
@@ -126,9 +133,13 @@ function defaultShouldRetry(error: any, attempt: number): boolean {
 /**
  * Default function called on each retry attempt
  */
-function defaultOnRetry(error: any, attempt: number, delay: number): void {
+function defaultOnRetry(error: unknown, attempt: number, delay: number): void {
+  const msg =
+    typeof error === "object" && error !== null
+      ? (error as { message?: string }).message || String(error)
+      : String(error);
   console.warn(
-    `Retry attempt ${attempt} after ${delay}ms delay. Error: ${error.message || error}`,
+    `Retry attempt ${attempt} after ${delay}ms delay. Error: ${msg}`,
   );
 }
 
@@ -140,10 +151,15 @@ function calculateDelay(
   baseDelay: number,
   maxDelay: number,
   jitterFactor: number,
-  error?: any,
+  error?: unknown,
 ): number {
   // Check for rate limiting headers first (more accurate than exponential backoff)
-  if (error?.headers) {
+  const errObj = (
+    typeof error === "object" && error !== null
+      ? (error as Record<string, unknown>)
+      : {}
+  ) as Record<string, unknown> & { headers?: Record<string, string> };
+  if (errObj.headers) {
     const retryAfter =
       error.headers["retry-after"] ||
       error.headers["x-ratelimit-reset"] ||
@@ -210,7 +226,7 @@ function sleep(ms: number): Promise<void> {
 export function withRetry(options: RetryOptions = {}) {
   const config = { ...DEFAULT_RETRY_OPTIONS, ...options };
 
-  return function (...args: any[]): any {
+  return function (...args: unknown[]): unknown {
     // Handle different decorator calling patterns
     const [target, propertyName, descriptor] = args;
 
@@ -232,8 +248,8 @@ export function withRetry(options: RetryOptions = {}) {
       originalMethod.constructor.name === "AsyncGeneratorFunction";
 
     const wrappedMethod = isAsyncGenerator
-      ? async function* (this: any, ...methodArgs: any[]) {
-          let lastError: any;
+      ? async function* (this: unknown, ...methodArgs: unknown[]) {
+          let lastError: unknown;
 
           for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
             try {
@@ -277,8 +293,8 @@ export function withRetry(options: RetryOptions = {}) {
           // If we get here, all attempts failed
           throw lastError;
         }
-      : async function (this: any, ...methodArgs: any[]) {
-          let lastError: any;
+      : async function (this: unknown, ...methodArgs: unknown[]) {
+          let lastError: unknown;
 
           for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
             try {
@@ -335,8 +351,8 @@ async function* createRetryableAsyncGenerator<T>(
   generator: AsyncGenerator<T>,
   config: Required<RetryOptions>,
   originalMethod: Function,
-  context: any,
-  args: any[],
+  context: unknown,
+  args: unknown[],
   initialAttempt: number,
 ): AsyncGenerator<T> {
   const currentGenerator = generator;
@@ -425,7 +441,7 @@ export async function retryAsync<T>(
   options: RetryOptions = {},
 ): Promise<T> {
   const config = { ...DEFAULT_RETRY_OPTIONS, ...options };
-  let lastError: any;
+  let lastError: unknown;
 
   for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
     try {

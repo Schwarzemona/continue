@@ -5,6 +5,7 @@ import { findLlmInfo } from "@continuedev/llm-info";
 import type {
   BaseLlmApi,
   ChatCompletionCreateParams,
+  LLMConfig,
 } from "@continuedev/openai-adapters";
 import { constructLlmApi } from "@continuedev/openai-adapters";
 import Handlebars from "handlebars";
@@ -77,15 +78,35 @@ export class LLMError extends Error {
   }
 }
 
-export function isModelInstaller(provider: any): provider is ModelInstaller {
+export function isModelInstaller(
+  provider: unknown,
+): provider is ModelInstaller {
   return (
-    provider &&
-    typeof provider.installModel === "function" &&
-    typeof provider.isInstallingModel === "function"
+    !!provider &&
+    typeof provider === "object" &&
+    "installModel" in provider &&
+    typeof (provider as ModelInstaller).installModel === "function" &&
+    "isInstallingModel" in provider &&
+    typeof (provider as ModelInstaller).isInstallingModel === "function"
   );
 }
 
 type InteractionStatus = "in_progress" | "success" | "error" | "cancelled";
+
+/** Duck-typed interface for subclasses that implement the OpenAI Responses API. */
+interface ResponsesApiCapable {
+  _streamResponses(
+    messages: ChatMessage[],
+    signal: AbortSignal,
+    options: CompletionOptions,
+  ): AsyncGenerator<ChatMessage>;
+  _responses(
+    messages: ChatMessage[],
+    signal: AbortSignal,
+    options: CompletionOptions,
+  ): Promise<ChatMessage | ChatMessage[]>;
+  isOSeriesOrGpt5PlusModel(model?: string): boolean;
+}
 
 export abstract class BaseLLM implements ILLM {
   static providerName: string;
@@ -142,7 +163,7 @@ export abstract class BaseLLM implements ILLM {
   promptTemplates?: Record<string, PromptTemplate>;
   templateMessages?: (messages: ChatMessage[]) => string;
   logger?: ILLMLogger;
-  llmRequestHook?: (model: string, prompt: string) => any;
+  llmRequestHook?: (model: string, prompt: string) => void;
   apiKey?: string;
 
   // continueProperties
@@ -294,7 +315,7 @@ export abstract class BaseLLM implements ILLM {
 
   protected createOpenAiAdapter() {
     return constructLlmApi({
-      provider: this.providerName as any,
+      provider: this.providerName as LLMConfig["provider"],
       apiKey: this.apiKey ?? "",
       apiBase: this.apiBase,
       requestOptions: this.requestOptions,
@@ -326,7 +347,7 @@ export abstract class BaseLLM implements ILLM {
     thinking: string | undefined,
     interaction: ILLMInteractionLog | undefined,
     usage: Usage | undefined,
-    error?: any,
+    error?: unknown,
   ): InteractionStatus {
     const promptTokens = this.countTokens(prompt);
     const generatedTokens = this.countTokens(completion);
@@ -358,7 +379,7 @@ export abstract class BaseLLM implements ILLM {
           usage,
         });
         return "cancelled";
-      } else {
+      } else if (error instanceof Error) {
         console.log(error);
         interaction?.logItem({
           kind: "error",
@@ -370,11 +391,23 @@ export abstract class BaseLLM implements ILLM {
           usage,
         });
         return "error";
+      } else {
+        console.log(error);
+        interaction?.logItem({
+          kind: "error",
+          name: "Unknown",
+          message: String(error),
+          promptTokens,
+          generatedTokens,
+          thinkingTokens,
+          usage,
+        });
+        return "error";
       }
     }
   }
 
-  private async parseError(resp: any): Promise<Error> {
+  private async parseError(resp: Response): Promise<Error> {
     let text = await resp.text();
 
     if (resp.status === 404 && !resp.url.includes("/v1")) {
@@ -391,10 +424,13 @@ export abstract class BaseLLM implements ILLM {
 
   fetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     // Custom Node.js fetch
-    const customFetch = async (input: URL | RequestInfo, init: any) => {
+    const customFetch = async (
+      input: URL | RequestInfo,
+      init: RequestInit | undefined,
+    ) => {
       try {
         const resp = await fetchwithRequestOptions(
-          new URL(input as any),
+          typeof input === "string" ? new URL(input) : input,
           { ...init },
           { ...this.requestOptions },
         );
@@ -410,7 +446,7 @@ export abstract class BaseLLM implements ILLM {
         }
 
         return resp;
-      } catch (e: any) {
+      } catch (e) {
         Logger.error(e, {
           context: "llm_fetch",
           // ログには実際の URL を残す。Request オブジェクトを素で文字列化すると
@@ -436,7 +472,7 @@ export abstract class BaseLLM implements ILLM {
       }
     };
     return withExponentialBackoff<Response>(
-      () => customFetch(url, init) as any,
+      () => customFetch(url, init),
       5,
       0.5,
     );
@@ -536,8 +572,8 @@ export abstract class BaseLLM implements ILLM {
           signal,
         );
         for await (const chunk of stream) {
-          if (!this.lastRequestId && typeof (chunk as any).id === "string") {
-            this.lastRequestId = (chunk as any).id;
+          if (!this.lastRequestId && typeof chunk.id === "string") {
+            this.lastRequestId = chunk.id;
           }
           const result = fromChatCompletionChunk(chunk);
           if (result) {
@@ -673,8 +709,8 @@ export abstract class BaseLLM implements ILLM {
             },
             signal,
           )) {
-            if (!this.lastRequestId && typeof (chunk as any).id === "string") {
-              this.lastRequestId = (chunk as any).id;
+            if (!this.lastRequestId && typeof chunk.id === "string") {
+              this.lastRequestId = chunk.id;
             }
             const content = chunk.choices[0]?.text ?? "";
             completion += content;
@@ -940,8 +976,11 @@ export abstract class BaseLLM implements ILLM {
     return (
       this.providerName === "openai" &&
       this._llmOptions.useResponsesApi !== false &&
-      typeof (this as any)._streamResponses === "function" &&
-      (this as any).isOSeriesOrGpt5PlusModel(options.model)
+      typeof (this as unknown as ResponsesApiCapable)._streamResponses ===
+        "function" &&
+      (this as unknown as ResponsesApiCapable).isOSeriesOrGpt5PlusModel(
+        options.model,
+      )
     );
   }
 
@@ -955,15 +994,18 @@ export abstract class BaseLLM implements ILLM {
       signal,
     );
     for await (const chunk of stream) {
-      if (!this.lastRequestId && typeof (chunk as any).id === "string") {
-        this.lastRequestId = (chunk as any).id;
+      if (!this.lastRequestId && typeof chunk.id === "string") {
+        this.lastRequestId = chunk.id;
       }
       const chatChunk = fromChatCompletionChunk(chunk);
       if (chatChunk) {
         yield chatChunk;
       }
-      if ((chunk as any).citations && Array.isArray((chunk as any).citations)) {
-        onCitations((chunk as any).citations);
+      const extended = chunk as ChatCompletionChunk & {
+        citations?: string[];
+      };
+      if (extended.citations && Array.isArray(extended.citations)) {
+        onCitations(extended.citations);
       }
     }
   }
@@ -988,11 +1030,11 @@ export abstract class BaseLLM implements ILLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<ChatMessage> {
-    const g = (this as any)._streamResponses(
+    const g = (this as unknown as ResponsesApiCapable)._streamResponses(
       messages,
       signal,
       options,
-    ) as AsyncGenerator<ChatMessage>;
+    );
     for await (const m of g) {
       yield m;
     }
@@ -1003,7 +1045,11 @@ export abstract class BaseLLM implements ILLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<ChatMessage> {
-    const msg = await (this as any)._responses(messages, signal, options);
+    const msg = await (this as unknown as ResponsesApiCapable)._responses(
+      messages,
+      signal,
+      options,
+    );
     yield msg as ChatMessage;
   }
 
@@ -1382,7 +1428,7 @@ export abstract class BaseLLM implements ILLM {
     return countTokens(text, this.model);
   }
 
-  protected collectArgs(options: CompletionOptions): any {
+  protected collectArgs(options: CompletionOptions): Record<string, unknown> {
     return {
       ...DEFAULT_ARGS,
       // model: this.model,
@@ -1397,7 +1443,7 @@ export abstract class BaseLLM implements ILLM {
     canPutWordsInModelsMouth = false,
   ): string | ChatMessage[] {
     if (typeof template === "string") {
-      const data: any = {
+      const data: Record<string, unknown> = {
         history: history,
         ...otherData,
       };

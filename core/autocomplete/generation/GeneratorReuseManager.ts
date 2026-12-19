@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ListenableGenerator } from "./ListenableGenerator";
 
 export class GeneratorReuseManager {
@@ -5,7 +6,7 @@ export class GeneratorReuseManager {
   pendingGeneratorPrefix: string | undefined;
   pendingCompletion = "";
 
-  constructor(private readonly onError: (err: any) => void) {}
+  constructor(private readonly onError: (err: unknown) => void) {}
 
   private _createListenableGenerator(
     abortController: AbortController,

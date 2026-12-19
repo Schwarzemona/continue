@@ -622,7 +622,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                     ContinueErrorReason.CommandExecutionFailed,
                     completion.status,
                   );
-                  (error as any).stderr = stderr;
+                  (error as { stderr?: string }).stderr = stderr;
                   reject(error);
                 }
               });
@@ -661,7 +661,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               status: status,
             },
           ];
-        } catch (error: any) {
+        } catch (error) {
           const status = `コマンドが失敗しました: ${error.message || error.toString()}`;
           return [
             {
@@ -717,7 +717,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               status: status,
             },
           ];
-        } catch (error: any) {
+        } catch (error) {
           const status = `コマンドが失敗しました: ${error.message || error.toString()}`;
           return [
             {

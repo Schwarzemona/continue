@@ -14,7 +14,7 @@ import type {
 import { GlobalContext } from "../util/GlobalContext";
 import { editConfigFile } from "../util/paths";
 
-function stringify(obj: any, indentation?: number): string {
+function stringify(obj: unknown, indentation?: number): string {
   return JSON.stringify(
     obj,
     (key, value) => {
@@ -95,11 +95,11 @@ export function addModel(
 export function deleteModel(title: string) {
   editConfigFile(
     (config) => {
-      config.models = config.models.filter((m: any) => m.title !== title);
+      config.models = config.models.filter((m) => m.title !== title);
       return config;
     },
     (config) => {
-      config.models = config.models?.filter((m: any) => m.name !== title);
+      config.models = config.models?.filter((m) => m.name !== title);
       return config;
     },
   );

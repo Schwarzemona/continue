@@ -15,7 +15,11 @@ export async function runLanceMigrations(table: Table) {
         try {
           const schema = await table.schema;
 
-          if (schema.fields.some((field: any) => field.name === "baseurl")) {
+          if (
+            schema.fields.some(
+              (field: { name: string }) => field.name === "baseurl",
+            )
+          ) {
             await table.alterColumns([{ path: "baseurl", rename: "starturl" }]);
           }
         } finally {

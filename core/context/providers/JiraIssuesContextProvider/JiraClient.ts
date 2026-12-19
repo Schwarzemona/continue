@@ -92,7 +92,7 @@ export class JiraClient {
 
   async issue(
     issueId: string,
-    customFetch: (url: string | URL, init: any) => Promise<any>,
+    customFetch: (url: string | URL, init?: RequestInit) => Promise<Response>,
   ): Promise<Issue> {
     const result = {} as Issue;
 
@@ -123,25 +123,27 @@ export class JiraClient {
     }
 
     result.comments =
-      issue.fields.comment?.comments?.map((comment: any) => {
-        const body =
-          typeof comment.body === "string"
-            ? comment.body
-            : adf2md.validate(comment.body).result;
+      issue.fields.comment?.comments?.map(
+        (comment: Record<string, unknown>) => {
+          const body =
+            typeof comment.body === "string"
+              ? comment.body
+              : adf2md.validate(comment.body).result;
 
-        return {
-          body,
-          author: comment.author,
-          created: comment.created,
-          updated: comment.updated,
-        };
-      }) ?? [];
+          return {
+            body,
+            author: comment.author,
+            created: comment.created,
+            updated: comment.updated,
+          };
+        },
+      ) ?? [];
 
     return result;
   }
 
   async listIssues(
-    customFetch: (url: string | URL, init: any) => Promise<any>,
+    customFetch: (url: string | URL, init?: RequestInit) => Promise<Response>,
   ): Promise<Array<QueryResult>> {
     const response = await customFetch(
       new URL(
@@ -176,7 +178,7 @@ export class JiraClient {
     const data = await response.json();
 
     return (
-      data.issues?.map((issue: any) => ({
+      data.issues?.map((issue: Record<string, unknown>) => ({
         id: issue.id,
         key: issue.key,
         summary: issue.fields.summary,

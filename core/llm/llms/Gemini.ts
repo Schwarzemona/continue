@@ -166,7 +166,7 @@ class Gemini extends BaseLLM {
     });
 
     // Extract system message for systemInstruction
-    let systemInstruction: any = undefined;
+    let systemInstruction: Record<string, unknown> | undefined = undefined;
     const systemMsg = messages.find((msg) => msg.role === "system");
     if (systemMsg) {
       let systemText = "";

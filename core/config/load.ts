@@ -85,7 +85,7 @@ export function resolveSerializedConfig(
 
     config.env.forEach((envVar) => {
       if (envVar in env) {
-        content = (content as any).replaceAll(
+        content = (content as string).replaceAll(
           new RegExp(`"${envVar}"`, "g"),
           `"${env[envVar]}"`,
         );
@@ -97,8 +97,11 @@ export function resolveSerializedConfig(
 }
 
 const configMergeKeys = {
-  models: (a: any, b: any) => a.title === b.title,
-  contextProviders: (a: any, b: any) => {
+  models: (a: { title: string }, b: { title: string }) => a.title === b.title,
+  contextProviders: (
+    a: Record<string, unknown>,
+    b: Record<string, unknown>,
+  ) => {
     // If not HTTP providers, use the name only
     if (a.name !== "http" || b.name !== "http") {
       return a.name === b.name;
@@ -106,8 +109,10 @@ const configMergeKeys = {
     // For HTTP providers, consider them different if they have different URLs
     return a.name === b.name && a.params?.url === b.params?.url;
   },
-  slashCommands: (a: any, b: any) => a.name === b.name,
-  customCommands: (a: any, b: any) => a.name === b.name,
+  slashCommands: (a: { name: string }, b: { name: string }) =>
+    a.name === b.name,
+  customCommands: (a: { name: string }, b: { name: string }) =>
+    a.name === b.name,
 };
 
 function loadSerializedConfig(
@@ -825,7 +830,7 @@ async function loadContinueConfigFromJson(
     try {
       // Try config.ts first
       const configJsPath = getConfigJsPath();
-      let module: any;
+      let module: Record<string, unknown>;
 
       try {
         module = await import(configJsPath);

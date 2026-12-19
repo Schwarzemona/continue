@@ -382,7 +382,7 @@ export interface ThinkingChatMessage {
   toolCalls?: ToolCallDelta[];
   reasoning_details?: {
     signature?: string;
-    [key: string]: any;
+    [key: string]: string | undefined;
   }[];
   /** Arbitrary per-message metadata (IDs, provider-specific info, etc.) */
   metadata?: Record<string, unknown>;

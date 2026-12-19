@@ -16,7 +16,7 @@ function safeParseArray<T>(
 ): T[] | undefined {
   try {
     return JSON.parse(value) as T[];
-  } catch (e: any) {
+  } catch (e) {
     console.warn(`${errorMessage}: ${e}`);
     return undefined;
   }
@@ -32,7 +32,7 @@ export class HistoryManager {
 
     let sessions = safeParseArray<BaseSessionMetadata>(content) ?? [];
     sessions = sessions
-      .filter((session: any) => {
+      .filter((session) => {
         // Filter out old format
         return typeof session.session_id !== "string";
         // Reverse to show newest first; sessions.json is chronological by creation

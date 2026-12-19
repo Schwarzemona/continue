@@ -28,7 +28,7 @@ export class TestCodebaseIndex implements CodebaseIndex {
     results: RefreshIndexResults,
     markComplete: MarkCompleteCallback,
     repoName: string | undefined,
-  ): AsyncGenerator<IndexingProgressUpdate, any, unknown> {
+  ): AsyncGenerator<IndexingProgressUpdate, unknown, unknown> {
     const db = await SqliteDb.get();
     await TestCodebaseIndex._createTables(db);
 
@@ -65,7 +65,7 @@ export class TestCodebaseIndex implements CodebaseIndex {
       tags.flatMap((tag) => [tag.branch, tag.directory]),
     );
 
-    return rows.map((row: any) => row.path);
+    return rows.map((row: { path: string }) => row.path);
   }
 
   async clearDatabase(): Promise<void> {

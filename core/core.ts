@@ -1133,7 +1133,7 @@ export class Core {
           msg.data.apiKey,
           msg.data.apiBase,
         );
-      } catch (error: any) {
+      } catch (error) {
         void this.ide.showToast("error", error.message);
         return [];
       }
@@ -1367,7 +1367,11 @@ export class Core {
       return undefined;
     }
 
-    return new (cls as unknown as new (options: any) => IContextProvider)({});
+    return new (
+      cls as unknown as new (
+        options: Record<string, unknown>,
+      ) => IContextProvider
+    )({});
   }
 
   private getContextItems = async (

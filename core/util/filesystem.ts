@@ -36,7 +36,7 @@ class FileSystemIde implements IDE {
   showToast(
     type: ToastType,
     message: string,
-    ...otherParams: any[]
+    ...otherParams: unknown[]
   ): Promise<void> {
     return Promise.resolve();
   }
@@ -109,7 +109,7 @@ class FileSystemIde implements IDE {
     const filepath = fileURLToPath(dir);
     const all: [string, FileType][] = fs
       .readdirSync(filepath, { withFileTypes: true })
-      .map((dirent: any) => [
+      .map((dirent) => [
         dirent.name,
         dirent.isDirectory() ? 2 : dirent.isSymbolicLink() ? 64 : 1,
       ]);

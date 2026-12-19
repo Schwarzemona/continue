@@ -44,7 +44,7 @@ export async function* chunkDocumentWithoutId(
         yield chunk;
       }
       return;
-    } catch (e: any) {
+    } catch (e) {
       // falls back to basicChunker
     }
   }

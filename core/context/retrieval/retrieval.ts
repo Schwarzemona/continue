@@ -11,7 +11,7 @@ const DEFAULT_N_FINAL = 25;
 
 /**
  * `codebase` / `folder` コンテキストプロバイダの options から参照する検索調整パラメータ。
- * 設定由来の options は `{ [key: string]: any }` であり欠損もあり得るため、
+ * 設定由来の options は `Record<string, unknown>` であり欠損もあり得るため、
  * すべての項目を optional として受け取る。
  */
 interface RetrievalProviderOptions {

@@ -41,7 +41,7 @@ export class ChromiumCrawler {
 
   async *crawl(): AsyncGenerator<PageData> {
     console.debug(
-      `[${(this.constructor as any).name}] Crawling site: ${this.startUrl}`,
+      `[${(this.constructor as { name: string }).name}] Crawling site: ${this.startUrl}`,
     );
 
     const stats = await PCR(ChromiumInstaller.PCR_CONFIG);

@@ -246,7 +246,10 @@ function editConfigJson(
   let configJson = JSONC.parse(config);
   // Check if it's an object
   if (typeof configJson === "object" && configJson !== null) {
-    configJson = callback(configJson as any) as any;
+    configJson = callback(configJson as Record<string, unknown>) as Record<
+      string,
+      unknown
+    >;
     fs.writeFileSync(getConfigJsonPath(), JSONC.stringify(configJson, null, 2));
   } else {
     console.warn("config.json is not a valid object");
@@ -259,7 +262,7 @@ function editConfigYaml(callback: (config: ConfigYaml) => ConfigYaml): void {
   let configYaml = YAML.parse(config);
   // Check if it's an object
   if (typeof configYaml === "object" && configYaml !== null) {
-    configYaml = callback(configYaml) as any;
+    configYaml = callback(configYaml) as Record<string, unknown>;
     fs.writeFileSync(configPath, YAML.stringify(configYaml));
     setConfigFilePermissions(configPath);
   } else {

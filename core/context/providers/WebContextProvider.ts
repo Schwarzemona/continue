@@ -60,7 +60,7 @@ export function getWebSearchUrl(config: ContinueConfig): string | undefined {
   const provider = config.contextProviders.find(
     (p) => p.description.title === "web",
   );
-  return (provider as any)?.options?.url as string | undefined;
+  return (provider as { options?: { url?: string } })?.options?.url;
 }
 
 export default class WebContextProvider extends BaseContextProvider {

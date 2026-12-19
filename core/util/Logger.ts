@@ -43,19 +43,19 @@ class LoggerClass {
     return LoggerClass.instance;
   }
 
-  public log(message: string, meta?: any): void {
+  public log(message: string, meta?: Record<string, unknown>): void {
     this.winston.info(message, meta);
   }
 
-  public debug(message: string, meta?: any): void {
+  public debug(message: string, meta?: Record<string, unknown>): void {
     this.winston.debug(message, meta);
   }
 
-  public info(message: string, meta?: any): void {
+  public info(message: string, meta?: Record<string, unknown>): void {
     this.winston.info(message, meta);
   }
 
-  public warn(message: string, meta?: any): void {
+  public warn(message: string, meta?: Record<string, unknown>): void {
     this.winston.warn(message, meta);
   }
 
@@ -63,7 +63,7 @@ class LoggerClass {
     // 呼び出し側は catch の例外 (unknown) を素で渡す。`Error` / `string` かどうかは
     // 下の実行時判定で分岐するため、宣言は unknown のみで十分。
     error: unknown,
-    context?: Record<string, any>,
+    context?: Record<string, unknown>,
   ): void {
     let errorMessage: string;
 

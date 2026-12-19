@@ -104,8 +104,8 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
 
     let tokens = nlp.string
       .tokenize(text, true)
-      .filter((token: any) => token.tag === "word")
-      .map((token: any) => token.value);
+      .filter((token) => token.tag === "word")
+      .map((token) => token.value);
 
     tokens = nlp.tokens.removeWords(tokens);
     tokens = nlp.tokens.setOfWords(tokens);
@@ -212,7 +212,8 @@ ${AVAILABLE_TOOLS.map((tool) => {
   const properties = tool.function.parameters?.properties || {};
   const paramDescriptions = requiredParams
     .map(
-      (param: any) => `${param}: ${properties[param]?.description || "string"}`,
+      (param: string) =>
+        `${param}: ${properties[param]?.description || "string"}`,
     )
     .join(", ");
 
@@ -236,7 +237,7 @@ Determine which tools should be used to answer this query. You should feel free 
       new AbortController().signal,
     );
 
-    let toolCalls: { name: string; args: any }[] = [];
+    let toolCalls: { name: string; args: Record<string, unknown> }[] = [];
     // catch のログでも使えるよう、宣言を try の外へ出す
     let responseContent = "";
     try {

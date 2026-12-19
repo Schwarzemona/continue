@@ -12,7 +12,7 @@ import {
 export const DEFAULT_GIT_LOG_LIMIT = 20;
 export const MAX_GIT_LOG_LIMIT = 200;
 
-export function getGitLogLimit(args: any): number {
+export function getGitLogLimit(args: Record<string, unknown>): number {
   if (args?.limit === undefined) {
     return DEFAULT_GIT_LOG_LIMIT;
   }

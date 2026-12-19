@@ -33,7 +33,7 @@ interface LanceDbRow {
   path: string;
   cachekey: string;
   vector: number[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface ItemWithChunks {
@@ -417,7 +417,7 @@ export class LanceDbIndex implements CodebaseIndex {
     n: number,
     directory: string | undefined,
     vector: number[],
-    db: any,
+    db: Record<string, unknown>,
   ): Promise<LanceDbRow[]> {
     const tableName = this.tableNameForTag(tag);
     const tableNames = await db.tableNames();

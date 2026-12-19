@@ -273,7 +273,7 @@ class Anthropic extends BaseLLM {
   }
 
   async *handleResponse(
-    response: any,
+    response: Record<string, unknown>,
     stream: boolean | undefined,
   ): AsyncGenerator<ChatMessage> {
     if (response.status === 499) {

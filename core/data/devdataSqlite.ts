@@ -29,7 +29,7 @@ export class DevDataSqliteDb {
       "PRAGMA table_info(tokens_generated);",
     );
     const columnExists = columnCheckResult.some(
-      (col: any) => col.name === "tokens_prompt",
+      (col: { name: string }) => col.name === "tokens_prompt",
     );
     if (!columnExists) {
       await db.exec(

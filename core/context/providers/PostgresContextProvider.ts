@@ -32,7 +32,9 @@ class PostgresContextProvider extends BaseContextProvider {
     });
   }
 
-  private async getTableNames(pool: any): Promise<string[]> {
+  private async getTableNames(pool: {
+    query: (sql: string) => Promise<{ rows: Record<string, unknown>[] }>;
+  }): Promise<string[]> {
     const schema = this.options.schema ?? "public";
     let tablesInfoQuery = `
 SELECT table_schema, table_name
@@ -42,7 +44,8 @@ FROM information_schema.tables`;
     }
     const { rows: tablesInfo } = await pool.query(tablesInfoQuery);
     return tablesInfo.map(
-      (tableInfo: any) => `${tableInfo.table_schema}.${tableInfo.table_name}`,
+      (tableInfo: { table_schema: string; table_name: string }) =>
+        `${tableInfo.table_schema}.${tableInfo.table_name}`,
     );
   }
 

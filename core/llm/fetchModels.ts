@@ -25,7 +25,7 @@ async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
     throw new Error(`Failed to fetch Anthropic models: ${response.status}`);
   }
   const data = await response.json();
-  return (data.data ?? []).map((m: any) => ({
+  return (data.data ?? []).map((m: Record<string, unknown>) => ({
     name: m.display_name ?? m.id,
     modelId: m.id,
     icon: "anthropic.png",
@@ -48,7 +48,7 @@ async function fetchGeminiModels(
   }
   const data = await response.json();
   return (data.models ?? [])
-    .filter((m: any) => {
+    .filter((m: Record<string, unknown>) => {
       const id: string = m.name?.replace("models/", "") ?? "";
       const methods: string[] = m.supportedGenerationMethods ?? [];
       return (
@@ -67,7 +67,7 @@ async function fetchGeminiModels(
         !id.includes("computer-use")
       );
     })
-    .map((m: any) => ({
+    .map((m: Record<string, unknown>) => ({
       name: m.displayName ?? m.name?.replace("models/", ""),
       modelId: m.name?.replace("models/", ""),
       icon: "gemini.png",
@@ -93,7 +93,7 @@ async function fetchProviderModelsViaListModels(
     });
     const modelIds = await llm.listModels();
     return modelIds.map((id) => ({ name: id }));
-  } catch (error: any) {
+  } catch (error) {
     throw new Error(
       `Failed to fetch models for ${provider}: ${error?.message ?? error}`,
     );

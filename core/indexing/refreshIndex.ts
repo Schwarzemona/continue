@@ -453,7 +453,7 @@ export async function getComputeDeleteAddRemove(
       await markComplete(items, resultType);
 
       // Update the global cache
-      const results: any = {
+      const results: Record<string, unknown> = {
         compute: [],
         del: [],
         addTag: [],

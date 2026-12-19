@@ -21,9 +21,9 @@ export type WebviewSingleProtocolMessage<T extends keyof FromWebviewProtocol> =
 
 // Generators
 export type GeneratorYieldType<T> =
-  T extends AsyncGenerator<infer Yield, any, any> ? Yield : never;
+  T extends AsyncGenerator<infer Yield, unknown, unknown> ? Yield : never;
 export type GeneratorReturnType<T> =
-  T extends AsyncGenerator<any, infer Return, any> ? Return : never;
+  T extends AsyncGenerator<unknown, infer Return, unknown> ? Return : never;
 
 type SuccessWebviewGeneratorMessage<T, R> =
   | {

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Unified abort error detection.
  * Covers all known abort patterns in the Continue codebase:
@@ -16,7 +17,8 @@ export function isAbortError(error: unknown): boolean {
   // Standard Error objects
   if (error instanceof Error) {
     if (error.name === "AbortError") return true;
-    if ("code" in error && (error as any).code === "ABORT_ERR") return true;
+    if ("code" in error && (error as { code?: string }).code === "ABORT_ERR")
+      return true;
   }
 
   // DOMException (browser/Node.js 18+)
@@ -31,7 +33,7 @@ export function isAbortError(error: unknown): boolean {
 
   // Plain objects with name property (e.g. serialized errors across boundaries)
   if (typeof error === "object" && "name" in error) {
-    const name = (error as any).name;
+    const name = (error as { name?: string }).name;
     if (typeof name === "string" && name === "AbortError") return true;
   }
 

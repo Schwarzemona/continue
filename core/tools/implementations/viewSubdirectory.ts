@@ -6,7 +6,7 @@ import type { ToolImpl } from ".";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getStringArg } from "../parseArgs";
 
-export const viewSubdirectoryImpl: ToolImpl = async (args: any, extras) => {
+export const viewSubdirectoryImpl: ToolImpl = async (args, extras) => {
   const directory_path = getStringArg(args, "directory_path");
 
   const resolvedPath = await resolveInputPath(extras.ide, directory_path);

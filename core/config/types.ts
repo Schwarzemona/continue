@@ -26,7 +26,7 @@ declare global {
     startLine: number;
     endLine: number;
     signature?: string;
-    otherMetadata?: { [key: string]: any };
+    otherMetadata?: Record<string, unknown>;
   }
   
   export interface Chunk extends ChunkWithoutID {
@@ -88,7 +88,7 @@ declare global {
     promptTemplates?: Record<string, PromptTemplate>;
     templateMessages?: (messages: ChatMessage[]) => string;
     llmLogger?: ILLMLogger;
-    llmRequestHook?: (model: string, prompt: string) => any;
+    llmRequestHook?: (model: string, prompt: string) => void;
     apiKey?: string;
     apiBase?: string;
     cacheBehavior?: CacheBehavior;
@@ -170,7 +170,10 @@ declare global {
     dependsOnIndexing?: boolean;
   }
   
-  export type FetchFunction = (url: string | URL, init?: any) => Promise<any>;
+  export type FetchFunction = (
+    url: string | URL,
+    init?: RequestInit,
+  ) => Promise<Response>;
   
   export interface ContextProviderExtras {
     config: ContinueConfig;
@@ -211,7 +214,7 @@ declare global {
     title: string;
     description: string;
     icon?: string;
-    metadata?: any;
+    metadata?: unknown;
   }
   
   export interface SiteIndexingConfig {
@@ -400,14 +403,14 @@ declare global {
     toolCallId: string;
     toolCall: ToolCall;
     status: ToolStatus;
-    parsedArgs: any;
+    parsedArgs: Record<string, unknown>;
     output?: ContextItem[];
   }
   
   export interface ChatHistoryItem {
     message: ChatMessage;
     contextItems: ContextItemWithId[];
-    editorState?: any;
+    editorState?: unknown;
     modifiers?: InputModifiers;
     promptLogs?: PromptLog[];
     toolCallState?: ToolCallState;
@@ -523,7 +526,7 @@ declare global {
     promptTemplates?: Record<string, PromptTemplate>;
     templateMessages?: (messages: ChatMessage[]) => string;
     logger?: ILLMLogger;
-    llmRequestHook?: (model: string, prompt: string) => any;
+    llmRequestHook?: (model: string, prompt: string) => void;
     apiKey?: string;
     aiGatewaySlug?: string;
     apiBase?: string;
@@ -735,8 +738,8 @@ declare global {
     showToast(
       type: ToastType,
       message: string,
-      ...otherParams: any[]
-    ): Promise<any>;
+      ...otherParams: unknown[]
+    ): Promise<unknown>;
   
     getGitRootPath(dir: string): Promise<string | undefined>;
   
@@ -763,7 +766,7 @@ declare global {
     addContextItem: (item: ContextItemWithId) => void;
     history: ChatMessage[];
     input: string;
-    params?: { [key: string]: any } | undefined;
+    params?: Record<string, unknown> | undefined;
     contextItems: ContextItemWithId[];
     selectedCode: RangeInFile[];
     config: ContinueConfig;
@@ -773,7 +776,7 @@ declare global {
   export interface SlashCommand {
     name: string;
     description: string;
-    params?: { [key: string]: any };
+    params?: Record<string, unknown>;
     run: (sdk: ContinueSDK) => AsyncGenerator<string | undefined>;
   }
   
@@ -846,7 +849,7 @@ declare global {
     caBundlePath?: string | string[];
     proxy?: string;
     headers?: { [key: string]: string };
-    extraBodyProperties?: { [key: string]: any };
+    extraBodyProperties?: Record<string, unknown>;
     noProxy?: string[];
     clientCertificate?: ClientCertificateOptions;
   }
@@ -864,18 +867,18 @@ declare global {
   
   export interface StepWithParams {
     name: StepName;
-    params: { [key: string]: any };
+    params: Record<string, unknown>;
   }
   
   export interface ContextProviderWithParams {
     name: ContextProviderName;
-    params: { [key: string]: any };
+    params: Record<string, unknown>;
   }
   
   export interface SlashCommandDescription {
     name: string;
     description: string;
-    params?: { [key: string]: any };
+    params?: Record<string, unknown>;
   }
   
   export interface CustomCommand {
@@ -905,7 +908,7 @@ declare global {
     function: {
       name: string;
       description?: string;
-      parameters?: Record<string, any>;
+      parameters?: Record<string, unknown>;
       strict?: boolean | null;
     };
   
@@ -983,7 +986,7 @@ declare global {
   
   export interface RerankerDescription {
     name: string;
-    params?: { [key: string]: any };
+    params?: Record<string, unknown>;
   }
   
   export interface TabAutocompleteOptions {

@@ -6,6 +6,7 @@ import type {
   ChatCompletionChunk,
   ChatCompletionCreateParams,
   ChatCompletionMessage,
+  ChatCompletionMessageFunctionToolCall,
   ChatCompletionMessageParam,
   CompletionCreateParams,
 } from "openai/resources/index";
@@ -41,11 +42,25 @@ import type {
 } from "..";
 import { stripImages } from "../util/messageContent";
 
+/** Provider-specific reasoning metadata item (OpenAI/Anthropic variants). */
+export interface ReasoningDetailItem {
+  type?: string;
+  text?: string;
+  signature?: string;
+  summary?: string;
+  id?: string;
+  encrypted_content?: string;
+  [key: string]: string | undefined;
+}
+
+/** SDK stream event types that carry `item_id` at runtime but not in the SDK type. */
+type WithItemId<T> = T & { item_id?: string };
+
 function appendReasoningFieldsIfSupported(
   msg: ChatCompletionAssistantMessageParam & {
     reasoning?: string;
     reasoning_content?: string;
-    reasoning_details?: any[];
+    reasoning_details?: ReasoningDetailItem[];
   },
   options: CompletionOptions,
   prevMessage?: ChatMessage,
@@ -138,10 +153,7 @@ export function toChatMessage(
     const msg: ChatCompletionAssistantMessageParam & {
       reasoning?: string;
       reasoning_content?: string;
-      reasoning_details?: {
-        [key: string]: any;
-        signature?: string | undefined;
-      }[];
+      reasoning_details?: ReasoningDetailItem[];
     } = {
       role: "assistant",
       content:
@@ -278,7 +290,7 @@ export function toFimBody(
     presence_penalty: options.presencePenalty,
     stop: options.stop,
     stream: true,
-  } as any;
+  } satisfies FimCreateParamsStreaming;
 }
 
 export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
@@ -286,17 +298,14 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
   const message = response.choices[0].message as ChatCompletionMessage & {
     reasoning?: string;
     reasoning_content?: string;
-    reasoning_details?: {
-      signature?: string;
-      [key: string]: any;
-    }[];
+    reasoning_details?: ReasoningDetailItem[];
   };
 
   // Check for reasoning content first (similar to fromChatCompletionChunk)
   if (message.reasoning_content || message.reasoning) {
     const thinkingMessage: ChatMessage = {
       role: "thinking",
-      content: (message as any).reasoning_content || (message as any).reasoning,
+      content: message.reasoning_content || message.reasoning,
     };
 
     // Preserve reasoning_details if present
@@ -318,13 +327,16 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
       role: "assistant",
       content: "",
       toolCalls: message.tool_calls
-        ?.filter((tc) => !tc.type || tc.type === "function")
+        ?.filter(
+          (tc): tc is ChatCompletionMessageFunctionToolCall =>
+            !tc.type || tc.type === "function",
+        )
         .map((tc) => ({
           id: tc.id,
           type: "function" as const,
           function: {
-            name: (tc as any).function?.name,
-            arguments: (tc as any).function?.arguments,
+            name: tc.function?.name,
+            arguments: tc.function?.arguments,
           },
         })),
     });
@@ -363,8 +375,8 @@ export function fromChatCompletionChunk(
         id: tool_call.id,
         type: "function" as const,
         function: {
-          name: (tool_call as any).function?.name,
-          arguments: (tool_call as any).function?.arguments,
+          name: tool_call.function?.name,
+          arguments: tool_call.function?.arguments,
         },
       }));
 
@@ -398,14 +410,20 @@ function handleTextDeltaEvent(
   return e.delta ? { role: "assistant", content: e.delta } : undefined;
 }
 
-function handleFunctionCallArgsDelta(e: any): ChatMessage | undefined {
-  const ev: any = e;
-  const item = ev.item || {};
+interface FunctionCallArgsDeltaEvent {
+  type?: string;
+  item?: { name?: string; call_id?: string; id?: string };
+  delta?: string | { arguments?: string };
+  arguments?: string;
+}
+
+function handleFunctionCallArgsDelta(
+  e: FunctionCallArgsDeltaEvent,
+): ChatMessage | undefined {
+  const item = e.item || {};
   const name = item && typeof item.name === "string" ? item.name : undefined;
   const argDelta =
-    typeof ev.delta === "string"
-      ? ev.delta
-      : (ev.delta?.arguments ?? ev.arguments);
+    typeof e.delta === "string" ? e.delta : (e.delta?.arguments ?? e.arguments);
   if (typeof argDelta === "string" && argDelta.length > 0) {
     const call_id =
       (item?.call_id as string | undefined) ||
@@ -516,8 +534,11 @@ function handleReasoningSummaryDelta(
   const details: Array<{ [k: string]: unknown }> = [
     { type: "summary_text", text: e.delta },
   ];
-  if ((e as any).item_id)
-    details.push({ type: "reasoning_id", id: (e as any).item_id });
+  if ((e as WithItemId<ResponseReasoningSummaryTextDeltaEvent>).item_id)
+    details.push({
+      type: "reasoning_id",
+      id: (e as WithItemId<ResponseReasoningSummaryTextDeltaEvent>).item_id,
+    });
   const thinking: ThinkingChatMessage = {
     role: "thinking",
     content: e.delta,
@@ -531,8 +552,11 @@ function handleReasoningSummaryDone(
 ): ChatMessage | undefined {
   const details: Array<{ [k: string]: unknown }> = [];
   if (e.text) details.push({ type: "summary_text", text: e.text });
-  if ((e as any).item_id)
-    details.push({ type: "reasoning_id", id: (e as any).item_id });
+  if ((e as WithItemId<ResponseReasoningSummaryTextDoneEvent>).item_id)
+    details.push({
+      type: "reasoning_id",
+      id: (e as WithItemId<ResponseReasoningSummaryTextDoneEvent>).item_id,
+    });
   const thinking: ThinkingChatMessage = {
     role: "thinking",
     content: e.text,
@@ -547,8 +571,11 @@ function handleReasoningTextDelta(
   const details: Array<{ [k: string]: unknown }> = [
     { type: "reasoning_text", text: e.delta },
   ];
-  if ((e as any).item_id)
-    details.push({ type: "reasoning_id", id: (e as any).item_id });
+  if ((e as WithItemId<ResponseReasoningTextDeltaEvent>).item_id)
+    details.push({
+      type: "reasoning_id",
+      id: (e as WithItemId<ResponseReasoningTextDeltaEvent>).item_id,
+    });
   const thinking: ThinkingChatMessage = {
     role: "thinking",
     content: e.delta,
@@ -562,8 +589,11 @@ function handleReasoningTextDone(
 ): ChatMessage | undefined {
   const details: Array<{ [k: string]: unknown }> = [];
   if (e.text) details.push({ type: "reasoning_text", text: e.text });
-  if ((e as any).item_id)
-    details.push({ type: "reasoning_id", id: (e as any).item_id });
+  if ((e as WithItemId<ResponseReasoningTextDoneEvent>).item_id)
+    details.push({
+      type: "reasoning_id",
+      id: (e as WithItemId<ResponseReasoningTextDoneEvent>).item_id,
+    });
   const thinking: ThinkingChatMessage = {
     role: "thinking",
     content: e.text,
@@ -575,7 +605,7 @@ function handleReasoningTextDone(
 function handleResponsesStreamEvent(
   e: ResponseStreamEvent,
 ): ChatMessage | undefined {
-  const t = (e as any).type as string;
+  const t = e.type as string;
   if (t === "response.output_text.delta") {
     return handleTextDeltaEvent(e as ResponseTextDeltaEvent);
   }
@@ -619,7 +649,7 @@ function handleResponsesFinal(
   // Prefer structured output items when present
   if (Array.isArray(resp.output) && resp.output.length > 0) {
     const result: ChatMessage[] = [];
-    for (const raw of resp.output as any[]) {
+    for (const raw of resp.output as Record<string, unknown>[]) {
       const item = raw;
       if (!item || typeof item !== "object") continue;
       if (item.type === "reasoning") {
@@ -665,7 +695,7 @@ function handleResponsesFinal(
       if (item.type === "message") {
         let text = "";
         if (Array.isArray(item.content)) {
-          text = (item.content as any[])
+          text = (item.content as Record<string, unknown>[])
             .map((c) => (typeof c?.text === "string" ? c.text : ""))
             .join("");
         } else if (typeof item.content === "string") {
@@ -728,16 +758,16 @@ function handleResponsesFinal(
 export function fromResponsesChunk(
   event: ResponseStreamEvent | OpenAIResponse,
 ): ChatMessage | ChatMessage[] | undefined {
-  if (typeof (event as any).type === "string") {
+  if (typeof event === "object" && event !== null && "type" in event) {
     return handleResponsesStreamEvent(event as ResponseStreamEvent);
   }
   return handleResponsesFinal(event as OpenAIResponse);
 }
 
 export function mergeReasoningDetails(
-  existing: any[] | undefined,
-  delta: any[] | undefined,
-): any[] | undefined {
+  existing: ReasoningDetailItem[] | undefined,
+  delta: ReasoningDetailItem[] | undefined,
+): ReasoningDetailItem[] | undefined {
   if (!delta) return existing;
   if (!existing) return delta;
 

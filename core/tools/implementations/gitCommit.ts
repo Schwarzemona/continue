@@ -13,7 +13,7 @@ import {
   runGit,
 } from "./git";
 
-export function getCommitPaths(args: any): string[] {
+export function getCommitPaths(args: Record<string, unknown>): string[] {
   if (args?.paths === undefined) {
     return [];
   }

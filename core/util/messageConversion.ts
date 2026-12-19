@@ -15,7 +15,6 @@ import type {
   MessageContent,
   ToolCall,
   ToolCallState,
-  ToolStatus,
 } from "../index.js";
 
 /**
@@ -45,15 +44,24 @@ export function convertToUnifiedMessage(
 
       // Convert tool calls if present
       if ("tool_calls" in message && message.tool_calls) {
-        assistantMessage.toolCalls = message.tool_calls.map((tc: any) => ({
-          id: tc.id,
-          type: "function" as const,
-          function: {
-            name: tc.function?.name || "",
-            arguments: tc.function?.arguments || "",
-          },
-          ...(tc.extra_content && { extra_content: tc.extra_content }),
-        }));
+        assistantMessage.toolCalls = message.tool_calls.map((tc) => {
+          const func =
+            "function" in tc
+              ? (tc as { function?: { name?: string; arguments?: string } })
+                  .function
+              : undefined;
+          return {
+            id: tc.id,
+            type: "function" as const,
+            function: {
+              name: func?.name || "",
+              arguments: func?.arguments || "",
+            },
+            ...((tc as Record<string, unknown>).extra_content && {
+              extra_content: (tc as Record<string, unknown>).extra_content,
+            }),
+          };
+        });
       }
 
       return assistantMessage;
@@ -67,7 +75,7 @@ export function convertToUnifiedMessage(
       };
 
     default:
-      throw new Error(`Unsupported message role: ${(message as any).role}`);
+      throw new Error(`Unsupported message role: ${message.role}`);
   }
 }
 
@@ -98,8 +106,8 @@ export function convertFromUnifiedMessage(
 
       // Convert tool calls if present
       if (message.toolCalls && message.toolCalls.length > 0) {
-        (assistantMessage as any).tool_calls = message.toolCalls.map(
-          (tc: any) => ({
+        (assistantMessage as Record<string, unknown>).tool_calls =
+          message.toolCalls.map((tc) => ({
             id: tc.id,
             type: "function",
             function: {
@@ -107,8 +115,7 @@ export function convertFromUnifiedMessage(
               arguments: tc.function?.arguments || "",
             },
             ...(tc.extra_content && { extra_content: tc.extra_content }),
-          }),
-        );
+          }));
       }
 
       return assistantMessage;
@@ -130,7 +137,7 @@ export function convertFromUnifiedMessage(
       };
 
     default:
-      throw new Error(`Unsupported message role: ${(message as any).role}`);
+      throw new Error(`Unsupported message role: ${message.role}`);
   }
 }
 
@@ -138,7 +145,7 @@ export function convertFromUnifiedMessage(
  * Convert OpenAI message content to unified MessageContent format
  */
 function convertMessageContent(
-  content: string | null | Array<any>,
+  content: string | null | unknown[],
 ): MessageContent {
   if (content === null) {
     return "";
@@ -149,16 +156,17 @@ function convertMessageContent(
   }
 
   if (Array.isArray(content)) {
-    return content.map((part: any) => {
+    return content.map((raw) => {
+      const part = raw as Record<string, unknown>;
       if (part.type === "text") {
         return {
           type: "text" as const,
-          text: part.text,
+          text: part.text as string,
         };
       } else if (part.type === "image_url") {
         return {
           type: "imageUrl" as const,
-          imageUrl: { url: part.image_url.url },
+          imageUrl: { url: (part.image_url as { url: string }).url },
         };
       }
       throw new Error(`Unsupported content part type: ${part.type}`);
@@ -173,13 +181,13 @@ function convertMessageContent(
  */
 function convertFromMessageContent(
   content: MessageContent,
-): string | Array<any> {
+): string | Record<string, unknown>[] {
   if (typeof content === "string") {
     return content;
   }
 
   if (Array.isArray(content)) {
-    return content.map((part: any) => {
+    return content.map((part) => {
       if (part.type === "text") {
         return {
           type: "text",
@@ -265,7 +273,7 @@ export function convertToUnifiedHistory(
     if (unifiedMessage.role === "assistant" && unifiedMessage.toolCalls) {
       // Store tool calls for matching with results
       const toolCallStates: ToolCallState[] = unifiedMessage.toolCalls.map(
-        (tc: any) => {
+        (tc) => {
           const toolCall: ToolCall = {
             id: tc.id || "",
             type: "function",
@@ -337,7 +345,7 @@ export function convertFromUnifiedHistory(
         if (toolState.output && toolState.output.length > 0) {
           messages.push({
             role: "tool",
-            content: toolState.output.map((o: any) => o.content).join("\n"),
+            content: toolState.output.map((o) => o.content).join("\n"),
             tool_call_id: toolState.toolCallId,
           });
         } else {
@@ -392,7 +400,7 @@ export function extractToolCallInfo(historyItem: ChatHistoryItem): {
 
   return {
     hasToolCalls,
-    toolCalls: historyItem.toolCallStates?.map((ts: any) => ts.toolCall),
+    toolCalls: historyItem.toolCallStates?.map((ts) => ts.toolCall),
     toolStates: historyItem.toolCallStates,
   };
 }
@@ -400,7 +408,7 @@ export function extractToolCallInfo(historyItem: ChatHistoryItem): {
 /**
  * Helper to safely parse JSON
  */
-function tryParseJson(str: string): any {
+function tryParseJson(str: string): unknown {
   try {
     return JSON.parse(str);
   } catch {

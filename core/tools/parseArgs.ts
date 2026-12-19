@@ -3,7 +3,7 @@ import type { ToolCallDelta } from "..";
 
 export function safeParseToolCallArgs(
   toolCall: ToolCallDelta,
-): Record<string, any> {
+): Record<string, unknown> {
   const args = toolCall.function?.arguments;
 
   if (
@@ -33,9 +33,9 @@ export function safeParseToolCallArgs(
  * any values that should be strings.
  */
 export function coerceArgsToSchema(
-  args: Record<string, any>,
-  schema?: Record<string, any>,
-): Record<string, any> {
+  args: Record<string, unknown>,
+  schema?: Record<string, unknown>,
+): Record<string, unknown> {
   if (!schema?.properties) {
     return args;
   }
@@ -64,7 +64,7 @@ export function coerceArgsToSchema(
 }
 
 export function getStringArg(
-  args: any,
+  args: Record<string, unknown>,
   argName: string,
   allowEmpty = false,
 ): string {
@@ -103,7 +103,7 @@ export function getStringArg(
 }
 
 export function getOptionalStringArg(
-  args: any,
+  args: Record<string, unknown>,
   argName: string,
   allowEmpty = false,
 ) {
@@ -113,7 +113,10 @@ export function getOptionalStringArg(
   return getStringArg(args, argName, allowEmpty);
 }
 
-export function getNumberArg(args: any, argName: string): number {
+export function getNumberArg(
+  args: Record<string, unknown>,
+  argName: string,
+): number {
   if (!args || !(argName in args)) {
     throw new Error(`引数「${argName}」が必要です（型: number）`);
   }
@@ -131,7 +134,11 @@ export function getNumberArg(args: any, argName: string): number {
   return Math.floor(value); // 行番号用に整数へ丸める（負数もサポート）
 }
 
-export function getBooleanArg(args: any, argName: string, required = false) {
+export function getBooleanArg(
+  args: Record<string, unknown>,
+  argName: string,
+  required = false,
+) {
   if (!args || !(argName in args)) {
     if (required) {
       throw new Error(`引数「${argName}」が必要です（型: boolean）`);

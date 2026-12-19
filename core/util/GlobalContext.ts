@@ -72,7 +72,7 @@ export class GlobalContext {
       let parsed;
       try {
         parsed = JSON.parse(data);
-      } catch (e: any) {
+      } catch (e) {
         console.warn(
           `Error updating global context, attempting to salvage security-sensitive values: ${e}`,
         );
@@ -128,7 +128,7 @@ export class GlobalContext {
     try {
       const parsed = JSON.parse(data);
       return parsed[key];
-    } catch (e: any) {
+    } catch (e) {
       console.warn(
         `Error parsing global context, deleting corrupted file: ${e}`,
       );

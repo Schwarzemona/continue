@@ -29,7 +29,7 @@ export default class CheerioCrawler {
     let currentPageCount = 0;
     console.log(
       `[${
-        (this.constructor as any).name
+        (this.constructor as { name: string }).name
       }] Starting crawl from: ${this.startUrl} - Max Depth: ${this.maxDepth}`,
     );
 
@@ -100,7 +100,7 @@ export default class CheerioCrawler {
       ) {
         console.error(
           `[${
-            (this.constructor as any).name
+            (this.constructor as { name: string }).name
           }] Maximum redirect reached for: ${location.toString()}`,
         );
         return { html: "", links: [] };
@@ -120,7 +120,7 @@ export default class CheerioCrawler {
 
     const $ = cheerio.load(html);
 
-    $("a").each((_: any, element: any) => {
+    $("a").each((_i, element) => {
       const href = $(element).attr("href");
       if (!href) {
         return;

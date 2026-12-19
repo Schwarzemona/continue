@@ -47,11 +47,11 @@ function isChatOnlyModel(model: string): boolean {
 }
 
 const formatMessageForO1OrGpt5 = (messages: ChatCompletionMessageParam[]) => {
-  return messages?.map((message: any) => {
+  return messages?.map((message) => {
     if (message?.role === "system") {
       return {
         ...message,
-        role: "developer",
+        role: "developer" as const,
       };
     }
 
@@ -238,7 +238,10 @@ class OpenAI extends BaseLLM {
     return SUPPORTED_MODELS.some((m) => model.includes(m));
   }
 
-  private convertTool(tool: Tool): any {
+  private convertTool(tool: Tool): {
+    type: string;
+    function: Record<string, unknown>;
+  } {
     return {
       type: tool.type,
       function: {
@@ -250,7 +253,7 @@ class OpenAI extends BaseLLM {
     };
   }
 
-  protected extraBodyProperties(): Record<string, any> {
+  protected extraBodyProperties(): Record<string, unknown> {
     return {};
   }
 
@@ -498,7 +501,7 @@ class OpenAI extends BaseLLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<string> {
-    const args: any = this._convertArgs(options, []);
+    const args = this._convertArgs(options, []);
     args.prompt = prompt;
     args.messages = undefined;
 
@@ -585,7 +588,7 @@ class OpenAI extends BaseLLM {
       return;
     }
 
-    const body: any = this._convertArgsResponses(options, messages);
+    const body = this._convertArgsResponses(options, messages);
 
     // o1 does not support streaming
     if (body.model === "o1") {
@@ -637,7 +640,7 @@ class OpenAI extends BaseLLM {
       return { role: "assistant", content: "" };
     }
 
-    const body: any = this._convertArgsResponses(options, messages);
+    const body = this._convertArgsResponses(options, messages);
 
     const response = await this.fetch(this._getEndpoint("responses"), {
       method: "POST",
@@ -650,11 +653,13 @@ class OpenAI extends BaseLLM {
       signal,
     });
 
-    if ((response as any).status === 499) {
+    if (response.status === 499) {
       return { role: "assistant", content: "" };
     }
 
-    const data: any = await response.json().catch(() => ({}));
+    const data: Record<string, unknown> = await response
+      .json()
+      .catch(() => ({}));
     const msg = fromResponsesChunk(data);
     if (msg) return msg;
     return { role: "assistant", content: "" };
@@ -703,7 +708,7 @@ class OpenAI extends BaseLLM {
 
     const data = await response.json();
     const models = Array.isArray(data) ? data : (data.data ?? []);
-    return models.map((m: any) => m.id);
+    return models.map((m) => m.id);
   }
 
   private _getEmbedEndpoint() {

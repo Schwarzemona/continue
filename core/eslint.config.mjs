@@ -52,6 +52,7 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-enum-comparison": "error",
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-empty-function": "error",
+      "@typescript-eslint/no-explicit-any": "error",
       // @ts-ignore / @ts-nocheck を禁止し、@ts-expect-error には理由コメントを必須とする
       // （allowWithDescription: true）。理由のない @ts-expect-error も違反として検出する。
       "@typescript-eslint/ban-ts-comment": [
@@ -78,15 +79,20 @@ export default defineConfig(
     files: [
       "**/*.test.ts",
       "**/*.test.tsx",
+      "**/*.test.skip.ts",
       "**/*.spec.ts",
       "**/*.spec.tsx",
       "**/*.vitest.ts",
+      "**/test/**",
+      "**/*TestHarness*",
     ],
     rules: {
       "max-lines-per-function": "off",
       // テストは private メンバーへ括弧表記でアクセスする（TS の private 検査は括弧アクセスを通し、
       // dot 表記は通さない）。dot-notation の autofix はそれを dot 表記へ変えて型エラーになる。
       "@typescript-eslint/dot-notation": "off",
+      // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
   {
@@ -99,6 +105,9 @@ export default defineConfig(
       // interface には与えない。`IMessenger` の `IProtocol` 制約はこの暗黙 index
       // signature に依存しているため、protocol 配下を interface へ変換すると型エラーになる。
       "@typescript-eslint/consistent-type-definitions": "off",
+      // IProtocol = Record<string, [any, any]> は messenger の双方向型柔軟性の根幹。
+      // unknown にすると全 handler が narrowing を要求され破綻する。
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
   {

@@ -5,12 +5,12 @@ import type { ILLM } from "../../index.js";
 export interface LlmTestCase {
   llm: ILLM;
   methodToTest: keyof ILLM;
-  params: any[];
+  params: unknown[];
   expectedRequest: {
     url: string;
     method: string;
     headers?: Record<string, string>;
-    body?: Record<string, any>;
+    body?: Record<string, unknown>;
   };
   mockResponse?: any;
   mockStream?: string[]; // array of string chunks for SSE

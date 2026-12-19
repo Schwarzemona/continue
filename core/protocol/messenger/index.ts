@@ -4,6 +4,8 @@ import { v4 as uuidv4 } from "uuid";
 import { Logger } from "../../util/Logger.js";
 import type { IProtocol } from "../index";
 
+// Messenger handlers require bidirectional type flexibility; `any` is intentional here.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface Message<T = any> {
   messageType: string;
   messageId: string;
@@ -56,12 +58,14 @@ export class InProcessMessenger<
   // Listeners for the entity that owns this messenger (right now, always Core)
   protected myTypeListeners = new Map<
     keyof ToProtocol,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (message: Message) => any
   >();
 
   // Listeners defined by the other side of the protocol (right now, always IDE)
   protected externalTypeListeners = new Map<
     keyof FromProtocol,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (message: Message) => any
   >();
 
@@ -101,6 +105,7 @@ export class InProcessMessenger<
 
   send<T extends keyof FromProtocol>(
     messageType: T,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     message: any,
     _messageId?: string,
   ): string {
@@ -150,6 +155,7 @@ export class InProcessMessenger<
 
   externalOn<T extends keyof FromProtocol>(
     messageType: T,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     handler: (message: Message) => any,
   ) {
     this.externalTypeListeners.set(messageType, handler);

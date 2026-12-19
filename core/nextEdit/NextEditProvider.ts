@@ -78,7 +78,7 @@ export class NextEditProvider {
     private readonly configHandler: ConfigHandler,
     private readonly ide: IDE,
     private readonly _injectedGetLlm: () => Promise<ILLM | undefined>,
-    private readonly _onError: (e: any) => void,
+    private readonly _onError: (e: unknown) => void,
     private readonly getDefinitionsFromLsp: GetLspDefinitionsFunction,
     endpointType: "default" | "fineTuned",
   ) {
@@ -92,7 +92,7 @@ export class NextEditProvider {
     configHandler: ConfigHandler,
     ide: IDE,
     injectedGetLlm: () => Promise<ILLM | undefined>,
-    onError: (e: any) => void,
+    onError: (e: unknown) => void,
     getDefinitionsFromLsp: GetLspDefinitionsFunction,
     endpointType: "default" | "fineTuned",
   ): NextEditProvider {
@@ -153,7 +153,7 @@ export class NextEditProvider {
     return llm;
   }
 
-  private onError(e: any) {
+  private onError(e: unknown) {
     if (
       ERRORS_TO_IGNORE.some((err) =>
         typeof e === "string" ? e.includes(err) : e?.message?.includes(err),
@@ -287,7 +287,7 @@ export class NextEditProvider {
         editableRegionEndLine,
         opts,
       );
-    } catch (e: any) {
+    } catch (e) {
       this.onError(e);
     } finally {
       this.loggingService.deleteAbortController(input.completionId);
@@ -581,7 +581,7 @@ export class NextEditProvider {
         withChain: true,
         usingFullFileDiff,
       });
-    } catch (e: any) {
+    } catch (e) {
       this.onError(e);
     }
   }

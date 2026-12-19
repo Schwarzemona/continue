@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export interface APIError extends Error {
   response?: Response;
 }
@@ -13,7 +14,7 @@ const withExponentialBackoff = async <T>(
     try {
       const result = await apiCall();
       return result;
-    } catch (error: any) {
+    } catch (error) {
       const lowerMessage = (error.message ?? "").toLowerCase();
       if (
         (error as APIError).response?.status === 429 ||

@@ -39,7 +39,9 @@ export abstract class BaseNextEditModelProvider {
   abstract getSystemPrompt(): string;
   abstract generatePrompts(context: ModelSpecificContext): Promise<Prompt[]>;
   abstract extractCompletion(message: string): string;
-  abstract buildPromptContext(context: ModelSpecificContext): any;
+  abstract buildPromptContext(
+    context: ModelSpecificContext,
+  ): Record<string, unknown>;
   abstract buildPromptMetadata(context: ModelSpecificContext): PromptMetadata;
   abstract getWindowSize(): { topMargin: number; bottomMargin: number };
   abstract calculateEditableRegion(

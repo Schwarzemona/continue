@@ -43,7 +43,7 @@ export class CompletionProvider {
     private readonly configHandler: ConfigHandler,
     private readonly ide: IDE,
     private readonly _injectedGetLlm: () => Promise<ILLM | undefined>,
-    private readonly _onError: (e: any) => void,
+    private readonly _onError: (e: unknown) => void,
     private readonly getDefinitionsFromLsp: GetLspDefinitionsFunction,
   ) {
     this.completionStreamer = new CompletionStreamer(this.onError.bind(this));
@@ -90,7 +90,7 @@ export class CompletionProvider {
     return llm;
   }
 
-  private onError(e: any) {
+  private onError(e: unknown) {
     if (
       ERRORS_TO_IGNORE.some((err) =>
         typeof e === "string" ? e.includes(err) : e?.message?.includes(err),
@@ -295,7 +295,7 @@ export class CompletionProvider {
       }
 
       return outcome;
-    } catch (e: any) {
+    } catch (e) {
       this.onError(e);
     } finally {
       this.loggingService.deleteAbortController(input.completionId);

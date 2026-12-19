@@ -44,7 +44,7 @@ export interface NextEditOutcome extends TabAutocompleteOptions {
   // completion: string;
   modelProvider: string;
   modelName: string;
-  completionOptions: any;
+  completionOptions: Record<string, unknown>;
   // cacheHit: boolean;
   // numLines: number;
   // filepath: string;
