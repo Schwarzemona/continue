@@ -49,6 +49,8 @@ export default defineConfig(
       "@typescript-eslint/no-confusing-void-expression": "error",
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/no-base-to-string": "error",
+      "@typescript-eslint/no-unsafe-enum-comparison": "error",
+      "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",
@@ -87,6 +89,19 @@ export default defineConfig(
       // interface には与えない。`IMessenger` の `IProtocol` 制約はこの暗黙 index
       // signature に依存しているため、protocol 配下を interface へ変換すると型エラーになる。
       "@typescript-eslint/consistent-type-definitions": "off",
+    },
+  },
+  {
+    files: ["autocomplete/context/root-path-context/test/files/**/*.ts"],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // 索引テスト用フィクスチャは未定義型 (Person / Address) を意図的に含み、
+      // `@ts-nocheck` で型チェックしていない。未定義型は TS 上で error 型 (= any) とされ、
+      // union の他の構成型を打ち消すため、no-redundant-type-constituents は
+      // フィクスチャの意図と合わない。
+      "@typescript-eslint/no-redundant-type-constituents": "off",
     },
   },
   {

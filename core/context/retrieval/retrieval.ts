@@ -9,9 +9,20 @@ import RerankerRetrievalPipeline from "./pipelines/RerankerRetrievalPipeline";
 
 const DEFAULT_N_FINAL = 25;
 
+/**
+ * `codebase` / `folder` コンテキストプロバイダの options から参照する検索調整パラメータ。
+ * 設定由来の options は `{ [key: string]: any }` であり欠損もあり得るため、
+ * すべての項目を optional として受け取る。
+ */
+interface RetrievalProviderOptions {
+  nFinal?: number;
+  nRetrieve?: number;
+  useReranking?: boolean;
+}
+
 export async function retrieveContextItemsFromEmbeddings(
   extras: ContextProviderExtras,
-  options: any | undefined,
+  options: RetrievalProviderOptions | undefined,
   filterDirectory: string | undefined,
 ): Promise<ContextItem[]> {
   // Currently you can use codebase without an embeddings provider and it will just skip the embeddings inputs

@@ -489,6 +489,7 @@ core/util/history.ts
 core/util/historyUtils.ts
 core/util/ideUtils.ts
 core/util/index.ts
+core/util/Logger.ts
 core/util/merge.ts
 core/util/messageContent.ts
 core/util/messageConversion.ts

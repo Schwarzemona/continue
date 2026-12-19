@@ -153,8 +153,15 @@ export class ContinueCompletionProvider
     position: vscode.Position,
     context: vscode.InlineCompletionContext,
     token: vscode.CancellationToken,
-    //@ts-ignore
-  ): ProviderResult<InlineCompletionItem[] | InlineCompletionList> {
+    // async メソッドの戻り値は `Promise<T>` でなければならない（TS1064）。
+    // `vscode.ProviderResult<T>` は `T | Thenable<T>` の型であり、そのまま async の
+    // 戻り値型には書けないため、Promise で包んで表現する。
+  ): Promise<
+    | vscode.InlineCompletionItem[]
+    | vscode.InlineCompletionList
+    | undefined
+    | null
+  > {
     // This method is triggered on every keystroke, tab keypress, and cursor move.
     // We need to determine why it was triggered:
     // 1. Typing (chain doesn't exist)
@@ -477,7 +484,9 @@ export class ContinueCompletionProvider
             !outcome ||
             (!outcome.completion && outcome.diffLines.length === 0)
           ) {
-            return this.provideInlineCompletionItems(
+            // try の finally (stopStatusBarLoading) はこの再帰呼び出しの完了後に走る。
+            // await を外すと finally が先に実行され、再帰側の進捗表示と順序が入れ替わる。
+            return await this.provideInlineCompletionItems(
               document,
               position,
               context,

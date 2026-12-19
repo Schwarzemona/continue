@@ -82,7 +82,9 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
 
     const allIssues = [];
 
-    for (const repo of this.options?.repos) {
+    // `options.repos` が未設定のとき、optional chaining の結果 (undefined) を
+    // for...of へ渡すと TypeError になる。未設定は「サブメニューなし」と扱う。
+    for (const repo of this.options?.repos ?? []) {
       const issues = await octokit.issues.listForRepo({
         owner: repo.owner,
         repo: repo.repo,

@@ -10,7 +10,9 @@ import { type PipelineType } from "../../vendor/modules/@huggingface/transformer
 class EmbeddingsPipeline {
   static task: PipelineType = "feature-extraction";
   static model = "all-MiniLM-L6-v2";
-  static instance: any | null = null;
+  // vendored transformers.js の pipeline の戻り値。vendor 側の型は解決できない
+  // （上の import が @ts-ignore）ため any。`any` は null を含むため union は不要。
+  static instance: any = null;
 
   static async getInstance() {
     if (EmbeddingsPipeline.instance === null) {

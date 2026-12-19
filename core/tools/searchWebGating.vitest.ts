@@ -13,7 +13,8 @@ test("searchWeb tool is always available", async () => {
   });
 
   const searchWebTool = tools.find(
-    (tool) => tool.function.name === BuiltInToolNames.SearchWeb,
+    (tool) =>
+      (tool.function.name as BuiltInToolNames) === BuiltInToolNames.SearchWeb,
   );
   expect(searchWebTool).toBeDefined();
   expect(searchWebTool?.displayTitle).toBe("Search Web");

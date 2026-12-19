@@ -838,8 +838,12 @@ export class CodebaseIndexer {
   }
 
   private hasCodebaseTool(config?: ContinueConfig): boolean {
+    // `tool.function.name` は設定 / MCP 由来の文字列。組み込みツール名との比較は
+    // enum 同士に絞る（一致するかだけを問う比較であり、名前の値には依存しない）。
     return !!config?.tools?.some(
-      (tool) => tool.function.name === BuiltInToolNames.CodebaseTool,
+      (tool) =>
+        (tool.function.name as BuiltInToolNames) ===
+        BuiltInToolNames.CodebaseTool,
     );
   }
 

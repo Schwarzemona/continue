@@ -41,7 +41,9 @@ export const ToolCallDiv = memo(function ToolCallDiv({
     const tool = availableTools.find(
       (tool) => toolCallState.toolCall.function?.name === tool.function.name,
     );
-    const functionName = toolCallState.toolCall.function?.name;
+    // 組み込みツール名との比較に使うため、LLM 応答由来のツール名 (string) を enum へ絞る。
+    const functionName = toolCallState.toolCall.function
+      ?.name as BuiltInToolNames;
     const icon =
       functionName && tool?.toolCallIcon
         ? getIconByName(tool.toolCallIcon)

@@ -208,7 +208,9 @@ export async function callBuiltInTool(
   args: any,
   extras: ToolExtras,
 ): Promise<ContextItem[]> {
-  switch (functionName) {
+  // `functionName` は LLM 応答や設定由来の文字列。case は組み込みツール名の enum で
+  // 列挙しているため、比較を enum 同士へ絞る。組み込みツール名でない値は default で扱う。
+  switch (functionName as BuiltInToolNames) {
     case BuiltInToolNames.ReadFile:
       return readFileImpl(args, extras);
     case BuiltInToolNames.ReadFileRange:

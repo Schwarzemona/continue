@@ -273,7 +273,8 @@ Determine which tools should be used to answer this query. You should feel free 
       )!;
 
       const args = toolCall.args;
-      if (toolCall.name === BuiltInToolNames.GrepSearch) {
+      // LLM 応答のツール名 (string) を組み込みツール名との比較へ絞る。
+      if ((toolCall.name as BuiltInToolNames) === BuiltInToolNames.GrepSearch) {
         args.splitByFile = true;
       }
 

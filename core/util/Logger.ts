@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import winston from "winston";
 
 class LoggerClass {
@@ -59,7 +60,9 @@ class LoggerClass {
   }
 
   public error(
-    error: Error | string | unknown,
+    // 呼び出し側は catch の例外 (unknown) を素で渡す。`Error` / `string` かどうかは
+    // 下の実行時判定で分岐するため、宣言は unknown のみで十分。
+    error: unknown,
     context?: Record<string, any>,
   ): void {
     let errorMessage: string;

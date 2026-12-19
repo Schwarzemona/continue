@@ -188,7 +188,9 @@ export class QuickEdit {
 
     quickPick.onDidAccept(async () => {
       const { label } = quickPick.selectedItems[0];
-      switch (label) {
+      // このメニューの選択肢は `UserPromptLabels` の項目と、入力を開始したときに現れる
+      // `SUBMIT_ITEM`（label の値は `QuickEditInitialItemLabels.Submit` と同じ）の 2 系統。
+      switch (label as UserPromptLabels | QuickEditInitialItemLabels.Submit) {
         case UserPromptLabels.AcceptAll:
           vscode.commands.executeCommand("continue.acceptDiff", path);
           break;

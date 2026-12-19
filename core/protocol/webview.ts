@@ -39,6 +39,6 @@ export type ToWebviewFromIdeOrCoreProtocol = {
   setTTSActive: [boolean, void];
   getWebviewHistoryLength: [undefined, number];
   getCurrentSessionId: [undefined, string];
-  sessionUpdate: [{ sessionInfo: any | undefined }, void];
+  sessionUpdate: [{ sessionInfo: unknown }, void];
   toolCallPartialOutput: [{ toolCallId: string; contextItems: any[] }, void];
 };

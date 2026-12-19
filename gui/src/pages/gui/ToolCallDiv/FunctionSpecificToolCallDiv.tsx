@@ -18,7 +18,9 @@ function FunctionSpecificToolCallDiv({
   const processedArgs = toolCallState.processedArgs;
   const toolCall = toolCallState.toolCall;
 
-  switch (toolCall.function?.name) {
+  // `function.name` は LLM 応答由来の文字列。case は組み込みツール名の enum で
+  // 列挙しているため、比較を enum 同士へ絞る。想定外の名前は default で null を返す。
+  switch (toolCall.function?.name as BuiltInToolNames) {
     case BuiltInToolNames.CreateNewFile:
       return (
         <CreateFile

@@ -15,11 +15,11 @@ import { getIndexSqlitePath } from "../util/paths.js";
 
 import type {
   CodebaseIndex,
-  IndexResultType,
   MarkCompleteCallback,
   PathAndCacheKey,
   RefreshIndexResults,
 } from "./types.js";
+import { IndexResultType } from "./types.js";
 
 export type DatabaseConnection = Database<sqlite3.Database>;
 
@@ -383,14 +383,14 @@ function mapIndexResultTypeToAddRemoveResultType(
   resultType: IndexResultType,
 ): AddRemoveResultType {
   switch (resultType) {
-    case "updateLastUpdated":
+    case IndexResultType.UpdateLastUpdated:
       return AddRemoveResultType.UpdateLastUpdated;
-    case "compute":
+    case IndexResultType.Compute:
       return AddRemoveResultType.Compute;
-    case "addTag":
+    case IndexResultType.AddTag:
       return AddRemoveResultType.Add;
-    case "del":
-    case "removeTag":
+    case IndexResultType.Delete:
+    case IndexResultType.RemoveTag:
       return AddRemoveResultType.Remove;
     default:
       throw new Error(`Unexpected result type: ${resultType}`);

@@ -36,7 +36,9 @@ export async function callClientTool(
   const { toolCall, parsedArgs } = toolCallState;
   try {
     let output: ClientToolOutput;
-    switch (toolCall.function.name) {
+    // `function.name` は LLM 応答由来の文字列。case は組み込みツール名の enum で
+    // 列挙しているため、比較を enum 同士へ絞る。想定外の名前は default で例外化する。
+    switch (toolCall.function.name as BuiltInToolNames) {
       case BuiltInToolNames.EditExistingFile:
         output = await editToolImpl(parsedArgs, toolCall.id, extras);
         break;

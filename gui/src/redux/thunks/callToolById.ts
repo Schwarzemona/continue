@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
 import type { ContextItem, McpUiState } from "core";
-import { CLIENT_TOOLS_IMPLS } from "core/tools/builtIn";
+import { type BuiltInToolNames, CLIENT_TOOLS_IMPLS } from "core/tools/builtIn";
 import { ContinueError, ContinueErrorReason } from "core/util/errors";
 
 import { callClientTool } from "../../util/clientTools/callClientTool";
@@ -61,7 +61,10 @@ export const callToolById = createAsyncThunk<
   // completed. The lock is released in handleApplyStateUpdate on "closed",
   // in cancelToolCallThunk, or here when the tool responds immediately.
   const isClientEditTool = CLIENT_TOOLS_IMPLS.some(
-    (toolName) => toolName === toolCallState.toolCall.function.name,
+    (toolName) =>
+      toolName ===
+      // 組み込みツール名との比較は enum 同士に絞る（LLM 応答由来のツール名は string）。
+      (toolCallState.toolCall.function.name as BuiltInToolNames),
   );
   let editLockHeld = false;
   if (isClientEditTool) {

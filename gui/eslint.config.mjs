@@ -77,6 +77,8 @@ export default defineConfig(
       "@typescript-eslint/no-confusing-void-expression": "error",
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/no-base-to-string": "error",
+      "@typescript-eslint/no-unsafe-enum-comparison": "error",
+      "@typescript-eslint/no-redundant-type-constituents": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

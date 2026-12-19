@@ -142,7 +142,8 @@ export function constructMessages(
             content = CANCELLED_TOOL_CALL_MESSAGE;
           } else if (output) {
             if (
-              toolCall.function?.name == BuiltInToolNames.RunTerminalCommand
+              (toolCall.function?.name as BuiltInToolNames) ===
+              BuiltInToolNames.RunTerminalCommand
             ) {
               // Add status for tools containing detailed status outcomes per context item
               content = renderContextItemsWithStatus(output);
