@@ -20,7 +20,9 @@ const renderTabButton = (
       <button
         className={baseButtonClass}
         key={tabTitle}
-        onClick={() => onTabClick(tabTitle)}
+        onClick={() => {
+          onTabClick(tabTitle);
+        }}
         data-testid={`onboarding-tab-${tabTitle}`}
       >
         <KeyIcon className="mr-2 -mb-0.5 h-4 w-4" />
@@ -34,7 +36,9 @@ const renderTabButton = (
       <button
         className={baseButtonClass}
         key={tabTitle}
-        onClick={() => onTabClick(tabTitle)}
+        onClick={() => {
+          onTabClick(tabTitle);
+        }}
         data-testid={`onboarding-tab-${tabTitle}`}
       >
         <ComputerDesktopIcon className="mr-2 -mb-0.5 h-4 w-4" />
@@ -68,7 +72,9 @@ export function OnboardingCardTabs({
         <select
           className="border-border text-foreground mt-4 w-full cursor-pointer rounded-none border-x-0 border-t-0 border-b bg-transparent p-2 focus:outline-none"
           value={activeTab}
-          onChange={(e) => onTabClick(e.target.value as OnboardingModes)}
+          onChange={(e) => {
+            onTabClick(e.target.value as OnboardingModes);
+          }}
         >
           {tabs.map((tabTitle) => {
             return (

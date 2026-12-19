@@ -100,57 +100,63 @@ export function UserSettingsSection() {
                   title="セッションタブの表示"
                   description="セッションの整理やアクセスができるセッションタブを表示します。"
                   value={showSessionTabs}
-                  onChange={(value) => handleUpdate({ showSessionTabs: value })}
+                  onChange={(value) => {
+                    handleUpdate({ showSessionTabs: value });
+                  }}
                 />
                 <UserSetting
                   type="toggle"
                   title="コードブロックの折り返し表示"
                   description="コードブロック内で長い行を横スクロールではなく折り返し表示します。"
                   value={codeWrap}
-                  onChange={(value) => handleUpdate({ codeWrap: value })}
+                  onChange={(value) => {
+                    handleUpdate({ codeWrap: value });
+                  }}
                 />
                 <UserSetting
                   type="toggle"
                   title="会話スクロールバーの表示"
                   description="会話ウィンドウにスクロールバーを表示します。"
                   value={showChatScrollbar}
-                  onChange={(value) =>
-                    handleUpdate({ showChatScrollbar: value })
-                  }
+                  onChange={(value) => {
+                    handleUpdate({ showChatScrollbar: value });
+                  }}
                 />
                 <UserSetting
                   type="toggle"
                   title="TTS出力"
                   description="LLMの応答をTTS(Text-to-Speech)で読み上げます。"
                   value={readResponseTTS}
-                  onChange={(value) => handleUpdate({ readResponseTTS: value })}
+                  onChange={(value) => {
+                    handleUpdate({ readResponseTTS: value });
+                  }}
                 />
                 <UserSetting
                   type="toggle"
                   title="自動セッションタイトル"
                   description="現在の会話モデルを使用し、最初のメッセージの後にセッションの要約タイトルを自動生成します。"
                   value={!disableSessionTitles}
-                  onChange={(value) =>
-                    handleUpdate({ disableSessionTitles: !value })
-                  }
+                  onChange={(value) => {
+                    handleUpdate({ disableSessionTitles: !value });
+                  }}
                 />
                 <UserSetting
                   type="toggle"
                   title="マークダウンをレンダリング"
                   description="応答をプレーンテキストではなく、レンダリングして表示します。"
                   value={!displayRawMarkdown}
-                  onChange={(value) =>
-                    handleUpdate({ displayRawMarkdown: !value })
-                  }
+                  onChange={(value) => {
+                    handleUpdate({ displayRawMarkdown: !value });
+                  }}
                 />
                 <UserSetting
                   type="toggle"
                   title="会話の自動圧縮"
                   description="送信前にコンテキスト使用率が90%に達している場合、会話履歴を自動で要約・圧縮します。"
                   value={autoCompactConversation}
-                  onChange={(value) =>
-                    handleUpdate({ autoCompactConversation: value })
-                  }
+                  onChange={(value) => {
+                    handleUpdate({ autoCompactConversation: value });
+                  }}
                 />
               </div>
             </Card>
@@ -187,12 +193,12 @@ export function UserSettingsSection() {
                   title="複数行のオートコンプリート"
                   description="オートコンプリートの複数行の補完を有効にします。"
                   value={useAutocompleteMultilineCompletions}
-                  onChange={(value) =>
+                  onChange={(value) => {
                     handleUpdate({
                       useAutocompleteMultilineCompletions: value as
                         "auto" | "always" | "never",
-                    })
-                  }
+                    });
+                  }}
                   options={[
                     { label: "自動", value: "auto" },
                     { label: "常時", value: "always" },
@@ -204,7 +210,9 @@ export function UserSettingsSection() {
                   title="オートコンプリートのタイムアウト(ms)"
                   description="オートコンプリートのタイムアウトまでの時間（ミリ秒）を指定します。"
                   value={modelTimeout}
-                  onChange={(val) => handleUpdate({ modelTimeout: val })}
+                  onChange={(val) => {
+                    handleUpdate({ modelTimeout: val });
+                  }}
                   min={100}
                   max={5000}
                 />
@@ -213,7 +221,9 @@ export function UserSettingsSection() {
                   title="オートコンプリート開始時間(ms)"
                   description="変更後にオートコンプリートをトリガーするまでの時間（ミリ秒）を指定します。"
                   value={debounceDelay}
-                  onChange={(val) => handleUpdate({ debounceDelay: val })}
+                  onChange={(val) => {
+                    handleUpdate({ debounceDelay: val });
+                  }}
                   min={0}
                   max={2500}
                 />
@@ -241,7 +251,9 @@ export function UserSettingsSection() {
             <Card>
               <Toggle
                 isOpen={showExperimental}
-                onToggle={() => setShowExperimental(!showExperimental)}
+                onToggle={() => {
+                  setShowExperimental(!showExperimental);
+                }}
                 title="実験機能を表示"
               >
                 <div className="flex flex-col gap-x-1 gap-y-4">
@@ -250,45 +262,45 @@ export function UserSettingsSection() {
                     title="デフォルトで現在のファイルを送付"
                     description="現在開いているファイルを、会話ごとにコンテキストとして追加します。"
                     value={useCurrentFileAsContext}
-                    onChange={(value) =>
-                      handleUpdate({ useCurrentFileAsContext: value })
-                    }
+                    onChange={(value) => {
+                      handleUpdate({ useCurrentFileAsContext: value });
+                    }}
                   />
                   <UserSetting
                     type="toggle"
                     title="実験中ツールを使用"
                     description="現在開発中のツールを使用できます。"
                     value={enableExperimentalTools}
-                    onChange={(value) =>
-                      handleUpdate({ enableExperimentalTools: value })
-                    }
+                    onChange={(value) => {
+                      handleUpdate({ enableExperimentalTools: value });
+                    }}
                   />
                   <UserSetting
                     type="toggle"
                     title="システムメッセージにツール機能を記述"
                     description="ネイティブのツール呼び出しではなく、システムメッセージにツールを記述します。"
                     value={onlyUseSystemMessageTools}
-                    onChange={(value) =>
-                      handleUpdate({ onlyUseSystemMessageTools: value })
-                    }
+                    onChange={(value) => {
+                      handleUpdate({ onlyUseSystemMessageTools: value });
+                    }}
                   />
                   <UserSetting
                     type="toggle"
                     title="@Codebaseをツール呼び出しへ変更"
                     description="@codebase使用時に、現在の会話モデルで適切なツールを判定し使用するよう変更します。"
                     value={codebaseToolCallingOnly}
-                    onChange={(value) =>
-                      handleUpdate({ codebaseToolCallingOnly: value })
-                    }
+                    onChange={(value) => {
+                      handleUpdate({ codebaseToolCallingOnly: value });
+                    }}
                   />
                   <UserSetting
                     type="toggle"
                     title="却下後も生成する"
                     description="ツール呼び出しが却下された後も、生成を継続させます。"
                     value={continueAfterToolRejection}
-                    onChange={(value) =>
-                      handleUpdate({ continueAfterToolRejection: value })
-                    }
+                    onChange={(value) => {
+                      handleUpdate({ continueAfterToolRejection: value });
+                    }}
                   />
                 </div>
               </Toggle>

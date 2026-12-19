@@ -87,7 +87,9 @@ export function ConfigsSection() {
                   </div>
                   <ToolTip content="構成を開く">
                     <Button
-                      onClick={() => handleConfigureAgent(profile.id)}
+                      onClick={() => {
+                        handleConfigureAgent(profile.id);
+                      }}
                       variant="ghost"
                       size="sm"
                       className="text-description-muted hover:enabled:text-foreground my-0 h-6 w-6 p-0"

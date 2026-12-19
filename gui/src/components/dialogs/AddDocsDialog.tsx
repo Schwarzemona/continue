@@ -105,7 +105,9 @@ function AddDocsDialog() {
                   placeholder="タイトル"
                   value={title}
                   ref={titleRef}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                  }}
                 />
               </label>
 

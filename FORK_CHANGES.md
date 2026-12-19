@@ -270,6 +270,7 @@ core/diff/streamDiff.ts
 core/diff/streamDiff.vitest.ts
 core/diff/util.ts
 core/diff/util.vitest.ts
+core/edit/applyAbortManager.ts
 core/edit/lazy/applyCodeBlock.ts
 core/edit/lazy/deterministic.ts
 core/edit/lazy/findInAst.ts

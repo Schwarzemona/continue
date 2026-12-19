@@ -8,7 +8,9 @@ export default function useCopy(text: string | (() => string)) {
     void navigator.clipboard.writeText(textVal);
 
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
   }, [text]);
 
   return { copied, copyText };

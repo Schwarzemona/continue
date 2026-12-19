@@ -141,7 +141,9 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         }
       }, 100);
 
-      return () => clearTimeout(timeoutId);
+      return () => {
+        clearTimeout(timeoutId);
+      };
     }
   }, [isStreaming, props.isMainInput]);
 
@@ -231,7 +233,9 @@ function TipTapEditorInner(props: TipTapEditorProps) {
           if (e.shiftKey) {
             setShowDragOverMsg(false);
           } else {
-            setTimeout(() => setShowDragOverMsg(false), 2000);
+            setTimeout(() => {
+              setShowDragOverMsg(false);
+            }, 2000);
           }
         }
       }}
@@ -281,7 +285,9 @@ function TipTapEditorInner(props: TipTapEditorProps) {
           toolbarOptions={props.toolbarOptions}
           activeKey={activeKey}
           hidden={shouldHideToolbar && !props.isMainInput}
-          onAddContextItem={() => insertCharacterWithWhitespace("@")}
+          onAddContextItem={() => {
+            insertCharacterWithWhitespace("@");
+          }}
           onEnter={onEnter}
           onImageFileSelected={(file) => {
             void handleImageFile(ideMessenger, file).then((result) => {

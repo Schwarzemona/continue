@@ -195,7 +195,9 @@ export class VsCodeWebviewProtocol implements IMessenger<
           },
         );
         this.pendingRequestDisposables.push(disposable);
-        timeout = setTimeout(() => settle(undefined), 30_000);
+        timeout = setTimeout(() => {
+          settle(undefined);
+        }, 30_000);
       })();
     });
   }

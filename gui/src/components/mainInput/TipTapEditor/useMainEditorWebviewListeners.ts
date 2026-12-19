@@ -35,7 +35,9 @@ function focusWhenReady(
       return;
     }
     if (attempt < 20) {
-      setTimeout(() => tryFocus(attempt + 1), 20);
+      setTimeout(() => {
+        tryFocus(attempt + 1);
+      }, 20);
     }
   };
 

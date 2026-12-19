@@ -137,9 +137,13 @@ function ModelSelectionListbox({
                   type="text"
                   placeholder={searchPlaceholder}
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                  }}
                   className="bg-background text-foreground placeholder-description-muted w-full border-0 px-2 py-1.5 outline-none"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
                 />
               </div>
             </div>

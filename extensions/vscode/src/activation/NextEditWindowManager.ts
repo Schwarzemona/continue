@@ -582,9 +582,9 @@ export class NextEditWindowManager {
    * Dispose of the NextEditWindowManager.
    */
   public dispose() {
-    void this.resetKeyReservation().catch((err) =>
-      console.error(`Failed to reset keys on dispose: ${err}`),
-    );
+    void this.resetKeyReservation().catch((err) => {
+      console.error(`Failed to reset keys on dispose: ${err}`);
+    });
 
     // Dispose current decoration.
     if (this.currentDecoration) {

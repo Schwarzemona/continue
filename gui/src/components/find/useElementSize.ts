@@ -38,7 +38,9 @@ export const useElementSize = (
         });
       }, debounceMs);
 
-      return () => clearTimeout(timeoutId);
+      return () => {
+        clearTimeout(timeoutId);
+      };
     },
     [debounceMs],
   );

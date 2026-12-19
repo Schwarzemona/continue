@@ -368,7 +368,9 @@ export async function showSuggestion(
           }
           resolve(success);
         },
-        (reason) => reject(reason),
+        (reason) => {
+          reject(reason);
+        },
       );
   });
 }

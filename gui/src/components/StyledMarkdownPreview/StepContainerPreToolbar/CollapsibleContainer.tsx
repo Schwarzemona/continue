@@ -31,7 +31,9 @@ export function CollapsibleContainer({
       {!isExpanded && (
         <div className="from-editor absolute right-0 bottom-0 left-0 h-12 bg-linear-to-t to-transparent">
           <div
-            onClick={() => setIsExpanded(true)}
+            onClick={() => {
+              setIsExpanded(true);
+            }}
             className="group flex h-full cursor-pointer items-end justify-center pb-2"
           >
             <span title="展開して全コンテンツを表示">
@@ -43,7 +45,9 @@ export function CollapsibleContainer({
 
       {isExpanded && (
         <div
-          onClick={() => setIsExpanded(false)}
+          onClick={() => {
+            setIsExpanded(false);
+          }}
           className="group mt-2 flex cursor-pointer justify-center"
         >
           <span title="折りたたんでコンパクト表示に">

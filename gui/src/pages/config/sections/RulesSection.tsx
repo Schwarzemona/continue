@@ -228,7 +228,9 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
               <div className="flex cursor-pointer flex-row items-center justify-end gap-1 px-2 py-0.5">
                 <Switch
                   isToggled={policy === "on"}
-                  onToggle={() => handleTogglePolicy()}
+                  onToggle={() => {
+                    handleTogglePolicy();
+                  }}
                   size={10}
                   text=""
                 />
@@ -241,14 +243,18 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
               {rule.source === "default-chat" ||
               rule.source === "default-agent" ? (
                 <HeaderButtonWithToolTip
-                  onClick={() => openRule(rule)}
+                  onClick={() => {
+                    openRule(rule);
+                  }}
                   text="閲覧"
                 >
                   <EyeIcon className="h-3 w-3 text-gray-400" />
                 </HeaderButtonWithToolTip>
               ) : (
                 <HeaderButtonWithToolTip
-                  onClick={() => openRule(rule)}
+                  onClick={() => {
+                    openRule(rule);
+                  }}
                   text="編集"
                 >
                   <PencilIcon className="h-3 w-3 text-gray-400" />
@@ -365,8 +371,12 @@ function PromptsSubSection() {
                 key={prompt.name}
                 prompt={prompt}
                 isBookmarked={isCommandBookmarked(prompt.name)}
-                setIsBookmarked={() => toggleBookmark(prompt)}
-                onEdit={() => handleEdit(prompt)}
+                setIsBookmarked={() => {
+                  toggleBookmark(prompt);
+                }}
+                onEdit={() => {
+                  handleEdit(prompt);
+                }}
               />
             ))}
           </div>

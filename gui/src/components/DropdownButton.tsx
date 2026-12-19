@@ -62,7 +62,9 @@ export function DropdownButton({
                       : "text-foreground"
                   }`
                 }
-                onClick={() => onOptionClick(option.value)}
+                onClick={() => {
+                  onOptionClick(option.value);
+                }}
               >
                 <span className="block truncate">{option.label}</span>
               </ListboxOption>

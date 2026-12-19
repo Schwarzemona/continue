@@ -42,13 +42,17 @@ export class StaticContextService {
     console.log(`\nRelevant Types (${ctx.relevantTypes.size} files):`);
     ctx.relevantTypes.forEach((types, filepath) => {
       console.log(`  📁 ${filepath}`);
-      types.forEach((type) => console.log(`    • ${type}`));
+      types.forEach((type) => {
+        console.log(`    • ${type}`);
+      });
     });
 
     console.log(`\nRelevant Headers (${ctx.relevantHeaders.size} files):`);
     ctx.relevantHeaders.forEach((headers, filepath) => {
       console.log(`  📁 ${filepath}`);
-      headers.forEach((header) => console.log(`    • ${header}`));
+      headers.forEach((header) => {
+        console.log(`    • ${header}`);
+      });
     });
   }
 

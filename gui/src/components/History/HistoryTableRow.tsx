@@ -89,8 +89,12 @@ export function HistoryTableRow({
 
   return (
     <tr
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={() => {
+        setHovered(true);
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+      }}
       data-testid={`history-row-${index}`}
       className="hover:bg-input relative mb-2 box-border flex w-full cursor-pointer overflow-hidden rounded-lg p-3"
       onClick={() => {
@@ -107,11 +111,15 @@ export function HistoryTableRow({
                 titleInput?.focus();
               }}
               value={sessionTitleEditValue}
-              onChange={(e) => setSessionTitleEditValue(e.target.value)}
+              onChange={(e) => {
+                setSessionTitleEditValue(e.target.value);
+              }}
               onKeyUp={(e) => {
                 void handleKeyUp(e);
               }}
-              onBlur={() => setEditing(false)}
+              onBlur={() => {
+                setEditing(false);
+              }}
             />
           </div>
         ) : (

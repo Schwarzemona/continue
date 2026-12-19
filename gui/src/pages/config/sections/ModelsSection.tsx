@@ -104,7 +104,9 @@ export function ModelsSection() {
           }
           models={config.modelsByRole.chat}
           selectedModel={config.selectedModelByRole.chat ?? undefined}
-          onSelect={(model) => handleRoleUpdate("chat", model)}
+          onSelect={(model) => {
+            handleRoleUpdate("chat", model);
+          }}
           onConfigure={handleConfigureModel}
           setupURL={MODEL_DOCS_URLS.chat.setup}
         />
@@ -130,7 +132,9 @@ export function ModelsSection() {
           }
           models={config.modelsByRole.autocomplete}
           selectedModel={config.selectedModelByRole.autocomplete ?? undefined}
-          onSelect={(model) => handleRoleUpdate("autocomplete", model)}
+          onSelect={(model) => {
+            handleRoleUpdate("autocomplete", model);
+          }}
           onConfigure={handleConfigureModel}
           setupURL={MODEL_DOCS_URLS.autocomplete.setup}
         />
@@ -161,7 +165,9 @@ export function ModelsSection() {
             }
             models={config.modelsByRole.edit}
             selectedModel={config.selectedModelByRole.edit ?? undefined}
-            onSelect={(model) => handleRoleUpdate("edit", model)}
+            onSelect={(model) => {
+              handleRoleUpdate("edit", model);
+            }}
             onConfigure={handleConfigureModel}
             setupURL={MODEL_DOCS_URLS.edit.setup}
           />
@@ -171,7 +177,9 @@ export function ModelsSection() {
       <Card>
         <Toggle
           isOpen={showAdditionalRoles}
-          onToggle={() => setShowAdditionalRoles(!showAdditionalRoles)}
+          onToggle={() => {
+            setShowAdditionalRoles(!showAdditionalRoles);
+          }}
           title="追加のモデルロール"
           subtitle="適用、組み込み、リランカー"
         >
@@ -182,7 +190,9 @@ export function ModelsSection() {
               description="生成したコードブロックをファイルに適用するのに使うモデル"
               models={config.modelsByRole.apply}
               selectedModel={config.selectedModelByRole.apply ?? undefined}
-              onSelect={(model) => handleRoleUpdate("apply", model)}
+              onSelect={(model) => {
+                handleRoleUpdate("apply", model);
+              }}
               onConfigure={handleConfigureModel}
               setupURL="https://docs.continue.dev/customize/model-roles/apply"
             />
@@ -195,7 +205,9 @@ export function ModelsSection() {
               description="@codebaseと@docsの生成およびクエリに使うモデル"
               models={config.modelsByRole.embed}
               selectedModel={config.selectedModelByRole.embed ?? undefined}
-              onSelect={(model) => handleRoleUpdate("embed", model)}
+              onSelect={(model) => {
+                handleRoleUpdate("embed", model);
+              }}
               onConfigure={handleConfigureModel}
               setupURL="https://docs.continue.dev/customize/model-roles/embeddings"
             />
@@ -208,7 +220,9 @@ export function ModelsSection() {
               description="@codebaseと@docsからの結果をリランクするモデル"
               models={config.modelsByRole.rerank}
               selectedModel={config.selectedModelByRole.rerank ?? undefined}
-              onSelect={(model) => handleRoleUpdate("rerank", model)}
+              onSelect={(model) => {
+                handleRoleUpdate("rerank", model);
+              }}
               onConfigure={handleConfigureModel}
               setupURL="https://docs.continue.dev/customize/model-roles/reranking"
             />

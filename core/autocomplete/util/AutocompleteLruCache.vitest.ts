@@ -558,7 +558,7 @@ describe("AutocompleteLruCache", () => {
         .spyOn(global, "clearInterval")
         .mockImplementation((id) => {
           operations.push("clearTimer");
-          return originalClearInterval(id);
+          originalClearInterval(id);
         });
 
       const flushSpy = vi.spyOn(cache, "flush").mockImplementation(async () => {

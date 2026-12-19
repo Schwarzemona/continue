@@ -378,11 +378,11 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
             <span className="text-description-muted block w-full text-center">
               <span
                 className="cursor-pointer underline hover:brightness-125"
-                onClick={() =>
+                onClick={() => {
                   ideMessenger.post("config/openProfile", {
                     profileId: undefined,
-                  })
-                }
+                  });
+                }}
               >
                 設定ファイル
               </span>

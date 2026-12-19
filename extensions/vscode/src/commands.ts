@@ -409,6 +409,10 @@ const getCommandsMap: (
       try {
         // despite core.invoke not being async, we still need to await it, because the 'history/share' command is async
         // if not awaited, then errors will not be caught.
+        // ToCoreProtocol["history/share"][1] は void と宣言されているため、await の対象が
+        // void 式に見える。実際には messenger.invoke が Promise を返すので await は必須であり、
+        // 型側を直すのは protocol の戻り値型を整理する別の作業を要する。
+        // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
         await core.invoke("history/share", {
           id: sessionId,
           outputDir: destinationFolder[0].fsPath,

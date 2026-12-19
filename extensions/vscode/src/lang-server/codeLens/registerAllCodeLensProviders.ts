@@ -136,9 +136,9 @@ export function registerAllCodeLensProviders(
   if (config) {
     registerQuickActionsProvider(config, context);
 
-    subscribeToVSCodeQuickActionsSettings(() =>
-      registerQuickActionsProvider(config, context),
-    );
+    subscribeToVSCodeQuickActionsSettings(() => {
+      registerQuickActionsProvider(config, context);
+    });
   }
 
   context.subscriptions.push(verticalPerLineCodeLensProvider);

@@ -56,7 +56,9 @@ export function ModelRoleRow({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => onConfigure(selectedModel)}
+              onClick={() => {
+                onConfigure(selectedModel);
+              }}
               className="text-description hover:enabled:text-foreground my-0 h-6 w-6 p-0"
             >
               <Cog6ToothIcon className="h-4 w-4 shrink-0" />

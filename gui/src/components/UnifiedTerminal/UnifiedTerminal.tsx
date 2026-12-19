@@ -432,7 +432,9 @@ export function UnifiedTerminalCommand({
         >
           <div className="flex max-w-[50%] flex-row items-center">
             <ChevronDownIcon
-              onClick={() => setIsExpanded(!isExpanded)}
+              onClick={() => {
+                setIsExpanded(!isExpanded);
+              }}
               className={`text-description h-3.5 w-3.5 shrink-0 cursor-pointer hover:brightness-125 ${
                 isExpanded ? "rotate-0" : "-rotate-90"
               }`}
@@ -475,7 +477,9 @@ export function UnifiedTerminalCommand({
                           processedTerminalContent.hiddenLinesCount
                         }
                         isExpanded={outputExpanded}
-                        onToggle={() => setOutputExpanded(!outputExpanded)}
+                        onToggle={() => {
+                          setOutputExpanded(!outputExpanded);
+                        }}
                       />
                     )}
 

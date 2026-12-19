@@ -122,7 +122,9 @@ export function ContextItemsPeekItem({
 
   return (
     <div
-      onClick={() => openContextItem(contextItem, ideMessenger)}
+      onClick={() => {
+        openContextItem(contextItem, ideMessenger);
+      }}
       className="mr-2 flex cursor-pointer flex-row items-center gap-1.5 rounded px-1.5 py-1 whitespace-nowrap hover:bg-white/10"
       data-testid="context-items-peek-item"
     >

@@ -131,7 +131,9 @@ function ThemePage() {
         </div>
 
         <div
-          onClick={() => setListToggled(!listToggled)}
+          onClick={() => {
+            setListToggled(!listToggled);
+          }}
           className={`cursor-pointer p-2 ${listToggled ? "bg-list-active text-list-active-foreground" : "bg-background text-foreground hover:bg-list-hover"}`}
         >
           リスト項目(クリック可)

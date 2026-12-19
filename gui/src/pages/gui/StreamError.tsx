@@ -71,7 +71,9 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const configButton = (
     <GhostButton
       className="flex items-center"
-      onClick={() => handleEditModel(selectedModel)}
+      onClick={() => {
+        handleEditModel(selectedModel);
+      }}
     >
       <Cog6ToothIcon className="mr-1.5 h-3.5 w-3.5" />
       <span>設定を表示</span>

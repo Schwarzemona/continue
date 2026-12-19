@@ -373,7 +373,9 @@ describe("setLogStats function", () => {
 
     // We can't directly test logMin and logMax as they're private
     // but we can verify that the function runs without errors
-    expect(() => setLogStats(snippets)).not.toThrow();
+    expect(() => {
+      setLogStats(snippets);
+    }).not.toThrow();
   });
 
   test("should handle empty snippets", () => {
@@ -382,13 +384,17 @@ describe("setLogStats function", () => {
       createCodeSnippet("empty2.ts", ""),
     ];
 
-    expect(() => setLogStats(emptySnippets)).not.toThrow();
+    expect(() => {
+      setLogStats(emptySnippets);
+    }).not.toThrow();
   });
 
   test("should handle single snippet", () => {
     const singleSnippet = [createCodeSnippet("single.ts", "content")];
 
-    expect(() => setLogStats(singleSnippet)).not.toThrow();
+    expect(() => {
+      setLogStats(singleSnippet);
+    }).not.toThrow();
   });
 });
 

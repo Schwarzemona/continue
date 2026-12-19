@@ -112,7 +112,9 @@ export const ToolCallDiv = memo(function ToolCallDiv({
           toolCallStates={toolCallStates}
           activeCalls={pendingCalls.length > 0 ? pendingCalls : activeCalls}
           open={open}
-          onToggle={() => setOpen(!open)}
+          onToggle={() => {
+            setOpen(!open);
+          }}
         />
         <div
           className={`overflow-y-auto transition-all duration-300 ease-in-out ${

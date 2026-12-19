@@ -64,7 +64,9 @@ export const CodeBlockPreview = ({
         icon={<FileIcon height="16px" width="16px" filename={item.name} />}
         inputId={inputId}
         itemId={item.id.itemId}
-        onDelete={() => deleteNode()}
+        onDelete={() => {
+          deleteNode();
+        }}
         borderColor={selected ? vscBadgeBackground : undefined}
         onTitleClick={handleTitleClick}
       >

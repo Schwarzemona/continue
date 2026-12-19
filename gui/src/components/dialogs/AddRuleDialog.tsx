@@ -20,7 +20,9 @@ function AddRuleDialog({ mode }: { mode: "workspace" | "global" }) {
         inputRef.current.focus();
       }
     }, 100);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
 
   const closeDialog = () => {
@@ -75,7 +77,9 @@ function AddRuleDialog({ mode }: { mode: "workspace" | "global" }) {
               type="text"
               placeholder="ex: api-guidelines"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+              }}
             />
           </label>
           {error && <p className="text-red-500">{error}</p>}

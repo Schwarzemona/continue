@@ -282,10 +282,9 @@ class MCPConnection {
       }),
       (async () => {
         const timeoutController = new AbortController();
-        const connectionTimeout = setTimeout(
-          () => timeoutController.abort(),
-          this.options.timeout ?? DEFAULT_MCP_TIMEOUT,
-        );
+        const connectionTimeout = setTimeout(() => {
+          timeoutController.abort();
+        }, this.options.timeout ?? DEFAULT_MCP_TIMEOUT);
         // Set once this attempt is over (timed out or failed). A handshake that
         // finishes later must not resurrect an attempt whose transport was
         // already closed, otherwise the status would claim "connected" for a

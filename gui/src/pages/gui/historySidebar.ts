@@ -30,7 +30,9 @@ function update(next: Partial<HistorySidebarState>) {
   if (next.width !== undefined) {
     setLocalStorage("historySidebarWidth", snapshot.width);
   }
-  listeners.forEach((listener) => listener());
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 export function toggleHistorySidebar() {

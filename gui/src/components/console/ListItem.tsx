@@ -44,7 +44,9 @@ export default function ListItem({
           : "hover:bg-(--vscode-list-inactiveSelectionBackground)")
       }
       key={interactionId}
-      onClick={() => onClickInteraction(interactionId)}
+      onClick={() => {
+        onClickInteraction(interactionId);
+      }}
     >
       <StatusIcon interaction={interaction}></StatusIcon>{" "}
       <span className="inline-block w-[70px]">

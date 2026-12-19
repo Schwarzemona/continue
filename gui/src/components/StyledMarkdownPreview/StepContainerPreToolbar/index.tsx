@@ -315,7 +315,9 @@ export function StepContainerPreToolbar({
           {toolCallStatusIcon}
           <ChevronDownIcon
             data-testid="toggle-codeblock"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={() => {
+              setIsExpanded(!isExpanded);
+            }}
             className={`text-lightgray h-3.5 w-3.5 shrink-0 cursor-pointer hover:brightness-125 ${
               isExpanded ? "rotate-0" : "-rotate-90"
             }`}

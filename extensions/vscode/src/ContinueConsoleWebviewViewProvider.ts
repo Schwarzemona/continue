@@ -82,7 +82,9 @@ export class ContinueConsoleWebviewViewProvider
       }
     });
 
-    llmLogger.onLogItem((item) => this.addItem(item));
+    llmLogger.onLogItem((item) => {
+      this.addItem(item);
+    });
   }
 
   private addItem(item: LLMInteractionItem) {

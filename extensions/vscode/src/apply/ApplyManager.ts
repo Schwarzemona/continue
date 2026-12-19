@@ -104,9 +104,9 @@ export class ApplyManager {
     streamId: string,
     toolCallId?: string,
   ) {
-    await editor.edit((builder) =>
-      builder.insert(new vscode.Position(0, 0), text),
-    );
+    await editor.edit((builder) => {
+      builder.insert(new vscode.Position(0, 0), text);
+    });
 
     await this.webviewProtocol.request("updateApplyState", {
       streamId,

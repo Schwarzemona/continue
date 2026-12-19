@@ -270,7 +270,9 @@ export const useFindWidget = (
       {/* TODO - add useRegex functionality */}
       <HeaderButton
         inverted={false}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          setOpen(false);
+        }}
         className="focus:ring"
       >
         <XMarkIcon className="h-4 w-4" />

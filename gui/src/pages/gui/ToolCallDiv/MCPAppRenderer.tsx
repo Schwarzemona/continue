@@ -415,7 +415,9 @@ ${html}
               work.
             </p>
             <button
-              onClick={() => setPermissionWarningDismissed(true)}
+              onClick={() => {
+                setPermissionWarningDismissed(true);
+              }}
               className="bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer rounded border-none px-4 py-2 font-medium"
             >
               Continue Anyway

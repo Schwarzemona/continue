@@ -284,9 +284,9 @@ export class CompletionProvider {
       }
 
       if (!outcome.cacheHit && helper.options.useCache) {
-        void cache
-          .put(outcome.prefix, outcome.completion)
-          .catch((e) => console.warn(`Failed to save to cache: ${e.message}`));
+        void cache.put(outcome.prefix, outcome.completion).catch((e) => {
+          console.warn(`Failed to save to cache: ${e.message}`);
+        });
       }
 
       const ideType = (await this.ide.getIdeInfo()).ideType;

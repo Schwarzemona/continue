@@ -111,7 +111,9 @@ export class IdeMessenger implements IIdeMessenger {
       if (attempt < 5) {
         console.log(`Attempt ${attempt} failed. Retrying...`);
         setTimeout(
-          () => this.post(messageType, data, messageId, attempt + 1),
+          () => {
+            this.post(messageType, data, messageId, attempt + 1);
+          },
           Math.pow(2, attempt) * 1000,
         );
       } else {

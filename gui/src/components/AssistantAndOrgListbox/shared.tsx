@@ -160,8 +160,12 @@ export function Option({
     <OptionDiv
       key={idx}
       isDisabled={disabled}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={() => {
+        setHovered(true);
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+      }}
       isSelected={selected}
       onClick={!disabled ? handleOptionClick : undefined}
     >

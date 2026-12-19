@@ -46,6 +46,7 @@ export default defineConfig(
       "no-ex-assign": "error",
       "@typescript-eslint/no-for-in-array": "error",
       "no-useless-escape": "error",
+      "@typescript-eslint/no-confusing-void-expression": "error",
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",

@@ -239,9 +239,9 @@ export class Core {
       const codebaseRulesCache = CodebaseRulesCache.getInstance();
       void codebaseRulesCache
         .refresh(ide)
-        .catch((e) =>
-          Logger.error("Failed to initialize colocated rules cache"),
-        )
+        .catch((e) => {
+          Logger.error("Failed to initialize colocated rules cache");
+        })
         .then(() => {
           void this.configHandler.reloadConfig(
             "Initial codebase rules post-walkdir/load reload",
@@ -871,7 +871,9 @@ export class Core {
       if (colocatedRulesUris) {
         const rulesCache = CodebaseRulesCache.getInstance();
         void Promise.all(
-          colocatedRulesUris.map((uri) => rulesCache.remove(uri)),
+          colocatedRulesUris.map((uri) => {
+            rulesCache.remove(uri);
+          }),
         ).then(() => {
           void this.configHandler.reloadConfig("Codebase rule file deleted");
         });

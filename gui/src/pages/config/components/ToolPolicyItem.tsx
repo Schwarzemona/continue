@@ -75,7 +75,9 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
         <div className="flex flex-row items-start justify-between">
           <div
             className="flex flex-1 cursor-pointer flex-row items-start gap-1.5"
-            onClick={() => setIsExpanded((val) => !val)}
+            onClick={() => {
+              setIsExpanded((val) => !val);
+            }}
           >
             <ChevronRightIcon
               className={`xs:flex hidden h-3 w-3 shrink-0 pt-1 transition-all duration-200 ${isExpanded ? "rotate-90" : ""}`}

@@ -122,7 +122,9 @@ export class LanceDbIndex implements CodebaseIndex {
             resolve(undefined);
           }
         },
-        () => resolve(undefined),
+        () => {
+          resolve(undefined);
+        },
       );
     });
   }

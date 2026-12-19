@@ -13,7 +13,12 @@ export default function Expander({ label, children }: ExpanderProps) {
 
   return (
     <div>
-      <div className="" onClick={() => setExpanded(!expanded)}>
+      <div
+        className=""
+        onClick={() => {
+          setExpanded(!expanded);
+        }}
+      >
         {expanded ? (
           <ChevronDownIcon className="h-[16px] w-[16px]" />
         ) : (

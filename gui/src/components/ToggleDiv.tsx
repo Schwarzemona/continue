@@ -30,7 +30,9 @@ function ToggleDiv({
     >
       <div
         className="text-description flex cursor-pointer items-center justify-start gap-1 hover:brightness-125"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setOpen((prev) => !prev);
+        }}
         data-testid={testId}
       >
         {Icon && <Icon className="h-4 w-4 shrink-0" />}

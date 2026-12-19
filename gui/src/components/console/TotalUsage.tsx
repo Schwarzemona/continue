@@ -232,7 +232,9 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
         <div className="flex items-center gap-4">
           {totalUsage.totalCost > 0 && (
             <button
-              onClick={() => setShowCostBreakdown(!showCostBreakdown)}
+              onClick={() => {
+                setShowCostBreakdown(!showCostBreakdown);
+              }}
               className="cursor-pointer font-semibold text-(--vscode-charts-green) hover:text-(--vscode-charts-blue)"
             >
               ${totalUsage.totalCost.toFixed(6)}

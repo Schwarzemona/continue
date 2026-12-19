@@ -57,13 +57,17 @@ export function DeprecationBanner({
           </p>
           <div className="flex gap-2">
             <button
-              onClick={() => ideMessenger.post("openUrl", REPO_URL)}
+              onClick={() => {
+                ideMessenger.post("openUrl", REPO_URL);
+              }}
               className="border-description text-foreground flex-1 cursor-pointer rounded border-[0.5px] border-solid bg-transparent px-2 py-1 text-[11px] font-medium hover:brightness-125"
             >
               Learn more
             </button>
             <button
-              onClick={() => ideMessenger.post("openUrl", EXPORT_URL)}
+              onClick={() => {
+                ideMessenger.post("openUrl", EXPORT_URL);
+              }}
               className="flex-1 cursor-pointer rounded border-none px-2 py-1 text-[11px] font-medium hover:brightness-125"
               style={{
                 backgroundColor: vscButtonBackground,

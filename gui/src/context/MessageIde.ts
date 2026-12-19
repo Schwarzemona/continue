@@ -66,7 +66,9 @@ export class MessageIde implements IDE {
   }
 
   onDidChangeActiveTextEditor(callback: (fileUri: string) => void): void {
-    this.on("didChangeActiveTextEditor", (data) => callback(data.filepath));
+    this.on("didChangeActiveTextEditor", (data) => {
+      callback(data.filepath);
+    });
   }
 
   getIdeSettings(): Promise<IdeSettings> {

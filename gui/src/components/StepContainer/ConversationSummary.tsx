@@ -62,7 +62,9 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
         <div className="bg-vsc-input-background rounded-md shadow-sm">
           <div
             className="text-description flex cursor-pointer items-center gap-2 px-3 py-2 transition-colors duration-200 hover:brightness-105"
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              setOpen(!open);
+            }}
           >
             <ChevronRightIcon
               className={`h-3 w-3 transition-transform duration-200 ease-in-out ${
@@ -79,7 +81,11 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
             >
               <TrashIcon className="text-description-muted h-3 w-3" />
             </HeaderButtonWithToolTip>
-            <div onClick={(e) => e.stopPropagation()}>
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
               <CopyIconButton
                 text={props.item.conversationSummary ?? ""}
                 clipboardIconClassName="text-description-muted h-3 w-3"

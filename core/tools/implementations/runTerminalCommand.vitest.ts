@@ -58,9 +58,9 @@ describe("runTerminalCommandImpl", () => {
         // Platform-independent way to kill a process
         if (process.platform === "win32") {
           await new Promise((resolve) => {
-            childProcess.exec(`taskkill /F /PID ${testPid}`, () =>
-              resolve(null),
-            );
+            childProcess.exec(`taskkill /F /PID ${testPid}`, () => {
+              resolve(null);
+            });
           });
         } else {
           process.kill(testPid);

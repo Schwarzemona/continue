@@ -48,11 +48,15 @@ describe("processTerminalStates", () => {
   beforeEach(() => {
     // Clear all running processes
     const runningIds = getAllRunningProcessIds();
-    runningIds.forEach((id) => removeRunningProcess(id));
+    runningIds.forEach((id) => {
+      removeRunningProcess(id);
+    });
 
     // Clear all backgrounded processes
     const backgroundedIds = getAllBackgroundedProcessIds();
-    backgroundedIds.forEach((id) => removeBackgroundedProcess(id));
+    backgroundedIds.forEach((id) => {
+      removeBackgroundedProcess(id);
+    });
 
     // Clear all timers
     vi.clearAllTimers();
@@ -159,17 +163,17 @@ describe("processTerminalStates", () => {
       updateProcessOutput(toolCallId, updatedOutput);
 
       // We can't directly test the output value, but we can ensure the function doesn't throw
-      expect(() =>
-        updateProcessOutput(toolCallId, updatedOutput),
-      ).not.toThrow();
+      expect(() => {
+        updateProcessOutput(toolCallId, updatedOutput);
+      }).not.toThrow();
     });
 
     test("should handle updating output for non-existent process", () => {
       const toolCallId = "non-existent";
 
-      expect(() =>
-        updateProcessOutput(toolCallId, "some output"),
-      ).not.toThrow();
+      expect(() => {
+        updateProcessOutput(toolCallId, "some output");
+      }).not.toThrow();
     });
 
     test("should remove a process from running state", () => {
@@ -187,7 +191,9 @@ describe("processTerminalStates", () => {
     test("should handle removing non-existent running processes", () => {
       const toolCallId = "test-123";
 
-      expect(() => removeRunningProcess(toolCallId)).not.toThrow();
+      expect(() => {
+        removeRunningProcess(toolCallId);
+      }).not.toThrow();
       expect(isProcessRunning(toolCallId)).toBe(false);
     });
 

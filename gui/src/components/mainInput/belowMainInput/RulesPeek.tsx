@@ -24,7 +24,9 @@ export function RulesPeekItem({ rule }: RulesPeekItemProps) {
     <div
       className="group mr-2 flex flex-col gap-0.5 overflow-hidden rounded px-1 py-0 hover:bg-white/10"
       data-testid="rules-peek-item"
-      onClick={() => openRule(rule)}
+      onClick={() => {
+        openRule(rule);
+      }}
     >
       <div className="flex items-center gap-1">
         {isGlobal ? (

@@ -50,7 +50,9 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
     const intervalId = setInterval(() => {
       void checkConnection();
     }, CONNECTION_CHECK_INTERVAL_MS);
-    return () => clearInterval(intervalId);
+    return () => {
+      clearInterval(intervalId);
+    };
   }, [ideMessenger]);
 
   const onClickCloseDialog = () => {
@@ -88,7 +90,9 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
             1. llama.cpp を入手する
           </p>
           <StyledActionButton
-            onClick={() => ideMessenger.post("openUrl", LLAMA_CPP_URL)}
+            onClick={() => {
+              ideMessenger.post("openUrl", LLAMA_CPP_URL);
+            }}
           >
             <span className="text-link mr-1 line-clamp-1 py-2 underline">
               {LLAMA_CPP_URL}
@@ -100,9 +104,9 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
             2. llama-server を起動する
           </p>
           <StyledActionButton
-            onClick={() =>
-              ideMessenger.post("copyText", { text: SERVER_COMMAND })
-            }
+            onClick={() => {
+              ideMessenger.post("copyText", { text: SERVER_COMMAND });
+            }}
             className="gap-2"
           >
             <p className="lines m-0 px-0 py-2 font-mono">{SERVER_COMMAND}</p>

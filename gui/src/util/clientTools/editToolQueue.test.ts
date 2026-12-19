@@ -45,7 +45,11 @@ test("acquireEditToolLock proceeds immediately when no lock is held", async () =
 
   const result = await Promise.race([
     acquireEditToolLock("solo2").then(() => "acquired"),
-    new Promise((resolve) => setTimeout(() => resolve("timeout"), 50)),
+    new Promise((resolve) =>
+      setTimeout(() => {
+        resolve("timeout");
+      }, 50),
+    ),
   ]);
   expect(result).toBe("acquired");
   releaseEditToolLock("solo2");
@@ -54,7 +58,9 @@ test("acquireEditToolLock proceeds immediately when no lock is held", async () =
 test("releaseEditToolLock is a no-op for unknown ids and idempotent for released ids", async () => {
   await acquireEditToolLock("held");
   releaseEditToolLock("unknown");
-  expect(() => releaseEditToolLock("held")).not.toThrow();
+  expect(() => {
+    releaseEditToolLock("held");
+  }).not.toThrow();
   releaseEditToolLock("held");
 
   await acquireEditToolLock("after");

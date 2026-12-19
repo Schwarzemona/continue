@@ -13,9 +13,9 @@ export class ListenableGenerator<T> {
   ) {
     this._source = source;
     this._abortController = abortController;
-    this._start().catch((e) =>
-      console.log(`Listenable generator failed: ${e.message}`),
-    );
+    this._start().catch((e) => {
+      console.log(`Listenable generator failed: ${e.message}`);
+    });
   }
 
   public cancel() {

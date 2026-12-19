@@ -31,7 +31,9 @@ export interface SnippetPayload {
 
 function racePromise<T>(promise: Promise<T[]>, timeout = 100): Promise<T[]> {
   const timeoutPromise = new Promise<T[]>((resolve) => {
-    setTimeout(() => resolve([]), timeout);
+    setTimeout(() => {
+      resolve([]);
+    }, timeout);
   });
 
   return Promise.race([promise, timeoutPromise]);
@@ -152,7 +154,11 @@ const getSnippetsFromRecentlyOpenedFiles = async (
       // Cut off at 80ms via racing promises
       return Promise.race([
         readPromise,
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 80)),
+        new Promise<null>((resolve) =>
+          setTimeout(() => {
+            resolve(null);
+          }, 80),
+        ),
       ]);
     });
 

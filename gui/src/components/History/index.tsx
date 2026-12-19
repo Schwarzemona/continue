@@ -160,7 +160,9 @@ export function History() {
           placeholder="履歴を検索"
           type="text"
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+          }}
         />
         {searchTerm && (
           <XMarkIcon

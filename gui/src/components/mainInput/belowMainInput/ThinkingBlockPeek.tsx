@@ -66,7 +66,9 @@ function ThinkingBlockPeek({
         data-testid="thinking-block-peek"
         aria-expanded={open}
         aria-controls={`thinking-block-content-${index}`}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOpen(!open);
+        }}
       >
         {inProgress ? (
           <ThinkingSpinner />

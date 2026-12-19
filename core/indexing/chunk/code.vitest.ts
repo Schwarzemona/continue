@@ -107,7 +107,9 @@ class C {
     const max = 50;
     const chunks = await collectContents("filename1.ts", contents, max);
     const counts = await Promise.all(chunks.map((s) => countTokensAsync(s)));
-    counts.forEach((n) => expect(n).toBeLessThanOrEqual(max));
+    counts.forEach((n) => {
+      expect(n).toBeLessThanOrEqual(max);
+    });
   });
 
   test("top-level functions never exceed maxChunkSize", async () => {
@@ -127,6 +129,8 @@ function g() {
     const max = 60;
     const chunks = await collectContents("filename2.ts", contents, max);
     const counts = await Promise.all(chunks.map((s) => countTokensAsync(s)));
-    counts.forEach((n) => expect(n).toBeLessThanOrEqual(max));
+    counts.forEach((n) => {
+      expect(n).toBeLessThanOrEqual(max);
+    });
   });
 });

@@ -222,7 +222,9 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
                   style={{
                     transform: isExpanded ? "rotate(180deg)" : "",
                   }}
-                  onClick={() => setIsExpanded((v) => !v)}
+                  onClick={() => {
+                    setIsExpanded((v) => !v);
+                  }}
                 />
               </HeaderButtonWithToolTip>
             </ChevronContainer>

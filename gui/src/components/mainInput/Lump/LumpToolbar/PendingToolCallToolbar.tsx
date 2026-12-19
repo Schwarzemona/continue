@@ -51,7 +51,9 @@ export function PendingToolCallToolbar() {
               variant="ghost"
               size="sm"
               className="text-description-muted my-1 font-medium"
-              onClick={() => handleReject(toolCall.toolCallId)}
+              onClick={() => {
+                handleReject(toolCall.toolCallId);
+              }}
               data-testid={generateToolCallButtonTestId(
                 "reject",
                 toolCall.toolCallId,
@@ -68,7 +70,9 @@ export function PendingToolCallToolbar() {
               variant="primary"
               size="sm"
               className="my-1 font-medium"
-              onClick={() => handleAccept(toolCall.toolCallId)}
+              onClick={() => {
+                handleAccept(toolCall.toolCallId);
+              }}
               data-testid={generateToolCallButtonTestId(
                 "accept",
                 toolCall.toolCallId,

@@ -74,7 +74,9 @@ export class AutocompleteLruCache {
   /** Starts periodic flush timer to persist dirty entries to database. */
   private startFlushTimer() {
     this.flushTimer = setInterval(() => {
-      this.flush().catch((e) => console.error("Error flushing cache:", e));
+      this.flush().catch((e) => {
+        console.error("Error flushing cache:", e);
+      });
     }, AutocompleteLruCache.flushInterval);
   }
 

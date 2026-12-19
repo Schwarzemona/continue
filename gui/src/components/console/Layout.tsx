@@ -47,7 +47,9 @@ export default function Layout() {
           <div className="relative h-full w-full max-w-6xl overflow-hidden bg-(--vscode-panel-background) shadow-2xl">
             {/* Close button */}
             <button
-              onClick={() => setShowTotalUsage(false)}
+              onClick={() => {
+                setShowTotalUsage(false);
+              }}
               className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-(--vscode-button-background) text-(--vscode-button-foreground) transition-colors hover:bg-(--vscode-button-hoverBackground)"
             >
               ×

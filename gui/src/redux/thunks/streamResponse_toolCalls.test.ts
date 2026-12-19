@@ -1950,21 +1950,22 @@ describe("streamResponseThunk - tool calls", () => {
       const requestSpy = vi.spyOn(mockIdeMessenger, "request");
 
       // Execute thunk
-      (await mockStore.dispatch(
+      await mockStore.dispatch(
         streamResponseThunk({
           editorState: mockEditorState,
           modifiers: mockModifiers,
         }) as any,
-      ),
-        // Just verify the call was made with correct params
-        expect(requestSpy).toHaveBeenCalledWith(
-          "tools/evaluatePolicy",
-          expect.objectContaining({
-            toolName: terminalName,
-            basePolicy: "allowedWithoutPermission",
-            parsedArgs: { command: "echo hello" },
-          }),
-        ));
+      );
+
+      // Just verify the call was made with correct params
+      expect(requestSpy).toHaveBeenCalledWith(
+        "tools/evaluatePolicy",
+        expect.objectContaining({
+          toolName: terminalName,
+          basePolicy: "allowedWithoutPermission",
+          parsedArgs: { command: "echo hello" },
+        }),
+      );
 
       // Verify tool wasn't auto-executed (policy changed to require permission)
       expect(requestSpy).not.toHaveBeenCalledWith(
@@ -2049,21 +2050,22 @@ describe("streamResponseThunk - tool calls", () => {
       mockIdeMessenger.llmStreamChat = mockChat;
 
       // Execute thunk
-      (await mockStore.dispatch(
+      await mockStore.dispatch(
         streamResponseThunk({
           editorState: mockEditorState,
           modifiers: mockModifiers,
         }) as any,
-      ),
-        // Verify tools/evaluatePolicy was called
-        expect(requestSpy).toHaveBeenCalledWith(
-          "tools/evaluatePolicy",
-          expect.objectContaining({
-            toolName: terminalName,
-            basePolicy: "allowedWithPermission",
-            parsedArgs: { command: "ls" },
-          }),
-        ));
+      );
+
+      // Verify tools/evaluatePolicy was called
+      expect(requestSpy).toHaveBeenCalledWith(
+        "tools/evaluatePolicy",
+        expect.objectContaining({
+          toolName: terminalName,
+          basePolicy: "allowedWithPermission",
+          parsedArgs: { command: "ls" },
+        }),
+      );
 
       // Tool should NOT be executed since it's disabled by policy
       expect(requestSpy).not.toHaveBeenCalledWith(

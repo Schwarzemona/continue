@@ -38,10 +38,9 @@ export function useRenderDebug(options?: {
     if (!enabled || !ref.current) return;
     const el = ref.current;
     el.classList.add(flashClassName);
-    const t = setTimeout(
-      () => el.classList.remove(flashClassName),
-      flashDurationMs,
-    );
+    const t = setTimeout(() => {
+      el.classList.remove(flashClassName);
+    }, flashDurationMs);
     return () => {
       clearTimeout(t);
       // Ensure we don't leave the flash class applied on cleanup

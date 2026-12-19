@@ -158,7 +158,9 @@ function ParallelListeners() {
       }
     }, 2_000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+    };
   }, [hasDoneInitialConfigLoad, ideMessenger, initialSessionId]);
 
   useWebviewListener(

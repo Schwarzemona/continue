@@ -155,15 +155,15 @@ export class VsCodeMessenger {
           return;
         }
 
-        editor.edit((builder) =>
+        editor.edit((builder) => {
           builder.replace(
             new vscode.Range(
               editor.document.positionAt(0),
               editor.document.positionAt(editor.document.getText().length),
             ),
             prevFileContent,
-          ),
-        );
+          );
+        });
       },
     );
 

@@ -22,7 +22,9 @@ export async function runLanceMigrations(table: Table) {
           resolve(undefined);
         }
       },
-      () => resolve(undefined),
+      () => {
+        resolve(undefined);
+      },
     );
   });
 }
@@ -81,7 +83,9 @@ export async function runSqliteMigrations(db: Database) {
           resolve(undefined);
         }
       },
-      () => resolve(undefined),
+      () => {
+        resolve(undefined);
+      },
     );
   });
 
@@ -104,7 +108,9 @@ export async function runSqliteMigrations(db: Database) {
           resolve(undefined);
         }
       },
-      () => resolve(undefined),
+      () => {
+        resolve(undefined);
+      },
     );
   });
 }

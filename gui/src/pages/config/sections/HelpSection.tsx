@@ -155,9 +155,9 @@ export function HelpSection() {
                 title="ドキュメント"
                 description="設定方法と使用方法が学べます。"
                 icon={LinkIcon}
-                onClick={() =>
-                  ideMessenger.post("openUrl", "https://docs.continue.dev/")
-                }
+                onClick={() => {
+                  ideMessenger.post("openUrl", "https://docs.continue.dev/");
+                }}
               />
             </div>
           </Card>

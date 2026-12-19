@@ -33,7 +33,9 @@ export function ConfigItemSelect({
           className={`hover:bg-vsc-input-background flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-2 ${
             activeId === item.id ? "" : "text-gray-400"
           }`}
-          onClick={() => onSelect(item.id)}
+          onClick={() => {
+            onSelect(item.id);
+          }}
         >
           {item.icon}
           {item.label}

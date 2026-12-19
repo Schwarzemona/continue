@@ -167,7 +167,9 @@ function MCPServerPreview({
       <div>
         <div
           className="hover:bg-opacity-5 mx-2 flex cursor-pointer items-center justify-between rounded hover:bg-gray-50"
-          onClick={() => toggleSection(sectionKey)}
+          onClick={() => {
+            toggleSection(sectionKey);
+          }}
         >
           <div className="flex items-center gap-3">
             <ChevronDownIcon
@@ -287,14 +289,14 @@ function MCPServerPreview({
               <ListboxOption
                 value="edit mcp"
                 className="justify-start gap-x-1.5"
-                onClick={() =>
+                onClick={() => {
                   editBlock(
                     serverFromYaml && "uses" in serverFromYaml
                       ? serverFromYaml.uses
                       : undefined,
                     server.sourceFile,
-                  )
-                }
+                  );
+                }}
               >
                 <PencilIcon
                   className={

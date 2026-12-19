@@ -372,8 +372,9 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
     if (item) {
       if (item.type === "file" && item.query) {
         void isItemTooBig(item.type, item.query).then(
-          ([fileExceeds, fileSize]) =>
-            handleItemTooBig(fileExceeds, fileSize, item),
+          ([fileExceeds, fileSize]) => {
+            handleItemTooBig(fileExceeds, fileSize, item);
+          },
         );
       } else {
         props.command({ ...item, itemType: item.type });
@@ -411,7 +412,9 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
     selectItem(selectedIndex);
   };
 
-  useEffect(() => setSelectedIndex(0), [allItems]);
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [allItems]);
 
   useImperativeHandle(ref, () => ({
     onKeyDown: ({ event }: { event: KeyboardEvent }) => {
@@ -495,14 +498,14 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
             size="sm"
             className="m-0"
             disabled={!queryInputRef.current}
-            onClick={() =>
+            onClick={() => {
               props.command({
                 ...querySubmenuItem,
                 itemType: querySubmenuItem.type,
                 query: queryInputRef.current!.value,
                 label: `${querySubmenuItem.label}: ${queryInputRef.current!.value}`,
-              })
-            }
+              });
+            }}
           >
             ⏎
           </Button>
@@ -547,7 +550,9 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                     e.stopPropagation();
                     selectItem(index);
                   }}
-                  onMouseEnter={() => setSelectedIndex(index)}
+                  onMouseEnter={() => {
+                    setSelectedIndex(index);
+                  }}
                   data-testid="context-provider-dropdown-item"
                 >
                   <span className="flex w-full items-center justify-between">

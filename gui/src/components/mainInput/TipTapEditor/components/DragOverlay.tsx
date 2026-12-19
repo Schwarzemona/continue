@@ -20,7 +20,9 @@ export const DragOverlay: React.FC<DragOverlayProps> = ({ show, setShow }) => {
       if (event.shiftKey) {
         setShow(false);
       } else {
-        setTimeout(() => setShow(false), 2000);
+        setTimeout(() => {
+          setShow(false);
+        }, 2000);
       }
     };
     window.addEventListener("dragleave", leaveListener);

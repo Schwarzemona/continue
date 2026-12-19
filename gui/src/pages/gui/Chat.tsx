@@ -221,7 +221,9 @@ export function Chat() {
       }
     };
     el.addEventListener("scroll", handleScroll, { passive: true });
-    return () => el.removeEventListener("scroll", handleScroll);
+    return () => {
+      el.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -372,9 +374,9 @@ export function Chat() {
         return (
           <>
             <ContinueInputBox
-              onEnter={(editorState, modifiers) =>
-                sendInput(editorState, modifiers, index)
-              }
+              onEnter={(editorState, modifiers) => {
+                sendInput(editorState, modifiers, index);
+              }}
               isLastUserInput={lastUser}
               isMainInput={false}
               editorState={editorState ?? item.message.content}

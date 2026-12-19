@@ -87,7 +87,9 @@ export class ChromiumCrawler {
     const responseWatcher = new Promise<void>(function (resolve, reject) {
       setTimeout(() => {
         if (responseEventOccurred) {
-          setTimeout(() => resolve(), MAX_PAGE_WAIT_MS);
+          setTimeout(() => {
+            resolve();
+          }, MAX_PAGE_WAIT_MS);
         } else {
           resolve();
         }

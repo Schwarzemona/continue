@@ -42,11 +42,12 @@ function DocsIndexingStatus({
 
   const isComplete = status?.status === "complete";
 
-  const reIndex = () =>
+  const reIndex = () => {
     ideMessenger.post("indexing/reindex", {
       type: "docs",
       id: docConfig.startUrl,
     });
+  };
 
   const abort = () => {
     ideMessenger.post("indexing/abort", {
@@ -167,7 +168,9 @@ function DocsIndexingStatus({
               className={
                 "h-3 w-3 cursor-pointer text-gray-400 hover:brightness-125"
               }
-              onClick={() => editDoc(docFromYaml)}
+              onClick={() => {
+                editDoc(docFromYaml);
+              }}
             />
 
             {["aborted", "complete", "failed"].includes(

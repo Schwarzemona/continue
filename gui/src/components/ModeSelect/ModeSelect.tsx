@@ -77,7 +77,9 @@ export function ModeSelect() {
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [cycleMode]);
 
   const notGreatAtAgent = (mode: string) => (

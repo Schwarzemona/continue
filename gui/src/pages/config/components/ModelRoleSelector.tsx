@@ -72,7 +72,9 @@ const ModelRoleSelector = ({
         <div className="relative">
           {models.length === 0 ? (
             <ListboxButton
-              onClick={() => ideMessenger.post("openUrl", setupURL)}
+              onClick={() => {
+                ideMessenger.post("openUrl", setupURL);
+              }}
               className="border-command-border bg-input text-description hover:bg-list-active hover:text-list-active-foreground w-full justify-between rounded border px-2 py-1.5 underline hover:underline"
             >
               <span className="line-clamp-1" style={{ fontSize: fontSize(-1) }}>
@@ -138,9 +140,9 @@ const ModelRoleSelector = ({
                           key={idx}
                           value={option.title}
                           disabled={isConfigInvalid}
-                          onClick={(e: any) =>
-                            handleOptionClick(isConfigInvalid, e)
-                          }
+                          onClick={(e: any) => {
+                            handleOptionClick(isConfigInvalid, e);
+                          }}
                           className=""
                         >
                           <div className="flex w-full items-center justify-between gap-2">

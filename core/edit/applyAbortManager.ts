@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export class ApplyAbortManager {
   private static instance: ApplyAbortManager;
   private controllers: Map<string, AbortController>;
@@ -31,7 +32,9 @@ export class ApplyAbortManager {
   }
 
   public clear(): void {
-    this.controllers.forEach((controller) => controller.abort());
+    this.controllers.forEach((controller) => {
+      controller.abort();
+    });
     this.controllers.clear();
   }
 }

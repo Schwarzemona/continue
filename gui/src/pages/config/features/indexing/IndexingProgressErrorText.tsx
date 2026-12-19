@@ -55,7 +55,9 @@ function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
       <div>
         <div
           className="flex cursor-pointer items-center gap-2 text-yellow-600 italic"
-          onClick={() => setShowWarnings(!showWarnings)}
+          onClick={() => {
+            setShowWarnings(!showWarnings);
+          }}
         >
           <span className="leading-relaxed">
             {update.warnings.length} warning
@@ -86,7 +88,9 @@ function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
           <div className="flex flex-row items-center justify-end gap-2 pt-4">
             {/* Copy all warnings to clipboard */}
             <GhostButton
-              onClick={() => copyWarningsToClipboard(update.warnings)}
+              onClick={() => {
+                copyWarningsToClipboard(update.warnings);
+              }}
               className="flex items-center px-1.5! py-0.5!"
             >
               <ClipboardIcon className="mr-1 h-3 w-3" />

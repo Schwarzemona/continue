@@ -112,8 +112,12 @@ function ModelCard(props: ModelCardProps) {
       hovered={hovered}
     >
       <div
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseEnter={() => {
+          setHovered(true);
+        }}
+        onMouseLeave={() => {
+          setHovered(false);
+        }}
         className="px-2 py-1"
         onClick={
           props.disabled

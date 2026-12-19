@@ -74,7 +74,8 @@ export async function* chunkDocument({
             //   filepath,
             //   countTokens(chunkWithoutId.content),
             // );
-            return resolve(undefined);
+            resolve(undefined);
+            return;
           }
           resolve({
             ...chunkWithoutId,

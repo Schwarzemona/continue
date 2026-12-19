@@ -69,7 +69,9 @@ export function UserSetting(props: UserSettingProps) {
           <ToggleSwitch
             isToggled={props.value}
             disabled={disabled}
-            onToggle={() => props.onChange(!props.value)}
+            onToggle={() => {
+              props.onChange(!props.value);
+            }}
             text=""
           />
         );
@@ -166,7 +168,9 @@ export function UserSetting(props: UserSettingProps) {
                   <input
                     type="text"
                     value={props.value}
-                    onChange={(e) => props.onChange(e.target.value)}
+                    onChange={(e) => {
+                      props.onChange(e.target.value);
+                    }}
                     placeholder={props.placeholder}
                     disabled={disabled}
                     className="text-vsc-foreground flex-1 border-none bg-inherit px-1.5 py-1 ring-0 outline-none focus:border-none focus:ring-0 focus:outline-none disabled:cursor-not-allowed"
@@ -197,7 +201,9 @@ export function UserSetting(props: UserSettingProps) {
             <input
               type="text"
               value={props.value}
-              onChange={(e) => props.onChange(e.target.value)}
+              onChange={(e) => {
+                props.onChange(e.target.value);
+              }}
               disabled={disabled}
               className="text-vsc-foreground flex-1 border-none bg-inherit px-1.5 py-1 ring-0 outline-none focus:border-none focus:ring-0 focus:outline-none disabled:cursor-not-allowed"
             />

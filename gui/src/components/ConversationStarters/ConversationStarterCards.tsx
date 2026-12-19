@@ -56,7 +56,9 @@ export function ConversationStarterCards() {
       {bookmarkedSlashCommands.length > NUM_CARDS_TO_RENDER && (
         <span
           className="text-lightgray mt-1 cursor-pointer hover:underline"
-          onClick={() => setShowAll(!showAll)}
+          onClick={() => {
+            setShowAll(!showAll);
+          }}
         >
           {showAll ? "表示を減らす" : `あと${remainingCount}件を表示……`}
         </span>
