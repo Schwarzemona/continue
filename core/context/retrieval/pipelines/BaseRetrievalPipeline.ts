@@ -237,8 +237,10 @@ Determine which tools should be used to answer this query. You should feel free 
     );
 
     let toolCalls: { name: string; args: any }[] = [];
+    // catch のログでも使えるよう、宣言を try の外へ出す
+    let responseContent = "";
     try {
-      const responseContent =
+      responseContent =
         typeof toolSelectionResponse.content === "string"
           ? toolSelectionResponse.content
           : toolSelectionResponse.content
@@ -248,7 +250,7 @@ Determine which tools should be used to answer this query. You should feel free 
       toolCalls = parsed.tools || [];
     } catch (e) {
       console.log(
-        `Failed to parse tool selection response: ${toolSelectionResponse.content}\n\n`,
+        `Failed to parse tool selection response: ${responseContent}\n\n`,
         e,
       );
       return [];

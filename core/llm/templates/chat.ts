@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatMessage } from "../../index.js";
+import { stripImages } from "../../util/messageContent.js";
 
 function templateFactory(
   systemMessage: (msg: ChatMessage) => string,
@@ -26,7 +27,9 @@ function templateFactory(
     for (let i = 0; i < msgs.length; i++) {
       const msg = msgs[i];
       prompt += msg.role === "user" ? userPrompt : assistantPrompt;
-      prompt += msg.content;
+      // msg.content は string | MessagePart[]。配列のまま補間すると
+      // [object Object] になるため、テキスト部分だけを取り出す
+      prompt += stripImages(msg.content);
       if (i < msgs.length - 1) {
         prompt += separator;
       }
@@ -42,7 +45,7 @@ function templateFactory(
 }
 
 const chatmlTemplateMessages = templateFactory(
-  (msg) => `<|im_start|>${msg.role}\n${msg.content}<|im_end|>\n`,
+  (msg) => `<|im_start|>${msg.role}\n${stripImages(msg.content)}<|im_end|>\n`,
   "<|im_start|>user\n",
   "<|im_start|>assistant\n",
   "<|im_end|>\n",

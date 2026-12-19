@@ -871,7 +871,9 @@ export class Core {
       if (colocatedRulesUris) {
         const rulesCache = CodebaseRulesCache.getInstance();
         void Promise.all(
-          colocatedRulesUris.map((uri) => {
+          // CodebaseRulesCache.remove は同期メソッドなので、Promise.all の要素を
+          // Promise に揃えるために async 矢印で包む（await-thenable 対策）
+          colocatedRulesUris.map(async (uri) => {
             rulesCache.remove(uri);
           }),
         ).then(() => {

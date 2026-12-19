@@ -31,6 +31,7 @@ import { NEW_SESSION_TITLE } from "core/util/constants";
 import {
   renderChatMessage,
   renderContextItems,
+  stripImages,
 } from "core/util/messageContent";
 import { findUriInDirs, getUriPathBasename } from "core/util/uri";
 import { findLastIndex } from "lodash";
@@ -199,6 +200,15 @@ export function handleStreamingToolCallUpdates(
 export type ChatHistoryItemWithMessageId = ChatHistoryItem & {
   message: ChatMessage & { id: string };
 };
+
+/**
+ * ChatMessage.content は string | MessagePart[] の union。
+ * ストリーミング時の連結は常にテキストとして扱うため、ここで文字列へ揃える
+ * （MessagePart[] を素で連結すると [object Object] が混じる）。
+ */
+function contentToText(content: ChatMessage["content"]): string {
+  return typeof content === "string" ? content : stripImages(content);
+}
 
 interface SessionState {
   lastSessionId?: string;
@@ -621,7 +631,10 @@ export const sessionSlice = createSlice({
               lastItem.reasoning.text += reasoningEnd.trimEnd();
               lastItem.reasoning.active = false;
               lastItem.reasoning.endAt = Date.now();
-              lastMessage.content += answerStart.trimStart();
+              // lastMessage.content はここでは文字列だが、型は MessagePart[] を
+              // 許容するため stripImages でテキストへ揃えてから連結する
+              lastMessage.content =
+                contentToText(lastMessage.content) + answerStart.trimStart();
             } else if (lastItem.reasoning?.active) {
               if (
                 lastItem.reasoning.text.length > 0 ||
@@ -636,7 +649,8 @@ export const sessionSlice = createSlice({
                 lastMessage.content.length > 0 ||
                 messageContent.trim().length > 0
               ) {
-                lastMessage.content += messageContent;
+                lastMessage.content =
+                  contentToText(lastMessage.content) + messageContent;
               }
             }
           } else if (message.role === "thinking" && message.signature) {

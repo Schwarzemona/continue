@@ -28,7 +28,8 @@ class GitHubCrawler {
 
     const paths = await this.getGitHubRepoPaths(owner, repo, branch);
 
-    for await (const path of paths) {
+    // paths は string[] の同期配列
+    for (const path of paths) {
       if (this.FILES_TO_SKIP.some((skip) => skip.test(path))) {
         continue;
       }

@@ -71,7 +71,8 @@ class JiraIssuesContextProvider extends BaseContextProvider {
   async loadSubmenuItems(
     args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
-    const api = await this.getApi();
+    // getApi は同期で JiraClient を返す
+    const api = this.getApi();
 
     try {
       const issues = await api.listIssues(args.fetch);

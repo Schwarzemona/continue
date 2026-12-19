@@ -372,7 +372,9 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
           }
         }
         if (codeProps.className?.includes("language-mermaid")) {
-          const codeText = String(codeProps.children || "");
+          // children の既定文字列化はオブジェクト混在時に [object Object] になるため、
+          // 上の getCodeChildrenContent で取り出した文字列を使う
+          const codeText = content ?? "";
           return <MermaidBlock code={codeText} />;
         }
         return <code {...codeProps}>{codeProps.children}</code>;

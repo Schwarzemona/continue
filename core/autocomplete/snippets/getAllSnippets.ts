@@ -202,13 +202,13 @@ export const getAllSnippets = async ({
     ),
     IDE_SNIPPETS_ENABLED
       ? racePromise(getIdeSnippets(helper, ide, getDefinitionsFromLsp))
-      : [],
-    [], // racePromise(getDiffSnippets(ide)) // temporarily disabled, see https://github.com/continuedev/continue/pull/5882,
+      : Promise.resolve([]),
+    Promise.resolve([]), // racePromise(getDiffSnippets(ide)) // temporarily disabled, see https://github.com/continuedev/continue/pull/5882,
     racePromise(getClipboardSnippets(ide)),
     racePromise(getSnippetsFromRecentlyOpenedFiles(helper, ide)), // giving this one a little more time to complete
     helper.options.experimental_enableStaticContextualization
       ? racePromise(contextRetrievalService.getStaticContextSnippets(helper))
-      : [],
+      : Promise.resolve([]),
   ]);
 
   return {
@@ -251,13 +251,13 @@ export const getAllSnippetsWithoutRace = async ({
     contextRetrievalService.getSnippetsFromImportDefinitions(helper),
     IDE_SNIPPETS_ENABLED
       ? getIdeSnippets(helper, ide, getDefinitionsFromLsp)
-      : [],
-    [], // racePromise(getDiffSnippets(ide)) // temporarily disabled, see https://github.com/continuedev/continue/pull/5882,
+      : Promise.resolve([]),
+    Promise.resolve([]), // racePromise(getDiffSnippets(ide)) // temporarily disabled, see https://github.com/continuedev/continue/pull/5882,
     getClipboardSnippets(ide),
     getSnippetsFromRecentlyOpenedFiles(helper, ide),
     helper.options.experimental_enableStaticContextualization
       ? contextRetrievalService.getStaticContextSnippets(helper)
-      : [],
+      : Promise.resolve([]),
   ]);
 
   return {

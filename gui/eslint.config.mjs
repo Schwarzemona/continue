@@ -75,6 +75,8 @@ export default defineConfig(
       "@typescript-eslint/no-for-in-array": "error",
       "no-useless-escape": "error",
       "@typescript-eslint/no-confusing-void-expression": "error",
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/no-base-to-string": "error",
       "no-barrel-files/no-barrel-files": "error",
     },
   },

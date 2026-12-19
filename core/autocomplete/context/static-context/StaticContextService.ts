@@ -725,30 +725,36 @@ export class StaticContextService {
         const returnType =
           node.childForFieldName("type") || node.namedChildren[1]; // function_type → parameters, =>, return
 
-        const paramTypes =
-          params?.namedChildren
-            .map((param) =>
-              this.normalize(
-                param.childForFieldName("type")! || param.namedChildren.at(-1),
-                relevantTypes,
-              ),
-            )
-            .join(", ") || "";
+        // normalize は async なので、join 前に Promise.all で文字列へ揃える
+        // （未 await の Promise を join すると [object Promise] になっていた）
+        const paramTypes = params
+          ? (
+              await Promise.all(
+                params.namedChildren.map((param) =>
+                  this.normalize(
+                    param.childForFieldName("type")! ||
+                      param.namedChildren.at(-1),
+                    relevantTypes,
+                  ),
+                ),
+              )
+            ).join(", ")
+          : "";
 
-        const ret = this.normalize(returnType, relevantTypes);
+        const ret = await this.normalize(returnType, relevantTypes);
         return `(${paramTypes}) => ${ret}`;
       }
 
       case "tuple_type": {
-        const elements = node.namedChildren.map((c) =>
-          this.normalize(c, relevantTypes),
+        const elements = await Promise.all(
+          node.namedChildren.map((c) => this.normalize(c, relevantTypes)),
         );
         return `[${elements.join(", ")}]`;
       }
 
       case "union_type": {
-        const parts = node.namedChildren.map((c) =>
-          this.normalize(c, relevantTypes),
+        const parts = await Promise.all(
+          node.namedChildren.map((c) => this.normalize(c, relevantTypes)),
         );
         return parts.join(" | ");
       }
@@ -758,7 +764,9 @@ export class StaticContextService {
         if (!alias) return node.text;
 
         // Parse the alias's type span
-        const wrapped = `type __TMP = ${alias};`;
+        // relevantTypes の値は TypeSpanAndSourceFileAndAst のオブジェクトなので、
+        // 補間するのは typeSpan 文字列（オブジェクトそのものでは [object Object] になる）
+        const wrapped = `type __TMP = ${alias.typeSpan};`;
         const tree = await getAst("file.ts", wrapped);
         const valueNode = tree!.rootNode
           .descendantsOfType("type_alias_declaration")[0]

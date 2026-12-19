@@ -470,8 +470,9 @@ async function staticJump(ctx: {
 
     // Get the file's AST.
     // Getting this once helps us live-track the current node.
+    // getMostRecentAst は同期（Tree | null を返す）
     const tree =
-      await DocumentHistoryTracker.getInstance().getMostRecentAst(filepath);
+      DocumentHistoryTracker.getInstance().getMostRecentAst(filepath);
     // const tree = await getAst(filepath, fileContent);
     if (!tree) return null;
 

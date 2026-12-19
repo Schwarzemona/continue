@@ -87,7 +87,9 @@ export async function* chunkDocument({
       }),
     );
   }
-  for await (const chunk of chunkPromises) {
+  // chunkPromises は同期配列なので、各 Promise を明示的に await する
+  for (const chunkPromise of chunkPromises) {
+    const chunk = await chunkPromise;
     if (!chunk) {
       continue;
     }

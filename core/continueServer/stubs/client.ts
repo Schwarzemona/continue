@@ -32,7 +32,8 @@ export class ContinueServerClient implements IContinueServerClient {
   }
 
   public async getConfig(): Promise<{ configJson: string }> {
-    const userToken = await this.userToken;
+    // userToken は同期プロパティ（string | undefined）
+    const userToken = this.userToken;
     const response = await fetch(new URL("sync", this.url).href, {
       method: "GET",
       headers: {
@@ -70,7 +71,7 @@ export class ContinueServerClient implements IContinueServerClient {
       const response = await fetch(url, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${await this.userToken}`,
+          Authorization: `Bearer ${this.userToken}`,
         },
         body: JSON.stringify({
           keys,

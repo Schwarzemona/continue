@@ -182,15 +182,14 @@ describe("GeneratorReuseManager", () => {
     const generator = reuseManager.getGenerator(prefix, newGenerator, true);
 
     const output: string[] = [];
-    // expect().not.toThrow() は void を返す。しかし generator 側の error は内部で
-    // microtask を経て届くため、await の 1 tick を挟まないと onError の到達を待てない。
-    // await を外すと onErrorMock の呼出が 0 件になって失敗することを実測で確認済み。
-    // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
-    await expect(async () => {
+    // getGenerator は内部で error を握って onError に渡すため、反復は throw しない。
+    // 反復そのものを await することで、onError へ届くまでの microtask を待つ。
+    // （await を外すと onErrorMock の呼出が 0 件になって失敗することを実測で確認済み）
+    await (async () => {
       for await (const chunk of generator) {
         output.push(chunk);
       }
-    }).not.toThrow(); // getGenerator handles errors internally
+    })();
 
     expect(onErrorMock).toHaveBeenCalledWith(error);
     expect(output).toEqual([]);

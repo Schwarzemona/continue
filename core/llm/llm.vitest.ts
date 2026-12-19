@@ -3,6 +3,7 @@
 import * as dotenv from "dotenv";
 
 import type { AssistantChatMessage, CompletionOptions } from "..";
+import { stripImages } from "../util/messageContent";
 
 import Anthropic from "./llms/Anthropic";
 import Gemini from "./llms/Gemini";
@@ -67,7 +68,7 @@ function testLLM(
           [{ role: "user", content: "Hi" }],
           new AbortController().signal,
         )) {
-          total += chunk.content;
+          total += stripImages(chunk.content);
         }
 
         expect(total.length).toBeGreaterThan(0);

@@ -4,6 +4,7 @@ import type { ChatMessage, LLMOptions } from "..";
 
 import { allModelProviders } from "@continuedev/llm-info";
 import { BaseLLM } from ".";
+import { stripImages } from "../util/messageContent";
 import { DEFAULT_CONTEXT_LENGTH } from "./constants";
 import { LLMClasses } from "./llms";
 import { LLMLogger } from "./logger";
@@ -35,7 +36,7 @@ describe("BaseLLM", () => {
   describe("BaseLLM constructor", () => {
     it("should correctly initialize with given options", () => {
       const templatMessagesFunction = (messages: ChatMessage[]) => {
-        return messages[0]?.content.toString() ?? "";
+        return messages[0] ? stripImages(messages[0].content) : "";
       };
       const llmLogger = new LLMLogger();
       const options: LLMOptions = {

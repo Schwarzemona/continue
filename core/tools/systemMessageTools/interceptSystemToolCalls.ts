@@ -43,7 +43,8 @@ export async function* interceptSystemToolCalls(
 
       return result.value;
     } else {
-      for await (const message of result.value) {
+      // result.value は ChatMessage[] の同期配列
+      for (const message of result.value) {
         if (abortController.signal.aborted) {
           break;
         }

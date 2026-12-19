@@ -79,7 +79,8 @@ export async function* getReplacementWithLlm(
 
   const assistantPrompt = dedent``;
 
-  const completion = await llm.streamChat(
+  // streamChat は AsyncGenerator を返すため await は不要（await すると microtask が 1 増えるだけ）
+  const completion = llm.streamChat(
     [
       { role: "user", content: userPrompt },
       { role: "assistant", content: assistantPrompt },

@@ -413,7 +413,14 @@ export abstract class BaseLLM implements ILLM {
       } catch (e: any) {
         Logger.error(e, {
           context: "llm_fetch",
-          url: String(input),
+          // ログには実際の URL を残す。Request オブジェクトを素で文字列化すると
+          // [object Request] になる
+          url:
+            typeof input === "string"
+              ? input
+              : input instanceof URL
+                ? input.href
+                : input.url,
           method: init?.method || "GET",
           model: this.model,
           provider: this.providerName,

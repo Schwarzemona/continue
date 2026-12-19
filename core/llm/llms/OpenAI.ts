@@ -17,7 +17,7 @@ import type {
   LLMOptions,
   Tool,
 } from "../../index.js";
-import { renderChatMessage } from "../../util/messageContent.js";
+import { renderChatMessage, stripImages } from "../../util/messageContent.js";
 import { BaseLLM } from "../index.js";
 import type { LlmApiRequestType } from "../openaiTypeConverters.js";
 import {
@@ -397,7 +397,7 @@ class OpenAI extends BaseLLM {
       signal,
       options,
     )) {
-      completion += chunk.content;
+      completion += stripImages(chunk.content);
     }
 
     return completion;

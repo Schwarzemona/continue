@@ -386,14 +386,19 @@ const codegeexFimTemplate: AutocompleteTemplate = {
       [...snippets.map((snippet) => snippet.filepath), filepath],
       workspaceUris,
     );
+    // getShortestUniqueRelativeUriPaths の要素は { uri, uniquePath } のオブジェクト。
+    // 補間するのは uniquePath（オブジェクトそのものでは [object Object] になっていた）
     const baseTemplate = `###PATH:${
-      relativePaths[relativePaths.length - 1]
+      relativePaths[relativePaths.length - 1].uniquePath
     }\n###LANGUAGE:${language}\n###MODE:BLOCK\n<|code_suffix|>${suffix}<|code_prefix|>${prefix}<|code_middle|>`;
     if (snippets.length === 0) {
       return `<|user|>\n${baseTemplate}<|assistant|>\n`;
     }
     const references = `###REFERENCE:\n${snippets
-      .map((snippet, i) => `###PATH:${relativePaths[i]}\n${snippet.content}\n`)
+      .map(
+        (snippet, i) =>
+          `###PATH:${relativePaths[i].uniquePath}\n${snippet.content}\n`,
+      )
       .join("###REFERENCE:\n")}`;
     const prompt = `<|user|>\n${references}\n${baseTemplate}<|assistant|>\n`;
     return prompt;
