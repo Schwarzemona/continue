@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import ignore from "ignore";
 
 import path from "path";
@@ -242,7 +243,9 @@ export function isSecurityConcern(filePathOrUri: string) {
   let filepath = filePathOrUri;
   try {
     filepath = fileURLToPath(filePathOrUri);
-  } catch {}
+  } catch {
+    // file URL でない場合は元のパスをそのまま使う
+  }
   if (path.isAbsolute(filepath)) {
     const dir = path.dirname(filepath).split(/\/|\\/).at(-1) ?? "";
     const basename = path.basename(filepath);

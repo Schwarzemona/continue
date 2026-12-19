@@ -303,201 +303,61 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
 
     // For streaming output
     if (extras.onPartialOutput) {
-      try {
-        return await new Promise((resolve, reject) => {
-          let terminalOutput = "";
-          let timedOut = false;
-          let timeoutId: ReturnType<typeof setTimeout> | undefined;
-          let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
+      return new Promise((resolve, reject) => {
+        let terminalOutput = "";
+        let timedOut = false;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
+        let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
-          if (!waitForCompletion) {
-            const status = "コマンドはバックグラウンドで実行中……";
-            if (extras.onPartialOutput) {
-              extras.onPartialOutput({
-                toolCallId,
-                contextItems: [
-                  {
-                    name: "端末",
-                    description: "端末コマンド出力",
-                    content: "",
-                    status: status,
-                  },
-                ],
-              });
-            }
-          }
-
-          // Use spawn with color environment
-          const { shell, args } = getShellCommand(command);
-          const childProc = childProcess.spawn(shell, args, {
-            cwd,
-            env: getColorEnv(), // Add enhanced environment for colors
-          });
-
-          // Track this process for foreground cancellation
-          if (toolCallId && waitForCompletion) {
-            markProcessAsRunning(
+        if (!waitForCompletion) {
+          const status = "コマンドはバックグラウンドで実行中……";
+          if (extras.onPartialOutput) {
+            extras.onPartialOutput({
               toolCallId,
-              childProc,
-              extras.onPartialOutput,
-              terminalOutput,
-            );
-          }
-
-          // Check if the child process is still running.
-          // `childProc.killed` only indicates that kill() was called,
-          // not that the process has actually exited.
-          const isRunning = () =>
-            childProc.exitCode === null && childProc.signalCode === null;
-
-          // Set up timeout for waitForCompletion mode
-          if (waitForCompletion) {
-            timeoutId = setTimeout(() => {
-              if (isRunning()) {
-                timedOut = true;
-                terminalOutput += timeoutMsg;
-
-                // Update UI with timeout message
-                if (extras.onPartialOutput) {
-                  extras.onPartialOutput({
-                    toolCallId,
-                    contextItems: [
-                      {
-                        name: "端末",
-                        description: "端末コマンド出力",
-                        content: terminalOutput,
-                        status: "コマンドタイムアウト",
-                      },
-                    ],
-                  });
-                }
-
-                // Try graceful termination first, then escalate after grace period
-                killProcessTree(childProc, "SIGTERM");
-                sigkillTimeoutId = armKillEscalation(childProc, isRunning);
-              }
-            }, timeoutMs);
-          }
-
-          childProc.stdout?.on("data", (data) => {
-            // Skip if this process has been backgrounded
-            if (isProcessBackgrounded(toolCallId)) return;
-
-            const newOutput = getDecodedOutput(data);
-            terminalOutput += newOutput;
-
-            // Update the tracked output for potential cancellation notifications
-            if (toolCallId && waitForCompletion) {
-              updateProcessOutput(toolCallId, terminalOutput);
-            }
-
-            // Send partial output to UI
-            if (extras.onPartialOutput) {
-              const status = waitForCompletion
-                ? ""
-                : "コマンドはバックグラウンドで実行中……";
-              extras.onPartialOutput({
-                toolCallId,
-                contextItems: [
-                  {
-                    name: "端末",
-                    description: "端末コマンド出力",
-                    content: terminalOutput,
-                    status: status,
-                  },
-                ],
-              });
-            }
-          });
-
-          childProc.stderr?.on("data", (data) => {
-            // Skip if this process has been backgrounded
-            if (isProcessBackgrounded(toolCallId)) return;
-
-            const newOutput = getDecodedOutput(data);
-            terminalOutput += newOutput;
-
-            // Update the tracked output for potential cancellation notifications
-            if (toolCallId && waitForCompletion) {
-              updateProcessOutput(toolCallId, terminalOutput);
-            }
-
-            // Send partial output to UI, status is not required
-            if (extras.onPartialOutput) {
-              extras.onPartialOutput({
-                toolCallId,
-                contextItems: [
-                  {
-                    name: "端末",
-                    description: "端末コマンド出力",
-                    content: terminalOutput,
-                  },
-                ],
-              });
-            }
-          });
-
-          // If we don't need to wait for completion, resolve immediately
-          if (!waitForCompletion) {
-            const status = "コマンドはバックグラウンドで実行中……";
-            resolve([
-              {
-                name: "端末",
-                description: "端末コマンド出力",
-                content: terminalOutput,
-                status: status,
-              },
-            ]);
-          }
-
-          childProc.on("close", (code, signal) => {
-            // Clear timeout on normal completion
-            if (timeoutId) {
-              clearTimeout(timeoutId);
-            }
-
-            // Clear inner SIGKILL timeout if process exits before grace period
-            if (sigkillTimeoutId) {
-              clearTimeout(sigkillTimeoutId);
-            }
-
-            // Clean up process tracking
-            if (toolCallId) {
-              if (isProcessBackgrounded(toolCallId)) {
-                removeBackgroundedProcess(toolCallId);
-                return;
-              }
-              // Remove from foreground tracking if it was tracked
-              removeRunningProcess(toolCallId);
-            }
-
-            const completion = getCompletionStatus(
-              code,
-              signal,
-              timedOut,
-              childProc.killed || isStopRequested(childProc),
-              timeoutMs,
-            );
-            if (waitForCompletion) {
-              resolve([
+              contextItems: [
                 {
                   name: "端末",
                   description: "端末コマンド出力",
-                  content: filterOutput(
-                    terminalOutput,
-                    includeRegex,
-                    tailLines,
-                    maxOutputBytes,
-                  ),
-                  status: completion.status,
+                  content: "",
+                  status: status,
                 },
-              ]);
-            } else {
-              // Already resolved, just update the UI with final output
+              ],
+            });
+          }
+        }
+
+        // Use spawn with color environment
+        const { shell, args } = getShellCommand(command);
+        const childProc = childProcess.spawn(shell, args, {
+          cwd,
+          env: getColorEnv(), // Add enhanced environment for colors
+        });
+
+        // Track this process for foreground cancellation
+        if (toolCallId && waitForCompletion) {
+          markProcessAsRunning(
+            toolCallId,
+            childProc,
+            extras.onPartialOutput,
+            terminalOutput,
+          );
+        }
+
+        // Check if the child process is still running.
+        // `childProc.killed` only indicates that kill() was called,
+        // not that the process has actually exited.
+        const isRunning = () =>
+          childProc.exitCode === null && childProc.signalCode === null;
+
+        // Set up timeout for waitForCompletion mode
+        if (waitForCompletion) {
+          timeoutId = setTimeout(() => {
+            if (isRunning()) {
+              timedOut = true;
+              terminalOutput += timeoutMsg;
+
+              // Update UI with timeout message
               if (extras.onPartialOutput) {
-                const status = completion.succeeded
-                  ? "\nバックグラウンド処理完了"
-                  : `\nバックグラウンド処理が${completion.reason}`;
                 extras.onPartialOutput({
                   toolCallId,
                   contextItems: [
@@ -505,41 +365,177 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                       name: "端末",
                       description: "端末コマンド出力",
                       content: terminalOutput,
-                      status: status,
+                      status: "コマンドタイムアウト",
                     },
                   ],
                 });
               }
-            }
-          });
 
-          childProc.on("error", (error) => {
-            // Clear timeout on error
-            if (timeoutId) {
-              clearTimeout(timeoutId);
+              // Try graceful termination first, then escalate after grace period
+              killProcessTree(childProc, "SIGTERM");
+              sigkillTimeoutId = armKillEscalation(childProc, isRunning);
             }
+          }, timeoutMs);
+        }
 
-            // Clear SIGKILL timeout to prevent delayed kill after rejection
-            if (sigkillTimeoutId) {
-              clearTimeout(sigkillTimeoutId);
-            }
+        childProc.stdout?.on("data", (data) => {
+          // Skip if this process has been backgrounded
+          if (isProcessBackgrounded(toolCallId)) return;
 
-            // Clean up process tracking
-            if (toolCallId) {
-              if (isProcessBackgrounded(toolCallId)) {
-                removeBackgroundedProcess(toolCallId);
-                return;
-              }
-              // Remove from foreground tracking if it was tracked
-              removeRunningProcess(toolCallId);
-            }
+          const newOutput = getDecodedOutput(data);
+          terminalOutput += newOutput;
 
-            reject(error);
-          });
+          // Update the tracked output for potential cancellation notifications
+          if (toolCallId && waitForCompletion) {
+            updateProcessOutput(toolCallId, terminalOutput);
+          }
+
+          // Send partial output to UI
+          if (extras.onPartialOutput) {
+            const status = waitForCompletion
+              ? ""
+              : "コマンドはバックグラウンドで実行中……";
+            extras.onPartialOutput({
+              toolCallId,
+              contextItems: [
+                {
+                  name: "端末",
+                  description: "端末コマンド出力",
+                  content: terminalOutput,
+                  status: status,
+                },
+              ],
+            });
+          }
         });
-      } catch (error: any) {
-        throw error;
-      }
+
+        childProc.stderr?.on("data", (data) => {
+          // Skip if this process has been backgrounded
+          if (isProcessBackgrounded(toolCallId)) return;
+
+          const newOutput = getDecodedOutput(data);
+          terminalOutput += newOutput;
+
+          // Update the tracked output for potential cancellation notifications
+          if (toolCallId && waitForCompletion) {
+            updateProcessOutput(toolCallId, terminalOutput);
+          }
+
+          // Send partial output to UI, status is not required
+          if (extras.onPartialOutput) {
+            extras.onPartialOutput({
+              toolCallId,
+              contextItems: [
+                {
+                  name: "端末",
+                  description: "端末コマンド出力",
+                  content: terminalOutput,
+                },
+              ],
+            });
+          }
+        });
+
+        // If we don't need to wait for completion, resolve immediately
+        if (!waitForCompletion) {
+          const status = "コマンドはバックグラウンドで実行中……";
+          resolve([
+            {
+              name: "端末",
+              description: "端末コマンド出力",
+              content: terminalOutput,
+              status: status,
+            },
+          ]);
+        }
+
+        childProc.on("close", (code, signal) => {
+          // Clear timeout on normal completion
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+          }
+
+          // Clear inner SIGKILL timeout if process exits before grace period
+          if (sigkillTimeoutId) {
+            clearTimeout(sigkillTimeoutId);
+          }
+
+          // Clean up process tracking
+          if (toolCallId) {
+            if (isProcessBackgrounded(toolCallId)) {
+              removeBackgroundedProcess(toolCallId);
+              return;
+            }
+            // Remove from foreground tracking if it was tracked
+            removeRunningProcess(toolCallId);
+          }
+
+          const completion = getCompletionStatus(
+            code,
+            signal,
+            timedOut,
+            childProc.killed || isStopRequested(childProc),
+            timeoutMs,
+          );
+          if (waitForCompletion) {
+            resolve([
+              {
+                name: "端末",
+                description: "端末コマンド出力",
+                content: filterOutput(
+                  terminalOutput,
+                  includeRegex,
+                  tailLines,
+                  maxOutputBytes,
+                ),
+                status: completion.status,
+              },
+            ]);
+          } else {
+            // Already resolved, just update the UI with final output
+            if (extras.onPartialOutput) {
+              const status = completion.succeeded
+                ? "\nバックグラウンド処理完了"
+                : `\nバックグラウンド処理が${completion.reason}`;
+              extras.onPartialOutput({
+                toolCallId,
+                contextItems: [
+                  {
+                    name: "端末",
+                    description: "端末コマンド出力",
+                    content: terminalOutput,
+                    status: status,
+                  },
+                ],
+              });
+            }
+          }
+        });
+
+        childProc.on("error", (error) => {
+          // Clear timeout on error
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+          }
+
+          // Clear SIGKILL timeout to prevent delayed kill after rejection
+          if (sigkillTimeoutId) {
+            clearTimeout(sigkillTimeoutId);
+          }
+
+          // Clean up process tracking
+          if (toolCallId) {
+            if (isProcessBackgrounded(toolCallId)) {
+              removeBackgroundedProcess(toolCallId);
+              return;
+            }
+            // Remove from foreground tracking if it was tracked
+            removeRunningProcess(toolCallId);
+          }
+
+          reject(error);
+        });
+      });
     } else {
       // Fallback to non-streaming for older clients
       if (waitForCompletion) {

@@ -78,5 +78,8 @@ export async function updateIndexAndAwaitGenerator(
     "test-repo",
   );
 
-  while (!(await computeGenerator.next()).done) {}
+  // 生成器を最後まで消費する
+  while (!(await computeGenerator.next()).done) {
+    // noop
+  }
 }

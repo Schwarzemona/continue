@@ -91,13 +91,14 @@ const statusBarItemTooltip = (status: StatusBarStatus | undefined) => {
     case undefined:
     case StatusBarStatus.Disabled:
       return "クリックしてタブのオートコンプリートを有効にする";
-    case StatusBarStatus.Enabled:
+    case StatusBarStatus.Enabled: {
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
       const nextEditEnabled =
         config.get<boolean>(ContinueSettingKey.ENABLE_NEXT_EDIT) ?? false;
       return nextEditEnabled
         ? "次の編集候補が有効です"
         : "タブのオートコンプリートが有効です";
+    }
     case StatusBarStatus.Paused:
       return "タブのオートコンプリートは一時停止しています";
   }

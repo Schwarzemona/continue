@@ -29,7 +29,7 @@ export function handleToolCallBuffer(
 
   switch (lineIndex) {
     // The first line will be skipped (e.g. ```tool\n)
-    case 0:
+    case 0: {
       // non-standard start sequences will sometimes include stuff in the tool_name line
       const splitBuffer = line.split("\n");
       if (splitBuffer[0]) {
@@ -40,8 +40,9 @@ export function handleToolCallBuffer(
       }
 
       state.currentLineIndex = 1;
+    }
     // Tool name line - process once line 2 is reached
-    case 1:
+    case 1: {
       if (isNewLine) {
         const name = (line.split(/tool_?name:/i)[1] ?? "").trim();
         if (!name) {
@@ -50,6 +51,7 @@ export function handleToolCallBuffer(
         return createDelta(name, "", state.toolCallId);
       }
       return;
+    }
     default:
       if (state.isWithinArgStart) {
         if (isNewLine) {

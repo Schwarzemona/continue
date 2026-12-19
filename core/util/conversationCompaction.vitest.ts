@@ -100,6 +100,7 @@ describe("compactConversation abort handling", () => {
       AssistantChatMessage,
       PromptLog
     > {
+      yield* [];
       return EMPTY_LOG;
     });
 

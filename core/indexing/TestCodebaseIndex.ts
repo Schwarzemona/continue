@@ -50,6 +50,8 @@ export class TestCodebaseIndex implements CodebaseIndex {
     await markComplete(results.addTag, IndexResultType.AddTag);
     await markComplete(results.del, IndexResultType.Delete);
     await markComplete(results.removeTag, IndexResultType.RemoveTag);
+    // 進捗を yield しないテスト用 index
+    yield* [];
   }
 
   async getIndexedFilesForTags(tags: IndexTag[]): Promise<string[]> {

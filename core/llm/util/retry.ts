@@ -348,7 +348,9 @@ async function* createRetryableAsyncGenerator<T>(
     }
   } catch (error) {
     // If we encounter an error during iteration, we can retry by creating a new generator
+    // 再試行で新しい例外へ差し替えるため、例外引数そのものは再代入しない
     let lastError = error;
+    let currentError = error;
 
     for (
       let retryAttempt = attempt + 1;
@@ -356,8 +358,8 @@ async function* createRetryableAsyncGenerator<T>(
       retryAttempt++
     ) {
       // Check if we should retry this error
-      if (!config.shouldRetry(error, retryAttempt)) {
-        throw error;
+      if (!config.shouldRetry(currentError, retryAttempt)) {
+        throw currentError;
       }
 
       // Don't delay on the last attempt
@@ -371,10 +373,10 @@ async function* createRetryableAsyncGenerator<T>(
         config.baseDelay,
         config.maxDelay,
         config.jitterFactor,
-        error,
+        currentError,
       );
 
-      config.onRetry(error, retryAttempt, delay);
+      config.onRetry(currentError, retryAttempt, delay);
       await sleep(delay);
 
       try {
@@ -394,7 +396,7 @@ async function* createRetryableAsyncGenerator<T>(
         }
       } catch (retryError) {
         lastError = retryError;
-        error = retryError;
+        currentError = retryError;
       }
     }
 

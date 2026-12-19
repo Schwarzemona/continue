@@ -266,6 +266,8 @@ export class MockIdeMessenger implements IIdeMessenger {
     GeneratorYieldType<FromWebviewProtocol[T][1]>[],
     GeneratorReturnType<FromWebviewProtocol[T][1]> | undefined
   > {
+    // 何も yield しない空の async generator（mock のため応答を返さない）
+    yield* [];
     return undefined;
   }
 

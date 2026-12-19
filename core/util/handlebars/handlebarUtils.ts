@@ -50,30 +50,33 @@ export async function prepareTemplatedFilepaths(
 
   let letterIndex = 1;
 
-  for (const i in ast.body) {
-    const node = ast.body[i] as any;
+  for (const statement of ast.body) {
+    if (statement.type !== "MustacheStatement") {
+      continue;
+    }
+    // `Statement` は union ではなく `path` を持たないため、型述語で絞る。
+    // handlebars の AST は Literal にも `original` を持つが、型定義には無いので
+    // PathExpression として扱う（実行時の挙動は変更しない）。
+    const node = statement as hbs.AST.MustacheStatement;
+    const originalNodeVal = (node.path as hbs.AST.PathExpression).original;
+    if (originalNodeVal.toLowerCase() === "input") {
+      continue;
+    }
+    const isFilepath = !ctxProviderNames.includes(originalNodeVal);
 
-    if (node.type === "MustacheStatement") {
-      const originalNodeVal = node.path.original;
-      if (originalNodeVal.toLowerCase() === "input") {
-        continue;
-      }
-      const isFilepath = !ctxProviderNames.includes(originalNodeVal);
+    if (isFilepath) {
+      const letter = convertToLetter(letterIndex);
 
-      if (isFilepath) {
-        const letter = convertToLetter(letterIndex);
+      filepathLetters.set(letter, originalNodeVal);
 
-        filepathLetters.set(letter, originalNodeVal);
+      withLetterKeys = withLetterKeys.replace(
+        new RegExp(`{{\\s*${originalNodeVal}\\s*}}`),
+        `{{${letter}}}`,
+      );
 
-        withLetterKeys = withLetterKeys.replace(
-          new RegExp(`{{\\s*${originalNodeVal}\\s*}}`),
-          `{{${letter}}}`,
-        );
-
-        letterIndex++;
-      } else {
-        requiredContextProviders.add(originalNodeVal);
-      }
+      letterIndex++;
+    } else {
+      requiredContextProviders.add(originalNodeVal);
     }
   }
 

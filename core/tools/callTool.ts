@@ -102,7 +102,7 @@ async function callToolFromUri(
       return {
         contextItems: await callHttpTool(uri, args, extras),
       };
-    case "mcp:":
+    case "mcp:": {
       const decoded = decodeMCPToolUri(uri);
       if (!decoded) {
         throw new Error(`Invalid MCP tool URI: ${uri}`);
@@ -197,6 +197,7 @@ async function callToolFromUri(
         }
       });
       return { contextItems, mcpUiState };
+    }
     default:
       throw new Error(`Unsupported protocol: ${parsedUri?.protocol}`);
   }

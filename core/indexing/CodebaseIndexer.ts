@@ -294,12 +294,14 @@ export class CodebaseIndexer {
         continue;
       }
 
+      // 進捗イベントを消費するだけ（表示は index.update 側で行う）
       for await (const _ of index.update(
         tag,
         results,
         markComplete,
         repoName,
       )) {
+        // noop
       }
     }
   }

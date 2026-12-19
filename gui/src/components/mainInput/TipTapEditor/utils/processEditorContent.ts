@@ -35,7 +35,7 @@ function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
       switch (child.type) {
         case Text.name:
           return child.text;
-        case Mention.name:
+        case Mention.name: {
           const attrs = child.attrs as MentionAttrs;
           contextRequests.push({
             provider:
@@ -43,6 +43,7 @@ function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
             query: attrs.query,
           });
           return child.attrs?.renderInlineAs ?? child.attrs?.label;
+        }
 
         default:
           console.warn("Unexpected child type", child.type);
@@ -66,7 +67,7 @@ export function processEditorContent(editorState: JSONContent) {
       case PromptBlock.name:
         slashCommandName = resolvePromptBlock(p);
         break;
-      case Paragraph.name:
+      case Paragraph.name: {
         const [text, ctxItems] = resolveParagraph(p);
 
         contextRequests.push(...ctxItems);
@@ -80,7 +81,8 @@ export function processEditorContent(editorState: JSONContent) {
           }
         }
         break;
-      case CodeBlock.name:
+      }
+      case CodeBlock.name: {
         if (!p.attrs?.item) {
           console.warn("codeBlock has no item attribute");
           break;
@@ -107,6 +109,7 @@ export function processEditorContent(editorState: JSONContent) {
           parts.push({ type: "text", text: codeText });
         }
         break;
+      }
       case Image.name:
         parts.push({
           type: "imageUrl",

@@ -168,6 +168,9 @@ describe("GeneratorReuseManager", () => {
 
   test("calls onError when generator throws an error", async () => {
     const error = new Error("Generator error");
+    // 即座に throw する generator は yield を持てない。
+    // `yield* []` を足すと throw のタイミングがずれ onError が呼ばれなくなるため例外化する。
+    // eslint-disable-next-line require-yield
     const mockGenerator = async function* () {
       throw error;
     };

@@ -425,7 +425,7 @@ export class CodeRenderer {
       //     options,
       //   );
       //   return `data:image/png;base64,${pngBuffer.data.toString("base64")}`;
-      case "svg":
+      case "svg": {
         const svgBuffer = await this.convertToSVG(
           code,
           language,
@@ -435,6 +435,7 @@ export class CodeRenderer {
           newDiffChars,
         );
         return `data:image/svg+xml;base64,${svgBuffer.toString("base64")}`;
+      }
     }
   }
 }

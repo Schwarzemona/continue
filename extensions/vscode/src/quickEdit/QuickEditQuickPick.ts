@@ -400,7 +400,7 @@ export class QuickEdit {
           ];
           break;
 
-        case QuickEdit.hasFileSearchQueryRegex.test(value):
+        case QuickEdit.hasFileSearchQueryRegex.test(value): {
           const lastAtIndex = value.lastIndexOf(FILE_SEARCH_CHAR);
 
           // The search query is the last instance of the
@@ -421,6 +421,7 @@ export class QuickEdit {
           }
 
           break;
+        }
 
         default:
           // The user does not have a file search in progress,
@@ -488,12 +489,13 @@ export class QuickEdit {
 
     let prompt: string | undefined;
     switch (selectedLabel) {
-      case QuickEditInitialItemLabels.History:
+      case QuickEditInitialItemLabels.History: {
         const historyVal = await getHistoryQuickPickVal(this.context);
         prompt = historyVal ?? "";
         break;
+      }
 
-      case QuickEditInitialItemLabels.ContextProviders:
+      case QuickEditInitialItemLabels.ContextProviders: {
         const contextProviderVal = await getContextProviderQuickPickVal(
           config,
           this.ide,
@@ -504,6 +506,7 @@ export class QuickEdit {
         void this.initiateNewQuickPick(editor, params);
 
         break;
+      }
 
       case QuickEditInitialItemLabels.Submit:
         if (selectedValue) {

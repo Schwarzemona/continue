@@ -43,12 +43,7 @@ import type {
   RangeInFile,
   ToolCall,
 } from ".";
-import {
-  type ContextItem,
-  type ContextProviderName,
-  type IContextProvider,
-  type IDE,
-} from ".";
+import { type ContextItem, type IContextProvider, type IDE } from ".";
 
 import type { ConfigYaml } from "@continuedev/config-yaml";
 import { getDiffFn, GitDiffCache } from "./autocomplete/snippets/gitDiffCache";
@@ -384,15 +379,11 @@ export class Core {
     });
 
     on("config/addGlobalRule", async (msg) => {
-      try {
-        await createNewGlobalRuleFile(this.ide, msg.data?.baseFilename);
-        walkDirCache.invalidate();
-        await this.configHandler.reloadConfig(
-          "Global rule created (config/addGlobalRule message)",
-        );
-      } catch (error) {
-        throw error;
-      }
+      await createNewGlobalRuleFile(this.ide, msg.data?.baseFilename);
+      walkDirCache.invalidate();
+      await this.configHandler.reloadConfig(
+        "Global rule created (config/addGlobalRule message)",
+      );
     });
 
     on("config/deleteRule", async (msg) => {
@@ -1011,8 +1002,11 @@ export class Core {
       }
     });
     on("indexing/setPaused", async (msg) => {
+      // docs 索引の一時停止は未対応のため、コード索引のみ扱う
       if (msg.data.type === "docs") {
+        return;
       }
+      this.codeBaseIndexer.paused = msg.data.paused;
     });
     on("docs/initStatuses", async (msg) => {
       void this.docsService.initStatuses();

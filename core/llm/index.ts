@@ -479,6 +479,8 @@ export abstract class BaseLLM implements ILLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<string, PromptLog> {
+    // 未実装のプロバイダでは生成器を返さず例外にする
+    yield* [];
     throw new Error("Not implemented");
   }
 
@@ -1326,6 +1328,8 @@ export abstract class BaseLLM implements ILLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<string> {
+    // 未実装のプロバイダでは生成器を返さず例外にする
+    yield* [];
     throw new Error("Not implemented");
   }
 

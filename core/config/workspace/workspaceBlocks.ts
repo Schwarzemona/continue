@@ -186,27 +186,23 @@ export async function createNewGlobalRuleFile(
   ide: IDE,
   baseFilename?: string,
 ): Promise<void> {
-  try {
-    const globalDir = localPathToUri(getContinueGlobalPath());
+  const globalDir = localPathToUri(getContinueGlobalPath());
 
-    // Create the rules subdirectory within the global directory
-    const rulesDir = joinPathsToUri(globalDir, "rules");
+  // Create the rules subdirectory within the global directory
+  const rulesDir = joinPathsToUri(globalDir, "rules");
 
-    const fileUri = await findAvailableFilename(
-      rulesDir,
-      "rules",
-      ide.fileExists.bind(ide),
-      undefined,
-      true, // isGlobal = true for global rules
-      baseFilename,
-    );
+  const fileUri = await findAvailableFilename(
+    rulesDir,
+    "rules",
+    ide.fileExists.bind(ide),
+    undefined,
+    true, // isGlobal = true for global rules
+    baseFilename,
+  );
 
-    const fileContent = getFileContent("rules");
+  const fileContent = getFileContent("rules");
 
-    await ide.writeFile(fileUri, fileContent);
+  await ide.writeFile(fileUri, fileContent);
 
-    await ide.openFile(fileUri);
-  } catch (error) {
-    throw error;
-  }
+  await ide.openFile(fileUri);
 }

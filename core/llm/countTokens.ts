@@ -549,7 +549,9 @@ function compileChatMessages({
 async function cleanupAsyncEncoders(): Promise<void> {
   try {
     await llamaAsyncEncoder.close();
-  } catch (e) {}
+  } catch (e) {
+    // encoder が未初期化でも終了処理を止めない
+  }
 }
 
 export {

@@ -368,7 +368,6 @@ export class LLMLogFormatter {
         if (item.toolNames?.length) {
           this.logLines(item, "Tools: " + item.toolNames.join(", "));
         }
-        const lastMessage = null;
         for (const message of item.messages) {
           this.logMessage(item, message, true);
         }

@@ -303,6 +303,7 @@ core/indexing/docs/crawlers/GitHubCrawler.ts
 core/indexing/docs/DocsService.ts
 core/indexing/docs/migrations.ts
 core/indexing/FullTextSearchCodebaseIndex.ts
+core/indexing/ignore.ts
 core/indexing/LanceDbIndex.test.skip.ts
 core/indexing/LanceDbIndex.ts
 core/indexing/refreshIndex.ts
@@ -473,6 +474,7 @@ core/tools/systemMessageTools/toolCodeblocks/parseSystemToolCall.vitest.ts
 core/tools/systemMessageTools/types.ts
 core/tsconfig.json
 core/tsconfig.npm.json
+core/util/ca.ts
 core/util/chatDescriber.ts
 core/util/conversationCompaction.ts
 core/util/filesystem.ts

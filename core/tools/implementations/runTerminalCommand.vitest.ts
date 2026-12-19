@@ -534,7 +534,7 @@ describe("runTerminalCommandImpl", () => {
       expect(result[0].content).toContain("unique-tail-end");
       expect(result[0].content).toContain("先頭を切り捨て");
       const originalBytes = Buffer.byteLength(
-        "head".repeat(200) + "\n" + "unique-tail-end" + "\n",
+        "head".repeat(200) + "\nunique-tail-end\n",
         "utf8",
       );
       expect(Buffer.byteLength(result[0].content, "utf8")).toBeLessThan(

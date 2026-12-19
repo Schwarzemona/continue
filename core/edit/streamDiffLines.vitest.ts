@@ -75,6 +75,7 @@ describe("addIndentation", () => {
 
   test("should propagate errors from the source generator", async () => {
     async function* errorGenerator(): AsyncGenerator<DiffLine> {
+      yield* [];
       throw new Error("Test error");
     }
     const indentation = "  ";

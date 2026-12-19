@@ -166,7 +166,7 @@ class Anthropic extends BaseLLM {
         ];
       case "user":
         return this.convertMessageContentToBlocks(message.content);
-      case "thinking":
+      case "thinking": {
         if (message.redactedThinking) {
           return [
             {
@@ -200,7 +200,8 @@ class Anthropic extends BaseLLM {
           thinking: part.text,
           signature,
         }));
-      case "assistant":
+      }
+      case "assistant": {
         const blocks: ContentBlockParam[] = this.convertMessageContentToBlocks(
           message.content,
         );
@@ -213,6 +214,7 @@ class Anthropic extends BaseLLM {
           }
         }
         return blocks;
+      }
       // system, etc.
       default:
         return [];
@@ -320,7 +322,7 @@ class Anthropic extends BaseLLM {
       // https://docs.anthropic.com/en/api/messages-streaming#event-types
       const rawEvent = event as RawMessageStreamEvent;
       switch (event.type) {
-        case "message_start":
+        case "message_start": {
           // Capture initial usage information
           const startEvent = rawEvent as RawMessageStartEvent;
           usage.promptTokens = startEvent.message.usage.input_tokens;
@@ -329,14 +331,16 @@ class Anthropic extends BaseLLM {
           usage.promptTokensDetails!.cacheWriteTokens =
             startEvent.message.usage.cache_creation_input_tokens ?? undefined;
           break;
-        case "message_delta":
+        }
+        case "message_delta": {
           // Update usage information during streaming
           const deltaEvent = rawEvent as RawMessageDeltaEvent;
           if (deltaEvent.usage) {
             usage.completionTokens = deltaEvent.usage.output_tokens;
           }
           break;
-        case "content_block_start":
+        }
+        case "content_block_start": {
           const blockStartEvent = rawEvent as RawContentBlockStartEvent;
           if (blockStartEvent.content_block.type === "tool_use") {
             lastToolUseId = blockStartEvent.content_block.id;
@@ -351,7 +355,8 @@ class Anthropic extends BaseLLM {
             };
           }
           break;
-        case "content_block_delta":
+        }
+        case "content_block_delta": {
           // https://docs.anthropic.com/en/api/messages-streaming#delta-types
           const blockDeltaEvent = rawEvent as RawContentBlockDeltaEvent;
           switch (blockDeltaEvent.delta.type) {
@@ -392,6 +397,7 @@ class Anthropic extends BaseLLM {
               break;
           }
           break;
+        }
         case "content_block_stop":
           lastToolUseId = undefined;
           lastToolUseName = undefined;

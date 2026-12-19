@@ -102,7 +102,6 @@ LIMIT ${sampleRows}`);
       return contextItems;
     } catch (error) {
       throw new Error(`PostgreSQLデータベースのクエリに失敗しました: ${error}`);
-    } finally {
     }
   }
 

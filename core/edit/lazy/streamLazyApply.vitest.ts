@@ -125,7 +125,7 @@ class MockEmptyLLM {
 
   async *streamChat(messages: any[], signal?: AbortSignal) {
     // Empty response
-    return;
+    yield* [];
   }
 }
 

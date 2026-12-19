@@ -73,6 +73,7 @@ export async function runLlmTest(testCase: LlmTestCase) {
   if (mockStream) {
     // Consume the stream to ensure it's processed correctly
     for await (const _ of result) {
+      // noop
     }
   }
 

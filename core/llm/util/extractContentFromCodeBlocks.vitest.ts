@@ -58,8 +58,7 @@ describe("extractContentFromCodeBlock", () => {
       "}\n" +
       "```";
 
-    const expected =
-      "function example() {\n" + "  const x = 1;\n" + "  return x + 2;\n" + "}";
+    const expected = "function example() {\n  const x = 1;\n  return x + 2;\n}";
 
     expect(extractContentFromCodeBlock(content, "src/multi-line.ts")).toBe(
       expected,

@@ -69,7 +69,7 @@ export async function renderSlashCommandPrompt(
         text: `/${command.name}${command.prompt ? " " + command.prompt : ""}${userInput ? " " + userInput : ""}`,
       });
       break;
-    case "mcp-prompt":
+    case "mcp-prompt": {
       const renderedMcpPrompt = await renderMcpPrompt(
         command,
         ideMessenger,
@@ -80,10 +80,11 @@ export async function renderSlashCommandPrompt(
         text: renderedMcpPrompt,
       });
       break;
+    }
     case "prompt-file-v1":
     case "prompt-file-v2":
     case "yaml-prompt-block":
-    case "invokable-rule":
+    case "invokable-rule": {
       if (!command.prompt) {
         console.warn(`Invalid/empty prompt from slash command ${command.name}`);
         break;
@@ -120,8 +121,9 @@ export async function renderSlashCommandPrompt(
       }
 
       break;
+    }
     case "built-in":
-    case "json-custom-command":
+    case "json-custom-command": {
       if (!command.prompt) {
         console.warn(`Slash command ${command.name} is missing prompt`);
         break;
@@ -140,6 +142,7 @@ export async function renderSlashCommandPrompt(
           `Invalid/empty prompt + input from slash command ${command.name}`,
         );
       }
+    }
     default:
       break;
   }

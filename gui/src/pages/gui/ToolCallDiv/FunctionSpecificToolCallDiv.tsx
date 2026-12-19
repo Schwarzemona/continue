@@ -36,7 +36,7 @@ function FunctionSpecificToolCallDiv({
           historyIndex={historyIndex}
         />
       );
-    case BuiltInToolNames.SingleFindAndReplace:
+    case BuiltInToolNames.SingleFindAndReplace: {
       const edits: EditOperation[] = [
         {
           old_string: processedArgs?.old_string ?? args?.old_string ?? "",
@@ -55,6 +55,7 @@ function FunctionSpecificToolCallDiv({
           historyIndex={historyIndex}
         />
       );
+    }
     case BuiltInToolNames.MultiEdit:
       return (
         <FindAndReplaceDisplay

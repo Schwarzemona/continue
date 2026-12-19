@@ -460,12 +460,14 @@ export async function getComputeDeleteAddRemove(
         removeTag: [],
       };
       results[resultType] = items;
+      // global cache への反映のみ行い、進捗は上位へ伝播させない
       for await (const _ of globalCacheIndex.update(
         tag,
         results,
         async () => {},
         repoName,
       )) {
+        // noop
       }
     },
   ];

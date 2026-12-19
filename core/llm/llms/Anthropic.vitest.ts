@@ -84,7 +84,9 @@ async function executeLlmMethod(
 
   const result = await (llm as any)[methodToTest](...params);
   if (result?.next) {
+    // 生成器を最後まで消費してリクエストを検証させる
     for await (const _ of result) {
+      // noop
     }
   }
 }

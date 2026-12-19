@@ -3,7 +3,7 @@ import { createHash } from "crypto";
 
 import { LRUCache } from "lru-cache";
 // web-tree-sitter 0.27 exports named members and renames `SyntaxNode` to `Node`.
-import type { Node as SyntaxNode, Point, Query } from "web-tree-sitter";
+import type { Point, Query, Node as SyntaxNode } from "web-tree-sitter";
 
 import type { IDE } from "../../..";
 import type { LanguageName } from "../../../util/treeSitter";
@@ -99,17 +99,13 @@ export class RootPathContextService {
 
     const queries = query.matches(node).map(async (match) => {
       for (const item of match.captures) {
-        try {
-          const endPosition = item.node.endPosition;
-          const newSnippets = await this.getSnippets(
-            filepath,
-            endPosition,
-            language,
-          );
-          snippets.push(...newSnippets);
-        } catch (e) {
-          throw e;
-        }
+        const endPosition = item.node.endPosition;
+        const newSnippets = await this.getSnippets(
+          filepath,
+          endPosition,
+          language,
+        );
+        snippets.push(...newSnippets);
       }
     });
 
