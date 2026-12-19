@@ -49,6 +49,8 @@ export default defineConfig(
       "no-useless-escape": "error",
       "@typescript-eslint/no-confusing-void-expression": "error",
       "@typescript-eslint/prefer-function-type": "error",
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/no-base-to-string": "error",
     },
   },
   {

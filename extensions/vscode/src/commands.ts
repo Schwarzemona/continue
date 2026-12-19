@@ -412,7 +412,7 @@ const getCommandsMap: (
         // ToCoreProtocol["history/share"][1] は void と宣言されているため、await の対象が
         // void 式に見える。実際には messenger.invoke が Promise を返すので await は必須であり、
         // 型側を直すのは protocol の戻り値型を整理する別の作業を要する。
-        // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
+        // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression, @typescript-eslint/await-thenable
         await core.invoke("history/share", {
           id: sessionId,
           outputDir: destinationFolder[0].fsPath,

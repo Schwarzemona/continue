@@ -37,7 +37,9 @@ export async function getContextProvidersString(
         );
 
         if (!provider || !config.selectedModelByRole.chat) {
-          return [];
+          // Promise.all の要素を Promise へ揃える（getContextItems を呼ばない
+          // 分岐が素の配列を返すと non-thenable になる）
+          return Promise.resolve([]);
         }
 
         return provider.getContextItems("", {
