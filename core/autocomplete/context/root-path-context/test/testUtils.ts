@@ -40,9 +40,8 @@ export async function testRootPathContext(
   const service = new RootPathContextService(importDefinitionsService, ide);
 
   const getSnippetsMock = vi
-    // @ts-ignore
     .spyOn(service, "getSnippets")
-    // @ts-ignore
+    // @ts-expect-error: mock implementation type mismatch
     .mockImplementation((_filePath, _endPosition) => {
       return [];
     });

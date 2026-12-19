@@ -39,7 +39,6 @@ class DatabaseContextProvider extends BaseContextProvider {
 
     for (const connection of connections) {
       if (connection.name === connectionName) {
-        // @ts-ignore (incorrect typings on module's declaration file)
         const adapter = getDatabaseAdapter(
           connection.connection_type,
           connection.connection,
@@ -94,7 +93,6 @@ class DatabaseContextProvider extends BaseContextProvider {
     }
 
     for (const connection of connections) {
-      // @ts-ignore (incorrect typings on module's declaration file)
       const adapter = getDatabaseAdapter(
         connection.connection_type,
         connection.connection,

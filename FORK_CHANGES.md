@@ -174,6 +174,7 @@ core/commands/slash/ruleBlockSlashCommand.vitest.ts
 core/commands/util.ts
 core/commands/util.vitest.ts
 core/config/ConfigHandler.ts
+core/config/ConfigHandler.vitest.ts
 core/config/createNewAssistantFile.ts
 core/config/default.ts
 core/config/getWorkspaceContinueRuleDotFiles.ts
@@ -400,6 +401,7 @@ core/protocol/messenger/reverseMessageIde.ts
 core/protocol/passThrough.ts
 core/protocol/util.ts
 core/protocol/webview.ts
+core/test/vitest.setup.ts
 core/tools/applyToolOverrides.ts
 core/tools/applyToolOverrides.vitest.ts
 core/tools/builtIn.ts
@@ -646,6 +648,7 @@ gui/src/components/dialogs/ConfirmationDialog.test.tsx
 gui/src/components/dialogs/ConfirmationDialog.tsx
 gui/src/components/dialogs/index.tsx
 gui/src/components/DropdownButton.tsx
+gui/src/components/FileIcon.tsx
 gui/src/components/find/FindWidget.tsx
 gui/src/components/find/findWidgetSearch.ts
 gui/src/components/find/useDebounce.ts

@@ -2,7 +2,6 @@
 import type { IDE } from "core";
 import { walkDirs } from "core/indexing/walkDir";
 import { deduplicateArray, splitCamelCaseAndNonAlphaNumeric } from "core/util";
-// @ts-ignore
 import MiniSearch from "minisearch";
 import * as vscode from "vscode";
 

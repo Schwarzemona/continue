@@ -23,7 +23,7 @@ async function isDisabledForFile(
       workspaceDirs,
     );
 
-    // @ts-ignore
+    // @ts-expect-error: ignore.default() has incorrect typings
     const pattern = ignore.default().add(disableInFiles);
     if (pattern.ignores(relativePathOrBasename)) {
       return true;

@@ -221,7 +221,7 @@ describe("JumpManager", () => {
     if (vscode.window.activeTextEditor?.document.lineAt) {
       vi.mocked(
         vscode.window.activeTextEditor.document.lineAt,
-        // @ts-ignore
+        // @ts-expect-error: mock implementation type mismatch
       ).mockImplementation((line: number) =>
         createMockTextLine("Sample line text", line),
       );

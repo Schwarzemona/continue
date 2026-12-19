@@ -445,7 +445,6 @@ describe("NextEditWindowManager", () => {
       const contextValues: boolean[] = [];
       executeCommand.mockImplementation((cmd, key, value) => {
         if (cmd === "setContext") {
-          //@ts-ignore
           contextValues.push(value);
         }
         return Promise.resolve(undefined);
@@ -476,7 +475,6 @@ describe("NextEditWindowManager", () => {
       const contextCalls: boolean[] = [];
       executeCommand.mockImplementation((cmd, key, value) => {
         if (cmd === "setContext" && key === "nextEditWindowActive") {
-          //@ts-ignore
           contextCalls.push(value);
         }
         return Promise.resolve();
@@ -507,7 +505,6 @@ describe("NextEditWindowManager", () => {
       const contextCalls: boolean[] = [];
       executeCommand.mockImplementation((cmd, key, value) => {
         if (cmd === "setContext" && key === "nextEditWindowActive") {
-          //@ts-ignore
           contextCalls.push(value);
         }
         return Promise.resolve();
@@ -546,7 +543,6 @@ describe("NextEditWindowManager", () => {
       const contextCalls: boolean[] = [];
       executeCommand.mockImplementation((cmd, key, value) => {
         if (cmd === "setContext" && key === "nextEditWindowActive") {
-          //@ts-ignore
           contextCalls.push(value);
           // Add small delay to simulate real async behavior
           return new Promise((resolve) => setTimeout(resolve, 5));
@@ -822,11 +818,10 @@ describe("NextEditWindowManager", () => {
       const acceptCall = registerCalls.find(
         (call) => call[0] === ACCEPT_NEXT_EDIT_SUGGESTION_COMMAND,
       );
-      //@ts-ignore
+      //@ts-expect-error: mock call args type mismatch
       const acceptCallback = acceptCall[1];
 
       // Call accept
-      //@ts-ignore
       await acceptCallback();
 
       // Should have called edit
@@ -845,11 +840,10 @@ describe("NextEditWindowManager", () => {
       const acceptCall = registerCalls.find(
         (call) => call[0] === ACCEPT_NEXT_EDIT_SUGGESTION_COMMAND,
       );
-      //@ts-ignore
+      //@ts-expect-error: mock call args type mismatch
       const acceptCallback = acceptCall[1];
 
       // Call accept without showing window
-      //@ts-ignore
       await acceptCallback();
 
       // Should not have called edit
@@ -875,11 +869,10 @@ describe("NextEditWindowManager", () => {
       const hideCall = registerCalls.find(
         (call) => call[0] === HIDE_NEXT_EDIT_SUGGESTION_COMMAND,
       );
-      //@ts-ignore
+      //@ts-expect-error: mock call args type mismatch
       const hideCallback = hideCall[1];
 
       // Call hide
-      //@ts-ignore
       await hideCallback();
 
       // Should have cleared everything
@@ -936,7 +929,6 @@ describe("NextEditWindowManager", () => {
       const changeCallback = onDidChange.mock.calls[0][0];
 
       // Simulate theme change
-      //@ts-ignore
       await changeCallback({
         affectsConfiguration: (key: string) => key === "workbench.colorTheme",
       });
@@ -960,7 +952,6 @@ describe("NextEditWindowManager", () => {
         get: (key: string) => (key === "fontSize" ? 16 : "monospace"),
       });
 
-      //@ts-ignore
       await changeCallback({
         affectsConfiguration: (key: string) => key === "editor.fontSize",
       });

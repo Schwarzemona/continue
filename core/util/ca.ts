@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { globalAgent } from "https";
 
-// @ts-ignore
 import { systemCertsAsync } from "system-ca";
 
 export async function setupCa() {

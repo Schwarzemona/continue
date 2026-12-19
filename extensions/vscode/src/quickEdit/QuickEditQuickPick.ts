@@ -10,9 +10,6 @@ import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 import { getContextProviderQuickPickVal } from "./ContextProvidersQuickPick";
 import { appendToHistory, getHistoryQuickPickVal } from "./HistoryQuickPick";
 
-// @ts-ignore - error finding typings
-// @ts-ignore
-
 /**
  * Used to track what action to take after a user interacts
  * with the initial Quick Pick

@@ -1,4 +1,4 @@
-// @ts-ignore
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import DOMPurify from "dompurify";
 import { useMemo } from "react";
 import { themeIcons } from "seti-file-icons";

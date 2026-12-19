@@ -52,6 +52,15 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-enum-comparison": "error",
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-empty-function": "error",
+      // @ts-ignore / @ts-nocheck を禁止し、@ts-expect-error には理由コメントを必須とする
+      // （allowWithDescription: true）。理由のない @ts-expect-error も違反として検出する。
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        {
+          "ts-expect-error": "allow-with-description",
+          minimumDescriptionLength: 3,
+        },
+      ],
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",
@@ -103,6 +112,34 @@ export default defineConfig(
       // union の他の構成型を打ち消すため、no-redundant-type-constituents は
       // フィクスチャの意図と合わない。
       "@typescript-eslint/no-redundant-type-constituents": "off",
+      // 索引テスト用フィクスチャはファイル先頭の @ts-nocheck で意図的に型チェックを
+      // 抑制している。ban-ts-comment はこの @ts-nocheck を禁止するため off。
+      "@typescript-eslint/ban-ts-comment": "off",
+    },
+  },
+  {
+    files: ["llm/countTokens.vitest.ts"],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // 自動生成テスト。compileChatMessages の API 乖離（引数・戻り値型）と
+      // extractToolSequence 戻り値の ChatMessage union（toolCallId 非共有）により、
+      // ファイル先頭の @ts-nocheck で意図的に型チェックを抑制する。
+      "@typescript-eslint/ban-ts-comment": "off",
+    },
+  },
+  {
+    files: ["llm/llms/TransformersJsEmbeddingsProvider.ts"],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // vendored transformers.js の import は core の tsconfig (allowJs: true) では
+      // any として解決されるが、gui の tsconfig (allowJs: false) では TS7016 になる。
+      // @ts-expect-error は core で Unused・gui で必須となり tsconfig 差異で両立できないため、
+      // @ts-ignore を残して off する。
+      "@typescript-eslint/ban-ts-comment": "off",
     },
   },
   {

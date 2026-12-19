@@ -80,6 +80,15 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-enum-comparison": "error",
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-empty-function": "error",
+      // @ts-ignore / @ts-nocheck を禁止し、@ts-expect-error には理由コメントを必須とする
+      // （allowWithDescription: true）。理由のない @ts-expect-error も違反として検出する。
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        {
+          "ts-expect-error": "allow-with-description",
+          minimumDescriptionLength: 3,
+        },
+      ],
       "no-barrel-files/no-barrel-files": "error",
     },
   },

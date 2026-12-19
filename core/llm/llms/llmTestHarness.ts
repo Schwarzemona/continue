@@ -57,17 +57,16 @@ export async function runLlmTest(testCase: LlmTestCase) {
     );
   }
 
-  // @ts-ignore
+  // @ts-expect-error: dynamic member access on LLM
   llm.fetch = mockFetch;
 
-  // @ts-ignore
   if (typeof llm[methodToTest] !== "function") {
     throw new Error(
       `Method ${String(methodToTest)} does not exist on the LLM instance.`,
     );
   }
 
-  // @ts-ignore
+  // @ts-expect-error: dynamic member access on LLM
   const result = await llm[methodToTest](...params);
 
   if (mockStream) {

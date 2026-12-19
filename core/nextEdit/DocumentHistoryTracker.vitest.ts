@@ -24,14 +24,12 @@ describe("DocumentHistoryTracker", () => {
 
   beforeEach(() => {
     // Reset singleton instance for each test
-    // @ts-ignore - accessing private static property for testing
+    // @ts-expect-error - accessing private static property for testing
     DocumentHistoryTracker.instance = null;
     tracker = DocumentHistoryTracker.getInstance();
 
     // Create mock ASTs
-    //@ts-ignore
     mockAst1 = new Tree();
-    //@ts-ignore
     mockAst2 = new Tree();
   });
 
@@ -114,7 +112,7 @@ describe("DocumentHistoryTracker", () => {
       // So we'll mock an empty array situation
       tracker.addDocument(testDocPath, testContent1, mockAst1);
 
-      // @ts-ignore - accessing private property for testing
+      // @ts-expect-error - accessing private property for testing
       tracker.documentAstMap.set(testDocPath, []);
 
       // Spy on console.error
@@ -166,7 +164,7 @@ describe("DocumentHistoryTracker", () => {
     it("should return null if the document has no history", () => {
       tracker.addDocument(testDocPath, testContent1, mockAst1);
 
-      // @ts-ignore - accessing private property for testing
+      // @ts-expect-error - accessing private property for testing
       tracker.documentContentHistoryMap.set(testDocPath, []);
 
       // Spy on console.error

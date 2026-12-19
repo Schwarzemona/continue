@@ -1,4 +1,4 @@
-// @ts-ignore
+// @ts-expect-error: adf-to-md has no type declarations
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import adf2md from "adf-to-md";
 

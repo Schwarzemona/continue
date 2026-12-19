@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// @ts-ignore no typings available
+// @ts-expect-error: no typings available
 import { diff as myersDiff } from "myers-diff";
 import type { DiffLine } from "../..";
 import { myersDiff as continueMyersDiff } from "../../diff/myers";

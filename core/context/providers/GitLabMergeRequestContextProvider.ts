@@ -289,7 +289,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
           content += `GitLab リクエストエラー ${ex.request}`;
         }
       } else {
-        // @ts-ignore
+        // @ts-expect-error: ex is unknown
         content += `不明なエラー: ${ex.message ?? JSON.stringify(ex)}`;
       }
 

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "node:fs";
 import path from "node:path";
 
@@ -28,12 +29,9 @@ describe.skip("Test the ConfigHandler and E2E config loading", () => {
 }`;
     fs.writeFileSync(getConfigTsPath(), configTs);
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    const config = await testConfigHandler.reloadConfig("test");
-    /**
-     * @ts-ignore is applied because this test is skipped
-     */
-    // @ts-ignore
-    expect(config.systemMessage).toBe("SYSTEM");
+    const { config } = await testConfigHandler.reloadConfig("test");
+    // @ts-expect-error: ContinueConfig (index.d.ts) has no systemMessage (removed in favor of rules)
+    expect(config?.systemMessage).toBe("SYSTEM");
   });
 
   test("should acknowledge override from .continuerc.json", async () => {
@@ -41,11 +39,8 @@ describe.skip("Test the ConfigHandler and E2E config loading", () => {
       path.join(TEST_DIR, ".continuerc.json"),
       JSON.stringify({ systemMessage: "SYSTEM2" }),
     );
-    const config = await testConfigHandler.reloadConfig("test");
-    /**
-     * @ts-ignore is applied because this test is skipped
-     */
-    // @ts-ignore
-    expect(config.systemMessage).toBe("SYSTEM2");
+    const { config } = await testConfigHandler.reloadConfig("test");
+    // @ts-expect-error: ContinueConfig (index.d.ts) has no systemMessage (removed in favor of rules)
+    expect(config?.systemMessage).toBe("SYSTEM2");
   });
 });

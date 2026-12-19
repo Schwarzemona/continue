@@ -4,7 +4,7 @@ import { URL } from "node:url";
 
 import type { Handler, HTTPResponse, Page } from "puppeteer";
 
-// @ts-ignore
+// @ts-expect-error: puppeteer-chromium-resolver has no type declarations
 // @prettier-ignore
 import PCR from "puppeteer-chromium-resolver";
 

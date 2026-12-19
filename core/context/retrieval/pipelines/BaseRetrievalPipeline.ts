@@ -1,4 +1,4 @@
-// @ts-ignore
+// @ts-expect-error: wink-nlp-utils has no type declarations
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import nlp from "wink-nlp-utils";
 
