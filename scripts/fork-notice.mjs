@@ -59,6 +59,16 @@ function resolveBase() {
 const MARKER_TEXT =
   'Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md';
 
+/**
+ * Rename-detection ceiling passed to `git diff -M` via `-c diff.renameLimit`.
+ * git aborts rename detection (and prints "exhaustive rename detection was
+ * skipped due to too many files") once the changed-file count exceeds this
+ * limit, which would silently drop renames from the `renamed` bucket. The
+ * default is set well above the fork's current changed-file count so the
+ * warning stays gone; override with FORK_NOTICE_RENAME_LIMIT if it grows.
+ */
+const RENAME_LIMIT = Number(process.env.FORK_NOTICE_RENAME_LIMIT) || 10000;
+
 const MD_PATH = "FORK_CHANGES.md";
 
 /** Comment style per extension. Files outside this map cannot carry a marker. */
@@ -128,6 +138,8 @@ function parseArgs(argv) {
  */
 function collectChanges(base, staged) {
   const output = git([
+    "-c",
+    `diff.renameLimit=${RENAME_LIMIT}`,
     "diff",
     "--name-status",
     "-M",

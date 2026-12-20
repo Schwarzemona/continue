@@ -1013,51 +1013,19 @@ worktree-config.yaml
 .continue/skills/typescript-testing/SKILL.md
 AGENTS.md
 core/.continueignore
-core/autocomplete/postprocessing/index.vitest.ts
-core/autocomplete/util/AutocompleteLruCache.vitest.ts
 core/config/markdown/loadMarkdownRules.vitest.ts
-core/context/providers/HttpContextProvider.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
-core/edit/lazy/deterministic.vitest.ts
-core/edit/lazy/findInAst.vitest.ts
-core/edit/lazy/streamLazyApply.vitest.ts
-core/edit/lazy/unifiedDiffApply.vitest.ts
-core/edit/searchAndReplace/findSearchMatches.vitest.ts
 core/edit/streamDiffLines.vitest.ts
 core/eslint.config.mjs
-core/indexing/chunk/basic.vitest.ts
-core/indexing/chunk/chunk.vitest.ts
-core/indexing/chunk/ChunkCodebaseIndex.vitest.ts
-core/indexing/chunk/code.vitest.ts
-core/indexing/CodebaseIndexer.vitest.ts
-core/indexing/CodeSnippetsIndex.vitest.ts
-core/indexing/docs/crawlers/DocsCrawler.vitest.ts
-core/indexing/FullTextSearchCodebaseIndex.vitest.ts
-core/indexing/refreshIndex.vitest.ts
-core/indexing/shouldIgnore.vitest.ts
-core/indexing/utils.vitest.ts
-core/indexing/walkDir.vitest.ts
-core/llm/asyncEncoder.vitest.ts
-core/llm/countTokens.vitest.ts
 core/llm/embedPrefixes.vitest.ts
-core/llm/getAdjustedTokenCount.vitest.ts
-core/llm/index.vitest.ts
-core/llm/llm.vitest.ts
 core/llm/llms/LlamaCpp.vitest.ts
-core/llm/logFormatter.vitest.ts
-core/llm/openaiTypeConverters.vitest.ts
 core/llm/reasoningEfforts.ts
 core/llm/reasoningEfforts.vitest.ts
 core/llm/streamChatLogging.vitest.ts
 core/llm/templates/chat.vitest.ts
 core/llm/toolSupport.vitest.ts
-core/llm/util/extractContentFromCodeBlocks.vitest.ts
-core/llm/util/extractPathsFromCodeBlocks.vitest.ts
 core/llm/util/getSecureID.ts
-core/llm/util/getSecureID.vitest.ts
-core/llm/util/retry.vitest.ts
 core/promptFiles/getPromptFiles.vitest.ts
-core/test/testEnv.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
 core/tools/definitions/getErrors.ts
@@ -1075,13 +1043,10 @@ core/tools/definitions/moveFile.ts
 core/tools/definitions/readFileTail.ts
 core/tools/definitions/readGrepFile.ts
 core/tools/definitions/removeFile.ts
-core/tools/definitions/requestRule.vitest.ts
-core/tools/definitions/toolDefinitions.vitest.ts
 core/tools/implementations/countLines.ts
 core/tools/implementations/countLines.vitest.ts
 core/tools/implementations/createDir.ts
 core/tools/implementations/createDir.vitest.ts
-core/tools/implementations/createRuleBlock.vitest.ts
 core/tools/implementations/getErrors.ts
 core/tools/implementations/getErrors.vitest.ts
 core/tools/implementations/git.integration.vitest.ts
@@ -1121,23 +1086,7 @@ core/tools/implementations/readGrepFile.vitest.ts
 core/tools/implementations/removeFile.ts
 core/tools/implementations/removeFile.vitest.ts
 core/tools/implementations/resolveFileUri.ts
-core/util/chatDescriber.vitest.ts
 core/util/conversationCompaction.vitest.ts
-core/util/extractMinimalStackTraceInfo.vitest.ts
-core/util/fetchFavicon.vitest.ts
-core/util/generateRepoMap.vitest.ts
-core/util/GlobalContext.vitest.ts
-core/util/history.vitest.ts
-core/util/incrementalParseJson.vitest.ts
-core/util/index.vitest.ts
-core/util/lcs.vitest.ts
-core/util/LruCache.vitest.ts
-core/util/merge.vitest.ts
-core/util/messageContent.vitest.ts
-core/util/processTerminalStates.vitest.ts
-core/util/ranges.vitest.ts
-core/util/uri.vitest.ts
-core/util/withExponentialBackoff.vitest.ts
 core/vendor/modules/@huggingface/tokenizers/dist/tokenizers.cjs
 core/vendor/modules/@huggingface/tokenizers/LICENSE
 core/vendor/modules/@huggingface/tokenizers/package.json
@@ -1688,7 +1637,6 @@ gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
-gui/src/context/MessageIde.ts
 gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
 gui/src/pages/gui/historyItemSize.test.ts
@@ -1701,21 +1649,6 @@ gui/src/util/clientTools/editToolQueue.test.ts
 gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
-packages/config-yaml/src/__tests__/index.vitest.ts
-packages/config-yaml/src/interfaces/SecretResult.vitest.ts
-packages/config-yaml/src/interfaces/slugs.vitest.ts
-packages/config-yaml/src/load/injectBlocks.vitest.ts
-packages/config-yaml/src/load/merge.vitest.ts
-packages/config-yaml/src/load/mergeUnrolledAssistants.vitest.ts
-packages/config-yaml/src/load/unroll.vitest.ts
-packages/config-yaml/src/markdown/agentFiles.vitest.ts
-packages/config-yaml/src/markdown/createMarkdownPrompt.vitest.ts
-packages/config-yaml/src/markdown/createMarkdownRule.vitest.ts
-packages/config-yaml/src/markdown/getRuleType.vitest.ts
-packages/config-yaml/src/markdown/markdownToRule.vitest.ts
-packages/config-yaml/src/modelName.vitest.ts
-packages/config-yaml/src/registryClient.vitest.ts
-packages/config-yaml/src/schemas/mcp/convertJson.vitest.ts
 packages/config-yaml/vitest.config.ts
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 scripts/fork-copyright-header.mjs
@@ -1757,31 +1690,21 @@ binary/src/ (5)
 binary/test/
 binary/utils/ (3)
 core/ (3)
-core/autocomplete/postprocessing/
-core/autocomplete/util/
-core/context/providers/
 core/continueServer/stubs/
 core/data/ (2)
 core/deploy/
 core/edit/
-core/edit/lazy/ (4)
-core/edit/searchAndReplace/
-core/indexing/ (7)
-core/indexing/chunk/ (4)
-core/indexing/docs/crawlers/ (2)
-core/llm/ (8)
+core/indexing/docs/crawlers/
+core/llm/
 core/llm/llms/ (65)
 core/llm/llms/test-utils/
 core/llm/llms/test/
 core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
-core/llm/utils/ (5)
+core/llm/utils/
 core/nextEdit/context/
-core/protocol/messenger/
-core/test/ (3)
-core/tools/definitions/ (2)
-core/tools/implementations/
-core/util/ (20)
+core/test/ (2)
+core/util/ (4)
 core/vendor/modules/
 core/vendor/modules/@xenova/transformers/ (2)
 core/vendor/modules/@xenova/transformers/src/ (7)
@@ -1960,11 +1883,6 @@ manual-testing-sandbox/nested-folder/ (3)
 manual-testing-sandbox/next-edit/ (22)
 media/ (3)
 packages/config-yaml/
-packages/config-yaml/src/ (2)
-packages/config-yaml/src/__tests__/
-packages/config-yaml/src/interfaces/ (2)
-packages/config-yaml/src/load/ (4)
-packages/config-yaml/src/markdown/ (5)
 packages/config-yaml/src/schemas/data/ (2)
 packages/config-yaml/src/schemas/data/autocomplete/ (3)
 packages/config-yaml/src/schemas/data/chatFeedback/ (3)
@@ -1976,7 +1894,6 @@ packages/config-yaml/src/schemas/data/nextEditWithHistory/ (2)
 packages/config-yaml/src/schemas/data/quickEdit/ (2)
 packages/config-yaml/src/schemas/data/tokensGenerated/ (3)
 packages/config-yaml/src/schemas/data/toolUsage/ (2)
-packages/config-yaml/src/schemas/mcp/
 packages/continue-sdk/ (8)
 packages/continue-sdk/python/
 packages/continue-sdk/python/api/ (12)
