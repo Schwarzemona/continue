@@ -4,7 +4,7 @@ import { applyCodeBlock } from "core/edit/lazy/applyCodeBlock";
 import { getUriPathBasename } from "core/util/uri";
 import * as vscode from "vscode";
 
-import type { ApplyToFilePayload } from "core";
+import type { ApplyToFilePayload, ILLM } from "core";
 import { myersDiff } from "core/diff/myers";
 import { generateLines } from "core/diff/util";
 import { ApplyAbortManager } from "core/edit/applyAbortManager";
@@ -183,7 +183,7 @@ export class ApplyManager {
   private calculatePrefixSuffix(
     editor: vscode.TextEditor,
     range: vscode.Range,
-    llm: any,
+    llm: ILLM,
   ): { prefix: string; suffix: string; rangeContent: string } {
     const rangeContent = editor.document.getText(range);
 
@@ -211,7 +211,7 @@ export class ApplyManager {
   private async handleNonInstantDiff(
     editor: vscode.TextEditor,
     text: string,
-    llm: any,
+    llm: ILLM,
     streamId: string,
     verticalDiffManager: VerticalDiffManager,
     toolCallId?: string,
@@ -276,7 +276,7 @@ export class ApplyManager {
   private async generateAppliedContent(
     editor: vscode.TextEditor,
     prompt: string,
-    llm: any,
+    llm: ILLM,
     range: vscode.Range,
     newCode: string,
   ): Promise<string | undefined> {

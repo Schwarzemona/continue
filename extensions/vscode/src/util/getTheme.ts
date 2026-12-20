@@ -3,7 +3,10 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import mergeJson from "core/util/merge";
-import { convertTheme } from "monaco-vscode-textmate-theme-converter/lib/cjs";
+import {
+  convertTheme,
+  type IVSCodeTheme,
+} from "monaco-vscode-textmate-theme-converter/lib/cjs";
 import * as vscode from "vscode";
 
 /**
@@ -123,11 +126,11 @@ export function getTheme() {
             let currentThemePath = themePath;
             let mergedTheme = currentParsedTheme;
 
-            while (currentParsedTheme.include) {
+            while (currentParsedTheme?.include) {
               const themeDir = path.dirname(currentThemePath);
               const includeThemePath = path.join(
                 themeDir,
-                currentParsedTheme.include,
+                currentParsedTheme.include as string,
               );
 
               if (fs.existsSync(includeThemePath)) {
@@ -138,8 +141,8 @@ export function getTheme() {
                 const includeTheme = parseThemeString(includeThemeString);
                 // Merge with base theme taking precedence, then overlay current customizations
                 mergedTheme = mergeJson(
-                  mergeJson({}, includeTheme), // Start with base
-                  mergedTheme, // Overlay with customizations
+                  mergeJson({}, includeTheme as any), // Start with base
+                  mergedTheme as any, // Overlay with customizations
                 );
 
                 // Update for next iteration - only update path and parsed theme for include checking
@@ -166,10 +169,13 @@ export function getTheme() {
       return undefined;
     }
 
-    const convertedTheme: { base: string; include?: string } & Record<
-      string,
-      unknown
-    > = convertTheme(parsed);
+    const convertedTheme = convertTheme(
+      parsed as unknown as IVSCodeTheme,
+    ) as unknown as {
+      base: string;
+      include?: string;
+      colors: Record<string, string>;
+    };
 
     convertedTheme.base = ["vs", "hc-black"].includes(convertedTheme.base)
       ? convertedTheme.base

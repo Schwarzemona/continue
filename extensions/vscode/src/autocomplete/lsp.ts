@@ -66,11 +66,9 @@ export async function executeGotoProvider(
   }
 
   try {
-    const definitions = await vscode.commands.executeCommand(
-      input.name,
-      input.uri,
-      new vscode.Position(input.line, input.character),
-    );
+    const definitions = await vscode.commands.executeCommand<
+      vscode.Location[] | vscode.LocationLink[]
+    >(input.name, input.uri, new vscode.Position(input.line, input.character));
 
     const results = definitions
       .filter((d: any) => (d.targetUri || d.uri) && (d.targetRange || d.range))

@@ -707,7 +707,8 @@ class VsCodeIde implements IDE {
 
   async listDir(dir: string): Promise<[string, FileType][]> {
     const entries = await this.ideUtils.readDirectory(vscode.Uri.parse(dir));
-    return entries === null ? [] : entries;
+    // vscode.FileType と core の FileType は同じ数値 enum だが nominal 型のため cast する
+    return entries === null ? [] : (entries as unknown as [string, FileType][]);
   }
 
   private getIdeSettingsSync(): IdeSettings {

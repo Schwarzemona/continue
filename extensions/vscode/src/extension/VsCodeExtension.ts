@@ -126,7 +126,9 @@ export class VsCodeExtension {
   constructor(context: vscode.ExtensionContext) {
     this.editDecorationManager = new EditDecorationManager(context);
 
-    let resolveWebviewProtocol: ((msg: any) => void) | undefined = undefined;
+    let resolveWebviewProtocol: (msg: VsCodeWebviewProtocol) => void = () => {
+      // Promise の executor が同期的に上書きする（解決前呼び出しに対する no-op）
+    };
     this.webviewProtocolPromise = new Promise<VsCodeWebviewProtocol>(
       (resolve) => {
         resolveWebviewProtocol = resolve;
@@ -175,14 +177,17 @@ export class VsCodeExtension {
     );
 
     // Dependencies of core
-    let resolveVerticalDiffManager: ((msg: any) => void) | undefined =
-      undefined;
+    let resolveVerticalDiffManager: (msg: VerticalDiffManager) => void = () => {
+      // Promise の executor が同期的に上書きする（解決前呼び出しに対する no-op）
+    };
     const verticalDiffManagerPromise = new Promise<VerticalDiffManager>(
       (resolve) => {
         resolveVerticalDiffManager = resolve;
       },
     );
-    let resolveConfigHandler: ((msg: any) => void) | undefined = undefined;
+    let resolveConfigHandler: (msg: ConfigHandler) => void = () => {
+      // Promise の executor が同期的に上書きする（解決前呼び出しに対する no-op）
+    };
     const configHandlerPromise = new Promise<ConfigHandler>((resolve) => {
       resolveConfigHandler = resolve;
     });

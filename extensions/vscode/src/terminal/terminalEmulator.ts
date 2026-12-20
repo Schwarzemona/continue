@@ -23,7 +23,7 @@ function loadNativeModule<T>(id: string): T | null {
   return null;
 }
 
-const pty = loadNativeModule<Record<string, unknown>>("node-pty");
+const pty = loadNativeModule<Record<string, any>>("node-pty");
 
 function getDefaultShell(): string {
   if (process.platform !== "win32") {
@@ -54,13 +54,11 @@ function getRootDir(): string | undefined {
 export class CapturedTerminal {
   private readonly terminal: vscode.Terminal;
   private readonly shellCmd: string;
-  private readonly ptyProcess:
-    | {
-        onData: (cb: (data: string) => void) => void;
-        write: (data: string) => void;
-        kill: () => void;
-      }
-    | undefined;
+  private readonly ptyProcess: {
+    onData: (cb: (data: string) => void) => void;
+    write: (data: string) => void;
+    kill: () => void;
+  };
 
   private shellPrompt: string | undefined = undefined;
   private dataBuffer = "";
@@ -174,6 +172,9 @@ export class CapturedTerminal {
     options: { name: string } & Partial<vscode.ExtensionTerminalOptions>,
     private readonly onCommandOutput?: (output: string) => void,
   ) {
+    if (!pty) {
+      throw new Error("node-pty が利用できません");
+    }
     // this.shellCmd = "bash"; // getDefaultShell();
     this.shellCmd = getDefaultShell();
 

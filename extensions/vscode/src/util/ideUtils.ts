@@ -210,14 +210,15 @@ export class VsCodeIdeUtils {
     try {
       return await delegate(uri);
     } catch (err) {
+      const error = err instanceof Error ? err : undefined;
       if (
         ignoreMissingProviders &&
         //see https://github.com/microsoft/vscode/blob/c9c54f9e775e5f57d97bef796797b5bc670c8150/src/vs/workbench/api/common/extHostFileSystemConsumer.ts#L230
-        (err.name === NO_FS_PROVIDER_ERROR ||
-          err.message?.includes(NO_FS_PROVIDER_ERROR))
+        (error?.name === NO_FS_PROVIDER_ERROR ||
+          error?.message?.includes(NO_FS_PROVIDER_ERROR))
       ) {
         UNSUPPORTED_SCHEMES.add(scheme);
-        console.log(`Ignoring missing provider error:`, err.message);
+        console.log(`Ignoring missing provider error:`, error?.message);
         return null;
       }
       throw err;
@@ -362,8 +363,8 @@ export class VsCodeIdeUtils {
 
   private async _getThreads(session: vscode.DebugSession) {
     const threadsResponse = await session.customRequest("threads");
-    const threads = threadsResponse.threads.filter(
-      (thread: Record<string, unknown>) => threadStopped.get(thread.id),
+    const threads = threadsResponse.threads.filter((thread: { id: number }) =>
+      threadStopped.get(thread.id),
     );
     threads.sort((a: { id: number }, b: { id: number }) => a.id - b.id);
     threadsResponse.threads = threads;
@@ -458,38 +459,40 @@ export class VsCodeIdeUtils {
   private async retrieveSource(
     sourceContainer: Record<string, unknown>,
   ): Promise<string> {
-    if (!sourceContainer.source) {
+    const source = sourceContainer.source as
+      { sourceReference?: number; path?: string } | undefined;
+    if (!source) {
       return "";
     }
 
-    const sourceRef = sourceContainer.source.sourceReference;
+    const sourceRef = source.sourceReference;
     if (sourceRef && sourceRef > 0) {
       // according to the spec, source might be ony available in a debug session
       // not yet able to test this branch
       const sourceResponse =
         await vscode.debug.activeDebugSession?.customRequest("source", {
-          source: sourceContainer.source,
+          source,
           sourceReference: sourceRef,
         });
       return sourceResponse.content;
     } else if (sourceContainer.line && sourceContainer.endLine) {
       return this.readRangeInFile(
-        sourceContainer.source.path,
+        vscode.Uri.parse(source.path ?? ""),
         new vscode.Range(
-          sourceContainer.line - 1, // The line number from scope response starts from 1
-          sourceContainer.column,
-          sourceContainer.endLine - 1,
-          sourceContainer.endColumn,
+          (sourceContainer.line as number) - 1, // The line number from scope response starts from 1
+          sourceContainer.column as number,
+          (sourceContainer.endLine as number) - 1,
+          sourceContainer.endColumn as number,
         ),
       );
     } else if (sourceContainer.line) {
       // fall back to 5 line of context
       return this.readRangeInFile(
-        sourceContainer.source.path,
+        vscode.Uri.parse(source.path ?? ""),
         new vscode.Range(
-          Math.max(0, sourceContainer.line - 3),
+          Math.max(0, (sourceContainer.line as number) - 3),
           0,
-          sourceContainer.line + 2,
+          (sourceContainer.line as number) + 2,
           0,
         ),
       );
