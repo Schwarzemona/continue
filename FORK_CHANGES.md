@@ -2020,9 +2020,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md
-.continue/skills/new-protocol-message/SKILL.md
 .continue/skills/react-best-practices/SKILL.md
-.continue/skills/test-coverage/SKILL.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
 .continueignore

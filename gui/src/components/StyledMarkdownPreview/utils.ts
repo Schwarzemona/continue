@@ -39,8 +39,14 @@ export function isTerminalCodeBlock(
 function childToText(child: unknown): string {
   if (typeof child === "string") {
     return child;
-  } else if ((child as any)?.props) {
-    return childToText((child as any)?.props?.children);
+  } else if (
+    typeof child === "object" &&
+    child !== null &&
+    "props" in child &&
+    child.props !== null &&
+    typeof child.props === "object"
+  ) {
+    return childToText((child.props as { children?: unknown }).children);
   } else if (Array.isArray(child)) {
     return childrenToText(child);
   } else {

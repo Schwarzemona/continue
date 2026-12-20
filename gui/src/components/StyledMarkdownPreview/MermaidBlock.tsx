@@ -117,8 +117,8 @@ export default function MermaidDiagram({ code }: { code: string }) {
             },
           );
         } catch (err) {
-          if ((err as any).message) {
-            setError((err as any).message);
+          if (err instanceof Error && err.message) {
+            setError(err.message);
           } else {
             setError(
               "Mermaid図の解析または描画中に、不明なエラーが発生しました。",

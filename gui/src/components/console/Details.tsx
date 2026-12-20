@@ -28,11 +28,13 @@ function Cell({
   format,
 }: {
   label: string;
-  value: any;
-  format?: (value: any) => string;
+  value: string | number | undefined;
+  format?: (value: number) => string;
 }) {
   return renderCell(
-    value != undefined ? `${label}: ${format ? format(value) : value}` : "",
+    value != undefined
+      ? `${label}: ${format && typeof value === "number" ? format(value) : value}`
+      : "",
   );
 }
 

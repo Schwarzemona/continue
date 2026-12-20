@@ -1,6 +1,10 @@
 // File name: markdownPlugins.ts
 // © 2026 Schwarzemona All rights reserved.
+import type { Root as HastRoot } from "hast";
+import type { Root as MdastRoot } from "mdast";
 import { visit } from "unist-util-visit";
+
+type HProperties = Record<string, unknown>;
 
 /**
  * mdast の code ノードに、UI 側で必要とする data-* ハッシュプロパティを付与する。
@@ -14,27 +18,27 @@ import { visit } from "unist-util-visit";
  * オプションチェーンでガードする。
  */
 export function annotateCodeNodes() {
-  return (tree: any) => {
+  return (tree: MdastRoot) => {
     const lastNode = tree.children[tree.children.length - 1];
     const lastCodeNode = lastNode?.type === "code" ? lastNode : null;
 
-    visit(tree, "code", (node: any) => {
+    visit(tree, "code", (node) => {
       if (!node.lang) {
         node.lang = "";
       } else if (node.lang.includes(".")) {
         node.lang = node.lang.split(".").slice(-1)[0];
       }
 
-      node.data = node.data || {};
-      node.data.hProperties = node.data.hProperties || {};
+      const data = (node.data ??= {}) as { hProperties?: HProperties };
+      data.hProperties ??= {};
 
-      node.data.hProperties["data-islastcodeblock"] = lastCodeNode === node;
-      node.data.hProperties["data-codeblockcontent"] = node.value;
+      data.hProperties["data-islastcodeblock"] = lastCodeNode === node;
+      data.hProperties["data-codeblockcontent"] = node.value;
 
       if (node.meta) {
         const meta = node.meta.split(" ");
-        node.data.hProperties["data-relativefilepath"] = meta[0];
-        node.data.hProperties.range = meta[1];
+        data.hProperties["data-relativefilepath"] = meta[0];
+        data.hProperties.range = meta[1];
       }
     });
   };
@@ -43,8 +47,8 @@ export function annotateCodeNodes() {
 /** rehype 段階で <pre> ごとに data-codeblockindex を付与する。 */
 export function indexCodeBlocks() {
   let codeBlockIndex = 0;
-  return (tree: any) => {
-    visit(tree, { tagName: "pre" }, (node: any) => {
+  return (tree: HastRoot) => {
+    visit(tree, { tagName: "pre" }, (node) => {
       node.properties = { "data-codeblockindex": codeBlockIndex };
       codeBlockIndex++;
     });

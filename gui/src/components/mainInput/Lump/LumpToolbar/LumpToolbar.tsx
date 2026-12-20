@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ToolCallState } from "core";
 import { BuiltInToolNames } from "core/tools/builtIn";
 import { useContext, useEffect } from "react";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
@@ -34,11 +35,11 @@ const isCancelToolCallShortcut = (event: KeyboardEvent) => {
 };
 
 // Check if a tool call is a terminal command
-const isTerminalCommand = (toolCallState: any) => {
-  return (
-    toolCallState?.toolCall?.function?.name ===
-    BuiltInToolNames.RunTerminalCommand
-  );
+const isTerminalCommand = (toolCallState: ToolCallState) => {
+  // LLM 応答由来のツール名 (string) を組み込みツール enum へ絞って比較する
+  const functionName = toolCallState.toolCall?.function
+    ?.name as BuiltInToolNames;
+  return functionName === BuiltInToolNames.RunTerminalCommand;
 };
 
 export function LumpToolbar() {

@@ -116,15 +116,19 @@ export default defineConfig(
     },
   },
   {
-    // SDK 型・mdast  visitor・TipTap 内部 API など、any が型柔軟性のために必要。
+    // 第三パーティ製 API の型が緩く、any が型柔軟性のために必要（lint で検証済み）。
+    // 個別に型付け可能なファイルは除外から外し、実型へ置換済み。
     files: [
-      "src/components/StyledMarkdownPreview/**/*",
-      "src/components/mainInput/TipTapEditor/**/*",
-      "src/components/mainInput/Lump/**/*",
-      "src/components/mainInput/InputToolbar.tsx",
-      "src/components/console/Details.tsx",
-      "src/components/Layout.tsx",
-      "src/pages/gui/ToolCallDiv/**/*",
+      // react-markdown の pre オーバーライド: hast の data-* と子要素 props を読む
+      "src/components/StyledMarkdownPreview/index.tsx",
+      // mdast visitor: 位置ノードや data-* が mdast 型では表現しきれない
+      "src/components/StyledMarkdownPreview/utils/remarkTables.tsx",
+      // TipTap 内部 API: Extension.options / ReactRenderer.ref が未型付け
+      "src/components/mainInput/TipTapEditor/TipTapEditor.tsx",
+      "src/components/mainInput/TipTapEditor/utils/getSuggestion.ts",
+      // MCP bridge SDK の onmessage / oncalltool ペイロード
+      "src/pages/gui/ToolCallDiv/MCPAppRenderer.tsx",
+      // AsyncThunk<any, any, any> の汎用 passthrough ヘルパ
       "src/redux/slices/sessionSlice.ts",
     ],
     plugins: {
