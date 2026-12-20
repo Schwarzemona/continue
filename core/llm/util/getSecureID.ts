@@ -2,12 +2,15 @@
 // © 2026 Schwarzemona All rights reserved.
 import { v4 as uuidv4 } from "uuid";
 
-let cachedUuid: string | undefined;
-
 // Utility function to get or generate UUID for LLM prompts
 export function getSecureID(): string {
-  if (!cachedUuid) {
-    cachedUuid = uuidv4();
+  if (!getSecureID.uuid) {
+    getSecureID.uuid = uuidv4();
   }
-  return `<!-- SID: ${cachedUuid} -->`;
+  return `<!-- SID: ${getSecureID.uuid} -->`;
+}
+
+// 静的プロパティを declaration merging で型宣言（any を使わない）
+export namespace getSecureID {
+  export let uuid: string | undefined;
 }
