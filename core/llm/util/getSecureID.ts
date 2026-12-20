@@ -2,11 +2,12 @@
 // © 2026 Schwarzemona All rights reserved.
 import { v4 as uuidv4 } from "uuid";
 
+let cachedUuid: string | undefined;
+
 // Utility function to get or generate UUID for LLM prompts
 export function getSecureID(): string {
-  // Adding a type declaration for the static property
-  if (!(getSecureID as any).uuid) {
-    (getSecureID as any).uuid = uuidv4();
+  if (!cachedUuid) {
+    cachedUuid = uuidv4();
   }
-  return `<!-- SID: ${(getSecureID as any).uuid} -->`;
+  return `<!-- SID: ${cachedUuid} -->`;
 }

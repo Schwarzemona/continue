@@ -408,7 +408,12 @@ export abstract class BaseLLM implements ILLM {
     }
   }
 
-  private async parseError(resp: any): Promise<Error> {
+  private async parseError(resp: {
+    text(): Promise<string>;
+    status: number;
+    statusText: string;
+    url: string;
+  }): Promise<Error> {
     let text = await resp.text();
 
     if (resp.status === 404 && !resp.url.includes("/v1")) {

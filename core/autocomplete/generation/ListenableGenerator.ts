@@ -61,8 +61,8 @@ export class ListenableGenerator<T> {
         yield this._buffer[i++];
       }
       while (!this._isEnded) {
-        let resolve: (value: any) => void;
-        const promise = new Promise<T>((res) => {
+        let resolve: (value: T | null) => void;
+        const promise = new Promise<T | null>((res) => {
           resolve = res;
           this._listeners.add(resolve!);
         });

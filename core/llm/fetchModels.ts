@@ -11,6 +11,21 @@ export interface FetchedModel {
   supportsTools?: boolean;
 }
 
+interface AnthropicModelEntry {
+  id: string;
+  display_name?: string;
+  max_input_tokens?: number;
+  max_tokens?: number;
+}
+
+interface GeminiModelEntry {
+  name?: string;
+  displayName?: string;
+  inputTokenLimit?: number;
+  outputTokenLimit?: number;
+  supportedGenerationMethods?: string[];
+}
+
 async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
   const response = await fetch(
     "https://api.anthropic.com/v1/models?limit=100",
@@ -24,8 +39,8 @@ async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
   if (!response.ok) {
     throw new Error(`Failed to fetch Anthropic models: ${response.status}`);
   }
-  const data = await response.json();
-  return (data.data ?? []).map((m: any) => ({
+  const data: { data?: AnthropicModelEntry[] } = await response.json();
+  return (data.data ?? []).map((m) => ({
     name: m.display_name ?? m.id,
     modelId: m.id,
     icon: "anthropic.png",
@@ -46,9 +61,9 @@ async function fetchGeminiModels(
   if (!response.ok) {
     throw new Error(`Failed to fetch Gemini models: ${response.status}`);
   }
-  const data = await response.json();
+  const data: { models?: GeminiModelEntry[] } = await response.json();
   return (data.models ?? [])
-    .filter((m: any) => {
+    .filter((m) => {
       const id: string = m.name?.replace("models/", "") ?? "";
       const methods: string[] = m.supportedGenerationMethods ?? [];
       return (
@@ -67,8 +82,8 @@ async function fetchGeminiModels(
         !id.includes("computer-use")
       );
     })
-    .map((m: any) => ({
-      name: m.displayName ?? m.name?.replace("models/", ""),
+    .map((m) => ({
+      name: m.displayName ?? m.name?.replace("models/", "") ?? "",
       modelId: m.name?.replace("models/", ""),
       icon: "gemini.png",
       contextLength: m.inputTokenLimit,

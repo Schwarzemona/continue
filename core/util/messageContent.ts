@@ -35,7 +35,9 @@ export function renderContextItems(contextItems: ContextItem[]): string {
   return contextItems.map((item) => item.content).join("\n\n");
 }
 
-export function renderContextItemsWithStatus(contextItems: any[]): string {
+export function renderContextItemsWithStatus(
+  contextItems: ContextItem[],
+): string {
   return contextItems
     .map((item) => {
       let result = item.content;

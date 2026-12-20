@@ -1,4 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
+
 import type { ILLM, LLMFullCompletionOptions } from "..";
 
 import { removeCodeBlocksAndTrim, removeQuotesAndEscapes } from ".";
@@ -59,8 +61,8 @@ export class ChatDescriber {
 
   // CLI-specific method that works with BaseLlmApi
   static async describeWithBaseLlmApi(
-    llmApi: any,
-    modelConfig: any,
+    llmApi: BaseLlmApi,
+    modelConfig: { model: string },
     message: string,
   ): Promise<string | undefined> {
     if (!ChatDescriber.prompt) {
