@@ -89,7 +89,7 @@ export class ContextRetrievalService {
    */
   public async initializeForFile(filepath: string): Promise<void> {
     try {
-      await (
+      (
         this.importDefinitionsService as {
           cache: { initKey: (p: string) => void };
         }

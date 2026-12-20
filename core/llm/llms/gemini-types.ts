@@ -103,10 +103,10 @@ function convertJsonSchemaToGeminiSchema(
   // Handle array constraints
   if (jsonSchemaType === "array") {
     if (typeof jsonSchema.maxItems !== "undefined") {
-      geminiSchema.maxItems = String(jsonSchema.maxItems);
+      geminiSchema.maxItems = jsonSchema.maxItems as string;
     }
     if (typeof jsonSchema.minItems !== "undefined") {
-      geminiSchema.minItems = String(jsonSchema.minItems);
+      geminiSchema.minItems = jsonSchema.minItems as string;
     }
     // Handle array items
     if (jsonSchema.items) {

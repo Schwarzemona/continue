@@ -425,10 +425,7 @@ function handleFunctionCallArgsDelta(
   const argDelta =
     typeof e.delta === "string" ? e.delta : (e.delta?.arguments ?? e.arguments);
   if (typeof argDelta === "string" && argDelta.length > 0) {
-    const call_id =
-      (item?.call_id as string | undefined) ||
-      (item?.id as string | undefined) ||
-      "";
+    const call_id = item?.call_id || item?.id || "";
     const toolCalls: ToolCallDelta[] = [
       {
         id: call_id,
@@ -759,9 +756,9 @@ export function fromResponsesChunk(
   event: ResponseStreamEvent | OpenAIResponse,
 ): ChatMessage | ChatMessage[] | undefined {
   if (typeof event === "object" && event !== null && "type" in event) {
-    return handleResponsesStreamEvent(event as ResponseStreamEvent);
+    return handleResponsesStreamEvent(event);
   }
-  return handleResponsesFinal(event as OpenAIResponse);
+  return handleResponsesFinal(event);
 }
 
 export function mergeReasoningDetails(

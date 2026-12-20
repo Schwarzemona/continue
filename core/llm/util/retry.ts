@@ -136,7 +136,7 @@ function defaultShouldRetry(error: unknown, attempt: number): boolean {
 function defaultOnRetry(error: unknown, attempt: number, delay: number): void {
   const msg =
     typeof error === "object" && error !== null
-      ? (error as { message?: string }).message || String(error)
+      ? (error as { message?: string }).message || JSON.stringify(error)
       : String(error);
   console.warn(
     `Retry attempt ${attempt} after ${delay}ms delay. Error: ${msg}`,

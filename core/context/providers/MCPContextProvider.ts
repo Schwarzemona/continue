@@ -27,7 +27,7 @@ class MCPContextProvider extends BaseContextProvider {
     return {
       title: `${MCPContextProvider.description.title}-${this.options.mcpId}`,
       displayTitle: this.options.serverName
-        ? `${this.options.serverName} のリソース`
+        ? `${this.options.serverName as string} のリソース`
         : "MCP",
       renderInlineAs: "",
       description: "MCP リソース",

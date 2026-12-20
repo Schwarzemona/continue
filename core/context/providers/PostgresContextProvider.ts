@@ -40,7 +40,7 @@ class PostgresContextProvider extends BaseContextProvider {
 SELECT table_schema, table_name
 FROM information_schema.tables`;
     if (schema !== null) {
-      tablesInfoQuery += ` WHERE table_schema = '${schema}'`;
+      tablesInfoQuery += ` WHERE table_schema = '${schema as string}'`;
     }
     const { rows: tablesInfo } = await pool.query(tablesInfoQuery);
     return tablesInfo.map(
@@ -87,7 +87,7 @@ WHERE table_schema = '${tableName.split(".")[0]}'
         const { rows: sampleRowResults } = await pool.query(`
 SELECT *
 FROM ${tableName}
-LIMIT ${sampleRows}`);
+LIMIT ${sampleRows as number}`);
 
         // Create prompt from the table schema and sample rows
         let prompt = `Postgres schema for database ${this.options.database} table ${tableName}:\n`;

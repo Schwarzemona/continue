@@ -85,7 +85,7 @@ export function resolveSerializedConfig(
 
     config.env.forEach((envVar) => {
       if (envVar in env) {
-        content = (content as string).replaceAll(
+        content = content.replaceAll(
           new RegExp(`"${envVar}"`, "g"),
           `"${env[envVar]}"`,
         );

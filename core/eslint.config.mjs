@@ -93,6 +93,9 @@ export default defineConfig(
       "@typescript-eslint/dot-notation": "off",
       // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
       "@typescript-eslint/no-explicit-any": "off",
+      // テストのアサーション链（expect(...).toBe...()）は void を返すため、
+      // no-confusing-void-expression と衝突する。
+      "@typescript-eslint/no-confusing-void-expression": "off",
     },
   },
   {

@@ -93,7 +93,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
     }
 
     return Axios.create({
-      baseURL: `https://${domain ?? "gitlab.com"}/api/v4`,
+      baseURL: `https://${(domain ?? "gitlab.com") as string}/api/v4`,
       headers: {
         "PRIVATE-TOKEN": token,
       },

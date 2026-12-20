@@ -396,7 +396,8 @@ export abstract class BaseLLM implements ILLM {
         interaction?.logItem({
           kind: "error",
           name: "Unknown",
-          message: String(error),
+          message:
+            error instanceof Error ? error.message : JSON.stringify(error),
           promptTokens,
           generatedTokens,
           thinkingTokens,
@@ -1001,7 +1002,7 @@ export abstract class BaseLLM implements ILLM {
       if (chatChunk) {
         yield chatChunk;
       }
-      const extended = chunk as ChatCompletionChunk & {
+      const extended = chunk as unknown as {
         citations?: string[];
       };
       if (extended.citations && Array.isArray(extended.citations)) {
