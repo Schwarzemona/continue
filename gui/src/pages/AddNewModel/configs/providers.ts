@@ -17,7 +17,7 @@ export interface InputDescriptor {
   options?: string[];
   required?: boolean;
   description?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ProviderInfo {
@@ -29,7 +29,7 @@ export interface ProviderInfo {
   tags?: ModelProviderTags[];
   packages: ModelPackage[];
   popularPackages?: ModelPackage[];
-  params?: any;
+  params?: Record<string, unknown>;
   collectInputFor?: InputDescriptor[];
   refPage?: string;
   apiKeyUrl?: string;

@@ -165,7 +165,7 @@ interface StyledMarkdownPreviewProps {
 
 const HLJS_LANGUAGE_CLASSNAME_PREFIX = "language-";
 
-function getLanguageFromClassName(className: any): string | null {
+function getLanguageFromClassName(className: unknown): string | null {
   if (!className || typeof className !== "string") {
     return null;
   }
@@ -178,7 +178,7 @@ function getLanguageFromClassName(className: any): string | null {
   return language ?? null;
 }
 
-function getCodeChildrenContent(children: any) {
+function getCodeChildrenContent(children: unknown[]) {
   if (typeof children === "string") {
     return children;
   } else if (
@@ -306,7 +306,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
       },
       // `data-*` は HTML 要素の既定 props 型に含まれないため、任意 props を
       // 許容する型で受け取る（hast から hProperties 経由で渡される値）。
-      pre: (preProps: Record<string, any> & ExtraProps) => {
+      pre: (preProps: Record<string, unknown> & ExtraProps) => {
         const codeBlockIndex = preProps["data-codeblockindex"];
 
         const preChild = Array.isArray(preProps.children)

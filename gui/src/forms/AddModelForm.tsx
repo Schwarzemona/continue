@@ -135,7 +135,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     const apiKey = formMethods.watch("apiKey");
     const hasValidApiKey = apiKey !== undefined && apiKey !== "";
 
-    const reqInputFields: Record<string, any> = {};
+    const reqInputFields: Record<string, unknown> = {};
     for (const input of selectedProvider.collectInputFor ?? []) {
       reqInputFields[input.key] = formMethods.watch(input.key);
     }

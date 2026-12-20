@@ -47,7 +47,7 @@ function AddDocsDialog() {
     dispatch(setDialogMessage(undefined));
   };
 
-  function onSubmit(e: any) {
+  function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     const siteIndexingConfig: SiteIndexingConfig = {

@@ -13,8 +13,8 @@ interface FetchedModel {
   supportsTools?: boolean;
 }
 
-function modelParams(model: FetchedModel): Record<string, any> {
-  const params: Record<string, any> = {};
+function modelParams(model: FetchedModel): Record<string, unknown> {
+  const params: Record<string, unknown> = {};
   if (model.contextLength) params.contextLength = model.contextLength;
   if (model.maxTokens) {
     params.completionOptions = { maxTokens: model.maxTokens };

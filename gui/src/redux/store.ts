@@ -60,7 +60,7 @@ const saveSubsetFilters = [
 
 const migrations: MigrationManifest = {
   "0": (state) => {
-    const oldState = state as any;
+    const oldState = state as Record<string, unknown>;
 
     return {
       config: {

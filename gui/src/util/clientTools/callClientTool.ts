@@ -24,7 +24,7 @@ export interface ClientToolResult extends ClientToolOutput {
 }
 
 export type ClientToolImpl = (
-  args: any,
+  args: Record<string, unknown>,
   toolCallId: string,
   extras: ClientToolExtras,
 ) => Promise<ClientToolOutput>;

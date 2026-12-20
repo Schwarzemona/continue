@@ -22,20 +22,24 @@ import { visit } from "unist-util-visit";
   4. Do this for each table found, until no tables are found
 */
 export function remarkTables() {
-  return (tree: any) => {
+  return (tree: unknown) => {
     visit(tree, "paragraph", (paragraphNode, index, parentOfParagraphNode) => {
       // Collect all child nodes into a buffer, preserving their types
-      const buffer: any[] = [];
-      paragraphNode.children.forEach((child: any) => {
+      const buffer: unknown[] = [];
+      paragraphNode.children.forEach((child: unknown) => {
         buffer.push(child);
       });
 
       // Flatten buffer to a string for regex matching, but keep track of positions
       let bufferString = "";
-      const positions: { start: number; end: number; node: any }[] = [];
+      const positions: {
+        start: number;
+        end: number;
+        node: Record<string, unknown>;
+      }[] = [];
 
       // Recursive renderer for inline nodes -> markdown-ish text
-      function renderInline(node: any): string {
+      function renderInline(node: Record<string, unknown>): string {
         if (!node) return "";
         if (Array.isArray(node.children)) {
           return node.children.map(renderInline).join("");
@@ -136,8 +140,8 @@ export function remarkTables() {
           const tableEnd = match.index + fullTableString.length;
 
           // Process the text within the table and the surrounding text together
-          const beforeNodes: any[] = [];
-          const afterNodes: any[] = [];
+          const beforeNodes: unknown[] = [];
+          const afterNodes: unknown[] = [];
 
           positions.forEach((pos) => {
             if (pos.end <= tableStart) {

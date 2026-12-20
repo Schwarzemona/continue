@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
   ArrowUpOnSquareIcon,
   Bars3BottomLeftIcon,
@@ -25,7 +26,7 @@ import { GithubIcon } from "../svg/GithubIcon";
 import { GitlabIcon } from "../svg/GitlabIcon";
 import { GoogleIcon } from "../svg/GoogleIcon";
 
-export const NAMED_ICONS: { [key: string]: any } = {
+export const NAMED_ICONS: Record<string, unknown> = {
   file: FolderIcon,
   code: CodeBracketIcon,
   terminal: CommandLineIcon,

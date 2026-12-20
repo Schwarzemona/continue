@@ -21,7 +21,7 @@ export async function getRenderedV1Prompt(
   const handleBarHelpers = SUPPORTED_PROMPT_CONTEXT_PROVIDERS.map(
     (name: ContextProviderName): [string, Handlebars.HelperDelegate] => [
       name,
-      async (helperContext: any) => {
+      async (helperContext: unknown) => {
         const response = await ideMessenger.request("context/getContextItems", {
           fullInput: userInput,
           name,

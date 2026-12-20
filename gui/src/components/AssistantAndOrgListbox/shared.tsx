@@ -55,15 +55,15 @@ interface ModelOptionProps {
   onOpenConfig: () => void;
   onClick: () => void;
   errors?: ConfigValidationError[];
-  onClickError?: (e: any) => void;
+  onClickError?: (e: React.MouseEvent) => void;
 }
 
 interface IconBaseProps {
   $hovered: boolean;
-  onClick?: (e: any) => void;
+  onClick?: (e: React.MouseEvent) => void;
   className?: string;
   children?: React.ReactNode;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 function IconBase({
@@ -94,7 +94,7 @@ const StyledCog6ToothIcon = ({
   onClick,
 }: {
   $hovered: boolean;
-  onClick?: (e: any) => void;
+  onClick?: (e: React.MouseEvent) => void;
 }) => (
   <IconBase $hovered={$hovered} onClick={onClick}>
     <Cog6ToothIcon />
@@ -106,7 +106,7 @@ const StyledArrowTopRightOnSquareIcon = ({
   onClick,
 }: {
   $hovered: boolean;
-  onClick?: (e: any) => void;
+  onClick?: (e: React.MouseEvent) => void;
 }) => (
   <IconBase $hovered={$hovered} onClick={onClick}>
     <ArrowTopRightOnSquareIcon />
@@ -120,9 +120,9 @@ const StyledExclamationTriangleIcon = ({
   ...props
 }: {
   $hovered: boolean;
-  onClick?: (e: any) => void;
+  onClick?: (e: React.MouseEvent) => void;
   className?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }) => (
   <IconBase
     $hovered={$hovered}
@@ -148,7 +148,7 @@ export function Option({
   const [hovered, setHovered] = useState(false);
   const tinyFont = useFontSize(-2);
 
-  function handleOptionClick(e: any) {
+  function handleOptionClick(e: React.MouseEvent) {
     if (disabled) {
       e.preventDefault();
       e.stopPropagation();

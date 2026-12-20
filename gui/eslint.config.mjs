@@ -80,6 +80,7 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-enum-comparison": "error",
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-empty-function": "error",
+      "@typescript-eslint/no-explicit-any": "error",
       // @ts-ignore / @ts-nocheck を禁止し、@ts-expect-error には理由コメントを必須とする
       // （allowWithDescription: true）。理由のない @ts-expect-error も違反として検出する。
       "@typescript-eslint/ban-ts-comment": [
@@ -108,6 +109,8 @@ export default defineConfig(
       // アクセスを通し、dot 表記は通さない）。dot-notation の autofix はそれを dot
       // 表記へ変えて型エラーにする。
       "@typescript-eslint/dot-notation": "off",
+      // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
   {

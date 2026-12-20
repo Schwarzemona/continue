@@ -13,7 +13,7 @@ import type {
 import { useEffect, useReducer } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-declare const vscode: any;
+declare const vscode: unknown;
 
 export type LLMResult = LLMInteractionMessage | LLMInteractionChunk;
 

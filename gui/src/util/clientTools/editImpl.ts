@@ -14,7 +14,7 @@ export const editToolImpl: ClientToolImpl = async (
       "`filepath` and `changes` arguments are required to edit an existing file.",
     );
   }
-  let filepath = args.filepath;
+  let filepath = args.filepath as string;
   if (filepath.startsWith("./")) {
     filepath = filepath.slice(2);
   }

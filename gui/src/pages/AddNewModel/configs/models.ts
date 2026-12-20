@@ -8,7 +8,7 @@ import type { InputDescriptor } from "./providers";
 export interface PackageDimension {
   name: string;
   description: string;
-  options: { [key: string]: { [key: string]: any } };
+  options: { [key: string]: Record<string, unknown> };
 }
 
 export interface DisplayInfo {
@@ -30,7 +30,7 @@ export interface ModelPackage {
     stopTokens?: string[];
     promptTemplates?: ILLM["promptTemplates"];
     replace?: [string, string][];
-    [key: string]: any;
+    [key: string]: unknown;
   };
   dimensions?: PackageDimension[];
   providerOptions?: string[];

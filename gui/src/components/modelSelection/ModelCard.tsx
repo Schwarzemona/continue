@@ -123,7 +123,7 @@ function ModelCard(props: ModelCardProps) {
           props.disabled
             ? undefined
             : (e) => {
-                if ((e.target as any).closest("a")) {
+                if ((e.target as Element).closest("a")) {
                   return;
                 }
                 props.onClick?.(e, dimensionChoices, selectedProvider);

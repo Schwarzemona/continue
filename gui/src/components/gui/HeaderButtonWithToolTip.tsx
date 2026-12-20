@@ -6,13 +6,13 @@ import { ToolTip } from "./Tooltip";
 
 interface HeaderButtonWithToolTipProps {
   text: string | undefined;
-  onClick?: (e: any) => void;
+  onClick?: (e: React.MouseEvent) => void;
   children: React.ReactNode;
   disabled?: boolean;
   inverted?: boolean;
   active?: boolean;
   className?: string;
-  onKeyDown?: (e: any) => void;
+  onKeyDown?: (e: React.KeyboardEvent) => void;
   tabIndex?: number;
   style?: React.CSSProperties;
   backgroundColor?: string;

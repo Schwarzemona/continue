@@ -1,9 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useContext } from "react";
 import styled from "styled-components";
 import { defaultBorderRadius, vscForeground } from "..";
 import { VscThemeContext } from "../../context/VscTheme";
 
-const generateThemeStyles = (theme: any) => {
+const generateThemeStyles = (theme: Record<string, unknown>) => {
   return Object.keys(theme)
     .map((key) => {
       return `
@@ -15,7 +16,7 @@ const generateThemeStyles = (theme: any) => {
     .join("");
 };
 
-const StyledPre = styled.pre<{ theme: any }>`
+const StyledPre = styled.pre<{ theme: Record<string, unknown> }>`
   & .hljs {
     color: ${vscForeground};
   }
@@ -29,7 +30,7 @@ const StyledPre = styled.pre<{ theme: any }>`
   ${(props) => generateThemeStyles(props.theme)}
 `;
 
-export const SyntaxHighlightedPre = (props: any) => {
+export const SyntaxHighlightedPre = (props: Record<string, unknown>) => {
   const currentTheme = useContext(VscThemeContext);
   return <StyledPre {...props} theme={currentTheme.theme} />;
 };

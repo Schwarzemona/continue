@@ -189,9 +189,8 @@ export function handleStreamingToolCallUpdates(
     lastItem.toolCallStates = updatedToolCallStates;
 
     // Update the message's toolCalls array to reflect current tool call states
-    (lastItem.message as any).toolCalls = updatedToolCallStates.map(
-      (state) => state.toolCall,
-    );
+    (lastItem.message as { toolCalls?: unknown[] }).toolCalls =
+      updatedToolCallStates.map((state) => state.toolCall);
   }
 }
 
@@ -712,7 +711,7 @@ export const sessionSlice = createSlice({
       state.contextPercentage = undefined;
 
       if (payload) {
-        state.history = payload.history as any;
+        state.history = payload.history;
         state.title = payload.title;
         state.id = payload.sessionId;
         if (payload.mode) {
@@ -780,7 +779,10 @@ export const sessionSlice = createSlice({
       state,
       {
         payload,
-      }: PayloadAction<{ rangeInFileWithContents: any; edit: boolean }>,
+      }: PayloadAction<{
+        rangeInFileWithContents: RangeInFileWithContents;
+        edit: boolean;
+      }>,
     ) => {
       let contextItems =
         state.history[state.history.length - 1].contextItems ?? [];
@@ -901,7 +903,7 @@ export const sessionSlice = createSlice({
       state,
       action: PayloadAction<{
         toolCallId: string;
-        newArgs: Record<string, any>;
+        newArgs: Record<string, unknown>;
       }>,
     ) => {
       const toolCallState = findToolCallById(
@@ -1036,7 +1038,7 @@ export const sessionSlice = createSlice({
 
 function addPassthroughCases(
   builder: ActionReducerMapBuilder<SessionState>,
-  thunks: AsyncThunk<any, any, any>[],
+  thunks: AsyncThunk<unknown, unknown, AsyncThunkConfig>[],
 ) {
   thunks.forEach((thunk) => {
     // no-op: 状態を変えない passthrough の reducer

@@ -35,7 +35,7 @@ export interface StepContainerPreToolbarProps {
   codeBlockStreamId: string;
   forceToolCallId?: string; // If this is defined, we will use this streamId instead of the one from the codeBlock
   range?: string;
-  children: any;
+  children: React.ReactNode;
   expanded?: boolean;
   disableManualApply?: boolean;
   collapsible?: boolean;

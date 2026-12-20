@@ -8,7 +8,7 @@ import type { ComboBoxItem } from "../../../types";
 import { PromptBlockPreview } from "./PromptBlockPreview";
 
 export interface PromptBlockOptions {
-  HTMLAttributes: Record<string, any>;
+  HTMLAttributes: Record<string, unknown>;
 }
 
 export interface PromptBlockAttributes {

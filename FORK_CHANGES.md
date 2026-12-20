@@ -682,6 +682,7 @@ gui/src/components/mainInput/belowMainInput/RulesPeek.tsx
 gui/src/components/mainInput/belowMainInput/ThinkingBlockPeek.tsx
 gui/src/components/mainInput/ContextStatus.tsx
 gui/src/components/mainInput/ContinueInputBox.tsx
+gui/src/components/mainInput/icons.ts
 gui/src/components/mainInput/InlineErrorMessage.tsx
 gui/src/components/mainInput/InputToolbar.tsx
 gui/src/components/mainInput/Lump/index.tsx
@@ -762,6 +763,7 @@ gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/InsertButton.ts
 gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/RunInTerminalButton.tsx
 gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/ToolbarButtonWithTooltip.tsx
 gui/src/components/StyledMarkdownPreview/SymbolLink.tsx
+gui/src/components/StyledMarkdownPreview/SyntaxHighlightedPre.tsx
 gui/src/components/StyledMarkdownPreview/utils.ts
 gui/src/components/StyledMarkdownPreview/utils/patchNestedMarkdown.ts
 gui/src/components/StyledMarkdownPreview/utils/remarkTables.tsx
@@ -794,6 +796,7 @@ gui/src/hooks/useLLMSummary.ts
 gui/src/hooks/useNavigationListener.tsx
 gui/src/hooks/useRenderDebug.tsx
 gui/src/hooks/useTotalUsage.ts
+gui/src/hooks/useUpdatingRef.tsx
 gui/src/hooks/useWebviewListener.ts
 gui/src/index.css
 gui/src/indexConsole.css

@@ -40,15 +40,19 @@ interface Option {
   isAutoDetected?: boolean;
 }
 
-function modelSelectTitle(model: any): string {
-  if (model?.title) return model?.title;
-  if (model?.model !== undefined && model?.model.trim() !== "") {
+function modelSelectTitle(model: {
+  title?: string;
+  model?: string;
+  class_name?: string;
+}): string {
+  if (model?.title) return model.title;
+  if (model?.model !== undefined && model.model.trim() !== "") {
     if (model?.class_name) {
-      return `${model?.class_name} - ${model?.model}`;
+      return `${model.class_name} - ${model.model}`;
     }
-    return model?.model;
+    return model.model;
   }
-  return model?.class_name;
+  return model?.class_name ?? "";
 }
 
 /**makeshift way to close the headlessui listbox due to absence of open state on the listbox */
@@ -68,7 +72,7 @@ function ModelOption({
 }: ModelOptionProps) {
   const navigate = useNavigate();
 
-  function handleOptionClick(e: any) {
+  function handleOptionClick(e: React.MouseEvent) {
     if (showMissingApiKeyMsg) {
       e.preventDefault();
       e.stopPropagation();

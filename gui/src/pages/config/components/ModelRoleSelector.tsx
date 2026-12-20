@@ -140,7 +140,7 @@ const ModelRoleSelector = ({
                           key={idx}
                           value={option.title}
                           disabled={isConfigInvalid}
-                          onClick={(e: any) => {
+                          onClick={(e: React.MouseEvent) => {
                             handleOptionClick(isConfigInvalid, e);
                           }}
                           className=""

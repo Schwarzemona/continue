@@ -81,7 +81,13 @@ const StepsDiv = styled.div`
 
 export const MAIN_EDITOR_INPUT_ID = "main-editor-input";
 
-function fallbackRender({ error, resetErrorBoundary }: any) {
+function fallbackRender({
+  error,
+  resetErrorBoundary,
+}: {
+  error: unknown;
+  resetErrorBoundary: (...args: unknown[]) => void;
+}) {
   // Call resetErrorBoundary() to reset the error boundary and retry the render.
 
   return (

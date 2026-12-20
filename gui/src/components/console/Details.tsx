@@ -28,8 +28,8 @@ function Cell({
   format,
 }: {
   label: string;
-  value: any;
-  format?: (value: any) => string;
+  value: string | number | undefined;
+  format?: (value: string | number) => string;
 }) {
   return renderCell(
     value != undefined ? `${label}: ${format ? format(value) : value}` : "",
@@ -49,7 +49,7 @@ function formatSeconds(milliseconds: number) {
 
 export default function Details({ interaction }: DetailsProps) {
   const scrollTop = useRef<HTMLDivElement>(null);
-  const lastResult = useRef<any>(null);
+  const lastResult = useRef<unknown>(null);
   const summary = useLLMSummary(interaction);
   const [isAtBottom, setIsAtBottom] = useState(true);
 

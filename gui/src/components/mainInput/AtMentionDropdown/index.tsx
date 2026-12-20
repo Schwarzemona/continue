@@ -136,7 +136,7 @@ const QueryInput = styled.textarea`
 
 interface AtMentionDropdownProps {
   items: ComboBoxItem[];
-  command: (item: any) => void;
+  command: (item: unknown) => void;
 
   editor: Editor;
   enterSubmenu?: (editor: Editor, providerId: string) => void;

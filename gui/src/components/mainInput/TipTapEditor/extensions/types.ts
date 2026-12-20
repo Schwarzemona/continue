@@ -3,7 +3,7 @@ import type { DOMOutputSpec, Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { SuggestionOptions } from "@tiptap/suggestion";
 
 export interface MentionOptions {
-  HTMLAttributes: Record<string, any>;
+  HTMLAttributes: Record<string, unknown>;
   renderHTML: (props: {
     options: MentionOptions;
     node: ProseMirrorNode;

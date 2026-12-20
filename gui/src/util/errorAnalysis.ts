@@ -38,9 +38,9 @@ function parseErrorMessage(fullErrMsg: string): string {
 
 export function analyzeError(
   error: unknown,
-  selectedModel: any,
+  selectedModel: unknown,
 ): ErrorAnalysis {
-  const errorMessage = (error as any)?.message;
+  const errorMessage = (error as { message?: string })?.message;
   const parsedError = parseErrorMessage(
     typeof errorMessage === "string" ? errorMessage : "",
   );

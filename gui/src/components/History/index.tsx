@@ -92,7 +92,7 @@ export function History() {
     ];
 
     // Remove duplicates while preserving highest priority
-    const uniqueResultsMap = new Map<string, any>();
+    const uniqueResultsMap = new Map<string, unknown>();
     allResults.forEach((result) => {
       const existing = uniqueResultsMap.get(result.id);
       if (!existing || existing.priority < result.priority) {

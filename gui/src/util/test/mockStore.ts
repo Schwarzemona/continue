@@ -34,14 +34,8 @@ export const getEmptyRootState: () => RootState = () => {
     tabs: INITIAL_TABS_STATE,
   };
   const { streamAborter, ...serializableSession } = INITIAL_SESSION_STATE;
-  const sessionCopy = copyOf(serializableSession) as Omit<
-    RootState["session"],
-    "streamAborter"
-  >;
-  const withoutSessionCopy = copyOf(withoutSession) as Omit<
-    RootState,
-    "session"
-  >;
+  const sessionCopy = copyOf(serializableSession);
+  const withoutSessionCopy = copyOf(withoutSession);
   return {
     ...withoutSessionCopy,
     session: {
@@ -56,7 +50,7 @@ export const createMockStore = (
   mockMessenger?: MockIdeMessenger,
 ): ReturnType<typeof configureStore> & {
   mockIdeMessenger: MockIdeMessenger;
-  getActions: () => any[];
+  getActions: () => unknown[];
   clearActions: () => void;
 } => {
   const mockIdeMessenger = mockMessenger ?? new MockIdeMessenger();
@@ -90,11 +84,11 @@ export const createMockStore = (
   });
 
   // Add getActions method for testing
-  const actions: any[] = [];
+  const actions: unknown[] = [];
   const originalDispatch = store.dispatch;
 
   // Override dispatch to track actions and inject ideMessenger
-  store.dispatch = vi.fn((action: any) => {
+  store.dispatch = vi.fn((action: unknown) => {
     if (typeof action === "function") {
       // For thunks, provide the extra argument with ideMessenger
       return action(store.dispatch, store.getState, {

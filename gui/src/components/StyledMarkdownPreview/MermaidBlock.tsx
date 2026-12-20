@@ -116,7 +116,7 @@ export default function MermaidDiagram({ code }: { code: string }) {
               panzoom.zoomWithWheel(event);
             },
           );
-        } catch (err: any) {
+        } catch (err) {
           if (err.message) {
             setError(err.message);
           } else {

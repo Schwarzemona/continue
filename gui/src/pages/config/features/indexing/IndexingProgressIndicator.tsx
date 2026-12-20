@@ -11,7 +11,7 @@ export interface IndexingProgressIndicatorProps {
   update: IndexingProgressUpdate;
 }
 
-const STATUS_TO_ICON: Record<IndexingProgressUpdate["status"], any> = {
+const STATUS_TO_ICON: Record<IndexingProgressUpdate["status"], unknown> = {
   disabled: null,
   loading: null,
   waiting: null,

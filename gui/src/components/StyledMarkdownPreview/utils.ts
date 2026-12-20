@@ -36,7 +36,7 @@ export function isTerminalCodeBlock(
   );
 }
 
-function childToText(child: any): string {
+function childToText(child: unknown): string {
   if (typeof child === "string") {
     return child;
   } else if (child?.props) {
@@ -48,8 +48,8 @@ function childToText(child: any): string {
   }
 }
 
-export function childrenToText(children: any) {
-  return children.map((child: any) => childToText(child)).join("");
+export function childrenToText(children: unknown[]) {
+  return children.map((child: unknown) => childToText(child)).join("");
 }
 
 export function matchCodeToSymbolOrFile(

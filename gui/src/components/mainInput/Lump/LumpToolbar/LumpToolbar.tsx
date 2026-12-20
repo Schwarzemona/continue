@@ -34,7 +34,7 @@ const isCancelToolCallShortcut = (event: KeyboardEvent) => {
 };
 
 // Check if a tool call is a terminal command
-const isTerminalCommand = (toolCallState: any) => {
+const isTerminalCommand = (toolCallState: Record<string, unknown>) => {
   return (
     toolCallState?.toolCall?.function?.name ===
     BuiltInToolNames.RunTerminalCommand
