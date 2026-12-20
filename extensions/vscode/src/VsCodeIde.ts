@@ -170,8 +170,7 @@ class VsCodeIde implements IDE {
     if (!remotes) {
       return undefined;
     }
-    const remote =
-      remotes?.find((r: any) => r.name === "origin") ?? remotes?.[0];
+    const remote = remotes?.find((r) => r.name === "origin") ?? remotes?.[0];
     if (!remote) {
       return undefined;
     }
@@ -708,7 +707,7 @@ class VsCodeIde implements IDE {
 
   async listDir(dir: string): Promise<[string, FileType][]> {
     const entries = await this.ideUtils.readDirectory(vscode.Uri.parse(dir));
-    return entries === null ? [] : (entries as any);
+    return entries === null ? [] : entries;
   }
 
   private getIdeSettingsSync(): IdeSettings {

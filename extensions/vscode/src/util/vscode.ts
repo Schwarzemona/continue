@@ -32,8 +32,8 @@ export function getViewColumnOfFile(
   for (const tabGroup of vscode.window.tabGroups.all) {
     for (const tab of tabGroup.tabs) {
       if (
-        (tab?.input as any)?.uri &&
-        URI.equal((tab.input as any).uri, uri.toString())
+        (tab?.input as { uri?: string })?.uri &&
+        URI.equal((tab.input as { uri?: string }).uri, uri.toString())
       ) {
         return tabGroup.viewColumn;
       }

@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { RangeInFile } from "..";
 import { NextEditProvider } from "./NextEditProvider";
-import type { NextEditOutcome } from "./types";
+import type { AutocompleteInput, NextEditOutcome } from "./types";
 
 export interface ProcessedItem {
   location: RangeInFile;
@@ -61,7 +61,7 @@ export class PrefetchQueue {
   }
 
   // Process items from unprocessed queue
-  async process(ctx: Record<string, unknown>): Promise<void> {
+  async process(ctx: AutocompleteInput): Promise<void> {
     while (
       this.unprocessedQueue.length > 0 &&
       this.processedQueue.length < this.prefetchLimit &&

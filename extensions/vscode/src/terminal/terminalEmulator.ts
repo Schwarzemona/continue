@@ -23,7 +23,7 @@ function loadNativeModule<T>(id: string): T | null {
   return null;
 }
 
-const pty = loadNativeModule<any>("node-pty");
+const pty = loadNativeModule<Record<string, unknown>>("node-pty");
 
 function getDefaultShell(): string {
   if (process.platform !== "win32") {
@@ -54,7 +54,13 @@ function getRootDir(): string | undefined {
 export class CapturedTerminal {
   private readonly terminal: vscode.Terminal;
   private readonly shellCmd: string;
-  private readonly ptyProcess: any;
+  private readonly ptyProcess:
+    | {
+        onData: (cb: (data: string) => void) => void;
+        write: (data: string) => void;
+        kill: () => void;
+      }
+    | undefined;
 
   private shellPrompt: string | undefined = undefined;
   private dataBuffer = "";
@@ -93,7 +99,7 @@ export class CapturedTerminal {
 
   private async waitForCommandToFinish() {
     return new Promise<string>((resolve, reject) => {
-      this.onDataListeners.push((data: any) => {
+      this.onDataListeners.push((data: string) => {
         const strippedData = stripAnsi(data);
         this.dataBuffer += strippedData;
         if (this.dataEndsInPrompt(strippedData)) {
@@ -171,7 +177,7 @@ export class CapturedTerminal {
     // this.shellCmd = "bash"; // getDefaultShell();
     this.shellCmd = getDefaultShell();
 
-    const env = { ...(process.env as any) };
+    const env = { ...process.env };
     if (os.platform() !== "win32") {
       env.PATH += `:${["/opt/homebrew/bin", "/opt/homebrew/sbin"].join(":")}`;
     }
@@ -188,7 +194,7 @@ export class CapturedTerminal {
 
     this.writeEmitter = new vscode.EventEmitter<string>();
 
-    this.ptyProcess.onData((data: any) => {
+    this.ptyProcess.onData((data: string) => {
       if (this.runningClearToGetPrompt) {
         if (
           stripAnsi(data)
@@ -245,7 +251,9 @@ export class CapturedTerminal {
       }
     });
 
-    process.on("exit", () => this.ptyProcess.kill());
+    process.on("exit", () => {
+      this.ptyProcess?.kill();
+    });
 
     const newPty: vscode.Pseudoterminal = {
       onDidWrite: this.writeEmitter.event,

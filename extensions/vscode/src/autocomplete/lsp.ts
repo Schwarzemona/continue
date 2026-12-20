@@ -66,15 +66,18 @@ export async function executeGotoProvider(
   }
 
   try {
-    const definitions = (await vscode.commands.executeCommand(
+    const definitions = await vscode.commands.executeCommand(
       input.name,
       input.uri,
       new vscode.Position(input.line, input.character),
-    )) as any;
+    );
 
     const results = definitions
-      .filter((d: any) => (d.targetUri || d.uri) && (d.targetRange || d.range))
-      .map((d: any) => ({
+      .filter(
+        (d: Record<string, unknown>) =>
+          (d.targetUri || d.uri) && (d.targetRange || d.range),
+      )
+      .map((d: Record<string, unknown>) => ({
         filepath: (d.targetUri || d.uri).toString(),
         range: d.targetRange || d.range,
       }));
@@ -99,7 +102,7 @@ export async function executeGotoProvider(
 function isRifWithContents(
   rif: RangeInFile | RangeInFileWithContents,
 ): rif is RangeInFileWithContents {
-  return typeof (rif as any).contents === "string";
+  return typeof (rif as { contents?: unknown }).contents === "string";
 }
 
 function findChildren(

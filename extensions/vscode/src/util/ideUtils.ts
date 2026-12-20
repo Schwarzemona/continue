@@ -209,7 +209,7 @@ export class VsCodeIdeUtils {
     }
     try {
       return await delegate(uri);
-    } catch (err: any) {
+    } catch (err) {
       if (
         ignoreMissingProviders &&
         //see https://github.com/microsoft/vscode/blob/c9c54f9e775e5f57d97bef796797b5bc670c8150/src/vs/workbench/api/common/extHostFileSystemConsumer.ts#L230
@@ -362,10 +362,10 @@ export class VsCodeIdeUtils {
 
   private async _getThreads(session: vscode.DebugSession) {
     const threadsResponse = await session.customRequest("threads");
-    const threads = threadsResponse.threads.filter((thread: any) =>
-      threadStopped.get(thread.id),
+    const threads = threadsResponse.threads.filter(
+      (thread: Record<string, unknown>) => threadStopped.get(thread.id),
     );
-    threads.sort((a: any, b: any) => a.id - b.id);
+    threads.sort((a: { id: number }, b: { id: number }) => a.id - b.id);
     threadsResponse.threads = threads;
 
     return threadsResponse;
@@ -408,9 +408,12 @@ export class VsCodeIdeUtils {
       );
 
     const variableContext = variablesResponse.variables
-      .filter((variable: any) => variable.type !== "global")
+      .filter((variable: { type?: string }) => variable.type !== "global")
       .reduce(
-        (acc: any, variable: any) =>
+        (
+          acc: string,
+          variable: { name?: string; type?: string; value?: string },
+        ) =>
           `${acc}\nname: ${variable.name}, type: ${variable.type}, ` +
           `value: ${variable.value}`,
         "",
@@ -436,7 +439,7 @@ export class VsCodeIdeUtils {
       .then((traceResponse) =>
         traceResponse.stackFrames
           .slice(0, stackDepth)
-          .map(async (stackFrame: any) => {
+          .map(async (stackFrame: Record<string, unknown>) => {
             const scopeResponse = await session.customRequest("scopes", {
               frameId: stackFrame.id,
             });
@@ -452,7 +455,9 @@ export class VsCodeIdeUtils {
     return Promise.all(sourcesPromises);
   }
 
-  private async retrieveSource(sourceContainer: any): Promise<string> {
+  private async retrieveSource(
+    sourceContainer: Record<string, unknown>,
+  ): Promise<string> {
     if (!sourceContainer.source) {
       return "";
     }

@@ -55,7 +55,9 @@ let fullScreenPanel: vscode.WebviewPanel | undefined;
 function getFullScreenTab() {
   const tabs = vscode.window.tabGroups.all.flatMap((tabGroup) => tabGroup.tabs);
   return tabs.find((tab) =>
-    (tab.input as any)?.viewType?.endsWith("schwarzemona.continueGUIView"),
+    (tab.input as { viewType?: string })?.viewType?.endsWith(
+      "schwarzemona.continueGUIView",
+    ),
   );
 }
 
@@ -117,7 +119,7 @@ const getCommandsMap: (
   quickEdit: QuickEdit,
   core: Core,
   editDecorationManager: EditDecorationManager,
-) => { [command: string]: (...args: any) => any } = (
+) => { [command: string]: (...args: unknown[]) => unknown } = (
   ide,
   extensionContext,
   sidebar,

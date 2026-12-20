@@ -24,7 +24,10 @@ export async function startLanguageClient(context: ExtensionContext) {
   void pythonLS.start();
 }
 
-export async function makeRequest(method: string, param: any): Promise<any> {
+export async function makeRequest(
+  method: string,
+  param: unknown,
+): Promise<unknown> {
   if (!client) {
     return;
   } else if (client.state === State.Starting) {

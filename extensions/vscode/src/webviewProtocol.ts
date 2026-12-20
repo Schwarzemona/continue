@@ -10,10 +10,10 @@ export class VsCodeWebviewProtocol implements IMessenger<
 > {
   listeners = new Map<
     keyof FromWebviewProtocol,
-    ((message: Message) => any)[]
+    ((message: Message) => unknown)[]
   >();
 
-  send(messageType: string, data: any, messageId?: string): string {
+  send(messageType: string, data: unknown, messageId?: string): string {
     const id = messageId ?? uuidv4();
     this.webview?.postMessage({
       messageType,
@@ -56,7 +56,7 @@ export class VsCodeWebviewProtocol implements IMessenger<
         throw new Error(`Invalid webview protocol msg: ${JSON.stringify(msg)}`);
       }
 
-      const respond = (message: any) =>
+      const respond = (message: Message) =>
         this.send(msg.messageType, message, msg.messageId);
 
       const handlers =

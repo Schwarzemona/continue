@@ -35,7 +35,9 @@ function stripInLineComment(line: string): string {
   return line;
 }
 
-function parseThemeString(themeString: string | undefined): any {
+function parseThemeString(
+  themeString: string | undefined,
+): Record<string, unknown> | null {
   themeString = themeString
     ?.split("\n")
     .filter((line) => {
@@ -145,7 +147,7 @@ export function getTheme() {
                 currentParsedTheme = includeTheme;
               } else {
                 console.log(
-                  `include theme not found for ${currentTheme} looked for ${currentParsedTheme.include} in ${themeDir}`,
+                  `include theme not found for ${currentTheme} looked for ${currentParsedTheme.include as string} in ${themeDir}`,
                   includeThemePath,
                 );
                 break;
@@ -166,7 +168,7 @@ export function getTheme() {
 
     const convertedTheme: { base: string; include?: string } & Record<
       string,
-      any
+      unknown
     > = convertTheme(parsed);
 
     convertedTheme.base = ["vs", "hc-black"].includes(convertedTheme.base)

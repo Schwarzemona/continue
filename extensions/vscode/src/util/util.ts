@@ -57,9 +57,9 @@ export function convertSingleToDoubleQuoteJSON(json: string): string {
   return newJson;
 }
 
-export function debounced(delay: number, fn: (...args: any[]) => void) {
+export function debounced(delay: number, fn: (...args: unknown[]) => void) {
   let timerId: NodeJS.Timeout | null;
-  return (...args: any[]) => {
+  return (...args: unknown[]) => {
     if (timerId) {
       clearTimeout(timerId);
     }

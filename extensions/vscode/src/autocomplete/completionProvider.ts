@@ -610,7 +610,9 @@ export class ContinueCompletionProvider
         },
       );
 
-      (autocompleteCompletionItem as any).completeBracketPairs = true;
+      (
+        autocompleteCompletionItem as { completeBracketPairs?: boolean }
+      ).completeBracketPairs = true;
 
       // Handle autocomplete request.
       if (!this.isNextEditActive) {

@@ -5,10 +5,10 @@ import { EventEmitter } from "vscode";
 export type PromiseAdapter<T, U> = (
   value: T,
   resolve: (value: U | PromiseLike<U>) => void,
-  reject: (reason: any) => void,
-) => any;
+  reject: (reason: unknown) => void,
+) => unknown;
 
-const passthrough = (value: any, resolve: (value?: any) => void) => {
+const passthrough = (value: unknown, resolve: (value?: unknown) => void) => {
   resolve(value);
 };
 
