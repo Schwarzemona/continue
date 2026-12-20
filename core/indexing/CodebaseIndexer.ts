@@ -487,9 +487,7 @@ export class CodebaseIndexer {
       progress: 0,
       desc: `Indexing failed: ${err}`,
       status: "failed",
-      debugInfo: extractMinimalStackTraceInfo(
-        (err as { stack?: string })?.stack,
-      ),
+      debugInfo: extractMinimalStackTraceInfo((err as any)?.stack),
     };
   }
 
@@ -828,7 +826,7 @@ export class CodebaseIndexer {
     const updateToSend: IndexingProgressUpdate = {
       progress: 0,
       status: "failed",
-      desc: e.message,
+      desc: (e as any).message,
     };
 
     this.updateProgress(updateToSend);

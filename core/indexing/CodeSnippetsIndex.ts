@@ -216,7 +216,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     results: RefreshIndexResults,
     markComplete: MarkCompleteCallback,
     repoName: string | undefined,
-  ): AsyncGenerator<IndexingProgressUpdate, unknown, unknown> {
+  ): AsyncGenerator<IndexingProgressUpdate, any, unknown> {
     const db = await SqliteDb.get();
     await CodeSnippetsCodebaseIndex._createTables(db);
     const tagString = tagToString(tag);

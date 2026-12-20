@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ctxItemToRifWithContents } from "core/commands/util";
-import { memo, useMemo, useRef } from "react";
-import Markdown, { type Components, type ExtraProps } from "react-markdown";
+import { memo, useMemo, useRef, type ReactNode } from "react";
+import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import styled from "styled-components";
@@ -178,7 +178,7 @@ function getLanguageFromClassName(className: unknown): string | null {
   return language ?? null;
 }
 
-function getCodeChildrenContent(children: unknown[]) {
+function getCodeChildrenContent(children: ReactNode) {
   if (typeof children === "string") {
     return children;
   } else if (
@@ -306,7 +306,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
       },
       // `data-*` は HTML 要素の既定 props 型に含まれないため、任意 props を
       // 許容する型で受け取る（hast から hProperties 経由で渡される値）。
-      pre: (preProps: Record<string, unknown> & ExtraProps) => {
+      pre: (preProps: any) => {
         const codeBlockIndex = preProps["data-codeblockindex"];
 
         const preChild = Array.isArray(preProps.children)

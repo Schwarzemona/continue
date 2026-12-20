@@ -95,11 +95,11 @@ export function addModel(
 export function deleteModel(title: string) {
   editConfigFile(
     (config) => {
-      config.models = config.models.filter((m) => m.title !== title);
+      config.models = config.models.filter((m: any) => m.title !== title);
       return config;
     },
     (config) => {
-      config.models = config.models?.filter((m) => m.name !== title);
+      config.models = config.models?.filter((m: any) => m.name !== title);
       return config;
     },
   );

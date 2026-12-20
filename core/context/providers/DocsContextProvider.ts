@@ -27,7 +27,7 @@ class DocsContextProvider extends BaseContextProvider {
     renderInlineAs: "",
   };
 
-  constructor(options: Record<string, unknown>) {
+  constructor(options: any) {
     super(options);
     const docsService = DocsService.getSingleton();
     docsService?.setGithubToken(this.options?.githubToken);

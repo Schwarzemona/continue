@@ -24,7 +24,7 @@ export function registerDebugTracker(
           threadStopped.clear();
           updateThreads();
         },
-        onDidSendMessage(message: unknown) {
+        onDidSendMessage(message: any) {
           if (message.type === "event") {
             switch (message.event) {
               case "continued":

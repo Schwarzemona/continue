@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
+  CompletionOptions,
   Position,
   Range,
   RangeInFile,
@@ -40,7 +41,7 @@ export interface AutocompleteOutcome extends TabAutocompleteOptions {
   completion: string;
   modelProvider: string;
   modelName: string;
-  completionOptions: Record<string, unknown>;
+  completionOptions: Partial<CompletionOptions>;
   cacheHit: boolean;
   numLines: number;
   filepath: string;

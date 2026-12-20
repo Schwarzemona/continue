@@ -2,6 +2,6 @@
 import type { ContextItem, ToolExtras } from "../..";
 
 export type ToolImpl = (
-  parameters: Record<string, unknown>,
+  parameters: any,
   extras: ToolExtras,
 ) => Promise<ContextItem[]>;

@@ -33,7 +33,7 @@ export function safeParseToolCallArgs(
  * any values that should be strings.
  */
 export function coerceArgsToSchema(
-  args: Record<string, unknown>,
+  args: any,
   schema?: Record<string, unknown>,
 ): Record<string, unknown> {
   if (!schema?.properties) {
@@ -42,7 +42,7 @@ export function coerceArgsToSchema(
 
   const coerced = { ...args };
   for (const [key, value] of Object.entries(coerced)) {
-    const propSchema = schema.properties[key];
+    const propSchema = (schema.properties as any)[key];
     if (!propSchema) {
       continue;
     }
@@ -64,7 +64,7 @@ export function coerceArgsToSchema(
 }
 
 export function getStringArg(
-  args: Record<string, unknown>,
+  args: any,
   argName: string,
   allowEmpty = false,
 ): string {
@@ -103,7 +103,7 @@ export function getStringArg(
 }
 
 export function getOptionalStringArg(
-  args: Record<string, unknown>,
+  args: any,
   argName: string,
   allowEmpty = false,
 ) {
@@ -113,10 +113,7 @@ export function getOptionalStringArg(
   return getStringArg(args, argName, allowEmpty);
 }
 
-export function getNumberArg(
-  args: Record<string, unknown>,
-  argName: string,
-): number {
+export function getNumberArg(args: any, argName: string): number {
   if (!args || !(argName in args)) {
     throw new Error(`引数「${argName}」が必要です（型: number）`);
   }
@@ -134,11 +131,7 @@ export function getNumberArg(
   return Math.floor(value); // 行番号用に整数へ丸める（負数もサポート）
 }
 
-export function getBooleanArg(
-  args: Record<string, unknown>,
-  argName: string,
-  required = false,
-) {
+export function getBooleanArg(args: any, argName: string, required = false) {
   if (!args || !(argName in args)) {
     if (required) {
       throw new Error(`引数「${argName}」が必要です（型: boolean）`);

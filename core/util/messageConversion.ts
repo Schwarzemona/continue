@@ -57,8 +57,8 @@ export function convertToUnifiedMessage(
               name: func?.name || "",
               arguments: func?.arguments || "",
             },
-            ...((tc as Record<string, unknown>).extra_content && {
-              extra_content: (tc as Record<string, unknown>).extra_content,
+            ...((tc as any).extra_content && {
+              extra_content: (tc as any).extra_content,
             }),
           };
         });
@@ -106,16 +106,17 @@ export function convertFromUnifiedMessage(
 
       // Convert tool calls if present
       if (message.toolCalls && message.toolCalls.length > 0) {
-        (assistantMessage as Record<string, unknown>).tool_calls =
-          message.toolCalls.map((tc) => ({
-            id: tc.id,
-            type: "function",
-            function: {
-              name: tc.function?.name || "",
-              arguments: tc.function?.arguments || "",
-            },
-            ...(tc.extra_content && { extra_content: tc.extra_content }),
-          }));
+        (assistantMessage as any).tool_calls = message.toolCalls.map((tc) => ({
+          id: tc.id,
+          type: "function",
+          function: {
+            name: tc.function?.name || "",
+            arguments: tc.function?.arguments || "",
+          },
+          ...((tc as any).extra_content && {
+            extra_content: (tc as any).extra_content,
+          }),
+        }));
       }
 
       return assistantMessage;
@@ -137,7 +138,7 @@ export function convertFromUnifiedMessage(
       };
 
     default:
-      throw new Error(`Unsupported message role: ${message.role}`);
+      throw new Error(`Unsupported message role: ${(message as any).role}`);
   }
 }
 
@@ -169,7 +170,7 @@ function convertMessageContent(
           imageUrl: { url: (part.image_url as { url: string }).url },
         };
       }
-      throw new Error(`Unsupported content part type: ${part.type}`);
+      throw new Error(`Unsupported content part type: ${(part as any).type}`);
     });
   }
 
@@ -179,9 +180,7 @@ function convertMessageContent(
 /**
  * Convert unified MessageContent to OpenAI format
  */
-function convertFromMessageContent(
-  content: MessageContent,
-): string | Record<string, unknown>[] {
+function convertFromMessageContent(content: MessageContent): string | any[] {
   if (typeof content === "string") {
     return content;
   }
@@ -199,7 +198,7 @@ function convertFromMessageContent(
           image_url: { url: part.imageUrl.url },
         };
       }
-      throw new Error(`Unsupported content part type: ${part.type}`);
+      throw new Error(`Unsupported content part type: ${(part as any).type}`);
     });
   }
 
@@ -281,7 +280,9 @@ export function convertToUnifiedHistory(
               name: tc.function?.name || "",
               arguments: tc.function?.arguments || "",
             },
-            ...(tc.extra_content && { extra_content: tc.extra_content }),
+            ...((tc as any).extra_content && {
+              extra_content: (tc as any).extra_content,
+            }),
           };
           pendingToolCalls.set(toolCall.id, toolCall);
 

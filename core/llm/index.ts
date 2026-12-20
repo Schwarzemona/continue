@@ -408,7 +408,7 @@ export abstract class BaseLLM implements ILLM {
     }
   }
 
-  private async parseError(resp: Response): Promise<Error> {
+  private async parseError(resp: any): Promise<Error> {
     let text = await resp.text();
 
     if (resp.status === 404 && !resp.url.includes("/v1")) {
@@ -431,8 +431,8 @@ export abstract class BaseLLM implements ILLM {
     ) => {
       try {
         const resp = await fetchwithRequestOptions(
-          typeof input === "string" ? new URL(input) : input,
-          { ...init },
+          typeof input === "string" ? new URL(input) : (input as URL),
+          { ...init } as any,
           { ...this.requestOptions },
         );
 
@@ -466,17 +466,13 @@ export abstract class BaseLLM implements ILLM {
         if (!isAbortError(e)) {
           // Don't pollute console with abort errors. Check on name instead of instanceof, to avoid importing node-fetch here
           console.debug(
-            `${e.message}\n\nCode: ${e.code}\nError number: ${e.errno}\nSyscall: ${e.erroredSysCall}\nType: ${e.type}\n\n${e.stack}`,
+            `${(e as any).message}\n\nCode: ${(e as any).code}\nError number: ${(e as any).errno}\nSyscall: ${(e as any).erroredSysCall}\nType: ${(e as any).type}\n\n${(e as any).stack}`,
           );
         }
         throw e;
       }
     };
-    return withExponentialBackoff<Response>(
-      () => customFetch(url, init),
-      5,
-      0.5,
-    );
+    return withExponentialBackoff<any>(() => customFetch(url, init), 5, 0.5);
   }
 
   private _parseCompletionOptions(options: LLMFullCompletionOptions) {

@@ -59,8 +59,8 @@ export class ChatDescriber {
 
   // CLI-specific method that works with BaseLlmApi
   static async describeWithBaseLlmApi(
-    llmApi: BaseLlmApi,
-    modelConfig: ModelConfig,
+    llmApi: any,
+    modelConfig: any,
     message: string,
   ): Promise<string | undefined> {
     if (!ChatDescriber.prompt) {

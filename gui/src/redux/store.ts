@@ -2,7 +2,7 @@
 import type { ThunkDispatch, UnknownAction } from "@reduxjs/toolkit";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { createLogger } from "redux-logger";
-import type { MigrationManifest } from "redux-persist";
+import type { MigrationManifest, PersistState } from "redux-persist";
 import { createMigrate, persistReducer, persistStore } from "redux-persist";
 import { createFilter } from "redux-persist-transform-filter";
 import autoMergeLevel2 from "redux-persist/es/stateReconciler/autoMergeLevel2";
@@ -60,7 +60,10 @@ const saveSubsetFilters = [
 
 const migrations: MigrationManifest = {
   "0": (state) => {
-    const oldState = state as Record<string, unknown>;
+    const oldState = state as {
+      state?: { defaultModelTitle?: string; sessionId?: string };
+      _persist?: unknown;
+    };
 
     return {
       config: {
@@ -79,7 +82,7 @@ const migrations: MigrationManifest = {
           },
         ],
       },
-      _persist: oldState?._persist,
+      _persist: oldState?._persist as PersistState,
     };
   },
 };

@@ -22,11 +22,11 @@ import { visit } from "unist-util-visit";
   4. Do this for each table found, until no tables are found
 */
 export function remarkTables() {
-  return (tree: unknown) => {
+  return (tree: any) => {
     visit(tree, "paragraph", (paragraphNode, index, parentOfParagraphNode) => {
       // Collect all child nodes into a buffer, preserving their types
       const buffer: unknown[] = [];
-      paragraphNode.children.forEach((child: unknown) => {
+      paragraphNode.children.forEach((child: any) => {
         buffer.push(child);
       });
 
@@ -35,11 +35,11 @@ export function remarkTables() {
       const positions: {
         start: number;
         end: number;
-        node: Record<string, unknown>;
+        node: unknown;
       }[] = [];
 
       // Recursive renderer for inline nodes -> markdown-ish text
-      function renderInline(node: Record<string, unknown>): string {
+      function renderInline(node: any): string {
         if (!node) return "";
         if (Array.isArray(node.children)) {
           return node.children.map(renderInline).join("");
@@ -148,13 +148,13 @@ export function remarkTables() {
               beforeNodes.push(pos.node);
             } else if (pos.start >= tableEnd) {
               afterNodes.push(pos.node);
-            } else if (pos.node.type === "text") {
+            } else if ((pos.node as any).type === "text") {
               // Node is text and overlaps with table, may need splitting
-              const beforeText = pos.node.value.slice(
+              const beforeText = (pos.node as any).value.slice(
                 0,
                 Math.max(0, tableStart - pos.start),
               );
-              const afterText = pos.node.value.slice(
+              const afterText = (pos.node as any).value.slice(
                 Math.max(0, tableEnd - pos.start),
               );
               if (beforeText)

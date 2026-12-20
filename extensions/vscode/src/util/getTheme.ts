@@ -147,7 +147,7 @@ export function getTheme() {
                 currentParsedTheme = includeTheme;
               } else {
                 console.log(
-                  `include theme not found for ${currentTheme} looked for ${currentParsedTheme.include as string} in ${themeDir}`,
+                  `include theme not found for ${currentTheme} looked for ${(currentParsedTheme as any)?.include as string} in ${themeDir}`,
                   includeThemePath,
                 );
                 break;

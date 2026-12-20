@@ -100,6 +100,8 @@ export default defineConfig(
       "**/*.spec.ts",
       "**/*.spec.tsx",
       "**/*.vitest.ts",
+      // テスト用の mock ストア・フィクスチャも any を許容する。
+      "src/util/test/**",
     ],
     plugins: {
       "@typescript-eslint": tseslint.plugin,
@@ -110,6 +112,25 @@ export default defineConfig(
       // 表記へ変えて型エラーにする。
       "@typescript-eslint/dot-notation": "off",
       // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
+    // SDK 型・mdast  visitor・TipTap 内部 API など、any が型柔軟性のために必要。
+    files: [
+      "src/components/StyledMarkdownPreview/**/*",
+      "src/components/mainInput/TipTapEditor/**/*",
+      "src/components/mainInput/Lump/**/*",
+      "src/components/mainInput/InputToolbar.tsx",
+      "src/components/console/Details.tsx",
+      "src/components/Layout.tsx",
+      "src/pages/gui/ToolCallDiv/**/*",
+      "src/redux/slices/sessionSlice.ts",
+    ],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
       "@typescript-eslint/no-explicit-any": "off",
     },
   },

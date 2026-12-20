@@ -34,7 +34,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
     results: RefreshIndexResults,
     markComplete: MarkCompleteCallback,
     repoName: string | undefined,
-  ): AsyncGenerator<IndexingProgressUpdate, unknown, unknown> {
+  ): AsyncGenerator<IndexingProgressUpdate, any, unknown> {
     const db = await SqliteDb.get();
     await this.createTables(db);
     const tagString = tagToString(tag);
@@ -88,7 +88,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
           [tagString, item.cacheKey],
         );
       } catch (e) {
-        if (!e.message.includes("UNIQUE constraint")) {
+        if (!(e as any).message.includes("UNIQUE constraint")) {
           // Throw any errors other than duplicate tag
           // Possible the changes were already added by another instance of the extension
           // For example vscode running side by side with intellij

@@ -160,7 +160,7 @@ async function callToolFromUri(
       }
 
       const contextItems: ContextItem[] = [];
-      (response.content as unknown[]).forEach((item) => {
+      (response.content as any[]).forEach((item) => {
         if (item.type === "text") {
           contextItems.push({
             name: extras.tool.displayTitle,

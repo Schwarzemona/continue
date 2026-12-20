@@ -338,7 +338,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           markProcessAsRunning(
             toolCallId,
             childProc,
-            extras.onPartialOutput,
+            extras.onPartialOutput as any,
             terminalOutput,
           );
         }
@@ -622,7 +622,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                     ContinueErrorReason.CommandExecutionFailed,
                     completion.status,
                   );
-                  (error as { stderr?: string }).stderr = stderr;
+                  (error as any).stderr = stderr;
                   reject(error);
                 }
               });
@@ -662,13 +662,13 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             },
           ];
         } catch (error) {
-          const status = `コマンドが失敗しました: ${error.message || error.toString()}`;
+          const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
           return [
             {
               name: "端末",
               description: "端末コマンドの出力",
               content: filterOutput(
-                error.stderr ?? error.toString(),
+                (error as any).stderr ?? (error as any).toString(),
                 includeRegex,
                 tailLines,
                 maxOutputBytes,
@@ -718,7 +718,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             },
           ];
         } catch (error) {
-          const status = `コマンドが失敗しました: ${error.message || error.toString()}`;
+          const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
           return [
             {
               name: "端末",

@@ -1,9 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createSelector } from "@reduxjs/toolkit";
-import type {
-  ComboBoxItem,
-  ComboBoxItemType,
-} from "../../components/mainInput/types";
+import type { ComboBoxItem } from "../../components/mainInput/types";
 import type { RootState } from "../store";
 
 export const selectSlashCommandComboBoxInputs = createSelector(
@@ -54,5 +51,5 @@ export const selectDefaultContextProviders = createSelector(
 export const selectUseActiveFile = createSelector(
   [(state: RootState) => state.config.config.experimental?.defaultContext],
   (defaultContext) =>
-    defaultContext?.includes("activeFile" as ContextProviderName),
+    defaultContext?.some((context) => context.name === "activeFile"),
 );

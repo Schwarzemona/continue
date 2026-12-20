@@ -176,7 +176,7 @@ export function dedent(strings: TemplateStringsArray, ...values: unknown[]) {
   }
 
   // Calculate minimum indentation (excluding empty lines)
-  const minIndent = lines.reduce((min: number, line: string) => {
+  const minIndent = lines.reduce<number | null>((min, line) => {
     if (line.trim() === "") return min;
     const match = line.match(/^(\s*)/);
     const indent = match ? match[1].length : 0;

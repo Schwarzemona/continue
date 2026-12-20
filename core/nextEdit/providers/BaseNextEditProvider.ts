@@ -359,7 +359,7 @@ export abstract class BaseNextEditModelProvider {
       elapsed: Date.now() - outcomeCtx.startTime,
       modelProvider: outcomeCtx.llm.underlyingProviderName,
       modelName: outcomeCtx.llm.model,
-      completionOptions: null,
+      completionOptions: undefined as any,
       completionId:
         outcomeCtx.completionId || outcomeCtx.helper.input.completionId,
       gitRepo: await outcomeCtx.ide.getRepoName(outcomeCtx.helper.filepath),

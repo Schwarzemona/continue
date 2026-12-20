@@ -49,7 +49,7 @@ export class MercuryCoderProvider extends BaseNextEditModelProvider {
     );
   }
 
-  buildPromptContext(context: ModelSpecificContext): Record<string, unknown> {
+  buildPromptContext(context: ModelSpecificContext): any {
     return {
       recentlyViewedCodeSnippets:
         context.snippetPayload.recentlyVisitedRangesSnippets.map((snip) => ({

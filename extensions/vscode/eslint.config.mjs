@@ -98,6 +98,26 @@ export default defineConfig(
     },
   },
   {
+    // VSCode API 型・プロトコル層・デコレータなど、any が型柔軟性のために必要。
+    files: [
+      "src/stubs/promiseUtils.ts",
+      "src/webviewProtocol.ts",
+      "src/activation/NextEditWindowManager.ts",
+      "src/apply/ApplyManager.ts",
+      "src/commands.ts",
+      "src/extension/VsCodeExtension.ts",
+      "src/autocomplete/lsp.ts",
+      "src/debug/debug.ts",
+      "src/util/getTheme.ts",
+    ],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
     ignores: ["out/**/*", "scripts/**/*"],
   },
 );

@@ -12,7 +12,7 @@ class EmbeddingsPipeline {
   static model = "all-MiniLM-L6-v2";
   // vendored transformers.js の pipeline の戻り値。vendor 側の型は解決できない
   // （上の import が @ts-ignore）ため any。`any` は null を含むため union は不要。
-  static instance: unknown = null;
+  static instance: any = null;
 
   static async getInstance() {
     if (EmbeddingsPipeline.instance === null) {

@@ -104,8 +104,8 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
 
     let tokens = nlp.string
       .tokenize(text, true)
-      .filter((token) => token.tag === "word")
-      .map((token) => token.value);
+      .filter((token: any) => token.tag === "word")
+      .map((token: any) => token.value);
 
     tokens = nlp.tokens.removeWords(tokens);
     tokens = nlp.tokens.setOfWords(tokens);

@@ -5,8 +5,8 @@ import {
 } from "@continuedev/openai-adapters";
 
 export function canParseUrl(url: string): boolean {
-  if ((URL as Record<string, unknown>)?.canParse) {
-    return (URL as Record<string, unknown>).canParse(url);
+  if ((URL as any)?.canParse) {
+    return (URL as any).canParse(url);
   }
   try {
     new URL(url);

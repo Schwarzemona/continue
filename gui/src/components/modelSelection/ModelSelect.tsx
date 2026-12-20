@@ -40,11 +40,9 @@ interface Option {
   isAutoDetected?: boolean;
 }
 
-function modelSelectTitle(model: {
-  title?: string;
-  model?: string;
-  class_name?: string;
-}): string {
+function modelSelectTitle(
+  model: { title?: string; model?: string; class_name?: string } | null,
+): string {
   if (model?.title) return model.title;
   if (model?.model !== undefined && model.model.trim() !== "") {
     if (model?.class_name) {

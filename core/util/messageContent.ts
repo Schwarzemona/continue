@@ -5,7 +5,6 @@ import type {
   MessageContent,
   MessagePart,
 } from "../index";
-import { TextMessagePart } from "../index";
 
 export function stripImages(messageContent: MessageContent): string {
   if (typeof messageContent === "string") {
@@ -36,7 +35,7 @@ export function renderContextItems(contextItems: ContextItem[]): string {
   return contextItems.map((item) => item.content).join("\n\n");
 }
 
-export function renderContextItemsWithStatus(contextItems: unknown[]): string {
+export function renderContextItemsWithStatus(contextItems: any[]): string {
   return contextItems
     .map((item) => {
       let result = item.content;

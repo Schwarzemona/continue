@@ -269,7 +269,7 @@ export class ConfigHandler {
     this.initter.emit("init");
 
     if (errors.length) {
-      Logger.error("Errors loading config: ", errors);
+      Logger.error("Errors loading config: ", errors as any);
     }
 
     return {

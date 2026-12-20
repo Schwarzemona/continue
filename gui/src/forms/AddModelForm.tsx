@@ -145,6 +145,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
       ...selectedModel.params,
       ...reqInputFields,
       provider: selectedProvider.provider,
+      underlyingProviderName: selectedProvider.provider,
       title: selectedModel.title,
       ...(hasValidApiKey ? { apiKey } : {}),
     };

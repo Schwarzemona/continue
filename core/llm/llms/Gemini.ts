@@ -10,7 +10,6 @@ import type {
   TextMessagePart,
   ToolCallDelta,
 } from "../../index.js";
-import { ThinkingChatMessage } from "../../index.js";
 import { safeParseToolCallArgs } from "../../tools/parseArgs.js";
 import { renderChatMessage } from "../../util/messageContent.js";
 import { extractBase64FromDataUrl } from "../../util/url.js";
@@ -166,7 +165,7 @@ class Gemini extends BaseLLM {
     });
 
     // Extract system message for systemInstruction
-    let systemInstruction: Record<string, unknown> | undefined = undefined;
+    let systemInstruction: any = undefined;
     const systemMsg = messages.find((msg) => msg.role === "system");
     if (systemMsg) {
       let systemText = "";
@@ -246,7 +245,7 @@ class Gemini extends BaseLLM {
                     assistantMsg.parts.push({
                       functionCall: {
                         name: toolCall.function.name,
-                        args: safeParseToolCallArgs(toolCall),
+                        args: safeParseToolCallArgs(toolCall) as any,
                       },
                       ...(thoughtSignature && { thoughtSignature }),
                     });

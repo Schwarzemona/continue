@@ -4,11 +4,11 @@ import { EventEmitter } from "vscode";
 
 export type PromiseAdapter<T, U> = (
   value: T,
-  resolve: (value: U | PromiseLike<U>) => void,
-  reject: (reason: unknown) => void,
+  resolve: (value: any) => void,
+  reject: (reason: any) => void,
 ) => unknown;
 
-const passthrough = (value: unknown, resolve: (value?: unknown) => void) => {
+const passthrough = (value: any, resolve: (value?: any) => void) => {
   resolve(value);
 };
 
@@ -28,7 +28,7 @@ const passthrough = (value: unknown, resolve: (value?: unknown) => void) => {
  */
 export function promiseFromEvent<T, U>(
   event: Event<T>,
-  adapter: PromiseAdapter<T, U> = passthrough,
+  adapter: PromiseAdapter<any, any> = passthrough,
 ): { promise: Promise<U>; cancel: EventEmitter<void> } {
   let subscription: Disposable;
   const cancel = new EventEmitter<void>();

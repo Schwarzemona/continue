@@ -15,10 +15,10 @@ const withExponentialBackoff = async <T>(
       const result = await apiCall();
       return result;
     } catch (error) {
-      const lowerMessage = (error.message ?? "").toLowerCase();
+      const lowerMessage = ((error as Error).message ?? "").toLowerCase();
       if (
         (error as APIError).response?.status === 429 ||
-        /"code"\s*:\s*429/.test(error.message ?? "") ||
+        /"code"\s*:\s*429/.test((error as Error).message ?? "") ||
         lowerMessage.includes("overloaded") ||
         lowerMessage.includes("malformed json")
       ) {

@@ -91,7 +91,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
       (e) => e.name === "placeholder",
     ) as unknown;
     if (placeholderExt) {
-      placeholderExt.options.placeholder = placeholder;
+      (placeholderExt as any).options.placeholder = placeholder;
       editor.view.dispatch(editor.state.tr);
     }
   }, [editor, props.placeholder, historyLength]);

@@ -67,10 +67,10 @@ class GitHubCrawler {
 
     return tree.data.tree
       .filter(
-        (file: { path: string }) =>
+        (file: any) =>
           file.type === "blob" && this.markdownRegex.test(file.path ?? ""),
       )
-      .map((file: { path: string }) => file.path);
+      .map((file: any) => file.path);
   }
 
   private async getGithubRepoFileContent(

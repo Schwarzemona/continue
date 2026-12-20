@@ -501,7 +501,7 @@ class OpenAI extends BaseLLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<string> {
-    const args = this._convertArgs(options, []);
+    const args: any = this._convertArgs(options, []);
     args.prompt = prompt;
     args.messages = undefined;
 
@@ -588,7 +588,7 @@ class OpenAI extends BaseLLM {
       return;
     }
 
-    const body = this._convertArgsResponses(options, messages);
+    const body: any = this._convertArgsResponses(options, messages);
 
     // o1 does not support streaming
     if (body.model === "o1") {
@@ -640,7 +640,7 @@ class OpenAI extends BaseLLM {
       return { role: "assistant", content: "" };
     }
 
-    const body = this._convertArgsResponses(options, messages);
+    const body: any = this._convertArgsResponses(options, messages);
 
     const response = await this.fetch(this._getEndpoint("responses"), {
       method: "POST",
@@ -657,9 +657,7 @@ class OpenAI extends BaseLLM {
       return { role: "assistant", content: "" };
     }
 
-    const data: Record<string, unknown> = await response
-      .json()
-      .catch(() => ({}));
+    const data: any = await response.json().catch(() => ({}));
     const msg = fromResponsesChunk(data);
     if (msg) return msg;
     return { role: "assistant", content: "" };
@@ -708,7 +706,7 @@ class OpenAI extends BaseLLM {
 
     const data = await response.json();
     const models = Array.isArray(data) ? data : (data.data ?? []);
-    return models.map((m) => m.id);
+    return models.map((m: { id: string }) => m.id);
   }
 
   private _getEmbedEndpoint() {

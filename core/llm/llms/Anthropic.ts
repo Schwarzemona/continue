@@ -273,7 +273,7 @@ class Anthropic extends BaseLLM {
   }
 
   async *handleResponse(
-    response: Record<string, unknown>,
+    response: Response,
     stream: boolean | undefined,
   ): AsyncGenerator<ChatMessage> {
     if (response.status === 499) {
@@ -281,7 +281,7 @@ class Anthropic extends BaseLLM {
     }
 
     if (!response.ok) {
-      const json = await response.json();
+      const json: any = await response.json();
       if (json.type === "error") {
         throw new Error(getAnthropicErrorMessage(json));
       }
@@ -291,7 +291,7 @@ class Anthropic extends BaseLLM {
     }
 
     if (stream === false) {
-      const json = await response.json();
+      const json: any = await response.json();
       const cost = json.usage
         ? {
             inputTokens: json.usage.input_tokens,

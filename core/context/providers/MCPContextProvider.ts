@@ -46,8 +46,8 @@ class MCPContextProvider extends BaseContextProvider {
     return JSON.parse(mcpResourceId);
   }
 
-  constructor(options: MCPContextProviderOptions) {
-    super(options);
+  constructor(options: any) {
+    super(options as Record<string, unknown>);
   }
 
   /**
@@ -101,15 +101,15 @@ class MCPContextProvider extends BaseContextProvider {
   async loadSubmenuItems(
     args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
-    return (this.options as MCPContextProviderOptions).submenuItems.map(
-      (item) => ({
-        ...item,
-        id: JSON.stringify({
-          mcpId: (this.options as MCPContextProviderOptions).mcpId,
-          uri: item.id,
-        }),
+    return (
+      this.options as unknown as MCPContextProviderOptions
+    ).submenuItems.map((item) => ({
+      ...item,
+      id: JSON.stringify({
+        mcpId: (this.options as unknown as MCPContextProviderOptions).mcpId,
+        uri: item.id,
       }),
-    );
+    }));
   }
 }
 

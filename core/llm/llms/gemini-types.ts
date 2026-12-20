@@ -73,9 +73,7 @@ const jsonSchemaTypeToGeminiType = (
   }
 };
 
-function convertJsonSchemaToGeminiSchema(
-  jsonSchema: Record<string, unknown>,
-): GeminiObjectSchema {
+function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
   const jsonSchemaType = jsonSchema.type;
   if (!jsonSchemaType || typeof jsonSchema.type !== "string") {
     throw new Error(
@@ -103,10 +101,10 @@ function convertJsonSchemaToGeminiSchema(
   // Handle array constraints
   if (jsonSchemaType === "array") {
     if (typeof jsonSchema.maxItems !== "undefined") {
-      geminiSchema.maxItems = jsonSchema.maxItems as string;
+      geminiSchema.maxItems = String(jsonSchema.maxItems);
     }
     if (typeof jsonSchema.minItems !== "undefined") {
-      geminiSchema.minItems = jsonSchema.minItems as string;
+      geminiSchema.minItems = String(jsonSchema.minItems);
     }
     // Handle array items
     if (jsonSchema.items) {

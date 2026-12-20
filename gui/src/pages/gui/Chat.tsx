@@ -5,7 +5,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Editor, JSONContent } from "@tiptap/react";
-import type { ChatHistoryItem, InputModifiers } from "core";
+import type { ChatHistoryItem, ContextItem, InputModifiers } from "core";
 import { renderChatMessage } from "core/util/messageContent";
 import {
   useCallback,
@@ -90,6 +90,8 @@ function fallbackRender({
 }) {
   // Call resetErrorBoundary() to reset the error boundary and retry the render.
 
+  const err = error as { message?: string; stack?: string };
+
   return (
     <div
       role="alert"
@@ -97,8 +99,8 @@ function fallbackRender({
       style={{ backgroundColor: vscBackground }}
     >
       <p>問題が発生しました:</p>
-      <pre style={{ color: "red" }}>{error.message}</pre>
-      <pre style={{ color: lightGray }}>{error.stack}</pre>
+      <pre style={{ color: "red" }}>{err.message}</pre>
+      <pre style={{ color: lightGray }}>{err.stack}</pre>
 
       <div className="text-center">
         <Button onClick={resetErrorBoundary}>再起動</Button>
@@ -346,7 +348,7 @@ export function Chat() {
       dispatch(
         updateToolCallOutput({
           toolCallId: data.toolCallId,
-          contextItems: data.contextItems,
+          contextItems: data.contextItems as ContextItem[],
         }),
       );
     },

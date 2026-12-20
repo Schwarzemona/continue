@@ -28,7 +28,7 @@ export class TestCodebaseIndex implements CodebaseIndex {
     results: RefreshIndexResults,
     markComplete: MarkCompleteCallback,
     repoName: string | undefined,
-  ): AsyncGenerator<IndexingProgressUpdate, unknown, unknown> {
+  ): AsyncGenerator<IndexingProgressUpdate, any, unknown> {
     const db = await SqliteDb.get();
     await TestCodebaseIndex._createTables(db);
 

@@ -14,11 +14,11 @@ import { visit } from "unist-util-visit";
  * オプションチェーンでガードする。
  */
 export function annotateCodeNodes() {
-  return (tree: unknown) => {
+  return (tree: any) => {
     const lastNode = tree.children[tree.children.length - 1];
     const lastCodeNode = lastNode?.type === "code" ? lastNode : null;
 
-    visit(tree, "code", (node: Record<string, unknown>) => {
+    visit(tree, "code", (node: any) => {
       if (!node.lang) {
         node.lang = "";
       } else if (node.lang.includes(".")) {
@@ -43,8 +43,8 @@ export function annotateCodeNodes() {
 /** rehype 段階で <pre> ごとに data-codeblockindex を付与する。 */
 export function indexCodeBlocks() {
   let codeBlockIndex = 0;
-  return (tree: unknown) => {
-    visit(tree, { tagName: "pre" }, (node: Record<string, unknown>) => {
+  return (tree: any) => {
+    visit(tree, { tagName: "pre" }, (node: any) => {
       node.properties = { "data-codeblockindex": codeBlockIndex };
       codeBlockIndex++;
     });

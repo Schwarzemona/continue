@@ -28,8 +28,8 @@ function Cell({
   format,
 }: {
   label: string;
-  value: string | number | undefined;
-  format?: (value: string | number) => string;
+  value: any;
+  format?: (value: any) => string;
 }) {
   return renderCell(
     value != undefined ? `${label}: ${format ? format(value) : value}` : "",

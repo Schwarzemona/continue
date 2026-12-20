@@ -173,13 +173,10 @@ export function McpAppRenderer({
       return {};
     };
 
-    bridge.onmessage = async (params: { role: string; content: unknown[] }) => {
+    bridge.onmessage = async (params: { role: string; content: any[] }) => {
       const text = params.content
-        .filter(
-          (item: { type?: string; text?: string }) =>
-            item.type === "text" && item.text,
-        )
-        .map((item: { text?: string }) => item.text)
+        .filter((item: any) => item.type === "text" && item.text)
+        .map((item: any) => item.text)
         .join("\n");
 
       if (!text) {
@@ -209,7 +206,7 @@ export function McpAppRenderer({
       return {};
     };
 
-    bridge.oncalltool = async (params: Record<string, unknown>) => {
+    bridge.oncalltool = async (params: any) => {
       const output = await ideMessenger.request("tools/call", {
         toolCall: {
           function: {

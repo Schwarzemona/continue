@@ -35,7 +35,7 @@ function applyEnvOptions(
   }
   for (const key of ENV_STRING_KEYS) {
     if (key in env && typeof env[key] === "string") {
-      (options as Record<string, unknown>)[key] = env[key];
+      (options as any)[key] = env[key];
     }
   }
 }

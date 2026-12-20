@@ -91,17 +91,14 @@ export class CompletionProvider {
   }
 
   private onError(e: unknown) {
-    if (
-      ERRORS_TO_IGNORE.some((err) =>
-        typeof e === "string" ? e.includes(err) : e?.message?.includes(err),
-      )
-    ) {
+    const msg = typeof e === "string" ? e : e instanceof Error ? e.message : "";
+    if (ERRORS_TO_IGNORE.some((err) => msg.includes(err))) {
       return;
     }
 
     console.warn("Error generating autocompletion: ", e);
-    if (!this.errorsShown.has(e.message)) {
-      this.errorsShown.add(e.message);
+    if (!this.errorsShown.has(msg)) {
+      this.errorsShown.add(msg);
       this._onError(e);
     }
   }
@@ -268,7 +265,7 @@ export class CompletionProvider {
         prompt,
         modelProvider: llm.underlyingProviderName,
         modelName: llm.model,
-        completionOptions,
+        completionOptions: completionOptions!,
         cacheHit,
         filepath: helper.filepath,
         numLines: completion.split("\n").length,

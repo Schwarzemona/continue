@@ -50,7 +50,7 @@ export const createMockStore = (
   mockMessenger?: MockIdeMessenger,
 ): ReturnType<typeof configureStore> & {
   mockIdeMessenger: MockIdeMessenger;
-  getActions: () => unknown[];
+  getActions: () => any[];
   clearActions: () => void;
 } => {
   const mockIdeMessenger = mockMessenger ?? new MockIdeMessenger();
@@ -84,11 +84,11 @@ export const createMockStore = (
   });
 
   // Add getActions method for testing
-  const actions: unknown[] = [];
+  const actions: any[] = [];
   const originalDispatch = store.dispatch;
 
   // Override dispatch to track actions and inject ideMessenger
-  store.dispatch = vi.fn((action: unknown) => {
+  store.dispatch = vi.fn((action: any) => {
     if (typeof action === "function") {
       // For thunks, provide the extra argument with ideMessenger
       return action(store.dispatch, store.getState, {

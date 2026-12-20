@@ -44,8 +44,7 @@ FROM information_schema.tables`;
     }
     const { rows: tablesInfo } = await pool.query(tablesInfoQuery);
     return tablesInfo.map(
-      (tableInfo: { table_schema: string; table_name: string }) =>
-        `${tableInfo.table_schema}.${tableInfo.table_name}`,
+      (tableInfo: any) => `${tableInfo.table_schema}.${tableInfo.table_name}`,
     );
   }
 

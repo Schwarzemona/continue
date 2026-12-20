@@ -126,8 +126,7 @@ export class VsCodeExtension {
   constructor(context: vscode.ExtensionContext) {
     this.editDecorationManager = new EditDecorationManager(context);
 
-    let resolveWebviewProtocol: ((msg: unknown) => void) | undefined =
-      undefined;
+    let resolveWebviewProtocol: ((msg: any) => void) | undefined = undefined;
     this.webviewProtocolPromise = new Promise<VsCodeWebviewProtocol>(
       (resolve) => {
         resolveWebviewProtocol = resolve;
@@ -176,14 +175,14 @@ export class VsCodeExtension {
     );
 
     // Dependencies of core
-    let resolveVerticalDiffManager: ((msg: unknown) => void) | undefined =
+    let resolveVerticalDiffManager: ((msg: any) => void) | undefined =
       undefined;
     const verticalDiffManagerPromise = new Promise<VerticalDiffManager>(
       (resolve) => {
         resolveVerticalDiffManager = resolve;
       },
     );
-    let resolveConfigHandler: ((msg: unknown) => void) | undefined = undefined;
+    let resolveConfigHandler: ((msg: any) => void) | undefined = undefined;
     const configHandlerPromise = new Promise<ConfigHandler>((resolve) => {
       resolveConfigHandler = resolve;
     });

@@ -87,11 +87,11 @@ class GreptileContextProvider extends BaseContextProvider {
       // Parse the response as JSON
       try {
         const json = JSON.parse(rawText);
-        return json.sources.map((source: Record<string, unknown>) => ({
+        return json.sources.map((source: any) => ({
           description: source.filepath,
           content: `ファイル: ${source.filepath}\n行: ${source.linestart}-${source.lineend}\n\n${source.summary}`,
           name:
-            (source.filepath.split("/").pop() ?? "").split("\\").pop() ?? "",
+            (source.filepath?.split("/").pop() ?? "").split("\\").pop() ?? "",
         }));
       } catch (jsonError) {
         throw new Error(

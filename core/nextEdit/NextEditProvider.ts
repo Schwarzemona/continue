@@ -156,15 +156,17 @@ export class NextEditProvider {
   private onError(e: unknown) {
     if (
       ERRORS_TO_IGNORE.some((err) =>
-        typeof e === "string" ? e.includes(err) : e?.message?.includes(err),
+        typeof e === "string"
+          ? e.includes(err)
+          : (e as any)?.message?.includes(err),
       )
     ) {
       return;
     }
 
     console.warn("Error generating autocompletion: ", e);
-    if (!this.errorsShown.has(e.message)) {
-      this.errorsShown.add(e.message);
+    if (!this.errorsShown.has((e as Error).message)) {
+      this.errorsShown.add((e as Error).message);
       this._onError(e);
     }
   }

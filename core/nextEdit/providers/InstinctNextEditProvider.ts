@@ -40,7 +40,7 @@ export class InstinctProvider extends BaseNextEditModelProvider {
     return message; // Instinct returns the completion directly.
   }
 
-  buildPromptContext(context: ModelSpecificContext): Record<string, unknown> {
+  buildPromptContext(context: ModelSpecificContext): any {
     // Calculate the window around the cursor position (25 lines above and below).
     const windowStart = Math.max(0, context.helper.pos.line - 25);
     const windowEnd = Math.min(

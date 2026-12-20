@@ -5,8 +5,8 @@ export interface ErrorAnalysis {
   parsedError: string;
   statusCode?: number;
   message?: string;
-  modelTitle: string;
-  providerName: string;
+  modelTitle?: string;
+  providerName?: string;
   apiKeyUrl?: string;
   helpUrl?: string;
   customErrorMessage?: string;
@@ -38,7 +38,12 @@ function parseErrorMessage(fullErrMsg: string): string {
 
 export function analyzeError(
   error: unknown,
-  selectedModel: unknown,
+  selectedModel: {
+    title?: string;
+    provider?: string;
+    underlyingProviderName?: string;
+    apiKey?: string;
+  } | null,
 ): ErrorAnalysis {
   const errorMessage = (error as { message?: string })?.message;
   const parsedError = parseErrorMessage(
@@ -46,18 +51,21 @@ export function analyzeError(
   );
 
   // Collect model information to display useful error info
-  let modelTitle = "会話モデル";
-  let providerName = "モデルプロバイダー";
+  let modelTitle: string | undefined = "会話モデル";
+  let providerName: string | undefined = "モデルプロバイダー";
   let apiKeyUrl: string | undefined = undefined;
 
   if (selectedModel) {
     modelTitle = selectedModel.title;
-    providerName = selectedModel.underlyingProviderName;
+    providerName =
+      selectedModel.provider ?? selectedModel.underlyingProviderName;
 
     // If there's a matching provider from add model form provider info
     // We can get more info
     const foundProvider = Object.values(providers).find(
-      (p) => p?.provider === selectedModel.underlyingProviderName,
+      (p) =>
+        p?.provider ===
+        (selectedModel.provider ?? selectedModel.underlyingProviderName),
     );
     if (foundProvider) {
       providerName = foundProvider.title;

@@ -60,7 +60,7 @@ function appendReasoningFieldsIfSupported(
   msg: ChatCompletionAssistantMessageParam & {
     reasoning?: string;
     reasoning_content?: string;
-    reasoning_details?: ReasoningDetailItem[];
+    reasoning_details?: any[];
   },
   options: CompletionOptions,
   prevMessage?: ChatMessage,
@@ -153,7 +153,7 @@ export function toChatMessage(
     const msg: ChatCompletionAssistantMessageParam & {
       reasoning?: string;
       reasoning_content?: string;
-      reasoning_details?: ReasoningDetailItem[];
+      reasoning_details?: any[];
     } = {
       role: "assistant",
       content:
@@ -298,22 +298,27 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
   const message = response.choices[0].message as ChatCompletionMessage & {
     reasoning?: string;
     reasoning_content?: string;
-    reasoning_details?: ReasoningDetailItem[];
+    reasoning_details?: any[];
   };
 
   // Check for reasoning content first (similar to fromChatCompletionChunk)
-  if (message.reasoning_content || message.reasoning) {
+  if ((message as any).reasoning_content || (message as any).reasoning) {
     const thinkingMessage: ChatMessage = {
       role: "thinking",
-      content: message.reasoning_content || message.reasoning,
+      content:
+        (message as any).reasoning_content || (message as any).reasoning || "",
     };
 
     // Preserve reasoning_details if present
-    if (message.reasoning_details) {
-      thinkingMessage.reasoning_details = message.reasoning_details;
+    if ((message as any).reasoning_details) {
+      (thinkingMessage as any).reasoning_details = (
+        message as any
+      ).reasoning_details;
       // Extract signature from reasoning_details if available
-      if (message.reasoning_details[0]?.signature) {
-        thinkingMessage.signature = message.reasoning_details[0].signature;
+      if ((message as any).reasoning_details[0]?.signature) {
+        (thinkingMessage as any).signature = (
+          message as any
+        ).reasoning_details[0].signature;
       }
     }
 
@@ -448,7 +453,7 @@ function handleOutputItemAdded(
 ): ChatMessage | undefined {
   const { item } = e;
   if (item.type === "reasoning") {
-    const details: Array<{ [k: string]: unknown }> = [];
+    const details: any[] = [];
     if (item.id) details.push({ type: "reasoning_id", id: item.id });
     if (item.encrypted_content) {
       details.push({
@@ -528,9 +533,7 @@ function handleOutputItemDone(
 function handleReasoningSummaryDelta(
   e: ResponseReasoningSummaryTextDeltaEvent,
 ): ChatMessage | undefined {
-  const details: Array<{ [k: string]: unknown }> = [
-    { type: "summary_text", text: e.delta },
-  ];
+  const details: any[] = [{ type: "summary_text", text: e.delta }];
   if ((e as WithItemId<ResponseReasoningSummaryTextDeltaEvent>).item_id)
     details.push({
       type: "reasoning_id",
@@ -547,7 +550,7 @@ function handleReasoningSummaryDelta(
 function handleReasoningSummaryDone(
   e: ResponseReasoningSummaryTextDoneEvent,
 ): ChatMessage | undefined {
-  const details: Array<{ [k: string]: unknown }> = [];
+  const details: any[] = [];
   if (e.text) details.push({ type: "summary_text", text: e.text });
   if ((e as WithItemId<ResponseReasoningSummaryTextDoneEvent>).item_id)
     details.push({
@@ -565,9 +568,7 @@ function handleReasoningSummaryDone(
 function handleReasoningTextDelta(
   e: ResponseReasoningTextDeltaEvent,
 ): ChatMessage | undefined {
-  const details: Array<{ [k: string]: unknown }> = [
-    { type: "reasoning_text", text: e.delta },
-  ];
+  const details: any[] = [{ type: "reasoning_text", text: e.delta }];
   if ((e as WithItemId<ResponseReasoningTextDeltaEvent>).item_id)
     details.push({
       type: "reasoning_id",
@@ -584,7 +585,7 @@ function handleReasoningTextDelta(
 function handleReasoningTextDone(
   e: ResponseReasoningTextDoneEvent,
 ): ChatMessage | undefined {
-  const details: Array<{ [k: string]: unknown }> = [];
+  const details: any[] = [];
   if (e.text) details.push({ type: "reasoning_text", text: e.text });
   if ((e as WithItemId<ResponseReasoningTextDoneEvent>).item_id)
     details.push({
@@ -610,7 +611,7 @@ function handleResponsesStreamEvent(
     return undefined; // avoid duplicate final text
   }
   if (t === "response.function_call_arguments.delta") {
-    return handleFunctionCallArgsDelta(e);
+    return handleFunctionCallArgsDelta(e as FunctionCallArgsDeltaEvent);
   }
   if (t === "response.function_call_arguments.done") {
     return undefined;
@@ -646,11 +647,11 @@ function handleResponsesFinal(
   // Prefer structured output items when present
   if (Array.isArray(resp.output) && resp.output.length > 0) {
     const result: ChatMessage[] = [];
-    for (const raw of resp.output as Record<string, unknown>[]) {
+    for (const raw of resp.output as any[]) {
       const item = raw;
       if (!item || typeof item !== "object") continue;
       if (item.type === "reasoning") {
-        const details: Array<{ [k: string]: unknown }> = [];
+        const details: any[] = [];
         if (typeof item.id === "string") {
           details.push({ type: "reasoning_id", id: item.id });
         }

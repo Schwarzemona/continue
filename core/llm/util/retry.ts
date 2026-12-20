@@ -161,12 +161,12 @@ function calculateDelay(
   ) as Record<string, unknown> & { headers?: Record<string, string> };
   if (errObj.headers) {
     const retryAfter =
-      error.headers["retry-after"] ||
-      error.headers["x-ratelimit-reset"] ||
-      error.headers["ratelimit-reset"] ||
-      error.headers["Retry-After"] ||
-      error.headers["X-RateLimit-Reset"] ||
-      error.headers["RateLimit-Reset"];
+      errObj.headers["retry-after"] ||
+      errObj.headers["x-ratelimit-reset"] ||
+      errObj.headers["ratelimit-reset"] ||
+      errObj.headers["Retry-After"] ||
+      errObj.headers["X-RateLimit-Reset"] ||
+      errObj.headers["RateLimit-Reset"];
 
     if (retryAfter) {
       let delayMs: number;
@@ -228,7 +228,11 @@ export function withRetry(options: RetryOptions = {}) {
 
   return function (...args: unknown[]): unknown {
     // Handle different decorator calling patterns
-    const [target, propertyName, descriptor] = args;
+    const [target, propertyName, descriptor] = args as [
+      Record<string, unknown>,
+      string,
+      { value?: Function } | undefined,
+    ];
 
     // Get the original method
     let originalMethod: Function;
@@ -236,7 +240,7 @@ export function withRetry(options: RetryOptions = {}) {
       originalMethod = descriptor.value;
     } else {
       // Get method from prototype
-      originalMethod = target[propertyName];
+      originalMethod = target[propertyName] as Function;
     }
 
     if (!originalMethod || typeof originalMethod !== "function") {

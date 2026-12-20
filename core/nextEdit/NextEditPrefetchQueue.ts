@@ -61,7 +61,7 @@ export class PrefetchQueue {
   }
 
   // Process items from unprocessed queue
-  async process(ctx: AutocompleteInput): Promise<void> {
+  async process(ctx: any): Promise<void> {
     while (
       this.unprocessedQueue.length > 0 &&
       this.processedQueue.length < this.prefetchLimit &&

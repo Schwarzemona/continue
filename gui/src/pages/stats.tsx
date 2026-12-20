@@ -86,8 +86,8 @@ function Stats() {
               ).concat(
                 days.map((day) => [
                   day.day,
-                  day.generatedTokens,
-                  day.promptTokens,
+                  String(day.generatedTokens),
+                  String(day.promptTokens),
                 ]),
               ),
             )}

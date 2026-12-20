@@ -11,7 +11,10 @@ export interface IndexingProgressIndicatorProps {
   update: IndexingProgressUpdate;
 }
 
-const STATUS_TO_ICON: Record<IndexingProgressUpdate["status"], unknown> = {
+const STATUS_TO_ICON: Record<
+  IndexingProgressUpdate["status"],
+  React.ElementType | null
+> = {
   disabled: null,
   loading: null,
   waiting: null,

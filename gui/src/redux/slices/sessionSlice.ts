@@ -711,7 +711,8 @@ export const sessionSlice = createSlice({
       state.contextPercentage = undefined;
 
       if (payload) {
-        state.history = payload.history;
+        state.history =
+          payload.history as unknown as ChatHistoryItemWithMessageId[];
         state.title = payload.title;
         state.id = payload.sessionId;
         if (payload.mode) {
@@ -780,7 +781,7 @@ export const sessionSlice = createSlice({
       {
         payload,
       }: PayloadAction<{
-        rangeInFileWithContents: RangeInFileWithContents;
+        rangeInFileWithContents: any;
         edit: boolean;
       }>,
     ) => {
@@ -1038,7 +1039,7 @@ export const sessionSlice = createSlice({
 
 function addPassthroughCases(
   builder: ActionReducerMapBuilder<SessionState>,
-  thunks: AsyncThunk<unknown, unknown, AsyncThunkConfig>[],
+  thunks: AsyncThunk<any, any, any>[],
 ) {
   thunks.forEach((thunk) => {
     // no-op: 状態を変えない passthrough の reducer

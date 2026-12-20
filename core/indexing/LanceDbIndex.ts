@@ -417,7 +417,7 @@ export class LanceDbIndex implements CodebaseIndex {
     n: number,
     directory: string | undefined,
     vector: number[],
-    db: Record<string, unknown>,
+    db: any,
   ): Promise<LanceDbRow[]> {
     const tableName = this.tableNameForTag(tag);
     const tableNames = await db.tableNames();
@@ -482,7 +482,7 @@ export class LanceDbIndex implements CodebaseIndex {
     }
 
     allResults = allResults
-      .sort((a, b) => a._distance - b._distance)
+      .sort((a, b) => (a._distance as number) - (b._distance as number))
       .slice(0, n);
 
     const sqliteDb = await SqliteDb.get();

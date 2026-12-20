@@ -60,7 +60,7 @@ export function getWebSearchUrl(config: ContinueConfig): string | undefined {
   const provider = config.contextProviders.find(
     (p) => p.description.title === "web",
   );
-  return (provider as { options?: { url?: string } })?.options?.url;
+  return (provider as any)?.options?.url;
 }
 
 export default class WebContextProvider extends BaseContextProvider {
@@ -77,7 +77,7 @@ export default class WebContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    const url = this.options.url ?? getWebSearchUrl(extras.config);
+    const url = (this.options.url as string) ?? getWebSearchUrl(extras.config);
     if (!url) {
       throw new Error(
         "ウェブのコンテキストプロバイダーには url の設定が必要です(自前で用意した検索サーバーの URL を params に指定してください)",

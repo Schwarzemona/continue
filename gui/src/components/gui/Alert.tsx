@@ -18,7 +18,7 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
 
 type AlertConfig = {
   [key in AlertTypes]: {
-    Icon: React.ComponentType;
+    Icon: React.ElementType;
     iconColor: string;
     border: string;
     text: string;

@@ -73,11 +73,8 @@ export async function executeGotoProvider(
     );
 
     const results = definitions
-      .filter(
-        (d: Record<string, unknown>) =>
-          (d.targetUri || d.uri) && (d.targetRange || d.range),
-      )
-      .map((d: Record<string, unknown>) => ({
+      .filter((d: any) => (d.targetUri || d.uri) && (d.targetRange || d.range))
+      .map((d: any) => ({
         filepath: (d.targetUri || d.uri).toString(),
         range: d.targetRange || d.range,
       }));

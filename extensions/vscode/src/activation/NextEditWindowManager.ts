@@ -976,7 +976,7 @@ export class NextEditWindowManager {
       // in the public API. You might need to use reflection or known properties.
 
       // Example accessing through reflection (this is pseudocode)
-      const editorInstance = activeEditor as Record<string, unknown>;
+      const editorInstance = activeEditor as any;
       if (editorInstance._modelData?.viewModel) {
         const viewModel = editorInstance._modelData.viewModel;
         return (

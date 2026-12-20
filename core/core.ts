@@ -1134,7 +1134,7 @@ export class Core {
           msg.data.apiBase,
         );
       } catch (error) {
-        void this.ide.showToast("error", error.message);
+        void this.ide.showToast("error", (error as any).message);
         return [];
       }
     });

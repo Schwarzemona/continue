@@ -107,7 +107,9 @@ const configMergeKeys = {
       return a.name === b.name;
     }
     // For HTTP providers, consider them different if they have different URLs
-    return a.name === b.name && a.params?.url === b.params?.url;
+    return (
+      a.name === b.name && (a.params as any)?.url === (b.params as any)?.url
+    );
   },
   slashCommands: (a: { name: string }, b: { name: string }) =>
     a.name === b.name,
@@ -854,7 +856,7 @@ async function loadContinueConfigFromJson(
       if (!module.modifyConfig) {
         throw new Error("config.ts does not export a modifyConfig function.");
       }
-      intermediate = module.modifyConfig(intermediate);
+      intermediate = (module.modifyConfig as Function)(intermediate);
     } catch (e) {
       console.log("Error loading config.ts: ", e);
     }
@@ -873,7 +875,7 @@ async function loadContinueConfigFromJson(
       if (!module.modifyConfig) {
         throw new Error("config.ts does not export a modifyConfig function.");
       }
-      intermediate = module.modifyConfig(intermediate);
+      intermediate = (module.modifyConfig as Function)(intermediate);
     } catch (e) {
       console.log("Error loading remotely set config.js: ", e);
     }

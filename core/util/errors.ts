@@ -6,8 +6,8 @@
  * @returns The root cause of the error, or the original error if no further cause is found.
  */
 export function getRootCause(err: unknown): unknown {
-  if (err.cause) {
-    return getRootCause(err.cause);
+  if ((err as Error).cause) {
+    return getRootCause((err as Error).cause);
   }
   return err;
 }

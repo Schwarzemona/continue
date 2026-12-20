@@ -9,6 +9,7 @@ import { newSession } from "../redux/slices/sessionSlice";
 
 const ErrorPage: React.FC = () => {
   const error: unknown = useRouteError();
+  const err = error as { statusText?: string; message?: string };
   console.error(error);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ const ErrorPage: React.FC = () => {
       <h1 className="mb-4 font-bold">Oops! Something went wrong</h1>
 
       <code className="whitespace-wrap mx-2 mb-4 max-w-full py-2 wrap-break-word">
-        {error.statusText || error.message}
+        {err.statusText || err.message}
       </code>
 
       <Button

@@ -6,7 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 import type { ModelDescription } from "core";
 import { LLMConfigurationStatuses } from "core/llm/constants";
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useContext } from "react";
 import { defaultBorderRadius } from "../../../components";
 import InfoHover from "../../../components/InfoHover";
@@ -51,7 +51,7 @@ const ModelRoleSelector = ({
 
   function handleOptionClick(
     showMissingApiKeyMsg: boolean,
-    e: MouseEvent<HTMLLIElement>,
+    e: React.MouseEvent,
   ) {
     if (showMissingApiKeyMsg) {
       e.preventDefault();

@@ -41,7 +41,7 @@ export const editToolImpl: ClientToolImpl = async (
   void extras.dispatch(
     applyForEditTool({
       streamId,
-      text: args.changes,
+      text: args.changes as string,
       toolCallId,
       filepath: firstUriMatch,
     }),

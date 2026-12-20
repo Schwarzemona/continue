@@ -35,8 +35,8 @@ function getSuggestion(
     items,
     allowSpaces: true,
     render: () => {
-      let component: unknown;
-      let popup: unknown;
+      let component: any;
+      let popup: any;
 
       const onExit = () => {
         popup?.[0]?.destroy();
@@ -45,7 +45,7 @@ function getSuggestion(
       };
 
       return {
-        onStart: (props: unknown) => {
+        onStart: (props: any) => {
           component = new ReactRenderer(AtMentionDropdown, {
             props: { ...props, enterSubmenu, onClose: onExit },
             editor: props.editor,
@@ -77,7 +77,7 @@ function getSuggestion(
           onOpen();
         },
 
-        onUpdate(props: unknown) {
+        onUpdate(props: any) {
           component.updateProps({ ...props, enterSubmenu });
 
           if (!props.clientRect) {
@@ -89,7 +89,7 @@ function getSuggestion(
           });
         },
 
-        onKeyDown(props: unknown) {
+        onKeyDown(props: any) {
           if (props.event.key === "Escape") {
             popup[0].hide();
 

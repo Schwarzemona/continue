@@ -181,7 +181,7 @@ export class JiraClient {
       data.issues?.map((issue: Record<string, unknown>) => ({
         id: issue.id,
         key: issue.key,
-        summary: issue.fields.summary,
+        summary: (issue as any).fields.summary,
       })) ?? []
     );
   }

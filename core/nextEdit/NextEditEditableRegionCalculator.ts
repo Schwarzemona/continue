@@ -21,7 +21,7 @@ export enum EditableRegionStrategy {
  */
 export async function getNextEditableRegion(
   strategy: EditableRegionStrategy,
-  ctx: NextEditContext,
+  ctx: any,
 ): Promise<RangeInFile[] | null> {
   switch (strategy) {
     case EditableRegionStrategy.Naive:
@@ -41,7 +41,7 @@ export async function getNextEditableRegion(
 
 // Naive assumes that the entire file is editable.
 // This relies on the next edit model to figure out where to jump next.
-function naiveJump(ctx: NextEditContext): RangeInFile[] | null {
+function naiveJump(ctx: any): RangeInFile[] | null {
   const { fileLines, filepath } = ctx;
   if (!fileLines || !filepath) {
     console.warn("Missing required context for naive jump");
@@ -63,7 +63,7 @@ function naiveJump(ctx: NextEditContext): RangeInFile[] | null {
 }
 
 // Sliding splits the file using into sliding window.
-function slidingJump(ctx: NextEditContext): RangeInFile[] | null {
+function slidingJump(ctx: any): RangeInFile[] | null {
   const { fileLines, filepath, modelName, currentCursorPos } = ctx;
   if (!fileLines || !filepath || !modelName || !currentCursorPos) {
     console.warn("Missing required context for sliding jump");

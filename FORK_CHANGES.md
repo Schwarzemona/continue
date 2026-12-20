@@ -1053,7 +1053,6 @@ core/llm/templates/chat.vitest.ts
 core/llm/toolSupport.vitest.ts
 core/llm/util/extractContentFromCodeBlocks.vitest.ts
 core/llm/util/extractPathsFromCodeBlocks.vitest.ts
-core/llm/util/getSecureID.ts
 core/llm/util/getSecureID.vitest.ts
 core/llm/util/retry.vitest.ts
 core/promptFiles/getPromptFiles.vitest.ts
@@ -1775,7 +1774,7 @@ core/llm/llms/test-utils/
 core/llm/llms/test/
 core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
-core/llm/utils/ (5)
+core/llm/utils/ (4)
 core/nextEdit/context/
 core/protocol/messenger/
 core/test/ (3)

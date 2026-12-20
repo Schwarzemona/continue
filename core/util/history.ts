@@ -33,8 +33,8 @@ export class HistoryManager {
     let sessions = safeParseArray<BaseSessionMetadata>(content) ?? [];
     sessions = sessions
       .filter((session) => {
-        // Filter out old format
-        return typeof session.session_id !== "string";
+        // Filter out old format (session_id instead of sessionId)
+        return typeof session.sessionId === "string";
         // Reverse to show newest first; sessions.json is chronological by creation
       })
       .reverse();

@@ -26,7 +26,7 @@ import { GithubIcon } from "../svg/GithubIcon";
 import { GitlabIcon } from "../svg/GitlabIcon";
 import { GoogleIcon } from "../svg/GoogleIcon";
 
-export const NAMED_ICONS: Record<string, unknown> = {
+export const NAMED_ICONS: Record<string, React.ElementType> = {
   file: FolderIcon,
   code: CodeBracketIcon,
   terminal: CommandLineIcon,

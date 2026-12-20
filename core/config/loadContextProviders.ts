@@ -44,7 +44,7 @@ export function loadConfigContextProviders(
         continue;
       }
       providers.push(
-        new cls({
+        new (cls as any)({
           name: config.name,
           ...config.params,
         }),
