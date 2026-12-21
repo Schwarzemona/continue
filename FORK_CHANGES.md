@@ -1012,6 +1012,7 @@ worktree-config.yaml
 AGENTS.md
 core/.continueignore
 core/config/markdown/loadMarkdownRules.vitest.ts
+core/config/markdown/loadMarkdownSkills.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
 core/edit/streamDiffLines.vitest.ts
 core/eslint.config.mjs

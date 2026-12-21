@@ -1,11 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import * as os from "os";
+import * as path from "path";
+
 import type { ConfigValidationError } from "@continuedev/config-yaml";
 import { parseMarkdownRule } from "@continuedev/config-yaml";
 import z from "zod";
 import type { IDE, Skill } from "../..";
 import { walkDir } from "../../indexing/walkDir";
 import { localPathToUri } from "../../util/pathToUri";
-import { getGlobalFolderWithName } from "../../util/paths";
 import { findUriInDirs, joinPathsToUri } from "../../util/uri";
 import { getAllDotContinueDefinitionFiles } from "../loadLocalAssistants";
 
@@ -15,30 +17,59 @@ const skillFrontmatterSchema = z.object({
 });
 
 const SKILLS_DIR = "skills";
+const CLAUDE_DIR = ".claude";
+const SKILL_FILENAME = "SKILL.md";
+
+interface SkillFile {
+  path: string;
+  content: string;
+}
 
 /**
- * Get skills from .claude/skills directory
+ * Directories scanned for Claude-style skills.
+ *
+ * The global entry is Claude's own `~/.claude/skills`, NOT `~/.continue/skills`:
+ * the latter is already scanned by getAllDotContinueDefinitionFiles below, and
+ * scanning it here as well registered every global skill twice.
  */
-async function getClaudeSkillsDir(ide: IDE) {
+export async function getClaudeSkillsDirs(ide: IDE): Promise<string[]> {
   const fullDirs = (await ide.getWorkspaceDirs()).map((dir) =>
-    joinPathsToUri(dir, ".claude", SKILLS_DIR),
+    joinPathsToUri(dir, CLAUDE_DIR, SKILLS_DIR),
   );
 
-  fullDirs.push(localPathToUri(getGlobalFolderWithName(SKILLS_DIR)));
+  fullDirs.push(
+    localPathToUri(path.join(os.homedir(), CLAUDE_DIR, SKILLS_DIR)),
+  );
 
-  return (
-    await Promise.all(
-      fullDirs.map(async (dir) => {
-        const exists = await ide.fileExists(dir);
-        if (!exists) return [];
-        const uris = await walkDir(dir, ide, {
-          source: "get .claude skills files",
-        });
-        // filter markdown files only
-        return uris.filter((uri) => uri.endsWith(".md"));
-      }),
-    )
-  ).flat();
+  return fullDirs;
+}
+
+/**
+ * Get skills from .claude/skills directories.
+ *
+ * Contents are read here so that loadMarkdownSkills never reads the same
+ * SKILL.md a second time.
+ */
+async function getClaudeSkillFiles(ide: IDE): Promise<SkillFile[]> {
+  const fullDirs = await getClaudeSkillsDirs(ide);
+
+  const files = await Promise.all(
+    fullDirs.map(async (dir) => {
+      const exists = await ide.fileExists(dir);
+      if (!exists) return [];
+      const uris = (
+        await walkDir(dir, ide, { source: "get .claude skills files" })
+      ).filter((uri) => uri.endsWith(SKILL_FILENAME));
+      return Promise.all(
+        uris.map(async (uri) => ({
+          path: uri,
+          content: await ide.readFile(uri),
+        })),
+      );
+    }),
+  );
+
+  return files.flat();
 }
 
 export async function loadMarkdownSkills(ide: IDE) {
@@ -46,29 +77,24 @@ export async function loadMarkdownSkills(ide: IDE) {
   const skills: Skill[] = [];
 
   try {
-    const yamlAndMarkdownFileUris = [
-      ...(
-        await getAllDotContinueDefinitionFiles(
-          ide,
-          {
-            includeGlobal: true,
-            includeWorkspace: true,
-            fileExtType: "markdown",
-          },
-          SKILLS_DIR,
-        )
-      ).map((file) => file.path),
-      ...(await getClaudeSkillsDir(ide)),
-    ];
-
-    const skillFiles = yamlAndMarkdownFileUris.filter((path) =>
-      path.endsWith("SKILL.md"),
-    );
+    // Both sources already carry contents, so a SKILL.md found while scanning
+    // a directory is never read a second time here.
+    const skillFiles = [
+      ...(await getAllDotContinueDefinitionFiles(
+        ide,
+        {
+          includeGlobal: true,
+          includeWorkspace: true,
+          fileExtType: "markdown",
+        },
+        SKILLS_DIR,
+      )),
+      ...(await getClaudeSkillFiles(ide)),
+    ].filter((file) => file.path.endsWith(SKILL_FILENAME));
 
     const workspaceDirs = await ide.getWorkspaceDirs();
-    for (const fileUri of skillFiles) {
+    for (const { path: fileUri, content } of skillFiles) {
       try {
-        const content = await ide.readFile(fileUri);
         const { frontmatter, markdown } = parseMarkdownRule(
           content,
         ) as unknown as { frontmatter: Skill; markdown: string };
@@ -81,7 +107,7 @@ export async function loadMarkdownSkills(ide: IDE) {
           })
         )
           // do not include SKILL.md as it is already in content
-          .filter((file) => !file.endsWith("SKILL.md"));
+          .filter((file) => !file.endsWith(SKILL_FILENAME));
 
         const foundRelativeUri = findUriInDirs(fileUri, workspaceDirs);
 
