@@ -8,9 +8,22 @@ export interface RequestRuleArgs {
 
 function getAvailableRules(rules: ConfigDependentToolParams["rules"]) {
   // Must be explicitly false and no globs
-  const agentRequestedRules = rules.filter(
-    (rule) => rule.alwaysApply === false && !rule.globs,
-  );
+  const seenNames = new Set<string>();
+  const agentRequestedRules = rules.filter((rule) => {
+    if (rule.alwaysApply !== false || rule.globs) {
+      return false;
+    }
+    // 同名ルールが複数の登録経路から並ぶと一覧に重複表示されるため、
+    // 名前の付いたルールは最初の 1 件だけ残す。
+    if (rule.name === undefined) {
+      return true;
+    }
+    if (seenNames.has(rule.name)) {
+      return false;
+    }
+    seenNames.add(rule.name);
+    return true;
+  });
 
   if (agentRequestedRules.length === 0) {
     return "なし";

@@ -55,3 +55,59 @@ describe("loadMarkdownRules rules/prompts separation", () => {
     expect(ruleFiles).not.toContain("invokable-rule.md");
   });
 });
+
+describe("loadMarkdownRules agent files", () => {
+  beforeEach(() => {
+    setUpTestDir();
+    walkDirCache.invalidate();
+  });
+
+  afterEach(() => {
+    tearDownTestDir();
+    walkDirCache.invalidate();
+  });
+
+  function agentRules(rules: { source: string; sourceFile?: string }[]) {
+    return rules.filter((rule) => rule.source === "agentFile");
+  }
+
+  it("falls back to CLAUDE.md when AGENTS.md and AGENT.md are absent", async () => {
+    addToTestDir([
+      ["CLAUDE.md", "---\nname: claude\ndescription: claude agent\n---\nbody"],
+    ]);
+
+    const { rules, errors } = await loadMarkdownRules(testIde);
+
+    expect(errors).toHaveLength(0);
+    const found = agentRules(rules);
+    expect(found).toHaveLength(1);
+    expect((found[0].sourceFile ?? "").endsWith("CLAUDE.md")).toBe(true);
+  });
+
+  it("falls back to AGENT.md when only it exists", async () => {
+    addToTestDir([
+      ["AGENT.md", "---\nname: agent\ndescription: agent md\n---\nbody"],
+    ]);
+
+    const { rules, errors } = await loadMarkdownRules(testIde);
+
+    expect(errors).toHaveLength(0);
+    const found = agentRules(rules);
+    expect(found).toHaveLength(1);
+    expect((found[0].sourceFile ?? "").endsWith("AGENT.md")).toBe(true);
+  });
+
+  it("uses only AGENTS.md when every agent file exists", async () => {
+    addToTestDir([
+      ["AGENTS.md", "agents body"],
+      ["AGENT.md", "agent body"],
+      ["CLAUDE.md", "claude body"],
+    ]);
+
+    const { rules } = await loadMarkdownRules(testIde);
+
+    const found = agentRules(rules);
+    expect(found).toHaveLength(1);
+    expect((found[0].sourceFile ?? "").endsWith("AGENTS.md")).toBe(true);
+  });
+});

@@ -239,4 +239,33 @@ describe("getRequestRuleDescription", () => {
 
     expect(result).toBe(expected);
   });
+
+  it("should list a duplicated rule name only once", () => {
+    const rules: RuleWithSource[] = [
+      {
+        name: "Dup Rule",
+        description: "first registration",
+        source: "rules-block",
+        rule: "first body",
+        alwaysApply: false,
+        sourceFile: "/path/to/first.md",
+      },
+      {
+        name: "Dup Rule",
+        description: "second registration",
+        source: "colocated-markdown",
+        rule: "second body",
+        alwaysApply: false,
+        sourceFile: "/path/to/second.md",
+      },
+    ];
+
+    const result = getRequestRuleDescription(rules);
+
+    const expected =
+      "ルールの内容を返します。ルールが当てはまるタイミングには、そのルールを必ず取得します。利用可能なルール:\n" +
+      "Dup Rule: first registration";
+
+    expect(result).toBe(expected);
+  });
 });

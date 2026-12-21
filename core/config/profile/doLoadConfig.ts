@@ -37,7 +37,27 @@ import { migrateJsonSharedConfig } from "../migrateSharedConfig";
 import { rectifySelectedModelsFromGlobalContext } from "../selectedModels";
 import { loadContinueConfigFromYaml } from "../yaml/loadYaml";
 
-async function loadRules(ide: IDE) {
+/**
+ * 同一ファイルが複数の登録経路から二度並ばないよう保証する。
+ * 配列の先頭側（優先度が高い側）を残すため、requestRule 等の name 検索と同じ順序になる。
+ */
+export function uniqueRulesBySourceFile(
+  rules: RuleWithSource[],
+): RuleWithSource[] {
+  const seenSourceFiles = new Set<string>();
+  return rules.filter((rule) => {
+    if (!rule.sourceFile) {
+      return true;
+    }
+    if (seenSourceFiles.has(rule.sourceFile)) {
+      return false;
+    }
+    seenSourceFiles.add(rule.sourceFile);
+    return true;
+  });
+}
+
+export async function loadRules(ide: IDE) {
   const rules: RuleWithSource[] = [];
   const errors = [];
 
@@ -58,7 +78,7 @@ async function loadRules(ide: IDE) {
   rules.unshift(...codebaseRulesCache.rules);
   errors.push(...codebaseRulesCache.errors);
 
-  return { rules, errors };
+  return { rules: uniqueRulesBySourceFile(rules), errors };
 }
 
 export default async function doLoadConfig(options: {
