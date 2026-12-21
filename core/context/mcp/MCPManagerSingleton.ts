@@ -151,6 +151,13 @@ export class MCPManagerSingleton {
     if (!connection) {
       throw new Error(`MCP Connection ${serverId} not found`);
     }
+    if (connection.status === "disabled") {
+      // 再接続要求は「接続したい」という意図の要求である。disabled のまま
+      // connectClient(true) を呼ぶと "disabled" ガードで無音の no-op になり、
+      // ユーザーは再接続を2回押すまで繋がらなかった。有効化へ振り向ける。
+      await this.setEnabled(serverId, true);
+      return;
+    }
     await connection.connectClient(true, this.abortController.signal);
     if (this.onConnectionsRefreshed) {
       this.onConnectionsRefreshed();

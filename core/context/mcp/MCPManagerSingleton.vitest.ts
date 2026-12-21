@@ -135,6 +135,22 @@ describe("MCPManagerSingleton", () => {
       );
     });
 
+    it("should re-enable and connect a disabled connection", async () => {
+      const connection = manager.createConnection("test-id", testOptions);
+      await manager.setEnabled("test-id", false);
+      expect(connection.status).toBe("disabled");
+
+      // 「再接続」が disabled 接続で無音の no-op になり、2回押すまで
+      // 繋がらなかった。有効化へ振り向けて再接続させる。
+      await manager.refreshConnection("test-id");
+
+      expect(connection.status).not.toBe("disabled");
+      expect(connection.connectClient).toHaveBeenCalledWith(
+        true,
+        expect.any(AbortSignal),
+      );
+    });
+
     it("should throw error for non-existent connection", async () => {
       await expect(manager.refreshConnection("non-existent")).rejects.toThrow(
         "MCP Connection non-existent not found",

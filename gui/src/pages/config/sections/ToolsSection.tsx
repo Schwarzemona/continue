@@ -126,10 +126,17 @@ function MCPServerPreview({
   };
 
   const onDisconnect = async () => {
-    updateMCPServerStatus("disabled");
+    // status更新とツール除外を単一のdispatchで行う。
+    // dispatchを分けると、後のdispatchがレンダリング時点の古いconfigをスプレッドして
+    // optimisticな "disabled" を "connected" に書き戻し、GUI上は接続済みのままになる。
+    // その状態だと「再接続」が mcp/reloadServer 経路(コア側では "disabled" で no-op)に
+    // 流れ、2回押すまで繋がらなかった。
     dispatch(
       updateConfig({
         ...config,
+        mcpServerStatuses: config.mcpServerStatuses.map((s) =>
+          s.id === server.id ? { ...s, status: "disabled" as const } : s,
+        ),
         tools: config.tools.filter((tool) => tool.group !== server.id),
       }),
     );
@@ -298,11 +305,7 @@ function MCPServerPreview({
                   );
                 }}
               >
-                <PencilIcon
-                  className={
-                    "h-3.5 w-3.5 shrink-0 cursor-pointer text-gray-400 text-inherit hover:brightness-125"
-                  }
-                />
+                <PencilIcon className={"h-3.5 w-3.5 shrink-0 cursor-pointer"} />
                 編集
               </ListboxOption>
 

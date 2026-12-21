@@ -208,34 +208,28 @@ describe("MCPConnection", () => {
       const mockConnect = vi
         .spyOn(Client.prototype, "connect")
         .mockResolvedValue(undefined);
-      const mockGetServerCapabilities = vi
-        .spyOn(Client.prototype, "getServerCapabilities")
-        .mockReturnValue({
-          resources: {},
-          tools: {},
-          prompts: {},
-        });
+      vi.spyOn(Client.prototype, "getServerCapabilities").mockReturnValue({
+        resources: {},
+        tools: {},
+        prompts: {},
+      });
 
-      const mockListResources = vi
-        .spyOn(Client.prototype, "listResources")
-        .mockResolvedValue({
-          resources: [{ name: "test-resource", uri: "test-uri" }],
-        });
-      const mockListTools = vi
-        .spyOn(Client.prototype, "listTools")
-        .mockResolvedValue({
-          tools: [
-            {
-              name: "test-tool",
-              inputSchema: {
-                type: "object",
-              },
+      vi.spyOn(Client.prototype, "listResources").mockResolvedValue({
+        resources: [{ name: "test-resource", uri: "test-uri" }],
+      });
+      vi.spyOn(Client.prototype, "listTools").mockResolvedValue({
+        tools: [
+          {
+            name: "test-tool",
+            inputSchema: {
+              type: "object",
             },
-          ],
-        });
-      const mockListPrompts = vi
-        .spyOn(Client.prototype, "listPrompts")
-        .mockResolvedValue({ prompts: [{ name: "test-prompt" }] });
+          },
+        ],
+      });
+      vi.spyOn(Client.prototype, "listPrompts").mockResolvedValue({
+        prompts: [{ name: "test-prompt" }],
+      });
 
       const abortController = new AbortController();
       await conn.connectClient(false, abortController.signal);
@@ -256,13 +250,11 @@ describe("MCPConnection", () => {
         );
 
       // Mock the required methods for successful connection
-      const mockGetServerCapabilities = vi
-        .spyOn(Client.prototype, "getServerCapabilities")
-        .mockReturnValue({
-          resources: {},
-          tools: {},
-          prompts: {},
-        });
+      vi.spyOn(Client.prototype, "getServerCapabilities").mockReturnValue({
+        resources: {},
+        tools: {},
+        prompts: {},
+      });
 
       const abortController = new AbortController();
       await conn.connectClient(false, abortController.signal);
@@ -273,11 +265,9 @@ describe("MCPConnection", () => {
 
     it("should handle connection timeout", async () => {
       const conn = new MCPConnection({ ...options, timeout: 50 });
-      const mockConnect = vi
-        .spyOn(Client.prototype, "connect")
-        .mockImplementation(
-          () => new Promise((resolve) => setTimeout(resolve, 100)),
-        );
+      vi.spyOn(Client.prototype, "connect").mockImplementation(
+        () => new Promise((resolve) => setTimeout(resolve, 100)),
+      );
 
       const abortController = new AbortController();
       await conn.connectClient(false, abortController.signal);
@@ -377,6 +367,29 @@ describe("MCPConnection", () => {
       expect(conn.errors[0]).toContain("Connection timed out");
       // タイムアウト後も transport を閉じ、孤児プロセスを残さない
       expect(mockTransportClose).toHaveBeenCalled();
+    });
+
+    it("connectClient keeps a disabled connection disconnected", async () => {
+      const conn = new MCPConnection(options);
+      const mockConnect = vi
+        .spyOn(Client.prototype, "connect")
+        .mockResolvedValue(undefined);
+      vi.spyOn(Client.prototype, "getServerCapabilities").mockReturnValue({});
+      vi.spyOn(StdioClientTransport.prototype, "close").mockResolvedValue(
+        undefined,
+      );
+
+      const abortController = new AbortController();
+      await conn.connectClient(false, abortController.signal);
+      expect(conn.status).toBe("connected");
+
+      await conn.disconnect(true);
+      expect(conn.status).toBe("disabled");
+
+      // forceRefresh でも disabled を接続しない(有効化は manager の役割)
+      await conn.connectClient(true, abortController.signal);
+      expect(conn.status).toBe("disabled");
+      expect(mockConnect).toHaveBeenCalledTimes(1);
     });
 
     it.skip("should include stderr output in error message when stdio command fails", async () => {
