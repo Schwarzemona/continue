@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // File name: toolDefinitions.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import type { ConfigDependentToolParams, GetTool, Tool } from "../..";

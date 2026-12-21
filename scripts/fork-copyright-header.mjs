@@ -20,6 +20,15 @@ const FALLBACK_BASE = "cb273098d968906d25ee737b454f0b5f13ea2482";
 const UPSTREAM_REF = "origin/main";
 const COPYRIGHT = "© 2026 Schwarzemona All rights reserved.";
 
+/**
+ * Rename-detection ceiling passed to `git diff -M` via `-c diff.renameLimit`.
+ * Must match fork-notice.mjs: if rename detection is skipped, git reports a
+ * renamed file as separate A/D entries, which would let addHeader's
+ * removeForkMarker strip a marker that fork-notice just wrote. Keeping the
+ * limit identical keeps the two scripts' rename verdicts consistent.
+ */
+const RENAME_LIMIT = Number(process.env.FORK_NOTICE_RENAME_LIMIT) || 10000;
+
 const COMMENT_STYLE = {
   ".ts": "line",
   ".mts": "line",
@@ -112,6 +121,8 @@ function resolveBase() {
 
 function collectAdded(base, staged) {
   const output = git([
+    "-c",
+    `diff.renameLimit=${RENAME_LIMIT}`,
     "diff",
     "--name-status",
     "-M",
