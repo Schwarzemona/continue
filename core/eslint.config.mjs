@@ -22,7 +22,7 @@ export default defineConfig(
       "no-negated-condition": "error",
       "no-throw-literal": "error",
       "no-extra-boolean-cast": "error",
-      "@typescript-eslint/naming-convention": "off",
+
       "@typescript-eslint/no-duplicate-type-constituents": "error",
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/consistent-type-imports": "error",
