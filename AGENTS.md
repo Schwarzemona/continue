@@ -27,7 +27,6 @@ copyright: © 2026 Schwarzemona All rights reserved.
 
 - 依存関係のインストールからパッケージまで: `scripts/install-dependencies.ps1` / `install-dependencies.sh`
 - 型チェック: 各ディレクトリの`npm run tsc:check`
-- コード整形: `npx prettier --check <files>`
 - 静的解析 (Lint): 各ディレクトリの`npm run lint`
 - テスト: 各ディレクトリの`npm test`、APIキーを要するテストは環境変数`IGNORE_API_KEY_TESTS=true`でスキップする
 
@@ -62,6 +61,4 @@ copyright: © 2026 Schwarzemona All rights reserved.
 
 ### ライセンス通知
 
-- CI は`fork-notice-check`でマーカー整合と`FORK_CHANGES.md`鮮度を検査する
-- ローカルではpre-commit hookが`fork:notice:precommit`を実行する
-- マーカーや`FORK_CHANGES.md`の手書き編集はせず、必ずスクリプトで生成する
+- マーカーや`FORK_CHANGES.md`の手書き編集はせず、.husky\pre-commitでのコミット時の自動実行に任せる
