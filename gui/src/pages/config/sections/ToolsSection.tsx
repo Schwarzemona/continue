@@ -15,6 +15,7 @@ import {
 } from "@heroicons/react/24/outline";
 import type { MCPConnectionStatus, MCPServerStatus } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
+import DOMPurify from "dompurify";
 import { useContext, useMemo, useState } from "react";
 import Alert from "../../../components/gui/Alert";
 import { ToolTip } from "../../../components/gui/Tooltip";
@@ -412,7 +413,13 @@ function MCPServerPreview({
                 void ideMessenger.ide.showVirtualFile(server.name, info)
               }
             >
-              <span className="" dangerouslySetInnerHTML={{ __html: info }} />
+              <span
+                className=""
+                // MCP サーバーの info 文字列。未検証の入力のため DOMPurify で
+                // サニタイズした上で innerHTML 描画する（意図的）。
+                // eslint-disable-next-line react/dom-no-dangerously-set-innerhtml -- sanitized with DOMPurify
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(info) }}
+              />
             </Alert>
           ))}
         </div>

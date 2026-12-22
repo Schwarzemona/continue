@@ -602,6 +602,7 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                         );
                         return (
                           <HeaderButtonWithToolTip
+                            key={subAction.label}
                             onClick={(e) => {
                               subAction.action(item);
                               e.stopPropagation();

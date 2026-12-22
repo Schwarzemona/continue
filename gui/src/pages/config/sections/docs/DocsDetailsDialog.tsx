@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { DocsIndexingDetails } from "core";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { Fragment, useCallback, useContext, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Tooltip } from "react-tooltip";
 import { SecondaryButton } from "../../../../components";
@@ -87,8 +87,8 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                     const contentToolTipId = `docs-content-peek-${i}`;
                     const urlToolTipId = `docs-url-peek-${i}`;
                     return (
-                      <>
-                        <tr key={i} className="">
+                      <Fragment key={i}>
+                        <tr className="">
                           <td
                             className="cursor-pointer px-1"
                             data-tooltip-id={urlToolTipId}
@@ -108,7 +108,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                             </span>
                           </td>
                         </tr>
-                      </>
+                      </Fragment>
                     );
                   })}
                 </tbody>
@@ -118,9 +118,8 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                 const contentToolTipId = `docs-content-peek-${i}`;
                 const urlToolTipId = `docs-url-peek-${i}`;
                 return (
-                  <>
+                  <Fragment key={i}>
                     <Tooltip
-                      key={urlToolTipId}
                       id={urlToolTipId}
                       place="top"
                       className="max-w-full"
@@ -135,7 +134,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                     >
                       {chunk.content}
                     </Tooltip>
-                  </>
+                  </Fragment>
                 );
               })}
             </div>

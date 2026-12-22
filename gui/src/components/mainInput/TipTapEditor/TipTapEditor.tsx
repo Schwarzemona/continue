@@ -22,7 +22,7 @@ import { DragOverlay } from "./components/DragOverlay";
 import { InputBoxDiv } from "./components/StyledComponents";
 import { useMainEditor } from "./MainEditorProvider";
 import "./TipTapEditor.css";
-import { createEditorConfig, getPlaceholderText } from "./utils/editorConfig";
+import { getPlaceholderText, useEditorConfig } from "./utils/editorConfig";
 import { handleImageFile } from "./utils/imageUtils";
 import { useEditorEventHandlers } from "./utils/keyHandlers";
 
@@ -58,7 +58,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
   const historyLength = useAppSelector((store) => store.session.history.length);
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
 
-  const { editor, onEnter } = createEditorConfig({
+  const { editor, onEnter } = useEditorConfig({
     props,
     ideMessenger,
     dispatch,

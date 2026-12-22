@@ -103,6 +103,13 @@ export default defineConfig(
         },
       ],
       "no-barrel-files/no-barrel-files": "error",
+      // React の実バグ・セキュリティ群（ステージ 1-22）。
+      // Hook の呼び出し規約、リストの key 漏れ、イベントリスナーのリーク、
+      // innerHTML 注入を検出する。
+      "react/rules-of-hooks": "error",
+      "react/no-missing-key": "error",
+      "react/web-api-no-leaked-event-listener": "error",
+      "react/dom-no-dangerously-set-innerhtml": "error",
     },
   },
   {

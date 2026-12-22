@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { BookOpenIcon } from "@heroicons/react/24/outline";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   defaultBorderRadius,
@@ -180,7 +180,7 @@ function ModelCard(props: ModelCardProps) {
         <DimensionsDiv>
           {props.dimensions?.map((dimension, i) => {
             return (
-              <>
+              <Fragment key={dimension.name}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <InfoHover
@@ -193,6 +193,7 @@ function ModelCard(props: ModelCardProps) {
                     {Object.keys(dimension.options).map((key) => {
                       return (
                         <DimensionOptionDiv
+                          key={key}
                           onClick={(e) => {
                             e.stopPropagation();
                             const newChoices = [...dimensionChoices];
@@ -208,7 +209,7 @@ function ModelCard(props: ModelCardProps) {
                   </div>
                 </div>
                 <br />
-              </>
+              </Fragment>
             );
           })}
           {props.providerOptions?.length && (
@@ -229,6 +230,7 @@ function ModelCard(props: ModelCardProps) {
                   }
                   return (
                     <HeaderButtonWithToolTip
+                      key={option}
                       text={info.title}
                       className="mx-1 items-center p-2 text-center"
                       style={{

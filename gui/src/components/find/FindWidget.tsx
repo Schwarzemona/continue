@@ -284,6 +284,7 @@ export const useFindWidget = (
   const highlights = useMemo(() => {
     return matches.map((match) => (
       <HighlightOverlay
+        key={match.index}
         rectangle={match.overlayRectangle}
         isCurrent={currentMatch?.index === match.index}
       />

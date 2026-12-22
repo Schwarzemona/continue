@@ -82,9 +82,11 @@ export function hasValidEditorContent(json: JSONContent): boolean {
 }
 
 /**
- * This function is called only once, so we need to use refs to pass in the latest values
+ * TipTap エディタのセットアップを行うカスタム Hook。
+ * コンポーネントのトップレベルで一度だけ呼ばれるため、refs で最新値を渡す。
+ * （旧 createEditorConfig。react/rules-of-hooks 対応のため use 接頭辞へ改名）
  */
-export function createEditorConfig(options: {
+export function useEditorConfig(options: {
   props: TipTapEditorProps;
   ideMessenger: IIdeMessenger;
   dispatch: AppDispatch;

@@ -11,8 +11,12 @@ export interface MessageProps {
   message: ChatMessage;
 }
 
-function renderMessageText(text: string) {
-  return <span className="whitespace-pre-wrap">{text}</span>;
+function renderMessageText(text: string, key?: string) {
+  return (
+    <span key={key} className="whitespace-pre-wrap">
+      {text}
+    </span>
+  );
 }
 
 export function renderMessageRole(role: ChatMessage["role"]) {
@@ -31,11 +35,11 @@ function renderMessageContent(
   if (typeof message.content == "string") {
     return renderMessageText(message.content);
   } else {
-    return message.content.map((part) => {
+    return message.content.map((part, index) => {
       if (part.type == "text") {
-        return renderMessageText(part.text);
+        return renderMessageText(part.text, `content-${index}`);
       } else {
-        return <div>画像: {part.imageUrl.url}</div>;
+        return <div key={`content-${index}`}>画像: {part.imageUrl.url}</div>;
       }
     });
   }
@@ -64,7 +68,7 @@ export function renderMessage(message: ChatMessage, includeRole: boolean) {
           {includeRole ? renderMessageRole(message.role) : ""}
           {message.toolCalls
             ? message.toolCalls.map((toolCall) => (
-                <pre>
+                <pre key={toolCall.id}>
                   ツール呼び出し: {JSON.stringify(toolCall, undefined, 2)}
                 </pre>
               ))
