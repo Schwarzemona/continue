@@ -22,3 +22,8 @@ coverage
 extensions/vscode/NOTICE.txt
 FORK_CHANGES.md
 AGENTS.md
+# 生成物: 各ディレクトリの .gitignore で無視されるが、Prettier はルートの
+# --ignore-path に指定した 1 枚しか読まないため、ここで明示して除外する。
+core/test/.continue-test/
+extensions/vscode/config-yaml-schema.json
+packages/config-yaml/schema/

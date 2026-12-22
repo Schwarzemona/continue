@@ -84,7 +84,7 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
           provider: "llama.cpp",
           underlyingProviderName: "llama.cpp",
           model: "qwen2.5-coder",
-        } as any),
+        }),
       ).toBe(true);
     });
 
@@ -96,7 +96,7 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
           underlyingProviderName: "llama.cpp",
           model: "qwen2.5-coder",
           capabilities: { tools: false },
-        } as any),
+        }),
       ).toBe(false);
     });
   });

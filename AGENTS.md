@@ -19,7 +19,7 @@ copyright: © 2026 Schwarzemona All rights reserved.
 | コンポーネント | 概要・役割 | 備考 |
 | :--- | :--- | :--- |
 | `core/` | IDE・プラットフォーム非依存の中核ロジック | `llm/` (プロバイダ接続), `indexing/` (埋め込み・コードマップ), `context/` (context provider), `tools/` (エージェントツール), `edit/`・`diff/` (編集適用), `autocomplete/`, `commands/`, `config/` (config.yaml読込) などで構成 |
-| `gui/` | React 18 + Redux Toolkit + Vite のWebview UI | Coreへの通信は `core.invoke` 経由のみ |
+| `gui/` | React 18 + Redux Toolkit + Vite のWebview UI | Coreへの通信は `IdeMessenger`(webview protocol)経由のみ |
 | `extensions/vscode/` | VS Code拡張のホスト側 | GUIとの橋渡しは `VsCodeMessenger.ts` |
 | `packages/` | 共有npmライブラリ（`config-yaml`, `config-types`, `openai-adapters`, `fetch`, `terminal-security`, `llm-info`） | `core/` や `gui/` は `file:` 依存で参照するため、変更後は下流コンポーネントの再ビルドが必要 |
 
@@ -28,6 +28,9 @@ copyright: © 2026 Schwarzemona All rights reserved.
 - 依存関係のインストールからパッケージまで: `scripts/install-dependencies.ps1` / `install-dependencies.sh`
 - 型チェック: 各ディレクトリの`npm run tsc:check`
 - 静的解析 (Lint): 各ディレクトリの`npm run lint`
+- リントの合格条件はエラー0・警告0 (`--max-warnings 0`)。`no-explicit-any` などは許可リストファイル単位で off であり、追加の例外は eslint.config.mjs で明示する
+- 整形: ルートで `npm run format` / `npm run format:check` (Prettier はルートの `.prettierignore` のみ読むため、生成物はここで除外する)
+- VS Code 拡張のビルドは拡張ディレクトリの `npm run esbuild`、配布物生成は `npm run prepackage` と `npm run package` (`build` というスクリプトは存在しない)
 - テスト: 各ディレクトリの`npm test`、APIキーを要するテストは環境変数`IGNORE_API_KEY_TESTS=true`でスキップする
 
 ## 5. ルール

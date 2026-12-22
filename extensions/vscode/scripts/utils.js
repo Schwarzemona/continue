@@ -7,6 +7,13 @@ const { rimrafSync } = require("rimraf");
 
 const { execCmdSync } = require("../../../scripts/util/index");
 
+// 一時ディレクトリへ単一パッケージをインストールしてコピーする処理は
+// install-copy-nodemodule.js と実装が二重になり、/tmp 固定版は Windows で
+// 壊れていたため、共通モジュールを再利用する。
+const {
+  installNodeModuleInTempDirAndCopyToCurrent,
+} = require("./install-node-module");
+
 const continueDir = path.join(__dirname, "..", "..", "..");
 
 function copyTokenizers() {
@@ -281,65 +288,6 @@ async function downloadRipgrepBinary(target) {
       "cd node_modules/@vscode/ripgrep-linux-x64/bin && tar -xvzf build.tar.gz",
     );
     fs.unlinkSync("node_modules/@vscode/ripgrep-linux-x64/bin/build.tar.gz");
-  }
-}
-
-async function installNodeModuleInTempDirAndCopyToCurrent(packageName, toCopy) {
-  console.log(`Copying ${packageName} to ${toCopy}`);
-  // This is a way to install only one package without npm trying to install all the dependencies
-  // Create a temporary directory for installing the package
-  const adjustedName = packageName.replace(/@/g, "").replace("/", "-");
-
-  const tempDir = `/tmp/continue-node_modules-${adjustedName}`;
-  const currentDir = process.cwd();
-
-  // Remove the dir we will be copying to
-  rimrafSync(`node_modules/${toCopy}`);
-
-  // Ensure the temporary directory exists
-  fs.mkdirSync(tempDir, { recursive: true });
-
-  try {
-    // Move to the temporary directory
-    process.chdir(tempDir);
-
-    // Initialize a new package.json and install the package
-    execCmdSync(`npm init -y && npm i -f ${packageName} --no-save`);
-
-    console.log(
-      `Contents of: ${packageName}`,
-      fs.readdirSync(path.join(tempDir, "node_modules", toCopy)),
-    );
-
-    // Without this it seems the file isn't completely written to disk
-    // Ideally we validate file integrity in the validation at the end
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    // Copy the installed package back to the current directory
-    await new Promise((resolve, reject) => {
-      ncp(
-        path.join(tempDir, "node_modules", toCopy),
-        path.join(currentDir, "node_modules", toCopy),
-        { dereference: true },
-        (error) => {
-          if (error) {
-            console.error(
-              `[error] Error copying ${packageName} package`,
-              error,
-            );
-            reject(error);
-          } else {
-            resolve();
-          }
-        },
-      );
-    });
-  } finally {
-    // Clean up the temporary directory
-    // rimrafSync(tempDir);
-
-    // Return to the original directory
-    process.chdir(currentDir);
   }
 }
 

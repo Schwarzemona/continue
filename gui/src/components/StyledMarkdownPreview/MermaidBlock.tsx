@@ -80,9 +80,22 @@ export default function MermaidDiagram({ code }: { code: string }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  /**
+   * 描画ごとに生成した Panzoom と listener を解除する後始末。
+   * 以前は再描画のたびに追加するだけで解除しておらず、listener と Panzoom が蓄積していた。
+   */
+  const disposeRenderRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     setIsLoading(true);
   }, [code]);
+
+  useEffect(() => {
+    return () => {
+      disposeRenderRef.current?.();
+      disposeRenderRef.current = null;
+    };
+  }, []);
 
   useDebouncedEffect(
     () => {
@@ -95,27 +108,58 @@ export default function MermaidDiagram({ code }: { code: string }) {
         try {
           await mermaid.parse(code);
           const renderedSVG = await mermaid.render(diagramId, code);
-          mermaidRenderContainerRef.current.innerHTML = renderedSVG.svg;
+          const container = mermaidRenderContainerRef.current;
+          if (!container) {
+            return;
+          }
+          container.innerHTML = renderedSVG.svg;
           setError("");
-          const panzoom = Panzoom(mermaidRenderContainerRef.current, {
+
+          // 新しい Panzoom を作る前に、前回の Panzoom と listener を解除する
+          disposeRenderRef.current?.();
+          disposeRenderRef.current = null;
+
+          const panzoom = Panzoom(container, {
             step: MINIMUM_ZOOM_STEP,
           });
-          zoomInButtonRef.current?.addEventListener("click", () =>
+          const listeners: {
+            target: EventTarget;
+            type: string;
+            handler: EventListener;
+          }[] = [];
+          const listen = (
+            target: EventTarget | null | undefined,
+            type: string,
+            handler: EventListener,
+          ) => {
+            if (!target) {
+              return;
+            }
+            target.addEventListener(type, handler);
+            listeners.push({ target, type, handler });
+          };
+
+          listen(zoomInButtonRef.current, "click", () =>
             panzoom.zoomIn({ step: MINIMUM_ZOOM_STEP * 4 }),
           );
-          zoomOutButtonRef.current?.addEventListener("click", () =>
+          listen(zoomOutButtonRef.current, "click", () =>
             panzoom.zoomOut({ step: MINIMUM_ZOOM_STEP * 4 }),
           );
-          resetZoomButtonRef.current?.addEventListener("click", () =>
-            panzoom.reset(),
-          );
-          mermaidRenderContainerRef.current.parentElement?.addEventListener(
-            "wheel",
-            (event) => {
-              if (!event.shiftKey) return;
-              panzoom.zoomWithWheel(event);
-            },
-          );
+          listen(resetZoomButtonRef.current, "click", () => panzoom.reset());
+          listen(container.parentElement, "wheel", (event) => {
+            if (!(event instanceof WheelEvent) || !event.shiftKey) {
+              return;
+            }
+            panzoom.zoomWithWheel(event);
+          });
+
+          disposeRenderRef.current = () => {
+            listeners.forEach(({ target, type, handler }) => {
+              target.removeEventListener(type, handler);
+            });
+            listeners.length = 0;
+            panzoom.destroy();
+          };
         } catch (err) {
           if (err instanceof Error && err.message) {
             setError(err.message);

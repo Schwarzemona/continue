@@ -545,6 +545,7 @@ extensions/vscode/package.json
 extensions/vscode/README.md
 extensions/vscode/scripts/esbuild.js
 extensions/vscode/scripts/generate-copy-config.js
+extensions/vscode/scripts/install-copy-nodemodule.js
 extensions/vscode/scripts/package.js
 extensions/vscode/scripts/prepackage-cross-platform.js
 extensions/vscode/scripts/prepackage.js
@@ -959,6 +960,7 @@ packages/config-yaml/src/scripts/generateJsonSchema.ts
 packages/config-yaml/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
+packages/fetch/src/fetch.e2e.test.ts
 packages/fetch/tsconfig.json
 packages/fetch/vitest.config.ts
 packages/llm-info/package-lock.json
@@ -1627,6 +1629,7 @@ core/vendor/modules/@huggingface/transformers/src/utils/video.js
 extensions/vscode/eslint.config.mjs
 extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
+extensions/vscode/scripts/install-node-module.js
 extensions/vscode/src/util/settingsKeys.ts
 FORK_CHANGES.md
 gui/.continueignore
@@ -1640,6 +1643,7 @@ gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.ts
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
+gui/src/components/StyledMarkdownPreview/MermaidBlock.test.tsx
 gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx

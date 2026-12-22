@@ -1,15 +1,28 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { execSync, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as https from "node:https";
 import * as os from "node:os";
 import * as path from "node:path";
-import { execSync } from "node:child_process";
 import { afterEach, describe, expect, test } from "vitest";
 import { fetchwithRequestOptions } from "./fetch.js";
 
 // Test server ports
 const HTTP_PORT = 3001;
 const HTTPS_PORT = 3002;
+
+/**
+ * 証明書生成は openssl の CLI に依存する。
+ * openssl が無い環境(例: openssl を同梱しない Windows)では本物の自己署名証明書を作れないため、
+ * 証明書系のテストは明示的にスキップする。
+ * 以前は偽の PEM をフォールバックで書き込んでいたが、検証不能な証明書で
+ * `https.createServer` が落ちる(PEM routines::bad base64 decode)だけの失敗になっていた。
+ */
+const OPENSSL_AVAILABLE =
+  spawnSync("openssl", ["version"], {
+    stdio: "pipe",
+  }).status === 0;
 
 // Track servers and temp dirs for cleanup
 const serversToCleanup: Array<http.Server | https.Server> = [];
@@ -98,24 +111,12 @@ ${altNames}
 
     return { certPath, keyPath, caCertPath };
   } catch (error) {
-    // Fallback: create minimal test certificates if OpenSSL not available
-    const key = `-----BEGIN PRIVATE KEY-----
-MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC7VJTUt9Us8cKB
-wEiOfniel+2jNcJjYUiUoq5YbVKk+xqt4bOMh5DNFJ3LnU1OaUHyG5sHlgNyKA==
------END PRIVATE KEY-----`;
-
-    const cert = `-----BEGIN CERTIFICATE-----
-MIICljCCAX4CCQCKnW9qX7TlxzANBgkqhkiG9w0BAQsFADANMQswCQYDVQQGEwJV
-UzAeFw0yNDAxMDEwMDAwMDBaFw0yNTAxMDEwMDAwMDBaMA0xCzAJBgNVBAYTAlVT
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1L7VLPHCQD1OvF4p
-4td9ozXCY2FIlKKuWG1SpPsareGzjIeQzRSdy51NTmlB8hubB5YDcigN8=
------END CERTIFICATE-----`;
-
-    fs.writeFileSync(keyPath, key);
-    fs.writeFileSync(certPath, cert);
-    fs.writeFileSync(caCertPath, cert);
-
-    return { certPath, keyPath, caCertPath };
+    // 偽の証明書を書いても検証できないため、原因を明示して失敗させる。
+    // openssl 非搭載の環境では呼び出し側(skipIf)でスキップされ、ここには到達しない。
+    throw new Error(
+      "openssl で自己署名証明書を生成できませんでした。証明書系のテストは openssl が利用可能な環境でのみ実行できます。",
+      { cause: error },
+    );
   }
 }
 
@@ -341,165 +342,168 @@ describe("fetchwithRequestOptions E2E tests", () => {
     });
   });
 
-  describe("Certificate handling - Enterprise scenarios", () => {
-    test("should REJECT self-signed certificates when SSL verification is enabled", async () => {
-      const tempDir = createTempDir();
-      const serverCerts = await generateCertificate(tempDir, "server", {
-        cn: "localhost",
-        san: ["localhost", "127.0.0.1"],
-        org: "Test",
+  describe.skipIf(!OPENSSL_AVAILABLE)(
+    "Certificate handling - Enterprise scenarios",
+    () => {
+      test("should REJECT self-signed certificates when SSL verification is enabled", async () => {
+        const tempDir = createTempDir();
+        const serverCerts = await generateCertificate(tempDir, "server", {
+          cn: "localhost",
+          san: ["localhost", "127.0.0.1"],
+          org: "Test",
+        });
+
+        await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+
+        // This simulates the customer's "unable to get local issuer certificate" error
+        await expect(
+          fetchwithRequestOptions(
+            `https://localhost:${HTTPS_PORT}/secure`,
+            {},
+            { verifySsl: true }, // No custom CA provided
+          ),
+        ).rejects.toThrow(); // Should fail with certificate error
       });
 
-      await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+      test("should ACCEPT self-signed certificates when SSL verification is disabled", async () => {
+        const tempDir = createTempDir();
+        const serverCerts = await generateCertificate(tempDir, "server", {
+          cn: "localhost",
+          san: ["localhost", "127.0.0.1"],
+          org: "Test",
+        });
 
-      // This simulates the customer's "unable to get local issuer certificate" error
-      await expect(
-        fetchwithRequestOptions(
+        await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+
+        const response = await fetchwithRequestOptions(
           `https://localhost:${HTTPS_PORT}/secure`,
           {},
-          { verifySsl: true }, // No custom CA provided
-        ),
-      ).rejects.toThrow(); // Should fail with certificate error
-    });
+          { verifySsl: false },
+        );
 
-    test("should ACCEPT self-signed certificates when SSL verification is disabled", async () => {
-      const tempDir = createTempDir();
-      const serverCerts = await generateCertificate(tempDir, "server", {
-        cn: "localhost",
-        san: ["localhost", "127.0.0.1"],
-        org: "Test",
+        expect(response.status).toBe(200);
+        const data = (await response.json()) as {
+          message: string;
+          secure: boolean;
+        };
+        expect(data.secure).toBe(true);
       });
 
-      await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+      test("should ACCEPT self-signed certificates with custom CA bundle", async () => {
+        const tempDir = createTempDir();
+        const serverCerts = await generateCertificate(tempDir, "server", {
+          cn: "localhost",
+          san: ["localhost", "127.0.0.1"],
+          org: "Test",
+        });
 
-      const response = await fetchwithRequestOptions(
-        `https://localhost:${HTTPS_PORT}/secure`,
-        {},
-        { verifySsl: false },
-      );
+        await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
 
-      expect(response.status).toBe(200);
-      const data = (await response.json()) as {
-        message: string;
-        secure: boolean;
-      };
-      expect(data.secure).toBe(true);
-    });
-
-    test("should ACCEPT self-signed certificates with custom CA bundle", async () => {
-      const tempDir = createTempDir();
-      const serverCerts = await generateCertificate(tempDir, "server", {
-        cn: "localhost",
-        san: ["localhost", "127.0.0.1"],
-        org: "Test",
-      });
-
-      await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
-
-      const response = await fetchwithRequestOptions(
-        `https://localhost:${HTTPS_PORT}/secure`,
-        {},
-        {
-          caBundlePath: serverCerts.caCertPath, // Our self-signed cert as CA
-          verifySsl: true,
-        },
-      );
-
-      expect(response.status).toBe(200);
-      const data = (await response.json()) as {
-        message: string;
-        secure: boolean;
-      };
-      expect(data.secure).toBe(true);
-    });
-
-    test("should REJECT certificates when provided WRONG CA bundle", async () => {
-      const tempDir = createTempDir();
-      const serverCerts = await generateCertificate(tempDir, "server", {
-        cn: "localhost",
-        san: ["localhost", "127.0.0.1"],
-        org: "Test",
-      });
-
-      // Generate a different certificate as the "wrong" CA
-      const wrongCaCerts = await generateCertificate(tempDir, "wrong-ca", {
-        cn: "wrong-ca",
-        san: ["wrong-ca"],
-        org: "Wrong CA",
-      });
-
-      await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
-
-      // This should fail because the wrong CA can't validate our server certificate
-      await expect(
-        fetchwithRequestOptions(
+        const response = await fetchwithRequestOptions(
           `https://localhost:${HTTPS_PORT}/secure`,
           {},
           {
-            caBundlePath: wrongCaCerts.caCertPath,
+            caBundlePath: serverCerts.caCertPath, // Our self-signed cert as CA
             verifySsl: true,
           },
-        ),
-      ).rejects.toThrow(); // Should fail with certificate validation error
-    });
+        );
 
-    test("should REJECT certificates when CA bundle file is corrupted", async () => {
-      const tempDir = createTempDir();
-      const serverCerts = await generateCertificate(tempDir, "server", {
-        cn: "localhost",
-        san: ["localhost", "127.0.0.1"],
-        org: "Test",
+        expect(response.status).toBe(200);
+        const data = (await response.json()) as {
+          message: string;
+          secure: boolean;
+        };
+        expect(data.secure).toBe(true);
       });
 
-      // Create a corrupted/invalid certificate file
-      const corruptedCaPath = path.join(tempDir, "corrupted-ca.pem");
-      const corruptedContent = `-----BEGIN CERTIFICATE-----
+      test("should REJECT certificates when provided WRONG CA bundle", async () => {
+        const tempDir = createTempDir();
+        const serverCerts = await generateCertificate(tempDir, "server", {
+          cn: "localhost",
+          san: ["localhost", "127.0.0.1"],
+          org: "Test",
+        });
+
+        // Generate a different certificate as the "wrong" CA
+        const wrongCaCerts = await generateCertificate(tempDir, "wrong-ca", {
+          cn: "wrong-ca",
+          san: ["wrong-ca"],
+          org: "Wrong CA",
+        });
+
+        await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+
+        // This should fail because the wrong CA can't validate our server certificate
+        await expect(
+          fetchwithRequestOptions(
+            `https://localhost:${HTTPS_PORT}/secure`,
+            {},
+            {
+              caBundlePath: wrongCaCerts.caCertPath,
+              verifySsl: true,
+            },
+          ),
+        ).rejects.toThrow(); // Should fail with certificate validation error
+      });
+
+      test("should REJECT certificates when CA bundle file is corrupted", async () => {
+        const tempDir = createTempDir();
+        const serverCerts = await generateCertificate(tempDir, "server", {
+          cn: "localhost",
+          san: ["localhost", "127.0.0.1"],
+          org: "Test",
+        });
+
+        // Create a corrupted/invalid certificate file
+        const corruptedCaPath = path.join(tempDir, "corrupted-ca.pem");
+        const corruptedContent = `-----BEGIN CERTIFICATE-----
 This is not a valid certificate content
 Just some random text that looks like a cert
 -----END CERTIFICATE-----`;
 
-      fs.writeFileSync(corruptedCaPath, corruptedContent);
+        fs.writeFileSync(corruptedCaPath, corruptedContent);
 
-      await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+        await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
 
-      // This should fail because the corrupted CA file can't be parsed
-      await expect(
-        fetchwithRequestOptions(
-          `https://localhost:${HTTPS_PORT}/secure`,
-          {},
-          {
-            caBundlePath: corruptedCaPath,
-            verifySsl: true,
-          },
-        ),
-      ).rejects.toThrow(); // Should fail with certificate parsing or validation error
-    });
-
-    test("should REJECT certificates when CA bundle file does not exist", async () => {
-      const tempDir = createTempDir();
-      const serverCerts = await generateCertificate(tempDir, "server", {
-        cn: "localhost",
-        san: ["localhost", "127.0.0.1"],
-        org: "Test",
+        // This should fail because the corrupted CA file can't be parsed
+        await expect(
+          fetchwithRequestOptions(
+            `https://localhost:${HTTPS_PORT}/secure`,
+            {},
+            {
+              caBundlePath: corruptedCaPath,
+              verifySsl: true,
+            },
+          ),
+        ).rejects.toThrow(); // Should fail with certificate parsing or validation error
       });
 
-      const nonExistentCaPath = path.join(tempDir, "does-not-exist.pem");
+      test("should REJECT certificates when CA bundle file does not exist", async () => {
+        const tempDir = createTempDir();
+        const serverCerts = await generateCertificate(tempDir, "server", {
+          cn: "localhost",
+          san: ["localhost", "127.0.0.1"],
+          org: "Test",
+        });
 
-      await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+        const nonExistentCaPath = path.join(tempDir, "does-not-exist.pem");
 
-      // This should handle the missing file gracefully but still fail cert validation
-      await expect(
-        fetchwithRequestOptions(
-          `https://localhost:${HTTPS_PORT}/secure`,
-          {},
-          {
-            caBundlePath: nonExistentCaPath,
-            verifySsl: true,
-          },
-        ),
-      ).rejects.toThrow(); // Should fail with certificate validation error
-    });
-  });
+        await startHttpsServer(serverCerts.certPath, serverCerts.keyPath);
+
+        // This should handle the missing file gracefully but still fail cert validation
+        await expect(
+          fetchwithRequestOptions(
+            `https://localhost:${HTTPS_PORT}/secure`,
+            {},
+            {
+              caBundlePath: nonExistentCaPath,
+              verifySsl: true,
+            },
+          ),
+        ).rejects.toThrow(); // Should fail with certificate validation error
+      });
+    },
+  );
 
   describe("Error handling", () => {
     test("should handle network errors gracefully", async () => {
