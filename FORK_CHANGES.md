@@ -1642,6 +1642,8 @@ gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
+gui/src/hooks/useThrottledValue.test.ts
+gui/src/hooks/useThrottledValue.ts
 gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
 gui/src/pages/gui/historyItemSize.test.ts

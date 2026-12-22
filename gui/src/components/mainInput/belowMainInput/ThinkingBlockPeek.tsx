@@ -5,6 +5,7 @@ import type { ChatHistoryItem } from "core";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 
+import { useThrottledValue } from "../../../hooks/useThrottledValue";
 import { getFontSize } from "../../../util";
 import StyledMarkdownPreview from "../../StyledMarkdownPreview";
 import { ThinkingSpinner } from "../../ThinkingSpinner";
@@ -26,6 +27,14 @@ interface ThinkingBlockPeekProps {
   tokens?: number;
 }
 
+/*
+ * ストリーミング中の Markdown 再パース頻度の上限制限。
+ * 推論テキストは毎トークン追記されるため、source をそのまま渡すと
+ * react-markdown パイプラインが累積全文に対して毎トークン再実行され O(n^2)。
+ * Markdown 描画自体は維持したまま、解析だけを約7Hzへ間引く。
+ */
+const THINKING_STREAM_THROTTLE_MS = 150;
+
 function ThinkingBlockPeek({
   content,
   redactedThinking,
@@ -37,6 +46,14 @@ function ThinkingBlockPeek({
   const [open, setOpen] = useState(false);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [elapsedTime, setElapsedTime] = useState<string>("");
+
+  // 開いている場合のみ Markdown をマウントするため、閉じている間は解析コストゼロ。
+  // 開いている間のストリーミングは throttledContent で解析頻度を抑える。
+  const throttledContent = useThrottledValue(
+    content,
+    inProgress === true,
+    THINKING_STREAM_THROTTLE_MS,
+  );
 
   const duplicateRedactedThinkingBlock =
     prevItem?.message.role === "thinking" &&
@@ -92,26 +109,28 @@ function ThinkingBlockPeek({
           }`}
         />
       </Button>
-      <div
-        id={`thinking-block-content-${index}`}
-        className={`overflow-y-auto transition-all duration-300 ease-in-out ${
-          open ? "max-h-[50vh] opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        {redactedThinking ? (
-          <div className="text-description pl-5 italic">
-            安全上の理由により、思考内容は検閲されています。
-          </div>
-        ) : (
-          <MarkdownWrapper>
-            <StyledMarkdownPreview
-              isRenderingInStepContainer
-              source={content}
-              itemIndex={index}
-            />
-          </MarkdownWrapper>
-        )}
-      </div>
+      {/* 閉じている間は中身をマウントしない: 非表示でも全推論テキストの
+          Markdown 解析・React 差分計算が毎トークン発生するのを防ぐ */}
+      {open && (
+        <div
+          id={`thinking-block-content-${index}`}
+          className="thin-scrollbar max-h-[50vh] overflow-y-auto"
+        >
+          {redactedThinking ? (
+            <div className="text-description pl-5 italic">
+              安全上の理由により、思考内容は検閲されています。
+            </div>
+          ) : (
+            <MarkdownWrapper>
+              <StyledMarkdownPreview
+                isRenderingInStepContainer
+                source={throttledContent}
+                itemIndex={index}
+              />
+            </MarkdownWrapper>
+          )}
+        </div>
+      )}
     </div>
   );
 }
