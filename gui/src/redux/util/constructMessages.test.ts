@@ -2,7 +2,6 @@
 import type {
   AssistantChatMessage,
   ChatHistoryItem,
-  ChatMessage,
   ContextItemWithId,
   RuleWithSource,
   ThinkingChatMessage,
@@ -1092,10 +1091,47 @@ describe("constructMessages", () => {
       {},
     );
 
-    // With the summary, only the system message and the post-summary user message remain
-    expect(messages.length).toBe(2);
+    // With the summary: system message, summary as a user message, and the post-summary user message
+    expect(messages.length).toBe(3);
+    expect(messages[0].role).toBe("system");
+    expect(messages[1].role).toBe("user");
+    expect(messages[1].content).toContain("Summary of the first exchange");
+    expect(messages[2].role).toBe("user");
     // The last user message is index 2 in full history, but index 0 in filteredHistory.
     // setAppliedRulesAtIndex indexes into full history, so it must be 2
     expect(appliedRuleIndex).toBe(2);
+  });
+
+  test("should insert conversation summary as a user message, not append to system message", () => {
+    mockHistory = [
+      {
+        message: { role: "user", content: "Old question" },
+        contextItems: [],
+        conversationSummary: "Summary content here",
+      },
+      {
+        message: { role: "user", content: "New question" },
+        contextItems: [],
+      },
+    ];
+
+    const { messages } = constructMessages(
+      mockHistory,
+      "Base System Message",
+      mockRules,
+      {},
+    );
+
+    // system, summary (user), new question (user)
+    expect(messages.length).toBe(3);
+    expect(messages[0].role).toBe("system");
+    // The system message must not contain the summary anymore
+    expect(messages[0].content).not.toContain("Summary content here");
+    // The summary is a user message placed right after the system message
+    expect(messages[1].role).toBe("user");
+    expect(messages[1].content).toBe(
+      "Summary content here\n\nこれまでの会話の要約です。",
+    );
+    expect(messages[2].role).toBe("user");
   });
 });

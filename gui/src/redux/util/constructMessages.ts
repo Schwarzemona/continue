@@ -208,20 +208,25 @@ export function constructMessages(
     rulePolicies,
   });
 
-  // Append conversation summary to system message if it exists
-  let finalSystemMessage = systemMessage;
+  // 要約が存在する場合は user メッセージとして会話が圧縮された位置に挿入する
+  // (core/util/conversationCompaction.ts の再圧縮時の扱いと一致させる)
   if (summaryContent) {
-    finalSystemMessage = systemMessage
-      ? `${systemMessage}\n\nこれまでの会話の要約:\n\n ${summaryContent}`
-      : `これまでの会話の要約:\n\n ${summaryContent}`;
+    msgs.unshift({
+      ctxItems: [],
+      message: {
+        role: "user",
+        content: `${summaryContent}\n\nこれまでの会話の要約です。`,
+      },
+    });
   }
 
-  if (finalSystemMessage.trim()) {
+  // system メッセージは要約より後ろに配置されるよう最後に unshift する
+  if (systemMessage.trim()) {
     msgs.unshift({
       ctxItems: [],
       message: {
         role: "system",
-        content: finalSystemMessage,
+        content: systemMessage,
       },
     });
   }
