@@ -135,6 +135,20 @@ export class Core {
       const ideSettingsPromise = messenger.request("getIdeSettings", undefined);
       this.configHandler = new ConfigHandler(this.ide, this.llmLogger);
 
+      // Colocated rules must be walking before the first config load: loadRules
+      // waits for this refresh, so the tools descriptions are built once instead
+      // of changing on the post-refresh reload (which busts the prompt cache).
+      void CodebaseRulesCache.getInstance()
+        .refresh(ide)
+        .catch(() => {
+          Logger.error("Failed to initialize colocated rules cache");
+        })
+        .then(() => {
+          void this.configHandler.reloadConfig(
+            "Initial codebase rules post-walkdir/load reload",
+          );
+        });
+
       this.docsService = DocsService.createSingleton(
         this.configHandler,
         this.ide,
@@ -238,17 +252,6 @@ export class Core {
         (..._) => Promise.resolve([]),
       );
 
-      const codebaseRulesCache = CodebaseRulesCache.getInstance();
-      void codebaseRulesCache
-        .refresh(ide)
-        .catch((e) => {
-          Logger.error("Failed to initialize colocated rules cache");
-        })
-        .then(() => {
-          void this.configHandler.reloadConfig(
-            "Initial codebase rules post-walkdir/load reload",
-          );
-        });
       this.nextEditProvider = NextEditProvider.initialize(
         this.configHandler,
         ide,

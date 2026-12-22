@@ -75,6 +75,9 @@ export async function loadRules(ide: IDE) {
 
   // Add colocated rules from CodebaseRulesCache
   const codebaseRulesCache = CodebaseRulesCache.getInstance();
+  // 起動直後は refresh 途中の空配列を読みうる。進行中なら待ってから読むことで、
+  // tools 説明欄の並びが 1 回だけ変わってプロンプトキャッシュが失効するのを防ぐ。
+  await codebaseRulesCache.waitForPendingRefresh();
   rules.unshift(...codebaseRulesCache.rules);
   errors.push(...codebaseRulesCache.errors);
 

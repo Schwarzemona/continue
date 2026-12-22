@@ -111,3 +111,51 @@ describe("loadRules", () => {
     expect(duplicates[0].source).toBe("colocated-markdown");
   });
 });
+
+describe("loadRules colocated rules timing", () => {
+  beforeEach(() => {
+    setUpTestDir();
+    const cache = CodebaseRulesCache.getInstance();
+    cache.rules = [];
+    cache.errors = [];
+    walkDirCache.invalidate();
+
+    addToTestDir([
+      [
+        "src/rules.md",
+        "---\nname: colocated rule\ndescription: colocated\nalwaysApply: false\n---\nbody",
+      ],
+    ]);
+  });
+
+  afterEach(() => {
+    const cache = CodebaseRulesCache.getInstance();
+    cache.rules = [];
+    cache.errors = [];
+    tearDownTestDir();
+    walkDirCache.invalidate();
+  });
+
+  it("loadRules waits for an in-flight colocated rules refresh", async () => {
+    const cache = CodebaseRulesCache.getInstance();
+
+    // 起動直後の並び: refresh が終わらないうちに config load が始まる
+    const refreshPromise = cache.refresh(testIde);
+    expect(cache.rules).toHaveLength(0);
+
+    const { rules } = await loadRules(testIde);
+
+    // 空の一覧で tools 説明欄を確定させない（再 load でのズレを防ぐ）
+    expect(rules.map((rule) => rule.name)).toContain("colocated rule");
+
+    await refreshPromise;
+  });
+
+  it("loadRules returns colocated rules once the refresh completed", async () => {
+    await CodebaseRulesCache.getInstance().refresh(testIde);
+
+    const { rules } = await loadRules(testIde);
+
+    expect(rules.map((rule) => rule.name)).toContain("colocated rule");
+  });
+});

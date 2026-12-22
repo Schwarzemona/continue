@@ -20,10 +20,33 @@ export class CodebaseRulesCache {
   }
   rules: RuleWithSource[] = [];
   errors: ConfigValidationError[] = [];
+  /** 進行中の refresh。未完了の間に config load が空の一覧で確定するのを防ぐために待機できる。 */
+  private pendingRefresh: Promise<void> | null = null;
+
   async refresh(ide: IDE) {
-    const { rules, errors } = await loadCodebaseRules(ide);
-    this.rules = rules;
-    this.errors = errors;
+    const pending = loadCodebaseRules(ide).then(({ rules, errors }) => {
+      this.rules = rules;
+      this.errors = errors;
+    });
+    this.pendingRefresh = pending;
+    try {
+      await pending;
+    } finally {
+      if (this.pendingRefresh === pending) {
+        this.pendingRefresh = null;
+      }
+    }
+  }
+
+  /**
+   * 進行中の refresh があれば待機する。
+   *
+   * 起動直後の初回 config load が空の colocated rules で tools 説明欄を確定させると、
+   * refresh 後の再 load で tools 配列が変わりプロンプトキャッシュの接頭辞が失効する。
+   * `loadRules` 側で待機することで、その 1 回だけのズレをなくす。
+   */
+  async waitForPendingRefresh(): Promise<void> {
+    await this.pendingRefresh;
   }
   async update(ide: IDE, uri: string) {
     const content = await ide.readFile(uri);

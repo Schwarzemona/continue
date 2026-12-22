@@ -46,7 +46,13 @@ vi.mock("../markdown/loadMarkdownRules", () => ({
   loadMarkdownRules: vi.fn().mockResolvedValue({ rules: [], errors: [] }),
 }));
 vi.mock("../markdown/loadCodebaseRules", () => ({
-  CodebaseRulesCache: { getInstance: () => ({ rules: [], errors: [] }) },
+  CodebaseRulesCache: {
+    getInstance: () => ({
+      rules: [],
+      errors: [],
+      waitForPendingRefresh: async () => {},
+    }),
+  },
 }));
 vi.mock("../selectedModels", () => ({
   rectifySelectedModelsFromGlobalContext: (c: any) => c,

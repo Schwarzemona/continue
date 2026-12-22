@@ -3,7 +3,7 @@ import { markdownToRule } from "@continuedev/config-yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IDE } from "../..";
 import { walkDirs } from "../../indexing/walkDir";
-import { loadCodebaseRules } from "./loadCodebaseRules";
+import { CodebaseRulesCache, loadCodebaseRules } from "./loadCodebaseRules";
 
 // Mock dependencies
 vi.mock("../../indexing/walkDir", () => ({
@@ -183,5 +183,64 @@ describe("loadCodebaseRules", () => {
     // Should have one error
     expect(errors).toHaveLength(1);
     expect(errors[0].message).toContain("Error loading colocated rule files");
+  });
+});
+
+describe("CodebaseRulesCache", () => {
+  const mockIde = {
+    readFile: vi.fn() as unknown as IDE["readFile"],
+    getWorkspaceDirs: vi
+      .fn()
+      .mockResolvedValue([
+        "file:///workspace",
+      ]) as unknown as IDE["getWorkspaceDirs"],
+  } as unknown as IDE;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    (walkDirs as any).mockResolvedValue(["file:///workspace/src/rules.md"]);
+    (mockIde.getWorkspaceDirs as any).mockResolvedValue(["file:///workspace"]);
+    (mockIde.readFile as any).mockResolvedValue("# Rule\nbody");
+    (markdownToRule as any).mockImplementation(() => ({
+      name: "General Rules",
+      rule: "Follow coding standards",
+      sourceFile: "file:///workspace/src/rules.md",
+    }));
+
+    const cache = CodebaseRulesCache.getInstance();
+    cache.rules = [];
+    cache.errors = [];
+  });
+
+  afterEach(() => {
+    const cache = CodebaseRulesCache.getInstance();
+    cache.rules = [];
+    cache.errors = [];
+    vi.resetAllMocks();
+  });
+
+  it("waitForPendingRefresh waits for an in-flight refresh", async () => {
+    const cache = CodebaseRulesCache.getInstance();
+
+    const refreshPromise = cache.refresh(mockIde);
+    // refresh 中はまだ空の一覧
+    expect(cache.rules).toHaveLength(0);
+
+    await cache.waitForPendingRefresh();
+    expect(cache.rules).toHaveLength(1);
+
+    await refreshPromise;
+    // 完了後の待機は即解決し、結果は変わらない
+    await cache.waitForPendingRefresh();
+    expect(cache.rules).toHaveLength(1);
+  });
+
+  it("waitForPendingRefresh resolves immediately when no refresh is running", async () => {
+    const cache = CodebaseRulesCache.getInstance();
+    await cache.refresh(mockIde);
+
+    await cache.waitForPendingRefresh();
+
+    expect(cache.rules).toHaveLength(1);
   });
 });
