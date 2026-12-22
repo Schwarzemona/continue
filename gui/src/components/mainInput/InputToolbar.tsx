@@ -85,7 +85,7 @@ function InputToolbar(props: InputToolbarProps) {
           fontSize: smallFont,
         }}
       >
-        <div className="xs:gap-1.5 flex flex-row items-center gap-1">
+        <div className="flex flex-row items-center gap-1">
           {!isInEdit && (
             <ToolTip place="top" content="モードを選択">
               <HoverItem className="p-0!">
