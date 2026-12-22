@@ -16,9 +16,10 @@ export function GroupedToolCallHeader({
   open,
   onToggle,
 }: GroupedToolCallHeaderProps) {
+  // ヘッダーは本文テキスト＋開閉アイコン分の幅に収める（クリック領域も同じ）
   return (
     <div
-      className="flex cursor-pointer items-center gap-1.5 transition-all duration-200 hover:brightness-125"
+      className="inline-flex w-fit cursor-pointer items-center gap-1.5 transition-all duration-200 hover:brightness-125"
       data-testid="performing-actions"
       onClick={onToggle}
     >

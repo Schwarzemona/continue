@@ -28,8 +28,9 @@ function ToggleDiv({
         backgroundColor: vscBackground,
       }}
     >
+      {/* ヘッダーは本文テキスト＋開閉アイコン分の幅に収める（クリック領域も同じ） */}
       <div
-        className="text-description flex cursor-pointer items-center justify-start gap-1 hover:brightness-125"
+        className="text-description inline-flex w-fit cursor-pointer items-center gap-1 hover:brightness-125"
         onClick={() => {
           setOpen((prev) => !prev);
         }}

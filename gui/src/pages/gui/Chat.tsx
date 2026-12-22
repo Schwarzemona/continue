@@ -371,22 +371,29 @@ export function Chat() {
 
       const isBeforeLatestSummary =
         latestSummaryIndex !== -1 && index < latestSummaryIndex;
+      // 入力・ツール群の減光境界は StepContainer の assistant 本文減光と揃える
+      // （cutoff 自身も圧縮済みブロックの一部として減光する）
+      const isAtOrBeforeLatestSummary =
+        latestSummaryIndex !== -1 && index <= latestSummaryIndex;
 
       if (message.role === "user") {
         const lastUser = isLastUserInput(index);
         return (
           <>
-            <ContinueInputBox
-              onEnter={(editorState, modifiers) => {
-                sendInput(editorState, modifiers, index);
-              }}
-              isLastUserInput={lastUser}
-              isMainInput={false}
-              editorState={editorState ?? item.message.content}
-              contextItems={contextItems}
-              appliedRules={appliedRules}
-              inputId={message.id}
-            />
+            {/* 入力本文・ルール適用中・コンテキスト一覧をまとめて減光 */}
+            <div className={isAtOrBeforeLatestSummary ? "opacity-35" : ""}>
+              <ContinueInputBox
+                onEnter={(editorState, modifiers) => {
+                  sendInput(editorState, modifiers, index);
+                }}
+                isLastUserInput={lastUser}
+                isMainInput={false}
+                editorState={editorState ?? item.message.content}
+                contextItems={contextItems}
+                appliedRules={appliedRules}
+                inputId={message.id}
+              />
+            </div>
             <ConversationSummary
               item={item}
               index={index}
@@ -437,10 +444,12 @@ export function Chat() {
             </div>
 
             {toolCallStates && (
-              <ToolCallDiv
-                toolCallStates={toolCallStates}
-                historyIndex={index}
-              />
+              <div className={isAtOrBeforeLatestSummary ? "opacity-35" : ""}>
+                <ToolCallDiv
+                  toolCallStates={toolCallStates}
+                  historyIndex={index}
+                />
+              </div>
             )}
           </>
         );
