@@ -1,6 +1,16 @@
 // File name: configPanelState.ts
 // © 2026 Schwarzemona All rights reserved.
 import { getLocalStorage, setLocalStorage } from "../../util/localStorage";
+import {
+  buildConfigRoute,
+  DEFAULT_CONFIG_TAB,
+  isConfigTab,
+  ROUTES,
+} from "../../util/navigation";
+import {
+  getConfigPanelCache,
+  setConfigPanelCache,
+} from "../../util/webviewState";
 
 export const DEFAULT_CONFIG_PANEL_WIDTH = 400;
 export const MIN_CONFIG_PANEL_WIDTH = 300;
@@ -51,4 +61,39 @@ export function getConfigPanelWidth(): number {
 
 export function setConfigPanelWidth(width: number): void {
   setLocalStorage("configPanelWidth", clampConfigPanelWidth(width));
+}
+
+/**
+ * 開閉状態の唯一の情報源はルート(/config=開, その他=閉)。
+ * Chat/Config がマウントされる / と /config でのみ呼び出され、
+ * その状態を webview の一時キャッシュ(setState)に保存して reload 後に復元する。
+ * 恒久保存ではなく、ウィンドウを終了すればリセットされる。
+ */
+export function saveConfigPanelOpenState(
+  pathname: string,
+  search: string,
+): void {
+  if (pathname === ROUTES.CONFIG) {
+    const tab = new URLSearchParams(search).get("tab");
+    setConfigPanelCache({
+      open: true,
+      tab: isConfigTab(tab) ? tab : DEFAULT_CONFIG_TAB,
+    });
+    return;
+  }
+  // 閉じても最後に開いていたカテゴリは保持し、次回開くときの復元元にする
+  const previousTab = getConfigPanelCache()?.tab ?? DEFAULT_CONFIG_TAB;
+  setConfigPanelCache({ open: false, tab: previousTab });
+}
+
+/**
+ * webview reload 後に復元すべき初期ルートを返す。
+ * 開いていた場合は最後に見ていたカテゴリで開き、閉じていた場合は会話のみ表示する。
+ */
+export function getConfigPanelInitialRoute(): string {
+  const cache = getConfigPanelCache();
+  if (!cache?.open) {
+    return ROUTES.HOME;
+  }
+  return buildConfigRoute(cache.tab);
 }

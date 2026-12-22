@@ -1656,6 +1656,7 @@ gui/src/hooks/useThrottledValue.test.ts
 gui/src/hooks/useThrottledValue.ts
 gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/config/configPanel.test.tsx
+gui/src/pages/config/configPanelOpenState.test.ts
 gui/src/pages/config/configPanelState.ts
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
 gui/src/pages/gui/chat-tests/ChatConfigPanel.test.tsx
@@ -1671,6 +1672,7 @@ gui/src/util/clientTools/editToolQueue.test.ts
 gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
+gui/src/util/webviewState.ts
 packages/config-yaml/vitest.config.ts
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 scripts/fork-copyright-header.mjs

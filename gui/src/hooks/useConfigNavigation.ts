@@ -2,10 +2,12 @@
 // © 2026 Schwarzemona All rights reserved.
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { buildConfigRoute, ROUTES, type ConfigTab } from "../util/navigation";
-
-/** 既定タブ(ConfigPage の既定値と一致させる) */
-const DEFAULT_CONFIG_TAB = "settings";
+import {
+  buildConfigRoute,
+  DEFAULT_CONFIG_TAB,
+  ROUTES,
+  type ConfigTab,
+} from "../util/navigation";
 
 /**
  * 設定パネル(会話欄右側の枠)を開くボタンをトグルとして扱うための遷移ヘルパー。

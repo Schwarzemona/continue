@@ -6,6 +6,7 @@ import { SubmenuContextProvidersProvider } from "./context/SubmenuContextProvide
 import { VscThemeProvider } from "./context/VscTheme";
 import ParallelListeners from "./hooks/ParallelListeners";
 import ChatConfigKeepAlive from "./pages/ChatConfigKeepAlive";
+import { getConfigPanelInitialRoute } from "./pages/config/configPanelState";
 import ErrorPage from "./pages/error";
 import Chat from "./pages/gui";
 import History from "./pages/history";
@@ -13,38 +14,45 @@ import Stats from "./pages/stats";
 import ThemePage from "./styles/ThemePage";
 import { ROUTES } from "./util/navigation";
 
-const router = createMemoryRouter([
+const router = createMemoryRouter(
+  [
+    {
+      path: ROUTES.HOME,
+      element: <Layout />,
+      errorElement: <ErrorPage />,
+      children: [
+        {
+          path: "/index.html",
+          element: <Chat />,
+        },
+        {
+          element: <ChatConfigKeepAlive />,
+          children: [
+            { index: true, element: null },
+            { path: "config", element: null },
+          ],
+        },
+        {
+          path: "/history",
+          element: <History />,
+        },
+        {
+          path: ROUTES.STATS,
+          element: <Stats />,
+        },
+        {
+          path: ROUTES.THEME,
+          element: <ThemePage />,
+        },
+      ],
+    },
+  ],
   {
-    path: ROUTES.HOME,
-    element: <Layout />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        path: "/index.html",
-        element: <Chat />,
-      },
-      {
-        element: <ChatConfigKeepAlive />,
-        children: [
-          { index: true, element: null },
-          { path: "config", element: null },
-        ],
-      },
-      {
-        path: "/history",
-        element: <History />,
-      },
-      {
-        path: ROUTES.STATS,
-        element: <Stats />,
-      },
-      {
-        path: ROUTES.THEME,
-        element: <ThemePage />,
-      },
-    ],
+    // memory router は reload で初期状態に戻るため、
+    // webview の一時キャッシュに保存した設定パネルの開閉状態から初期ルートを復元する
+    initialEntries: [getConfigPanelInitialRoute()],
   },
-]);
+);
 
 /*
   ParallelListeners prevents entire app from rerendering on any change in the listeners,

@@ -3,6 +3,25 @@
 export type ConfigTab =
   "models" | "rules" | "tools" | "configs" | "indexing" | "settings" | "help";
 
+/** 設定パネルで選択可能な全カテゴリ(「戻る」タブは含まない) */
+export const CONFIG_TABS: readonly ConfigTab[] = [
+  "models",
+  "rules",
+  "tools",
+  "configs",
+  "indexing",
+  "settings",
+  "help",
+] as const;
+
+/** tab パラメータ省略時のカテゴリ(ConfigPage・useConfigNavigation と一致させる) */
+export const DEFAULT_CONFIG_TAB: ConfigTab = "settings";
+
+/** 保存値など未知の文字列を ConfigTab として受け付けてよいか判定する */
+export const isConfigTab = (value: unknown): value is ConfigTab =>
+  typeof value === "string" &&
+  (CONFIG_TABS as readonly string[]).includes(value);
+
 // TODO: Move all the routes here
 export const ROUTES = {
   HOME: "/",

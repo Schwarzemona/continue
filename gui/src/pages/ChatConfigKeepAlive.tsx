@@ -8,6 +8,7 @@ import ConfigPage from "./config";
 import {
   fitConfigPanelWidth,
   getConfigPanelWidth,
+  saveConfigPanelOpenState,
   setConfigPanelWidth,
 } from "./config/configPanelState";
 import Chat from "./gui";
@@ -20,6 +21,13 @@ import Chat from "./gui";
 export default function ChatConfigKeepAlive() {
   const location = useLocation();
   const isConfig = location.pathname === ROUTES.CONFIG;
+
+  // 開閉状態を webview の一時キャッシュに反映し、reload 後も同じ状態に復元する。
+  // このコンポーネントは / と /config でのみマウントされるため、
+  // 履歴・統計などの全画面ページへ開いたまま遷移しても状態は上書きされない。
+  useEffect(() => {
+    saveConfigPanelOpenState(location.pathname, location.search);
+  }, [location.pathname, location.search]);
 
   // パネル幅は行コンテナの実幅から逆算する(右端がウィンドウ端に一致するように)
   const rowRef = useRef<HTMLDivElement>(null);
