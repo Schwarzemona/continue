@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, expect, test, vi } from "vitest";
 import { GitDiffCache } from "./gitDiffCache";
 
@@ -24,9 +25,9 @@ test("GitDiffCache refreshes cache after expiration", async () => {
   const getDiffFn = vi.fn().mockResolvedValue(mockDiff);
   const cache = GitDiffCache.getInstance(getDiffFn, 0.1); // 100ms cache
 
-  const result1 = await cache.get();
+  await cache.get();
   await new Promise((resolve) => setTimeout(resolve, 200)); // Wait for cache to expire
-  const result2 = await cache.get();
+  await cache.get();
 
   expect(getDiffFn).toHaveBeenCalledTimes(2);
 });

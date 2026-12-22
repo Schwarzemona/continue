@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export async function* stopAfterMaxProcessingTime(
   stream: AsyncGenerator<string>,
   maxTimeMs: number,
@@ -9,13 +10,11 @@ export async function* stopAfterMaxProcessingTime(
    */
   const checkInterval = 10;
   let chunkCount = 0;
-  let totalCharCount = 0;
 
   for await (const chunk of stream) {
     yield chunk;
 
     chunkCount++;
-    totalCharCount += chunk.length;
 
     if (chunkCount % checkInterval === 0) {
       if (Date.now() - startTime > maxTimeMs) {

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { exec } from "child_process";
 import { promisify } from "util";
 
@@ -24,7 +25,7 @@ export async function getEnvPathFromUserShell(
     });
 
     return stdout.trim();
-  } catch (error) {
+  } catch (_error) {
     return process.env.PATH; // Fallback to current PATH
   }
 }

@@ -7,16 +7,11 @@ import {
 } from "@heroicons/react/24/outline";
 import type { SiteIndexingConfig } from "core";
 import { useContext, useEffect, useMemo, useState } from "react";
-import ConfirmationDialog from "../../../../components/dialogs/ConfirmationDialog";
 import { ToolTip } from "../../../../components/gui/Tooltip";
 import { useEditDoc } from "../../../../components/mainInput/Lump/useEditBlock";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { updateIndexingStatus } from "../../../../redux/slices/indexingSlice";
-import {
-  setDialogMessage,
-  setShowDialog,
-} from "../../../../redux/slices/uiSlice";
 import { fontSize } from "../../../../util";
 import { IndexedPagesTooltip } from "./IndexedPagesTooltip";
 import { StatusIndicator } from "./StatusIndicator";
@@ -62,25 +57,7 @@ function DocsIndexingStatus({
     }
   };
 
-  const [hasDeleted, setHasDeleted] = useState(false); // simple alternative to optimistic redux update
-  const onDelete = () => {
-    // optimistic update
-    dispatch(
-      setDialogMessage(
-        <ConfirmationDialog
-          title={`Delete ${docConfig.title}`}
-          text={`Are you sure you want to remove ${docConfig.title} from your configuration?`}
-          onConfirm={() => {
-            ideMessenger.post("context/removeDocs", {
-              startUrl: docConfig.startUrl,
-            });
-            setHasDeleted(true);
-          }}
-        />,
-      ),
-    );
-    dispatch(setShowDialog(true));
-  };
+  const [hasDeleted] = useState(false); // simple alternative to optimistic redux update
 
   const progressPercentage = useMemo(() => {
     if (!status) {

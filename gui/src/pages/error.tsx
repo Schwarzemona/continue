@@ -1,10 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ArrowPathIcon, FlagIcon } from "@heroicons/react/24/outline";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useRouteError } from "react-router-dom";
 import { Button } from "../components";
-import { IdeMessengerContext } from "../context/IdeMessenger";
 import { newSession } from "../redux/slices/sessionSlice";
 
 const ErrorPage: React.FC = () => {
@@ -13,13 +12,6 @@ const ErrorPage: React.FC = () => {
   console.error(error);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const messenger = useContext(IdeMessengerContext);
-  const openUrl = (url: string) => {
-    if (messenger) {
-      messenger.post("openUrl", url);
-    }
-  };
 
   const [initialLoad, setInitialLoad] = useState(true);
 

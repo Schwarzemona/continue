@@ -184,7 +184,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
       try {
         await this._handleDiffLine(line);
-      } catch (e) {
+      } catch (_e) {
         // If editor is switched between calling _handleDiffLine and the edit actually being executed
         this._diffLinesQueue.push(line);
         break;

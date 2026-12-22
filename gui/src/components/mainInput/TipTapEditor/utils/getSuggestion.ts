@@ -21,7 +21,7 @@ import { SlashCommand } from "../extensions/SlashCommand";
 
 function getSuggestion(
   items: (props: { query: string }) => Promise<ComboBoxItem[]>,
-  enterSubmenu: (editor: Editor, providerId: string) => void = (editor) => {
+  enterSubmenu: (editor: Editor, providerId: string) => void = (_editor) => {
     // no-op: 既定値ではサブメニューを開かない
   },
   onClose: () => void = () => {
@@ -209,8 +209,8 @@ export function getSlashCommandDropdownOptions(
   onClose: () => void,
   onOpen: () => void,
   ideMessenger: IIdeMessenger,
-  dispatch: AppDispatch,
-  inputId: string,
+  _dispatch: AppDispatch,
+  _inputId: string,
 ) {
   const items = async ({ query }: { query: string }) => {
     const options = [...availableSlashCommandsRef.current];

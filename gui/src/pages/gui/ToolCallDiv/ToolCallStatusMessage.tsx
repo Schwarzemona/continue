@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { Tool, ToolCallState } from "core";
 import Mustache from "mustache";
-import { getStatusIntro } from "./utils";
 
 interface ToolCallStatusMessageProps {
   tool: Tool | undefined;
@@ -23,7 +22,6 @@ export function ToolCallStatusMessage({
   // TODO go back and replace arg string values and tool names with <code> tags
   // to make them more readable
 
-  const intro = getStatusIntro(toolCallState.status, tool.isInstant);
   let message = "";
 
   // Handle the special case for "done" status or instant tools that are calling

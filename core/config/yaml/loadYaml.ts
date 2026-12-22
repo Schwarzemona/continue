@@ -51,7 +51,7 @@ async function loadConfigYaml(options: {
   ide: IDE;
   packageIdentifier: PackageIdentifier;
 }): Promise<ConfigResult<AssistantUnrolled>> {
-  const { overrideConfigYaml, ideSettings, ide, packageIdentifier } = options;
+  const { overrideConfigYaml, ide, packageIdentifier } = options;
 
   // Add local .continue blocks
   // Use "content" field to pass pre-read content directly, avoiding

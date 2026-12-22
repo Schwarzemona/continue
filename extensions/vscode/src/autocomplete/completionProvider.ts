@@ -31,12 +31,6 @@ import {
   stopStatusBarLoading,
 } from "./statusBar";
 
-interface VsCodeCompletionInput {
-  document: vscode.TextDocument;
-  position: vscode.Position;
-  context: vscode.InlineCompletionContext;
-}
-
 export class ContinueCompletionProvider
   implements vscode.InlineCompletionItemProvider
 {
@@ -211,8 +205,6 @@ export class ContinueCompletionProvider
         return null;
       }
     }
-    const injectDetails: string | undefined = undefined;
-
     const currCursorPos = editor.selection.active;
 
     try {
@@ -728,7 +720,7 @@ export class ContinueCompletionProvider
     outcome: AutocompleteOutcome | NextEditOutcome,
   ): boolean {
     if (selectedCompletionInfo) {
-      const { text, range } = selectedCompletionInfo;
+      const { text } = selectedCompletionInfo;
       if (!outcome.completion.startsWith(text)) {
         // console.debug(
         //   `Won't display completion because text doesn't match: ${text}, ${outcome.completion}`,

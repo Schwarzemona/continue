@@ -15,8 +15,8 @@ class PromptFilesCompletionItemProvider
   async provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
-    token: vscode.CancellationToken,
-    context: vscode.CompletionContext,
+    _token: vscode.CancellationToken,
+    _context: vscode.CompletionContext,
   ) {
     const linePrefix =
       document
@@ -132,8 +132,8 @@ class YamlKeysCompletionItemProvider implements vscode.CompletionItemProvider {
   async provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
-    token: vscode.CancellationToken,
-    context: vscode.CompletionContext,
+    _token: vscode.CancellationToken,
+    _context: vscode.CompletionContext,
   ) {
     const lineText = document.lineAt(position).text;
     const textBeforeCursor = lineText.substring(0, position.character);

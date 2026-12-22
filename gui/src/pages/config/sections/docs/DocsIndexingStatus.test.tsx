@@ -315,7 +315,7 @@ describe("DocsIndexingStatus", () => {
     };
 
     const mockMessenger = new MockIdeMessenger();
-    mockMessenger.responseHandlers["docs/getIndexedPages"] = async (data) => {
+    mockMessenger.responseHandlers["docs/getIndexedPages"] = async (_data) => {
       throw new Error("Failed to fetch pages");
     };
     await renderComponent({}, storeState, mockMessenger);
@@ -354,7 +354,7 @@ describe("DocsIndexingStatus", () => {
     };
 
     const mockMessenger = new MockIdeMessenger();
-    mockMessenger.responseHandlers["docs/getIndexedPages"] = async (data) => {
+    mockMessenger.responseHandlers["docs/getIndexedPages"] = async (_data) => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       return [];
     };

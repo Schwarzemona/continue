@@ -8,7 +8,6 @@ import { IdeMessengerContext } from "../../context/IdeMessenger";
 import DocsIndexingPeeks from "../../pages/config/sections/docs/DocsIndexingPeeks";
 import { useAppSelector } from "../../redux/hooks";
 import { updateIndexingStatus } from "../../redux/slices/indexingSlice";
-import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
 import { ToolTip } from "../gui/Tooltip";
 
 function AddDocsDialog() {
@@ -41,11 +40,6 @@ function AddDocsDialog() {
       }
     }, 100);
   }, [titleRef]);
-
-  const closeDialog = () => {
-    dispatch(setShowDialog(false));
-    dispatch(setDialogMessage(undefined));
-  };
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();

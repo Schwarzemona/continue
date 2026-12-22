@@ -49,7 +49,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
           repoName,
         );
 
-        for (const [cacheKey, chunks] of Object.entries(resp.files)) {
+        for (const [, chunks] of Object.entries(resp.files)) {
           await this.insertChunks(db, tagString, chunks);
         }
         results.compute = results.compute.filter(

@@ -533,7 +533,9 @@ function compileChatMessages({
   if (systemMsg) {
     reassembled.push(systemMsg);
   }
-  reassembled.push(...historyWithTokens.map(({ tokens, ...rest }) => rest));
+  reassembled.push(
+    ...historyWithTokens.map(({ tokens: _tokens, ...rest }) => rest),
+  );
   reassembled.push(...toolSequence);
 
   const inputTokens =
@@ -551,7 +553,7 @@ function compileChatMessages({
 async function cleanupAsyncEncoders(): Promise<void> {
   try {
     await llamaAsyncEncoder.close();
-  } catch (e) {
+  } catch (_e) {
     // encoder が未初期化でも終了処理を止めない
   }
 }

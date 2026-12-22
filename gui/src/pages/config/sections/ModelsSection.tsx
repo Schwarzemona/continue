@@ -1,19 +1,17 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ModelRole } from "@continuedev/config-yaml";
 import type { ModelDescription } from "core";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import Shortcut from "../../../components/gui/Shortcut";
 import { useEditModel } from "../../../components/mainInput/Lump/useEditBlock";
 import { Card } from "../../../components/ui/Card";
 import { Divider } from "../../../components/ui/Divider";
 import { Toggle } from "../../../components/ui/Toggle";
 import { useAuth } from "../../../context/Auth";
-import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { AddModelForm } from "../../../forms/AddModelForm";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setDialogMessage, setShowDialog } from "../../../redux/slices/uiSlice";
 import { updateSelectedModelByRole } from "../../../redux/thunks/updateSelectedModelByRole";
-import { getMetaKeyLabel } from "../../../util";
 import { ConfigHeader } from "../components/ConfigHeader";
 import { ModelRoleRow } from "../components/ModelRoleRow";
 
@@ -36,10 +34,8 @@ const MODEL_DOCS_URLS = {
 export function ModelsSection() {
   const { selectedProfile } = useAuth();
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
 
   const config = useAppSelector((state) => state.config.config);
-  const metaKey = getMetaKeyLabel();
   const [showAdditionalRoles, setShowAdditionalRoles] = useState(false);
 
   function handleRoleUpdate(role: ModelRole, model: ModelDescription | null) {

@@ -390,7 +390,6 @@ export class CodebaseIndexer {
       desc: "Starting indexing...",
       status: "loading",
     };
-    const beginTime = Date.now();
     let collectedWarnings: string[] = [];
 
     for (const directory of dirs) {
@@ -420,7 +419,6 @@ export class CodebaseIndexer {
 
       const branch = await this.ide.getBranch(directory);
       const repoName = await this.ide.getRepoName(directory);
-      let nextLogThreshold = 0;
 
       for await (const updateDesc of this.indexFiles(
         directory,
@@ -447,15 +445,6 @@ export class CodebaseIndexer {
         }
 
         yield updateDesc;
-        if (updateDesc.progress >= nextLogThreshold) {
-          // log progress every 2.5%
-          nextLogThreshold += 0.025;
-          this.logProgress(
-            beginTime,
-            Math.floor(directoryFiles.length * updateDesc.progress),
-            updateDesc.progress,
-          );
-        }
       }
     }
 
@@ -469,7 +458,6 @@ export class CodebaseIndexer {
       status: "done",
       warnings: collectedWarnings.length > 0 ? collectedWarnings : undefined,
     };
-    this.logProgress(beginTime, 0, 1);
   }
 
   private handleErrorAndGetProgressUpdate(
@@ -514,20 +502,6 @@ export class CodebaseIndexer {
       shouldClearIndexes,
       debugInfo: extractMinimalStackTraceInfo(err.stack),
     };
-  }
-
-  private logProgress(
-    beginTime: number,
-    completedFileCount: number,
-    progress: number,
-  ) {
-    const timeTaken = Date.now() - beginTime;
-    const seconds = Math.round(timeTaken / 1000);
-    const progressPercentage = (progress * 100).toFixed(1);
-    const filesPerSec = (completedFileCount / seconds).toFixed(2);
-    // console.debug(
-    //   `Indexing: ${progressPercentage}% complete, elapsed time: ${seconds}s, ${filesPerSec} file/sec`,
-    // );
   }
 
   private async *yieldUpdateAndPause(): AsyncGenerator<IndexingProgressUpdate> {

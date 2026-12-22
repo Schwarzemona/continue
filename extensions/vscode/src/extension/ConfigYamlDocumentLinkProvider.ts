@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as path from "path";
 
 import * as vscode from "vscode";
@@ -69,7 +70,7 @@ export class ConfigYamlDocumentLinkProvider
   }
   resolveDocumentLink(
     link: vscode.DocumentLink,
-    token: vscode.CancellationToken,
+    _token: vscode.CancellationToken,
   ): vscode.ProviderResult<vscode.DocumentLink> {
     return link;
   }

@@ -160,13 +160,12 @@ describe("CodebaseIndexer", () => {
     const [tag] = await testIde.getTags(testIndex.artifactId);
     const stats = await testIde.getFileStats(workspaceFiles);
 
-    const [results, lastUpdated, markComplete] =
-      await getComputeDeleteAddRemove(
-        tag,
-        { ...stats },
-        (filepath) => testIde.readFile(filepath),
-        undefined,
-      );
+    const [results] = await getComputeDeleteAddRemove(
+      tag,
+      { ...stats },
+      (filepath) => testIde.readFile(filepath),
+      undefined,
+    );
     return results;
   }
 

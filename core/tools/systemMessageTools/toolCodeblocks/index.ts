@@ -19,7 +19,7 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
         parts.push(JSON.stringify(state.parsedArgs[arg]));
         parts.push(`END_ARG`);
       }
-    } catch (e) {
+    } catch (_e) {
       console.log("Failed to stringify json args", state.parsedArgs);
     }
     // TODO - include tool call id for parallel. Confuses dumb models

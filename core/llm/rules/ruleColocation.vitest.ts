@@ -181,13 +181,13 @@ describe("Rule colocation - glob pattern matching", () => {
 
       // Using alwaysApply:false with a more specific test
       const nonTestFile = ["src/utils/helper.ts"];
-      const testFiles = ["src/utils/helper.test.ts"];
+      const _testFiles = ["src/utils/helper.test.ts"];
 
       // This is expected to work - if using shouldApplyRule correctly
       expect(shouldApplyRule(testExclusionRule, nonTestFile)).toBe(true);
 
       // Skipping this test as the current implementation might not support negative globs
-      // expect(shouldApplyRule(testExclusionRule, testFiles)).toBe(false);
+      // expect(shouldApplyRule(testExclusionRule, _testFiles)).toBe(false);
     });
 
     it("should apply if at least one file matches and is not excluded", () => {

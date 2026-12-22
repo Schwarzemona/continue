@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
-import { ContextItemId } from "../..";
 import {
   getApplicableRules,
   shouldApplyRule,

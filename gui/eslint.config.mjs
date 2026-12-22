@@ -90,6 +90,18 @@ export default defineConfig(
           minimumDescriptionLength: 3,
         },
       ],
+      // 未使用の変数・引数・catch 引数・型パラメータを検出する。
+      // `_` 接頭辞は「意図的な未使用」（rest 除外の destructuring など）を示す
+      // 慣習として認める。
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
       "no-barrel-files/no-barrel-files": "error",
     },
   },

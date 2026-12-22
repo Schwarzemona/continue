@@ -7,7 +7,7 @@ export function constructMcpSlashCommand(
   client: Client,
   name: string,
   description?: string,
-  args?: string[],
+  _args?: string[],
 ): SlashCommandWithSource {
   return {
     name,

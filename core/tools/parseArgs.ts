@@ -17,7 +17,7 @@ export function safeParseToolCallArgs(
 
   try {
     return JSON.parse(toolCall.function?.arguments?.trim() || "{}");
-  } catch (e) {
+  } catch (_e) {
     //console.error(
     //  `Failed to parse tool call arguments:\nTool call: ${toolCall.function?.name + " " + toolCall.id}\nArgs:${toolCall.function?.arguments}\n`,
     //);
@@ -84,7 +84,7 @@ export function getStringArg(
     try {
       value = JSON.stringify(value);
       return value;
-    } catch (e) {
+    } catch (_e) {
       //Swallow this, because it might be fine later.
     }
   }

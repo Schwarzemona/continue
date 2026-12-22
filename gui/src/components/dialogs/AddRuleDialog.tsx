@@ -51,7 +51,7 @@ function AddRuleDialog({ mode }: { mode: "workspace" | "global" }) {
         });
       }
       closeDialog();
-    } catch (err) {
+    } catch (_err) {
       setIsSubmitting(false);
       setError("ルールファイルの作成に失敗しました");
     }

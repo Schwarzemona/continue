@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import cors from "cors";
 import express from "express";
 import { http, https } from "follow-redirects";
@@ -6,9 +7,9 @@ const PROXY_PORT = 65433;
 const app = express();
 app.use(cors());
 
-app.use((req, res, next) => {
+app.use((req, res, _next) => {
   // Proxy the request
-  const { origin, host, ...headers } = req.headers;
+  const { origin: _origin, host: _host, ...headers } = req.headers;
   const url = req.headers["x-continue-url"] as string;
   const parsedUrl = new URL(url);
   const protocolString = url.split("://")[0];
@@ -66,7 +67,7 @@ export function startProxy() {
   const server = app.listen(PROXY_PORT, () => {
     console.log(`Proxy server is running on port ${PROXY_PORT}`);
   });
-  server.on("error", (e) => {
+  server.on("error", (_e) => {
     // console.log("Proxy server already running on port 65433");
   });
 }

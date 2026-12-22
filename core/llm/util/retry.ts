@@ -40,7 +40,7 @@ const DEFAULT_RETRY_OPTIONS: Required<RetryOptions> = {
  * - Specific AWS errors
  * - Timeout errors
  */
-function defaultShouldRetry(error: unknown, attempt: number): boolean {
+function defaultShouldRetry(error: unknown, _attempt: number): boolean {
   // Note: maxAttempts check is handled by the retry logic itself
   // This function only determines if the error type is retryable
 

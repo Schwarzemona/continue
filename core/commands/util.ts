@@ -8,7 +8,7 @@ export function rifWithContentsToContextItem(
   rif: RangeInFileWithContents,
 ): ContextItemWithId {
   const basename = getUriPathBasename(rif.filepath);
-  const { relativePathOrBasename, foundInDir, uri } = findUriInDirs(
+  const { relativePathOrBasename } = findUriInDirs(
     rif.filepath,
     window.workspacePaths ?? [],
   );

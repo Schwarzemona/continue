@@ -566,7 +566,7 @@ describe("AutocompleteLruCache", () => {
         operations.push("flush");
       });
 
-      const closeDbSpy = mockDb.close.mockImplementation(() => {
+      mockDb.close.mockImplementation(() => {
         operations.push("dbClose");
         return Promise.resolve();
       });

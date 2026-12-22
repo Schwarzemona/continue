@@ -5,7 +5,6 @@ import type { ContextRetrievalService } from "../context/ContextRetrievalService
 import type { GetLspDefinitionsFunction } from "../types";
 import type { HelperVars } from "../util/HelperVars";
 import { openedFilesLruCache } from "../util/openedFilesLruCache";
-import { getDiffsFromCache } from "./gitDiffCache";
 
 import type {
   AutocompleteClipboardSnippet,
@@ -93,19 +92,6 @@ const getClipboardSnippets = async (
       content: item.text,
       copiedAt: item.copiedAt,
       type: AutocompleteSnippetType.Clipboard,
-    };
-  });
-};
-
-const getDiffSnippets = async (
-  ide: IDE,
-): Promise<AutocompleteDiffSnippet[]> => {
-  const diffs = await getDiffsFromCache(ide);
-
-  return diffs.map((item) => {
-    return {
-      content: item,
-      type: AutocompleteSnippetType.Diff,
     };
   });
 };

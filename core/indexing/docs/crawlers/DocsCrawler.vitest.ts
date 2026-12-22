@@ -58,12 +58,10 @@ describe.skip("DocsCrawler", () => {
       "https://github.com/Patrick-Erichsen/test-github-repo-for-crawling";
 
     let crawlResults: PageData[];
-    let crawlerUsed: DocsCrawlerType;
 
     beforeAll(async () => {
       docsCrawler = new DocsCrawler(mockIde, config, 5, 5);
-      const { pages, crawler } = await runCrawl(repoUrl);
-      crawlerUsed = crawler;
+      const { pages } = await runCrawl(repoUrl);
       crawlResults = pages;
     }, TIMEOUT_MS);
 

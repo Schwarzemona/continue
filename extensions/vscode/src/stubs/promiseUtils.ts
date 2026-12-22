@@ -2,7 +2,7 @@
 import type { Disposable, Event } from "vscode";
 import { EventEmitter } from "vscode";
 
-export type PromiseAdapter<T, U> = (
+export type PromiseAdapter<T> = (
   value: T,
   resolve: (value: any) => void,
   reject: (reason: any) => void,
@@ -28,7 +28,7 @@ const passthrough = (value: any, resolve: (value?: any) => void) => {
  */
 export function promiseFromEvent<T, U>(
   event: Event<T>,
-  adapter: PromiseAdapter<any, any> = passthrough,
+  adapter: PromiseAdapter<any> = passthrough,
 ): { promise: Promise<U>; cancel: EventEmitter<void> } {
   let subscription: Disposable;
   const cancel = new EventEmitter<void>();

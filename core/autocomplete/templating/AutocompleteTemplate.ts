@@ -51,27 +51,6 @@ const stableCodeFimTemplate: AutocompleteTemplate = {
   },
 };
 
-// https://github.com/QwenLM/Qwen2.5-Coder?tab=readme-ov-file#3-file-level-code-completion-fill-in-the-middle
-// This issue asks about the use of <|repo_name|> and <|file_sep|> together with <|fim_prefix|>, <|fim_suffix|> and <|fim_middle|>
-// https://github.com/QwenLM/Qwen2.5-Coder/issues/343
-const qwenCoderFimTemplate: AutocompleteTemplate = {
-  template:
-    "<|fim_prefix|>{{{prefix}}}<|fim_suffix|>{{{suffix}}}<|fim_middle|>",
-  completionOptions: {
-    stop: [
-      "<|endoftext|>",
-      "<|fim_prefix|>",
-      "<|fim_middle|>",
-      "<|fim_suffix|>",
-      "<|fim_pad|>",
-      "<|repo_name|>",
-      "<|file_sep|>",
-      "<|im_start|>",
-      "<|im_end|>",
-    ],
-  },
-};
-
 // Qwen multi-file FIM template for repository-level autocompletion
 // https://github.com/continuedev/continue/issues/3589
 const qwenMultifileFimTemplate: AutocompleteTemplate = {
@@ -171,13 +150,6 @@ const seedCoderFimTemplate: AutocompleteTemplate = {
       "<[SEP▁TOKEN]>",
       "<[begin▁of▁sentence]>",
     ],
-  },
-};
-
-const codestralFimTemplate: AutocompleteTemplate = {
-  template: "[SUFFIX]{{{suffix}}}[PREFIX]{{{prefix}}}",
-  completionOptions: {
-    stop: ["[PREFIX]", "[SUFFIX]"],
   },
 };
 
@@ -312,40 +284,6 @@ const codegemmaFimTemplate: AutocompleteTemplate = {
   },
 };
 
-// https://arxiv.org/pdf/2402.19173.pdf section 5.1
-const starcoder2FimTemplate: AutocompleteTemplate = {
-  template: (
-    prefix,
-    suffix,
-    filename,
-    reponame,
-    language,
-    snippets,
-    workspaceUris,
-  ): string => {
-    const otherFiles =
-      snippets.length === 0
-        ? ""
-        : `<file_sep>${snippets
-            .map((snippet) => {
-              return snippet.content;
-            })
-            .join("<file_sep>")}<file_sep>`;
-
-    const prompt = `${otherFiles}<fim_prefix>${prefix}<fim_suffix>${suffix}<fim_middle>`;
-    return prompt;
-  },
-  completionOptions: {
-    stop: [
-      "<fim_prefix>",
-      "<fim_suffix>",
-      "<fim_middle>",
-      "<file_sep>",
-      "<|endoftext|>",
-    ],
-  },
-};
-
 const codeLlamaFimTemplate: AutocompleteTemplate = {
   template: "<PRE> {{{prefix}}} <SUF>{{{suffix}}} <MID>",
   completionOptions: { stop: ["<PRE>", "<SUF>", "<MID>", "<EOT>"] },
@@ -413,15 +351,6 @@ const codegeexFimTemplate: AutocompleteTemplate = {
       "<|endoftext|>",
     ],
   },
-};
-
-const gptAutocompleteTemplate: AutocompleteTemplate = {
-  template: `\`\`\`
-{{{prefix}}}[BLANK]{{{suffix}}}
-\`\`\`
-
-Fill in the blank to complete the code block. Your response should include only the code to replace [BLANK], without surrounding backticks.`,
-  completionOptions: { stop: ["\n"] },
 };
 
 const holeFillerTemplate: AutocompleteTemplate = {
@@ -524,9 +453,6 @@ function hypothenuse(a, b) {
 export function getTemplateForModel(model: string): AutocompleteTemplate {
   const lowerCaseModel = model.toLowerCase();
 
-  // if (lowerCaseModel.includes("starcoder2")) {
-  //   return starcoder2FimTemplate;
-  // }
   if (lowerCaseModel.includes("mercury")) {
     return mercuryMultifileFimTemplate;
   }

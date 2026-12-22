@@ -183,7 +183,7 @@ describe("NextEditWindowManager", () => {
     (
       mockVscode.commands.registerCommand as RegisterCommandMock
     ).mockImplementation(
-      (command: string, callback: (...args: any[]) => any) => ({
+      (_command: string, _callback: (...args: any[]) => any) => ({
         dispose: vi.fn(),
       }),
     );
@@ -751,7 +751,7 @@ describe("NextEditWindowManager", () => {
     });
 
     it("should handle line deletion case", async () => {
-      mockEditor.document.lineAt = vi.fn((lineNumber: number) => ({
+      mockEditor.document.lineAt = vi.fn((_lineNumber: number) => ({
         text: "line to delete",
       }));
 

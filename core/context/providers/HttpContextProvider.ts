@@ -26,7 +26,7 @@ class HttpContextProvider extends BaseContextProvider {
             return currentFile?.path.startsWith(workspaceDirectory);
           })
         : undefined;
-    } catch (e) {
+    } catch (_e) {
       return undefined;
     }
   }

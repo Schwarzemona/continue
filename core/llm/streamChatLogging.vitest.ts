@@ -75,7 +75,7 @@ async function collectStream(llm: BaseLLM, tools: Tool[]) {
   logger.onLogItem((item) => items.push(item));
 
   llm.logger = logger;
-  for await (const chunk of llm.streamChat(
+  for await (const _ of llm.streamChat(
     testMessages,
     new AbortController().signal,
     {

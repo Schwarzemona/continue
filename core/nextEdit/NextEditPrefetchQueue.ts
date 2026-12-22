@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { RangeInFile } from "..";
 import { NextEditProvider } from "./NextEditProvider";
-import type { AutocompleteInput, NextEditOutcome } from "./types";
+import type { NextEditOutcome } from "./types";
 
 export interface ProcessedItem {
   location: RangeInFile;

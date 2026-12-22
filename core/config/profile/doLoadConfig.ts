@@ -219,7 +219,7 @@ export default async function doLoadConfig(options: {
   const mcpServerStatuses = mcpManager.getStatuses();
 
   const serializableStatuses = mcpServerStatuses.map((server) => {
-    const { client, ...rest } = server;
+    const { client: _client, ...rest } = server;
     return rest;
   });
   newConfig.mcpServerStatuses = serializableStatuses;

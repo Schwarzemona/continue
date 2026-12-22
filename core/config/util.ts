@@ -173,7 +173,7 @@ export function isSupportedLanceDbCpuTargetForLinux(ide?: IDE) {
     );
 
     return isSupportedLanceDbCpuTargetForLinux;
-  } catch (error) {
+  } catch (_error) {
     // If we can't determine CPU features, default to true
     return true;
   }

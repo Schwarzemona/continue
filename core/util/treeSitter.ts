@@ -239,7 +239,7 @@ export async function getSymbolsForFile(
   let tree: Tree | null = null;
   try {
     tree = parser.parse(contents);
-  } catch (e) {
+  } catch (_e) {
     console.log(`Error parsing file: ${filepath}`);
     return;
   }

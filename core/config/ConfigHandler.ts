@@ -198,7 +198,7 @@ export class ConfigHandler {
   }
 
   // Ide settings change: refresh session and cascade refresh from the top
-  async updateIdeSettings(ideSettings: IdeSettings) {
+  async updateIdeSettings(_ideSettings: IdeSettings) {
     this.abortCascade();
     await this.cascadeInit("IDE settings update");
   }
@@ -232,7 +232,6 @@ export class ConfigHandler {
   // Because of e.g. MCP singleton and docs service using things from config
   // Could improve this
   async reloadConfig(reason: string, injectErrors?: ConfigValidationError[]) {
-    const startTime = performance.now();
     this.totalConfigReloads += 1;
     // console.log(`Reloading config (#${this.totalConfigLoads}): ${reason}`); // Uncomment to see config loading logs
     if (!this.currentProfile) {

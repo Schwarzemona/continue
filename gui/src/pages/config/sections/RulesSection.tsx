@@ -443,7 +443,6 @@ function RulesSubSection() {
   const { selectedProfile } = useAuth();
   const config = useAppSelector((store) => store.config.config);
   const mode = useAppSelector((store) => store.session.mode);
-  const ideMessenger = useContext(IdeMessengerContext);
   const dispatch = useAppDispatch();
   const [globalRulesMode, setGlobalRulesMode] = useState<string>("workspace");
   const configLoading = useAppSelector((store) => store.config.loading);

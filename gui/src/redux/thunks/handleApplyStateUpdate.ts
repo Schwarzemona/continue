@@ -156,7 +156,7 @@ export const applyForEditTool = createAsyncThunk<
     if (response.status === "error") {
       didError = true;
     }
-  } catch (e) {
+  } catch (_e) {
     didError = true;
   }
   if (didError) {

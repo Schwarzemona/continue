@@ -112,7 +112,7 @@ describe("MCP Server cwd configuration", () => {
         },
       ];
 
-      configs.forEach(({ name, server }) => {
+      configs.forEach(({ name: _name, server }) => {
         const config: AssistantUnrolledNonNullable = {
           name: "test-agent",
           version: "1.0.0",

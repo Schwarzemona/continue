@@ -47,7 +47,7 @@ describe("getFileContent", () => {
 
 describe("findAvailableFilename", () => {
   test("returns base filename when it doesn't exist", async () => {
-    const mockFileExists = async (uri: string) => false;
+    const mockFileExists = async (_uri: string) => false;
 
     const result = await findAvailableFilename(
       "/workspace/.continue/models",
@@ -93,7 +93,7 @@ describe("findAvailableFilename", () => {
   });
 
   test("handles different block types correctly with proper extensions", async () => {
-    const mockFileExists = async (uri: string) => false;
+    const mockFileExists = async (_uri: string) => false;
 
     const testCases: Array<{ blockType: BlockType; expected: string }> = [
       { blockType: "models", expected: "/test/new-model.yaml" },
@@ -115,7 +115,7 @@ describe("findAvailableFilename", () => {
   });
 
   test("respects custom extension parameter", async () => {
-    const mockFileExists = async (uri: string) => false;
+    const mockFileExists = async (_uri: string) => false;
 
     const result = await findAvailableFilename(
       "/test",

@@ -27,7 +27,7 @@ export interface AutocompleteFileringTestInput {
 export async function testAutocompleteFiltering(
   test: AutocompleteFileringTestInput,
 ) {
-  const { prefix, suffix } = parseFimExample(test.input);
+  const { prefix } = parseFimExample(test.input);
 
   // Setup necessary objects
   const llm = new MockLLM({

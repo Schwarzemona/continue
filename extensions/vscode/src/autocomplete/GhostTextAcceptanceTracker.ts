@@ -114,7 +114,7 @@ export class GhostTextAcceptanceTracker {
           this.expectedAcceptance = null;
           return true;
         }
-      } catch (error) {
+      } catch (_error) {
         // Range might be invalid, just fall through.
       }
     }

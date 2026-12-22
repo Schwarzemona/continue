@@ -43,7 +43,7 @@ vi.mock("core/llm/rules/getSystemMessageWithRules", async (importOriginal) => {
       availableRules,
       userMessage,
       contextItems,
-      rulePolicies,
+      rulePolicies: _rulePolicies,
     }: {
       baseSystemMessage: string;
       availableRules: RuleWithSource[];

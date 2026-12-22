@@ -136,7 +136,7 @@ export const getAutocompleteContext = async (
     ide.getWorkspaceDirs(),
   ]);
 
-  const { prompt, prefix, suffix, completionOptions } = renderPrompt({
+  const { prefix } = renderPrompt({
     snippetPayload,
     workspaceDirs,
     helper,

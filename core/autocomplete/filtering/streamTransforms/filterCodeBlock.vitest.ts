@@ -1,12 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { Mock } from "vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import * as lineStream from "./lineStream";
 
 describe("filterCodeBlock", () => {
-  let mockFullStop: Mock;
-
   async function getLineGenerator(lines: any) {
     return (async function* () {
       for (const line of lines) {
@@ -24,10 +21,6 @@ describe("filterCodeBlock", () => {
 
     return output;
   }
-
-  beforeEach(() => {
-    mockFullStop = vi.fn();
-  });
 
   it("should handle unfenced code", async () => {
     const linesGenerator = await getLineGenerator(["const x = 5;"]);

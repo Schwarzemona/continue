@@ -21,7 +21,7 @@ export async function getAst(
     // web-tree-sitter 0.27 returns `null` when parsing fails.
     const ast = parser.parse(fileContents);
     return ast ?? undefined;
-  } catch (e) {
+  } catch (_e) {
     return undefined;
   }
 }

@@ -32,7 +32,7 @@ describe("LLMLogFormatter", () => {
   it("should format log items correctly", () => {
     const logger = new LLMLogger();
     const output = new MemoryWritable();
-    const formatter = new LLMLogFormatter(logger, output);
+    new LLMLogFormatter(logger, output);
 
     logger._logItem({
       interactionId: "1",
@@ -108,7 +108,7 @@ describe("LLMLogFormatter", () => {
   it("should format completion interactions correctly", () => {
     const logger = new LLMLogger();
     const output = new MemoryWritable();
-    const formatter = new LLMLogFormatter(logger, output);
+    new LLMLogFormatter(logger, output);
 
     logger._logItem({
       interactionId: "1",
@@ -144,7 +144,7 @@ describe("LLMLogFormatter", () => {
   it("should format FIM interactions correctly", () => {
     const logger = new LLMLogger();
     const output = new MemoryWritable();
-    const formatter = new LLMLogFormatter(logger, output);
+    new LLMLogFormatter(logger, output);
 
     logger._logItem({
       interactionId: "1",
@@ -185,7 +185,7 @@ describe("LLMLogFormatter", () => {
   it("should interleave log items correctly", () => {
     const logger = new LLMLogger();
     const output = new MemoryWritable();
-    const formatter = new LLMLogFormatter(logger, output);
+    new LLMLogFormatter(logger, output);
 
     logger._logItem({
       interactionId: "1",
@@ -264,7 +264,7 @@ describe("LLMLogFormatter", () => {
   it("should wrap long lines", () => {
     const logger = new LLMLogger();
     const output = new MemoryWritable();
-    const formatter = new LLMLogFormatter(logger, output, 40);
+    new LLMLogFormatter(logger, output, 40);
 
     // Test a single message long enough to wrap; the input is
     // "<xx...xx>", not "xxxx" to make sure we are writing the correct

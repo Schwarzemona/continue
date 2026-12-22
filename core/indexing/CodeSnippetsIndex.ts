@@ -215,7 +215,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     tag: IndexTag,
     results: RefreshIndexResults,
     markComplete: MarkCompleteCallback,
-    repoName: string | undefined,
+    _repoName: string | undefined,
   ): AsyncGenerator<IndexingProgressUpdate, any, unknown> {
     const db = await SqliteDb.get();
     await CodeSnippetsCodebaseIndex._createTables(db);
@@ -230,7 +230,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
           compute.path,
           await this.ide.readFile(compute.path),
         );
-      } catch (e) {
+      } catch (_e) {
         // If can't parse, assume malformatted code
       }
 
@@ -294,7 +294,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
           addTag.path,
           await this.ide.readFile(addTag.path),
         );
-      } catch (e) {
+      } catch (_e) {
         // If can't parse, assume malformatted code
       }
 

@@ -26,7 +26,6 @@ describe("runTerminalCommandImpl", () => {
   // Setup mocks and spies
   const mockGetIdeInfo = vi.fn();
   const mockGetWorkspaceDirs = vi.fn();
-  const mockOnPartialOutput = vi.fn();
   const mockRunCommand = vi.fn();
 
   // Use a simple approach to ensure background processes are terminated
@@ -65,7 +64,7 @@ describe("runTerminalCommandImpl", () => {
         } else {
           process.kill(testPid);
         }
-      } catch (e) {
+      } catch (_e) {
         // Process might already be gone, ignore
       }
       testPid = null;

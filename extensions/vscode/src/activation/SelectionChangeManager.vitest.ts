@@ -177,10 +177,10 @@ describe("SelectionChangeManager", () => {
         canSendRequest: vi.fn(() => true),
       },
     } as vscode.ExtensionContext;
-    let resolveWebviewProtocol: any = undefined;
+    let _resolveWebviewProtocol: any = undefined;
     const webviewProtocolPromise = new Promise<VsCodeWebviewProtocol>(
       (resolve) => {
-        resolveWebviewProtocol = resolve;
+        _resolveWebviewProtocol = resolve;
       },
     );
 
@@ -870,7 +870,6 @@ describe("SelectionChangeManager", () => {
       const handler1 = vi.fn().mockResolvedValue(false);
       const handler2 = vi.fn().mockResolvedValue(true);
       const handler3 = vi.fn().mockResolvedValue(false);
-      const fallbackHandler = vi.fn().mockResolvedValue(true);
 
       selectionChangeManager.registerListener(
         "handler1",

@@ -91,7 +91,7 @@ export function FindAndReplaceDisplay({
   editingFileContents,
   edits,
   toolCallId,
-  historyIndex,
+  historyIndex: _historyIndex,
 }: FindAndReplaceDisplayProps) {
   const [isExpanded, setIsExpanded] = useState<boolean | undefined>(undefined);
   const ideMessenger = useContext(IdeMessengerContext);

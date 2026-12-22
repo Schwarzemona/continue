@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fileURLToPath, pathToFileURL } from "url";
 
 import * as URI from "uri-js";
@@ -18,7 +19,7 @@ export function localPathToUri(path: string) {
 export function localPathOrUriToPath(localPathOrUri: string): string {
   try {
     return fileURLToPath(localPathOrUri);
-  } catch (e) {
+  } catch (_e) {
     // console.log("Received local filepath", localPathOrUri);
 
     return localPathOrUri;

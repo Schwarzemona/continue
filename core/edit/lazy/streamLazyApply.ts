@@ -91,11 +91,9 @@ async function* streamFillUnchangedCode(
       if (buffer.length >= BUFFER_LINES_BELOW) {
         // Find the replacement and continue streaming once we have it
         const replacementLines = replacementFunction(oldCode, newLines, buffer);
-        let replacement = "";
         for await (const replacementLine of replacementLines) {
           yield replacementLine;
           newLines.push(replacementLine);
-          replacement += replacementLine + "\n";
         }
         // Yield the buffered lines
         for (const bufferedLine of buffer) {

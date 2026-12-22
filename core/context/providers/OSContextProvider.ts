@@ -17,8 +17,8 @@ class OSContextProvider extends BaseContextProvider {
   };
 
   async getContextItems(
-    query: string,
-    extras: ContextProviderExtras,
+    _query: string,
+    _extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const cpu = os.arch();
     const platform = os.platform();

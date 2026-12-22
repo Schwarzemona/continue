@@ -50,7 +50,7 @@ beforeEach(() => vi.clearAllMocks());
 describe("saveCurrentSession title handling", () => {
   it("generateTitle: false の保存では暫定タイトルを確定しない(ツールループ中の圧縮前保存の回帰)", async () => {
     const store = createStore();
-    const saveHandler = vi.fn(async (session: Session) => undefined);
+    const saveHandler = vi.fn(async (_session: Session) => undefined);
     store.mockIdeMessenger.responseHandlers["history/save"] = saveHandler;
 
     await store.dispatch(
@@ -71,7 +71,7 @@ describe("saveCurrentSession title handling", () => {
 
   it("generateTitle: true の保存では最初の assistant 応答からタイトルを生成する", async () => {
     const store = createStore();
-    const saveHandler = vi.fn(async (session: Session) => undefined);
+    const saveHandler = vi.fn(async (_session: Session) => undefined);
     store.mockIdeMessenger.responseHandlers["history/save"] = saveHandler;
 
     await store.dispatch(
@@ -90,7 +90,7 @@ describe("saveCurrentSession title handling", () => {
     const store = createStore({
       savedWorkspaceDirectory: "file:///old/folder",
     });
-    const saveHandler = vi.fn(async (session: Session) => undefined);
+    const saveHandler = vi.fn(async (_session: Session) => undefined);
     store.mockIdeMessenger.responseHandlers["history/save"] = saveHandler;
 
     await store.dispatch(

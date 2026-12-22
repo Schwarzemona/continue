@@ -83,19 +83,20 @@ class DFSWalker {
 
   // walk is a depth-first search implementation
   public async *walk(): AsyncGenerator<string> {
-    const start = Date.now();
-    let ignoreFileTime = 0;
-    let ignoreTime = 0;
-    let listDirTime = 0;
-    let dirs = 0;
-    let listDirCacheHits = 0;
-    let ignoreCacheHits = 0;
+    // 以下はコメントアウト済みのデバッグログ用計測（下段的 console.log で消費する）。未読のため `_` 接頭辞で意図的未使用を示す。
+    const _start = Date.now();
+    let _ignoreFileTime = 0;
+    let _ignoreTime = 0;
+    let _listDirTime = 0;
+    let _dirs = 0;
+    let _listDirCacheHits = 0;
+    let _ignoreCacheHits = 0;
 
     let section = Date.now();
     const defaultAndGlobalIgnores = ignore()
       .add(this.options.overrideDefaultIgnores ?? defaultIgnoreFileAndDir)
       .add(getGlobalContinueIgArray());
-    ignoreFileTime += Date.now() - section;
+    _ignoreFileTime += Date.now() - section;
 
     const rootContext: WalkContext = {
       walkableEntry: {
@@ -120,7 +121,7 @@ class DFSWalker {
       // );
 
       // Only directories will be added to the stack
-      dirs++;
+      _dirs++;
 
       section = Date.now();
       let entries: [string, FileType][] = [];
@@ -132,7 +133,7 @@ class DFSWalker {
         cachedListdir.time > Date.now() - LIST_DIR_CACHE_TIME
       ) {
         entries = await cachedListdir.entries;
-        listDirCacheHits++;
+        _listDirCacheHits++;
       } else {
         const promise = this.ide.listDir(cur.walkableEntry.uri);
         walkDirCache.dirListCache.set(cur.walkableEntry.uri, {
@@ -141,7 +142,7 @@ class DFSWalker {
         });
         entries = await promise;
       }
-      listDirTime += Date.now() - section;
+      _listDirTime += Date.now() - section;
 
       // FS の列挙順は環境依存（NTFS は名前の整列順、ext4 はハッシュ順など）で、
       // 同じファイル構成でも並びが変わりうる。tools 説明欄や index・context の並びが
@@ -165,7 +166,7 @@ class DFSWalker {
         cachedIgnore.time > Date.now() - IGNORE_FILE_CACHE_TIME
       ) {
         newIgnore = await cachedIgnore.ignore;
-        ignoreCacheHits++;
+        _ignoreCacheHits++;
       } else {
         const ignorePromise = getIgnoreContext(
           cur.walkableEntry.uri,
@@ -187,7 +188,7 @@ class DFSWalker {
           dirname: cur.walkableEntry.relativeUriPath,
         },
       ];
-      ignoreFileTime += Date.now() - section;
+      _ignoreFileTime += Date.now() - section;
 
       for (const entry of sortedEntries) {
         if (this.entryIsSymlink(entry)) {
@@ -227,7 +228,7 @@ class DFSWalker {
           if (ig.ignore.ignores(matchPath)) {
             shouldIgnore = true;
           }
-          ignoreTime += Date.now() - section;
+          _ignoreTime += Date.now() - section;
         }
         if (shouldIgnore) {
           continue;
@@ -263,7 +264,7 @@ class DFSWalker {
       }
     }
     // console.log(
-    //   `Walk Dir Result:\nSource: ${this.options.source ?? "unknown"}\nDir: ${this.uri}\nDuration: ${Date.now() - start}ms:\n\tList dir: ${listDirTime}ms (${listDirCacheHits}/${dirs} cache hits)\n\tIgnore files: ${ignoreFileTime}ms (${ignoreCacheHits}/${dirs} cache hits)\n\tIgnoring: ${ignoreTime}ms`,
+    //   `Walk Dir Result:\nSource: ${this.options.source ?? "unknown"}\nDir: ${this.uri}\nDuration: ${Date.now() - _start}ms:\n\tList dir: ${_listDirTime}ms (${_listDirCacheHits}/${_dirs} cache hits)\n\tIgnore files: ${_ignoreFileTime}ms (${_ignoreCacheHits}/${_dirs} cache hits)\n\tIgnoring: ${_ignoreTime}ms`,
     // );
   }
 

@@ -104,7 +104,7 @@ const persistedReducer = persistReducer<ReturnType<typeof rootReducer>>(
 export function setupStore(options: { ideMessenger?: IIdeMessenger }) {
   const ideMessenger = options.ideMessenger ?? new IdeMessenger();
 
-  const logger = createLogger({
+  const _logger = createLogger({
     // Customize logger options if needed
     collapsed: true, // Collapse console groups by default
     timestamp: false, // Remove timestamps from log
@@ -125,7 +125,7 @@ export function setupStore(options: { ideMessenger?: IIdeMessenger }) {
         },
       }),
     // This can be uncommented to get detailed Redux logs
-    // .concat(logger),
+    // .concat(_logger),
   });
 }
 

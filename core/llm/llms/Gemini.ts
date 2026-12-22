@@ -285,7 +285,7 @@ class Gemini extends BaseLLM {
         options.tools.forEach((tool) => {
           try {
             functions.push(convertContinueToolToGeminiFunction(tool));
-          } catch (e) {
+          } catch (_e) {
             console.warn(
               `Failed to convert tool to gemini function definition. Skipping: ${JSON.stringify(tool, null, 2)}`,
             );
@@ -327,7 +327,7 @@ class Gemini extends BaseLLM {
         let data: GeminiChatResponse;
         try {
           data = JSON.parse(part) as GeminiChatResponse;
-        } catch (e) {
+        } catch (_e) {
           foundIncomplete = true;
           continue; // yo!
         }

@@ -49,7 +49,7 @@ test("gitPushImpl supports a dry run", async () => {
 });
 
 test("gitPushImpl reports a rejected push with a pull hint", async () => {
-  const { extras } = makeGitExtras((command) => {
+  const { extras } = makeGitExtras((_command) => {
     throw new Error(" ! [rejected] main -> main (non-fast-forward)");
   });
 

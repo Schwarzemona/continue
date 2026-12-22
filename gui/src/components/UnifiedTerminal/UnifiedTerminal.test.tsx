@@ -47,7 +47,7 @@ beforeEach(() => {
 
 describe("UnifiedTerminalCommand", () => {
   test("renders basic terminal command without output", async () => {
-    const { user } = await renderWithProviders(
+    await renderWithProviders(
       <UnifiedTerminalCommand command={MOCK_COMMAND} status="completed" />,
     );
 
@@ -95,7 +95,7 @@ describe("UnifiedTerminalCommand", () => {
       parsedArgs: {},
     };
 
-    const { user } = await renderWithProviders(
+    await renderWithProviders(
       <UnifiedTerminalCommand
         command={MOCK_COMMAND}
         status="running"

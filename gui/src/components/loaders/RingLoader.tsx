@@ -1,4 +1,4 @@
-import React from "react";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import styled, { keyframes } from "styled-components";
 import { vscForeground } from "..";
 

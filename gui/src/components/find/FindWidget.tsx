@@ -66,7 +66,7 @@ export const useFindWidget = (
 
   // Search settings and results
   const [caseSensitive, setCaseSensitive] = useState<boolean>(false);
-  const [useRegex, setUseRegex] = useState<boolean>(false);
+  const [useRegex] = useState<boolean>(false);
 
   const [matches, setMatches] = useState<SearchMatch[]>([]);
   const [currentMatch, setCurrentMatch] = useState<SearchMatch | undefined>(

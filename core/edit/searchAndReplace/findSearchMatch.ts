@@ -142,6 +142,7 @@ function whitespaceIgnoredMatch(
   };
 }
 
+/* eslint-disable @typescript-eslint/no-unused-vars -- Jaro-Winkler による fuzzy match は upstream の TODO（"Restore this functionality"）により意図的に無効化されたまま保持している機能。matchingStrategies のコメント行から復元する前提なので削除しない */
 /**
  * Calculate the Jaro similarity between two strings
  * TODO Restore this functionality - current implementation has some kind of bug where it only returns one line for the match
@@ -297,6 +298,7 @@ function findFuzzyMatch(
 
   return bestMatch;
 }
+/* eslint-enable @typescript-eslint/no-unused-vars */
 
 /**
  * Ordered list of matching strategies to try with their names

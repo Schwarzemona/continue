@@ -2,7 +2,6 @@
 import type { IndexingStatus } from "core";
 import { useMemo } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import {
   setDialogMessage,
   setShowDialog,
@@ -13,7 +12,6 @@ export interface DocsIndexingPeekProps {
 }
 
 function DocsIndexingPeek({ status }: DocsIndexingPeekProps) {
-  const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const progressPercentage = useMemo(() => {

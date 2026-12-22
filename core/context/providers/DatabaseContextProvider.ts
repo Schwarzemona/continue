@@ -25,7 +25,7 @@ class DatabaseContextProvider extends BaseContextProvider {
 
   async getContextItems(
     query: string,
-    extras: ContextProviderExtras,
+    _extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const contextItems: ContextItem[] = [];
 
@@ -83,7 +83,7 @@ class DatabaseContextProvider extends BaseContextProvider {
   }
 
   async loadSubmenuItems(
-    args: LoadSubmenuItemsArgs,
+    _args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
     const contextItems: ContextSubmenuItem[] = [];
     const connections = this.options?.connections;

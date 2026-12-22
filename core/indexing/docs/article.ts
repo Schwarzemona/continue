@@ -209,7 +209,7 @@ export async function markdownPageToArticleWithChunks(
       },
       chunks,
     };
-  } catch (err) {
+  } catch (_err) {
     console.error(`Docs indexing: failed to chunk markdown from ${page.url}`);
   }
 }

@@ -84,7 +84,6 @@ export class StaticContextService {
   public async getContext(
     helper: HelperVars,
   ): Promise<AutocompleteStaticSnippet[]> {
-    const start = Date.now();
     const tsFiles = await this.getTypeScriptFilesFromWorkspaces(
       helper.workspaceUris,
     );
@@ -153,11 +152,8 @@ export class StaticContextService {
       relevantTypes: relevantTypesToReturn,
       relevantHeaders: relevantHeadersToReturn,
     };
-    const end = Date.now();
 
     this.logAutocompleteStaticSnippet(ctx);
-
-    // console.log(end - start);
 
     const snippets: AutocompleteStaticSnippet[] = [];
 
@@ -336,7 +332,7 @@ export class StaticContextService {
 
       const identifiers = query.captures(ast.rootNode);
 
-      for (const { name, node } of identifiers) {
+      for (const { node } of identifiers) {
         if (foundSoFar.has(node.text)) continue;
 
         try {
@@ -435,7 +431,7 @@ export class StaticContextService {
           let funcType = "";
           try {
             funcType = extractFunctionTypeFromDecl(tld);
-          } catch (err) {
+          } catch (_err) {
             // Most likely is the case that there is no explicit return type annotation.
             const sigHelp = await this.ide.getSignatureHelp({
               filepath: source,

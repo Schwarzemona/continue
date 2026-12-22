@@ -45,7 +45,7 @@ export async function loadMarkdownRules(ide: IDE): Promise<{
           // Use the first found agent file in this workspace
           break;
         }
-      } catch (e) {
+      } catch (_e) {
         // File doesn't exist or can't be read, continue to next file
       }
     }

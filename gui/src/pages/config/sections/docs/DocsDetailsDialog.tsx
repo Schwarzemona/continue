@@ -40,7 +40,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
         throw new Error(response.error);
       }
       setData(response.content);
-    } catch (error) {
+    } catch (_error) {
       setIsError(true);
     } finally {
       setIsLoading(false);

@@ -68,7 +68,7 @@ export const searchWithinContainer = (
   // Now walk through each node match and extract search results
   // One node can have several matches
   const newMatches: SearchMatch[] = [];
-  textNodes.forEach((textNode, idx) => {
+  textNodes.forEach((textNode, _idx) => {
     // Hacky way to detect code blocks that be wider than client and cause absolute positioning to fail
     const highlightFullLine =
       textNode.parentElement?.className.includes("hljs");

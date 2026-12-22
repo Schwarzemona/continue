@@ -233,7 +233,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
                 `git show ${comment.position.head_sha}:${comment.position.new_path}`,
               )
                 .then((result) => result.split("\n"))
-                .catch((ex) => []);
+                .catch((_ex) => []);
 
               const line =
                 comment.position.new_line <= sourceLines.length

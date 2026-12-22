@@ -8,7 +8,7 @@ class MockLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     // Simulate LLM response for markdown file with nested blocks
     const lines = [
       "# Project Structure",
@@ -36,7 +36,7 @@ class MockJavaScriptLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     // Simulate LLM response for JavaScript file
     const lines = [
       "function calculateSum(a, b) {",
@@ -58,7 +58,7 @@ class MockPythonLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     // Simulate LLM response for Python file
     const lines = [
       "def calculate_sum(a, b):",
@@ -78,7 +78,7 @@ class MockWithUnchangedCodeLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     // Simulate LLM response with UNCHANGED_CODE markers
     const lines = [
       "function newFunction() {",
@@ -102,7 +102,7 @@ class MockTypeScriptLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     const lines = [
       "interface User {",
       "  id: number;",
@@ -124,7 +124,7 @@ class MockEmptyLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     // Empty response
     yield* [];
   }
@@ -134,7 +134,7 @@ class MockSimpleLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     const lines = ["function test() {", "  return true;", "}"];
     for (const line of lines) {
       yield line;
@@ -146,7 +146,7 @@ class MockRegularMarkdownLLM {
   model = "claude-3-5-sonnet-20241022";
   providerName = "anthropic";
 
-  async *streamChat(messages: any[], signal?: AbortSignal) {
+  async *streamChat(_messages: any[], _signal?: AbortSignal) {
     // Simulate regular markdown with simple code block
     const lines = [
       "# Debug Test Folder",

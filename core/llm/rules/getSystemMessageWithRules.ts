@@ -361,7 +361,7 @@ export const getSystemMessageWithRules = ({
     systemMessage += rule.rule;
   }
 
-  const ruleMetadata = appliedRules.map(({ rule, ...rest }) => rest);
+  const ruleMetadata = appliedRules.map(({ rule: _rule, ...rest }) => rest);
 
   return {
     systemMessage,

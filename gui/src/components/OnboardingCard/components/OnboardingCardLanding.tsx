@@ -4,7 +4,7 @@ import ContinueLogo from "../../svg/ContinueLogo";
 
 export function OnboardingCardLanding({
   onSelectConfigure,
-  isDialog,
+  isDialog: _isDialog,
 }: {
   onSelectConfigure: () => void;
   isDialog?: boolean;

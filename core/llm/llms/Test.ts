@@ -23,8 +23,8 @@ class TestLLM extends BaseLLM {
 
   protected async *_streamComplete(
     prompt: string,
-    signal: AbortSignal,
-    options: CompletionOptions,
+    _signal: AbortSignal,
+    _options: CompletionOptions,
   ): AsyncGenerator<string> {
     if (
       prompt === "NEXT_EDIT" ||
@@ -38,9 +38,9 @@ class TestLLM extends BaseLLM {
   }
 
   protected async *_streamChat(
-    messages: ChatMessage[],
-    signal: AbortSignal,
-    options: CompletionOptions,
+    _messages: ChatMessage[],
+    _signal: AbortSignal,
+    _options: CompletionOptions,
   ): AsyncGenerator<ChatMessage> {
     for (const char of HARDCODED_CHAT_RESPONSE) {
       yield {

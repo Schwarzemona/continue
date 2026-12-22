@@ -25,18 +25,18 @@ import { localPathOrUriToPath } from "./pathToUri";
 class FileSystemIde implements IDE {
   constructor(private readonly workspaceDir: string) {}
 
-  async readSecrets(keys: string[]): Promise<Record<string, string>> {
+  async readSecrets(_keys: string[]): Promise<Record<string, string>> {
     return {};
   }
 
-  async writeSecrets(secrets: { [key: string]: string }): Promise<void> {
+  async writeSecrets(_secrets: { [key: string]: string }): Promise<void> {
     // no-op: ファイルシステム上の IDE にはシークレットの保存先がない
   }
 
   showToast(
-    type: ToastType,
-    message: string,
-    ...otherParams: unknown[]
+    _type: ToastType,
+    _message: string,
+    ..._otherParams: unknown[]
   ): Promise<void> {
     return Promise.resolve();
   }
@@ -46,27 +46,27 @@ class FileSystemIde implements IDE {
     return Promise.resolve(fs.existsSync(filepath));
   }
 
-  gotoDefinition(location: Location): Promise<RangeInFile[]> {
+  gotoDefinition(_location: Location): Promise<RangeInFile[]> {
     return Promise.resolve([]);
   }
 
-  gotoTypeDefinition(location: Location): Promise<RangeInFile[]> {
+  gotoTypeDefinition(_location: Location): Promise<RangeInFile[]> {
     return Promise.resolve([]);
   }
 
-  getSignatureHelp(location: Location): Promise<SignatureHelp | null> {
+  getSignatureHelp(_location: Location): Promise<SignatureHelp | null> {
     return Promise.resolve(null);
   }
 
-  getReferences(location: Location): Promise<RangeInFile[]> {
+  getReferences(_location: Location): Promise<RangeInFile[]> {
     return Promise.resolve([]);
   }
 
-  getDocumentSymbols(fileUri: string): Promise<DocumentSymbol[]> {
+  getDocumentSymbols(_fileUri: string): Promise<DocumentSymbol[]> {
     return Promise.resolve([]);
   }
 
-  onDidChangeActiveTextEditor(callback: (fileUri: string) => void): void {
+  onDidChangeActiveTextEditor(_callback: (fileUri: string) => void): void {
     return;
   }
 
@@ -116,7 +116,7 @@ class FileSystemIde implements IDE {
     return Promise.resolve(all);
   }
 
-  getRepoName(dir: string): Promise<string | undefined> {
+  getRepoName(_dir: string): Promise<string | undefined> {
     return Promise.resolve(undefined);
   }
 
@@ -142,7 +142,7 @@ class FileSystemIde implements IDE {
     });
   }
 
-  readRangeInFile(fileUri: string, range: Range): Promise<string> {
+  readRangeInFile(_fileUri: string, _range: Range): Promise<string> {
     return Promise.resolve("");
   }
 
@@ -150,7 +150,7 @@ class FileSystemIde implements IDE {
     return Promise.resolve("NOT_UNIQUE");
   }
 
-  getDiff(includeUnstaged: boolean): Promise<string[]> {
+  getDiff(_includeUnstaged: boolean): Promise<string[]> {
     return Promise.resolve([]);
   }
 
@@ -162,13 +162,13 @@ class FileSystemIde implements IDE {
     return Promise.resolve("");
   }
 
-  async getDebugLocals(threadIndex: number): Promise<string> {
+  async getDebugLocals(_threadIndex: number): Promise<string> {
     return Promise.resolve("");
   }
 
   async getTopLevelCallStackSources(
-    threadIndex: number,
-    stackDepth: number,
+    _threadIndex: number,
+    _stackDepth: number,
   ): Promise<string[]> {
     return Promise.resolve([]);
   }
@@ -178,9 +178,9 @@ class FileSystemIde implements IDE {
   }
 
   showLines(
-    fileUri: string,
-    startLine: number,
-    endLine: number,
+    _fileUri: string,
+    _startLine: number,
+    _endLine: number,
   ): Promise<void> {
     return Promise.resolve();
   }
@@ -235,23 +235,23 @@ class FileSystemIde implements IDE {
     });
   }
 
-  showVirtualFile(title: string, contents: string): Promise<void> {
+  showVirtualFile(_title: string, _contents: string): Promise<void> {
     return Promise.resolve();
   }
 
-  openFile(path: string): Promise<void> {
+  openFile(_path: string): Promise<void> {
     return Promise.resolve();
   }
 
-  openUrl(url: string): Promise<void> {
+  openUrl(_url: string): Promise<void> {
     return Promise.resolve();
   }
 
-  runCommand(command: string, options?: TerminalOptions): Promise<void> {
+  runCommand(_command: string, _options?: TerminalOptions): Promise<void> {
     return Promise.resolve();
   }
 
-  saveFile(fileUri: string): Promise<void> {
+  saveFile(_fileUri: string): Promise<void> {
     return Promise.resolve();
   }
 
@@ -271,7 +271,7 @@ class FileSystemIde implements IDE {
     return Promise.resolve(undefined);
   }
 
-  getBranch(dir: string): Promise<string> {
+  getBranch(_dir: string): Promise<string> {
     return Promise.resolve("");
   }
 
@@ -284,22 +284,22 @@ class FileSystemIde implements IDE {
   }
 
   async getSearchResults(
-    query: string,
-    maxResults?: number,
-    dirUri?: string,
+    _query: string,
+    _maxResults?: number,
+    _dirUri?: string,
   ): Promise<string> {
     return "";
   }
 
   async getFileResults(
-    pattern: string,
-    maxResults?: number,
-    dirUri?: string,
+    _pattern: string,
+    _maxResults?: number,
+    _dirUri?: string,
   ): Promise<string[]> {
     return [];
   }
 
-  async getProblems(fileUri?: string): Promise<Problem[]> {
+  async getProblems(_fileUri?: string): Promise<Problem[]> {
     return Promise.resolve([]);
   }
 

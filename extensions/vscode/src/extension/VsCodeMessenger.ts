@@ -85,17 +85,17 @@ export class VsCodeMessenger {
       void this.ide.openFile(msg.data.filepath);
     });
 
-    this.onWebview("toggleDevTools", (msg) => {
+    this.onWebview("toggleDevTools", (_msg) => {
       vscode.commands.executeCommand("continue.viewLogs");
     });
 
-    this.onWebview("reloadWindow", (msg) => {
+    this.onWebview("reloadWindow", (_msg) => {
       vscode.commands.executeCommand("workbench.action.reloadWindow");
     });
-    this.onWebview("focusEditor", (msg) => {
+    this.onWebview("focusEditor", (_msg) => {
       vscode.commands.executeCommand("workbench.action.focusActiveEditorGroup");
     });
-    this.onWebview("toggleFullScreen", (msg) => {
+    this.onWebview("toggleFullScreen", (_msg) => {
       vscode.commands.executeCommand("continue.openInNewWindow");
     });
 
@@ -131,7 +131,7 @@ export class VsCodeMessenger {
       await applyManager.applyToFile(data);
     });
 
-    this.onWebview("showTutorial", async (msg) => {
+    this.onWebview("showTutorial", async (_msg) => {
       await showTutorial(this.ide);
     });
 
@@ -180,7 +180,7 @@ export class VsCodeMessenger {
         );
       });
     });
-    this.onWebview("edit/addCurrentSelection", async (msg) => {
+    this.onWebview("edit/addCurrentSelection", async (_msg) => {
       const verticalDiffManager = await this.verticalDiffManagerPromise;
       await addCurrentSelectionToEdit({
         args: undefined,
@@ -222,7 +222,7 @@ export class VsCodeMessenger {
       return fileAfterEdit;
     });
 
-    this.onWebview("edit/clearDecorations", async (msg) => {
+    this.onWebview("edit/clearDecorations", async (_msg) => {
       editDecorationManager.clear();
     });
 
@@ -268,19 +268,19 @@ export class VsCodeMessenger {
         });
     });
 
-    this.onWebviewOrCore("getIdeSettings", async (msg) => {
+    this.onWebviewOrCore("getIdeSettings", async (_msg) => {
       return ide.getIdeSettings();
     });
     this.onWebviewOrCore("getDiff", async (msg) => {
       return ide.getDiff(msg.data.includeUnstaged);
     });
-    this.onWebviewOrCore("getTerminalContents", async (msg) => {
+    this.onWebviewOrCore("getTerminalContents", async (_msg) => {
       return ide.getTerminalContents();
     });
     this.onWebviewOrCore("getDebugLocals", async (msg) => {
       return ide.getDebugLocals(Number(msg.data.threadIndex));
     });
-    this.onWebviewOrCore("getAvailableThreads", async (msg) => {
+    this.onWebviewOrCore("getAvailableThreads", async (_msg) => {
       return ide.getAvailableThreads();
     });
     this.onWebviewOrCore("getTopLevelCallStackSources", async (msg) => {
@@ -289,7 +289,7 @@ export class VsCodeMessenger {
         msg.data.stackDepth,
       );
     });
-    this.onWebviewOrCore("getWorkspaceDirs", async (msg) => {
+    this.onWebviewOrCore("getWorkspaceDirs", async (_msg) => {
       return ide.getWorkspaceDirs();
     });
     this.onWebviewOrCore("writeFile", async (msg) => {
@@ -334,13 +334,13 @@ export class VsCodeMessenger {
       const { dir } = msg.data;
       return ide.getBranch(dir);
     });
-    this.onWebviewOrCore("getOpenFiles", async (msg) => {
+    this.onWebviewOrCore("getOpenFiles", async (_msg) => {
       return ide.getOpenFiles();
     });
     this.onWebviewOrCore("getCurrentFile", async () => {
       return ide.getCurrentFile();
     });
-    this.onWebviewOrCore("getPinnedFiles", async (msg) => {
+    this.onWebviewOrCore("getPinnedFiles", async (_msg) => {
       return ide.getPinnedFiles();
     });
     this.onWebviewOrCore("showLines", async (msg) => {
@@ -396,11 +396,11 @@ export class VsCodeMessenger {
       return ide.getTags(msg.data);
     });
 
-    this.onWebviewOrCore("getIdeInfo", async (msg) => {
+    this.onWebviewOrCore("getIdeInfo", async (_msg) => {
       return ide.getIdeInfo();
     });
 
-    this.onWebviewOrCore("getUniqueId", async (msg) => {
+    this.onWebviewOrCore("getUniqueId", async (_msg) => {
       return ide.getUniqueId();
     });
   }

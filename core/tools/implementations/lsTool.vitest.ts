@@ -8,7 +8,7 @@ vi.mock("../../indexing/walkDir");
 
 const mockExtras = {
   ide: {
-    fileExists: async (path: string) => true,
+    fileExists: async (_path: string) => true,
     getWorkspaceDirs: async () => ["dir1"],
   },
 } as unknown as ToolExtras;

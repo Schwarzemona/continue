@@ -23,13 +23,8 @@ vi.mock(
   }),
 );
 
-import type { ModelDescription } from "core";
 import { serializeTool } from "core/tools";
-import {
-  editFileTool,
-  grepSearchTool,
-  runTerminalCommandTool,
-} from "core/tools/definitions";
+import { grepSearchTool, runTerminalCommandTool } from "core/tools/definitions";
 import { NEW_SESSION_TITLE } from "core/util/constants";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
 import { MockIdeMessenger } from "../../context/MockIdeMessenger";
@@ -38,22 +33,12 @@ import { getRootStateWithClaude } from "./streamResponse.test";
 
 const grepTool = serializeTool(grepSearchTool);
 const grepName = grepTool.function.name;
-const editTool = serializeTool(editFileTool);
-const editName = editTool.function.name;
 const terminalTool = serializeTool(runTerminalCommandTool);
 const terminalName = terminalTool.function.name;
 
 const mockGetBaseSystemMessage = vi.mocked(getBaseSystemMessage);
 
 const mockResolveEditorContent = vi.mocked(resolveEditorContent);
-
-const mockClaudeModel: ModelDescription = {
-  title: "Claude 3.5 Sonnet",
-  model: "claude-3-5-sonnet-20241022",
-  provider: "anthropic",
-  underlyingProviderName: "anthropic",
-  completionOptions: { reasoningBudgetTokens: 2048 },
-};
 
 // Mock editor state (what user types in the input)
 const mockEditorState: JSONContent = {
@@ -1992,7 +1977,7 @@ describe("streamResponseThunk - tool calls", () => {
       const requestSpy = vi.spyOn(mockIdeMessenger, "request");
 
       // Simple mock - just return disabled policy
-      mockIdeMessenger.responseHandlers["llm/compileChat"] = async (data) => {
+      mockIdeMessenger.responseHandlers["llm/compileChat"] = async (_data) => {
         const history = (mockStore.getState() as RootState).session.history;
         return {
           compiledChatMessages: [
@@ -2005,7 +1990,7 @@ describe("streamResponseThunk - tool calls", () => {
       };
       let numCalls = 0;
       mockIdeMessenger.responseHandlers["tools/evaluatePolicy"] = async (
-        data,
+        _data,
       ) => {
         numCalls++;
         if (numCalls <= 1) {
@@ -2124,7 +2109,9 @@ describe("streamResponseThunk - tool calls", () => {
             };
           }
         }
-        mockIdeMessenger.responseHandlers["llm/compileChat"] = async (data) => {
+        mockIdeMessenger.responseHandlers["llm/compileChat"] = async (
+          _data,
+        ) => {
           const history = (mockStore.getState() as RootState).session.history;
           return {
             compiledChatMessages: [
@@ -2206,7 +2193,7 @@ describe("streamResponseThunk - tool calls", () => {
         mockStoreWithTerminalTool.mockIdeMessenger;
 
       mockTerminalIdeMessenger.responseHandlers["llm/compileChat"] = async (
-        data,
+        _data,
       ) => {
         const history = (mockStoreWithTerminalTool.getState() as RootState)
           .session.history;

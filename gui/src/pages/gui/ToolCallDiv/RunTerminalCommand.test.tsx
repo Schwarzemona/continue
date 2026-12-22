@@ -11,8 +11,8 @@ vi.mock("../../../components/UnifiedTerminal/UnifiedTerminal", () => ({
     output,
     status,
     statusMessage,
-    toolCallState,
-    toolCallId,
+    _toolCallState,
+    _toolCallId,
   }: any) => (
     <div data-testid="unified-terminal">
       <div data-testid="command">{command}</div>

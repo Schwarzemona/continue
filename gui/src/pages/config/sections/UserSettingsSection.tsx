@@ -44,9 +44,6 @@ export function UserSettingsSection() {
     setFormDisableAutocomplete(disableAutocompleteInFiles);
   }, [disableAutocompleteInFiles]);
 
-  // Workspace prompts
-  const promptPath = config.experimental?.promptPath || "";
-
   // TODO defaults are in multiple places, should be consolidated and probably not explicit here
   const showSessionTabs = config.ui?.showSessionTabs ?? true;
   const continueAfterToolRejection =

@@ -25,7 +25,7 @@ class ClipboardContextProvider extends BaseContextProvider {
 
   async getContextItems(
     query: string,
-    extras: ContextProviderExtras,
+    _extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     // Assume the query is a cache id
     const id = query.trim();
@@ -45,7 +45,7 @@ class ClipboardContextProvider extends BaseContextProvider {
   }
 
   async loadSubmenuItems(
-    args: LoadSubmenuItemsArgs,
+    _args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
     const recentClipboardItems = clipboardCache.getNItems(MAX_CLIPBOARD_ITEMS);
     console.log(recentClipboardItems);

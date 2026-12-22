@@ -96,11 +96,8 @@ export async function evaluateToolPolicies(
     ({ policy }) => policy === "disabled",
   );
 
-  for (const { displayValue, toolCallState } of disabledResults) {
+  for (const { toolCallState } of disabledResults) {
     dispatch(errorToolCall({ toolCallId: toolCallState.toolCallId }));
-
-    // Use the displayValue from the policy evaluation, or fallback to function name
-    const command = displayValue || toolCallState.toolCall.function.name;
 
     // Add error message explaining why it's disabled
     dispatch(

@@ -110,7 +110,7 @@ export const SecureImageComponent: React.FC<SecureImageComponentProps> = ({
       queryParams[key] = value;
       hasQueryParams = true;
     });
-  } catch (e) {
+  } catch (_e) {
     // If URL parsing fails, treat src as a relative path
     const queryIndex = src.indexOf("?");
     if (queryIndex > -1) {

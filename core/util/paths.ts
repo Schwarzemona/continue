@@ -118,7 +118,7 @@ export function getConfigJsonPath(): string {
   return p;
 }
 
-export function getConfigYamlPath(ideType?: IdeType): string {
+export function getConfigYamlPath(_ideType?: IdeType): string {
   const p = path.join(getContinueGlobalPath(), "config.yaml");
   const exists = fs.existsSync(p);
   const isEmpty = exists && fs.readFileSync(p, "utf8").trim() === "";
@@ -345,7 +345,7 @@ export function getPathToRemoteConfig(remoteConfigServerUrl: string): string {
       typeof remoteConfigServerUrl !== "string" || remoteConfigServerUrl === ""
         ? undefined
         : new URL(remoteConfigServerUrl);
-  } catch (e) {
+  } catch (_e) {
     // URL として解析できない場合は hostname を使わない
   }
   const dir = path.join(getRemoteConfigsFolderPath(), url?.hostname ?? "None");

@@ -15,7 +15,7 @@ import type { SharedConfigSchema } from "./sharedConfig";
   This migration function eliminates deprecated values from the json file
   And writes them to the shared config
 */
-export function migrateJsonSharedConfig(filepath: string, ide: IDE): void {
+export function migrateJsonSharedConfig(filepath: string, _ide: IDE): void {
   const globalContext = new GlobalContext();
   const currentSharedConfig = globalContext.getSharedConfig(); // for merging security concerns
 
@@ -35,7 +35,10 @@ export function migrateJsonSharedConfig(filepath: string, ide: IDE): void {
       effected = true;
     }
 
-    const { disableSessionTitles, ...withoutDisableSessionTitles } = config;
+    const {
+      disableSessionTitles: _disableSessionTitles,
+      ...withoutDisableSessionTitles
+    } = config;
     if (config.disableSessionTitles !== undefined) {
       if (currentSharedConfig.disableSessionTitles !== true) {
         // safe merge for security

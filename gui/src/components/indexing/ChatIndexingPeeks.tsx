@@ -3,7 +3,6 @@ import { ArrowPathIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import type { IndexingStatus } from "core";
 import { useMemo } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../redux/hooks";
 import { setIndexingChatPeekHidden } from "../../redux/slices/indexingSlice";
 
@@ -25,7 +24,6 @@ export interface ChatIndexingPeekProps {
 }
 
 function ChatIndexingPeek({ state }: ChatIndexingPeekProps) {
-  const navigate = useNavigate();
   const dispatch = useDispatch();
   const hiddenPeeks = useAppSelector(
     (store) => store.indexing.indexing.hiddenChatPeekTypes,

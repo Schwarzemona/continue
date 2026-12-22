@@ -32,7 +32,7 @@ const COMPLETION_OPTIONS: Partial<CompletionOptions> = {
 const retryOnce = (testFn: () => Promise<any>) => async () => {
   try {
     return await testFn();
-  } catch (error) {
+  } catch (_error) {
     console.log("Test failed on first attempt, retrying once...");
     return testFn();
   }

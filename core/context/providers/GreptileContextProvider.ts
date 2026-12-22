@@ -93,7 +93,7 @@ class GreptileContextProvider extends BaseContextProvider {
           name:
             (source.filepath?.split("/").pop() ?? "").split("\\").pop() ?? "",
         }));
-      } catch (jsonError) {
+      } catch (_jsonError) {
         throw new Error(
           `Greptile のレスポンスの解析に失敗しました:\n${rawText}`,
         );
@@ -126,7 +126,7 @@ class GreptileContextProvider extends BaseContextProvider {
           "extras.ide.getWorkspaceDirs() returned undefined or empty array.",
         );
       }
-    } catch (err) {
+    } catch (_err) {
       console.warn(
         "Failed to get workspace directories from extras.ide.getWorkspaceDirs():",
       );
@@ -146,7 +146,7 @@ class GreptileContextProvider extends BaseContextProvider {
         );
         return null;
       }
-    } catch (err) {
+    } catch (_err) {
       console.warn("Failed to get workspace directory using Git commands: ");
       return null;
     }
@@ -156,7 +156,7 @@ class GreptileContextProvider extends BaseContextProvider {
     try {
       const gitDir = path.join(dir, ".git");
       return fs.existsSync(gitDir);
-    } catch (err) {
+    } catch (_err) {
       console.warn("Failed to check if directory is a Git repository:");
       return false;
     }
@@ -170,7 +170,7 @@ function getRemoteUrl(absPath: string): string {
       .toString()
       .trim();
     return remote;
-  } catch (err) {
+  } catch (_err) {
     console.warn("Failed to get remote URL");
     return "";
   }
@@ -182,7 +182,7 @@ function getCurrentBranch(absPath: string): string {
       .toString()
       .trim();
     return branch;
-  } catch (err) {
+  } catch (_err) {
     console.warn("Failed to get current branch");
     return "master"; // Default to 'master' if the current branch cannot be determined
   }

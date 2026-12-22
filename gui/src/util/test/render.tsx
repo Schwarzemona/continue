@@ -26,7 +26,7 @@ function setupMocks() {
     observe = vi.fn();
     unobserve = vi.fn();
     disconnect = vi.fn();
-    constructor(callback: unknown) {
+    constructor(_callback: unknown) {
       // no-op: test stub の ResizeObserver は callback を保持しない
     }
   };

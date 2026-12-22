@@ -59,7 +59,7 @@ export class ImportDefinitionsService {
       } else {
         return null;
       }
-    } catch (err) {
+    } catch (_err) {
       // File removed
       return null;
     }

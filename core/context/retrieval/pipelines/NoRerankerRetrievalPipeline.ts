@@ -23,7 +23,7 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
     let ftsChunks: Chunk[] = [];
     try {
       ftsChunks = await this.retrieveFts(args, ftsNFinal);
-    } catch (error) {
+    } catch (_error) {
       // console.error("Error retrieving FTS chunks:", error);
     }
 

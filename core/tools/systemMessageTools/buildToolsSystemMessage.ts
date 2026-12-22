@@ -45,7 +45,7 @@ export const generateToolsSystemMessage = (
       try {
         const definition = framework.toolToSystemToolDefinition(tool);
         instructions.push(`\n${definition}`);
-      } catch (e) {
+      } catch (_e) {
         console.error(
           "Failed to convert tool to system message tool:\n" +
             JSON.stringify(tool),

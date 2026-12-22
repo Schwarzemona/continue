@@ -519,10 +519,10 @@ export abstract class BaseLLM implements ILLM {
   }
 
   protected async *_streamFim(
-    prefix: string,
-    suffix: string,
-    signal: AbortSignal,
-    options: CompletionOptions,
+    _prefix: string,
+    _suffix: string,
+    _signal: AbortSignal,
+    _options: CompletionOptions,
   ): AsyncGenerator<string, PromptLog> {
     // 未実装のプロバイダでは生成器を返さず例外にする
     yield* [];
@@ -1379,9 +1379,9 @@ export abstract class BaseLLM implements ILLM {
   }
 
   protected async *_streamComplete(
-    prompt: string,
-    signal: AbortSignal,
-    options: CompletionOptions,
+    _prompt: string,
+    _signal: AbortSignal,
+    _options: CompletionOptions,
   ): AsyncGenerator<string> {
     // 未実装のプロバイダでは生成器を返さず例外にする
     yield* [];
@@ -1420,7 +1420,7 @@ export abstract class BaseLLM implements ILLM {
     return completion;
   }
 
-  protected async _embed(chunks: string[]): Promise<number[][]> {
+  protected async _embed(_chunks: string[]): Promise<number[][]> {
     throw new Error(
       `Embedding is not supported for provider type ${this.providerName}`,
     );

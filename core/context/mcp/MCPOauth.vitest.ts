@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GlobalContext } from "../../util/GlobalContext";
@@ -184,7 +185,7 @@ describe("MCPOauth", () => {
     test("should use getExternalUri when available for VS Code", async () => {
       const vscodeIde = {
         ...mockIde,
-        getExternalUri: vi.fn((uri) =>
+        getExternalUri: vi.fn((_uri) =>
           Promise.resolve("https://vscode.dev/redirect"),
         ),
       };

@@ -5,7 +5,7 @@ class EditDecorationManager {
   private decorationType: vscode.TextEditorDecorationType;
   private activeRangesMap = new Map<string, vscode.Range>(); // Store unique active ranges
 
-  constructor(context: vscode.ExtensionContext) {
+  constructor(_context: vscode.ExtensionContext) {
     this.decorationType = vscode.window.createTextEditorDecorationType({
       backgroundColor: new vscode.ThemeColor(
         // "editor.selectionHighlightBackground" requires partial transparency.

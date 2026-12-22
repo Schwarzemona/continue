@@ -785,23 +785,6 @@ function findTextOccurrences(text: string, searchText: string): Range[] {
   return results;
 }
 
-// Helper function to check if a range is within another range.
-function isRangeWithin(innerRange: Range, outerRange: Range): boolean {
-  // Check if the inner range's start position is after or equal to the outer range's start.
-  const startWithin =
-    innerRange.start.line > outerRange.start.line ||
-    (innerRange.start.line === outerRange.start.line &&
-      innerRange.start.character >= outerRange.start.character);
-
-  // Check if the inner range's end position is before or equal to the outer range's end.
-  const endWithin =
-    innerRange.end.line < outerRange.end.line ||
-    (innerRange.end.line === outerRange.end.line &&
-      innerRange.end.character <= outerRange.end.character);
-
-  return startWithin && endWithin;
-}
-
 // Helper function to check if two ranges overlap.
 function doRangesOverlap(range1: Range, range2: Range): boolean {
   // Check if one range starts after the other ends
@@ -817,90 +800,4 @@ function doRangesOverlap(range1: Range, range2: Range): boolean {
 
   // If either condition is true, the ranges don't overlap
   return !(range1StartsAfterRange2Ends || range2StartsAfterRange1Ends);
-}
-
-// Helper function to check if the upper part of range1 overlaps with range2.
-function doesUpperPartOverlap(range1: Range, range2: Range): boolean {
-  // Check if range1 starts before range2 ends
-  const range1StartsBeforeRange2Ends =
-    range1.start.line < range2.end.line ||
-    (range1.start.line === range2.end.line &&
-      range1.start.character <= range2.end.character);
-
-  // Check if range1 starts before range2 starts (meaning it's "upper" than range2)
-  const range1StartsBeforeRange2Starts =
-    range1.start.line < range2.start.line ||
-    (range1.start.line === range2.start.line &&
-      range1.start.character < range2.start.character);
-
-  // The upper part overlaps if range1 starts before range2 ends
-  // AND range1 starts before range2 starts
-  return range1StartsBeforeRange2Ends && range1StartsBeforeRange2Starts;
-}
-
-// Helper function to check if the lower part of range1 overlaps with range2.
-function doesLowerPartOverlap(range1: Range, range2: Range): boolean {
-  // Check if range1 starts inside range2
-  const range1StartsInsideRange2 =
-    (range1.start.line > range2.start.line ||
-      (range1.start.line === range2.start.line &&
-        range1.start.character >= range2.start.character)) &&
-    (range1.start.line < range2.end.line ||
-      (range1.start.line === range2.end.line &&
-        range1.start.character < range2.end.character));
-
-  // Check if range1 ends after range2 ends
-  const range1EndsAfterRange2 =
-    range1.end.line > range2.end.line ||
-    (range1.end.line === range2.end.line &&
-      range1.end.character > range2.end.character);
-
-  // The lower part overlaps if range1 starts inside range2
-  // AND range1 ends after range2 ends
-  return range1StartsInsideRange2 && range1EndsAfterRange2;
-}
-
-// Helper function to check if a range overlaps with another range from either end
-function doesRangePartiallyOverlap(range1: Range, range2: Range): boolean {
-  // Upper part overlap: range1 starts before range2 starts but ends inside range2
-  const upperPartOverlap =
-    (range1.start.line < range2.start.line ||
-      (range1.start.line === range2.start.line &&
-        range1.start.character < range2.start.character)) &&
-    (range1.end.line > range2.start.line ||
-      (range1.end.line === range2.start.line &&
-        range1.end.character > range2.start.character)) &&
-    (range1.end.line < range2.end.line ||
-      (range1.end.line === range2.end.line &&
-        range1.end.character <= range2.end.character));
-
-  // Lower part overlap: range1 starts inside range2 but ends after range2 ends
-  const lowerPartOverlap =
-    (range1.start.line > range2.start.line ||
-      (range1.start.line === range2.start.line &&
-        range1.start.character >= range2.start.character)) &&
-    (range1.start.line < range2.end.line ||
-      (range1.start.line === range2.end.line &&
-        range1.start.character < range2.end.character)) &&
-    (range1.end.line > range2.end.line ||
-      (range1.end.line === range2.end.line &&
-        range1.end.character > range2.end.character));
-
-  return upperPartOverlap || lowerPartOverlap;
-}
-
-// Utility function to print chunks.
-function printChunks(chunks: Chunk[]) {
-  console.log(
-    "chunks:",
-    JSON.stringify(
-      chunks.map((chunk) => ({
-        content: chunk.content,
-        startLine: chunk.startLine,
-        endLine: chunk.endLine,
-      })),
-      null,
-      2,
-    ),
-  );
 }

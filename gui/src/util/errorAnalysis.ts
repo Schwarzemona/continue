@@ -31,7 +31,7 @@ function parseErrorMessage(fullErrMsg: string): string {
       return JSON.stringify(parsed.message);
     }
     return msg;
-  } catch (e) {
+  } catch (_e) {
     return msg;
   }
 }

@@ -39,7 +39,7 @@ export async function getElementByTestId(testId: string): Promise<HTMLElement> {
     const testIdElement = await waitFor(() => screen.findByTestId(testId));
     expect(testIdElement).toBeInTheDocument();
     return testIdElement;
-  } catch (e) {
+  } catch (_e) {
     logAllTestIds();
     throw new Error(`Element with testId "${testId}" not found`);
   }
@@ -60,7 +60,7 @@ export async function getElementByText(text: string): Promise<HTMLElement> {
     const textElement = await waitFor(() => screen.findByText(text));
     expect(textElement).toBeInTheDocument();
     return textElement;
-  } catch (e) {
+  } catch (_e) {
     logDomText();
     throw new Error(`Element with text "${text}" not found.`);
   }

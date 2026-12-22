@@ -62,6 +62,18 @@ export default defineConfig(
           minimumDescriptionLength: 3,
         },
       ],
+      // 未使用の変数・引数・catch 引数・型パラメータを検出する。
+      // `_` 接頭辞は「意図的な未使用」（デバッグ計測、interface 契約のプレースホルダ、
+      // rest 除外の destructuring など）を示す慣習として認める。
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",
@@ -168,6 +180,10 @@ export default defineConfig(
       // 索引テスト用フィクスチャはファイル先頭の @ts-nocheck で意図的に型チェックを
       // 抑制している。ban-ts-comment はこの @ts-nocheck を禁止するため off。
       "@typescript-eslint/ban-ts-comment": "off",
+      // 索引テスト用フィクスチャは未使用の宣言（関数・クラス）を解析対象として
+      // 意図的に含む。索引の参照解決テストはこれらの宣言名を検索するため、
+      // 削除や _ 接頭辞のリネームはテストの意図と合わない。
+      "@typescript-eslint/no-unused-vars": "off",
     },
   },
   {

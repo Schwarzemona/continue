@@ -36,8 +36,6 @@ import type {
   RecentlyEditedRange,
 } from "./types.js";
 
-const autocompleteCache = AutocompleteLruCache.get();
-
 // Errors that can be expected on occasion even during normal functioning should not be shown.
 // Not worth disrupting the user to tell them that a single autocomplete request didn't go through
 const ERRORS_TO_IGNORE = [
@@ -394,7 +392,7 @@ export class NextEditProvider {
       if (inProgressDiff) {
         combinedDiffContext.push(inProgressDiff);
       }
-    } catch (e) {
+    } catch (_e) {
       // EditAggregator may not be initialized yet, ignore
     }
 

@@ -242,7 +242,7 @@ async function intermediateToFinalConfig({
   ideInfo,
   uniqueId,
   llmLogger,
-  loadPromptFiles = true,
+  loadPromptFiles: _loadPromptFiles = true,
 }: {
   config: Config;
   ide: IDE;
@@ -626,7 +626,7 @@ function llmToSerializedModelDescription(llm: ILLM): ModelDescription {
 
 async function finalToBrowserConfig(
   final: ContinueConfig,
-  ide: IDE,
+  _ide: IDE,
 ): Promise<BrowserSerializedContinueConfig> {
   return {
     completionOptions: final.completionOptions,

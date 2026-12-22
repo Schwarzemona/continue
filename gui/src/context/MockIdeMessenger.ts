@@ -149,7 +149,7 @@ export class MockIdeMessenger implements IIdeMessenger {
           return response.content;
         }
       },
-      (messageType, callback) => {
+      (_messageType, _callback) => {
         return;
       },
     );
@@ -219,10 +219,10 @@ export class MockIdeMessenger implements IIdeMessenger {
   }
 
   post<T extends keyof FromWebviewProtocol>(
-    messageType: T,
-    data: FromWebviewProtocol[T][0],
-    messageId?: string,
-    attempt?: number,
+    _messageType: T,
+    _data: FromWebviewProtocol[T][0],
+    _messageId?: string,
+    _attempt?: number,
   ): void {
     // no-op: mock は IDE へ送信しない
   }
@@ -255,17 +255,17 @@ export class MockIdeMessenger implements IIdeMessenger {
   }
 
   respond<T extends keyof ToWebviewProtocol>(
-    messageType: T,
-    data: ToWebviewProtocol[T][1],
-    messageId: string,
+    _messageType: T,
+    _data: ToWebviewProtocol[T][1],
+    _messageId: string,
   ): void {
     // no-op: mock は IDE へ応答しない
   }
 
   async *streamRequest<T extends keyof FromWebviewProtocol>(
-    messageType: T,
-    data: FromWebviewProtocol[T][0],
-    cancelToken?: AbortSignal,
+    _messageType: T,
+    _data: FromWebviewProtocol[T][0],
+    _cancelToken?: AbortSignal,
   ): AsyncGenerator<
     GeneratorYieldType<FromWebviewProtocol[T][1]>[],
     GeneratorReturnType<FromWebviewProtocol[T][1]> | undefined

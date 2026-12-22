@@ -12,8 +12,8 @@ import Spinner from "../../../components/gui/Spinner";
 
 // Helper function to determine the intro verb based on tool call status
 export function getStatusIntro(
-  status: ToolCallState["status"],
-  isInstant?: boolean,
+  _status: ToolCallState["status"],
+  _isInstant?: boolean,
 ): string {
   return "";
 }

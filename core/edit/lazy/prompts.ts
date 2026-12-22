@@ -54,7 +54,7 @@ function claudeSonnetLazyApplyPrompt(
 
 export function lazyApplyPromptForModel(
   model: string,
-  provider: string,
+  _provider: string,
 ): LazyApplyPrompt | undefined {
   if (model.includes("sonnet")) {
     return claudeSonnetLazyApplyPrompt;

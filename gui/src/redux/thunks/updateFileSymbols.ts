@@ -46,7 +46,7 @@ export const updateFileSymbolsFromFiles = createAsyncThunk<
   ThunkApiType
 >(
   "symbols/updateFromContextItems",
-  async (filepaths, { dispatch, extra, getState }) => {
+  async (filepaths, { dispatch, extra, getState: _getState }) => {
     try {
       // Get unique file uris from context items
       const uniqueUris = Array.from(new Set(filepaths));

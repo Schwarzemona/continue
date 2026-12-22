@@ -17,10 +17,6 @@ export function formatGrepSearchResults(
   let numResults = 0;
   const keepLines: string[] = [];
 
-  function countLeadingSpaces(line: string) {
-    return line?.match(/^ */)?.[0].length ?? 0;
-  }
-
   const processResult = (lines: string[]) => {
     // Skip results in which only the file path was kept
     const resultPath = lines[0];

@@ -28,7 +28,7 @@ export abstract class BaseContextProvider implements IContextProvider {
   ): Promise<ContextItem[]>;
 
   async loadSubmenuItems(
-    args: LoadSubmenuItemsArgs,
+    _args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
     return [];
   }

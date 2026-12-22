@@ -26,7 +26,7 @@ export const callToolById = createAsyncThunk<
   { toolCallId: string; isAutoApproved?: boolean; depth?: number },
   ThunkApiType
 >("chat/callTool", async (inputs, { dispatch, extra, getState }) => {
-  const { toolCallId, isAutoApproved, depth = 0 } = inputs;
+  const { toolCallId, depth = 0 } = inputs;
 
   const state = getState();
   const toolCallState = findToolCallById(state.session.history, toolCallId);

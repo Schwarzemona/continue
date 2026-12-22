@@ -226,7 +226,7 @@ export const setDocumentStylesFromTheme = (
   theme: Record<string, string | undefined | null>,
 ) => {
   // Check for extraneous theme items
-  Object.entries(theme).forEach(([colorName, value]) => {
+  Object.entries(theme).forEach(([colorName, _value]) => {
     const themeVals = THEME_COLORS[colorName as keyof typeof THEME_COLORS];
     if (!themeVals) {
       console.warn(

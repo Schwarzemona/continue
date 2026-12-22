@@ -89,7 +89,7 @@ export function executeFindAndReplace(
   oldString: string,
   newString: string,
   replaceAll: boolean,
-  editIndex = 0,
+  _editIndex = 0,
 ): string {
   const matches = findSearchMatches(fileContent, oldString);
 

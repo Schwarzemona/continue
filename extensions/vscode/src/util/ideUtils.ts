@@ -160,7 +160,7 @@ export class VsCodeIdeUtils {
   ): Promise<vscode.FileStat | null> {
     return this.fsOperation(
       uri,
-      async (u) => {
+      async (_u) => {
         return vscode.workspace.fs.stat(uri);
       },
       ignoreMissingProviders,
@@ -181,7 +181,7 @@ export class VsCodeIdeUtils {
   ): Promise<[string, vscode.FileType][] | null> {
     return this.fsOperation(
       uri,
-      async (u) => {
+      async (_u) => {
         return vscode.workspace.fs.readDirectory(uri);
       },
       ignoreMissingProviders,
@@ -604,7 +604,7 @@ export class VsCodeIdeUtils {
           cwd: forDirectory.fsPath,
         });
         return stdout?.trim() || "NONE";
-      } catch (e) {
+      } catch (_e) {
         return "NONE";
       }
     }

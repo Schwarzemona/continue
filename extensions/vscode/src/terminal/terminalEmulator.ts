@@ -10,13 +10,13 @@ import * as vscode from "vscode";
 function loadNativeModule<T>(id: string): T | null {
   try {
     return require(`${vscode.env.appRoot}/node_modules.asar/${id}`);
-  } catch (err) {
+  } catch (_err) {
     // ignore
   }
 
   try {
     return require(`${vscode.env.appRoot}/node_modules/${id}`);
-  } catch (err) {
+  } catch (_err) {
     // ignore
   }
 
@@ -96,7 +96,7 @@ export class CapturedTerminal {
   }
 
   private async waitForCommandToFinish() {
-    return new Promise<string>((resolve, reject) => {
+    return new Promise<string>((resolve, _reject) => {
       this.onDataListeners.push((data: string) => {
         const strippedData = stripAnsi(data);
         this.dataBuffer += strippedData;
@@ -128,7 +128,7 @@ export class CapturedTerminal {
         })();
       });
     } else {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve, _reject) => {
         this.commandQueue.push([command, resolve]);
       });
     }
@@ -161,7 +161,7 @@ export class CapturedTerminal {
     // Sends a message that will be received by the terminal to get the command prompt string, see the onData method below in constructor.
     this.runningClearToGetPrompt = true;
     this.terminal.sendText("echo");
-    const promise = new Promise((resolve, reject) => {
+    const promise = new Promise((resolve, _reject) => {
       this.resolveMeWhenCommandPromptStringFound = resolve;
     });
     await promise;

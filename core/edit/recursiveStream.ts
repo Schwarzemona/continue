@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { ChatMessage, ILLM, Prediction, PromptLog } from "..";
+import type { ChatMessage, ILLM, Prediction } from "..";
 import { type StreamDiffLinesType } from "..";
 import { DEFAULT_MAX_TOKENS } from "../llm/constants";
 import { countTokens } from "../llm/countTokens";
@@ -8,15 +8,6 @@ import { APPLY_UNIQUE_TOKEN } from "./constants.js";
 
 const INFINITE_STREAM_SAFETY = 0.9;
 
-const DUD_PROMPT_LOG: PromptLog = {
-  modelTitle: "",
-  modelProvider: "",
-  prompt: "",
-  completion: "",
-};
-
-const RECURSIVE_PROMPT = `Continue EXACTLY where you left`;
-
 export async function* recursiveStream(
   llm: ILLM,
   abortController: AbortController,
@@ -24,12 +15,12 @@ export async function* recursiveStream(
   prompt: ChatMessage[] | string,
   prediction: Prediction | undefined,
   currentBuffer = "",
-  isContinuation = false,
+  _isContinuation = false,
 ): AsyncGenerator<string | ChatMessage> {
   const maxTokens = llm.completionOptions?.maxTokens ?? DEFAULT_MAX_TOKENS;
   const safeTokens = maxTokens * INFINITE_STREAM_SAFETY;
   let totalTokens = 0;
-  let buffer = currentBuffer;
+  let _buffer = currentBuffer;
   // let whiteSpaceAtEndOfBuffer = buffer.match(/\s*$/)?.[0] ?? ""; // attempts at fixing whitespace bug with recursive boundaries
 
   const injectApplyToken = type === "apply" && shouldInjectApplyToken(llm);
@@ -44,7 +35,7 @@ export async function* recursiveStream(
 
     for await (const chunk of generator) {
       yield chunk;
-      buffer += chunk;
+      _buffer += chunk;
       totalTokens += countTokens(chunk);
 
       if (totalTokens >= safeTokens) {
@@ -82,7 +73,7 @@ export async function* recursiveStream(
     for await (const chunk of generator) {
       yield chunk;
       const rendered = renderChatMessage(chunk);
-      buffer += rendered;
+      _buffer += rendered;
       totalTokens += countTokens(chunk.content);
 
       if (totalTokens >= safeTokens) {

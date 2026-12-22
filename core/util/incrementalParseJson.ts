@@ -4,10 +4,10 @@ import { parse } from "partial-json";
 export function incrementalParseJson(raw: string): [boolean, unknown] {
   try {
     return [true, JSON.parse(raw)];
-  } catch (e) {
+  } catch (_e) {
     try {
       return [false, parse(raw)];
-    } catch (e2) {
+    } catch (_e2) {
       return [false, {}];
     }
   }

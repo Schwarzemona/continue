@@ -14,38 +14,10 @@ interface JiraClientOptions {
   requestOptions?: RequestOptions;
 }
 
-interface JiraComment {
-  id: string;
-  created: string;
-  updated: string;
-  author: {
-    emailAddress: string;
-    displayName: string;
-  };
-  body: object | string;
-}
-
-interface JiraIssue {
-  id: string;
-  key: string;
-  fields: {
-    summary: string;
-    description: object | string;
-    comment: {
-      total: number;
-      comments: Array<JiraComment>;
-    };
-  };
-}
-
 interface QueryResult {
   id: string;
   key: string;
   summary: string;
-}
-
-interface QueryResults {
-  issues: JiraIssue[];
 }
 
 export interface Comment {

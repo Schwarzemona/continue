@@ -36,7 +36,6 @@ vi.mock("react", async () => {
 import { executeFindAndReplace } from "core/edit/searchAndReplace/performReplace";
 import { useAppSelector } from "../../../redux/hooks";
 
-const mockPost = vi.fn();
 const mockUseAppSelector = useAppSelector as any;
 const mockExecuteFindAndReplace = executeFindAndReplace as any;
 

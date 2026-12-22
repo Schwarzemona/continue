@@ -177,7 +177,7 @@ export const streamNormalInput = createAsyncThunk<
       contextPercentage: number;
     } | null> => {
       const withoutMessageIds = getState().session.history.map((item) => {
-        const { id, ...messageWithoutId } = item.message;
+        const { id: _id, ...messageWithoutId } = item.message;
         return { ...item, message: messageWithoutId };
       });
 
@@ -310,7 +310,7 @@ export const streamNormalInput = createAsyncThunk<
       return;
     }
 
-    const { compiledChatMessages, appliedRules } = compiled;
+    const { compiledChatMessages } = compiled;
 
     // 自動圧縮時は loadSession が streamAborter を再生成するため最新を取得する
     const streamAborter = getState().session.streamAborter;

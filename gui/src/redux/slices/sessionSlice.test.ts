@@ -34,7 +34,7 @@ describe("sessionSlice streamUpdate", () => {
     });
 
     // Mock addToolCallDeltaToState
-    mockAddToolCallDeltaToState.mockImplementation((delta, state) => {
+    mockAddToolCallDeltaToState.mockImplementation((delta, _state) => {
       return {
         status: "generating" as const,
         toolCall: {

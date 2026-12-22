@@ -22,7 +22,7 @@ export class AutocompleteLoggingService {
   }
 
   public cancel() {
-    this._abortControllers.forEach((abortController, id) => {
+    this._abortControllers.forEach((abortController, _id) => {
       abortController.abort();
     });
     this._abortControllers.clear();

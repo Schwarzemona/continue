@@ -12,7 +12,6 @@ import { GhostButton } from "../../components";
 import { useEditModel } from "../../components/mainInput/Lump/useEditBlock";
 import { useMainEditor } from "../../components/mainInput/TipTapEditor/MainEditorProvider";
 import ToggleDiv from "../../components/ToggleDiv";
-import { useAuth } from "../../context/Auth";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { selectSelectedChatModel } from "../../redux/slices/configSlice";
@@ -28,7 +27,6 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const dispatch = useAppDispatch();
   const ideMessenger = useContext(IdeMessengerContext);
   const selectedModel = useAppSelector(selectSelectedChatModel);
-  const { refreshProfiles } = useAuth();
   const { mainEditor } = useMainEditor();
 
   const {
@@ -41,12 +39,6 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
     helpUrl,
     customErrorMessage,
   } = useMemo(() => analyzeError(error, selectedModel), [error, selectedModel]);
-
-  const handleRefreshProfiles = () => {
-    void refreshProfiles("Clicked reload config from stream error dialog");
-    dispatch(setShowDialog(false));
-    dispatch(setDialogMessage(undefined));
-  };
 
   const copyErrorToClipboard = () => {
     void navigator.clipboard.writeText(parsedError);

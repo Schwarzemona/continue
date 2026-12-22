@@ -31,9 +31,9 @@ interface ProcessNextEditDataParams {
 export const processNextEditData = async ({
   filePath,
   beforeContent,
-  afterContent,
+  afterContent: _afterContent,
   cursorPosBeforeEdit,
-  cursorPosAfterPrevEdit,
+  cursorPosAfterPrevEdit: _cursorPosAfterPrevEdit,
   ide,
   configHandler,
   getDefinitionsFromLsp,

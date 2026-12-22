@@ -199,7 +199,7 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
     );
   }
 
-  run(args: RetrievalPipelineRunArguments): Promise<Chunk[]> {
+  run(_args: RetrievalPipelineRunArguments): Promise<Chunk[]> {
     throw new Error("Not implemented");
   }
 

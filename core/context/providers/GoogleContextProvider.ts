@@ -69,7 +69,7 @@ class GoogleContextProvider extends BaseContextProvider {
           description: "Google 検索",
         },
       ];
-    } catch (e) {
+    } catch (_e) {
       throw new Error(`Google 検索結果の解析に失敗しました: ${results}`);
     }
   }

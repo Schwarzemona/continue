@@ -120,7 +120,7 @@ export const selectChatModelForProfile = createAsyncThunk<
   ThunkApiType
 >(
   "session/selectModelForCurrentProfile",
-  async (modelTitle, { extra, dispatch, getState }) => {
+  async (modelTitle, { extra: _extra, dispatch, getState }) => {
     const state = getState();
     const modelMatch = state.config.config?.modelsByRole?.chat?.find(
       (m) => m.title === modelTitle,

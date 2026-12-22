@@ -252,7 +252,7 @@ export class LanceDbIndex implements CodebaseIndex {
   private parseVector(vector: string): number[] {
     try {
       return JSON.parse(vector);
-    } catch (err) {
+    } catch (_err) {
       try {
         return JSON.parse(`[${vector}]`);
       } catch (err2) {
@@ -265,7 +265,7 @@ export class LanceDbIndex implements CodebaseIndex {
     tag: IndexTag,
     results: RefreshIndexResults,
     markComplete: MarkCompleteCallback,
-    repoName: string | undefined,
+    _repoName: string | undefined,
   ): AsyncGenerator<IndexingProgressUpdate> {
     const lance = LanceDbIndex.lance!;
     const sqliteDb = await SqliteDb.get();
@@ -462,7 +462,7 @@ export class LanceDbIndex implements CodebaseIndex {
         chunks.map((c) => c.content),
         "query",
       );
-    } catch (err) {
+    } catch (_err) {
       // If we fail to chunk, we just use what was happening before.
       [vector] = await this.embeddingsProvider.embed([query], "query");
     }

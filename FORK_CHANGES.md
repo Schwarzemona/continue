@@ -139,10 +139,12 @@ core/autocomplete/generation/GeneratorReuseManager.ts
 core/autocomplete/generation/GeneratorReuseManager.vitest.ts
 core/autocomplete/generation/ListenableGenerator.ts
 core/autocomplete/generation/ListenableGenerator.vitest.ts
+core/autocomplete/generation/utils.ts
 core/autocomplete/postprocessing/index.ts
 core/autocomplete/prefiltering/index.ts
 core/autocomplete/snippets/getAllSnippets.ts
 core/autocomplete/snippets/gitDiffCache.ts
+core/autocomplete/snippets/gitDiffCache.vitest.ts
 core/autocomplete/templating/__tests__/formatOpenedFilesContext.vitest.ts
 core/autocomplete/templating/__tests__/renderPrompt.vitest.ts
 core/autocomplete/templating/AutocompleteTemplate.ts
@@ -223,6 +225,7 @@ core/context/mcp/MCPConnection.vitest.ts
 core/context/mcp/MCPManagerSingleton.ts
 core/context/mcp/MCPManagerSingleton.vitest.ts
 core/context/mcp/MCPOauth.ts
+core/context/mcp/MCPOauth.vitest.ts
 core/context/providers/_context-providers.vitest.ts
 core/context/providers/ClipboardContextProvider.ts
 core/context/providers/CodebaseContextProvider.ts
@@ -505,11 +508,13 @@ core/util/messageConversion.ts
 core/util/parameters.ts
 core/util/pathResolver.ts
 core/util/paths.ts
+core/util/pathToUri.ts
 core/util/processTerminalStates.ts
 core/util/ranges.ts
 core/util/regexValidator.ts
 core/util/regexValidator.vitest.ts
 core/util/sanitization.vitest.ts
+core/util/shellPath.ts
 core/util/treeSitter.ts
 core/util/tts.ts
 core/util/uri.ts
@@ -558,6 +563,7 @@ extensions/vscode/src/activation/JumpManager.vitest.ts
 extensions/vscode/src/activation/languageClient.ts
 extensions/vscode/src/activation/NextEditWindowManager.ts
 extensions/vscode/src/activation/NextEditWindowManager.vitest.ts
+extensions/vscode/src/activation/proxy.ts
 extensions/vscode/src/activation/SelectionChangeManager.ts
 extensions/vscode/src/activation/SelectionChangeManager.vitest.ts
 extensions/vscode/src/apply/ApplyManager.ts
@@ -580,6 +586,7 @@ extensions/vscode/src/diff/vertical/handler.ts
 extensions/vscode/src/diff/vertical/manager.ts
 extensions/vscode/src/diff/vertical/util.ts
 extensions/vscode/src/extension.ts
+extensions/vscode/src/extension/ConfigYamlDocumentLinkProvider.ts
 extensions/vscode/src/extension/VsCodeExtension.ts
 extensions/vscode/src/extension/VsCodeMessenger.ts
 extensions/vscode/src/lang-server/codeLens/providers/ConfigJsonConverterCodeLensProvider.ts
@@ -677,6 +684,8 @@ gui/src/components/History/util.ts
 gui/src/components/indexing/ChatIndexingPeeks.tsx
 gui/src/components/InfoHover.tsx
 gui/src/components/Layout.tsx
+gui/src/components/loaders/Loader.tsx
+gui/src/components/loaders/RingLoader.tsx
 gui/src/components/mainInput/AtMentionDropdown/index.tsx
 gui/src/components/mainInput/belowMainInput/ContextItemsPeek.tsx
 gui/src/components/mainInput/belowMainInput/NewSessionButton.tsx

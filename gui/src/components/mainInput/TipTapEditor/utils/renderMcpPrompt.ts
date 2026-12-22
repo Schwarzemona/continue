@@ -10,7 +10,7 @@ export async function renderMcpPrompt(
   // TODO add support for mcp prompt args using command.mcpArgs
   const args: { [key: string]: string } = {};
   if (command.mcpArgs) {
-    command.mcpArgs.forEach((arg, i) => {
+    command.mcpArgs.forEach((arg, _i) => {
       args[arg.name] = "";
     });
   }

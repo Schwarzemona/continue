@@ -33,7 +33,8 @@ export const getEmptyRootState: () => RootState = () => {
     profiles: INITIAL_PROFILES_STATE,
     tabs: INITIAL_TABS_STATE,
   };
-  const { streamAborter, ...serializableSession } = INITIAL_SESSION_STATE;
+  const { streamAborter: _streamAborter, ...serializableSession } =
+    INITIAL_SESSION_STATE;
   const sessionCopy = copyOf(serializableSession);
   const withoutSessionCopy = copyOf(withoutSession);
   return {

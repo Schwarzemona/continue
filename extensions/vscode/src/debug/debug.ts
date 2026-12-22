@@ -9,7 +9,7 @@ export const threadStopped = new Map<number, boolean>();
 
 export function registerDebugTracker(
   webviewProtocol: VsCodeWebviewProtocol,
-  ide: VsCodeIde,
+  _ide: VsCodeIde,
 ) {
   vscode.debug.registerDebugAdapterTrackerFactory("*", {
     createDebugAdapterTracker(_session: vscode.DebugSession) {

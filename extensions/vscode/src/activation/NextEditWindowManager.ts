@@ -316,7 +316,7 @@ export class NextEditWindowManager {
     try {
       const command = vscode.commands.registerCommand(commandId, callback);
       this.context.subscriptions.push(command);
-    } catch (error) {
+    } catch (_error) {
       console.log(
         `Command ${commandId} already has an associated callback, skipping registration`,
       );

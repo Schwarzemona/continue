@@ -20,7 +20,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
     let ftsChunks: Chunk[] = [];
     try {
       ftsChunks = await this.retrieveFts(args, nRetrieve);
-    } catch (error) {
+    } catch (_error) {
       // console.error("Error retrieving FTS chunks:", error);
     }
 
@@ -129,7 +129,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
     );
 
     const expanded = await Promise.all(
-      topResults.map(async (chunk, i) => {
+      topResults.map(async (chunk, _i) => {
         const results = await this.retrieveEmbeddings(
           chunk.content,
           RETRIEVAL_PARAMS.nEmbeddingsExpandTo,

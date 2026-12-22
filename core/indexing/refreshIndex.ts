@@ -490,7 +490,7 @@ export class GlobalCacheCodeBaseIndex implements CodebaseIndex {
     tag: IndexTag,
     results: RefreshIndexResults,
     _: MarkCompleteCallback,
-    repoName: string | undefined,
+    _repoName: string | undefined,
   ): AsyncGenerator<IndexingProgressUpdate> {
     const add = [...results.compute, ...results.addTag];
     const remove = [...results.del, ...results.removeTag];

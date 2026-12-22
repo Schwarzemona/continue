@@ -16,7 +16,7 @@ const sizeMap = {
 const InfoHover = ({
   msg,
   size,
-  id,
+  id: _id,
 }: {
   id: string;
   msg: ReactNode;

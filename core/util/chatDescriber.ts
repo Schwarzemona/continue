@@ -114,7 +114,7 @@ export class ChatDescriber {
       }
 
       return undefined;
-    } catch (error) {
+    } catch (_error) {
       return undefined;
     }
   }

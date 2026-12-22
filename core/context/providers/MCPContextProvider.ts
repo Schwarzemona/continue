@@ -99,7 +99,7 @@ class MCPContextProvider extends BaseContextProvider {
   }
 
   async loadSubmenuItems(
-    args: LoadSubmenuItemsArgs,
+    _args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
     return (
       this.options as unknown as MCPContextProviderOptions

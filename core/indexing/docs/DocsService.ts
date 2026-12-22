@@ -820,7 +820,7 @@ export default class DocsService {
     startUrl: string,
     vector: number[],
     nRetrieve: number,
-    isRetry = false,
+    _isRetry = false,
   ): Promise<Chunk[]> {
     // Get the appropriate embeddings provider
     const { provider } = await this.getEmbeddingsProvider();
@@ -1065,7 +1065,7 @@ export default class DocsService {
 
   private async getOrCreateLanceTable({
     initializationVector,
-    startUrl,
+    startUrl: _startUrl,
   }: {
     initializationVector: number[];
     startUrl: string;

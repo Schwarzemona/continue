@@ -129,7 +129,6 @@ export function Chat() {
   const showChatScrollbar = useAppSelector(
     (state) => state.config.config.ui?.showChatScrollbar,
   );
-  const codeToEdit = useAppSelector((state) => state.editModeState.codeToEdit);
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
 
   const sessionId = useAppSelector((state) => state.session.id);
@@ -267,7 +266,6 @@ export function Chat() {
       const codeToEditSnapshot = stateSnapshot.editModeState.codeToEdit;
       const selectedModelByRole =
         stateSnapshot.config.config.selectedModelByRole;
-      const currentMode = stateSnapshot.session.mode;
 
       // Cancel all pending tool calls
       latestPendingToolCalls.forEach((toolCallState) => {

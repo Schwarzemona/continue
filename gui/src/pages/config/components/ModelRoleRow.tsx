@@ -20,7 +20,7 @@ interface ModelRoleRowProps {
 }
 
 export function ModelRoleRow({
-  role,
+  role: _role,
   displayName,
   description,
   models,

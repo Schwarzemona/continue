@@ -45,7 +45,7 @@ export function addToolCallDeltaToState(
   try {
     // If args is JSON parseable, it is complete, don't add to it
     JSON.parse(currentArgs);
-  } catch (e) {
+  } catch (_e) {
     // Model streams in args in parts e.g. "{"file": "file1"" -> ", "line": 1}"
     mergedArgs = currentArgs + argsDelta;
 

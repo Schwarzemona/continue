@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { Position, Range } from "../..";
+import type { Position } from "../..";
 import {
   MERCURY_CODE_TO_EDIT_CLOSE,
   MERCURY_CODE_TO_EDIT_OPEN,
@@ -64,15 +64,4 @@ export function editHistoryBlock(
     .map((diff) => diff.split("\n").slice(2).join("\n"))
     .join("\n");
   // return editDiffHistory.split("\n").slice(2).join("\n");
-}
-
-function mercuryNextEditTemplateBuilder(
-  recentlyViewedCodeSnippets: { filepath: string; code: string }[],
-  currentFileContent: string,
-  codeToEdit: string,
-  codeToEditRange: Range,
-  cursorPosition: Position,
-  editDiffHistory: string, // could be a singe large unified diff
-): string {
-  return "";
 }

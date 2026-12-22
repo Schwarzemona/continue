@@ -2,7 +2,6 @@
 import path from "path";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ContextItemWithId, RuleWithSource, UserChatMessage } from "../..";
-import { ContextItemId } from "../..";
 
 import { getApplicableRules } from "../../llm/rules/getSystemMessageWithRules";
 
@@ -66,7 +65,6 @@ describe("Rule Colocation Application", () => {
   let reduxContextItem: ContextItemWithId;
   let rootContextItem: ContextItemWithId;
   let apiUtilContextItem: ContextItemWithId;
-  let otherUtilContextItem: ContextItemWithId;
 
   beforeEach(() => {
     // Setup user messages with different code blocks
@@ -139,14 +137,6 @@ describe("Rule Colocation Application", () => {
       content: "export const fetchData = () => {...}",
       name: "requests.ts",
       description: "API utility file",
-    };
-
-    otherUtilContextItem = {
-      id: { providerTitle: "file", itemId: "context5" },
-      uri: { type: "file", value: "src/utils/format.ts" },
-      content: "export const formatCurrency = (amount) => {...}",
-      name: "format.ts",
-      description: "Formatting utility",
     };
   });
 
@@ -315,7 +305,7 @@ describe("Rule Colocation Application", () => {
       ): RuleWithSource {
         const directory = path.dirname(sourceFilePath);
         // The expected behavior would be to create an implicit glob like this:
-        const expectedGlob = `${directory}/**/*`;
+        const _expectedGlob = `${directory}/**/*`;
 
         return {
           name: `Inferred Rule for ${directory}`,
@@ -323,7 +313,7 @@ describe("Rule Colocation Application", () => {
           source: "colocated-markdown",
           sourceFile: sourceFilePath,
           // In a fixed implementation, these globs would be automatically inferred
-          // globs: expectedGlob,
+          // globs: _expectedGlob,
         };
       }
 

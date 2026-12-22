@@ -96,7 +96,7 @@ export function handleToolCallBuffer(
               const parsed = JSON.parse(trimmedValue);
               const stringifiedArg = JSON.stringify(parsed);
               return createDelta("", stringifiedArg, state.toolCallId);
-            } catch (e) {
+            } catch (_e) {
               const stringifiedArg = JSON.stringify(trimmedValue);
               return createDelta("", stringifiedArg, state.toolCallId);
             }

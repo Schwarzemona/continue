@@ -321,7 +321,7 @@ const getCommandsMap: (
     },
     // QuickEditShowParams are passed from CodeLens, temp fix
     // until we update to new params specific to Edit
-    "continue.focusEdit": async (args?: QuickEditShowParams) => {
+    "continue.focusEdit": async (_args?: QuickEditShowParams) => {
       focusGUI();
       void sidebar.webviewProtocol?.request("focusEdit", undefined);
     },

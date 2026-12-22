@@ -178,7 +178,7 @@ export class Core {
         this.globalContext.get("indexingPaused"),
       );
 
-      this.configHandler.onConfigUpdate((result) => {
+      this.configHandler.onConfigUpdate((_result) => {
         void (async () => {
           const serializedResult =
             await this.configHandler.getSerializedConfig();
@@ -246,7 +246,7 @@ export class Core {
         this.configHandler,
         ide,
         getLlm,
-        (e) => {
+        (_e) => {
           // no-op: `_onError` は未使用。autocomplete のエラーは Provider 内で処理し、上位へは伝播しない
         },
         (..._) => Promise.resolve([]),
@@ -256,7 +256,7 @@ export class Core {
         this.configHandler,
         ide,
         getLlm,
-        (e) => {
+        (_e) => {
           // no-op: `_onError` は未使用。next-edit のエラーは Provider 内で処理し、上位へは伝播しない
         },
         (..._) => Promise.resolve([]),
@@ -271,7 +271,7 @@ export class Core {
   }
 
   /* eslint-disable max-lines-per-function */
-  private registerMessageHandlers(ideSettingsPromise: Promise<IdeSettings>) {
+  private registerMessageHandlers(_ideSettingsPromise: Promise<IdeSettings>) {
     const on = this.messenger.on.bind(this.messenger);
 
     // Note, VsCode's in-process messenger doesn't do anything with this
@@ -326,7 +326,7 @@ export class Core {
       await shareSession(this.ide, history, outputDir);
     });
 
-    on("history/clear", (msg) => {
+    on("history/clear", (_msg) => {
       historyManager.clearAll();
     });
 
@@ -358,7 +358,7 @@ export class Core {
       );
     });
 
-    on("config/newPromptFile", async (msg) => {
+    on("config/newPromptFile", async (_msg) => {
       const { config } = await this.configHandler.loadConfig();
       await createNewPromptFileV2(this.ide, config?.experimental?.promptPath);
       await this.configHandler.reloadConfig(
@@ -366,7 +366,7 @@ export class Core {
       );
     });
 
-    on("config/newAssistantFile", async (msg) => {
+    on("config/newAssistantFile", async (_msg) => {
       await createNewAssistantFile(this.ide, undefined);
       await this.configHandler.refreshAll(
         "Assistant file created (config/newAssistantFile message)",
@@ -542,7 +542,7 @@ export class Core {
       return getSymbolsForManyFiles(uris, this.ide);
     });
 
-    on("config/getSerializedProfileInfo", async (msg) => {
+    on("config/getSerializedProfileInfo", async (_msg) => {
       return {
         result: await this.configHandler.getSerializedConfig(),
         profileId:
@@ -649,7 +649,7 @@ export class Core {
     on("autocomplete/accept", async (msg) => {
       this.completionProvider.accept(msg.data.completionId);
     });
-    on("autocomplete/cancel", async (msg) => {
+    on("autocomplete/cancel", async (_msg) => {
       this.completionProvider.cancel();
     });
 
@@ -674,31 +674,31 @@ export class Core {
       console.log("nextEdit/reject");
       this.nextEditProvider.reject(msg.data.completionId);
     });
-    on("nextEdit/startChain", async (msg) => {
+    on("nextEdit/startChain", async (_msg) => {
       console.log("nextEdit/startChain");
       NextEditProvider.getInstance().startChain();
       return;
     });
 
-    on("nextEdit/deleteChain", async (msg) => {
+    on("nextEdit/deleteChain", async (_msg) => {
       console.log("nextEdit/deleteChain");
       await NextEditProvider.getInstance().deleteChain();
       return;
     });
 
-    on("nextEdit/isChainAlive", async (msg) => {
+    on("nextEdit/isChainAlive", async (_msg) => {
       console.log("nextEdit/isChainAlive");
       return NextEditProvider.getInstance().chainExists();
     });
 
-    on("nextEdit/queue/getProcessedCount", async (msg) => {
+    on("nextEdit/queue/getProcessedCount", async (_msg) => {
       console.log("nextEdit/queue/getProcessedCount");
       const queue = PrefetchQueue.getInstance();
       console.log(queue.processedCount);
       return queue.processedCount;
     });
 
-    on("nextEdit/queue/dequeueProcessed", async (msg) => {
+    on("nextEdit/queue/dequeueProcessed", async (_msg) => {
       console.log("nextEdit/queue/dequeueProcessed");
       const queue = PrefetchQueue.getInstance();
       return queue.dequeueProcessed() || null;
@@ -719,14 +719,14 @@ export class Core {
       return;
     });
 
-    on("nextEdit/queue/clear", async (msg) => {
+    on("nextEdit/queue/clear", async (_msg) => {
       console.log("nextEdit/queue/clear");
       const queue = PrefetchQueue.getInstance();
       queue.clear();
       return;
     });
 
-    on("nextEdit/queue/abort", async (msg) => {
+    on("nextEdit/queue/abort", async (_msg) => {
       console.log("nextEdit/queue/abort");
       const queue = PrefetchQueue.getInstance();
       queue.abort();
@@ -765,7 +765,7 @@ export class Core {
       return myersDiff(msg.data.oldContent, msg.data.newContent);
     });
 
-    on("cancelApply", async (msg) => {
+    on("cancelApply", async (_msg) => {
       const abortManager = ApplyAbortManager.getInstance();
       abortManager.clear(); // for now abort all streams
     });
@@ -774,11 +774,11 @@ export class Core {
 
     on("addAutocompleteModel", this.handleAddAutocompleteModel.bind(this));
 
-    on("stats/getTokensPerDay", async (msg) => {
+    on("stats/getTokensPerDay", async (_msg) => {
       const rows = await DevDataSqliteDb.getTokensPerDay();
       return rows;
     });
-    on("stats/getTokensPerModel", async (msg) => {
+    on("stats/getTokensPerModel", async (_msg) => {
       const rows = await DevDataSqliteDb.getTokensPerModel();
       return rows;
     });
@@ -800,7 +800,7 @@ export class Core {
       // Update using the new setter instead of token
       this.codeBaseIndexer.paused = msg.data;
     });
-    on("index/indexingProgressBarInitialized", async (msg) => {
+    on("index/indexingProgressBarInitialized", async (_msg) => {
       // Triggered when progress bar is initialized.
       // If a non-default state has been stored, update the indexing display to that state
       const currentState = this.codeBaseIndexer.currentIndexingState;
@@ -922,7 +922,7 @@ export class Core {
           }
           prevFilepaths.filepaths = filepaths;
         }
-      } catch (e) {
+      } catch (_e) {
         Logger.error(
           `didChangeVisibleTextEditors: failed to update openedFilesLruCache`,
         );
@@ -947,7 +947,7 @@ export class Core {
               }
               openedFilesLruCache.set(filepath, filepath);
             }
-          } catch (e) {
+          } catch (_e) {
             Logger.error(
               `files/opened: failed to update openedFiles cache for ${filepath}`,
             );
@@ -1019,7 +1019,7 @@ export class Core {
       }
       this.codeBaseIndexer.paused = msg.data.paused;
     });
-    on("docs/initStatuses", async (msg) => {
+    on("docs/initStatuses", async (_msg) => {
       void this.docsService.initStatuses();
     });
     on("docs/getDetails", async (msg) => {
@@ -1119,7 +1119,7 @@ export class Core {
 
     on(
       "process/isBackgrounded",
-      async ({ data: { toolCallId }, messageId }) => {
+      async ({ data: { toolCallId }, messageId: _messageId }) => {
         const isBackgrounded = isProcessBackgrounded(toolCallId);
         return isBackgrounded; // Return true to indicate the message was handled successfully
       },

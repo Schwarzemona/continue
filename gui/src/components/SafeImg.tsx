@@ -37,7 +37,7 @@ const SafeImg: React.FC<SafeImg> = ({
           };
           reader.readAsDataURL(blob);
         })
-        .catch((error) => {
+        .catch((_error) => {
           // console.error("Error fetching image:", error);
         });
     }

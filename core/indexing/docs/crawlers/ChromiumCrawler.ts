@@ -81,10 +81,10 @@ export class ChromiumCrawler {
     });
 
     let responseEventOccurred = false;
-    const responseHandler: Handler<HTTPResponse> = (event) =>
+    const responseHandler: Handler<HTTPResponse> = (_event) =>
       (responseEventOccurred = true);
 
-    const responseWatcher = new Promise<void>(function (resolve, reject) {
+    const responseWatcher = new Promise<void>(function (resolve, _reject) {
       setTimeout(() => {
         if (responseEventOccurred) {
           setTimeout(() => {
@@ -153,7 +153,7 @@ export class ChromiumCrawler {
       const url = new URL(urlStr);
       url.hash = "";
       return url;
-    } catch (err) {
+    } catch (_err) {
       return null;
     }
   }

@@ -41,7 +41,7 @@ describe.skip("generateRepoMap", () => {
     vi.spyOn(
       CodeSnippetsCodebaseIndex,
       "getPathsAndSignatures",
-    ).mockImplementation(async (dirs, offset, limit) => {
+    ).mockImplementation(async (_dirs, _offset, _limit) => {
       // Return test data
       return {
         groupedByUri: {
@@ -108,7 +108,7 @@ describe.skip("generateRepoMap", () => {
     vi.spyOn(
       CodeSnippetsCodebaseIndex,
       "getPathsAndSignatures",
-    ).mockImplementation(async (dirs, offset, limit) => {
+    ).mockImplementation(async (_dirs, _offset, _limit) => {
       // Return test data
       return {
         groupedByUri: {
@@ -163,7 +163,7 @@ describe.skip("generateRepoMap", () => {
     vi.spyOn(
       CodeSnippetsCodebaseIndex,
       "getPathsAndSignatures",
-    ).mockImplementation(async (dirs, offset, limit) => {
+    ).mockImplementation(async (_dirs, _offset, _limit) => {
       // Return test data
       return {
         groupedByUri: {

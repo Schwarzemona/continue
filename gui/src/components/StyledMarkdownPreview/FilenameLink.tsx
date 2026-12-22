@@ -28,7 +28,7 @@ function FilenameLink({ rif }: FilenameLinkProps) {
       window.workspacePaths ?? [],
     );
     relPathOrBasename = relativePathOrBasename;
-  } catch (e) {
+  } catch (_e) {
     return <span>{getUriPathBasename(rif.filepath)}</span>;
   }
 

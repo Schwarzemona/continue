@@ -10,10 +10,6 @@ interface ElementSize {
   isResizing: boolean;
 }
 
-interface UseElementSizeOptions {
-  debounceMs?: number;
-}
-
 export const useElementSize = (
   ref: RefObject<HTMLElement | null>,
   debounceMs = 250,

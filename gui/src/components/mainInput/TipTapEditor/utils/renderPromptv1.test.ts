@@ -16,7 +16,6 @@ function getTestPromptV1Command(body: string): SlashCommandDescWithSource {
 }
 describe("get rendered v1 prompt file", () => {
   const ideMessenger = new MockIdeMessenger();
-  const firstDir = ideMessenger.responses["getWorkspaceDirs"]?.[0] ?? "";
   const customGetContextItems: MockResponseHandler<
     "context/getContextItems"
   > = async ({ name }) => {
