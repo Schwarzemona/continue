@@ -1634,6 +1634,7 @@ gui/eslint.config.mjs
 gui/src/components/console/ResultGroup.test.tsx
 gui/src/components/console/Start.test.tsx
 gui/src/components/Layout.test.tsx
+gui/src/components/mainInput/ContextStatus.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.ts

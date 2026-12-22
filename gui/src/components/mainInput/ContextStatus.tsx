@@ -31,19 +31,22 @@ const ContextStatus = () => {
   }, [history.length, selectedChatModel]);
 
   const compactConversation = useCompactConversation();
-  if (!isPruned && percent < 60) {
-    return null;
-  }
 
-  // if user changed to a different model, we shouldn't show the context status until the user sends a new message
-  if (isDifferentModelAndSameHistory) {
-    return null;
-  }
+  // if user changed to a different model, the recorded percentage is stale until
+  // the user sends a new message, so the bar is shown as empty in the meantime
+  const isStale = isDifferentModelAndSameHistory;
+  const displayPercent = isStale ? 0 : percent;
 
   const barColorClass = isPruned ? "bg-error" : "bg-description";
 
+  const tooltipTitle = isStale
+    ? "モデルを変更しました。送信後に更新されます。"
+    : displayPercent === 0
+      ? "まだコンテキストは埋まっていません。"
+      : `${displayPercent}%コンテキストが埋まりました。`;
+
   return (
-    <div>
+    <div className="flex flex-row items-center gap-1">
       <ToolTip
         closeEvents={{
           // blur: false,
@@ -54,9 +57,7 @@ const ContextStatus = () => {
         clickable
         content={
           <div className="flex flex-col gap-0 text-left">
-            <span className="inline-block">
-              {`${percent}%コンテキストが埋まりました。`}
-            </span>
+            <span className="inline-block">{tooltipTitle}</span>
             {isPruned && (
               <span className="inline-block">
                 {`最も古いメッセージが削除されています。`}
@@ -93,11 +94,19 @@ const ContextStatus = () => {
           </div>
         }
       >
-        <div className="border-command-border relative h-[14px] w-[7px] rounded-[1px] border-[0.5px] border-solid md:h-[10px] md:w-[5px]">
+        <div className="flex flex-row items-center gap-1">
+          <span className="text-description whitespace-nowrap tabular-nums">
+            {displayPercent}%
+          </span>
           <div
-            className={`transition-height absolute bottom-0 left-0 w-full duration-300 ease-in-out ${barColorClass}`}
-            style={{ height: `${percent}%` }}
-          />
+            data-testid="context-usage-bar"
+            className="border-command-border relative h-3.5 w-1.75 rounded-[1px] border-[0.5px] border-solid md:h-2.5 md:w-1.25"
+          >
+            <div
+              className={`transition-height absolute bottom-0 left-0 w-full duration-300 ease-in-out ${barColorClass}`}
+              style={{ height: `${displayPercent}%` }}
+            />
+          </div>
         </div>
       </ToolTip>
     </div>
