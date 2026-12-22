@@ -44,7 +44,7 @@
 
 - Visual Studio Code 1.70以上
 - PowerShell 7
-- Node.js 26.13.1（ビルド・開発時）
+- Node.js 26.15.1（ビルド・開発時）
 
 <p></p>
 
