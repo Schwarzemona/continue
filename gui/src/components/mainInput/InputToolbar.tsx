@@ -14,7 +14,10 @@ import { memo, useContext, useRef } from "react";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { selectUseActiveFile } from "../../redux/selectors";
-import { selectSelectedChatModel } from "../../redux/slices/configSlice";
+import {
+  selectSelectedChatModel,
+  selectUIConfig,
+} from "../../redux/slices/configSlice";
 import { setHasReasoningEnabled } from "../../redux/slices/sessionSlice";
 import { setReasoningSetting } from "../../redux/slices/uiSlice";
 import { exitEdit } from "../../redux/thunks/edit";
@@ -53,6 +56,10 @@ function InputToolbar(props: InputToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const defaultModel = useAppSelector(selectSelectedChatModel);
   const useActiveFile = useAppSelector(selectUseActiveFile);
+  // Enter で送信する設定（オフ時は Mod+Enter で送信）
+  const enterToSend = useAppSelector(
+    (state) => selectUIConfig(state)?.enterToSend ?? false,
+  );
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
   const codeToEdit = useAppSelector((store) => store.editModeState.codeToEdit);
   const hasReasoningEnabled = useAppSelector(
@@ -177,7 +184,7 @@ function InputToolbar(props: InputToolbarProps) {
             <div className="hidden md:flex">
               <ToolTip place="top-end" content="改行">
                 <span data-testid="input-newline-hint">
-                  <i>⏎</i> 改行
+                  {enterToSend ? <i>⇧ + ⏎</i> : <i>⏎</i>} 改行
                 </span>
               </ToolTip>
             </div>
@@ -195,7 +202,10 @@ function InputToolbar(props: InputToolbarProps) {
               </span>
             </HoverItem>
           )}
-          <ToolTip place="top" content={`送信(${getMetaKeyLabel()} + ⏎)`}>
+          <ToolTip
+            place="top"
+            content={`送信(${enterToSend ? "⏎" : `${getMetaKeyLabel()} + ⏎`})`}
+          >
             <Button
               variant={props.isMainInput ? "primary" : "secondary"}
               data-testid="submit-input-button"
@@ -211,7 +221,7 @@ function InputToolbar(props: InputToolbarProps) {
               disabled={isEnterDisabled}
             >
               <span className="hidden md:inline">
-                {getMetaKeyLabel()} + ⏎{" "}
+                {enterToSend ? "⏎" : `${getMetaKeyLabel()} + ⏎`}{" "}
                 {props.toolbarOptions?.enterText ?? "送信"}
               </span>
               <span className="md:hidden">

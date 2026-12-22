@@ -18,7 +18,10 @@ import { useInputHistory } from "../../../../hooks/useInputHistory";
 import useUpdatingRef from "../../../../hooks/useUpdatingRef";
 import { useAppSelector } from "../../../../redux/hooks";
 import { selectUseActiveFile } from "../../../../redux/selectors";
-import { selectSelectedChatModel } from "../../../../redux/slices/configSlice";
+import {
+  selectSelectedChatModel,
+  selectUIConfig,
+} from "../../../../redux/slices/configSlice";
 import type { AppDispatch } from "../../../../redux/store";
 import { exitEdit } from "../../../../redux/thunks/edit";
 import { getFontSize } from "../../../../util";
@@ -96,6 +99,11 @@ export function createEditorConfig(options: {
   const codeToEdit = useAppSelector((store) => store.editModeState.codeToEdit);
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
   const isInEditRef = useUpdatingRef(isInEdit);
+  // Enter で送信する設定（デフォルト false = Mod+Enter で送信）
+  const enterToSend = useAppSelector(
+    (state) => selectUIConfig(state)?.enterToSend ?? false,
+  );
+  const enterToSendRef = useUpdatingRef(enterToSend);
 
   const inSubmenuRef = useRef<string | undefined>(undefined);
   const inDropdownRef = useRef(false);
@@ -236,11 +244,19 @@ export function createEditorConfig(options: {
       Paragraph.extend({
         addKeyboardShortcuts() {
           return {
-            // 単独の Enter は改行（送信は行わない）
+            // 単独の Enter は設定に応じて改行または送信
             Enter: () => {
               if (inDropdownRef.current) {
                 // @ / の候補選択中は候補確定のために Enter をエディタへ渡さない
                 return false;
+              }
+
+              if (enterToSendRef.current) {
+                onEnter({
+                  useCodebase: false,
+                  noContext: !useActiveFile,
+                });
+                return true;
               }
 
               return this.editor.commands.first(({ commands }) => [
@@ -251,7 +267,7 @@ export function createEditorConfig(options: {
               ]);
             },
 
-            // 送信（アクティブファイルの設定どおりに同封する）
+            // 送信（アクティブファイルの設定どおりに同封する。設定にかかわらず送信可能）
             "Mod-Enter": () => {
               if (inDropdownRef.current) {
                 return false;

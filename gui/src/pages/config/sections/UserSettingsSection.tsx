@@ -66,6 +66,7 @@ export function UserSettingsSection() {
     config.experimental?.codebaseToolCallingOnly ?? false;
   const autoCompactConversation =
     config.experimental?.autoCompactConversation ?? true;
+  const enterToSend = config.ui?.enterToSend ?? false;
 
   const useAutocompleteMultilineCompletions =
     config.tabAutocompleteOptions?.multilineCompletions ?? "auto";
@@ -156,6 +157,15 @@ export function UserSettingsSection() {
                   value={autoCompactConversation}
                   onChange={(value) => {
                     handleUpdate({ autoCompactConversation: value });
+                  }}
+                />
+                <UserSetting
+                  type="toggle"
+                  title="エンターで送信"
+                  description="入力欄でエンターキーにより送信します。オフの場合はCtrl+エンターで送信し、エンターでは改行します。"
+                  value={enterToSend}
+                  onChange={(value) => {
+                    handleUpdate({ enterToSend: value });
                   }}
                 />
               </div>

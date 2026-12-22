@@ -33,6 +33,7 @@ export const sharedConfigSchema = z
     displayRawMarkdown: z.boolean(),
     showChatScrollbar: z.boolean(),
     continueAfterToolRejection: z.boolean(),
+    enterToSend: z.boolean(),
 
     // `tabAutocompleteOptions` in `ContinueConfig`
     useAutocompleteCache: z.boolean(),
@@ -149,6 +150,10 @@ export function modifyAnyConfigWithSharedConfig<
   if (sharedConfig.continueAfterToolRejection !== undefined) {
     configCopy.ui.continueAfterToolRejection =
       sharedConfig.continueAfterToolRejection;
+  }
+
+  if (sharedConfig.enterToSend !== undefined) {
+    configCopy.ui.enterToSend = sharedConfig.enterToSend;
   }
 
   configCopy.experimental = {

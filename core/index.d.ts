@@ -1460,6 +1460,7 @@ export interface ContinueUIConfig {
   codeWrap?: boolean;
   showSessionTabs?: boolean;
   continueAfterToolRejection?: boolean;
+  enterToSend?: boolean;
 }
 
 export interface ContextMenuConfig {

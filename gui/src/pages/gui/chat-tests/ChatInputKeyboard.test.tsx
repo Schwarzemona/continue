@@ -4,7 +4,10 @@
 import { act, screen } from "@testing-library/react";
 import type { Editor } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
-import { addAndSelectMockLlm } from "../../../util/test/config";
+import {
+  addAndSelectMockLlm,
+  triggerConfigUpdate,
+} from "../../../util/test/config";
 import { renderWithProviders } from "../../../util/test/render";
 import {
   getElementByTestId,
@@ -143,5 +146,87 @@ describe("チャット入力のキー割り当て", () => {
 
     await getElementByTestId("input-newline-hint");
     expect(screen.queryAllByText(/アクティブファイル/)).toHaveLength(0);
+  });
+});
+
+describe("エンターで送信設定をオンにした場合のキー割り当て", () => {
+  async function renderWithEnterToSend() {
+    const { ideMessenger, store } = await renderWithProviders(<Chat />);
+
+    await act(async () => {
+      addAndSelectMockLlm(store, ideMessenger);
+      triggerConfigUpdate({
+        store,
+        ideMessenger,
+        editConfig(current) {
+          current.ui = { ...current.ui, enterToSend: true };
+          return current;
+        },
+      });
+    });
+
+    const editor = await getMainEditor();
+    return { ideMessenger, store, editor };
+  }
+
+  it("単独の Enter で送信される", async () => {
+    const { ideMessenger, store, editor } = await renderWithEnterToSend();
+    const CONTENT = "Expected response";
+    const INPUT = "Enter to send";
+
+    ideMessenger.chatResponse = [{ role: "assistant", content: CONTENT }];
+
+    await act(async () => {
+      editor.commands.insertContent(INPUT);
+    });
+
+    await act(async () => {
+      pressKey(editor, "Enter");
+    });
+
+    await getElementByText(CONTENT);
+
+    const userMessages = store
+      .getState()
+      .session.history.filter((entry) => entry.message.role === "user");
+    expect(userMessages.length).toBe(1);
+  });
+
+  it("Shift + Enter は送信ではなく改行になる", async () => {
+    const { store, editor } = await renderWithEnterToSend();
+
+    await act(async () => {
+      editor.commands.insertContent("first line");
+    });
+
+    await act(async () => {
+      pressKey(editor, "Enter", { shift: true });
+    });
+
+    expect(getParagraphTexts(editor)).toEqual(["first line", ""]);
+    expect(store.getState().session.history.length).toBe(0);
+  });
+
+  it("Mod + Enter も引き続き送信される", async () => {
+    const { ideMessenger, store, editor } = await renderWithEnterToSend();
+    const CONTENT = "Expected response";
+    const INPUT = "Mod enter still sends";
+
+    ideMessenger.chatResponse = [{ role: "assistant", content: CONTENT }];
+
+    await act(async () => {
+      editor.commands.insertContent(INPUT);
+    });
+
+    await act(async () => {
+      pressKey(editor, "Enter", { mod: true });
+    });
+
+    await getElementByText(CONTENT);
+
+    const userMessages = store
+      .getState()
+      .session.history.filter((entry) => entry.message.role === "user");
+    expect(userMessages.length).toBe(1);
   });
 });

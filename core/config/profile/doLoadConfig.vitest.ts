@@ -50,7 +50,7 @@ vi.mock("../markdown/loadCodebaseRules", () => ({
     getInstance: () => ({
       rules: [],
       errors: [],
-      waitForPendingRefresh: async () => {},
+      waitForPendingRefresh: vi.fn().mockResolvedValue(undefined),
     }),
   },
 }));
