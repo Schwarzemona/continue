@@ -2,6 +2,7 @@
 import type { ConfigHandler } from "core/config/ConfigHandler";
 import { applyCodeBlock } from "core/edit/lazy/applyCodeBlock";
 import { getUriPathBasename } from "core/util/uri";
+import * as URI from "uri-js";
 import * as vscode from "vscode";
 
 import type { ApplyToFilePayload, ILLM } from "core";
@@ -37,12 +38,25 @@ export class ApplyManager {
       await this.ensureFileOpen(filepath);
     }
 
-    const { activeTextEditor } = vscode.window;
+    const activeTextEditor = vscode.window.activeTextEditor;
     if (!activeTextEditor) {
-      void vscode.window.showErrorMessage(
-        "編集を適用先のアクティブなエディターがありません",
-      );
-      return;
+      const message =
+        "編集を適用できません: アクティブなエディターがありません";
+      void vscode.window.showErrorMessage(message);
+      // Throw so that the "applyToFile" request resolves with an error status,
+      // which lets the GUI mark the tool call as errored and release the
+      // serialized edit-tool lock instead of waiting forever.
+      throw new Error(message);
+    }
+    if (
+      filepath &&
+      !URI.equal(activeTextEditor.document.uri.toString(), filepath)
+    ) {
+      // If the target file failed to open/focus, applying to whatever editor
+      // happens to be active would corrupt an unrelated file, so abort.
+      const message = `編集を適用できません: 対象ファイル「${filepath}」を開けませんでした`;
+      void vscode.window.showErrorMessage(message);
+      throw new Error(message);
     }
 
     // Capture the original file content before applying changes
@@ -89,7 +103,6 @@ export class ApplyManager {
     const fileExists = await this.ide.fileExists(filepath);
     if (!fileExists) {
       await this.ide.writeFile(filepath, "");
-      await this.ide.openFile(filepath);
     }
     await this.ide.openFile(filepath);
   }
@@ -108,6 +121,13 @@ export class ApplyManager {
       builder.insert(new vscode.Position(0, 0), text);
     });
 
+    // In the agent tool flow there is no accept/reject step for an empty
+    // document, and other tools (e.g. terminal commands) read from disk, so
+    // persist the inserted content before reporting completion.
+    if (toolCallId) {
+      await editor.document.save();
+    }
+
     await this.webviewProtocol.request("updateApplyState", {
       streamId,
       status: "closed",
@@ -125,17 +145,17 @@ export class ApplyManager {
   ) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {
-      void vscode.window.showErrorMessage("設定が読み込まれていません");
-      return;
+      const message = "設定が読み込まれていないため、編集を適用できません";
+      void vscode.window.showErrorMessage(message);
+      throw new Error(message);
     }
 
     const llm =
       config.selectedModelByRole.apply ?? config.selectedModelByRole.chat;
     if (!llm) {
-      void vscode.window.showErrorMessage(
-        `rolesに"apply"または"chat"を持つモデルが設定内に見つかりません。`,
-      );
-      return;
+      const message = `rolesに"apply"または"chat"を持つモデルが設定内に見つかりません。`;
+      void vscode.window.showErrorMessage(message);
+      throw new Error(message);
     }
 
     const fileUri = editor.document.uri.toString();

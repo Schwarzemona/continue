@@ -93,7 +93,9 @@ export class VsCodeIdeUtils {
         range.end.character,
       ),
       suggestion,
-    );
+    ).catch((err) => {
+      console.error(`showSuggestionでファイルを開けませんでした: ${uri}`, err);
+    });
   }
 
   async openFile(uri: vscode.Uri, range?: vscode.Range) {

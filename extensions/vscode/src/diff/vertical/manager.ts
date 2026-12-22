@@ -229,23 +229,27 @@ export class VerticalDiffManager {
     // Get the current editor fileUri/range
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
-      return;
+      throw new Error(
+        "差分を適用できません: アクティブなエディターがありません",
+      );
     }
     const fileUri = editor.document.uri.toString();
-    const startLine = 0;
-    const endLine = editor.document.lineCount - 1;
 
     // Check for existing handlers in the same file the new one will be created in
     const existingHandler = this.getHandlerForFile(fileUri);
     if (existingHandler) {
       // Skip status update so this handler swap does not emit a premature
       // "closed" that would release the edit-tool lock before saving.
-      void existingHandler.clear(false, true);
+      // Await the clear so the previous diff is fully reverted before the
+      // range is measured and the new handler is created. (Previously the
+      // clear was not awaited and a blind 200 ms sleep tried to cover it.)
+      await existingHandler.clear(false, true);
     }
 
-    await new Promise((resolve) => {
-      setTimeout(resolve, 200);
-    });
+    // Measure the range only after any previous diff has been reverted, so
+    // that it covers the actual current document.
+    const startLine = 0;
+    const endLine = editor.document.lineCount - 1;
 
     // Create new handler with determined start/end
     const diffHandler = this.createVerticalDiffHandler(
@@ -269,8 +273,9 @@ export class VerticalDiffManager {
     );
 
     if (!diffHandler) {
-      console.warn("Issue occurred while creating new vertical diff handler");
-      return;
+      throw new Error(
+        `差分ハンドラを作成できませんでした: 対象ファイル「${fileUri}」がアクティブなエディターではなくなりました`,
+      );
     }
 
     if (editor.selection) {
@@ -318,7 +323,9 @@ export class VerticalDiffManager {
 
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
-      return;
+      throw new Error(
+        "差分を適用できません: アクティブなエディターがありません",
+      );
     }
 
     const fileUri = editor.document.uri.toString();
@@ -346,8 +353,9 @@ export class VerticalDiffManager {
     );
 
     if (!diffHandler) {
-      console.warn("Issue occurred while creating vertical diff handler");
-      return;
+      throw new Error(
+        `差分ハンドラを作成できませんでした: 対象ファイル「${fileUri}」がアクティブなエディターではなくなりました`,
+      );
     }
 
     await diffHandler.reapplyWithMyersDiff(myersDiffs);
@@ -396,7 +404,9 @@ export class VerticalDiffManager {
     const editor = vscode.window.activeTextEditor;
 
     if (!editor) {
-      return undefined;
+      throw new Error(
+        "編集を適用できません: アクティブなエディターがありません",
+      );
     }
 
     const fileUri = editor.document.uri.toString();
@@ -446,12 +456,11 @@ export class VerticalDiffManager {
       // Skip status update: this is a handler swap, not a completion. The
       // premature "closed" would release the serialized edit-tool lock before
       // saving and advance the agent turn too early.
+      // Awaiting the clear guarantees the document has settled before the new
+      // handler is created; the old 150 ms sleep after this point was
+      // redundant and only added latency.
       await existingHandler.clear(false, true);
     }
-
-    await new Promise((resolve) => {
-      setTimeout(resolve, 150);
-    });
 
     // Create new handler with determined start/end
     const diffHandler = this.createVerticalDiffHandler(
@@ -477,8 +486,9 @@ export class VerticalDiffManager {
     );
 
     if (!diffHandler) {
-      console.warn("Issue occurred while creating new vertical diff handler");
-      return undefined;
+      throw new Error(
+        `差分ハンドラを作成できませんでした: 対象ファイル「${fileUri}」がアクティブなエディターではなくなりました`,
+      );
     }
 
     let selectedRange = diffHandler.range;

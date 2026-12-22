@@ -29,10 +29,15 @@ export function getExtensionUri(): vscode.Uri {
 export function getViewColumnOfFile(
   uri: vscode.Uri,
 ): vscode.ViewColumn | undefined {
+  const uriString = uri.toString();
   for (const tabGroup of vscode.window.tabGroups.all) {
     for (const tab of tabGroup.tabs) {
-      const tabUri = (tab.input as { uri?: string }).uri;
-      if (tabUri && URI.equal(tabUri, uri.toString())) {
+      // Document tabs carry a vscode.Uri on `input.uri`; compare as URI strings.
+      // Guard: some tab types (e.g. webviews) have no uri, and in some VS
+      // Code versions input itself can be undefined, so guard both.
+      const input = tab.input as { uri?: vscode.Uri } | undefined;
+      const tabUri = input?.uri;
+      if (tabUri && URI.equal(tabUri.toString(), uriString)) {
         return tabGroup.viewColumn;
       }
     }
@@ -68,41 +73,40 @@ export function getRightViewColumn(): vscode.ViewColumn {
 
 let showTextDocumentInProcess = false;
 
-export function openEditorAndRevealRange(
+/**
+ * Opens the given file in an editor and reveals the given range.
+ *
+ * If opening or showing the document fails, the returned promise rejects so
+ * that callers (e.g. ApplyManager via "applyToFile") can surface the error
+ * instead of waiting forever for the file to open.
+ */
+export async function openEditorAndRevealRange(
   uri: vscode.Uri,
   range?: vscode.Range,
   viewColumn?: vscode.ViewColumn,
   preview?: boolean,
 ): Promise<vscode.TextEditor> {
-  return new Promise((resolve, _) => {
-    vscode.workspace.openTextDocument(uri).then(async (doc) => {
-      try {
-        // An error is thrown mysteriously if you open two documents in parallel, hence this
-        while (showTextDocumentInProcess) {
-          await new Promise((resolve) => {
-            setInterval(() => {
-              resolve(null);
-            }, 200);
-          });
-        }
-        showTextDocumentInProcess = true;
-        vscode.window
-          .showTextDocument(doc, {
-            viewColumn: getViewColumnOfFile(uri) || viewColumn,
-            preview,
-          })
-          .then((editor) => {
-            if (range) {
-              editor.revealRange(range);
-            }
-            resolve(editor);
-            showTextDocumentInProcess = false;
-          });
-      } catch (err) {
-        console.log(err);
-      }
+  const doc = await vscode.workspace.openTextDocument(uri);
+
+  // An error is thrown mysteriously if you open two documents in parallel, hence this
+  while (showTextDocumentInProcess) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  showTextDocumentInProcess = true;
+  try {
+    const editor = await vscode.window.showTextDocument(doc, {
+      viewColumn: getViewColumnOfFile(uri) || viewColumn,
+      preview,
     });
-  });
+    if (range) {
+      editor.revealRange(range);
+    }
+    return editor;
+  } finally {
+    // Always release the serialization flag, even on failure, so that
+    // subsequent file opens are not blocked forever.
+    showTextDocumentInProcess = false;
+  }
 }
 
 export function getUniqueId() {

@@ -199,7 +199,13 @@ export class QuickEdit {
             await vscode.commands.executeCommand("continue.rejectDiff", path);
             const newPrompt = quickPick.value;
             appendToHistory(newPrompt, this.context);
-            void this.handleUserPrompt(newPrompt, path);
+            void this.handleUserPrompt(newPrompt, path).catch(
+              (err: unknown) => {
+                void vscode.window.showErrorMessage(
+                  `編集に失敗しました: ${err instanceof Error ? err.message : String(err)}`,
+                );
+              },
+            );
           }
           break;
         default:

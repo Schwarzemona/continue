@@ -1640,6 +1640,7 @@ extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 extensions/vscode/scripts/install-node-module.js
 extensions/vscode/src/util/settingsKeys.ts
+extensions/vscode/src/util/vscode.vitest.ts
 FORK_CHANGES.md
 gui/.continueignore
 gui/eslint.config.mjs

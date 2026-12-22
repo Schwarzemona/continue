@@ -331,12 +331,16 @@ export class VerticalDiffHandler implements vscode.Disposable {
    * we have received all of the diff lines.
    */
   async reapplyWithMyersDiff(diffLines: DiffLine[]) {
-    // Diff is messed up without this delay.
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
     await this.ensureCurrentFileIsFocused();
 
+    // Deterministically flush any diff lines that were queued while the
+    // editor was inactive, instead of relying on a blind delay. (The old
+    // 100 ms sleep was added together with the reverse-order block removal
+    // below, which is what actually fixed the underlying bug.)
+    await this.queueDiffLine(undefined);
+
     // First, we reset the original diff by rejecting all pending diff blocks
+    // in reverse order so earlier block positions stay valid.
     const blocks = this.editorToVerticalDiffCodeLens.get(this.fileUri) ?? [];
     for (const block of blocks.reverse()) {
       await this.acceptRejectBlock(

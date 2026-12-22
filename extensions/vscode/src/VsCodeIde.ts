@@ -321,15 +321,17 @@ class VsCodeIde implements IDE {
       new vscode.Position(startLine, 0),
       new vscode.Position(endLine, 0),
     );
-    void openEditorAndRevealRange(vscode.Uri.parse(fileUri), range).then(
-      (editor) => {
+    void openEditorAndRevealRange(vscode.Uri.parse(fileUri), range)
+      .then((editor) => {
         // Select the lines
         editor.selection = new vscode.Selection(
           new vscode.Position(startLine, 0),
           new vscode.Position(endLine, 0),
         );
-      },
-    );
+      })
+      .catch((err) => {
+        console.error(`showLinesでファイルを開けませんでした: ${fileUri}`, err);
+      });
   }
 
   async runCommand(
