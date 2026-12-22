@@ -5,16 +5,22 @@ import Result from "./Result";
 
 interface ResultGroupProps {
   group: LLMResult[];
+  // 前のグループの最後の結果。グループ境界をまたぐ連続でもロールラベルの
+  // 抑制が途切れないようにするために渡す。
+  prevGroupItem?: LLMResult;
 }
 
-const ResultGroup = memo(function ResultGroup({ group }: ResultGroupProps) {
+const ResultGroup = memo(function ResultGroup({
+  group,
+  prevGroupItem,
+}: ResultGroupProps) {
   return (
     <>
       {group.map((result, i) => (
         <Result
           key={`${result.timestamp}-${i}`}
           result={result}
-          prevResult={group[i - 1]}
+          prevResult={i === 0 ? prevGroupItem : group[i - 1]}
         ></Result>
       ))}
     </>

@@ -1090,6 +1090,7 @@ core/tools/implementations/resolveFileUri.ts
 core/util/conversationCompaction.vitest.ts
 core/util/nameOrder.ts
 core/util/nameOrder.vitest.ts
+core/util/tts.vitest.ts
 core/vendor/modules/@huggingface/tokenizers/dist/tokenizers.cjs
 core/vendor/modules/@huggingface/tokenizers/LICENSE
 core/vendor/modules/@huggingface/tokenizers/package.json
@@ -1630,6 +1631,7 @@ extensions/vscode/src/util/settingsKeys.ts
 FORK_CHANGES.md
 gui/.continueignore
 gui/eslint.config.mjs
+gui/src/components/console/ResultGroup.test.tsx
 gui/src/components/console/Start.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts

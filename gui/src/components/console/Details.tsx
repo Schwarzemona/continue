@@ -137,7 +137,13 @@ export default function Details({ interaction }: DetailsProps) {
         {interaction.start ? <Start item={interaction.start}></Start> : ""}
         <div className="p-2 whitespace-pre-wrap">
           {interaction.results.map((group, i) => {
-            return <ResultGroup key={i} group={group}></ResultGroup>;
+            return (
+              <ResultGroup
+                key={i}
+                group={group}
+                prevGroupItem={interaction.results[i - 1]?.at(-1)}
+              ></ResultGroup>
+            );
           })}
         </div>
         {interaction.end ? <End item={interaction.end}></End> : ""}

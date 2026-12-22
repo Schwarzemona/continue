@@ -20,6 +20,11 @@ const ttsKillTimeout = 5000;
 export function sanitizeMessageForTTS(message: string): string {
   message = removeCodeBlocksAndTrim(message);
 
+  // completion は _formatChatMessage によりチャンクごとに "<assistant>" などの
+  // ロールマーカーが付与されて構築される。山括弧だけ除去するとロール語だけが残り、
+  // TTS がロールを何度も読み上げるため、マーカー自体を先に除去する。
+  message = message.replace(/<\/?(user|assistant|system|thinking|tool)>/g, " ");
+
   // Remove or replace problematic characters
   message = message
     .replace(/"/g, "")
