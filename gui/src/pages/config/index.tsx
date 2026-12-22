@@ -1,89 +1,104 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import React from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { DeprecationBanner } from "../../components/DeprecationBanner";
-import Alert from "../../components/gui/Alert";
-import { Divider } from "../../components/ui/Divider";
-import { TabGroup } from "../../components/ui/TabGroup";
+import { TabButton } from "../../components/ui/TabButton";
 import { useNavigationListener } from "../../hooks/useNavigationListener";
-import { bottomTabSections, getAllTabs, topTabSections } from "./configTabs";
-import { AccountDropdown } from "./features/account/AccountDropdown";
+import { getAllTabs } from "./configTabs";
 
+/**
+ * 設定パネル。会話欄の右側の枠内に表示するため、
+ * 上部にカテゴリの横並びタブ、その下にコンテンツを縦スクロールで配置する。
+ * 閉じるボタンは持たず、開いているカテゴリタブの再押下で閉じる。
+ */
 function ConfigPage() {
   useNavigationListener();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "settings";
 
-  const allTabs = getAllTabs();
+  // パネル内では閉じるボタンを持たないため「戻る」タブは使わない
+  const tabs = getAllTabs().filter((tab) => tab.id !== "back");
+  const activeTabOption = tabs.find((tab) => tab.id === activeTab);
+
+  const contentRef = useRef<HTMLDivElement>(null);
+  // カテゴリごとの本文スクロール位置(セッション中保持)
+  const scrollPositionsRef = useRef<Record<string, number>>({});
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  // スクロール発生時に現在のカテゴリの位置を記録する。
+  // タブ切替直後に読むと新しい本文の高さで clamp されるためここで確保する
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) {
+      return;
+    }
+    const handleScroll = () => {
+      scrollPositionsRef.current[activeTabRef.current] = el.scrollTop;
+    };
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  // カテゴリが変わったら、そのカテゴリで最後に見ていた位置へ戻す
+  // (未訪問なら先頭。スクロール容器はカテゴリ間で共通のため放置すると引き継がれる)
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) {
+      return;
+    }
+    el.scrollTop = scrollPositionsRef.current[activeTab] ?? 0;
+  }, [activeTab]);
 
   const handleTabClick = (tabId: string) => {
-    if (tabId === "back") {
+    if (tabId === activeTab) {
+      // 開いているカテゴリを再押下 → パネルを閉じる
       void navigate("/");
-    } else {
-      void navigate(`/config?tab=${tabId}`);
+      return;
     }
+    void navigate(`/config?tab=${tabId}`);
   };
 
   return (
-    <div className="flex h-full flex-row overflow-hidden">
-      {/* Vertical Sidebar - full height */}
-      <div className="bg-vsc-background flex w-12 shrink-0 flex-col border-0 md:w-40">
-        <div className="border-r-border flex flex-1 flex-col overflow-y-auto border-t-0 border-r-2 border-b-0 border-l-0 border-solid p-2">
-          {topTabSections.map((section) => (
-            <React.Fragment key={section.id}>
-              <TabGroup
-                tabs={section.tabs}
-                activeTab={activeTab}
-                onTabClick={handleTabClick}
-                showTopDivider={section.showTopDivider}
-                showBottomDivider={section.showBottomDivider}
-                className={section.className}
-              />
-            </React.Fragment>
-          ))}
-
-          <div className="flex-1" />
-
-          {bottomTabSections.map((section) => (
-            <TabGroup
-              key={section.id}
-              tabs={section.tabs}
-              activeTab={activeTab}
-              onTabClick={handleTabClick}
-              showTopDivider={section.showTopDivider}
-              showBottomDivider={section.showBottomDivider}
-              className={section.className}
-            />
-          ))}
-
-          <Divider />
-
-          <AccountDropdown />
-        </div>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      {/* ヘッダー: 現在のカテゴリ名 */}
+      <div className="border-vsc-input-border flex shrink-0 items-center gap-2 border-0 border-b border-solid px-3 py-2">
+        <span className="truncate font-medium" data-testid="config-panel-title">
+          {activeTabOption?.label ?? "設定"}
+        </span>
       </div>
 
-      {/* Main content area */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {/* Alert for small screens (sm and below) */}
-        <div className="block px-4 py-4 sm:hidden">
-          <Alert type="warning" className="max-w-md">
-            <div className="flex flex-col">
-              <div className="font-medium">画面幅が狭すぎます</div>
-              <div className="text-description mt-1">
-                設定を表示するには、左右の境界線をドラッグしてサイドバーを広げてください
-              </div>
-            </div>
-          </Alert>
-        </div>
-
-        {/* Tab Content for larger screens (md and above) */}
-        <div className="thin-scrollbar relative hidden flex-1 overflow-y-auto sm:block">
-          <DeprecationBanner dismissable={true} />
-          <div className="space-y-6 px-4 py-4">
-            {allTabs.find((tab) => tab.id === activeTab)?.component}
+      {/* カテゴリタブ: 横並び・折り返し。再押下で閉じる */}
+      <nav
+        aria-label="設定のカテゴリ"
+        className="no-scrollbar flex shrink-0 flex-row flex-wrap items-center gap-1 px-2 py-2"
+      >
+        {tabs.map((tab) => (
+          <div key={tab.id} className="shrink-0">
+            <TabButton
+              tabId={tab.id}
+              label={tab.label}
+              icon={tab.icon}
+              isActive={activeTab === tab.id}
+              onClick={() => {
+                handleTabClick(tab.id);
+              }}
+            />
           </div>
-        </div>
+        ))}
+      </nav>
+
+      {/* コンテンツ */}
+      <div
+        ref={contentRef}
+        data-testid="config-panel-content"
+        className="thin-scrollbar relative min-h-0 flex-1 overflow-y-auto"
+      >
+        <DeprecationBanner dismissable={true} />
+        <div className="space-y-6 px-4 py-4">{activeTabOption?.component}</div>
       </div>
     </div>
   );

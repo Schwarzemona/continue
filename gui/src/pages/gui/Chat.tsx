@@ -18,7 +18,6 @@ import {
 } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { useStore } from "react-redux";
-import { useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { Button, lightGray, vscBackground } from "../../components";
 import { FatalErrorIndicator } from "../../components/config/FatalErrorNotice";
@@ -52,7 +51,6 @@ import { streamEditThunk } from "../../redux/thunks/edit";
 import { loadLastSession } from "../../redux/thunks/session";
 import { streamResponseThunk } from "../../redux/thunks/streamResponse";
 import { isMetaEquivalentKeyPressed } from "../../util";
-import { ROUTES } from "../../util/navigation";
 import { EmptyChatBody } from "./EmptyChatBody";
 import { ExploreDialogWatcher } from "./ExploreDialogWatcher";
 import { estimateHistoryItemSize } from "./historyItemSize";
@@ -118,10 +116,8 @@ export function Chat() {
     (store) => store.config.config.ui?.showSessionTabs,
   );
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
-  const location = useLocation();
-  const isVisible =
-    location.pathname === ROUTES.HOME ||
-    location.pathname === ROUTES.HOME_INDEX;
+  // Chat は会話欄として常に描画される(設定は右側パネルとして会話欄と併存するため、
+  // ルートによる表示/非表示の判定は行わない)
   const [stepsOpen] = useState<(boolean | undefined)[]>([]);
   const mainTextInputRef = useRef<HTMLInputElement>(null);
   const stepsDivRef = useRef<HTMLDivElement>(null);
@@ -178,7 +174,6 @@ export function Chat() {
   // 超えた時点から末尾追従へ切り替える。
   // DOM の scrollTop 書き換えは幽霊高さへ過剰追従して揺れの原因になるため使わない。
   useLayoutEffect(() => {
-    if (!isVisible) return;
     const el = stepsDivRef.current;
     if (!el || historyLength === 0) return;
     if (userHasScrolled) return;
@@ -532,51 +527,50 @@ export function Chat() {
         {highlights}
         <div
           style={{
-            height: isVisible ? virtualizer.getTotalSize() : 0,
+            height: virtualizer.getTotalSize(),
             width: "100%",
             position: "relative",
           }}
         >
-          {isVisible &&
-            (virtualizer.getVirtualItems().length > 0
-              ? virtualizer.getVirtualItems().map((v) => ({
-                  index: v.index,
-                  style: {
-                    position: "absolute" as const,
-                    top: v.start,
-                    left: 0,
-                    width: "100%",
-                  },
-                  measureRef: virtualizer.measureElement,
-                }))
-              : history.map((_, i) => ({
-                  index: i,
-                  style: { position: "relative" as const, width: "100%" },
-                  measureRef: undefined,
-                }))
-            ).map((virtualItem) => {
-              const item = history[virtualItem.index];
-              return (
-                <div
-                  key={item.message.id}
-                  data-index={virtualItem.index}
-                  ref={virtualItem.measureRef}
-                  style={virtualItem.style}
+          {(virtualizer.getVirtualItems().length > 0
+            ? virtualizer.getVirtualItems().map((v) => ({
+                index: v.index,
+                style: {
+                  position: "absolute" as const,
+                  top: v.start,
+                  left: 0,
+                  width: "100%",
+                },
+                measureRef: virtualizer.measureElement,
+              }))
+            : history.map((_, i) => ({
+                index: i,
+                style: { position: "relative" as const, width: "100%" },
+                measureRef: undefined,
+              }))
+          ).map((virtualItem) => {
+            const item = history[virtualItem.index];
+            return (
+              <div
+                key={item.message.id}
+                data-index={virtualItem.index}
+                ref={virtualItem.measureRef}
+                style={virtualItem.style}
+              >
+                <ErrorBoundary
+                  FallbackComponent={fallbackRender}
+                  onReset={() => {
+                    dispatch(newSession());
+                  }}
                 >
-                  <ErrorBoundary
-                    FallbackComponent={fallbackRender}
-                    onReset={() => {
-                      dispatch(newSession());
-                    }}
-                  >
-                    {renderChatHistoryItem(item, virtualItem.index)}
-                  </ErrorBoundary>
-                  {virtualItem.index === historyLength - 1 && (
-                    <InlineErrorMessage />
-                  )}
-                </div>
-              );
-            })}
+                  {renderChatHistoryItem(item, virtualItem.index)}
+                </ErrorBoundary>
+                {virtualItem.index === historyLength - 1 && (
+                  <InlineErrorMessage />
+                )}
+              </div>
+            );
+          })}
         </div>
       </StepsDiv>
       <div className={"relative shrink-0"}>

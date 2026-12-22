@@ -28,3 +28,17 @@ export const CONFIG_ROUTES = {
   SETTINGS: buildConfigRoute("settings"),
   HELP: buildConfigRoute("help"),
 } as const;
+
+/**
+ * 会話欄(Chat)が描画されているパス。
+ * 設定は会話欄の右側パネルとして併存するため /config も含む。
+ * 会話関連のメッセージで設定パネルを閉じないための判定に使う。
+ */
+export const CHAT_VISIBLE_PATHS: ReadonlySet<string> = new Set([
+  ROUTES.HOME,
+  ROUTES.HOME_INDEX,
+  ROUTES.CONFIG,
+]);
+
+export const isChatVisiblePath = (pathname: string): boolean =>
+  CHAT_VISIBLE_PATHS.has(pathname);

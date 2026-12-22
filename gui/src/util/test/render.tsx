@@ -2,9 +2,8 @@
 import type { RenderOptions, RenderResult } from "@testing-library/react";
 import { act, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { PropsWithChildren } from "react";
+import type { ComponentProps, PropsWithChildren } from "react";
 import { Provider } from "react-redux";
-import type { RouterProps } from "react-router-dom";
 import { MemoryRouter } from "react-router-dom";
 import { MainEditorProvider } from "../../components/mainInput/TipTapEditor/MainEditorProvider";
 import { AuthProvider } from "../../context/Auth";
@@ -18,7 +17,7 @@ import { setupStore } from "../../redux/store";
 // as allows the user to specify other things such as initialState, store.
 type ExtendedRenderOptions = Omit<RenderOptions, "queries"> & {
   store?: ReturnType<typeof setupStore>;
-  routerProps?: RouterProps;
+  routerProps?: ComponentProps<typeof MemoryRouter>;
   mockIdeMessenger?: MockIdeMessenger;
 };
 

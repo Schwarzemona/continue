@@ -83,6 +83,14 @@ function hideGUI() {
   }
 }
 
+function openOrToggleConfigPage(sidebar: ContinueGUIWebviewViewProvider) {
+  // 設定は会話欄右側のパネルとして表示するため、同じコマンドで開閉を切り替える
+  void sidebar.webviewProtocol?.request("navigateTo", {
+    path: "/config",
+    toggle: true,
+  });
+}
+
 function waitForSidebarReady(
   sidebar: ContinueGUIWebviewViewProvider,
   timeout: number,
@@ -441,7 +449,7 @@ const getCommandsMap: (
       void sidebar.webviewProtocol.request("applyCodeFromChat", undefined);
     },
     "continue.openConfigPage": () => {
-      vscode.commands.executeCommand("continue.navigateTo", "/config", false);
+      openOrToggleConfigPage(sidebar);
     },
     "continue.selectFilesAsContext": async (
       firstUri: vscode.Uri,

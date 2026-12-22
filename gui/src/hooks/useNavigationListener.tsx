@@ -2,7 +2,7 @@
 import type { ToWebviewProtocol } from "core/protocol";
 import { useLocation, useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import { ROUTES } from "../util/navigation";
+import { isChatVisiblePath } from "../util/navigation";
 import { useWebviewListener } from "./useWebviewListener";
 
 const openGUITypes: (keyof ToWebviewProtocol)[] = [
@@ -12,8 +12,6 @@ const openGUITypes: (keyof ToWebviewProtocol)[] = [
   "newSession",
 ];
 
-const CHAT_PATHS = new Set([ROUTES.HOME, ROUTES.HOME_INDEX]);
-
 export const useNavigationListener = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,8 +20,8 @@ export const useNavigationListener = () => {
     useWebviewListener(
       messageType,
       async (data) => {
-        // 既にチャットページにいる場合は遷移不要（keep-aliveで常にマウントされているため）
-        if (CHAT_PATHS.has(location.pathname)) {
+        // 既に会話欄(設定パネル併存を含む)が表示されている場合は遷移不要
+        if (isChatVisiblePath(location.pathname)) {
           return;
         }
         void navigate("/");

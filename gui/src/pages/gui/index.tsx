@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useState } from "react";
 import { History } from "../../components/History";
+import { PanelSide, usePanelResize } from "../../hooks/usePanelResize";
 import { Chat } from "./Chat";
 import {
   clampSidebarWidth,
@@ -10,35 +10,18 @@ import {
 
 export default function GUI() {
   const { isOpen, width } = useHistorySidebarState();
-  const [dragWidth, setDragWidth] = useState<number | null>(null);
-
-  const startResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startX = e.clientX;
-    const startWidth = width;
-    let currentWidth = startWidth;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      currentWidth = clampSidebarWidth(startWidth + moveEvent.clientX - startX);
-      setDragWidth(currentWidth);
-    };
-    const onMouseUp = () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
-      document.body.style.cursor = "";
-      setDragWidth(null);
-      setHistorySidebarWidth(currentWidth);
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
-    document.body.style.cursor = "col-resize";
-  };
+  const { dragWidth, startResize } = usePanelResize({
+    side: PanelSide.Left,
+    width,
+    clamp: clampSidebarWidth,
+    commit: setHistorySidebarWidth,
+  });
 
   // flex-1: 会話が短いときもチャット欄全体がビューポート高さを埋め、
   // 入力欄が常に画面下部に固定される（コンテンツは Chat 側で下寄せ）
+  // w-full: 右側の設定パネル分の幅を差し引いた領域を埋める
   return (
-    <div className="flex min-h-0 w-screen flex-1 flex-row overflow-x-hidden">
+    <div className="flex min-h-0 w-full flex-1 flex-row overflow-x-hidden">
       {isOpen && (
         <>
           <aside

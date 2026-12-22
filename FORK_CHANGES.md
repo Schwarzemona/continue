@@ -1633,6 +1633,7 @@ gui/.continueignore
 gui/eslint.config.mjs
 gui/src/components/console/ResultGroup.test.tsx
 gui/src/components/console/Start.test.tsx
+gui/src/components/Layout.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.ts
@@ -1642,10 +1643,16 @@ gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
+gui/src/hooks/useConfigNavigation.ts
+gui/src/hooks/useNavigationListener.test.tsx
+gui/src/hooks/usePanelResize.ts
 gui/src/hooks/useThrottledValue.test.ts
 gui/src/hooks/useThrottledValue.ts
 gui/src/pages/ChatConfigKeepAlive.tsx
+gui/src/pages/config/configPanel.test.tsx
+gui/src/pages/config/configPanelState.ts
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
+gui/src/pages/gui/chat-tests/ChatConfigPanel.test.tsx
 gui/src/pages/gui/historyItemSize.test.ts
 gui/src/pages/gui/historyItemSize.ts
 gui/src/pages/gui/historySidebar.ts

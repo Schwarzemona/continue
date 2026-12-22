@@ -18,6 +18,7 @@ interface LocalStorageTypes {
   hasDismissedDeprecationBanner: boolean;
   historySidebarOpen: boolean;
   historySidebarWidth: number;
+  configPanelWidth: number;
 }
 
 export enum LocalStorageKey {

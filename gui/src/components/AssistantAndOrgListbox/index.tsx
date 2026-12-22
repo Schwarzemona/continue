@@ -5,14 +5,13 @@ import {
   PlusIcon,
 } from "@heroicons/react/24/outline";
 import { useContext, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/Auth";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
+import { useConfigNavigation } from "../../hooks/useConfigNavigation";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setSelectedProfile } from "../../redux/slices/profilesSlice";
 import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
 import { cn } from "../../util/cn";
-import { CONFIG_ROUTES } from "../../util/navigation";
 import { Button } from "../ui/Button";
 import { Listbox, ListboxOptions } from "../ui/Listbox";
 import { Transition } from "../ui/Transition";
@@ -28,7 +27,7 @@ export function AssistantAndOrgListbox({
   variant = "sidebar",
 }: AssistantAndOrgListboxProps) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const { toggleConfig } = useConfigNavigation();
   const listboxRef = useRef<HTMLDivElement>(null);
   const ideMessenger = useContext(IdeMessengerContext);
   const { profiles, selectedProfile, refreshProfiles } = useAuth();
@@ -47,7 +46,7 @@ export function AssistantAndOrgListbox({
   }
 
   function onConfigsConfig() {
-    void navigate(CONFIG_ROUTES.CONFIGS);
+    toggleConfig("configs");
     close();
   }
 

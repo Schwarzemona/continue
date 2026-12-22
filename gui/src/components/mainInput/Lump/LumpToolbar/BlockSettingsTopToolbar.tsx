@@ -6,7 +6,6 @@ import {
   WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
 import { useContext } from "react";
-import { useNavigate } from "react-router-dom";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
@@ -18,13 +17,13 @@ import { ToolTip } from "../../../gui/Tooltip";
 import HoverItem from "../../InputToolbar/HoverItem";
 
 import { useAuth } from "../../../../context/Auth";
-import { CONFIG_ROUTES } from "../../../../util/navigation";
+import { useConfigNavigation } from "../../../../hooks/useConfigNavigation";
 import { AssistantAndOrgListbox } from "../../../AssistantAndOrgListbox";
 
 export function BlockSettingsTopToolbar() {
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { selectedProfile } = useAuth();
+  const { toggleConfig } = useConfigNavigation();
 
   const configError = useAppSelector((store) => store.config.configError);
   const ideMessenger = useContext(IdeMessengerContext);
@@ -45,7 +44,7 @@ export function BlockSettingsTopToolbar() {
         id: selectedProfile.id,
       });
     }
-    void navigate(CONFIG_ROUTES.RULES);
+    toggleConfig("rules");
   };
 
   const handleToolsClick = () => {
@@ -55,7 +54,7 @@ export function BlockSettingsTopToolbar() {
         id: selectedProfile.id,
       });
     }
-    void navigate(CONFIG_ROUTES.TOOLS);
+    toggleConfig("tools");
   };
 
   const handleModelsClick = () => {
@@ -65,7 +64,7 @@ export function BlockSettingsTopToolbar() {
         id: selectedProfile.id,
       });
     }
-    void navigate(CONFIG_ROUTES.MODELS);
+    toggleConfig("models");
   };
 
   return (
@@ -77,12 +76,12 @@ export function BlockSettingsTopToolbar() {
               role="button"
               tabIndex={0}
               onClick={() => {
-                void navigate(CONFIG_ROUTES.CONFIGS);
+                toggleConfig("configs");
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  void navigate(CONFIG_ROUTES.CONFIGS);
+                  toggleConfig("configs");
                 }
               }}
               data-testid="block-settings-toolbar-icon-error"

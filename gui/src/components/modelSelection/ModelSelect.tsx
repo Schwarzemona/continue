@@ -7,14 +7,13 @@ import {
   PlusIcon,
 } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/Auth";
 import { AddModelForm } from "../../forms/AddModelForm";
+import { useConfigNavigation } from "../../hooks/useConfigNavigation";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
 import { updateSelectedModelByRole } from "../../redux/thunks/updateSelectedModelByRole";
 import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
-import { CONFIG_ROUTES } from "../../util/navigation";
 import { Button } from "../ui/Button";
 import { Divider } from "../ui/Divider";
 import {
@@ -68,7 +67,7 @@ function ModelOption({
   showMissingApiKeyMsg,
   isSelected,
 }: ModelOptionProps) {
-  const navigate = useNavigate();
+  const { toggleConfig } = useConfigNavigation();
 
   function handleOptionClick(e: React.MouseEvent) {
     if (showMissingApiKeyMsg) {
@@ -79,7 +78,7 @@ function ModelOption({
 
   function handleConfigureClick(e: React.MouseEvent) {
     e.stopPropagation();
-    void navigate(CONFIG_ROUTES.MODELS);
+    toggleConfig("models");
   }
   const tinyFont = useFontSize(-2);
 
@@ -123,7 +122,7 @@ function ModelOption({
 
 function ModelSelect() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const { toggleConfig } = useConfigNavigation();
 
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
   const config = useAppSelector((state) => state.config.config);
@@ -231,7 +230,7 @@ function ModelSelect() {
 
     closeDropDown(buttonRef.current);
 
-    void navigate(CONFIG_ROUTES.MODELS);
+    toggleConfig("models");
   }
 
   const hasNoModels = allModels?.length === 0;

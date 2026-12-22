@@ -14,7 +14,11 @@ import { setShowDialog } from "../redux/slices/uiSlice";
 import { enterEdit, exitEdit } from "../redux/thunks/edit";
 import { saveCurrentSession } from "../redux/thunks/session";
 import { fontSize, isMetaEquivalentKeyPressed } from "../util";
-import { ROUTES } from "../util/navigation";
+import {
+  buildConfigRoute,
+  isChatVisiblePath,
+  ROUTES,
+} from "../util/navigation";
 import { FatalErrorIndicator } from "./config/FatalErrorNotice";
 import TextDialog from "./dialogs";
 import { useMainEditor } from "./mainInput/TipTapEditor/MainEditorProvider";
@@ -29,6 +33,9 @@ const LayoutTopDiv = styled(CustomScrollbarDiv)`
 
 const GridDiv = styled.div`
   display: grid;
+  /* 暗黙カラムは max-content で広がり、右側のパネルがウィンドウ外へ
+     押し出されるため minmax(0, 1fr) で幅をコンテナ内に固定する */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   height: 100vh;
   overflow-x: visible;
@@ -49,11 +56,16 @@ const Layout = () => {
   const isHome =
     location.pathname === ROUTES.HOME ||
     location.pathname === ROUTES.HOME_INDEX;
+  // 会話欄が描画されているか(設定パネルを開いていても true)。
+  // 会話欄が生きているのに HOME へ遷移すると、設定パネルが閉じてしまう
+  const isChatVisible = isChatVisiblePath(location.pathname);
 
   useWebviewListener(
     "newSession",
     async () => {
-      void navigate(ROUTES.HOME);
+      if (!isChatVisible) {
+        void navigate(ROUTES.HOME);
+      }
       if (isInEdit) {
         await dispatch(exitEdit({}));
       } else {
@@ -65,7 +77,7 @@ const Layout = () => {
         );
       }
     },
-    [isInEdit],
+    [isInEdit, isChatVisible],
   );
 
   useWebviewListener(
@@ -73,8 +85,9 @@ const Layout = () => {
     async () => {
       return false;
     },
-    [isHome],
-    isHome,
+    [isChatVisible],
+    // 会話欄が生きているなら、実際の入力欄の状態を返す側任せる
+    isChatVisible,
   );
 
   useWebviewListener(
@@ -96,14 +109,17 @@ const Layout = () => {
         );
       }
     },
-    [isHome, isInEdit],
-    isHome,
+    [isChatVisible, isInEdit],
+    // 会話欄が生きているなら、新しいセッション開始とフォーカスは
+    // 入力欄側のリスナーが処理するためここでは処理しない
+    isChatVisible,
   );
 
   useWebviewListener(
     "addModel",
     async () => {
-      void navigate("/models");
+      // /models はルートとして存在しないため、設定パネルのモデルタブへ遷移する
+      void navigate(buildConfigRoute("models"));
     },
     [navigate],
   );
@@ -200,6 +216,7 @@ const Layout = () => {
               scrollbarGutter: "stable both-edges",
               minHeight: "100%",
               display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr)",
               gridTemplateRows: "1fr auto",
             }}
           >
