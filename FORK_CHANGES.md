@@ -1654,6 +1654,7 @@ gui/src/pages/config/configPanel.test.tsx
 gui/src/pages/config/configPanelState.ts
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
 gui/src/pages/gui/chat-tests/ChatConfigPanel.test.tsx
+gui/src/pages/gui/chat-tests/ChatInputKeyboard.test.tsx
 gui/src/pages/gui/historyItemSize.test.ts
 gui/src/pages/gui/historyItemSize.ts
 gui/src/pages/gui/historySidebar.ts

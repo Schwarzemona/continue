@@ -18,7 +18,7 @@ import { selectSelectedChatModel } from "../../redux/slices/configSlice";
 import { setHasReasoningEnabled } from "../../redux/slices/sessionSlice";
 import { setReasoningSetting } from "../../redux/slices/uiSlice";
 import { exitEdit } from "../../redux/thunks/edit";
-import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
+import { getMetaKeyLabel } from "../../util";
 import { ToolTip } from "../gui/Tooltip";
 import ModelSelect from "../modelSelection/ModelSelect";
 import { ModeSelect } from "../ModeSelect/ModeSelect";
@@ -42,7 +42,6 @@ interface InputToolbarProps {
   onClick?: () => void;
   onImageFileSelected?: (file: File) => void;
   hidden?: boolean;
-  activeKey: string | null;
   toolbarOptions?: ToolbarOptions;
   disabled?: boolean;
   isMainInput?: boolean;
@@ -122,7 +121,7 @@ function InputToolbar(props: InputToolbarProps) {
                     <HoverItem className="">
                       <PhotoIcon
                         className="text-success h-4 w-4 hover:brightness-125"
-                        onClick={(e) => {
+                        onClick={() => {
                           fileInputRef.current?.click();
                         }}
                       />
@@ -174,39 +173,13 @@ function InputToolbar(props: InputToolbarProps) {
           }}
         >
           {!isInEdit && <ContextStatus />}
-          {!props.toolbarOptions?.hideUseCodebase && !isInEdit && (
-            <div className="hidden transition-colors duration-200 hover:underline md:flex">
-              <HoverItem
-                className={
-                  props.activeKey === "Meta" ||
-                  props.activeKey === "Control" ||
-                  props.activeKey === "Alt"
-                    ? "underline"
-                    : ""
-                }
-                onClick={(e) =>
-                  props.onEnter?.({
-                    useCodebase: false,
-                    noContext: !useActiveFile,
-                  })
-                }
-              >
-                <ToolTip
-                  place="top-end"
-                  content={`${
-                    useActiveFile
-                      ? "アクティブファイルなしで送信"
-                      : "アクティブなファイルも送信"
-                  } (${getMetaKeyLabel()} + ⏎)`}
-                >
-                  <span>
-                    {getMetaKeyLabel()} + ⏎{" "}
-                    {useActiveFile
-                      ? "アクティブファイルなし"
-                      : "アクティブファイル送信"}
-                  </span>
-                </ToolTip>
-              </HoverItem>
+          {!isInEdit && (
+            <div className="hidden md:flex">
+              <ToolTip place="top-end" content="改行">
+                <span data-testid="input-newline-hint">
+                  <i>⏎</i> 改行
+                </span>
+              </ToolTip>
             </div>
           )}
           {isInEdit && (
@@ -222,32 +195,28 @@ function InputToolbar(props: InputToolbarProps) {
               </span>
             </HoverItem>
           )}
-          <ToolTip place="top" content="送信(⏎)">
+          <ToolTip place="top" content={`送信(${getMetaKeyLabel()} + ⏎)`}>
             <Button
               variant={props.isMainInput ? "primary" : "secondary"}
               data-testid="submit-input-button"
-              onClick={(e) => {
+              onClick={() => {
                 if (props.onEnter) {
+                  // Mod + Enter と同じく、アクティブファイルの設定どおりに送信する
                   props.onEnter({
                     useCodebase: false,
-                    noContext: useActiveFile
-                      ? isMetaEquivalentKeyPressed(
-                          e as unknown as KeyboardEvent,
-                        ) || e.altKey
-                      : !(
-                          isMetaEquivalentKeyPressed(
-                            e as unknown as KeyboardEvent,
-                          ) || e.altKey
-                        ),
+                    noContext: !useActiveFile,
                   });
                 }
               }}
               disabled={isEnterDisabled}
             >
               <span className="hidden md:inline">
-                ⏎ {props.toolbarOptions?.enterText ?? "Enter"}
+                {getMetaKeyLabel()} + ⏎{" "}
+                {props.toolbarOptions?.enterText ?? "送信"}
               </span>
-              <span className="md:hidden">⏎</span>
+              <span className="md:hidden">
+                {props.toolbarOptions?.enterText ?? "送信"}
+              </span>
             </Button>
           </ToolTip>
         </div>
@@ -274,6 +243,5 @@ export default memo(
     prev.hidden === next.hidden &&
     prev.disabled === next.disabled &&
     prev.isMainInput === next.isMainInput &&
-    prev.activeKey === next.activeKey &&
     shallowToolbarOptionsEqual(prev.toolbarOptions, next.toolbarOptions),
 );

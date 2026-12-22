@@ -178,7 +178,7 @@ export function createEditorConfig(options: {
                         void handleImageFile(ideMessenger, file).then(
                           (resp) => {
                             if (!resp) return;
-                            const [img, dataUrl] = resp;
+                            const [, dataUrl] = resp;
                             const { schema } = view.state;
                             const node = schema.nodes.image.create({
                               src: dataUrl,
@@ -236,7 +236,23 @@ export function createEditorConfig(options: {
       Paragraph.extend({
         addKeyboardShortcuts() {
           return {
+            // 単独の Enter は改行（送信は行わない）
             Enter: () => {
+              if (inDropdownRef.current) {
+                // @ / の候補選択中は候補確定のために Enter をエディタへ渡さない
+                return false;
+              }
+
+              return this.editor.commands.first(({ commands }) => [
+                () => commands.newlineInCode(),
+                () => commands.createParagraphNear(),
+                () => commands.liftEmptyBlock(),
+                () => commands.splitBlock(),
+              ]);
+            },
+
+            // 送信（アクティブファイルの設定どおりに同封する）
+            "Mod-Enter": () => {
               if (inDropdownRef.current) {
                 return false;
               }
@@ -244,22 +260,6 @@ export function createEditorConfig(options: {
               onEnter({
                 useCodebase: false,
                 noContext: !useActiveFile,
-              });
-              return true;
-            },
-
-            "Mod-Enter": () => {
-              onEnter({
-                useCodebase: false,
-                noContext: !!useActiveFile,
-              });
-
-              return true;
-            },
-            "Alt-Enter": () => {
-              onEnter({
-                useCodebase: false,
-                noContext: !!useActiveFile,
               });
 
               return true;

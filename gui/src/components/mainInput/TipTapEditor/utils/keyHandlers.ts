@@ -1,17 +1,14 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { Editor } from "@tiptap/react";
 import type { KeyboardEvent } from "react";
-import { useRef } from "react";
 import { isMetaEquivalentKeyPressed } from "../../../../util";
 import { handleVSCMetaKeyIssues } from "../../util/handleMetaKeyIssues";
 
 export function useEditorEventHandlers(options: {
   editor: Editor | null;
   editorFocusedRef: React.MutableRefObject<boolean | undefined>;
-  setActiveKey: (key: string | null) => void;
 }) {
-  const { editor, editorFocusedRef, setActiveKey } = options;
-  const metaActiveRef = useRef(false);
+  const { editor, editorFocusedRef } = options;
 
   /**
    * This handles various issues with meta key actions
@@ -32,21 +29,8 @@ export function useEditorEventHandlers(options: {
 
     if (!editorFocusedRef?.current || !isMetaEquivalentKeyPressed(e)) return;
 
-    // Only set activeKey for Meta/Control/Alt to drive toolbar highlighting
-    if (e.key === "Meta" || e.key === "Control" || e.key === "Alt") {
-      setActiveKey(e.key);
-      metaActiveRef.current = true;
-    }
-
     await handleVSCMetaKeyIssues(e, editor);
   };
 
-  const handleKeyUp = () => {
-    if (metaActiveRef.current) {
-      setActiveKey(null);
-      metaActiveRef.current = false;
-    }
-  };
-
-  return { handleKeyDown, handleKeyUp };
+  return { handleKeyDown };
 }

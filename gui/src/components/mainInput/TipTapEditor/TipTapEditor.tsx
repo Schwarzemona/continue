@@ -149,8 +149,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
 
   const [showDragOverMsg, setShowDragOverMsg] = useState(false);
 
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-
   const insertCharacterWithWhitespace = useCallback(
     (char: string) => {
       if (!editor) {
@@ -168,11 +166,10 @@ function TipTapEditorInner(props: TipTapEditorProps) {
     [editor],
   );
 
-  const { handleKeyUp, handleKeyDown } = useEditorEventHandlers({
+  const { handleKeyDown } = useEditorEventHandlers({
     editor,
 
     editorFocusedRef,
-    setActiveKey,
   });
 
   const blurTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -215,7 +212,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
       onKeyDown={(e) => {
         void handleKeyDown(e);
       }}
-      onKeyUp={handleKeyUp}
       className={
         !props.isMainInput && shouldHideToolbar
           ? "cursor-pointer"
@@ -283,7 +279,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         <InputToolbar
           isMainInput={props.isMainInput}
           toolbarOptions={props.toolbarOptions}
-          activeKey={activeKey}
           hidden={shouldHideToolbar && !props.isMainInput}
           onAddContextItem={() => {
             insertCharacterWithWhitespace("@");
