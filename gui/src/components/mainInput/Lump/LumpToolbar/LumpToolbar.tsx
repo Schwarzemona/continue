@@ -6,6 +6,7 @@ import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
   selectFirstPendingToolCall,
+  selectPendingManualApplyStates,
   selectPendingToolCalls,
   selectToolCallsByStatus,
 } from "../../../../redux/selectors/selectToolCalls";
@@ -59,9 +60,9 @@ export function LumpToolbar() {
   const applyStates = useAppSelector(
     (state) => state.session.codeBlockApplyStates.states,
   );
-  const pendingApplyStates = applyStates.filter(
-    (state) => state.status === "done",
-  );
+  // 自動承認ポリシーの適用(done→closed 往復中)はツールバーに承認/却下を
+  // 表示しない。selectPendingManualApplyStates が手動承認待ちだけを返す。
+  const pendingApplyStates = useAppSelector(selectPendingManualApplyStates);
   const isApplying = applyStates.some((state) => state.status === "streaming");
   const editor = useMainEditor();
 

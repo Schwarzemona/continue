@@ -59,7 +59,9 @@ export const singleFindAndReplaceTool: Tool = {
       ["replace_all", "false"],
     ],
   },
-  defaultToolPolicy: "allowedWithPermission",
+  // editFile/createNewFile と同じく既定は自動承認。
+  // 手動承認(差分の承認/却下)を使いたい場合は設定画面のツールポリシーで変更する。
+  defaultToolPolicy: "allowedWithoutPermission",
   preprocessArgs: async (args, extras) => {
     const { oldString, newString, replaceAll } = validateSingleEdit(
       args.old_string,

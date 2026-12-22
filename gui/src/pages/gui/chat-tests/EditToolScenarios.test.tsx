@@ -8,6 +8,7 @@ import { waitFor } from "@testing-library/dom";
 import { act } from "@testing-library/react";
 import type { ChatMessage } from "core";
 import { setInactive } from "../../../redux/slices/sessionSlice";
+import { setToolPolicy } from "../../../redux/slices/uiSlice";
 import {
   getElementByTestId,
   getElementByText,
@@ -66,6 +67,15 @@ test(
 
     // Reset streaming state to prevent test interference
     store.dispatch(setInactive());
+
+    // 手動承認を明示する(既定は自動承認のため、承認/却下ボタンを出すには
+    // 明示的な allowedWithPermission 設定が必要)
+    store.dispatch(
+      setToolPolicy({
+        toolName: BuiltInToolNames.EditExistingFile,
+        policy: "allowedWithPermission",
+      }),
+    );
 
     ideMessenger.responses["getWorkspaceDirs"] = [EDIT_WORKSPACE_DIR];
     // Provide empty open files to avoid MockIdeMessenger throwing on getOpenFiles
@@ -201,5 +211,116 @@ test(
     // await waitFor(() => getElementByText(POST_EDIT_RESPONSE), {
     //   timeout: 8000,
     // });
+  },
+);
+
+test(
+  "Edit run with auto-approve policy: no accept/reject buttons and diff is auto-accepted",
+  { timeout: 15000 },
+  async () => {
+    // Setup
+    const { ideMessenger, store } = await renderWithProviders(<Chat />);
+
+    // Reset mocks to ensure clean state
+    ideMessenger.resetMocks();
+
+    // Reset streaming state to prevent test interference
+    store.dispatch(setInactive());
+
+    // toolSettings は空のまま(既定)。edit_existing_file の defaultToolPolicy は
+    // allowedWithoutPermission であり、自動承認として扱われる。
+    ideMessenger.responses["getWorkspaceDirs"] = [EDIT_WORKSPACE_DIR];
+    ideMessenger.responses["getOpenFiles"] = [];
+    ideMessenger.responses["context/getSymbolsForFiles"] = {};
+
+    const messengerPostSpy = vi.spyOn(ideMessenger, "post");
+    const messengerRequestSpy = vi.spyOn(ideMessenger, "request");
+
+    const currentConfig = store.getState().config.config;
+    store.dispatch(
+      updateConfig({
+        ...currentConfig,
+        selectedModelByRole: {
+          ...currentConfig.selectedModelByRole,
+          chat: {
+            model: "mock",
+            provider: "mock",
+            title: "Mock LLM",
+            underlyingProviderName: "mock",
+          },
+        },
+        modelsByRole: {
+          ...currentConfig.modelsByRole,
+          chat: [
+            ...(currentConfig.modelsByRole.chat || []),
+            {
+              model: "mock",
+              provider: "mock",
+              title: "Mock LLM",
+              underlyingProviderName: "mock",
+            },
+          ],
+        },
+      }),
+    );
+
+    await sendInputWithMockedResponse(
+      ideMessenger,
+      "Edit this file",
+      EDIT_MESSAGES,
+    );
+
+    // Wait for streaming to complete and applyToFile to be called
+    await waitFor(() => {
+      expect(messengerRequestSpy).toHaveBeenCalledWith("applyToFile", {
+        streamId: expect.any(String),
+        filepath: EDIT_FILE_URI,
+        text: EDIT_CHANGES,
+        toolCallId: EDIT_TOOL_CALL_ID,
+      });
+    });
+
+    const streamId = messengerRequestSpy.mock.calls.find(
+      (call) => call[0] === "applyToFile",
+    )?.[1]?.streamId;
+    expect(streamId).toBeDefined();
+
+    ideMessenger.mockMessageToWebview("updateApplyState", {
+      status: "streaming",
+      streamId,
+      toolCallId: EDIT_TOOL_CALL_ID,
+      filepath: EDIT_FILE_URI,
+    });
+
+    ideMessenger.mockMessageToWebview("updateApplyState", {
+      status: "done",
+      streamId,
+      toolCallId: EDIT_TOOL_CALL_ID,
+      filepath: EDIT_FILE_URI,
+    });
+
+    // 自動承認では acceptDiff が自動送信され、承認/却下ボタンは表示されない
+    await waitFor(() => {
+      expect(messengerPostSpy).toHaveBeenCalledWith("acceptDiff", {
+        streamId,
+        filepath: EDIT_FILE_URI,
+      });
+    });
+    await verifyNotPresentByTestId("edit-accept-button");
+    await verifyNotPresentByTestId("edit-reject-button");
+
+    ideMessenger.mockMessageToWebview("updateApplyState", {
+      status: "closed",
+      streamId,
+      toolCallId: EDIT_TOOL_CALL_ID,
+      filepath: EDIT_FILE_URI,
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+
+    await verifyNotPresentByTestId("edit-accept-button");
+    await verifyNotPresentByTestId("edit-reject-button");
   },
 );

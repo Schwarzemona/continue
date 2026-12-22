@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { ApplyState, ApplyToFilePayload, ToolCallState } from "core";
+import type { ApplyState, ApplyToFilePayload, Tool, ToolCallState } from "core";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
+import { BuiltInToolNames } from "core/tools/builtIn";
 import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import {
   acquireEditToolLock,
@@ -26,10 +27,15 @@ import {
 import { streamResponseAfterToolCall } from "./streamResponseAfterToolCall";
 
 // Mock dependencies
-vi.mock("../selectors/selectToolCalls", () => ({
-  selectApplyStateByToolCallId: vi.fn(),
-  selectToolCallById: vi.fn(),
-}));
+vi.mock("../selectors/selectToolCalls", async (importOriginal) => {
+  // resolveStaticToolPolicy は実装を使用し、セレクタのみモックする
+  const original = (await importOriginal()) as any;
+  return {
+    ...original,
+    selectApplyStateByToolCallId: vi.fn(),
+    selectToolCallById: vi.fn(),
+  };
+});
 
 vi.mock("../slices/editState", () => ({
   updateEditStateApplyState: vi.fn(() => ({
@@ -323,6 +329,125 @@ describe("handleApplyStateUpdate", () => {
       expect(acceptToolCall).toHaveBeenCalledWith({
         toolCallId: "test-tool-call",
       });
+    });
+  });
+
+  describe("auto-accept on done", () => {
+    const multiEditTool = {
+      type: "function",
+      function: { name: BuiltInToolNames.MultiEdit },
+      displayTitle: "Multi Edit",
+      readonly: false,
+      group: "Built-In",
+      defaultToolPolicy: "allowedWithoutPermission",
+    } satisfies Tool;
+
+    const makeEditToolCallState = (
+      overrides: Partial<ToolCallState> = {},
+    ): ToolCallState => ({
+      toolCallId: "test-tool-call",
+      status: "calling",
+      toolCall: {
+        id: "test-tool-call",
+        type: "function",
+        function: { name: BuiltInToolNames.MultiEdit, arguments: "{}" },
+      },
+      parsedArgs: {},
+      tool: multiEditTool,
+      ...overrides,
+    });
+
+    const doneApplyState: ApplyState = {
+      streamId: "chat-stream",
+      toolCallId: "test-tool-call",
+      status: "done",
+      filepath: "test.txt",
+      numDiffs: 1,
+    };
+
+    it("posts acceptDiff when toolSettings resolves to allowedWithoutPermission", async () => {
+      vi.mocked(findToolCallById).mockReturnValue(makeEditToolCallState());
+      mockGetState.mockReturnValue({
+        session: { history: [], codeBlockApplyStates: { states: [] } },
+        config: { config: {} },
+        ui: {
+          toolSettings: {
+            [BuiltInToolNames.MultiEdit]: "allowedWithoutPermission",
+          },
+        },
+      });
+
+      const thunk = handleApplyStateUpdate(doneApplyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(mockExtra.ideMessenger.post).toHaveBeenCalledWith("acceptDiff", {
+        streamId: "chat-stream",
+        filepath: "test.txt",
+      });
+    });
+
+    it("posts acceptDiff when toolSettings is empty and the tool default is allowedWithoutPermission", async () => {
+      vi.mocked(findToolCallById).mockReturnValue(makeEditToolCallState());
+      mockGetState.mockReturnValue({
+        session: { history: [], codeBlockApplyStates: { states: [] } },
+        config: { config: {} },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(doneApplyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(mockExtra.ideMessenger.post).toHaveBeenCalledWith("acceptDiff", {
+        streamId: "chat-stream",
+        filepath: "test.txt",
+      });
+    });
+
+    it("does not post acceptDiff when the tool is set to manual approval", async () => {
+      vi.mocked(findToolCallById).mockReturnValue(
+        makeEditToolCallState({
+          tool: {
+            ...multiEditTool,
+            defaultToolPolicy: "allowedWithPermission",
+          },
+        }),
+      );
+      mockGetState.mockReturnValue({
+        session: { history: [], codeBlockApplyStates: { states: [] } },
+        config: { config: {} },
+        ui: {
+          toolSettings: {
+            [BuiltInToolNames.MultiEdit]: "allowedWithPermission",
+          },
+        },
+      });
+
+      const thunk = handleApplyStateUpdate(doneApplyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(mockExtra.ideMessenger.post).not.toHaveBeenCalledWith(
+        "acceptDiff",
+        expect.anything(),
+      );
+    });
+
+    it("does not post acceptDiff for a canceled tool call", async () => {
+      vi.mocked(findToolCallById).mockReturnValue(
+        makeEditToolCallState({ status: "canceled" }),
+      );
+      mockGetState.mockReturnValue({
+        session: { history: [], codeBlockApplyStates: { states: [] } },
+        config: { config: {} },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(doneApplyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(mockExtra.ideMessenger.post).not.toHaveBeenCalledWith(
+        "acceptDiff",
+        expect.anything(),
+      );
     });
   });
 

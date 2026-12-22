@@ -4,6 +4,7 @@ import type { ApplyState, ApplyToFilePayload } from "core";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
 import { releaseEditToolLock } from "../../util/clientTools/editToolQueue";
 import {
+  resolveStaticToolPolicy,
   selectApplyStateByToolCallId,
   selectToolCallById,
 } from "../selectors/selectToolCalls";
@@ -51,8 +52,10 @@ export const handleApplyStateUpdate = createAsyncThunk<
 
         if (
           applyState.status === "done" &&
-          toolCallState?.toolCall.function.name &&
-          getState().ui.toolSettings[toolCallState.toolCall.function.name] ===
+          toolCallState &&
+          // キャンセル済みの呼び出しの差分は、ユーザーが手動で却下できるよう残す
+          toolCallState.status !== "canceled" &&
+          resolveStaticToolPolicy(getState().ui.toolSettings, toolCallState) ===
             "allowedWithoutPermission"
         ) {
           extra.ideMessenger.post("acceptDiff", {
