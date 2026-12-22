@@ -7,6 +7,7 @@ import { parseMarkdownRule } from "@continuedev/config-yaml";
 import z from "zod";
 import type { IDE, Skill } from "../..";
 import { walkDir } from "../../indexing/walkDir";
+import { compareNormalizedNames } from "../../util/nameOrder";
 import { localPathToUri } from "../../util/pathToUri";
 import { findUriInDirs, joinPathsToUri } from "../../util/uri";
 import { getAllDotContinueDefinitionFiles } from "../loadLocalAssistants";
@@ -23,6 +24,27 @@ const SKILL_FILENAME = "SKILL.md";
 interface SkillFile {
   path: string;
   content: string;
+}
+
+/**
+ * FS 列挙順に依存しない並びへ正規化する。
+ *
+ * 同名スキルが並ぶ場合は登録経路順（ワークスペース `.continue/skills` →
+ * グローバル `.continue/skills` → `.claude/skills`）の先頭 1 件だけ残す。
+ * これは `readSkillImpl` が name の先頭 1 件を返す挙動と一致させるためで、
+ * rules 側の `getAvailableRules` と同じ方針。
+ * 同一ディレクトリ内の走査順は `walkDir` が名前の整列順へ正規化するため決定論的。
+ */
+export function canonicalizeSkills(skills: Skill[]): Skill[] {
+  const seenNames = new Set<string>();
+  const unique = skills.filter((skill) => {
+    if (seenNames.has(skill.name)) {
+      return false;
+    }
+    seenNames.add(skill.name);
+    return true;
+  });
+  return unique.sort((a, b) => compareNormalizedNames(a.name, b.name));
 }
 
 /**
@@ -133,5 +155,5 @@ export async function loadMarkdownSkills(ide: IDE) {
     });
   }
 
-  return { skills, errors };
+  return { skills: canonicalizeSkills(skills), errors };
 }

@@ -7,7 +7,6 @@ import type {
   ContextSubmenuItem,
   LoadSubmenuItemsArgs,
 } from "../../";
-import { isSecurityConcern } from "../../indexing/ignore";
 import { walkDirs } from "../../indexing/walkDir";
 import {
   getShortestUniqueRelativeUriPaths,
@@ -62,7 +61,9 @@ class FileContextProvider extends BaseContextProvider {
       },
       workspaceDirs,
     );
-    const files = results.flat().slice(-MAX_SUBMENU_ITEMS);
+    // walkDir は名前の整列順を返すため、先頭 N 件で切れば取り込まれるファイル集合が
+    // 環境依存しなくなる（従来は末尾 N 件で、FS 列挙順次第の無作為な集合になっていた）
+    const files = results.flat().slice(0, MAX_SUBMENU_ITEMS);
     const withUniquePaths = getShortestUniqueRelativeUriPaths(
       files,
       workspaceDirs,

@@ -1,10 +1,17 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { GetTool } from "../..";
-import { loadMarkdownSkills } from "../../config/markdown/loadMarkdownSkills";
+import {
+  canonicalizeSkills,
+  loadMarkdownSkills,
+} from "../../config/markdown/loadMarkdownSkills";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 
 export const readSkillTool: GetTool = async (params) => {
   const { skills } = await loadMarkdownSkills(params.ide);
+  // 一覧の並びを name 整列で固定する。
+  // loadMarkdownSkills 側でも正規化しているが、説明欄はプロンプトキャッシュの
+  // 接頭辞になるため、ここで再度正規化して FS 列挙順から完全に切り離す。
+  const listedSkills = canonicalizeSkills(skills);
   return {
     type: "function",
     displayTitle: "Read Skill",
@@ -18,7 +25,7 @@ export const readSkillTool: GetTool = async (params) => {
       name: BuiltInToolNames.ReadSkill,
       description: `
 スキルの内容を返します。descriptionに当てはまるタイミングには、そのスキルを必ず読みます。利用可能なスキル: 
-${skills.map((skill) => `\nname: ${skill.name}\ndescription: ${skill.description}\n`)}`,
+${listedSkills.map((skill) => `\nname: ${skill.name}\ndescription: ${skill.description}\n`)}`,
       parameters: {
         type: "object",
         required: ["skillName"],

@@ -4,6 +4,7 @@ import ignore from "ignore";
 
 import type { FileType, IDE } from "..";
 
+import { compareNormalizedNames } from "../util/nameOrder";
 import { joinPathsToUri } from "../util/uri";
 import { getGlobalContinueIgArray } from "./continueignore";
 import { defaultIgnoreFileAndDir, gitIgArrayFromFile } from "./ignore";
@@ -142,6 +143,18 @@ class DFSWalker {
       }
       listDirTime += Date.now() - section;
 
+      // FS の列挙順は環境依存（NTFS は名前の整列順、ext4 はハッシュ順など）で、
+      // 同じファイル構成でも並びが変わりうる。tools 説明欄や index・context の並びが
+      // ターンごとにずれるとプロンプトキャッシュが失効するため、名前の整列順へ正規化する。
+      // キャッシュされた配列を書き換えないよう copy してから sort する。
+      const sortedEntries = [...entries].sort(([nameA], [nameB]) =>
+        compareNormalizedNames(nameA, nameB),
+      );
+
+      // stack は LIFO なので、サブディレクトリを昇順で visit するために
+      // 収集してから降順で push する。
+      const childContexts: WalkContext[] = [];
+
       section = Date.now();
       let newIgnore: Ignore;
       const cachedIgnore = walkDirCache.dirIgnoreCache.get(
@@ -176,7 +189,7 @@ class DFSWalker {
       ];
       ignoreFileTime += Date.now() - section;
 
-      for (const entry of entries) {
+      for (const entry of sortedEntries) {
         if (this.entryIsSymlink(entry)) {
           // If called from the root, a symlink either links to a real file in this repository,
           // and therefore will be walked OR it links to something outside of the repository and
@@ -222,7 +235,7 @@ class DFSWalker {
 
         if (this.entryIsDirectory(entry)) {
           if (this.options.recursive) {
-            stack.push({
+            childContexts.push({
               walkableEntry,
               ignoreContexts,
             });
@@ -243,6 +256,10 @@ class DFSWalker {
             yield walkableEntry.uri;
           }
         }
+      }
+
+      for (let i = childContexts.length - 1; i >= 0; i--) {
+        stack.push(childContexts[i]);
       }
     }
     // console.log(

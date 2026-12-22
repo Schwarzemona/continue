@@ -1087,6 +1087,8 @@ core/tools/implementations/removeFile.ts
 core/tools/implementations/removeFile.vitest.ts
 core/tools/implementations/resolveFileUri.ts
 core/util/conversationCompaction.vitest.ts
+core/util/nameOrder.ts
+core/util/nameOrder.vitest.ts
 core/vendor/modules/@huggingface/tokenizers/dist/tokenizers.cjs
 core/vendor/modules/@huggingface/tokenizers/LICENSE
 core/vendor/modules/@huggingface/tokenizers/package.json

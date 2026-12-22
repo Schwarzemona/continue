@@ -1,6 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToolImpl } from ".";
-import { loadMarkdownSkills } from "../../config/markdown/loadMarkdownSkills";
+import {
+  canonicalizeSkills,
+  loadMarkdownSkills,
+} from "../../config/markdown/loadMarkdownSkills";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { getStringArg } from "../parseArgs";
 
@@ -12,7 +15,10 @@ export const readSkillImpl: ToolImpl = async (args, extras) => {
   const skill = skills.find((s) => s.name === skillName);
 
   if (!skill) {
-    const availableSkills = skills.map((s) => s.name).join(", ");
+    // 一覧と同じ名前の順で提示する（同名の先頭 1 件を残すのも一覧と同じ規則）
+    const availableSkills = canonicalizeSkills(skills)
+      .map((s) => s.name)
+      .join(", ");
     throw new ContinueError(
       ContinueErrorReason.SkillNotFound,
       `「${skillName}」が見つかりません。利用可能なスキル: ${availableSkills || "なし"}`,

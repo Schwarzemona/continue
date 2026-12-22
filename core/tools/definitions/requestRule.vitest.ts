@@ -268,4 +268,43 @@ describe("getRequestRuleDescription", () => {
 
     expect(result).toBe(expected);
   });
+
+  it("should list agent-requested rules in ascending name order", () => {
+    const rules: RuleWithSource[] = [
+      {
+        name: "zeta-rule",
+        description: "last alphabetically",
+        source: "rules-block",
+        rule: "z body",
+        alwaysApply: false,
+        sourceFile: "/path/to/z.md",
+      },
+      {
+        name: "Alpha rule",
+        description: "first alphabetically",
+        source: "colocated-markdown",
+        rule: "a body",
+        alwaysApply: false,
+        sourceFile: "/path/to/a.md",
+      },
+      {
+        name: "beta rule",
+        description: "middle",
+        source: "rules-block",
+        rule: "b body",
+        alwaysApply: false,
+        sourceFile: "/path/to/b.md",
+      },
+    ];
+
+    const result = getRequestRuleDescription(rules);
+
+    const expected =
+      "ルールの内容を返します。ルールが当てはまるタイミングには、そのルールを必ず取得します。利用可能なルール:\n" +
+      "Alpha rule: first alphabetically\n" +
+      "beta rule: middle\n" +
+      "zeta-rule: last alphabetically";
+
+    expect(result).toBe(expected);
+  });
 });

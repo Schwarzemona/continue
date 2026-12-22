@@ -143,6 +143,64 @@ describe("walkDir functions", () => {
         ].sort(),
       );
     });
+
+    it("should visit subdirectories in ascending name order", async () => {
+      addToTestDir([
+        ["src/c/3.txt", "c"],
+        ["src/a/1.txt", "a"],
+        ["src/b/2.txt", "b"],
+      ]);
+
+      const relativePaths = await walkDir(
+        (await testIde.getWorkspaceDirs())[0],
+        testIde,
+        { returnRelativeUrisPaths: true },
+      );
+
+      // DFS の stack は LIFO なので、整列順で visit するには push 順を逆にする必要がある
+      expect(relativePaths).toEqual([
+        "src/a/1.txt",
+        "src/b/2.txt",
+        "src/c/3.txt",
+      ]);
+    });
+
+    it("should yield current-directory files before subdirectories, both ascending", async () => {
+      addToTestDir([
+        ["src/zeta.ts", "z"],
+        ["src/alpha.ts", "a"],
+        ["src/beta/file1.ts", "b"],
+        ["src/alpha-dir/file2.ts", "ad"],
+      ]);
+
+      const relativePaths = await walkDir(
+        (await testIde.getWorkspaceDirs())[0],
+        testIde,
+        { returnRelativeUrisPaths: true },
+      );
+
+      expect(relativePaths).toEqual([
+        "src/alpha.ts",
+        "src/zeta.ts",
+        "src/alpha-dir/file2.ts",
+        "src/beta/file1.ts",
+      ]);
+    });
+
+    it("should yield directories in ascending name order when include is both", async () => {
+      addToTestDir([
+        ["src/b.txt", "b"],
+        ["src/a/deep.ts", "a"],
+      ]);
+
+      const entries = await walkDir(
+        (await testIde.getWorkspaceDirs())[0],
+        testIde,
+        { include: "both", returnRelativeUrisPaths: true },
+      );
+
+      expect(entries).toEqual(["src/", "src/a/", "src/b.txt", "src/a/deep.ts"]);
+    });
   });
 
   describe("walkDirAsync", () => {

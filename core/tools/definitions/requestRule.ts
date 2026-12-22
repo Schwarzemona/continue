@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ConfigDependentToolParams, GetTool } from "../..";
+import { compareNormalizedNames } from "../../util/nameOrder";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 
 export interface RequestRuleArgs {
@@ -29,7 +30,10 @@ function getAvailableRules(rules: ConfigDependentToolParams["rules"]) {
     return "なし";
   }
 
+  // 一覧の並びを name 整列で固定する。残すルールは登録順の先頭 1 件（優先度側）のままとし、
+  // 表示順だけを FS 列挙順や config 経路の順から切り離してキャッシュを安定させる。
   return agentRequestedRules
+    .sort((a, b) => compareNormalizedNames(a.name ?? "", b.name ?? ""))
     .map((rule) => `${rule.name}: ${rule.description}`)
     .join("\n");
 }
