@@ -1,5 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
+  AssistantChatMessage,
+  ChatMessage,
   LLMInteractionCancel,
   LLMInteractionChunk,
   LLMInteractionError,
@@ -9,9 +11,12 @@ import type {
   LLMInteractionStartComplete,
   LLMInteractionStartFim,
   LLMInteractionSuccess,
+  MessageContent,
+  ThinkingChatMessage,
 } from "core";
 import { useEffect, useReducer } from "react";
 import { v4 as uuidv4 } from "uuid";
+import { mergeToolCallDeltas } from "../util/toolCallState";
 
 declare const vscode: {
   postMessage: (message: unknown) => void;
@@ -100,26 +105,120 @@ function appendItemToInteractionResult(
  * Makes a copy of an interaction that can be mutated without changing
  * any objects/arrays that are part of the old state. We always make
  * a copy of the last (open) result group, so that we can simply append
- * to it; this is very slightly inefficient for the case where we're
- * handling a single end item with no results, but makes things simpler.
+ * to it or replace its last item (tool call delta merging); this is
+ * very slightly inefficient for the case where we're handling a single
+ * end item with no results, but makes things simpler.
  */
 function copyInteractionForMutation(oldInteraction: LLMInteraction) {
   const oldResults = oldInteraction.results;
-  const oldLastGroup =
-    oldInteraction.results[oldInteraction.results.length - 1];
-  let newResults;
-
-  if (oldLastGroup == undefined || oldLastGroup.length == MAX_GROUP_LENGTH) {
-    newResults = [...oldInteraction.results];
-  } else {
-    newResults = oldInteraction.results.slice(0, -1);
-    newResults.push([...oldLastGroup]);
+  if (oldResults.length === 0) {
+    return { ...oldInteraction, results: [] };
   }
+
+  const newResults = oldResults.slice(0, -1);
+  newResults.push([...oldResults[oldResults.length - 1]]);
 
   return { ...oldInteraction, results: newResults };
 }
 
-function appendItemsToLLMLog(
+/**
+ * tool call delta を保持しうるロールのメッセージに絞る型ガード。
+ */
+function isToolCallCapableMessage(
+  message: ChatMessage,
+): message is AssistantChatMessage | ThinkingChatMessage {
+  return message.role === "assistant" || message.role === "thinking";
+}
+
+/**
+ * ストリームで分割されたメッセージの content を連結する。
+ * 画像 part を含むなど連結できない場合は新しい側の content を採用する。
+ */
+function mergeMessageContent(
+  previous: MessageContent,
+  next: MessageContent,
+): MessageContent {
+  if (typeof previous === "string" && typeof next === "string") {
+    return previous + next;
+  }
+  if (Array.isArray(previous) && Array.isArray(next)) {
+    return [...previous, ...next];
+  }
+  return next;
+}
+
+/**
+ * ストリームで分割された同一ロールの assistant/thinking メッセージを
+ * 1 つのメッセージへ統合する。
+ */
+function mergeStreamedMessages<
+  T extends AssistantChatMessage | ThinkingChatMessage,
+>(previous: T, next: T): T {
+  return {
+    ...previous,
+    ...next,
+    content: mergeMessageContent(previous.content, next.content),
+    toolCalls: mergeToolCallDeltas(
+      previous.toolCalls ?? [],
+      next.toolCalls ?? [],
+    ),
+  };
+}
+
+/**
+ * message アイテムが、同一 interaction 内の直前の message アイテムと
+ * 同一ロールで両方が tool call delta を含む場合、直前のアイテムへ
+ * マージする。これにより delta ごとに「ツール呼び出し」チャンクが
+ * 個別表示されるのを防ぐ。マージした場合は true を返す。
+ */
+function mergeToolCallMessageIntoInteraction(
+  interaction: LLMInteraction,
+  item: LLMInteractionMessage,
+): boolean {
+  if (
+    !isToolCallCapableMessage(item.message) ||
+    !item.message.toolCalls?.length
+  ) {
+    return false;
+  }
+
+  const lastGroup = interaction.results[interaction.results.length - 1];
+  const lastItem = lastGroup?.[lastGroup.length - 1];
+  if (
+    lastItem?.kind !== "message" ||
+    !isToolCallCapableMessage(lastItem.message) ||
+    !lastItem.message.toolCalls?.length
+  ) {
+    return false;
+  }
+
+  let mergedMessage: AssistantChatMessage | ThinkingChatMessage;
+  if (
+    lastItem.message.role === "assistant" &&
+    item.message.role === "assistant"
+  ) {
+    mergedMessage = mergeStreamedMessages(lastItem.message, item.message);
+  } else if (
+    lastItem.message.role === "thinking" &&
+    item.message.role === "thinking"
+  ) {
+    mergedMessage = mergeStreamedMessages(lastItem.message, item.message);
+  } else {
+    return false;
+  }
+
+  // 最後のアイテムを新しいオブジェクトへ差し替える(copy-on-write)。
+  // timestamp は最初の delta 時点のまま据え置き、初トークン時刻などの
+  // 集計を壊さない。
+  lastGroup[lastGroup.length - 1] = {
+    ...lastItem,
+    message: mergedMessage,
+  };
+
+  return true;
+}
+
+export function appendItemsToLLMLog(
   oldLog: LLMLog,
   items: LLMInteractionItem[],
 ): LLMLog {
@@ -158,8 +257,14 @@ function appendItemsToLLMLog(
         interaction.start = item;
         break;
       case "chunk":
-      case "message":
         appendItemToInteractionResult(interaction, item);
+        break;
+      case "message":
+        // 連続する tool call delta メッセージは1アイテムへ統合し、
+        // delta ごとの個別チャンク表示を防ぐ
+        if (!mergeToolCallMessageIntoInteraction(interaction, item)) {
+          appendItemToInteractionResult(interaction, item);
+        }
         break;
       case "success":
       case "error":

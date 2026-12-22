@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToolCallDelta, ToolCallState } from "core";
-import { addToolCallDeltaToState } from "./toolCallState";
+import { addToolCallDeltaToState, mergeToolCallDeltas } from "./toolCallState";
 
 describe("addToolCallDeltaToState", () => {
   it("should initialize a new tool call state when current state is undefined", () => {
@@ -510,4 +510,105 @@ describe("addToolCallDeltaToState", () => {
     );
     expect(result.parsedArgs).toEqual({ query: "test", limit: 10 });
   });
+});
+
+test("mergeToolCallDeltasはidなしdeltaを最新のtool callへ連結する", () => {
+  const existing: ToolCallDelta[] = [
+    {
+      id: "call_weather",
+      type: "function",
+      function: { name: "get_weather", arguments: '{"' },
+    },
+  ];
+  const incoming: ToolCallDelta[] = [
+    { function: { arguments: 'location":"Paris' } },
+    { function: { arguments: '"}' } },
+  ];
+
+  const merged = mergeToolCallDeltas(existing, incoming);
+
+  expect(merged).toEqual([
+    {
+      id: "call_weather",
+      type: "function",
+      function: {
+        name: "get_weather",
+        arguments: '{"location":"Paris"}',
+      },
+    },
+  ]);
+});
+
+test("mergeToolCallDeltasはid付きdeltaを対応するtool callへ統合する", () => {
+  const existing: ToolCallDelta[] = [
+    {
+      id: "call_1",
+      type: "function",
+      function: { name: "read_file", arguments: '{"filepath":"' },
+    },
+    {
+      id: "call_2",
+      type: "function",
+      function: { name: "ls", arguments: "{}" },
+    },
+  ];
+  const incoming: ToolCallDelta[] = [
+    { id: "call_1", function: { arguments: 'a.md"}' } },
+  ];
+
+  const merged = mergeToolCallDeltas(existing, incoming);
+
+  expect(merged.length).toBe(2);
+  expect(merged[0].function?.arguments).toBe('{"filepath":"a.md"}');
+  // 既存のJSONが完成済みのcall_2は変更されない
+  expect(merged[1].function?.arguments).toBe("{}");
+});
+
+test("mergeToolCallDeltasは新しいidのdeltaでtool callを追加する", () => {
+  const existing: ToolCallDelta[] = [
+    {
+      id: "call_1",
+      type: "function",
+      function: { name: "read_file", arguments: "{}" },
+    },
+  ];
+  const incoming: ToolCallDelta[] = [
+    {
+      id: "call_2",
+      type: "function",
+      function: { name: "ls", arguments: "{" },
+    },
+    { function: { arguments: '"dirPath":"src"}' } },
+  ];
+
+  const merged = mergeToolCallDeltas(existing, incoming);
+
+  expect(merged.length).toBe(2);
+  expect(merged[1]).toEqual({
+    id: "call_2",
+    type: "function",
+    function: { name: "ls", arguments: '{"dirPath":"src"}' },
+  });
+});
+
+test("mergeToolCallDeltasは空配列を安全に扱う", () => {
+  expect(mergeToolCallDeltas([], [])).toEqual([]);
+  expect(
+    mergeToolCallDeltas(
+      [],
+      [
+        {
+          id: "call_1",
+          type: "function",
+          function: { name: "ls", arguments: "{}" },
+        },
+      ],
+    ),
+  ).toEqual([
+    {
+      id: "call_1",
+      type: "function",
+      function: { name: "ls", arguments: "{}" },
+    },
+  ]);
 });

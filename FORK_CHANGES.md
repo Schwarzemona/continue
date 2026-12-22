@@ -1649,6 +1649,7 @@ gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
 gui/src/components/UnifiedTerminal/terminalStatus.ts
 gui/src/hooks/useConfigNavigation.ts
+gui/src/hooks/useLLMLog.test.ts
 gui/src/hooks/useNavigationListener.test.tsx
 gui/src/hooks/usePanelResize.ts
 gui/src/hooks/useThrottledValue.test.ts

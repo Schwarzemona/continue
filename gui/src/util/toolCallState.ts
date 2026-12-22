@@ -70,6 +70,47 @@ export function addToolCallDeltaToState(
   };
 }
 
+/**
+ * 既存の tool call 配列へ、ストリームで届いた tool call delta 配列を適用する。
+ * id 付き delta は id で既存の tool call に対応づけ、id なし delta は最新の
+ * tool call へ追加する(OpenAI 形式のストリーミングの慣習に従う)。
+ */
+export function mergeToolCallDeltas(
+  existingToolCalls: ToolCallDelta[],
+  incomingDeltas: ToolCallDelta[],
+): ToolCallDelta[] {
+  const states: ToolCallState[] = existingToolCalls.map((toolCall) =>
+    addToolCallDeltaToState(
+      {
+        id: toolCall.id,
+        type: toolCall.type,
+        function: {
+          name: toolCall.function?.name,
+          arguments: toolCall.function?.arguments,
+        },
+      },
+      undefined,
+    ),
+  );
+
+  for (const delta of incomingDeltas) {
+    const existingIndex = delta.id
+      ? states.findIndex((state) => state.toolCallId === delta.id)
+      : states.length - 1;
+
+    if (existingIndex >= 0) {
+      states[existingIndex] = addToolCallDeltaToState(
+        delta,
+        states[existingIndex],
+      );
+    } else {
+      states.push(addToolCallDeltaToState(delta, undefined));
+    }
+  }
+
+  return states.map((state) => state.toolCall);
+}
+
 const editToolNames: string[] = [
   BuiltInToolNames.EditExistingFile,
   BuiltInToolNames.SingleFindAndReplace,
