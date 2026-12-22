@@ -30,6 +30,7 @@ import {
   grepSearchTool,
   runTerminalCommandTool,
 } from "core/tools/definitions";
+import { NEW_SESSION_TITLE } from "core/util/constants";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
 import { MockIdeMessenger } from "../../context/MockIdeMessenger";
 import type { RootState } from "../store";
@@ -812,7 +813,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/pending",
         meta: {
           arg: {
-            generateTitle: true,
+            generateTitle: false,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -826,7 +827,7 @@ describe("streamResponseThunk - tool calls", () => {
           arg: expect.objectContaining({
             history: expect.any(Array),
             sessionId: "session-123",
-            title: "Session summary",
+            title: NEW_SESSION_TITLE,
             workspaceDirectory: "",
           }),
           requestId: expect.any(String),
@@ -838,7 +839,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/updateSessionMetadata",
         payload: {
           sessionId: "session-123",
-          title: "Session summary",
+          title: NEW_SESSION_TITLE,
         },
       },
       {
@@ -873,7 +874,7 @@ describe("streamResponseThunk - tool calls", () => {
           arg: expect.objectContaining({
             history: expect.any(Array),
             sessionId: "session-123",
-            title: "Session summary",
+            title: NEW_SESSION_TITLE,
             workspaceDirectory: "",
           }),
           requestId: expect.any(String),
@@ -885,7 +886,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/fulfilled",
         meta: {
           arg: {
-            generateTitle: true,
+            generateTitle: false,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -1042,7 +1043,7 @@ describe("streamResponseThunk - tool calls", () => {
         streamAborter: expect.any(AbortController),
         contextPercentage: 0.9,
         isPruned: false,
-        title: "Session summary",
+        title: NEW_SESSION_TITLE,
         inlineErrorMessage: undefined,
       },
       ui: {
@@ -1366,7 +1367,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/pending",
         meta: {
           arg: {
-            generateTitle: true,
+            generateTitle: false,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -1380,7 +1381,7 @@ describe("streamResponseThunk - tool calls", () => {
           arg: expect.objectContaining({
             history: expect.any(Array),
             sessionId: "session-123",
-            title: "Session summary",
+            title: NEW_SESSION_TITLE,
             workspaceDirectory: "",
           }),
           requestId: expect.any(String),
@@ -1392,7 +1393,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/updateSessionMetadata",
         payload: {
           sessionId: "session-123",
-          title: "Session summary",
+          title: NEW_SESSION_TITLE,
         },
       },
       {
@@ -1427,7 +1428,7 @@ describe("streamResponseThunk - tool calls", () => {
           arg: expect.objectContaining({
             history: expect.any(Array),
             sessionId: "session-123",
-            title: "Session summary",
+            title: NEW_SESSION_TITLE,
             workspaceDirectory: "",
           }),
           requestId: expect.any(String),
@@ -1439,7 +1440,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/fulfilled",
         meta: {
           arg: {
-            generateTitle: true,
+            generateTitle: false,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -1628,7 +1629,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/pending",
         meta: {
           arg: {
-            generateTitle: false,
+            generateTitle: true,
             openNewSession: false,
           },
           requestId: expect.any(String),
@@ -1701,7 +1702,7 @@ describe("streamResponseThunk - tool calls", () => {
         type: "session/saveCurrent/fulfilled",
         meta: {
           arg: {
-            generateTitle: false,
+            generateTitle: true,
             openNewSession: false,
           },
           requestId: expect.any(String),

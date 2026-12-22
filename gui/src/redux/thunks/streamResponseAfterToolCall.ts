@@ -44,10 +44,13 @@ export const streamResponseAfterToolCall = createAsyncThunk<
   async ({ toolCallId, depth = 0 }, { dispatch, getState }) => {
     await dispatch(
       streamThunkWrapper({
-        // ツール応答後の継続はツールループの途中であり assistant の最終回答が
-        // まだ揃っていない。ここでタイトルを生成すると不完全な会話で誤った
-        // タイトルが確定するため、ユーザーターン完了時の最終保存に委ねる。
-        generateTitle: false,
+        // ツール応答後の継続も、runStream が返った時点では assistant の最終回答が
+        // 揃ったとは限らない(他の tool call の実行中、あるいは次のツール呼び出しで
+        // ループ継続中)。generateTitle は true のままにし、streamThunkWrapper 側の
+        // 「未完了 tool call なら生成しない」判定でターン完了時だけ生成させる。
+        // ここで false にすると、client 系編集ツールでターンが終わる会話のタイトルが
+        // 永久に生成されない(外側の保存は apply 待機で既に保留されているため)。
+        generateTitle: true,
         runStream: async () => {
           const state = getState();
           const currentToolCalls = selectCurrentToolCalls(state);

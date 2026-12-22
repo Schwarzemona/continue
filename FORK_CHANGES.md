@@ -1659,6 +1659,7 @@ gui/src/pages/gui/historyItemSize.test.ts
 gui/src/pages/gui/historyItemSize.ts
 gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
+gui/src/redux/thunks/editToolSessionTitle.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
 gui/src/redux/thunks/streamNormalInput.test.ts
 gui/src/util/clientTools/editToolQueue.test.ts
