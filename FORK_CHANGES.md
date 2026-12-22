@@ -138,6 +138,7 @@ core/autocomplete/generation/CompletionStreamer.ts
 core/autocomplete/generation/GeneratorReuseManager.ts
 core/autocomplete/generation/GeneratorReuseManager.vitest.ts
 core/autocomplete/generation/ListenableGenerator.ts
+core/autocomplete/generation/ListenableGenerator.vitest.ts
 core/autocomplete/postprocessing/index.ts
 core/autocomplete/prefiltering/index.ts
 core/autocomplete/snippets/getAllSnippets.ts

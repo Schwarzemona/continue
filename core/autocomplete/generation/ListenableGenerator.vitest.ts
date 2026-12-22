@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it, vi } from "vitest";
 
 import { ListenableGenerator } from "./ListenableGenerator";
@@ -11,6 +12,42 @@ describe("ListenableGenerator", () => {
       }
       yield value;
     }
+  }
+
+  /**
+   * Resolves once the source has produced `count` values (or has ended).
+   * Replaces wall-clock waits so that a contended event loop cannot let the
+   * assertions run before the values exist.
+   */
+  function waitForProduced<T>(
+    lg: ListenableGenerator<T>,
+    count = 1,
+  ): Promise<void> {
+    let seen = 0;
+    return new Promise<void>((resolve) => {
+      lg.listen((value) => {
+        if (value === null || ++seen >= count) {
+          resolve();
+        }
+      });
+    });
+  }
+
+  /**
+   * Registers a recording listener and returns a promise that resolves when
+   * that listener receives the end signal (null).
+   */
+  function listenUntilEnd<T>(lg: ListenableGenerator<T>) {
+    const listener = vi.fn();
+    const waitForEnd = new Promise<void>((resolve) => {
+      lg.listen((value) => {
+        listener(value);
+        if (value === null) {
+          resolve();
+        }
+      });
+    });
+    return { listener, waitForEnd };
   }
 
   it("should yield values from the source generator via tee()", async () => {
@@ -44,21 +81,21 @@ describe("ListenableGenerator", () => {
       new AbortController(),
     );
 
-    const listener = vi.fn();
+    // Subscribe late, but deterministically: only after the first value has
+    // actually been produced, no matter how slow the event loop is
+    await waitForProduced(lg, 1);
 
-    // Add listener after some delay to simulate late subscription
-    setTimeout(() => {
-      lg.listen(listener);
-    }, 15);
+    const { listener, waitForEnd } = listenUntilEnd(lg);
 
-    // Wait for generator to finish
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // Wait for the generator to actually finish
+    await waitForEnd;
 
     expect(listener).toHaveBeenCalledWith(1);
     expect(listener).toHaveBeenCalledWith(2);
     expect(listener).toHaveBeenCalledWith(3);
     // Listener should receive null at the end
     expect(listener).toHaveBeenCalledWith(null);
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("should buffer values for listeners added after some values have been yielded", async () => {
@@ -72,19 +109,16 @@ describe("ListenableGenerator", () => {
       new AbortController(),
     );
 
-    const initialListener = vi.fn();
+    const { listener: initialListener, waitForEnd: waitForInitialEnd } =
+      listenUntilEnd(lg);
 
-    lg.listen(initialListener);
+    // Add a second listener once the first value has been yielded
+    await waitForProduced(lg, 1);
+    const { listener: newListener, waitForEnd: waitForNewEnd } =
+      listenUntilEnd(lg);
 
-    // Wait for the first value to be yielded
-    await new Promise((resolve) => setTimeout(resolve, 15));
-
-    // Add a second listener
-    const newListener = vi.fn();
-    lg.listen(newListener);
-
-    // Wait for generator to finish
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // Wait for the generator to actually finish
+    await Promise.all([waitForInitialEnd, waitForNewEnd]);
 
     // Both listeners should have received all values
     [initialListener, newListener].forEach((listener) => {
@@ -93,6 +127,7 @@ describe("ListenableGenerator", () => {
       expect(listener).toHaveBeenCalledWith(3);
       expect(listener).toHaveBeenCalledWith(null);
     });
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("should handle cancellation", async () => {
@@ -160,15 +195,15 @@ describe("ListenableGenerator", () => {
       new AbortController(),
     );
 
-    const listener = vi.fn();
-    lg.listen(listener);
+    const { listener, waitForEnd } = listenUntilEnd(lg);
 
-    // Wait for the generator to finish
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    // Wait for the generator to actually finish
+    await waitForEnd;
 
     expect(listener).toHaveBeenCalledWith(1);
     expect(listener).toHaveBeenCalledWith(2);
     expect(listener).toHaveBeenCalledWith(3);
     expect(listener).toHaveBeenCalledWith(null);
+    expect(onError).not.toHaveBeenCalled();
   });
 });
