@@ -1651,6 +1651,7 @@ gui/src/components/mainInput/ContextStatus.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.ts
+gui/src/components/StepContainer/ResponseActions.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/StyledMarkdownPreview/MermaidBlock.test.tsx
@@ -1675,6 +1676,8 @@ gui/src/pages/gui/historyItemSize.test.ts
 gui/src/pages/gui/historyItemSize.ts
 gui/src/pages/gui/historySidebar.ts
 gui/src/redux/thunks/autoCompaction.test.ts
+gui/src/redux/thunks/continueAssistantTurn.test.ts
+gui/src/redux/thunks/continueAssistantTurn.ts
 gui/src/redux/thunks/editToolSessionTitle.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
 gui/src/redux/thunks/streamNormalInput.test.ts

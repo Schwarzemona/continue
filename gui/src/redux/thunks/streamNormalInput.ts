@@ -94,12 +94,17 @@ export const streamNormalInput = createAsyncThunk<
   {
     legacySlashCommandData?: ToCoreProtocol["llm/streamChat"][0]["legacySlashCommandData"];
     depth?: number;
+    /**
+     * 末尾の assistant メッセージに対する continuation (assistant prefill) として送信する。
+     * user メッセージの追加は呼び出し側の責務で、history をそのまま送信する。
+     */
+    isContinuation?: boolean;
   },
   ThunkApiType
 >(
   "chat/streamNormalInput",
   async (
-    { legacySlashCommandData, depth = 0 },
+    { legacySlashCommandData, depth = 0, isContinuation = false },
     { dispatch, extra, getState },
   ) => {
     if (process.env.NODE_ENV === "test" && depth > 50) {
@@ -152,6 +157,12 @@ export const streamNormalInput = createAsyncThunk<
       selectedChatModel,
       state.session.reasoningEffort,
     );
+
+    // Anthropic の assistant prefill は temperature=1 が必須のため、
+    // continuation 送信時は他の provider でも一律に 1 へ揃える。
+    if (isContinuation) {
+      completionOptions = { ...completionOptions, temperature: 1 };
+    }
 
     // Construct messages (excluding system message)
     const baseSystemMessage = getBaseSystemMessage(

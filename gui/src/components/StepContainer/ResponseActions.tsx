@@ -67,9 +67,14 @@ export default function ResponseActions({
         </div>
       </HeaderButtonWithToolTip>
 
-      {isTruncated && (
+      {/* 末尾ターンでは isTruncated のヒューリスティックに関係なく常時表示する。
+          モデルが句読点境界などで意図せず停止した場合にも使えるようにするため。
+          末尾でないターンは従来どおり truncation 判定時のみ(continuation は
+          会話末尾でしか成立せず、フォールバックの「続き」送信は末尾に行われるため)。 */}
+      {(isTruncated || isLast) && (
         <HeaderButtonWithToolTip
           tabIndex={-1}
+          testId={`continue-generation-button-${index}`}
           text="生成を続行させる"
           onClick={onContinueGeneration}
         >

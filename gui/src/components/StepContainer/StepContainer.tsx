@@ -2,10 +2,10 @@
 import type { ChatHistoryItem } from "core";
 import { renderChatMessage, stripImages } from "core/util/messageContent";
 import { memo, useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { useAppSelector } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { selectUIConfig } from "../../redux/slices/configSlice";
 import { deleteMessage } from "../../redux/slices/sessionSlice";
+import { continueAssistantTurn } from "../../redux/thunks/continueAssistantTurn";
 import StyledMarkdownPreview from "../StyledMarkdownPreview";
 import ConversationSummary from "./ConversationSummary";
 import ResponseActions from "./ResponseActions";
@@ -19,7 +19,7 @@ interface StepContainerProps {
 }
 
 export default memo(function StepContainer(props: StepContainerProps) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const [isTruncated, setIsTruncated] = useState(false);
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
   const uiConfig = useAppSelector(selectUIConfig);
@@ -61,7 +61,18 @@ export default memo(function StepContainer(props: StepContainerProps) {
     dispatch(deleteMessage(props.index));
   }
 
-  function onContinueGeneration() {
+  async function onContinueGeneration() {
+    // 末尾の assistant メッセージなら user ターンを追加せず
+    // assistant prefill でそのまま続行させる。
+    const result = await dispatch(
+      continueAssistantTurn({ index: props.index }),
+    );
+    if (result.meta.requestStatus === "fulfilled" && result.payload === true) {
+      return;
+    }
+
+    // 末尾ではない/tool call 込み/provider 非対応などの場合は
+    // 従来どおり「続き」の user ターンを追加する。
     window.postMessage(
       {
         messageType: "userInput",
@@ -101,7 +112,7 @@ export default memo(function StepContainer(props: StepContainerProps) {
           <ResponseActions
             isTruncated={isTruncated}
             onDelete={onDelete}
-            onContinueGeneration={onContinueGeneration}
+            onContinueGeneration={() => void onContinueGeneration()}
             index={props.index}
             item={props.item}
             isLast={props.isLast}
