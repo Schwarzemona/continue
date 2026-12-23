@@ -219,20 +219,21 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
           const commentLabel = comment.body.includes("```suggestion")
             ? "コードの提案"
             : "コメント";
-          let result = `#### ${commentLabel}\nauthor: "${
+          // 外側の `result`（ContextItem の配列）と区別するため、commentBlock と命名する。
+          let commentBlock = `#### ${commentLabel}\nauthor: "${
             comment.author.name
           }"\ndate: "${comment.created_at}"\nresolved: ${
             comment.resolved ? "はい" : "いいえ"
           }`;
 
           if (comment.position?.new_line) {
-            result += `\nline: ${comment.position.new_line}`;
+            commentBlock += `\nline: ${comment.position.new_line}`;
 
             if (comment.position.head_sha) {
               const sourceLines = await subprocess(
                 `git show ${comment.position.head_sha}:${comment.position.new_path}`,
               )
-                .then((result) => result.split("\n"))
+                .then((stdout) => stdout.split("\n"))
                 .catch((_ex) => []);
 
               const line =
@@ -241,14 +242,14 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
                   : null;
 
               if (line) {
-                result += `\nsource: \`${line}\``;
+                commentBlock += `\nsource: \`${line}\``;
               }
             }
           }
 
-          result += `\n\n${comment.body}`;
+          commentBlock += `\n\n${comment.body}`;
 
-          return result;
+          return commentBlock;
         };
 
         for (const [filename, locationComments] of Object.entries(locations)) {

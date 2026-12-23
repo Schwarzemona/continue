@@ -62,9 +62,9 @@ export async function compactConversation({
       item.message.toolCalls.forEach((toolCall) => {
         if (
           !filteredHistory.find(
-            (item) =>
-              item.message.role === "tool" &&
-              item.message.toolCallId === toolCall.id,
+            (candidate) =>
+              candidate.message.role === "tool" &&
+              candidate.message.toolCallId === toolCall.id,
           )
         ) {
           messages.push({

@@ -219,7 +219,7 @@ const REHYPE_PLUGINS: PluggableList = [
   ストリーミング中はhistory購読でこの COMPONENT がトークン毎に再描画されるため、
   sourceとcomponentsが同じMarkdownサブツリーだけをMemoで遮断する。
 */
-const MarkdownBody = memo(function MarkdownBody({
+const MarkdownBody = memo(function MarkdownBodyInner({
   source,
   components,
 }: {
@@ -240,7 +240,7 @@ const MarkdownBody = memo(function MarkdownBody({
   );
 });
 
-const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
+const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
   props: StyledMarkdownPreviewProps,
 ) {
   // The refs are a workaround because rehype options are stored on initiation

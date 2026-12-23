@@ -87,11 +87,12 @@ export async function requestFilesFromRepoMap(
         if (!uri) {
           return undefined;
         }
-        const content = await ide.readFile(uri);
-        const lineCount = content.split("\n").length;
+        // 外側の `content`（LLM 応答のレンダリング結果）と区別する。
+        const fileContents = await ide.readFile(uri);
+        const lineCount = fileContents.split("\n").length;
         const chunk: Chunk = {
           digest: uri,
-          content,
+          content: fileContents,
           filepath: uri,
           endLine: lineCount - 1,
           startLine: 0,

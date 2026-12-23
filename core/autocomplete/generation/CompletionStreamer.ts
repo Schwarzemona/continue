@@ -32,7 +32,8 @@ export class CompletionStreamer {
     const generator = this.generatorReuseManager.getGenerator(
       prefix,
       (abortSignal: AbortSignal) => {
-        const generator = llm.supportsFim()
+        // 外側の `generator`（reuse の結果）とは別物なので、rawGenerator と命名する。
+        const rawGenerator = llm.supportsFim()
           ? llm.streamFim(prefix, suffix, abortSignal, completionOptions)
           : llm.streamComplete(prompt, abortSignal, {
               ...completionOptions,
@@ -46,11 +47,11 @@ export class CompletionStreamer {
          */
         return helper.options.transform
           ? stopAfterMaxProcessingTime(
-              generator,
+              rawGenerator,
               helper.options.modelTimeout * 2.5,
               fullStop,
             )
-          : generator;
+          : rawGenerator;
       },
       multiline,
     );

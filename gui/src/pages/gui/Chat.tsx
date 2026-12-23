@@ -381,8 +381,10 @@ export function Chat() {
             {/* 入力本文・ルール適用中・コンテキスト一覧をまとめて減光 */}
             <div className={isAtOrBeforeLatestSummary ? "opacity-35" : ""}>
               <ContinueInputBox
-                onEnter={(editorState, modifiers) => {
-                  sendInput(editorState, modifiers, index);
+                onEnter={(inputEditorState, modifiers) => {
+                  // 外側の destructuring `editorState` を shadow しないため、
+                  // inputEditorState と呼ぶ。
+                  sendInput(inputEditorState, modifiers, index);
                 }}
                 isLastUserInput={lastUser}
                 isMainInput={false}

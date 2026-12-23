@@ -614,14 +614,15 @@ const getCommandsMap: (
       ];
       quickPick.onDidAccept(() => {
         const selectedOption = quickPick.selectedItems[0].label;
-        const targetStatus =
+        // 外側の `targetStatus`（quickPick 構築時の状態）と区別するため、acceptedStatus と呼ぶ。
+        const acceptedStatus =
           getStatusBarStatusFromQuickPickItemLabel(selectedOption);
 
-        if (targetStatus !== undefined) {
-          setupStatusBar(targetStatus);
+        if (acceptedStatus !== undefined) {
+          setupStatusBar(acceptedStatus);
           config.update(
             ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
-            targetStatus === StatusBarStatus.Enabled,
+            acceptedStatus === StatusBarStatus.Enabled,
             vscode.ConfigurationTarget.Global,
           );
         } else if (isNextEditToggleLabel(selectedOption)) {

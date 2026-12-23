@@ -56,8 +56,9 @@ export function useInputHistory(historyKey: string) {
     }
 
     setCurrentIndex(Math.min(inputHistory.length + 1, MAX_HISTORY_LENGTH));
-    setInputHistory((prev) => {
-      return [...prev, inputValue].slice(-MAX_HISTORY_LENGTH);
+    // 外側の関数 `prev` を shadow しないため、history と呼ぶ。
+    setInputHistory((history) => {
+      return [...history, inputValue].slice(-MAX_HISTORY_LENGTH);
     });
     setLocalStorage(
       `inputHistory_${historyKey}`,

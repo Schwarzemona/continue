@@ -368,7 +368,7 @@ describe("Retry Functionality", () => {
           maxAttempts: 3,
           baseDelay: 1000,
           jitterFactor: 0, // No jitter for predictable testing
-          onRetry: (error, attempt, delay) => {
+          onRetry: (_error, _attempt, delay) => {
             delays.push(delay);
           },
         }),
@@ -392,7 +392,7 @@ describe("Retry Functionality", () => {
           baseDelay: 1000,
           maxDelay: 2500,
           jitterFactor: 0,
-          onRetry: (error, attempt, delay) => {
+          onRetry: (_error, _attempt, delay) => {
             delays.push(delay);
           },
         }),
@@ -417,7 +417,7 @@ describe("Retry Functionality", () => {
       const result = await retryAsync(mockFn, {
         maxAttempts: 2,
         baseDelay: 100, // 100ms fallback
-        onRetry: (error, attempt, delay) => {
+        onRetry: (_error, _attempt, delay) => {
           delays.push(delay);
         },
       });
@@ -442,7 +442,7 @@ describe("Retry Functionality", () => {
       const result = await retryAsync(mockFn, {
         maxAttempts: 2,
         baseDelay: 100,
-        onRetry: (error, attempt, delay) => {
+        onRetry: (_error, _attempt, delay) => {
           delays.push(delay);
         },
       });
@@ -468,7 +468,7 @@ describe("Retry Functionality", () => {
         maxAttempts: 2,
         baseDelay: 100,
         maxDelay: 300, // Cap at 300ms for fast testing
-        onRetry: (error, attempt, delay) => {
+        onRetry: (_error, _attempt, delay) => {
           delays.push(delay);
         },
       });
@@ -493,7 +493,7 @@ describe("Retry Functionality", () => {
         maxAttempts: 2,
         baseDelay: 50, // Fast for testing
         jitterFactor: 0,
-        onRetry: (error, attempt, delay) => {
+        onRetry: (_error, _attempt, delay) => {
           delays.push(delay);
         },
       });
@@ -517,7 +517,7 @@ describe("Retry Functionality", () => {
         maxAttempts: 2,
         baseDelay: 100,
         maxDelay: 200, // Cap at 200ms for fast testing
-        onRetry: (error, attempt, delay) => {
+        onRetry: (_error, _attempt, delay) => {
           delays.push(delay);
         },
       });
@@ -542,7 +542,7 @@ describe("Retry Functionality", () => {
       const result = await retryAsync(mockFn, {
         maxAttempts: 2,
         baseDelay: 100,
-        onRetry: (error, attempt, delay) => {
+        onRetry: (_error, _attempt, delay) => {
           delays.push(delay);
         },
       });

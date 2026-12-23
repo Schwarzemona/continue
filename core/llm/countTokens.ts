@@ -523,8 +523,9 @@ function compileChatMessages({
 
     // At this point make sure no latent tool response without corresponding call
     while (historyWithTokens[0]?.role === "tool") {
-      const message = historyWithTokens.shift()!;
-      currentTotal -= message.tokens;
+      // 外側の `message`（最初に除去する履歴メッセージ）と区別する。
+      const toolMessage = historyWithTokens.shift()!;
+      currentTotal -= toolMessage.tokens;
     }
   }
 

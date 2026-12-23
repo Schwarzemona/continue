@@ -453,17 +453,18 @@ export async function getComputeDeleteAddRemove(
       await markComplete(items, resultType);
 
       // Update the global cache
-      const results: any = {
+      // 外側の `results`（この索引の update payload）と区別するため、global と名乗る。
+      const globalCacheResults: any = {
         compute: [],
         del: [],
         addTag: [],
         removeTag: [],
       };
-      results[resultType] = items;
+      globalCacheResults[resultType] = items;
       // global cache への反映のみ行い、進捗は上位へ伝播させない
       for await (const _ of globalCacheIndex.update(
         tag,
-        results,
+        globalCacheResults,
         async () => {
           // no-op: 進捗のコールバックは使わない
         },

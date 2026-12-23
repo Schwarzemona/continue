@@ -11,7 +11,8 @@ export async function getWorkspaceRcConfigs(
     const rcFiles = await Promise.all(
       workspaces.map(async (dir) => {
         const ls = await ide.listDir(dir);
-        const rcFiles = ls
+        // 外側の `rcFiles`（ファイル内容の配列）と区別するため、URIs と名乗る。
+        const rcFileUris = ls
           .filter(
             (entry) =>
               (entry[1] === (1 as FileType.File) ||
@@ -19,7 +20,7 @@ export async function getWorkspaceRcConfigs(
               entry[0].endsWith(".continuerc.json"),
           )
           .map((entry) => joinPathsToUri(dir, entry[0]));
-        return Promise.all(rcFiles.map((fileUri) => ide.readFile(fileUri)));
+        return Promise.all(rcFileUris.map((fileUri) => ide.readFile(fileUri)));
       }),
     );
     return rcFiles

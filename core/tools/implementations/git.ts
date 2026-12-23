@@ -2,7 +2,7 @@
 // © 2026 Schwarzemona All rights reserved.
 import type { IDE } from "../..";
 import {
-  getDiffFn,
+  createGetDiffFn,
   GitDiffCache,
 } from "../../autocomplete/snippets/gitDiffCache";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
@@ -312,7 +312,7 @@ export function truncateGitOutput(
 
 /** 作業ツリーを変えるgit操作の後に、差分キャッシュを失効させる */
 export function invalidateDiffCache(ide: IDE): void {
-  GitDiffCache.getInstance(getDiffFn(ide)).invalidate();
+  GitDiffCache.getInstance(createGetDiffFn(ide)).invalidate();
 }
 
 export async function getCurrentBranch(ide: IDE, cwd: string): Promise<string> {

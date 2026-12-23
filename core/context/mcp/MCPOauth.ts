@@ -240,8 +240,12 @@ export async function getOauthToken(mcpServerUrl: string, ide: IDE) {
  * checks if the authentication is already done for the current server
  * if not, starts the authentication process by opening a webpage url
  */
-export async function performAuth(serverId: string, url: string, ide: IDE) {
-  const authProvider = new MCPConnectionOauthProvider(url, ide);
+export async function performAuth(
+  serverId: string,
+  serverUrl: string,
+  ide: IDE,
+) {
+  const authProvider = new MCPConnectionOauthProvider(serverUrl, ide);
   // Ensure redirect URL is ready before starting auth
   await authProvider.ensureRedirectUrl();
 
@@ -249,22 +253,22 @@ export async function performAuth(serverId: string, url: string, ide: IDE) {
   const state = uuidv4();
 
   // Store context for this specific server with state
-  authenticatingContexts.set(url, {
+  authenticatingContexts.set(serverUrl, {
     serverId,
     ide,
     state,
   });
 
   // Map state to server URL for callback matching
-  stateToServerUrl.set(state, url);
+  stateToServerUrl.set(state, serverUrl);
 
   try {
     return await auth(authProvider, {
-      serverUrl: url,
+      serverUrl,
     });
   } catch (error) {
     // Clean up on error
-    authenticatingContexts.delete(url);
+    authenticatingContexts.delete(serverUrl);
     stateToServerUrl.delete(state);
     throw error;
   }
@@ -343,7 +347,8 @@ async function handleMCPOauthCode(authorizationCode: string, state?: string) {
   }
 }
 
-export function removeMCPAuth(url: string, ide: IDE) {
-  const authProvider = new MCPConnectionOauthProvider(url, ide);
+// 引数名 `url` は組み込みの `URL` コンストラクタを shadow するため、serverUrl とする。
+export function removeMCPAuth(serverUrl: string, ide: IDE) {
+  const authProvider = new MCPConnectionOauthProvider(serverUrl, ide);
   authProvider.clear();
 }

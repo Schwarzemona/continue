@@ -64,11 +64,12 @@ export class GitDiffCache {
 }
 
 // factory to make diff cache more testable
-export function getDiffFn(ide: IDE): GetDiffFn {
+// クラス内の引数・フィールド `getDiffFn`（GetDiffFn の値）と区別するため、create 接頭辞を付ける。
+export function createGetDiffFn(ide: IDE): GetDiffFn {
   return () => ide.getDiff(true);
 }
 
 export async function getDiffsFromCache(ide: IDE): Promise<string[]> {
-  const diffCache = GitDiffCache.getInstance(getDiffFn(ide));
+  const diffCache = GitDiffCache.getInstance(createGetDiffFn(ide));
   return diffCache.get();
 }

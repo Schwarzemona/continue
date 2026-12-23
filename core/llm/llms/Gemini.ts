@@ -347,25 +347,26 @@ class Gemini extends BaseLLM {
           const thinkingParts: MessagePart[] = [];
           const toolCalls: ToolCallDelta[] = [];
 
-          for (const part of contentParts) {
-            if ("text" in part) {
+          // 外側の `part`（分割した JSON 文字列）と区別するため、contentPart と呼ぶ。
+          for (const contentPart of contentParts) {
+            if ("text" in contentPart) {
               // thought: true のテキストは回答本文ではなく推論として扱う
-              if (part.thought) {
-                thinkingParts.push({ type: "text", text: part.text });
+              if (contentPart.thought) {
+                thinkingParts.push({ type: "text", text: contentPart.text });
               } else {
-                textParts.push({ type: "text", text: part.text });
+                textParts.push({ type: "text", text: contentPart.text });
               }
-            } else if ("functionCall" in part) {
-              const thoughtSignature = part.thoughtSignature;
+            } else if ("functionCall" in contentPart) {
+              const thoughtSignature = contentPart.thoughtSignature;
               toolCalls.push({
                 type: "function",
-                id: part.functionCall.id ?? uuidv4(),
+                id: contentPart.functionCall.id ?? uuidv4(),
                 function: {
-                  name: part.functionCall.name,
+                  name: contentPart.functionCall.name,
                   arguments:
-                    typeof part.functionCall.args === "string"
-                      ? part.functionCall.args
-                      : JSON.stringify(part.functionCall.args),
+                    typeof contentPart.functionCall.args === "string"
+                      ? contentPart.functionCall.args
+                      : JSON.stringify(contentPart.functionCall.args),
                 },
                 ...(thoughtSignature && {
                   extra_content: {
@@ -377,7 +378,10 @@ class Gemini extends BaseLLM {
               });
             } else {
               // Note: function responses shouldn't be streamed, images not supported
-              console.warn("Unsupported gemini part type received", part);
+              console.warn(
+                "Unsupported gemini part type received",
+                contentPart,
+              );
             }
           }
 

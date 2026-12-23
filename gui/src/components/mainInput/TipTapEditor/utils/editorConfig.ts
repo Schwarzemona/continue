@@ -371,8 +371,9 @@ export function useEditorConfig(options: {
         suggestion: getContextProviderDropdownOptions(
           availableContextProvidersRef,
           getSubmenuContextItemsRef,
-          (editor, providerId) => {
-            void enterSubmenu(editor, providerId);
+          // 外側の `editor`（useEditor の戻り値）を shadow しないため、mentionEditor と呼ぶ。
+          (mentionEditor, providerId) => {
+            void enterSubmenu(mentionEditor, providerId);
           },
           onClose,
           onOpen,

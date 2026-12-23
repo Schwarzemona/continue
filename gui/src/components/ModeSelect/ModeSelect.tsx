@@ -82,14 +82,15 @@ export function ModeSelect() {
     };
   }, [cycleMode]);
 
-  const notGreatAtAgent = (mode: string) => (
+  // 引数名 `mode` は外側の状態 `mode` を shadow するため、modeName と呼ぶ。
+  const notGreatAtAgent = (modeName: string) => (
     <>
       <ToolTip
         style={{
           zIndex: 200001, // in front of listbox
         }}
         className="flex items-center gap-1"
-        content={`${mode} might not work well with this model.`}
+        content={`${modeName} might not work well with this model.`}
       >
         <ExclamationTriangleIcon className="text-warning h-2.5 w-2.5" />
       </ToolTip>

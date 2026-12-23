@@ -181,8 +181,8 @@ describe("Many sessions created", () => {
     const sessionIds = Array.from({ length: limit }, (_, i) =>
       (99 - offset - i).toString(),
     );
-    const isSessionIdInList = (sessionId: string) =>
-      sessions.some((session) => session.sessionId === sessionId);
+    const isSessionIdInList = (expectedSessionId: string) =>
+      sessions.some((session) => session.sessionId === expectedSessionId);
     expect(sessionIds.every(isSessionIdInList)).toBe(true);
   });
 
@@ -195,8 +195,8 @@ describe("Many sessions created", () => {
       (99 - i).toString(),
     );
 
-    const isSessionIdInList = (sessionId: string) =>
-      sessions.some((session) => session.sessionId === sessionId);
+    const isSessionIdInList = (expectedSessionId: string) =>
+      sessions.some((session) => session.sessionId === expectedSessionId);
     expect(sessionIds.every(isSessionIdInList)).toBe(true);
   });
 
@@ -209,8 +209,8 @@ describe("Many sessions created", () => {
       (_, i) => (i + offset).toString(),
     );
 
-    const isSessionIdInList = (sessionId: string) =>
-      sessions.some((session) => session.sessionId === sessionId);
+    const isSessionIdInList = (expectedSessionId: string) =>
+      sessions.some((session) => session.sessionId === expectedSessionId);
     expect(sessionIds.every(isSessionIdInList)).toBe(true);
   });
 

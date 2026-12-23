@@ -188,11 +188,15 @@ async function crawlTypes(
       continue;
     }
 
-    const contents = await ide.readRangeInFile(typeDef.filepath, typeDef.range);
+    // 外側の `contents`（rif 側のファイル内容）と区別するため、defContents と呼ぶ。
+    const defContents = await ide.readRangeInFile(
+      typeDef.filepath,
+      typeDef.range,
+    );
 
     definitions.push({
       ...typeDef,
-      contents,
+      contents: defContents,
     });
   }
 
@@ -252,13 +256,15 @@ export async function getDefinitionsForNode(
         if (funRootAst) {
           const [funNode] = findChildren(
             funRootAst?.rootNode,
-            (node) => FUNCTION_DECLARATION_NODE_TYPEs.includes(node.type),
+            // 外側の引数 `node` を shadow しないため、candidate と呼ぶ。
+            (candidate) =>
+              FUNCTION_DECLARATION_NODE_TYPEs.includes(candidate.type),
             1,
           );
           if (funNode) {
             const [statementBlockNode] = findChildren(
               funNode,
-              (node) => FUNCTION_BLOCK_NODE_TYPES.includes(node.type),
+              (candidate) => FUNCTION_BLOCK_NODE_TYPES.includes(candidate.type),
               1,
             );
             if (statementBlockNode) {
@@ -481,12 +487,13 @@ export async function executeSymbolProvider(
       //   );
       // } else {
       // DocumentSymbol type - collect symbols recursively
+      // 外側の `symbols`（provider の戻り値）を shadow しないため、nodes と呼ぶ。
       function collectSymbols(
-        symbols: vscode.DocumentSymbol[],
+        nodes: vscode.DocumentSymbol[],
         uri: vscode.Uri,
       ): DocumentSymbol[] {
         const result: DocumentSymbol[] = [];
-        for (const symbol of symbols) {
+        for (const symbol of nodes) {
           result.push({
             name: symbol.name,
             range: symbol.range,

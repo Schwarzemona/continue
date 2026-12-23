@@ -109,8 +109,9 @@ export class LanceDbIndex implements CodebaseIndex {
           try {
             const pragma = await db.all("PRAGMA table_info(lance_db_cache)");
 
+            // `pragma`（PRAGMA の結果行）を shadow しないよう、column と呼ぶ。
             const hasArtifactIdCol = pragma.some(
-              (pragma) => pragma.name === "artifact_id",
+              (column) => column.name === "artifact_id",
             );
 
             if (!hasArtifactIdCol) {

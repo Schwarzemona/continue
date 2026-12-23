@@ -23,7 +23,9 @@ const LegacyBuiltInSlashCommands: SlashCommand[] = [
 export function getLegacyBuiltInSlashCommandFromDescription(
   desc: SlashCommandDescription,
 ): SlashCommandWithSource | undefined {
-  const cmd = LegacyBuiltInSlashCommands.find((cmd) => cmd.name === desc.name);
+  const cmd = LegacyBuiltInSlashCommands.find(
+    (candidate) => candidate.name === desc.name,
+  );
   if (!cmd) {
     return undefined;
   }

@@ -62,22 +62,25 @@ export class VerticalDiffHandler implements vscode.Disposable {
     this.removedLineDecorations = new RemovedLineDecorationManager(this.editor);
     this.addedLineDecorations = new AddedLineDecorationManager(this.editor);
 
-    const disposable = vscode.window.onDidChangeActiveTextEditor((editor) => {
-      if (!editor) {
-        return;
-      }
-      // When we switch away and back to this editor, need to re-draw decorations
-      if (URI.equal(editor.document.uri.toString(), this.fileUri)) {
-        this.editor = editor;
-        this.removedLineDecorations.applyToNewEditor(editor);
-        this.addedLineDecorations.applyToNewEditor(editor);
-        this.updateIndexLineDecorations();
-        this.refreshCodeLens();
+    // コンストラクタの `editor` を shadow しないため、activeEditor と呼ぶ。
+    const disposable = vscode.window.onDidChangeActiveTextEditor(
+      (activeEditor) => {
+        if (!activeEditor) {
+          return;
+        }
+        // When we switch away and back to this editor, need to re-draw decorations
+        if (URI.equal(activeEditor.document.uri.toString(), this.fileUri)) {
+          this.editor = activeEditor;
+          this.removedLineDecorations.applyToNewEditor(activeEditor);
+          this.addedLineDecorations.applyToNewEditor(activeEditor);
+          this.updateIndexLineDecorations();
+          this.refreshCodeLens();
 
-        // Handle any lines received while editor was closed
-        void this.queueDiffLine(undefined);
-      }
-    });
+          // Handle any lines received while editor was closed
+          void this.queueDiffLine(undefined);
+        }
+      },
+    );
     this.disposables.push(disposable);
   }
 

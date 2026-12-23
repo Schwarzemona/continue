@@ -10,7 +10,8 @@ interface ResultGroupProps {
   prevGroupItem?: LLMResult;
 }
 
-const ResultGroup = memo(function ResultGroup({
+// 外側の const 束縛を shadow しないため、Inner と命名する。
+const ResultGroup = memo(function ResultGroupInner({
   group,
   prevGroupItem,
 }: ResultGroupProps) {

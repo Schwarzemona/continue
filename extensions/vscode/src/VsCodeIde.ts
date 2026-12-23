@@ -498,7 +498,7 @@ class VsCodeIde implements IDE {
   }
 
   async getFileResults(
-    pattern: string,
+    globPattern: string,
     maxResults?: number,
     dirUri?: string,
   ): Promise<string[]> {
@@ -543,7 +543,9 @@ class VsCodeIde implements IDE {
           .split("\n")
           .map((line) => line.trim())
           .filter(
-            (line) => line && !line.startsWith("#") && !pattern.startsWith("!"),
+            // 除外対象の行は「.continueignore の行」であり、検索 glob ではない。
+            // `pattern`（検索 glob）を見ていたのは shadow による実バグのため、line を見る。
+            (line) => line && !line.startsWith("#") && !line.startsWith("!"),
           );
         // VSCode does not support negations
 
@@ -578,7 +580,7 @@ class VsCodeIde implements IDE {
       const ignoreGlobsArray = Array.from(ignoreGlobs);
 
       const results = await vscode.workspace.findFiles(
-        pattern,
+        globPattern,
         ignoreGlobs.size ? `{${ignoreGlobsArray.join(",")}}` : null,
         maxResults,
       );
@@ -591,7 +593,7 @@ class VsCodeIde implements IDE {
         const dirResults = await this.runRipgrepQuery(dir, [
           "--files",
           "--iglob",
-          pattern,
+          globPattern,
           "--ignore-file",
           ".continueignore",
           "--ignore-file",

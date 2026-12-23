@@ -65,8 +65,6 @@ test("viewDiff should truncate diffs exceeding line limit", async () => {
 });
 
 test("viewDiff should handle multiple diffs correctly", async () => {
-  const DEFAULT_GIT_DIFF_LINE_LIMIT = 5000;
-
   // Create multiple diffs that together exceed the line limit
   const diff1Lines = Array(3000).fill("diff1 line");
   const diff2Lines = Array(3000).fill("diff2 line");

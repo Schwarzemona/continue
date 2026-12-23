@@ -432,12 +432,13 @@ export abstract class BaseLLM implements ILLM {
     // Custom Node.js fetch
     const customFetch = async (
       input: URL | RequestInfo,
-      init: RequestInit | undefined,
+      // 外側の `init`（fetch の引数）を shadow しないため、fetchInit と呼ぶ
+      fetchInit: RequestInit | undefined,
     ) => {
       try {
         const resp = await fetchwithRequestOptions(
           typeof input === "string" ? new URL(input) : (input as URL),
-          { ...init } as any,
+          { ...fetchInit } as any,
           { ...this.requestOptions },
         );
 
@@ -463,7 +464,7 @@ export abstract class BaseLLM implements ILLM {
               : input instanceof URL
                 ? input.href
                 : input.url,
-          method: init?.method || "GET",
+          method: fetchInit?.method || "GET",
           model: this.model,
           provider: this.providerName,
         });

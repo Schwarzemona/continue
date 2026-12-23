@@ -329,13 +329,14 @@ export const SubmenuContextProvidersProvider = ({
 
         if (providerTitle === undefined) {
           // Include results from all providers
-          searchResults = Object.keys(minisearches).flatMap((providerTitle) =>
-            minisearches[providerTitle]
+          // 外側の引数 `providerTitle` を shadow しないため、provider と呼ぶ。
+          searchResults = Object.keys(minisearches).flatMap((provider) =>
+            minisearches[provider]
               .search(query, MINISEARCH_OPTIONS)
               .map((result) => {
                 return {
                   ...result,
-                  providerTitle,
+                  providerTitle: provider,
                   title: result.title,
                   description: result.description,
                 };

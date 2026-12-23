@@ -17,7 +17,8 @@ interface ToolCallDivProps {
   historyIndex: number;
 }
 
-export const ToolCallDiv = memo(function ToolCallDiv({
+// 外側の const 束縛を shadow しないため、Inner と命名する。
+export const ToolCallDiv = memo(function ToolCallDivInner({
   toolCallStates,
   historyIndex,
 }: ToolCallDivProps) {
@@ -38,8 +39,10 @@ export const ToolCallDiv = memo(function ToolCallDiv({
   const pendingCalls = toolCallStates.filter((call) => call.status !== "done");
 
   const renderToolCall = (toolCallState: ToolCallState) => {
+    // 外側の `tool`（find の結果）を shadow しないため、candidate と呼ぶ。
     const tool = availableTools.find(
-      (tool) => toolCallState.toolCall.function?.name === tool.function.name,
+      (candidate) =>
+        toolCallState.toolCall.function?.name === candidate.function.name,
     );
     // 組み込みツール名との比較に使うため、LLM 応答由来のツール名 (string) を enum へ絞る。
     const functionName = toolCallState.toolCall.function

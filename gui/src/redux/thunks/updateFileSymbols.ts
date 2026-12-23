@@ -15,8 +15,10 @@ export function getContextItemsFromHistory(
 
   const pastNormalContextItems = pastHistoryItems.flatMap((item) => {
     return (
+      // 外側の `item`（履歴アイテム）を shadow しないため、contextItem と呼ぶ。
       item.contextItems?.filter(
-        (item) => item.uri?.type === "file" && item.uri?.value,
+        (contextItem) =>
+          contextItem.uri?.type === "file" && contextItem.uri?.value,
       ) ?? []
     );
   });

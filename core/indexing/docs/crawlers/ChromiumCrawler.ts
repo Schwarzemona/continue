@@ -165,7 +165,10 @@ export class ChromiumCrawler {
   }
 
   private async getLinksFromPage(page: Page, curUrl: URL) {
-    const links = await page.$$eval("a", (links) => links.map((a) => a.href));
+    // 外側の `links` を shadow しないため、DOM 側の要素名で呼ぶ。
+    const links = await page.$$eval("a", (anchors) =>
+      anchors.map((a) => a.href),
+    );
 
     const cleanedLinks = links
       .map((link) => this.stripHashFromUrl(link))

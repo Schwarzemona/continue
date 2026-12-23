@@ -147,7 +147,8 @@ export async function htmlPageToArticleWithChunks(
     const article_components =
       titles.length > 0
         ? titles.map((titleElement) => {
-            const title = titleElement.textContent || "";
+            // 外側の `title`（記事タイトル）と区別するため、sectionTitle と呼ぶ。
+            const sectionTitle = titleElement.textContent || "";
             let body = "";
             let nextSibling = titleElement.nextElementSibling;
 
@@ -156,7 +157,7 @@ export async function htmlPageToArticleWithChunks(
               nextSibling = nextSibling.nextElementSibling;
             }
 
-            return { title, body };
+            return { title: sectionTitle, body };
           })
         : [
             {

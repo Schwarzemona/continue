@@ -43,8 +43,9 @@ export async function runSqliteMigrations(db: Database) {
             `PRAGMA table_info(${DocsService.sqlitebTableName});`,
           );
 
+          // `pragma`（PRAGMA の結果行）を shadow しないため、column と呼ぶ。
           const hasFaviconCol = pragma.some(
-            (pragma) => pragma.name === "favicon",
+            (column) => column.name === "favicon",
           );
           if (!hasFaviconCol) {
             await db.exec(
@@ -53,7 +54,7 @@ export async function runSqliteMigrations(db: Database) {
           }
 
           const hasBaseUrlCol = pragma.some(
-            (pragma) => pragma.name === "baseUrl",
+            (column) => column.name === "baseUrl",
           );
           if (hasBaseUrlCol) {
             await db.exec(
@@ -102,7 +103,7 @@ export async function runSqliteMigrations(db: Database) {
             `PRAGMA table_info(${DocsService.sqlitebTableName});`,
           );
           const hasEmbeddingsProviderColumn = pragma.some(
-            (pragma) => pragma.name === "embeddingsProviderId",
+            (column) => column.name === "embeddingsProviderId",
           );
           if (!hasEmbeddingsProviderColumn) {
             // gotta just delete in this case since old docs will be unusable anyway

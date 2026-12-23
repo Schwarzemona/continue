@@ -823,8 +823,9 @@ export const sessionSlice = createSlice({
       state.history[state.history.length - 1].contextItems = contextItems;
     },
     updateApplyState: (state, { payload }: PayloadAction<ApplyState>) => {
+      // immer の draft `state` を shadow しないため、existing と呼ぶ。
       const applyState = state.codeBlockApplyStates.states.find(
-        (state) => state.streamId === payload.streamId,
+        (existing) => existing.streamId === payload.streamId,
       );
 
       if (!applyState) {

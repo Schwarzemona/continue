@@ -58,8 +58,9 @@ const oldSelDecorationType = vscode.window.createTextEditorDecorationType({
 export function rerenderDecorations(editorUri: string) {
   const suggestions = editorToSuggestions.get(editorUri);
   const idx = currentSuggestion.get(editorUri);
-  const editor = vscode.window.visibleTextEditors.find((editor) =>
-    URI.equal(editor.document.uri.toString(), editorUri),
+  // 外側の `editor`（find の結果）を shadow しないため、candidate と呼ぶ。
+  const editor = vscode.window.visibleTextEditors.find((candidate) =>
+    URI.equal(candidate.document.uri.toString(), editorUri),
   );
   if (!suggestions || !editor) {
     return;

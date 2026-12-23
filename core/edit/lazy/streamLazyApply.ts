@@ -30,12 +30,14 @@ export async function* streamLazyApply(
 
   // Do find and replace over the lazy edit response
   async function* replacementFunction(
-    oldCode: string,
+    // 外側の `oldCode` とは別スコープの引数なので、shadow を避けて命名する
+    // （呼び出し元では同じ oldCode が渡される）。
+    oldCodeContext: string,
     linesBefore: string[],
     linesAfter: string[],
   ): AsyncGenerator<string> {
     for await (const line of getReplacementWithLlm(
-      oldCode,
+      oldCodeContext,
       linesBefore,
       linesAfter,
       llm,

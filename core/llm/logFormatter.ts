@@ -108,7 +108,7 @@ export class LLMLogFormatter {
     }
 
     const usedPrefixes = Object.values(this.interactions).map(
-      (interaction) => interaction.prefix,
+      (existing) => existing.prefix,
     );
 
     // Select a prefix that is not currently in use, and is

@@ -447,8 +447,9 @@ function RulesSubSection() {
   const [globalRulesMode, setGlobalRulesMode] = useState<string>("workspace");
   const configLoading = useAppSelector((store) => store.config.loading);
 
-  const handleAddRule = (mode?: string) => {
-    const currentMode = mode || globalRulesMode;
+  // 引数名 `mode` は会話モードの state `mode` を shadow するため、ruleScope と呼ぶ。
+  const handleAddRule = (ruleScope?: string) => {
+    const currentMode = ruleScope || globalRulesMode;
     dispatch(setShowDialog(true));
     dispatch(
       setDialogMessage(

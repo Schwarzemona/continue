@@ -108,7 +108,8 @@ export function renderMessage(message: ChatMessage, includeRole: boolean) {
   }
 }
 
-const Message = memo(function Message({ message }: MessageProps) {
+// 外側の const 束縛を shadow しないため、Inner と命名する。
+const Message = memo(function MessageInner({ message }: MessageProps) {
   return renderMessage(message, true);
 });
 

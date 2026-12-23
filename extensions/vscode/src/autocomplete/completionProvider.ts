@@ -231,8 +231,9 @@ export class ContinueCompletionProvider
 
       let manuallyPassFileContents: string | undefined = undefined;
       if (document.uri.scheme === "vscode-notebook-cell") {
-        const notebook = vscode.workspace.notebookDocuments.find((notebook) =>
-          notebook
+        // 外側の `notebook`（find の結果）を shadow しないため、candidate と呼ぶ。
+        const notebook = vscode.workspace.notebookDocuments.find((candidate) =>
+          candidate
             .getCells()
             .some((cell) =>
               URI.equal(cell.document.uri.toString(), document.uri.toString()),

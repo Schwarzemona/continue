@@ -84,8 +84,9 @@ const contentMatchesRegex = (
     // Content must match at least one pattern
     return regex.some((pattern) => {
       try {
-        const regex = new RegExp(pattern);
-        return regex.test(fileContent);
+        // 引数 `regex` を shadow しないため、expression と呼ぶ（上方の単一文字列側と同名）。
+        const expression = new RegExp(pattern);
+        return expression.test(fileContent);
       } catch (e) {
         console.error(`Invalid regex pattern: ${pattern}`, e);
         return false;

@@ -254,8 +254,8 @@ async function intermediateToFinalConfig({
 }): Promise<{ config: ContinueConfig; errors: ConfigValidationError[] }> {
   const errors: ConfigValidationError[] = [];
   const workspaceDirs = await ide.getWorkspaceDirs();
-  const getUriFromPath = (path: string) => {
-    return resolveRelativePathInDir(path, ide, workspaceDirs);
+  const getUriFromPath = (relativePath: string) => {
+    return resolveRelativePathInDir(relativePath, ide, workspaceDirs);
   };
   // Auto-detect models
   const models: BaseLLM[] = [];
@@ -313,7 +313,8 @@ async function intermediateToFinalConfig({
         if (llm.model === "AUTODETECT") {
           try {
             const modelNames = await llm.listModels();
-            const models = modelNames.map(
+            // 外側の `models`（確定済みモデルの配列）と区別する。
+            const detectedCustomModels = modelNames.map(
               (modelName) =>
                 new CustomLLMClass({
                   ...desc,
@@ -326,7 +327,7 @@ async function intermediateToFinalConfig({
                 }),
             );
 
-            models.push(...models);
+            models.push(...detectedCustomModels);
           } catch (e) {
             console.warn("Error listing models: ", e);
           }
@@ -843,9 +844,9 @@ async function loadContinueConfigFromJson(
         );
         try {
           module = await import(localPathToUri(configJsPath));
-        } catch (e) {
+        } catch (fileUrlError) {
           throw new Error("Could not load config.ts as file url either", {
-            cause: e,
+            cause: fileUrlError,
           });
         }
       }

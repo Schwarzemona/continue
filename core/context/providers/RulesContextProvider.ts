@@ -48,7 +48,7 @@ class RulesContextProvider extends BaseContextProvider {
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const rule = extras.config.rules.find(
-      (rule) => this.getIdFromRule(rule) === query,
+      (candidate) => this.getIdFromRule(candidate) === query,
     );
     if (!rule) {
       return [];

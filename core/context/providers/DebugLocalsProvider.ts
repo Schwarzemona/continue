@@ -25,7 +25,7 @@ class DebugLocalsProvider extends BaseContextProvider {
     const localVariables = await extras.ide.getDebugLocals(Number(query));
     const threadIndex = Number(query);
     const thread = (await extras.ide.getAvailableThreads()).find(
-      (thread) => thread.id === threadIndex,
+      (candidate) => candidate.id === threadIndex,
     );
     const callStacksSources = await extras.ide.getTopLevelCallStackSources(
       threadIndex,

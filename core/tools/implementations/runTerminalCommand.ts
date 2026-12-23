@@ -327,8 +327,9 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
         }
 
         // Use spawn with color environment
-        const { shell, args } = getShellCommand(command);
-        const childProc = childProcess.spawn(shell, args, {
+        // shell 起動用の引数なので、ツール引数の `args` と区別するため shellArgs と呼ぶ。
+        const { shell, args: shellArgs } = getShellCommand(command);
+        const childProc = childProcess.spawn(shell, shellArgs, {
           cwd,
           env: getColorEnv(), // Add enhanced environment for colors
         });

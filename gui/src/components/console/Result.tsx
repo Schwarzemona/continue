@@ -8,7 +8,8 @@ interface ResultProps {
   prevResult: LLMResult | undefined;
 }
 
-const Result = memo(function Result({ result, prevResult }: ResultProps) {
+// 外側の const 束縛を shadow しないため、Inner と命名する。
+const Result = memo(function ResultInner({ result, prevResult }: ResultProps) {
   switch (result.kind) {
     case "chunk":
       return <span>{result.chunk}</span>;

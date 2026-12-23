@@ -31,9 +31,10 @@ export async function getContextProvidersString(
   const contextItems = (
     await Promise.all(
       selectedProviders?.map((selectedProvider) => {
+        // 外側の `provider`（find の結果）を shadow しないため、candidate と呼ぶ。
         const provider = config.contextProviders?.find(
-          (provider) =>
-            provider.description.displayTitle === selectedProvider.label,
+          (candidate) =>
+            candidate.description.displayTitle === selectedProvider.label,
         );
 
         if (!provider || !config.selectedModelByRole.chat) {

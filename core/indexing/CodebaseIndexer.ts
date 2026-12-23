@@ -109,8 +109,8 @@ export class CodebaseIndexer {
   private async init(configHandler: ConfigHandler) {
     const result = await configHandler.loadConfig();
     await this.handleConfigUpdate(result);
-    configHandler.onConfigUpdate((result) => {
-      void this.handleConfigUpdate(result);
+    configHandler.onConfigUpdate((configResult) => {
+      void this.handleConfigUpdate(configResult);
     });
   }
 

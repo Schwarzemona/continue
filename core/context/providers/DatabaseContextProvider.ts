@@ -111,13 +111,13 @@ class DatabaseContextProvider extends BaseContextProvider {
       contextItems.push(contextItem);
 
       tables.forEach((tableName) => {
-        const contextItem = {
+        const tableContextItem = {
           id: `${connection.name}.${tableName}`,
           title: `${connection.name}.${tableName} のスキーマ`,
           description: "",
         };
 
-        contextItems.push(contextItem);
+        contextItems.push(tableContextItem);
       });
     }
 

@@ -84,11 +84,11 @@ export async function testRootPathContext(
     expectedDefinitionPositions.length,
   );
 
-  expectedDefinitionPositions.forEach((position, index) => {
+  expectedDefinitionPositions.forEach((expectedPosition, index) => {
     expect(getSnippetsMock).toHaveBeenNthCalledWith(
       index + 1,
       expect.any(String), // filepath argument
-      position,
+      expectedPosition,
       expect.any(String), // language argument
     );
   });

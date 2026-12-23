@@ -63,8 +63,9 @@ export class VerticalDiffManager {
         endLine,
         editor,
         this.fileUriToCodeLens,
-        (fileUri, accept) => {
-          void this.clearForfileUri(fileUri, accept);
+        // 外側の引数 `fileUri` を shadow しないため、handlerFileUri と呼ぶ。
+        (handlerFileUri, accept) => {
+          void this.clearForfileUri(handlerFileUri, accept);
         },
         this.refreshCodeLens,
         options,

@@ -47,6 +47,11 @@ export default defineConfig(
       "no-ex-assign": "error",
       "@typescript-eslint/no-for-in-array": "error",
       "no-useless-escape": "error",
+      // 外側のスコープの変数名を再宣言（shadow）することを検出する。
+      // `@typescript-eslint/no-shadow` は非推奨（deprecated）で、ESLint 本体の
+      // `no-shadow` が interface / type parameter など TS 構文も検出できるため、
+      // base 側を有効化する（実測で base 17 件 = extension 17 件、検出差なし）。
+      "no-shadow": "error",
       "@typescript-eslint/no-confusing-void-expression": "error",
       "@typescript-eslint/prefer-function-type": "error",
       "@typescript-eslint/await-thenable": "error",

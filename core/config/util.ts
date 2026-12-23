@@ -155,13 +155,14 @@ export function isSupportedLanceDbCpuTargetForLinux(ide?: IDE) {
   try {
     const cpuFlags = fs.readFileSync("/proc/cpuinfo", "utf-8").toLowerCase();
 
-    const isSupportedLanceDbCpuTargetForLinux = cpuFlags
+    // 関数名 `isSupportedLanceDbCpuTargetForLinux` と衝突しないよう、ローカルは短くする。
+    const isSupportedCpuTarget = cpuFlags
       ? CPU_FEATURES_TO_CHECK.every((feature) => cpuFlags.includes(feature))
       : true;
 
     // If it's not a supported CPU target, and it's the first time we are checking,
     // show a toast to inform the user that we are going to disable indexing.
-    if (!isSupportedLanceDbCpuTargetForLinux && ide) {
+    if (!isSupportedCpuTarget && ide) {
       // We offload our async toast to `showUnsupportedCpuToast` to prevent making
       // our config loading async upstream of `isSupportedLanceDbCpuTargetForLinux`
       void showUnsupportedCpuToast(ide);
@@ -169,10 +170,10 @@ export function isSupportedLanceDbCpuTargetForLinux(ide?: IDE) {
 
     globalContext.update(
       "isSupportedLanceDbCpuTargetForLinux",
-      isSupportedLanceDbCpuTargetForLinux,
+      isSupportedCpuTarget,
     );
 
-    return isSupportedLanceDbCpuTargetForLinux;
+    return isSupportedCpuTarget;
   } catch (_error) {
     // If we can't determine CPU features, default to true
     return true;

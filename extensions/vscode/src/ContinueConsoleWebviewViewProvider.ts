@@ -74,8 +74,11 @@ export class ContinueConsoleWebviewViewProvider
           `${EXTENSION_NAME}.${ContinueSettingKey.ENABLE_CONSOLE}`,
         )
       ) {
-        const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-        this._saveLog = config.get<boolean>(ContinueSettingKey.ENABLE_CONSOLE);
+        // コンストラクタのスコープの `config` を shadow しないため、updatedConfig と呼ぶ。
+        const updatedConfig = vscode.workspace.getConfiguration(EXTENSION_NAME);
+        this._saveLog = updatedConfig.get<boolean>(
+          ContinueSettingKey.ENABLE_CONSOLE,
+        );
         if (this._saveLog === false) {
           this.clearLog();
         }

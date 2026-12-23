@@ -209,7 +209,7 @@ export class ConfigHandler {
       return;
     }
     const profile = this.profiles.find(
-      (profile) => profile.profileDescription.id === profileId,
+      (candidate) => candidate.profileDescription.id === profileId,
     );
     if (!profile) {
       throw new Error(`Profile ${profileId} not found`);

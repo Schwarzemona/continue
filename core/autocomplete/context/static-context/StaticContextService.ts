@@ -356,8 +356,9 @@ export class StaticContextService {
               foundContents.set(tdLocation.filepath, content);
             }
 
-            const ast = await getAst(tdLocation.filepath, content);
-            if (!ast) {
+            // 走査中の `ast` とは別ファイルの AST であるため、tdAst と命名して区別する。
+            const tdAst = await getAst(tdLocation.filepath, content);
+            if (!tdAst) {
               throw new Error(
                 `failed to get ast for file ${tdLocation.filepath}`,
               );
@@ -366,7 +367,7 @@ export class StaticContextService {
               content,
               tdLocation.range.start.line,
               tdLocation.range.start.character,
-              ast,
+              tdAst,
             );
             if (!decl) {
               // throw new Error(`failed to get decl for file ${tdLocation.uri}`);

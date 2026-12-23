@@ -312,14 +312,15 @@ function removeInteractionFromLLMLog(
  */
 export default function useLLMLog() {
   const [llmLog, dispatchLlmLog] = useReducer(
-    (llmLog: LLMLog, message: ToConsoleView) => {
+    // 外側の state `llmLog` を shadow しないため、currentLog と呼ぶ。
+    (currentLog: LLMLog, message: ToConsoleView) => {
       switch (message.type) {
         case "init":
-          return appendItemsToLLMLog(llmLog, message.items);
+          return appendItemsToLLMLog(currentLog, message.items);
         case "item":
-          return appendItemsToLLMLog(llmLog, [message.item]);
+          return appendItemsToLLMLog(currentLog, [message.item]);
         case "remove":
-          return removeInteractionFromLLMLog(llmLog, message.interactionId);
+          return removeInteractionFromLLMLog(currentLog, message.interactionId);
         case "clear":
           return {
             loading: false,

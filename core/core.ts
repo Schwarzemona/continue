@@ -46,7 +46,10 @@ import type {
 import { type ContextItem, type IContextProvider, type IDE } from ".";
 
 import type { ConfigYaml } from "@continuedev/config-yaml";
-import { getDiffFn, GitDiffCache } from "./autocomplete/snippets/gitDiffCache";
+import {
+  createGetDiffFn,
+  GitDiffCache,
+} from "./autocomplete/snippets/gitDiffCache";
 import { stringifyMcpPrompt } from "./commands/slash/mcpSlashCommand";
 import { createNewAssistantFile } from "./config/createNewAssistantFile";
 import {
@@ -322,7 +325,7 @@ export class Core {
     on("history/share", async (msg) => {
       const session = historyManager.load(msg.data.id);
       const outputDir = msg.data.outputDir;
-      const history = session.history.map((msg) => msg.message);
+      const history = session.history.map((item) => item.message);
       await shareSession(this.ide, history, outputDir);
     });
 
@@ -1241,7 +1244,7 @@ export class Core {
     uris?: string[];
   }>): Promise<void> {
     if (data?.uris?.length) {
-      const diffCache = GitDiffCache.getInstance(getDiffFn(this.ide));
+      const diffCache = GitDiffCache.getInstance(createGetDiffFn(this.ide));
       diffCache.invalidate();
       walkDirCache.invalidate(); // safe approach for now - TODO - only invalidate on relevant changes
       const currentProfileUri =
@@ -1309,10 +1312,10 @@ export class Core {
 
     const model =
       config.modelsByRole.chat.find(
-        (model) => model.title === msg.data.title,
+        (candidate) => candidate.title === msg.data.title,
       ) ??
-      config.modelsByRole.chat.find((model) =>
-        model.title?.startsWith(msg.data.title),
+      config.modelsByRole.chat.find((candidate) =>
+        candidate.title?.startsWith(msg.data.title),
       );
 
     try {
@@ -1402,7 +1405,7 @@ export class Core {
 
     const provider =
       config.contextProviders?.find(
-        (provider) => provider.description.title === name,
+        (candidate) => candidate.description.title === name,
       ) ?? this.getImplicitContextProvider(name);
     if (!provider) {
       return [];

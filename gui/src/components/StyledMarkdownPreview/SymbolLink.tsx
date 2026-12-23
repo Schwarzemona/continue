@@ -21,7 +21,8 @@ function SymbolLink({ symbol, content }: SymbolLinkProps) {
   }
 
   const processedContent = useMemo(() => {
-    const content = symbol.content;
+    // props へ展開済みの `content` を shadow しないため、symbolContent と呼ぶ。
+    const symbolContent = symbol.content;
     // TODO Normalize indentation
     // let lines = symbol.content.split("\n");
     // if (lines.length > 1) {
@@ -32,7 +33,9 @@ function SymbolLink({ symbol, content }: SymbolLinkProps) {
     // }
 
     // Truncate
-    return content.length > 200 ? content.slice(0, 196) + "\n..." : content;
+    return symbolContent.length > 200
+      ? symbolContent.slice(0, 196) + "\n..."
+      : symbolContent;
   }, [symbol]);
 
   return (

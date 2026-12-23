@@ -9,13 +9,14 @@ export function findInAst(
 ): SyntaxNode | null {
   const stack = [node];
   while (stack.length > 0) {
-    const node = stack.pop()!;
-    if (criterion(node)) {
-      return node;
+    // 引数 `node` を shadow しないよう、走査中は current と呼ぶ。
+    const current = stack.pop()!;
+    if (criterion(current)) {
+      return current;
     }
 
-    if (shouldRecurse(node)) {
-      stack.push(...node.children);
+    if (shouldRecurse(current)) {
+      stack.push(...current.children);
     }
   }
   return null;
