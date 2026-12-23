@@ -78,7 +78,13 @@ function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
           {/* Warning messages */}
           <div className="space-y-1">
             {update.warnings.map((warning, index) => (
-              <div key={index} className="">
+              <div
+                // 警告は文字列で一意 id がなく（同一文が重複しうる）、リストは
+                // 整体置換のため index キーが安全（意図的）。
+                // eslint-disable-next-line react/no-array-index-key -- warning strings can duplicate, no stable id
+                key={index}
+                className=""
+              >
                 • {warning}
               </div>
             ))}

@@ -105,10 +105,10 @@ function ResourceRow({
         <div className="mx-2 my-2 mb-3">
           {hasItems ? (
             <div className="space-y-1">
-              {items.map((item, idx) => {
+              {items.map((item) => {
                 return (
                   <div
-                    key={idx}
+                    key={item.name}
                     className="bg-opacity-5 text-description rounded bg-gray-50 px-2 py-1"
                   >
                     <code>{item.name}</code>
@@ -390,6 +390,9 @@ function MCPServerPreview({
         <div className="mt-3 space-y-2">
           {server.errors.map((error, errorIndex) => (
             <Alert
+              // MCP サーバーのエラー文字列に一意 id はない（同一文が重複しうる）。
+              // リストは整体更新のため index キーが安全（意図的）。
+              // eslint-disable-next-line react/no-array-index-key -- error strings can duplicate
               key={errorIndex}
               type="error"
               size="sm"
@@ -410,6 +413,9 @@ function MCPServerPreview({
         <div className="mt-3 space-y-2">
           {server.infos.map((info, infoIndex) => (
             <Alert
+              // MCP サーバーの info 文字列に一意 id はない（同一文が重複しうる）。
+              // リストは整体更新のため index キーが安全（意図的）。
+              // eslint-disable-next-line react/no-array-index-key -- info strings can duplicate
               key={infoIndex}
               type="info"
               size="sm"

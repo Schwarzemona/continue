@@ -72,9 +72,9 @@ const Shortcut: React.FC<ShortcutProps> = ({ children }) => {
   return (
     <>
       {shortcuts.map((combo, comboIndex) => (
-        <React.Fragment key={comboIndex}>
+        <React.Fragment key={combo.join("+")}>
           {combo.map((key, keyIndex) => (
-            <React.Fragment key={keyIndex}>
+            <React.Fragment key={key}>
               <kbd
                 className={`keyboard-key ${
                   !isSingleCharNonModifier(key) || key === "⌫"

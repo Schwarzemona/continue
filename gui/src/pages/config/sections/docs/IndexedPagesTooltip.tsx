@@ -53,9 +53,9 @@ export const IndexedPagesTooltip = ({
       </div>
       <div className="max-h-48 overflow-y-auto px-1">
         <ul className="list-none pl-0">
-          {pages.map((page, index) => (
+          {pages.map((page) => (
             <li
-              key={index}
+              key={page}
               className="my-1 cursor-pointer truncate text-left text-gray-400 hover:underline"
               style={{ fontSize: fontSize(-2) }}
               onClick={() => {

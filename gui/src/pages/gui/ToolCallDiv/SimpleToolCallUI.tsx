@@ -80,7 +80,14 @@ export function SimpleToolCallUI({
         >
           {shownContextItems.length > 0 ? (
             shownContextItems.map((contextItem, idx) => (
-              <ContextItemsPeekItem key={idx} contextItem={contextItem} />
+              <ContextItemsPeekItem
+                // 同一 tool call 生成の contextItem はすべて同じ id
+                // （toolCallId）を共有して一意にならない。リストは toolCallState
+                // ごとに静的なため index キーが安全（意図的）。
+                // eslint-disable-next-line react/no-array-index-key -- items share one toolCallId
+                key={idx}
+                contextItem={contextItem}
+              />
             ))
           ) : (
             <div className="text-description pl-5 italic">

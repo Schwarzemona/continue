@@ -574,7 +574,7 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                     itemRefs.current[index] = el;
                   }}
                   className={`item cursor-pointer ${isSelected ? "is-selected" : ""}`}
-                  key={index}
+                  key={`${item.type}-${item.title}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     selectItem(index);

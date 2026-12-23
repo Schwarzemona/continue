@@ -31,6 +31,9 @@ function StartChatDetails({ item }: { item: LLMInteractionStartChat }) {
       <Expander label="プロンプト">
         <div className="p-1">
           {item.messages.map((message, i) => (
+            // ログに記録されたメッセージは静的不変で一意 id がないため
+            // index キーが安全（意図的）。
+            // eslint-disable-next-line react/no-array-index-key -- static logged messages, no stable id
             <Message key={i} message={message}></Message>
           ))}
         </div>

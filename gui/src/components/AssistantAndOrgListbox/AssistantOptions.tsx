@@ -20,9 +20,9 @@ export function AssistantOptions({
           設定が見つかりません
         </div>
       ) : (
-        profiles?.map((profile, idx) => (
+        profiles?.map((profile) => (
           <AssistantOption
-            key={idx}
+            key={profile.id}
             profile={profile}
             onClick={onClose}
             selected={profile.id === selectedProfileId}

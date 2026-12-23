@@ -44,9 +44,9 @@ export function ConversationStarterCards() {
   return (
     <div className="flex w-full max-w-full flex-col">
       <div className="lg:grid lg:grid-cols-3 lg:gap-4">
-        {visibleCommands.map((command, i) => (
+        {visibleCommands.map((command) => (
           <ConversationStarterCard
-            key={command.name + i}
+            key={command.name}
             command={command}
             onClick={onClick}
           />

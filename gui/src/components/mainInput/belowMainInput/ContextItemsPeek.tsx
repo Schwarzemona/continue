@@ -196,8 +196,11 @@ export function ContextItemsPeek({
       }
     >
       {ctxItems.length ? (
-        ctxItems.map((contextItem, idx) => (
-          <ContextItemsPeekItem key={idx} contextItem={contextItem} />
+        ctxItems.map((contextItem) => (
+          <ContextItemsPeekItem
+            key={`${contextItem.id.providerTitle}-${contextItem.id.itemId}`}
+            contextItem={contextItem}
+          />
         ))
       ) : (
         <div className="text-description-muted pl-2 italic">結果なし</div>

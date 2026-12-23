@@ -220,7 +220,7 @@ export function HelpSection() {
               {shortcuts.map((shortcut, i) => {
                 return (
                   <KeyboardShortcut
-                    key={i}
+                    key={shortcut.shortcut}
                     shortcut={shortcut.shortcut}
                     description={shortcut.description}
                     isEven={i % 2 === 0}

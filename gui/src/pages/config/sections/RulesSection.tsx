@@ -519,6 +519,10 @@ function RulesSubSection() {
         {sortedRules.length > 0 ? (
           <div className="flex flex-col gap-3">
             {sortedRules.map((rule, index) => (
+              // RuleWithSource に一意 id はない（name は省略可能で重複しうる）。
+              // リストは並べ替え・再読み込みされるが項目に内部状態はないため
+              // index キーが安全（意図的）。
+              // eslint-disable-next-line react/no-array-index-key -- RuleWithSource has no stable id
               <RuleCard key={index} rule={rule} />
             ))}
             {configLoading && (

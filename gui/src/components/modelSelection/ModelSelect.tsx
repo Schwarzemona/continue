@@ -307,7 +307,7 @@ function ModelSelect() {
                 <ModelOption
                   option={option}
                   idx={idx}
-                  key={idx}
+                  key={option.value}
                   showMissingApiKeyMsg={option.apiKey === ""}
                   isSelected={option.value === selectedModel?.title}
                 />

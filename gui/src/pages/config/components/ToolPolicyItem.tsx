@@ -182,8 +182,8 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
         {parameters ? (
           <>
             <span className="font-bold">引数:</span>
-            {parameters.map((param, idx) => (
-              <div key={idx} className="block">
+            {parameters.map((param) => (
+              <div key={param[0]} className="block">
                 <code className="">{param[0]}</code>
                 <span className="ml-1">{`(${param[1].type ?? "unknown"}):`}</span>
                 <span className="ml-1 italic">

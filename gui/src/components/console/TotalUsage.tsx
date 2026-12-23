@@ -127,9 +127,9 @@ const CostChart: React.FC<{ llmLog: LLMLog }> = ({ llmLog }) => {
           />
 
           {/* Data points */}
-          {chartData.map((d, i) => (
+          {chartData.map((d) => (
             <circle
-              key={i}
+              key={d.interaction}
               cx={xScale(d.interaction)}
               cy={yScale(d.cost)}
               r="3"
@@ -254,6 +254,9 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
           <div className="space-y-2">
             {totalUsage.costBreakdowns.map((breakdown, index) => (
               <div
+                // コスト内訳に一意 id はなく（同一モデルの内訳が複数出現しうる）、
+                // リストは再計算で整体置換のため index キーが安全（意図的）。
+                // eslint-disable-next-line react/no-array-index-key -- recomputed breakdowns, no stable id
                 key={index}
                 className="border-b border-(--vscode-panel-border) pb-2 last:border-b-0"
               >

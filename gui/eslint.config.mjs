@@ -145,6 +145,10 @@ export default defineConfig(
       // コンポーネントの入れ子定義（他コンポーネントの内部でコンポーネントを定義する）を検出する。
       // 入れ子定義は再レンダリングごとに unmount / remount を起こし、state 喪失・性能劣化の原因となる。
       "react/no-nested-component-definitions": "error",
+      // 配列の index を JSX の key に使うことを検出する。キーはデータ由来の一意 id
+      // （profile.id・option.title・ContextItemId など）を選ぶ。一意 id がなくリストが
+      // 静的または追記専用の箇所は、index キーが安全である理由を添えて inline disable する。
+      "react/no-array-index-key": "error",
     },
   },
   {

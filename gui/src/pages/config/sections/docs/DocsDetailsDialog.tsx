@@ -88,6 +88,10 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                     const contentToolTipId = `docs-content-peek-${i}`;
                     const urlToolTipId = `docs-url-peek-${i}`;
                     return (
+                      // チャンクに一意 id はない（同一ファイルが複数チャンクに分割される）。
+                      // 行はダイアログ表示中は静的で tooltip id も index 連動のため
+                      // index キーが安全（意図的）。
+                      // eslint-disable-next-line react/no-array-index-key -- chunks have no stable id; tooltip ids are index-based
                       <Fragment key={i}>
                         <tr className="">
                           <td
@@ -119,6 +123,9 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                 const contentToolTipId = `docs-content-peek-${i}`;
                 const urlToolTipId = `docs-url-peek-${i}`;
                 return (
+                  // 上表の行と同一の index 連動で tooltip を対応させるため
+                  // index キーが安全（意図的）。
+                  // eslint-disable-next-line react/no-array-index-key -- chunks have no stable id; tooltip ids are index-based
                   <Fragment key={i}>
                     <Tooltip
                       id={urlToolTipId}

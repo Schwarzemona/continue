@@ -161,9 +161,9 @@ function ModelSelectionListbox({
                       <div className="text-description-muted px-3 py-1 font-medium tracking-wider uppercase">
                         Popular
                       </div>
-                      {filteredTopOptions.map((option, index) => (
+                      {filteredTopOptions.map((option) => (
                         <ListboxOption
-                          key={index}
+                          key={option.title}
                           className={({ selected }: { selected: boolean }) =>
                             ` ${selected ? "bg-list-active" : "bg-input"} hover:bg-list-active hover:text-list-active-foreground relative flex cursor-pointer items-center justify-between gap-2 p-1.5 px-3 py-2 pr-4 select-none`
                           }
@@ -206,9 +206,9 @@ function ModelSelectionListbox({
                       <div className="text-description-muted px-3 py-1 font-medium tracking-wider uppercase">
                         {otherOptionsLabel}
                       </div>
-                      {filteredOtherOptions.map((option, index) => (
+                      {filteredOtherOptions.map((option) => (
                         <ListboxOption
-                          key={index}
+                          key={option.title}
                           className={({ selected }: { selected: boolean }) =>
                             ` ${selected ? "bg-list-active" : "bg-input"} hover:bg-list-active hover:text-list-active-foreground relative flex cursor-pointer items-center justify-between gap-2 p-1.5 px-3 py-2 pr-4 select-none`
                           }

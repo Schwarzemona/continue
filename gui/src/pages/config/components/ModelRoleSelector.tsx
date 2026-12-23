@@ -117,7 +117,7 @@ const ModelRoleSelector = ({
                 >
                   {[...models]
                     .sort((a, b) => a.title.localeCompare(b.title))
-                    .map((option, idx) => {
+                    .map((option) => {
                       const isConfigInvalid =
                         option.configurationStatus !==
                         LLMConfigurationStatuses.VALID;
@@ -137,7 +137,7 @@ const ModelRoleSelector = ({
 
                       return (
                         <ListboxOption
-                          key={idx}
+                          key={option.title}
                           value={option.title}
                           disabled={isConfigInvalid}
                           onClick={(e: React.MouseEvent) => {

@@ -71,6 +71,9 @@ export function ConfigsSection() {
                                   });
                                 }
                               }}
+                              // 設定検証エラーに一意 id はない（同一 message が重複しうる）。
+                              // リストは整体再計算のため index キーが安全（意図的）。
+                              // eslint-disable-next-line react/no-array-index-key -- error entries can duplicate, no stable id
                               key={errorIndex}
                               className={`${
                                 error.fatal
