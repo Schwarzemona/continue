@@ -31,7 +31,8 @@ export const DragOverlay: React.FC<DragOverlayProps> = ({ show, setShow }) => {
       window.removeEventListener("dragover", overListener);
       window.removeEventListener("dragleave", leaveListener);
     };
-  }, []);
+    // setShow は呼び出し側の useState setter で参照安定
+  }, [setShow]);
 
   if (!show) return null;
 

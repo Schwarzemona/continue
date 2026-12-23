@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ProfileDescription } from "core/config/ProfileLifecycleManager";
 import type React from "react";
-import { createContext, useCallback, use } from "react";
+import { createContext, use, useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { setConfigLoading } from "../redux/slices/configSlice";
 import {
@@ -43,7 +43,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         dispatch(setConfigLoading(false));
       }
     },
-    [ideMessenger],
+    // dispatch は参照安定
+    [ideMessenger, dispatch],
   );
 
   return (

@@ -2,7 +2,7 @@
 // src/components/ThinkingBlockPeek.tsx
 import { ChevronRightIcon, CloudIcon } from "@heroicons/react/24/outline";
 import type { ChatHistoryItem } from "core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 
 import { useThrottledValue } from "../../../hooks/useThrottledValue";
@@ -44,7 +44,10 @@ function ThinkingBlockPeek({
   tokens,
 }: ThinkingBlockPeekProps) {
   const [open, setOpen] = useState(false);
-  const [startTime, setStartTime] = useState<number | null>(null);
+  // startTime は effect 内でのみ読み書きされるため state ではなく ref で保持する。
+  // state だと exhaustive-deps が startTime を deps に要求し、
+  // setStartTime → effect 再実行 の無限ループになる。
+  const startTimeRef = useRef<number | null>(null);
   const [elapsedTime, setElapsedTime] = useState<string>("");
 
   // 開いている場合のみ Markdown をマウントするため、閉じている間は解析コストゼロ。
@@ -62,11 +65,11 @@ function ThinkingBlockPeek({
 
   useEffect(() => {
     if (inProgress) {
-      setStartTime(Date.now());
+      startTimeRef.current = Date.now();
       setElapsedTime("");
-    } else if (startTime) {
+    } else if (startTimeRef.current) {
       const endTime = Date.now();
-      const diff = endTime - startTime;
+      const diff = endTime - startTimeRef.current;
       const diffString = `${(diff / 1000).toFixed(1)}秒`;
       setElapsedTime(diffString);
     }

@@ -13,7 +13,7 @@ import type { ToolCallState } from "core";
 import { getToolNameFromMCPServer } from "core/tools/mcpToolName";
 import { generateOpenAIToolCallId } from "core/tools/systemMessageTools/systemToolUtils";
 import { renderContextItems } from "core/util/messageContent";
-import { useCallback, use, useEffect, useMemo, useRef, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppDispatch } from "../../../redux/hooks";
 import { streamResponseThunk } from "../../../redux/thunks/streamResponse";
@@ -265,7 +265,9 @@ export function McpAppRenderer({
     return () => {
       appBridgeRef.current = null;
     };
-  }, [ideMessenger, dispatch]);
+    // toolCallState.tool?.group は tool call の MCP server 名で lifecycle 中不変。
+    // 追加しても bridge 再構築は起きない
+  }, [ideMessenger, dispatch, toolCallState.tool?.group]);
 
   // Connect bridge to iframe when it loads
   const handleIframeLoad = useCallback(async () => {

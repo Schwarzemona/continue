@@ -53,7 +53,8 @@ export function ModeSelect() {
     if (!document.activeElement?.classList?.contains("ProseMirror")) {
       mainEditor?.commands.focus();
     }
-  }, [mode, mainEditor]);
+    // dispatch は参照安定
+  }, [mode, mainEditor, dispatch]);
 
   const selectMode = useCallback(
     (newMode: MessageModes) => {
@@ -65,7 +66,8 @@ export function ModeSelect() {
 
       mainEditor?.commands.focus();
     },
-    [mode, mainEditor],
+    // dispatch は参照安定
+    [mode, mainEditor, dispatch],
   );
 
   useEffect(() => {

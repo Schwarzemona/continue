@@ -3,7 +3,7 @@ import {
   ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
 } from "@heroicons/react/24/outline";
-import { useCallback, use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { Button, Input, StyledActionButton } from "../components";
 import Alert from "../components/gui/Alert";
@@ -45,7 +45,8 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
 
   useEffect(() => {
     void initializeDynamicModels(ideMessenger);
-  }, []);
+    // ideMessenger は context の singleton で参照安定
+  }, [ideMessenger]);
 
   useEffect(() => {
     setFetchedModelsList([]);
@@ -115,7 +116,8 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     if (!selectedProvider.tags?.includes(ModelProviderTags.RequiresApiKey)) {
       formMethods.setValue("apiKey", "");
     }
-  }, [selectedProvider]);
+    // formMethods は useForm() の戻り値で参照安定
+  }, [selectedProvider, formMethods]);
 
   const requiresSkPrefix =
     selectedProvider.provider === "openai" ||

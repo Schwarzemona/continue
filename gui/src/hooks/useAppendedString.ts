@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useEffect, useRef, useState } from "react";
 
 export function useAppendedString(
@@ -31,5 +32,7 @@ export function useAppendedString(
       return currentQueue;
     });
     processing.current = false;
-  }, [updateQueue]);
+    // append は呼び出し側 callback。追加で queue 処理の stale closure を避け、
+    // 再実行は guard により冪等
+  }, [updateQueue, append]);
 }

@@ -204,7 +204,8 @@ function ModelSelect() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [options, selectedModel]);
+    // dispatch は参照安定。selectedProfile はハンドラが読み取るため追跡する
+  }, [options, selectedModel, dispatch, selectedProfile]);
 
   function onClickAddModel(e: MouseEvent) {
     e.stopPropagation();

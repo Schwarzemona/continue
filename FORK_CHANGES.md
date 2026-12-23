@@ -783,6 +783,7 @@ gui/src/components/ToggleDiv.tsx
 gui/src/components/ui/Button.tsx
 gui/src/components/ui/Card.tsx
 gui/src/components/ui/EmptyState.tsx
+gui/src/components/ui/font.ts
 gui/src/components/ui/Listbox.tsx
 gui/src/components/ui/TabButton.tsx
 gui/src/components/ui/TabGroup.tsx
@@ -797,6 +798,7 @@ gui/src/context/SubmenuContextProviders.tsx
 gui/src/context/VscTheme.tsx
 gui/src/forms/AddModelForm.tsx
 gui/src/hooks/ParallelListeners.tsx
+gui/src/hooks/useAppendedString.ts
 gui/src/hooks/useArrayState.ts
 gui/src/hooks/useBookmarkedSlashCommands.ts
 gui/src/hooks/useCopy.tsx

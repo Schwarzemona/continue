@@ -15,6 +15,10 @@ export const useAutoScroll = (
   history: ChatHistoryItemWithMessageId[],
 ) => {
   const [userHasScrolled, setUserHasScrolled] = useState(false);
+  // history を deps にすると毎更新で再計算するため length を proxy にする意図。
+  // 結果の numUserMsgs はプリミティブであり、history 追加でも effect 再実行は増えないが、
+  // 再計算コストを避け deps 追加はしない
+  // eslint-disable-next-line react/exhaustive-deps
   const numUserMsgs = useMemo(() => getNumUserMsgs(history), [history.length]);
 
   useEffect(() => {
@@ -23,6 +27,8 @@ export const useAutoScroll = (
 
   useEffect(() => {
     if (!ref.current || history.length === 0) return;
+    // cleanup 実行時には ref.current が変化しうるため、effect 内で要素をローカルに保持する
+    const container = ref.current;
 
     const handleScroll = () => {
       const elem = ref.current;
@@ -44,19 +50,19 @@ export const useAutoScroll = (
       elem.scrollTop = elem.scrollHeight;
     });
 
-    ref.current.addEventListener("scroll", handleScroll);
+    container.addEventListener("scroll", handleScroll);
 
     // Observe the container
-    resizeObserver.observe(ref.current);
+    resizeObserver.observe(container);
 
     // Observe all immediate children
-    Array.from(ref.current.children).forEach((child) => {
+    Array.from(container.children).forEach((child) => {
       resizeObserver.observe(child);
     });
 
     return () => {
       resizeObserver.disconnect();
-      ref.current?.removeEventListener("scroll", handleScroll);
+      container.removeEventListener("scroll", handleScroll);
     };
   }, [ref, history.length, userHasScrolled]);
 };

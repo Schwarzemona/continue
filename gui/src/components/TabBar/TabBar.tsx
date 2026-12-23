@@ -154,9 +154,10 @@ export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
         newTabId: generateId(), // Pass the ID generator result
       }),
     );
-  }, [currentSessionId, currentSessionTitle]);
+    // dispatch は参照安定、generateId は deps [] の useCallback で参照安定
+  }, [currentSessionId, currentSessionTitle, dispatch, generateId]);
 
-  const handleNewTab = async () => {
+  const handleNewTab = useCallback(async () => {
     // Save current session before creating new one
     if (hasHistory) {
       await dispatch(
@@ -174,13 +175,16 @@ export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
         sessionId: undefined,
       }),
     );
-  };
+  }, [hasHistory, dispatch, generateId, tabs.length]);
+
+  // tab id 集合の変化のみを追跡する join 式。複雑式を deps に置くと静的検証できないため変数へ抽出する
+  const tabIdsKey = tabs.map((t) => t.id).join(",");
 
   useEffect(() => {
     if (!tabs.length) {
       void handleNewTab();
     }
-  }, [tabs.map((t) => t.id).join(",")]);
+  }, [tabIdsKey, handleNewTab, tabs.length]);
 
   const handleTabClick = async (id: string) => {
     const targetTab = tabs.find((tab) => tab.id === id);

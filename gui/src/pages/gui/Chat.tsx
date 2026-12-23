@@ -8,8 +8,8 @@ import type { Editor, JSONContent } from "@tiptap/react";
 import type { ChatHistoryItem, ContextItem, InputModifiers } from "core";
 import { renderChatMessage } from "core/util/messageContent";
 import {
-  useCallback,
   use,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -139,6 +139,9 @@ export function Chat() {
   // 最新の圧縮サマリー位置を一度だけ算出(アイテム毎の再計算=O(n^2)を避ける)
   const latestSummaryIndex = useMemo(
     () => findLatestSummaryIndex(historyRef.current),
+    // historyRef は ref のため rule は追跡不能。historyLength は history の内容変化の
+    // 意図的な proxy であり、stream 中の content 更新で再計算しないよう deps 追加はしない
+    // eslint-disable-next-line react/exhaustive-deps
     [historyLength],
   );
 
@@ -244,7 +247,8 @@ export function Chat() {
     return () => {
       window.removeEventListener("keydown", listener);
     };
-  }, [isStreaming, isInEdit]);
+    // dispatch は参照安定
+  }, [isStreaming, isInEdit, dispatch]);
 
   const { widget, highlights } = useFindWidget(
     stepsDivRef,
@@ -354,6 +358,9 @@ export function Chat() {
         .slice(index + 1)
         .some((entry) => entry.message.role === "user");
     },
+    // historyRef は ref のため rule は追跡不能。historyLength は history の内容変化の
+    // 意図的な proxy であり、deps 追加で再作成頻度を上げない
+    // eslint-disable-next-line react/exhaustive-deps
     [historyLength],
   );
 

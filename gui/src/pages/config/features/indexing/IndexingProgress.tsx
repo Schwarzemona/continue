@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { IndexingProgressUpdate } from "core";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 
 import ConfirmationDialog from "../../../../components/dialogs/ConfirmationDialog";
@@ -34,24 +34,27 @@ function IndexingProgress() {
   });
 
   // If sidebar is opened after extension initializes, retrieve saved states.
-  let initialized = false;
+  // render 変数だと毎 render で false に戻り意味がないため ref で保持する。
+  const initializedRef = useRef(false);
 
   useWebviewListener("indexProgress", async (data) => {
     setUpdate(data);
   });
 
   useEffect(() => {
-    if (!initialized) {
+    if (!initializedRef.current) {
       // Triggers retrieval for possible non-default states set prior to IndexingProgressBar initialization
       ideMessenger.post("index/indexingProgressBarInitialized", undefined);
-      initialized = true;
+      initializedRef.current = true;
     }
-  }, []);
+    // ideMessenger は context の singleton で参照安定。マウント時のみ実行する意図を保つ
+  }, [ideMessenger, initializedRef]);
 
   useEffect(() => {
     if (paused === undefined) return;
     ideMessenger.post("index/setPaused", paused);
-  }, [paused]);
+    // ideMessenger は context の singleton で参照安定
+  }, [paused, ideMessenger]);
 
   function onClickRetry() {
     if (update.shouldClearIndexes) {

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useCallback, use, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 
 import type { FromCoreProtocol } from "core/protocol";
@@ -30,6 +30,7 @@ import { updateFileSymbolsFromHistory } from "../redux/thunks/updateFileSymbols"
 import { setDocumentStylesFromLocalStorage } from "../styles/theme";
 import { setLocalStorage } from "../util/localStorage";
 import { migrateLocalStorage } from "../util/migrateLocalStorage";
+import useUpdatingRef from "./useUpdatingRef";
 import { useWebviewListener } from "./useWebviewListener";
 
 function ParallelListeners() {
@@ -121,6 +122,10 @@ function ParallelListeners() {
     ],
   );
 
+  // handleConfigUpdate の identity は設定更新で変化するが、初期ロード effect は
+  // マウント時のみ実行したい。ref で常に最新を参照させ、再実行は起きないよう保つ。
+  const handleConfigUpdateRef = useUpdatingRef(handleConfigUpdate);
+
   // Load config from the IDE
   useEffect(() => {
     async function initialLoadConfig() {
@@ -131,7 +136,7 @@ function ParallelListeners() {
         undefined,
       );
       if (result.status === "success") {
-        await handleConfigUpdate(true, result.content);
+        await handleConfigUpdateRef.current(true, result.content);
       }
       dispatch(setConfigLoading(false));
       if (initialSessionId) {
@@ -161,7 +166,14 @@ function ParallelListeners() {
     return () => {
       clearInterval(interval);
     };
-  }, [hasDoneInitialConfigLoad, ideMessenger, initialSessionId]);
+    // dispatch は参照安定。handleConfigUpdate は ref 経由で最新を参照するため deps 不要
+  }, [
+    hasDoneInitialConfigLoad,
+    ideMessenger,
+    initialSessionId,
+    dispatch,
+    handleConfigUpdateRef,
+  ]);
 
   useWebviewListener(
     "configUpdate",
@@ -178,7 +190,8 @@ function ParallelListeners() {
     if (sessionId) {
       void dispatch(updateFileSymbolsFromHistory());
     }
-  }, [sessionId]);
+    // dispatch は参照安定
+  }, [sessionId, dispatch]);
 
   // ON LOAD
   useEffect(() => {
@@ -186,7 +199,8 @@ function ParallelListeners() {
     void dispatch(cancelStream());
 
     setDocumentStylesFromLocalStorage(false);
-  }, []);
+    // dispatch は参照安定。マウント時のみ実行する意図は deps [] のまま保つ
+  }, [dispatch]);
 
   // IDE event listeners
   useWebviewListener(
@@ -242,11 +256,13 @@ function ParallelListeners() {
     if (!isInEdit) {
       dispatch(setLastNonEditSessionEmpty(history.length === 0));
     }
-  }, [isInEdit, history]);
+    // dispatch は参照安定
+  }, [isInEdit, history, dispatch]);
 
   useEffect(() => {
     migrateLocalStorage(dispatch);
-  }, []);
+    // dispatch は参照安定。マウント時のみ実行する意図は deps のまま保つ
+  }, [dispatch]);
 
   return <></>;
 }

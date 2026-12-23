@@ -390,7 +390,8 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
         );
       },
     }),
-    [],
+    // 3 つの ref は useUpdatingRef / useRef 由来で参照安定。追加しても memoize は崩れない
+    [itemIndexRef, pastFileInfoRef, propsRef],
   );
 
   const uiConfig = useAppSelector(selectUIConfig);

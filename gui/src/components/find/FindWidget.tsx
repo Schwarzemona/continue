@@ -127,7 +127,7 @@ export const useFindWidget = (
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [inputRef, matches, nextMatch]);
+  }, [inputRef, matches, nextMatch, openWidget, previousMatch]);
 
   // Handle container resize changes - highlight positions must adjust
   const { clientHeight: headerHeight, isResizing: headerResizing } =

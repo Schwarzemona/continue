@@ -39,7 +39,8 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
     if (!policy) {
       dispatch(addTool(props.tool));
     }
-  }, [props.tool.function.name, policy]);
+    // dispatch は参照安定。props.tool は addTool が読み取るため追跡する
+  }, [props.tool.function.name, policy, props.tool, dispatch]);
 
   const parameters = useMemo(() => {
     if (props.tool.function.parameters?.properties) {

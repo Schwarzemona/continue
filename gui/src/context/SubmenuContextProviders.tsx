@@ -13,8 +13,8 @@ import type { SearchResult } from "minisearch";
 import MiniSearch from "minisearch";
 import {
   createContext,
-  useCallback,
   use,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -145,9 +145,6 @@ export const SubmenuContextProvidersProvider = ({
   const ideMessenger = use(IdeMessengerContext);
   const submenuContextProviders = useAppSelector(selectSubmenuContextProviders);
   const lastProviders = useRef(submenuContextProviders);
-  const disableIndexing = useAppSelector(
-    (store) => store.config.config.disableIndexing,
-  );
 
   const [minisearches, setMinisearches] = useState<{
     [id: string]: MiniSearch<ContextSubmenuItemWithProvider>;
@@ -460,11 +457,13 @@ export const SubmenuContextProvidersProvider = ({
         return [];
       }
     },
+    // providersLoading は useRef(new Set()).current で参照安定
     [
       fallbackResults,
       minisearches,
       calculateFileSortPriority,
       calculateMatchQuality,
+      providersLoading,
     ],
   );
 
@@ -583,12 +582,9 @@ export const SubmenuContextProvidersProvider = ({
         ),
       );
     },
-    [
-      submenuContextProviders,
-      disableIndexing,
-      providersLoading,
-      abortControllers,
-    ],
+    // ideMessenger は context の singleton で参照安定。disableIndexing は
+    // 本体が読み取らないため deps から除外（unnecessary dependency 検出）
+    [submenuContextProviders, providersLoading, abortControllers, ideMessenger],
   );
 
   useWebviewListener(

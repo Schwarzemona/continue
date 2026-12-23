@@ -3,7 +3,7 @@ import type { Editor, JSONContent } from "@tiptap/react";
 import { EditorContent } from "@tiptap/react";
 import type { ContextProviderDescription, InputModifiers } from "core";
 import { modelSupportsImages } from "core/llm/autodetect";
-import { memo, useCallback, use, useEffect, useRef, useState } from "react";
+import { memo, use, useCallback, useEffect, useRef, useState } from "react";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import useUpdatingRef from "../../../hooks/useUpdatingRef";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
@@ -138,7 +138,8 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         clearTimeout(timeoutId);
       };
     }
-  }, [isStreaming, props.isMainInput]);
+    // editor は useEditor 由来で参照が変化する。追加で stale closure を避ける
+  }, [isStreaming, props.isMainInput, editor]);
 
   const [showDragOverMsg, setShowDragOverMsg] = useState(false);
 

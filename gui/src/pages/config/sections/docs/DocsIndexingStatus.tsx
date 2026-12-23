@@ -64,7 +64,7 @@ function DocsIndexingStatus({
       return 0;
     }
     return Math.min(100, Math.max(0, status.progress * 100)).toFixed(0);
-  }, [status?.progress]);
+  }, [status]);
 
   // Fetch pages list when the status changes to complete
   useEffect(() => {

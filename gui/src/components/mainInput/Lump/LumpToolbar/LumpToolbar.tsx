@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToolCallState } from "core";
 import { BuiltInToolNames } from "core/tools/builtIn";
-import { use, useEffect } from "react";
+import { use, useCallback, useEffect } from "react";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
@@ -74,7 +74,7 @@ export function LumpToolbar() {
   const hasRunningTerminalCommand = runningTerminalCalls.length > 0;
 
   // Simple handler: stop ALL running terminal commands
-  const handleStopAllTerminalCommands = async () => {
+  const handleStopAllTerminalCommands = useCallback(async () => {
     if (runningTerminalCalls.length === 0) {
       return;
     }
@@ -103,10 +103,10 @@ export function LumpToolbar() {
 
     // Wait for all cancellations to complete
     await Promise.all(stopPromises);
-  };
+  }, [runningTerminalCalls, ideMessenger, dispatch]);
 
   // Combined stop handler
-  const handleStopAction = async () => {
+  const handleStopAction = useCallback(async () => {
     // Stop all terminal commands if any are running
     if (hasRunningTerminalCommand) {
       await handleStopAllTerminalCommands();
@@ -116,7 +116,12 @@ export function LumpToolbar() {
     if (isStreaming) {
       void dispatch(cancelStream());
     }
-  };
+  }, [
+    hasRunningTerminalCommand,
+    handleStopAllTerminalCommands,
+    isStreaming,
+    dispatch,
+  ]);
 
   useEffect(() => {
     if (!firstPendingToolCall && !hasRunningTerminalCommand) {
@@ -162,6 +167,10 @@ export function LumpToolbar() {
     editor,
     hasRunningTerminalCommand,
     runningTerminalCalls,
+    // dispatch は参照安定。handleStopAction は毎 render 再生成されるため、
+    // 追加で stale closure を避けつつ listener 再登録は冪等
+    dispatch,
+    handleStopAction,
   ]);
 
   if (isApplying) {

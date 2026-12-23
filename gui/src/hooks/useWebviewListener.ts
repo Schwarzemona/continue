@@ -43,5 +43,6 @@ export function useWebviewListener<T extends keyof ToWebviewProtocol>(
     return () => {
       window.removeEventListener("message", listener);
     };
-  }, [skip, ideMessenger]);
+    // ideMessenger は context の singleton、messageType は呼び出し側の固定文字列で参照安定
+  }, [skip, ideMessenger, messageType]);
 }

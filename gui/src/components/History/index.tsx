@@ -63,7 +63,8 @@ export function History() {
     } catch (e) {
       console.log("error adding sessions to minisearch", e);
     }
-  }, [allSessionMetadata]);
+    // minisearch は useRef().current の singleton で参照安定
+  }, [allSessionMetadata, minisearch]);
 
   const platform = useMemo(() => getPlatform(), []);
 

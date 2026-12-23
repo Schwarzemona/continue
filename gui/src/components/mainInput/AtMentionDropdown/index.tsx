@@ -264,8 +264,12 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
     }
   }
 
+  // effect の deps を識別子で追跡可能にするため、effect が読む props を
+  // effect の外で destructuring する（rule の推奨する是正）
+  const { items: propItems, editor: propEditor, onClose: propOnClose } = props;
+
   useEffect(() => {
-    const items = [...props.items];
+    const items = [...propItems];
     if (subMenuTitle === "入力して検索") {
       items.push({
         title: "ドキュメントを追加",
@@ -275,10 +279,10 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
           dispatch(setDialogMessage(<AddDocsDialog />));
 
           // Delete back to last '@'
-          const { tr } = props.editor.view.state;
+          const { tr } = propEditor.view.state;
           const text = tr.doc.textBetween(0, tr.selection.from);
           const start = text.lastIndexOf("@");
-          props.editor.view.dispatch(
+          propEditor.view.dispatch(
             tr.delete(start, tr.selection.from).scrollIntoView(),
           );
         },
@@ -290,15 +294,15 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
         type: "action",
         action: () => {
           ideMessenger.post("config/newPromptFile", undefined);
-          const { tr } = props.editor.view.state;
+          const { tr } = propEditor.view.state;
           const text = tr.doc.textBetween(0, tr.selection.from);
           const start = text.lastIndexOf("@");
           if (start !== -1) {
-            props.editor.view.dispatch(
+            propEditor.view.dispatch(
               tr.delete(start, tr.selection.from).scrollIntoView(),
             );
           }
-          props.onClose(); // Escape the mention list after creating a new prompt file
+          propOnClose(); // Escape the mention list after creating a new prompt file
         },
         description: "新しい.promptファイルを作成",
       });
@@ -310,22 +314,30 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
           void ideMessenger.request("config/addLocalWorkspaceBlock", {
             blockType: "rules",
           });
-          const { tr } = props.editor.view.state;
+          const { tr } = propEditor.view.state;
           const text = tr.doc.textBetween(0, tr.selection.from);
           const start = text.lastIndexOf("@");
           if (start !== -1) {
-            props.editor.view.dispatch(
+            propEditor.view.dispatch(
               tr.delete(start, tr.selection.from).scrollIntoView(),
             );
           }
-          props.onClose(); // Escape the mention list after creating a new rule
+          propOnClose(); // Escape the mention list after creating a new rule
         },
         description: "ルールファイルを作成",
       });
     }
     setLoadingSubmenuItem(items.find((item) => item.id === "loading"));
     setAllItems(items.filter((item) => item.id !== "loading"));
-  }, [subMenuTitle, props.items, props.editor]);
+    // dispatch / ideMessenger は参照安定。props は effect 外で destructuring 済み
+  }, [
+    subMenuTitle,
+    propItems,
+    propEditor,
+    propOnClose,
+    dispatch,
+    ideMessenger,
+  ]);
 
   const queryInputRef = useRef<HTMLTextAreaElement>(null);
 

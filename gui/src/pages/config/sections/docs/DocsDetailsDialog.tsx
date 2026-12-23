@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { DocsIndexingDetails } from "core";
-import { Fragment, useCallback, use, useEffect, useState } from "react";
+import { Fragment, use, useCallback, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Tooltip } from "react-tooltip";
 import { SecondaryButton } from "../../../../components";
@@ -45,11 +45,12 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+    // ideMessenger は context の singleton、startUrl はダイアログの固定引数
+  }, [ideMessenger, startUrl]);
 
   useEffect(() => {
     void fetchData();
-  }, []);
+  }, [fetchData]);
 
   let comp = <div>読み込み中...</div>;
   if (!isLoading) {

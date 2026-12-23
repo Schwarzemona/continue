@@ -28,7 +28,7 @@ export default function List({ llmLog, onClickInteraction }: ListProps) {
         });
       }
     }
-  });
+  }, [llmLog.order, onClickInteraction]);
 
   return (
     <ul

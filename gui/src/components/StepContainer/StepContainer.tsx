@@ -55,7 +55,8 @@ export default memo(function StepContainer(props: StepContainerProps) {
         setIsTruncated(false);
       }
     }
-  }, [props.item.message.content, isStreaming]);
+    // message 全体を renderChatMessage へ渡すため、content ではなく message 参照を追跡する
+  }, [props.item.message, isStreaming]);
 
   function onDelete() {
     dispatch(deleteMessage(props.index));

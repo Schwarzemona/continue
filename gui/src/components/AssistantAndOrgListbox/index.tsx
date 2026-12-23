@@ -89,7 +89,8 @@ export function AssistantAndOrgListbox({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedProfile]);
+    // dispatch / ideMessenger は参照安定、profiles はハンドラが読み取るため追加しても挙動不変
+  }, [selectedProfile, dispatch, ideMessenger, profiles]);
 
   return (
     <Listbox>

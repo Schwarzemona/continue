@@ -118,6 +118,10 @@ export default defineConfig(
       "react/no-missing-key": "error",
       "react/web-api-no-leaked-event-listener": "error",
       "react/dom-no-dangerously-set-innerhtml": "error",
+      // Hook の依存配列の整合性を検証する。stale closure を検出するため、
+      // 参照安定な dispatch / ideMessenger / ref の deps 追加を基本に、
+      // deps を引数で受けるフック API などは理由付き inline disable で扱う。
+      "react/exhaustive-deps": "error",
       // React 19 では useContext より use の方が柔軟（条件文・ループ内で呼べる）ため
       // useContext の直接使用を検出する。gui は React 19 + SPA（Server Components なし）
       // で全 use がトップレベル呼び出しのため use へ置換済み。

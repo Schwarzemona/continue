@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useMemo } from "react";
 import { useLocalStorage } from "../../context/LocalStorage";
 
@@ -11,5 +12,5 @@ export const useFontSize = (modifier?: FontSizeModifier) => {
       : typeof modifier === "number"
         ? fontSize + modifier
         : modifier(fontSize);
-  }, [fontSize]);
+  }, [fontSize, modifier]);
 };

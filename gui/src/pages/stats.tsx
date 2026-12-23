@@ -52,7 +52,8 @@ function Stats() {
       .then((result) => {
         result.status === "success" && setDays(result.content);
       });
-  }, []);
+    // ideMessenger は context の singleton で参照安定
+  }, [ideMessenger]);
 
   useEffect(() => {
     void ideMessenger
@@ -60,7 +61,8 @@ function Stats() {
       .then((result) => {
         result.status === "success" && setModels(result.content);
       });
-  }, []);
+    // ideMessenger は context の singleton で参照安定
+  }, [ideMessenger]);
 
   return (
     <div

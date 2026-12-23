@@ -203,7 +203,8 @@ export function FindAndReplaceDisplay({
         </div>
       );
     }
-  }, [toolCallState?.status, toolCallState?.output]);
+    // ideMessenger は context の singleton で参照安定
+  }, [toolCallState?.status, toolCallState?.output, ideMessenger]);
 
   // Unified container component that always renders the same structure
   const renderContainer = (content: React.ReactNode) => (

@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { FromWebviewProtocol } from "core/protocol";
 import type { SuccessWebviewSingleMessage } from "core/protocol/util";
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 
 /**
@@ -23,7 +23,7 @@ export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
   >(() => responseCache.get(cacheKey) ?? null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function makeRequest() {
+  const makeRequest = useCallback(async () => {
     if (!data) {
       setResult(null);
       return;
@@ -42,11 +42,11 @@ export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [data, messageType, cacheKey, ideMessenger]);
 
   useEffect(() => {
     void makeRequest();
-  }, [data, messageType]);
+  }, [makeRequest]);
 
   return { result, isLoading, refresh: makeRequest };
 }
