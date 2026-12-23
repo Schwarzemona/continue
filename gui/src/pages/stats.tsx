@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { table } from "table";
@@ -37,7 +37,7 @@ function generateTable(data: unknown[][]) {
 function Stats() {
   useNavigationListener();
   const navigate = useNavigate();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const [days, setDays] = useState<
     { day: string; promptTokens: number; generatedTokens: number }[]

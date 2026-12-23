@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { SymbolWithRange } from "core";
-import { useContext, useMemo } from "react";
+import { use, useMemo } from "react";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { ToolTip } from "../gui/Tooltip";
 
@@ -10,7 +10,7 @@ interface SymbolLinkProps {
 }
 
 function SymbolLink({ symbol, content }: SymbolLinkProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   function onClick() {
     ideMessenger.post("showLines", {

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext } from "react";
+import { use } from "react";
 import styled from "styled-components";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { getFontSize } from "../../../../util";
@@ -20,7 +20,7 @@ const StopButton = styled.div`
 `;
 
 export function TtsActiveToolbar() {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   return (
     <Container>

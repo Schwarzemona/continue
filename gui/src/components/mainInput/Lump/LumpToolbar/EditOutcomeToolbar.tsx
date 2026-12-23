@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { exitEdit } from "../../../../redux/thunks/edit";
@@ -14,7 +14,7 @@ export function EditOutcomeToolbar() {
   );
   const { mainEditor } = useMainEditor();
 
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const handleAcceptOrReject = async (outcome: AcceptOrRejectOutcome) => {
     if (outcome === "acceptDiff") {

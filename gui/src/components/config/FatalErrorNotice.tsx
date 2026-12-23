@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext, useMemo } from "react";
+import { use, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/Auth";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
@@ -10,7 +10,7 @@ import Alert from "../gui/Alert";
 export const FatalErrorIndicator = () => {
   const { refreshProfiles } = useAuth();
   const configError = useAppSelector((store) => store.config.configError);
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const location = useLocation();
   const navigate = useNavigate();
 

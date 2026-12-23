@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext } from "react";
+import { use } from "react";
 import styled from "styled-components";
 import { defaultBorderRadius, vscForeground } from "..";
 import { VscThemeContext } from "../../context/VscTheme";
@@ -31,6 +31,6 @@ const StyledPre = styled.pre<{ theme: Record<string, unknown> }>`
 `;
 
 export const SyntaxHighlightedPre = (props: Record<string, unknown>) => {
-  const currentTheme = useContext(VscThemeContext);
+  const currentTheme = use(VscThemeContext);
   return <StyledPre {...props} theme={currentTheme.theme} />;
 };

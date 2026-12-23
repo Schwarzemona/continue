@@ -3,7 +3,7 @@ import type { NodeViewProps } from "@tiptap/react";
 import type { ContextItemWithId } from "core";
 import { ctxItemToRifWithContents } from "core/commands/util";
 import { dedent, getMarkdownLanguageTagForFile } from "core/util";
-import { useContext, useMemo } from "react";
+import { use, useMemo } from "react";
 import { vscBadgeBackground } from "../../../..";
 import { IdeMessengerContext } from "../../../../../context/IdeMessenger";
 import FileIcon from "../../../../FileIcon";
@@ -23,7 +23,7 @@ export const CodeBlockPreview = ({
 }: NodeViewProps) => {
   const item: ContextItemWithId = node.attrs.item;
   const inputId = node.attrs.inputId;
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const content = useMemo(() => {
     return dedent`${item.content}`;

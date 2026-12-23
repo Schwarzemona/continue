@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ChatBubbleLeftIcon } from "@heroicons/react/24/outline";
 import type { NodeViewProps } from "@tiptap/react";
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../../../../context/IdeMessenger";
 import { ExpandableToolbarPreview } from "../../components/ExpandableToolbarPreview";
 import { NodeViewWrapper } from "../../components/NodeViewWrapper";
@@ -17,7 +17,7 @@ export const PromptBlockPreview = ({
 }: NodeViewProps) => {
   const { item, inputId } = node.attrs as PromptBlockAttributes;
 
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const handleTitleClick = (e: React.MouseEvent) => {
     e.stopPropagation();

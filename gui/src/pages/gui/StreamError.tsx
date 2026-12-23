@@ -6,7 +6,7 @@ import {
   Cog6ToothIcon,
   KeyIcon,
 } from "@heroicons/react/24/outline";
-import { useContext, useMemo } from "react";
+import { use, useMemo } from "react";
 
 import { GhostButton } from "../../components";
 import { useEditModel } from "../../components/mainInput/Lump/useEditBlock";
@@ -25,7 +25,7 @@ interface StreamErrorProps {
 
 const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const selectedModel = useAppSelector(selectSelectedChatModel);
   const { mainEditor } = useMainEditor();
 

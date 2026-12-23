@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { FromWebviewProtocol } from "core/protocol";
 import type { SuccessWebviewSingleMessage } from "core/protocol/util";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 
 /**
@@ -16,7 +16,7 @@ export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
   messageType: T,
   data: FromWebviewProtocol[T][0] | null,
 ) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const cacheKey = `${String(messageType)}:${JSON.stringify(data ?? null)}`;
   const [result, setResult] = useState<
     SuccessWebviewSingleMessage<FromWebviewProtocol[T][1]>["content"] | null

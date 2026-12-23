@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { CommandLineIcon } from "@heroicons/react/24/outline";
-import { useContext } from "react";
+import { use } from "react";
 import { lightGray, vscForeground } from "../..";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { extractCommand } from "../utils/commandExtractor";
@@ -10,7 +10,7 @@ interface RunInTerminalButtonProps {
 }
 
 export function RunInTerminalButton({ command }: RunInTerminalButtonProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   function runInTerminal() {
     // Extract just the command line

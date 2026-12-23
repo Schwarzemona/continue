@@ -6,7 +6,7 @@ import {
   StopIcon,
 } from "@heroicons/react/24/outline";
 import type { SiteIndexingConfig } from "core";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { ToolTip } from "../../../../components/gui/Tooltip";
 import { useEditDoc } from "../../../../components/mainInput/Lump/useEditBlock";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
@@ -26,7 +26,7 @@ function DocsIndexingStatus({
   docFromYaml,
 }: IndexingStatusViewerProps) {
   const editDoc = useEditDoc();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const dispatch = useAppDispatch();
   const [indexedPages, setIndexedPages] = useState<null | string[]>(null);
   const [showTooltip, setShowTooltip] = useState(false);

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import { useContext, useState } from "react";
+import { use, useState } from "react";
 import { vscButtonBackground, vscButtonForeground } from ".";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 import { varWithFallback } from "../styles/theme";
@@ -17,7 +17,7 @@ interface DeprecationBannerProps {
 export function DeprecationBanner({
   dismissable = true,
 }: DeprecationBannerProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const [dismissed, setDismissed] = useState(
     () => getLocalStorage("hasDismissedDeprecationBanner") ?? false,
   );

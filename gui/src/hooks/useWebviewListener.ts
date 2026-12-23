@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToWebviewProtocol } from "core/protocol/index.js";
 import type { Message } from "core/protocol/messenger";
-import { useContext, useEffect, useRef } from "react";
+import { use, useEffect, useRef } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 
 export function useWebviewListener<T extends keyof ToWebviewProtocol>(
@@ -10,7 +10,7 @@ export function useWebviewListener<T extends keyof ToWebviewProtocol>(
   _dependencies?: unknown[],
   skip?: boolean,
 ) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
 

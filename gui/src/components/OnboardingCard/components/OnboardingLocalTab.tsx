@@ -6,7 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { LOCAL_ONBOARDING_CHAT_TITLE } from "core/config/onboarding";
 import { OnboardingModes } from "core/protocol/core";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Button, StyledActionButton } from "../..";
 import { useAuth } from "../../../context/Auth";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
@@ -25,7 +25,7 @@ interface OnboardingLocalTabProps {
 
 export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const { submitOnboarding } = useSubmitOnboarding(
     OnboardingModes.LOCAL,
     isDialog,

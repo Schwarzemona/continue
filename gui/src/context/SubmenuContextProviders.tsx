@@ -14,7 +14,7 @@ import MiniSearch from "minisearch";
 import {
   createContext,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useRef,
   useState,
@@ -142,7 +142,7 @@ export const SubmenuContextProvidersProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const submenuContextProviders = useAppSelector(selectSubmenuContextProviders);
   const lastProviders = useRef(submenuContextProviders);
   const disableIndexing = useAppSelector(
@@ -629,4 +629,4 @@ export const SubmenuContextProvidersProvider = ({
 };
 
 export const useSubmenuContextProviders = () =>
-  useContext(SubmenuContextProvidersContext);
+  use(SubmenuContextProvidersContext);

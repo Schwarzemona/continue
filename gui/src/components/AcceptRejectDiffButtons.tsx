@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { ApplyState } from "core";
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../context/IdeMessenger";
 import { useAppDispatch } from "../redux/hooks";
 import { cancelToolCall } from "../redux/slices/sessionSlice";
@@ -22,7 +22,7 @@ export default function AcceptRejectAllButtons({
   const pendingApplyStates = applyStates.filter(
     (state) => state.status === "done",
   );
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const dispatch = useAppDispatch();
   async function handleAcceptOrReject(status: AcceptOrRejectOutcome) {
     // For reject operations, cancel all tool calls associated with pending apply states

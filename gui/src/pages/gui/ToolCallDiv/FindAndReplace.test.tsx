@@ -28,7 +28,7 @@ vi.mock("react", async () => {
   const actual = await vi.importActual("react");
   return {
     ...actual,
-    useContext: () => ({ post: vi.fn() }),
+    use: () => ({ post: vi.fn() }),
   };
 });
 

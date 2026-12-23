@@ -7,7 +7,7 @@ import {
 import type { BaseSessionMetadata } from "core";
 import { getUriPathBasename } from "core/util/uri";
 import type React from "react";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "..";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
@@ -32,7 +32,7 @@ export function HistoryTableRow({
 }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);

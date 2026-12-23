@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Cog6ToothIcon } from "@heroicons/react/24/outline";
-import { useContext } from "react";
+import { use } from "react";
 import { AssistantIcon } from "../../../components/AssistantAndOrgListbox/AssistantIcon";
 import { ToolTip } from "../../../components/gui/Tooltip";
 import { Button } from "../../../components/ui/Button";
@@ -14,7 +14,7 @@ import { ConfigHeader } from "../components/ConfigHeader";
 
 export function ConfigsSection() {
   const { profiles, selectedProfile } = useAuth();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const configError = useAppSelector((state) => state.config.configError);
 
   function handleAddConfig() {

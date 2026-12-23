@@ -9,7 +9,7 @@ import type { Editor } from "@tiptap/react";
 import type { RangeInFile } from "core";
 import {
   forwardRef,
-  useContext,
+  use,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -162,7 +162,7 @@ const formatFileSize = (fileSize: number) => {
 const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
   const dispatch = useDispatch();
 
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const isInAgentMode = useAppSelector(
     (store) => store.session.mode === "agent",
   );

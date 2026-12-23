@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { RangeInFile } from "core";
 import { findUriInDirs, getUriPathBasename } from "core/util/uri";
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import FileIcon from "../FileIcon";
 import { ToolTip } from "../gui/Tooltip";
@@ -11,7 +11,7 @@ interface FilenameLinkProps {
 }
 
 function FilenameLink({ rif }: FilenameLinkProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   function onClick() {
     ideMessenger.post("showLines", {

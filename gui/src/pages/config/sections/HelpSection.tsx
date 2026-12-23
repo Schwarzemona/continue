@@ -6,7 +6,7 @@ import {
   PaintBrushIcon,
   TableCellsIcon,
 } from "@heroicons/react/24/outline";
-import { useContext } from "react";
+import { use } from "react";
 import { useNavigate } from "react-router-dom";
 import Shortcut from "../../../components/gui/Shortcut";
 import { Card } from "../../../components/ui/Card";
@@ -103,7 +103,7 @@ const vscodeShortcuts: Omit<KeyboardShortcutProps, "isEven">[] = [
 ];
 
 export function HelpSection() {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 

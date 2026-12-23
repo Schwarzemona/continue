@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { OnboardingModes } from "core/protocol/core";
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { getLocalStorage, setLocalStorage } from "../../../util/localStorage";
 import { useOnboardingCard } from "./useOnboardingCard";
 
 export function useSubmitOnboarding(mode: OnboardingModes, isDialog = false) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const { close: closeOnboardingCard } = useOnboardingCard();
 
   function submitOnboarding(provider?: string, apiKey?: string) {

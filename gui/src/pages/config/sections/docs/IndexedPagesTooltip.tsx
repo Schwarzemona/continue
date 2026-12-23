@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EyeIcon } from "@heroicons/react/24/outline";
-import { useContext } from "react";
+import { use } from "react";
 import { useDispatch } from "react-redux";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import {
@@ -25,7 +25,7 @@ export const IndexedPagesTooltip = ({
   siteTitle,
   baseUrl,
 }: IndexedPagesTooltipProps) => {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const dispatch = useDispatch();
 
   const handleEyeIconClick = (e: React.MouseEvent) => {

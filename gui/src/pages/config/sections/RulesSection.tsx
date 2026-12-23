@@ -20,7 +20,7 @@ import {
   DEFAULT_PLAN_SYSTEM_MESSAGE,
 } from "core/llm/defaultSystemMessages";
 import { getRuleDisplayName } from "core/llm/rules/rules-utils";
-import { useContext, useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import { DropdownButton } from "../../../components/DropdownButton";
 import AddRuleDialog from "../../../components/dialogs/AddRuleDialog";
 import ConfirmationDialog from "../../../components/dialogs/ConfirmationDialog";
@@ -142,7 +142,7 @@ interface RuleCardProps {
 
 const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const policy = useAppSelector((state) =>
     rule.name
       ? state.ui.ruleSettings[rule.name] || DEFAULT_RULE_SETTING
@@ -303,7 +303,7 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
 function PromptsSubSection() {
   const { selectedProfile } = useAuth();
   const { isCommandBookmarked, toggleBookmark } = useBookmarkedSlashCommands();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const slashCommands = useAppSelector(
     (state) => state.config.config.slashCommands ?? [],

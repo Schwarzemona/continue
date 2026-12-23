@@ -4,7 +4,7 @@ import {
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 import type { ProfileDescription } from "core/config/ProfileLifecycleManager";
-import { useContext, useMemo } from "react";
+import { use, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useAppDispatch } from "../../redux/hooks";
@@ -30,7 +30,7 @@ export function AssistantOption({
   const tinyFont = useFontSize(-2);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const hasFatalErrors = useMemo(() => {
     return !!profile.errors?.find((error) => error.fatal);

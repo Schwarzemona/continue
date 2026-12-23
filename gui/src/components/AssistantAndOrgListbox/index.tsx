@@ -4,7 +4,7 @@ import {
   Cog6ToothIcon,
   PlusIcon,
 } from "@heroicons/react/24/outline";
-import { useContext, useEffect, useRef } from "react";
+import { use, useEffect, useRef } from "react";
 import { useAuth } from "../../context/Auth";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useConfigNavigation } from "../../hooks/useConfigNavigation";
@@ -29,7 +29,7 @@ export function AssistantAndOrgListbox({
   const dispatch = useAppDispatch();
   const { toggleConfig } = useConfigNavigation();
   const listboxRef = useRef<HTMLDivElement>(null);
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const { profiles, selectedProfile, refreshProfiles } = useAuth();
   const configLoading = useAppSelector((store) => store.config.loading);
   const tinyFont = useFontSize(-2);

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch } from "../../../../redux/hooks";
 import { cancelStream } from "../../../../redux/thunks/cancelStream";
@@ -7,7 +7,7 @@ import { getMetaKeyLabel } from "../../../../util";
 import { GeneratingIndicator } from "./GeneratingIndicator";
 
 export const IsApplyingToolbar = () => {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const dispatch = useAppDispatch();
   return (
     <div className="flex w-full items-center justify-between">

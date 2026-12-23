@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ModelDescription, RuleMetadata } from "core";
 import { DEFAULT_SYSTEM_MESSAGES_URL } from "core/llm/defaultSystemMessages";
-import { useContext } from "react";
+import { use } from "react";
 import { useAuth } from "../../../context/Auth";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 
 export function useEditBlock() {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const { selectedProfile } = useAuth();
 
   return (slug?: string, sourceFile?: string) => {
@@ -52,7 +52,7 @@ export function useEditDoc() {
 
 export function useOpenRule() {
   const editBlock = useEditBlock();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   return (rule: RuleMetadata) => {
     if (
       rule.source === "default-chat" ||

@@ -3,7 +3,7 @@ import {
   ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
 } from "@heroicons/react/24/outline";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, use, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { Button, Input, StyledActionButton } from "../components";
 import Alert from "../components/gui/Alert";
@@ -36,7 +36,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     selectedProvider.packages[0],
   );
   const formMethods = useForm();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const [fetchedModelsList, setFetchedModelsList] = useState<ModelPackage[]>(
     [],

@@ -118,6 +118,12 @@ export default defineConfig(
       "react/no-missing-key": "error",
       "react/web-api-no-leaked-event-listener": "error",
       "react/dom-no-dangerously-set-innerhtml": "error",
+      // React 19 では useContext より use の方が柔軟（条件文・ループ内で呼べる）ため
+      // useContext の直接使用を検出する。gui は React 19 + SPA（Server Components なし）
+      // で全 use がトップレベル呼び出しのため use へ置換済み。
+      // 注意: このルールは --fix 対象外（suggestion のみ）で、suggestion は import 文を
+      // 更新しないため、新規違反が出た場合は import の `useContext` → `use` も手で直す。
+      "react/no-use-context": "error",
     },
   },
   {

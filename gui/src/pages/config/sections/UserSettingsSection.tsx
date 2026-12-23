@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { SharedConfigSchema } from "core/config/sharedConfig";
 import { modifyAnyConfigWithSharedConfig } from "core/config/sharedConfig";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Card } from "../../../components/ui/Card";
 import { Toggle } from "../../../components/ui/Toggle";
 import { useFontSize } from "../../../components/ui/font";
@@ -15,7 +15,7 @@ import { UserSetting } from "../components/UserSetting";
 export function UserSettingsSection() {
   /////// User settings section //////
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const config = useAppSelector((state) => state.config.config);
 
   const [showExperimental, setShowExperimental] = useState(false);

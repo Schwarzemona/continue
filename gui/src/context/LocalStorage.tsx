@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type React from "react";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, use, useEffect, useState } from "react";
 import { getLocalStorage } from "../util/localStorage";
 
 interface LocalStorageType {
@@ -64,6 +64,6 @@ export const LocalStorageProvider: React.FC<{ children: React.ReactNode }> = ({
 };
 
 export const useLocalStorage = () => {
-  const context = useContext(LocalStorageContext);
+  const context = use(LocalStorageContext);
   return context;
 };

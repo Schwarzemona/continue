@@ -2,7 +2,7 @@
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { inferResolvedUriFromRelativePath } from "core/util/ideUtils";
 import { renderContextItems } from "core/util/messageContent";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useIdeMessengerRequest } from "../../../hooks/useIdeMessengerRequest";
 import { useWebviewListener } from "../../../hooks/useWebviewListener";
@@ -57,7 +57,7 @@ export function StepContainerPreToolbar({
   disableManualApply,
   collapsible,
 }: StepContainerPreToolbarProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const historyLength = useAppSelector((state) => state.session.history.length);
   const [isExpanded, setIsExpanded] = useState(expanded ?? true);
 

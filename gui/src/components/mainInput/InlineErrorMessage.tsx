@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setInlineErrorMessage } from "../../redux/slices/sessionSlice";
@@ -8,7 +8,7 @@ export type InlineErrorMessageType = "out-of-context";
 
 export default function InlineErrorMessage() {
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const inlineErrorMessage = useAppSelector(
     (state) => state.session.inlineErrorMessage,
   );

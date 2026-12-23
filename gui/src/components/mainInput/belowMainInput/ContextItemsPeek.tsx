@@ -3,7 +3,7 @@ import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import type { ContextItemWithId } from "core";
 import { ctxItemToRifWithContents } from "core/commands/util";
 import { getUriPathBasename } from "core/util/uri";
-import { useContext, useMemo } from "react";
+import { use, useMemo } from "react";
 import type { JSX, ComponentType } from "react";
 import type { IIdeMessenger } from "../../../context/IdeMessenger";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
@@ -54,7 +54,7 @@ export function openContextItem(
 export function ContextItemsPeekItem({
   contextItem,
 }: ContextItemsPeekItemProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const isUrl = contextItem.uri?.type === "url";
 
   function getContextItemIcon() {

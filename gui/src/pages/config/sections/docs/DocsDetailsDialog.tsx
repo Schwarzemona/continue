@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { DocsIndexingDetails } from "core";
-import { Fragment, useCallback, useContext, useEffect, useState } from "react";
+import { Fragment, useCallback, use, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Tooltip } from "react-tooltip";
 import { SecondaryButton } from "../../../../components";
@@ -17,7 +17,7 @@ interface DocsDetailsDialogProps {
 function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
   const dispatch = useDispatch();
 
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const closeDialog = () => {
     dispatch(setShowDialog(false));

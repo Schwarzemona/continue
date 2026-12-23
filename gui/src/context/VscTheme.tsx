@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { createContext, useContext, useState } from "react";
+import { createContext, use, useState } from "react";
 import { useWebviewListener } from "../hooks/useWebviewListener";
 import { parseHexColor } from "../styles/utils";
 
@@ -182,4 +182,4 @@ export const VscThemeProvider = ({
   );
 };
 
-export const useVscTheme = () => useContext(VscThemeContext);
+export const useVscTheme = () => use(VscThemeContext);

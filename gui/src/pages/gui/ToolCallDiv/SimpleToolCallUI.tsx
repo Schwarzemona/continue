@@ -2,7 +2,7 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { Tool, ToolCallState } from "core";
 import type { ComponentType } from "react";
-import { useContext, useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import {
   ContextItemsPeekItem,
   openContextItem,
@@ -25,7 +25,7 @@ export function SimpleToolCallUI({
   tool,
   historyIndex,
 }: SimpleToolCallUIProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const shownContextItems = useMemo(() => {
     const contextItems = toolCallStateToContextItems(toolCallState);
     return contextItems.filter((item) => !item.hidden);

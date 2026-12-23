@@ -6,7 +6,7 @@ import {
   XCircleIcon,
 } from "@heroicons/react/24/outline";
 import type { IndexingProgressUpdate } from "core";
-import { useContext, useState } from "react";
+import { use, useState } from "react";
 import { GhostButton } from "../../../../components";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppSelector } from "../../../../redux/hooks";
@@ -21,7 +21,7 @@ const copyWarningsToClipboard = (warnings: string[] = []) => {
 };
 
 function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const [showWarnings, setShowWarnings] = useState(false);
   const embeddingsProvider = useAppSelector(
     (state) => state.config.config.selectedModelByRole.embed,

@@ -9,7 +9,7 @@ import type { ChatHistoryItem, ContextItem, InputModifiers } from "core";
 import { renderChatMessage } from "core/util/messageContent";
 import {
   useCallback,
-  useContext,
+  use,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -109,7 +109,7 @@ function fallbackRender({
 
 export function Chat() {
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const reduxStore = useStore<RootState>();
   const onboardingCard = useOnboardingCard();
   const showSessionTabs = useAppSelector(

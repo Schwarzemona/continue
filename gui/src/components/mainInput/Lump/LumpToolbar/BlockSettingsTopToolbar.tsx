@@ -5,7 +5,7 @@ import {
   PencilIcon,
   WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
-import { useContext } from "react";
+import { use } from "react";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
@@ -26,7 +26,7 @@ export function BlockSettingsTopToolbar() {
   const { toggleConfig } = useConfigNavigation();
 
   const configError = useAppSelector((store) => store.config.configError);
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
   const callingToolCalls = useAppSelector((state) =>

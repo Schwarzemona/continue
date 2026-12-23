@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { IndexingProgressUpdate } from "core";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 
 import ConfirmationDialog from "../../../../components/dialogs/ConfirmationDialog";
@@ -24,7 +24,7 @@ export function getProgressPercentage(
 }
 
 function IndexingProgress() {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const dispatch = useDispatch();
   const [paused, setPaused] = useState<boolean | undefined>(undefined);
   const [update, setUpdate] = useState<IndexingProgressUpdate>({

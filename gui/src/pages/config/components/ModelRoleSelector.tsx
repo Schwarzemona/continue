@@ -7,7 +7,7 @@ import {
 import type { ModelDescription } from "core";
 import { LLMConfigurationStatuses } from "core/llm/constants";
 import type { ReactNode } from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { defaultBorderRadius } from "../../../components";
 import InfoHover from "../../../components/InfoHover";
 import {
@@ -39,7 +39,7 @@ const ModelRoleSelector = ({
   setupURL,
   hideTitle = false,
 }: ModelRoleSelectorProps) => {
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const noConfiguredModels = models.every(
     (model) => model.configurationStatus !== LLMConfigurationStatuses.VALID,

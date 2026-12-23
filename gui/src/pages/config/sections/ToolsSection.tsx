@@ -16,7 +16,7 @@ import {
 import type { MCPConnectionStatus, MCPServerStatus } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import DOMPurify from "dompurify";
-import { useContext, useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import Alert from "../../../components/gui/Alert";
 import { ToolTip } from "../../../components/gui/Tooltip";
 import { useEditBlock } from "../../../components/mainInput/Lump/useEditBlock";
@@ -70,7 +70,7 @@ function MCPServerPreview({
   const [expandedSections, setExpandedSections] = useState<{
     [key: string]: boolean;
   }>({});
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const config = useAppSelector((store) => store.config.config);
   const editBlock = useEditBlock();
 
@@ -436,7 +436,7 @@ export function ToolsSection() {
     (store) => store.config.config.mcpServerStatuses,
   );
   const { selectedProfile } = useAuth();
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
   const disableMcp = false;
 
   const duplicateDetection = useMemo(() => {

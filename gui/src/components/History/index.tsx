@@ -3,7 +3,7 @@ import type { BaseSessionMetadata } from "core";
 import MiniSearch from "minisearch";
 import React, {
   Fragment,
-  useContext,
+  use,
   useEffect,
   useMemo,
   useRef,
@@ -32,7 +32,7 @@ export function History() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const searchInputRef = React.useRef<HTMLInputElement>(null);
-  const ideMessenger = useContext(IdeMessengerContext);
+  const ideMessenger = use(IdeMessengerContext);
 
   const [searchTerm, setSearchTerm] = useState("");
 

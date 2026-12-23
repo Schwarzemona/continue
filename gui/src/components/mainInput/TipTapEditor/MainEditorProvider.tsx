@@ -2,7 +2,7 @@
 import type { Editor } from "@tiptap/react";
 import type { InputModifiers } from "core";
 import type React from "react";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setMainEditorContentTrigger } from "../../../redux/slices/sessionSlice";
 import { useMainEditorWebviewListeners } from "./useMainEditorWebviewListeners";
@@ -124,4 +124,4 @@ export const MainEditorProvider: React.FC<{ children: React.ReactNode }> = ({
  * Hook to access the main editor context
  */
 export const useMainEditor = (): MainEditorContextType =>
-  useContext(MainEditorContext);
+  use(MainEditorContext);
