@@ -46,6 +46,26 @@ export function getIconFromDropdownItem(
   return id ? (NAMED_ICONS[id] ?? typeIcon) : typeIcon;
 }
 
+/**
+ * props で受け取ったアイコンコンポーネントを描画する。
+ * 動的解決したコンポーネントを render 内のローカル変数に束縛して JSX に使うと
+ * `react/static-components` に検出されるため、props 経由（パラメータは静的扱い）
+ * で解決したコンポーネントの identity が安定していることを明示する。
+ */
+export function ResolvedItemIcon({
+  icon: Icon,
+  className,
+  height = "1.2em",
+  width = "1.2em",
+}: {
+  icon: React.ElementType;
+  className?: string;
+  height?: string | number;
+  width?: string | number;
+}) {
+  return <Icon className={className} height={height} width={width} />;
+}
+
 function DropdownIcon(props: { className?: string; item: ComboBoxItem }) {
   if (props.item.type === "action") {
     return <PlusIcon className={props.className + " h-3 w-3"} />;
@@ -56,13 +76,10 @@ function DropdownIcon(props: { className?: string; item: ComboBoxItem }) {
       ? props.item.id
       : props.item.type;
 
-  const IconComponent = getIconFromDropdownItem(provider, props.item.type);
-
   const fallbackIcon = (
-    <IconComponent
+    <ResolvedItemIcon
+      icon={getIconFromDropdownItem(provider, props.item.type)}
       className={`${props.className} shrink-0`}
-      height="1.2em"
-      width="1.2em"
     />
   );
 
@@ -607,26 +624,25 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                             height="1.2em"
                           />
                         )}
-                      {item.subActions?.map((subAction) => {
-                        const Icon = getIconFromDropdownItem(
-                          subAction.icon,
-                          "action",
-                        );
-                        return (
-                          <HeaderButtonWithToolTip
-                            key={subAction.label}
-                            onClick={(e) => {
-                              subAction.action(item);
-                              e.stopPropagation();
-                              e.preventDefault();
-                              props.onClose();
-                            }}
-                            text={undefined}
-                          >
-                            <Icon width="1.2em" height="1.2em" />
-                          </HeaderButtonWithToolTip>
-                        );
-                      })}
+                      {item.subActions?.map((subAction) => (
+                        <HeaderButtonWithToolTip
+                          key={subAction.label}
+                          onClick={(e) => {
+                            subAction.action(item);
+                            e.stopPropagation();
+                            e.preventDefault();
+                            props.onClose();
+                          }}
+                          text={undefined}
+                        >
+                          <ResolvedItemIcon
+                            icon={getIconFromDropdownItem(
+                              subAction.icon,
+                              "action",
+                            )}
+                          />
+                        </HeaderButtonWithToolTip>
+                      ))}
                     </span>
                   </span>
                 </ItemDiv>

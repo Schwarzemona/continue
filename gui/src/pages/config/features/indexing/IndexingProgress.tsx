@@ -104,6 +104,7 @@ function IndexingProgress() {
         break;
       case "done":
         ideMessenger.post("index/forceReIndex", undefined);
+        break;
       default:
         break;
     }

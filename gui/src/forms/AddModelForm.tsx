@@ -171,8 +171,9 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   }
 
   function onClickDownloadProvider() {
-    selectedProvider.downloadUrl &&
+    if (selectedProvider.downloadUrl) {
       ideMessenger.post("openUrl", selectedProvider.downloadUrl);
+    }
   }
 
   return (

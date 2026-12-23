@@ -61,6 +61,75 @@ const ServerStatusColor: Record<MCPConnectionStatus, string> = {
   error: "bg-error",
 };
 
+interface ResourceRowProps {
+  title: string;
+  items:
+    | MCPServerStatus["prompts"]
+    | MCPServerStatus["resources"]
+    | MCPServerStatus["resourceTemplates"];
+  icon: React.ReactNode;
+  isExpanded: boolean;
+  onToggle: () => void;
+}
+
+function ResourceRow({
+  title,
+  items,
+  icon,
+  isExpanded,
+  onToggle,
+}: ResourceRowProps) {
+  const hasItems = items.length > 0;
+
+  return (
+    <div>
+      <div
+        className="hover:bg-opacity-5 mx-2 flex cursor-pointer items-center justify-between rounded hover:bg-gray-50"
+        onClick={onToggle}
+      >
+        <div className="flex items-center gap-3">
+          <ChevronDownIcon
+            className={`text-description h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+          />
+          <div className="flex items-center gap-2">
+            {icon}
+            <span className="">{title}</span>
+            <div className="flex h-5 w-5 items-center justify-center rounded-md bg-gray-600 px-0.5 font-medium text-white">
+              {items.length}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {isExpanded && (
+        <div className="mx-2 my-2 mb-3">
+          {hasItems ? (
+            <div className="space-y-1">
+              {items.map((item, idx) => {
+                return (
+                  <div
+                    key={idx}
+                    className="bg-opacity-5 text-description rounded bg-gray-50 px-2 py-1"
+                  >
+                    <code>{item.name}</code>
+                    {item.description && (
+                      <div className="mt-1 text-gray-500">
+                        {item.description}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-gray-500 italic">{title}は利用できません</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MCPServerPreview({
   server,
   serverFromYaml,
@@ -152,76 +221,6 @@ function MCPServerPreview({
       ...prev,
       [section]: !prev[section],
     }));
-  };
-
-  const ResourceRow = ({
-    title,
-    items,
-    icon,
-    sectionKey,
-  }: {
-    title: string;
-    items:
-      | MCPServerStatus["prompts"]
-      | MCPServerStatus["resources"]
-      | MCPServerStatus["resourceTemplates"];
-    icon: React.ReactNode;
-    sectionKey: string;
-  }) => {
-    const isExpanded = expandedSections[sectionKey];
-    const hasItems = items.length > 0;
-
-    return (
-      <div>
-        <div
-          className="hover:bg-opacity-5 mx-2 flex cursor-pointer items-center justify-between rounded hover:bg-gray-50"
-          onClick={() => {
-            toggleSection(sectionKey);
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <ChevronDownIcon
-              className={`text-description h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`}
-            />
-            <div className="flex items-center gap-2">
-              {icon}
-              <span className="">{title}</span>
-              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-gray-600 px-0.5 font-medium text-white">
-                {items.length}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {isExpanded && (
-          <div className="mx-2 my-2 mb-3">
-            {hasItems ? (
-              <div className="space-y-1">
-                {items.map((item, idx) => {
-                  return (
-                    <div
-                      key={idx}
-                      className="bg-opacity-5 text-description rounded bg-gray-50 px-2 py-1"
-                    >
-                      <code>{item.name}</code>
-                      {item.description && (
-                        <div className="mt-1 text-gray-500">
-                          {item.description}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-gray-500 italic">
-                {title}は利用できません
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
   };
 
   return (
@@ -364,7 +363,10 @@ function MCPServerPreview({
             icon={
               <CommandLineIcon className="text-description h-4 w-4 shrink-0" />
             }
-            sectionKey={`${server.id}-prompts`}
+            isExpanded={!!expandedSections[`${server.id}-prompts`]}
+            onToggle={() => {
+              toggleSection(`${server.id}-prompts`);
+            }}
           />
         )}
         {(server.resources.length > 0 ||
@@ -375,7 +377,10 @@ function MCPServerPreview({
             icon={
               <CircleStackIcon className="text-description h-4 w-4 shrink-0" />
             }
-            sectionKey={`${server.id}-resources`}
+            isExpanded={!!expandedSections[`${server.id}-resources`]}
+            onToggle={() => {
+              toggleSection(`${server.id}-resources`);
+            }}
           />
         )}
       </div>

@@ -3,8 +3,8 @@ import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import type { ContextItemWithId } from "core";
 import { ctxItemToRifWithContents } from "core/commands/util";
 import { getUriPathBasename } from "core/util/uri";
+import type { ComponentType, JSX } from "react";
 import { use, useMemo } from "react";
-import type { JSX, ComponentType } from "react";
 import type { IIdeMessenger } from "../../../context/IdeMessenger";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppSelector } from "../../../redux/hooks";
@@ -13,7 +13,10 @@ import { AnimatedEllipsis } from "../../AnimatedEllipsis";
 import FileIcon from "../../FileIcon";
 import SafeImg from "../../SafeImg";
 import ToggleDiv from "../../ToggleDiv";
-import { getIconFromDropdownItem } from "../AtMentionDropdown";
+import {
+  getIconFromDropdownItem,
+  ResolvedItemIcon,
+} from "../AtMentionDropdown";
 import { NAMED_ICONS } from "../icons";
 
 interface ContextItemsPeekProps {
@@ -106,13 +109,12 @@ export function ContextItemsPeekItem({
       );
     }
 
-    const ProviderIcon = getIconFromDropdownItem(
-      contextItem.id.providerTitle,
-      "contextProvider",
-    );
-
     return (
-      <ProviderIcon
+      <ResolvedItemIcon
+        icon={getIconFromDropdownItem(
+          contextItem.id.providerTitle,
+          "contextProvider",
+        )}
         className="mr-2 shrink-0"
         height={dimensions}
         width={dimensions}

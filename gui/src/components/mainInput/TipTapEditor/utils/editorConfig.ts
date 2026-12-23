@@ -178,13 +178,15 @@ export function useEditorConfig(options: {
                   if (items) {
                     for (const item of items) {
                       const file = item.getAsFile();
-                      file &&
+                      if (
+                        file &&
                         modelSupportsImages(
                           model.provider,
                           model.model,
                           model.title,
                           model.capabilities,
-                        ) &&
+                        )
+                      ) {
                         void handleImageFile(ideMessenger, file).then(
                           (resp) => {
                             if (!resp) return;
@@ -197,6 +199,7 @@ export function useEditorConfig(options: {
                             view.dispatch(tr);
                           },
                         );
+                      }
                     }
                   }
                 },

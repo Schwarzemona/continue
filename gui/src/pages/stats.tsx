@@ -50,7 +50,9 @@ function Stats() {
     void ideMessenger
       .request("stats/getTokensPerDay", undefined)
       .then((result) => {
-        result.status === "success" && setDays(result.content);
+        if (result.status === "success") {
+          setDays(result.content);
+        }
       });
     // ideMessenger は context の singleton で参照安定
   }, [ideMessenger]);
@@ -59,7 +61,9 @@ function Stats() {
     void ideMessenger
       .request("stats/getTokensPerModel", undefined)
       .then((result) => {
-        result.status === "success" && setModels(result.content);
+        if (result.status === "success") {
+          setModels(result.content);
+        }
       });
     // ideMessenger は context の singleton で参照安定
   }, [ideMessenger]);

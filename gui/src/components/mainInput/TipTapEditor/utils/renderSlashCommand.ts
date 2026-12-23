@@ -142,6 +142,7 @@ export async function renderSlashCommandPrompt(
           `Invalid/empty prompt + input from slash command ${command.name}`,
         );
       }
+      break;
     }
     default:
       break;

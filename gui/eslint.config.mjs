@@ -128,6 +128,23 @@ export default defineConfig(
       // 注意: このルールは --fix 対象外（suggestion のみ）で、suggestion は import 文を
       // 更新しないため、新規違反が出た場合は import の `useContext` → `use` も手で直す。
       "react/no-use-context": "error",
+      // 意味を持たない式文（`foo();` 以外の単独参照や `a && b()` の短絡など）を検出する。
+      "no-unused-expressions": [
+        "error",
+        {
+          // 意図的な短絡評価（optional chaining 呼び出しなど）は許可しない方針で、
+          // allowShortCircuit / allowTernary は指定しない。
+          allowTaggedTemplates: false,
+        },
+      ],
+      // switch の case 落ち（fallthrough）を検出する。
+      "no-fallthrough": "error",
+      // JSX で描画されるたびに新しいコンポーネントインスタンスが作られる
+      // 「静的でないコンポーネント定義（render 中に定義されたコンポーネント）」を検出する。
+      "react/static-components": "error",
+      // コンポーネントの入れ子定義（他コンポーネントの内部でコンポーネントを定義する）を検出する。
+      // 入れ子定義は再レンダリングごとに unmount / remount を起こし、state 喪失・性能劣化の原因となる。
+      "react/no-nested-component-definitions": "error",
     },
   },
   {
