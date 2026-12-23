@@ -74,6 +74,9 @@ export default defineConfig(
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      // メソッドを this から切り離して参照するケースを検出する。
+      // 本番コードでは arrow 関数や `.bind()` で this を明示的に束縛する。
+      "@typescript-eslint/unbound-method": "error",
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
       curly: "off",
@@ -108,6 +111,9 @@ export default defineConfig(
       // テストのアサーション链（expect(...).toBe...()）は void を返すため、
       // no-confusing-void-expression と衝突する。
       "@typescript-eslint/no-confusing-void-expression": "off",
+      // テストは vi.fn() などの mock メソッドを expect に渡して呼び出しを検証する。
+      // この参照は this 束縛の実行時危険を伴わないため、unbound-method は off にする。
+      "@typescript-eslint/unbound-method": "off",
     },
   },
   {

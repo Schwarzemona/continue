@@ -113,7 +113,9 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
     const cleanedTokens = [...tokens].join(" ");
     const trigrams = nlp.string.ngram(cleanedTokens, 3);
 
-    return trigrams.map(this.escapeFtsQueryString);
+    return trigrams.map((trigram: string) =>
+      this.escapeFtsQueryString(trigram),
+    );
   }
 
   private escapeFtsQueryString(query: string): string {

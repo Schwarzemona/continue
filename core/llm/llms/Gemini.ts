@@ -221,7 +221,9 @@ class Gemini extends BaseLLM {
               parts:
                 typeof msg.content === "string"
                   ? [{ text: msg.content }]
-                  : msg.content.map(this.continuePartToGeminiPart),
+                  : msg.content.map((part) =>
+                      this.continuePartToGeminiPart(part),
+                    ),
             };
 
             if (msg.toolCalls?.length) {
@@ -261,7 +263,9 @@ class Gemini extends BaseLLM {
             parts:
               typeof msg.content === "string"
                 ? [{ text: msg.content }]
-                : msg.content.map(this.continuePartToGeminiPart),
+                : msg.content.map((part) =>
+                    this.continuePartToGeminiPart(part),
+                  ),
           };
         }),
     };

@@ -208,7 +208,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
       return [];
     }
 
-    return matches.map(this.getSnippetsFromMatch);
+    return matches.map((match) => this.getSnippetsFromMatch(match));
   }
 
   async *update(

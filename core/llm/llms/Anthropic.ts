@@ -68,7 +68,9 @@ class Anthropic extends BaseLLM {
       model: options.model === "claude-2" ? "claude-2.1" : options.model,
       stop_sequences: options.stop?.filter((x) => x.trim() !== ""),
       stream: options.stream ?? true,
-      tools: options.tools?.map(this.convertToolToAnthropicTool),
+      tools: options.tools?.map((tool) =>
+        this.convertToolToAnthropicTool(tool),
+      ),
       // 5系列以降は thinking の既定が adaptive で、深さは output_config.effort が担う。
       // display の既定は omitted なので、思考を表示には summarized が必要。
       thinking: reasoningEffort

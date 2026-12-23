@@ -102,6 +102,9 @@ export default defineConfig(
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      // メソッドを this から切り離して参照するケースを検出する。
+      // 本番コードでは arrow 関数や `.bind()` で this を明示的に束縛する。
+      "@typescript-eslint/unbound-method": "error",
       "no-barrel-files/no-barrel-files": "error",
       // React の実バグ・セキュリティ群（ステージ 1-22）。
       // Hook の呼び出し規約、リストの key 漏れ、イベントリスナーのリーク、
@@ -132,6 +135,9 @@ export default defineConfig(
       "@typescript-eslint/dot-notation": "off",
       // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
       "@typescript-eslint/no-explicit-any": "off",
+      // テストは vi.fn() などの mock メソッドを expect に渡して呼び出しを検証する。
+      // この参照は this 束縛の実行時危険を伴わないため、unbound-method は off にする。
+      "@typescript-eslint/unbound-method": "off",
     },
   },
   {

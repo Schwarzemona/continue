@@ -168,7 +168,7 @@ export class ChromiumCrawler {
     const links = await page.$$eval("a", (links) => links.map((a) => a.href));
 
     const cleanedLinks = links
-      .map(this.stripHashFromUrl)
+      .map((link) => this.stripHashFromUrl(link))
       .filter(
         (newUrl) =>
           newUrl !== null &&

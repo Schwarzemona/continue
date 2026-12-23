@@ -808,7 +808,7 @@ export default class DocsService {
         startUrl,
         config: siteIndexingConfig,
         indexingStatus: this.statuses.get(startUrl),
-        chunks: rows.map(this.lanceDBRowToChunk),
+        chunks: rows.map((row) => this.lanceDBRowToChunk(row)),
       };
     } catch (e) {
       console.warn("Error getting details", e);
@@ -845,7 +845,7 @@ export default class DocsService {
       console.warn("Error retrieving chunks from LanceDB", e);
     }
 
-    return docs.map(this.lanceDBRowToChunk);
+    return docs.map((doc) => this.lanceDBRowToChunk(doc));
   }
 
   async getIndexedPages(startUrl: string): Promise<Set<string>> {
