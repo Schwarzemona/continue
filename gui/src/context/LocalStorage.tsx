@@ -18,7 +18,10 @@ const LocalStorageContext = createContext<LocalStorageType>(
 export const LocalStorageProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [values, setValues] = useState<LocalStorageType>(DEFAULT_LOCAL_STORAGE);
+  // 初期値は lazy initializer で localStorage から読み出す（マウント時の同期 setState を避ける）
+  const [values, setValues] = useState<LocalStorageType>(() => ({
+    fontSize: getLocalStorage("fontSize") ?? 14,
+  }));
 
   // Helper function to sync state with localStorage
   const syncWithLocalStorage = () => {
@@ -29,11 +32,6 @@ export const LocalStorageProvider: React.FC<{ children: React.ReactNode }> = ({
       fontSize,
     }));
   };
-
-  // Initialize with values from localStorage
-  useEffect(() => {
-    syncWithLocalStorage();
-  }, []);
 
   // Listen for current tab changes using CustomEvent
   useEffect(() => {
@@ -56,11 +54,7 @@ export const LocalStorageProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  return (
-    <LocalStorageContext.Provider value={values}>
-      {children}
-    </LocalStorageContext.Provider>
-  );
+  return <LocalStorageContext value={values}>{children}</LocalStorageContext>;
 };
 
 export const useLocalStorage = () => {

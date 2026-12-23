@@ -7,7 +7,7 @@ import {
 import type { BaseSessionMetadata } from "core";
 import { getUriPathBasename } from "core/util/uri";
 import type React from "react";
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "..";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
@@ -36,14 +36,13 @@ export function HistoryTableRow({
 
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [sessionTitleEditValue, setSessionTitleEditValue] = useState(
-    sessionMetadata.title,
+  // 編集中の未確定タイトル。null は「未編集 = 最新の sessionMetadata.title を表示」を意味する。
+  // effect で props から同期せず、編集開始時にリセットする派生状態として扱う。
+  const [titleEditOverride, setTitleEditOverride] = useState<string | null>(
+    null,
   );
+  const sessionTitleEditValue = titleEditOverride ?? sessionMetadata.title;
   const currentSessionId = useAppSelector((state) => state.session.id);
-
-  useEffect(() => {
-    setSessionTitleEditValue(sessionMetadata.title);
-  }, [sessionMetadata]);
 
   const shareSession = async (sessionId: string) => {
     await ideMessenger.request("session/share", {
@@ -69,7 +68,7 @@ export function HistoryTableRow({
       }
       setEditing(false);
     } else if (e.key === "Escape") {
-      setSessionTitleEditValue(sessionMetadata.title);
+      setTitleEditOverride(null);
       setEditing(false);
     }
   };
@@ -112,7 +111,7 @@ export function HistoryTableRow({
               }}
               value={sessionTitleEditValue}
               onChange={(e) => {
-                setSessionTitleEditValue(e.target.value);
+                setTitleEditOverride(e.target.value);
               }}
               onKeyUp={(e) => {
                 void handleKeyUp(e);
@@ -168,6 +167,7 @@ export function HistoryTableRow({
                 text="タイトル変更"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setTitleEditOverride(null);
                   setEditing(true);
                 }}
               >

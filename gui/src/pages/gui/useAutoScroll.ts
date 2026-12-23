@@ -21,9 +21,12 @@ export const useAutoScroll = (
   // eslint-disable-next-line react/exhaustive-deps
   const numUserMsgs = useMemo(() => getNumUserMsgs(history), [history.length]);
 
-  useEffect(() => {
+  // 新規 user メッセージ追加時のリセットは effect ではなく render 中の state 調整で行う
+  const [prevNumUserMsgs, setPrevNumUserMsgs] = useState(numUserMsgs);
+  if (numUserMsgs !== prevNumUserMsgs) {
+    setPrevNumUserMsgs(numUserMsgs);
     setUserHasScrolled(false);
-  }, [numUserMsgs]);
+  }
 
   useEffect(() => {
     if (!ref.current || history.length === 0) return;

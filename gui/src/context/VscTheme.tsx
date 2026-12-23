@@ -175,11 +175,7 @@ export const VscThemeProvider = ({
     setTheme(constructTheme(data.theme));
   });
 
-  return (
-    <VscThemeContext.Provider value={{ theme }}>
-      {children}
-    </VscThemeContext.Provider>
-  );
+  return <VscThemeContext value={{ theme }}>{children}</VscThemeContext>;
 };
 
 export const useVscTheme = () => use(VscThemeContext);

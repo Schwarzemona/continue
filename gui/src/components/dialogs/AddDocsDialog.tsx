@@ -34,11 +34,14 @@ function AddDocsDialog() {
   const isFormValid = startUrl && title;
 
   useLayoutEffect(() => {
-    setTimeout(() => {
+    const focusTimeout = setTimeout(() => {
       if (titleRef.current) {
         titleRef.current.focus();
       }
     }, 100);
+    return () => {
+      clearTimeout(focusTimeout);
+    };
   }, [titleRef]);
 
   function onSubmit(e: React.FormEvent) {

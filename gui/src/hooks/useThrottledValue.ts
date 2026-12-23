@@ -29,8 +29,7 @@ export function useThrottledValue<T>(
     }
 
     if (!enabled) {
-      lastPassAtRef.current = Date.now();
-      setThrottled(value);
+      // enabled=false の間は返り値を value から直接派生するため setState 不要
       return;
     }
 
@@ -60,5 +59,6 @@ export function useThrottledValue<T>(
     [],
   );
 
-  return throttled;
+  // enabled=false(ストリーム終了後等)はスロットリング不要、value をそのまま通過させる
+  return enabled ? throttled : value;
 }

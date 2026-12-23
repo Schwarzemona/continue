@@ -843,6 +843,7 @@ gui/src/pages/config/sections/docs/DocsIndexingPeeks.tsx
 gui/src/pages/config/sections/docs/DocsIndexingStatus.test.tsx
 gui/src/pages/config/sections/docs/DocsIndexingStatus.tsx
 gui/src/pages/config/sections/docs/DocsSection.tsx
+gui/src/pages/config/sections/docs/IndexedPagesTooltip.test.tsx
 gui/src/pages/config/sections/docs/IndexedPagesTooltip.tsx
 gui/src/pages/config/sections/docs/StatusIndicator.tsx
 gui/src/pages/config/sections/DocsSection.tsx

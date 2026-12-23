@@ -8,10 +8,11 @@ import {
 import type { Editor } from "@tiptap/react";
 import type { RangeInFile } from "core";
 import {
-  forwardRef,
+  type Ref,
   use,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -151,6 +152,11 @@ const QueryInput = styled.textarea`
   resize: none;
 `;
 
+/** TipTap の suggestion 側 (ReactRenderer.ref) から呼ばれる imperative handle */
+export interface AtMentionDropdownHandle {
+  onKeyDown: ({ event }: { event: KeyboardEvent }) => boolean;
+}
+
 interface AtMentionDropdownProps {
   items: ComboBoxItem[];
   command: (item: unknown) => void;
@@ -158,6 +164,8 @@ interface AtMentionDropdownProps {
   editor: Editor;
   enterSubmenu?: (editor: Editor, providerId: string) => void;
   onClose: () => void;
+  /** React 19 では forwardRef 不要、ref は props として受け取る */
+  ref?: Ref<AtMentionDropdownHandle>;
 }
 
 const formatFileSize = (fileSize: number) => {
@@ -176,7 +184,7 @@ const formatFileSize = (fileSize: number) => {
   return `${fileSize} byte${fileSize > 1 ? "s" : ""}`;
 };
 
-const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
+const AtMentionDropdown = (props: AtMentionDropdownProps) => {
   const dispatch = useDispatch();
 
   const ideMessenger = use(IdeMessengerContext);
@@ -192,11 +200,6 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
   const [querySubmenuItem, setQuerySubmenuItem] = useState<
     ComboBoxItem | undefined
   >(undefined);
-  const [loadingSubmenuItem, setLoadingSubmenuItem] = useState<
-    ComboBoxItem | undefined
-  >(undefined);
-
-  const [allItems, setAllItems] = useState<ComboBoxItem[]>([]);
 
   async function isItemTooBig(
     name: string,
@@ -285,7 +288,8 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
   // effect の外で destructuring する（rule の推奨する是正）
   const { items: propItems, editor: propEditor, onClose: propOnClose } = props;
 
-  useEffect(() => {
+  // propItems / subMenuTitle からの派生値は effect で setState せず useMemo で計算する
+  const { allItems, loadingSubmenuItem } = useMemo(() => {
     const items = [...propItems];
     if (subMenuTitle === "入力して検索") {
       items.push({
@@ -344,8 +348,10 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
         description: "ルールファイルを作成",
       });
     }
-    setLoadingSubmenuItem(items.find((item) => item.id === "loading"));
-    setAllItems(items.filter((item) => item.id !== "loading"));
+    return {
+      loadingSubmenuItem: items.find((item) => item.id === "loading"),
+      allItems: items.filter((item) => item.id !== "loading"),
+    };
     // dispatch / ideMessenger は参照安定。props は effect 外で destructuring 済み
   }, [
     subMenuTitle,
@@ -413,12 +419,12 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
 
   const totalItems = allItems.length;
 
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const itemElementsRef = useRef<Array<HTMLButtonElement | null>>([]);
 
   const upHandler = () => {
     setSelectedIndex((prevIndex) => {
       const newIndex = prevIndex - 1 >= 0 ? prevIndex - 1 : 0;
-      itemRefs.current[newIndex]?.scrollIntoView({
+      itemElementsRef.current[newIndex]?.scrollIntoView({
         behavior: "instant" as ScrollBehavior,
         block: "nearest",
       });
@@ -429,7 +435,7 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
   const downHandler = () => {
     setSelectedIndex((prevIndex) => {
       const newIndex = prevIndex + 1 < totalItems ? prevIndex + 1 : prevIndex;
-      itemRefs.current[newIndex]?.scrollIntoView({
+      itemElementsRef.current[newIndex]?.scrollIntoView({
         behavior: "instant" as ScrollBehavior,
         block: "nearest",
       });
@@ -441,11 +447,15 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
     selectItem(selectedIndex);
   };
 
-  useEffect(() => {
+  const [prevAllItems, setPrevAllItems] = useState(allItems);
+  if (allItems !== prevAllItems) {
+    // リスト変更時に選択インデックスをリセットする。
+    // effect で setState せず、render 中に state を調整する React 公式パターン。
+    setPrevAllItems(allItems);
     setSelectedIndex(0);
-  }, [allItems]);
+  }
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(props.ref, () => ({
     onKeyDown: ({ event }: { event: KeyboardEvent }) => {
       if (event.key === "ArrowUp") {
         upHandler();
@@ -486,7 +496,7 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
   };
 
   useEffect(() => {
-    itemRefs.current = itemRefs.current.slice(0, allItems.length);
+    itemElementsRef.current = itemElementsRef.current.slice(0, allItems.length);
   }, [allItems]);
 
   return (
@@ -571,7 +581,7 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                 <ItemDiv
                   as="button"
                   ref={(el) => {
-                    itemRefs.current[index] = el;
+                    itemElementsRef.current[index] = el;
                   }}
                   className={`item cursor-pointer ${isSelected ? "is-selected" : ""}`}
                   key={`${item.type}-${item.title}`}
@@ -655,5 +665,5 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
       )}
     </ItemsDiv>
   );
-});
+};
 export default AtMentionDropdown;

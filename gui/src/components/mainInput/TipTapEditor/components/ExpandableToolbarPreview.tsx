@@ -123,17 +123,22 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
   const [hidden, setHidden] = useState(calculatedInitiallyHidden);
   const [isExpanded, setIsExpanded] = useState(false);
 
+  // props 由来の初期値変化は render 中の state 調整で同期する（effect 内の同期 setState を避ける）。
+  // initiallyHidden が明示的に false のときは同期しない（hidden の user トグルは保持）。
+  const [prevCalculatedInitiallyHidden, setPrevCalculatedInitiallyHidden] =
+    useState(calculatedInitiallyHidden);
+  if (
+    calculatedInitiallyHidden !== prevCalculatedInitiallyHidden &&
+    props.initiallyHidden !== false
+  ) {
+    setPrevCalculatedInitiallyHidden(calculatedInitiallyHidden);
+    setHidden(calculatedInitiallyHidden);
+  }
+
   const [contentElement, setContentElement] = useState<HTMLDivElement | null>(
     null,
   );
   const [contentDims, setContentDims] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    // Only update hidden state from props if initiallyHidden isn't explicitly set to false
-    if (props.initiallyHidden !== false) {
-      setHidden(calculatedInitiallyHidden);
-    }
-  }, [calculatedInitiallyHidden, props.initiallyHidden]);
 
   useEffect(() => {
     if (!contentElement) return;

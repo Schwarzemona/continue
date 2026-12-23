@@ -149,6 +149,16 @@ export default defineConfig(
       // （profile.id・option.title・ContextItemId など）を選ぶ。一意 id がなくリストが
       // 静的または追記専用の箇所は、index キーが安全である理由を添えて inline disable する。
       "react/no-array-index-key": "error",
+      // effect 内の setState を検出する（render 中の状態更新・不要な再レンダリング防止）。
+      "react/set-state-in-effect": "error",
+      // useRef で返される変数名は `xxxRef` サフィックスを必須とする。
+      "react/naming-convention-ref-name": "error",
+      // <Context.Provider> の JSX より <Context> 直接描画（React 19）を推奨する。
+      "react/no-context-provider": "error",
+      // React 19 では forwardRef 不要（ref を props で受け取る）ため検出する。
+      "react/no-forward-ref": "error",
+      // 後始末されない setTimeout/setInterval によるリークを検出する。
+      "react/web-api-no-leaked-timeout": "error",
     },
   },
   {

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import React from "react";
-import { type PlacesType } from "react-tooltip";
+import type React from "react";
+import type { PlacesType } from "react-tooltip";
 import { HeaderButton } from "..";
 import { ToolTip } from "./Tooltip";
 
@@ -19,12 +19,10 @@ interface HeaderButtonWithToolTipProps {
   hoverBackgroundColor?: string;
   tooltipPlacement?: PlacesType;
   testId?: string;
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
-const HeaderButtonWithToolTip = React.forwardRef<
-  HTMLButtonElement,
-  HeaderButtonWithToolTipProps
->((props: HeaderButtonWithToolTipProps, ref) => {
+const HeaderButtonWithToolTip = (props: HeaderButtonWithToolTipProps) => {
   return (
     <ToolTip
       place={props.tooltipPlacement ?? "bottom"}
@@ -40,13 +38,13 @@ const HeaderButtonWithToolTip = React.forwardRef<
         onKeyDown={props.onKeyDown}
         className={props.className}
         style={props.style}
-        ref={ref}
+        ref={props.ref}
         tabIndex={props.tabIndex}
       >
         {props.children}
       </HeaderButton>
     </ToolTip>
   );
-});
+};
 
 export default HeaderButtonWithToolTip;

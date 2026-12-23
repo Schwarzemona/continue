@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,9 +23,9 @@ describe("IndexedPagesTooltip", () => {
     return {
       ...render(
         <Provider store={store}>
-          <IdeMessengerContext.Provider value={mockIdeMessenger}>
+          <IdeMessengerContext value={mockIdeMessenger}>
             <IndexedPagesTooltip {...defaultProps} {...props} />
-          </IdeMessengerContext.Provider>
+          </IdeMessengerContext>
         </Provider>,
       ),
       mockIdeMessenger,

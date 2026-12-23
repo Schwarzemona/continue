@@ -50,14 +50,14 @@ function formatSeconds(milliseconds: number) {
 }
 
 export default function Details({ interaction }: DetailsProps) {
-  const scrollTop = useRef<HTMLDivElement>(null);
-  const lastResult = useRef<unknown>(null);
+  const scrollTopRef = useRef<HTMLDivElement>(null);
+  const lastResultRef = useRef<unknown>(null);
   const summary = useLLMSummary(interaction);
   const [isAtBottom, setIsAtBottom] = useState(true);
 
   // Handler to check if user is at the bottom
   function handleScroll() {
-    const elt = scrollTop.current;
+    const elt = scrollTopRef.current;
     if (!elt) {
       return;
     }
@@ -74,10 +74,10 @@ export default function Details({ interaction }: DetailsProps) {
     }
 
     const last = interaction.results[interaction.results.length - 1];
-    if (last != lastResult.current) {
-      lastResult.current = last;
+    if (last != lastResultRef.current) {
+      lastResultRef.current = last;
       if (isAtBottom) {
-        const lastChild = scrollTop.current?.lastChild;
+        const lastChild = scrollTopRef.current?.lastChild;
         if (lastChild) {
           (lastChild as HTMLElement).scrollIntoView({
             behavior: "auto",
@@ -130,7 +130,7 @@ export default function Details({ interaction }: DetailsProps) {
         )} */}
       </div>
       <div
-        ref={scrollTop}
+        ref={scrollTopRef}
         className="grow overflow-auto"
         onScroll={handleScroll}
       >

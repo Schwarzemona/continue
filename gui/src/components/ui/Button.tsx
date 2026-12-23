@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import * as React from "react";
+import type * as React from "react";
 import { cn } from "../../util/cn";
 
 type ButtonVariant = "ghost" | "primary" | "secondary" | "outline" | "icon";
@@ -32,32 +32,32 @@ const iconButtonSizes = {
   lg: "h-5 w-5",
 };
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = "primary", size = "lg", className, ...props }, ref) => {
-    const isIcon = variant === "icon";
-    return (
-      <button
-        ref={ref}
-        className={cn(
-          "cursor-pointer transition-all duration-200",
-          "hover:enabled:cursor-pointer",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          buttonVariants[variant],
-          isIcon
-            ? iconButtonSizes[size]
-            : `my-1.5 rounded ${buttonSizes[size]}`,
-          className,
-        )}
-        style={{
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          ...props.style,
-        }}
-        {...props}
-      />
-    );
-  },
-);
-
-Button.displayName = "Button";
+const Button = ({
+  variant = "primary",
+  size = "lg",
+  className,
+  ref,
+  ...props
+}: ButtonProps) => {
+  const isIcon = variant === "icon";
+  return (
+    <button
+      ref={ref}
+      className={cn(
+        "cursor-pointer transition-all duration-200",
+        "hover:enabled:cursor-pointer",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        buttonVariants[variant],
+        isIcon ? iconButtonSizes[size] : `my-1.5 rounded ${buttonSizes[size]}`,
+        className,
+      )}
+      style={{
+        fontFamily: "system-ui, -apple-system, sans-serif",
+        ...props.style,
+      }}
+      {...props}
+    />
+  );
+};
 
 export { Button };

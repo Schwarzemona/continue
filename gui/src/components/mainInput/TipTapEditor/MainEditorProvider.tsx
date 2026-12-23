@@ -113,11 +113,7 @@ export const MainEditorProvider: React.FC<{ children: React.ReactNode }> = ({
     onEnterRef,
   };
 
-  return (
-    <MainEditorContext.Provider value={value}>
-      {children}
-    </MainEditorContext.Provider>
-  );
+  return <MainEditorContext value={value}>{children}</MainEditorContext>;
 };
 
 /**

@@ -183,11 +183,12 @@ const Layout = () => {
   );
 
   useEffect(() => {
+    let copyTimeout: ReturnType<typeof setTimeout> | undefined;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isMetaEquivalentKeyPressed(event) && event.code === "KeyC") {
         const selection = window.getSelection()?.toString();
         if (selection) {
-          setTimeout(() => {
+          copyTimeout = setTimeout(() => {
             void navigator.clipboard.writeText(selection);
           }, 100);
         }
@@ -198,6 +199,7 @@ const Layout = () => {
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      clearTimeout(copyTimeout);
     };
   }, []);
 

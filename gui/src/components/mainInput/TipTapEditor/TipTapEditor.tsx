@@ -95,11 +95,8 @@ function TipTapEditorInner(props: TipTapEditorProps) {
     }
   }, [editor, props.isMainInput]);
 
-  useEffect(() => {
-    if (isInEdit) {
-      setShouldHideToolbar(false);
-    }
-  }, [isInEdit]);
+  // 編集中はツールバーを隠さない: effect で同期せず render 時に派生する
+  const hideToolbar = shouldHideToolbar && !isInEdit;
 
   const editorFocusedRef = useUpdatingRef(editor?.isFocused, [editor]);
 
@@ -166,13 +163,13 @@ function TipTapEditorInner(props: TipTapEditorProps) {
     editorFocusedRef,
   });
 
-  const blurTimeout = useRef<NodeJS.Timeout | null>(null);
+  const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const cancelBlurTimeout = useCallback(() => {
-    if (blurTimeout.current) {
-      clearTimeout(blurTimeout.current);
-      blurTimeout.current = null;
+    if (blurTimeoutRef.current) {
+      clearTimeout(blurTimeoutRef.current);
+      blurTimeoutRef.current = null;
     }
-  }, [blurTimeout]);
+  }, [blurTimeoutRef]);
 
   const handleBlur = useCallback(
     (e: React.FocusEvent) => {
@@ -187,11 +184,11 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         return;
       }
       // Otherwise give e.g. listboxes a chance to cancel the hiding
-      blurTimeout.current = setTimeout(() => {
+      blurTimeoutRef.current = setTimeout(() => {
         setShouldHideToolbar(true);
       }, 100);
     },
-    [isInEdit, blurTimeout],
+    [isInEdit, blurTimeoutRef],
   );
 
   const handleFocus = useCallback(() => {
@@ -207,9 +204,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         void handleKeyDown(e);
       }}
       className={
-        !props.isMainInput && shouldHideToolbar
-          ? "cursor-pointer"
-          : "cursor-text"
+        !props.isMainInput && hideToolbar ? "cursor-pointer" : "cursor-text"
       }
       onClick={() => {
         editor?.commands.focus();
@@ -273,7 +268,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         <InputToolbar
           isMainInput={props.isMainInput}
           toolbarOptions={props.toolbarOptions}
-          hidden={shouldHideToolbar && !props.isMainInput}
+          hidden={hideToolbar && !props.isMainInput}
           onAddContextItem={() => {
             insertCharacterWithWhitespace("@");
           }}

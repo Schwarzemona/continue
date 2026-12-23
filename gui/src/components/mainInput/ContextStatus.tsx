@@ -13,8 +13,8 @@ const ContextStatus = () => {
   const selectedChatModel = useAppSelector(
     (state) => state.config.config.selectedModelByRole.chat?.model,
   );
-  const previousHistoryLength = useRef<number | null>(null);
-  const previousSelectedChatModel = useRef<string | null>(null);
+  const previousHistoryLengthRef = useRef<number | null>(null);
+  const previousSelectedChatModelRef = useRef<string | null>(null);
   const history = useAppSelector((state) => state.session.history);
   const percent = Math.round((contextPercentage ?? 0) * 100);
   const isPruned = useAppSelector((state) => state.session.isPruned);
@@ -22,12 +22,12 @@ const ContextStatus = () => {
   const isDifferentModelAndSameHistory = useMemo(() => {
     if (!selectedChatModel) return false;
     // only reset if history changes
-    if (previousHistoryLength.current !== history.length) {
-      previousHistoryLength.current = history.length;
-      previousSelectedChatModel.current = selectedChatModel;
+    if (previousHistoryLengthRef.current !== history.length) {
+      previousHistoryLengthRef.current = history.length;
+      previousSelectedChatModelRef.current = selectedChatModel;
       return false;
     }
-    return previousSelectedChatModel.current !== selectedChatModel;
+    return previousSelectedChatModelRef.current !== selectedChatModel;
   }, [history.length, selectedChatModel]);
 
   const compactConversation = useCompactConversation();

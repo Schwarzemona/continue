@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import React, { useCallback, useEffect } from "react";
+import { type Ref, useCallback, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
 import { defaultBorderRadius } from "..";
@@ -128,7 +128,7 @@ const TabBarSpace = styled.div`
   background-color: ${tabBackgroundVar};
 `;
 
-export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
+export const TabBar = ({ ref }: { ref?: Ref<HTMLDivElement> }) => {
   const dispatch = useDispatch<AppDispatch>();
   const currentSessionId = useSelector((state: RootState) => state.session.id);
   const currentSessionTitle = useSelector(
@@ -266,4 +266,4 @@ export const TabBar = React.forwardRef<HTMLDivElement>((_, ref) => {
       </TabBarSpace>
     </TabBarContainer>
   );
-});
+};

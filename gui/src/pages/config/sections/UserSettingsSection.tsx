@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { SharedConfigSchema } from "core/config/sharedConfig";
 import { modifyAnyConfigWithSharedConfig } from "core/config/sharedConfig";
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import { Card } from "../../../components/ui/Card";
 import { Toggle } from "../../../components/ui/Toggle";
 import { useFontSize } from "../../../components/ui/font";
@@ -39,10 +39,14 @@ export function UserSettingsSection() {
     disableAutocompleteInFiles,
   );
 
-  useEffect(() => {
-    // Necessary so that reformatted/trimmed values don't cause dirty state
+  // Necessary so that reformatted/trimmed values don't cause dirty state
+  // config 由来値の再同期は effect ではなく render 中の state 調整で行う
+  const [prevDisableAutocompleteInFiles, setPrevDisableAutocompleteInFiles] =
+    useState(disableAutocompleteInFiles);
+  if (disableAutocompleteInFiles !== prevDisableAutocompleteInFiles) {
+    setPrevDisableAutocompleteInFiles(disableAutocompleteInFiles);
     setFormDisableAutocomplete(disableAutocompleteInFiles);
-  }, [disableAutocompleteInFiles]);
+  }
 
   // TODO defaults are in multiple places, should be consolidated and probably not explicit here
   const showSessionTabs = config.ui?.showSessionTabs ?? true;

@@ -19,28 +19,35 @@ const SafeImg: React.FC<SafeImg> = ({
 }) => {
   const [hasError, setHasError] = useState(false);
 
-  const [cachedSrc, setCachedSrc] = useState<string | null>(null);
+  // キャッシュ値は初期化子と render 中の調整で同期する（effect 内の同期 setState を避ける）
+  const [cachedSrc, setCachedSrc] = useState<string | null>(() =>
+    localStorage.getItem(src),
+  );
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    // React 公式の「props 変更時に render 中に state を調整する」パターン
+    setPrevSrc(src);
+    setCachedSrc(localStorage.getItem(src));
+  }
 
+  // キャッシュ未登録の画像のみ非同期で fetch する（非同期コールバック内の setState は許容）
   useEffect(() => {
-    const cachedImage = localStorage.getItem(src);
-    if (cachedImage) {
-      console.log("Using cached image");
-      setCachedSrc(cachedImage);
-    } else {
-      fetch(src)
-        .then((response) => response.blob())
-        .then((blob) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            localStorage.setItem(src, reader.result as string);
-            setCachedSrc(reader.result as string);
-          };
-          reader.readAsDataURL(blob);
-        })
-        .catch((_error) => {
-          // console.error("Error fetching image:", error);
-        });
+    if (localStorage.getItem(src)) {
+      return;
     }
+    fetch(src)
+      .then((response) => response.blob())
+      .then((blob) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          localStorage.setItem(src, reader.result as string);
+          setCachedSrc(reader.result as string);
+        };
+        reader.readAsDataURL(blob);
+      })
+      .catch((_error) => {
+        // console.error("Error fetching image:", error);
+      });
   }, [src]);
 
   const handleError = () => {

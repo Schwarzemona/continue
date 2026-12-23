@@ -4,7 +4,7 @@ import {
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components";
 
@@ -52,8 +52,9 @@ const ThemeTailwindClassExample = ({
 function ThemePage() {
   const navigate = useNavigate();
   const [listToggled, setListToggled] = useState(false);
-  const [missingVars, setMissingVars] = useState<string[]>([]);
-  const refreshColors = () => {
+  // CSS 変数の不足チェックは外部システム(documentElement の computed style)の読み取りなので、
+  // lazy initializer で初期値を算出し、更新はボタン側の setState で行う（effect 内の同期 setState を避ける）
+  const computeMissingVars = () => {
     const notFound: string[] = [];
     Object.entries(THEME_COLORS).forEach(([colorName, themeVals], idx) => {
       themeVals.vars.forEach((cssVar) => {
@@ -65,12 +66,11 @@ function ThemePage() {
         }
       });
     });
-    setMissingVars(notFound);
+    return notFound;
   };
-
-  useEffect(() => {
-    refreshColors();
-  }, []);
+  const [missingVars, setMissingVars] = useState<string[]>(() =>
+    computeMissingVars(),
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-3 px-2 py-2">
@@ -180,7 +180,13 @@ function ThemePage() {
       ) : (
         <div className="">不足変数はありません</div>
       )}
-      <Button onClick={refreshColors}>不足カラーを更新</Button>
+      <Button
+        onClick={() => {
+          setMissingVars(computeMissingVars());
+        }}
+      >
+        不足カラーを更新
+      </Button>
 
       <h2 className="mt-6 mb-2 font-semibold">全テーマカラー</h2>
       <div className="grid grid-cols-3">

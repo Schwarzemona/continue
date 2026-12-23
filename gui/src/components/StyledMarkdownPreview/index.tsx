@@ -281,7 +281,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
   // (スクロール位置消失・ちらつき・再ハイライト)を防ぐ
   const propsRef = useUpdatingRef(props);
 
-  const codeblockStreamIds = useRef<string[]>([]);
+  const codeblockStreamIdsRef = useRef<string[]>([]);
 
   const markdownSource = useMemo(
     () =>
@@ -326,8 +326,8 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
 
         const isLastCodeblock = preChildProps["data-islastcodeblock"];
 
-        if (codeblockStreamIds.current[codeBlockIndex] === undefined) {
-          codeblockStreamIds.current[codeBlockIndex] = uuidv4();
+        if (codeblockStreamIdsRef.current[codeBlockIndex] === undefined) {
+          codeblockStreamIdsRef.current[codeBlockIndex] = uuidv4();
         }
 
         return (
@@ -335,7 +335,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
             showToolCallStatusIcon={propsRef.current.showToolCallStatusIcon}
             codeBlockContent={codeBlockContent}
             codeBlockIndex={codeBlockIndex}
-            codeBlockStreamId={codeblockStreamIds.current[codeBlockIndex]} // ignored if toolCallId stream state is found
+            codeBlockStreamId={codeblockStreamIdsRef.current[codeBlockIndex]} // ignored if toolCallId stream state is found
             disableManualApply={propsRef.current.disableManualApply}
             expanded={propsRef.current.expandCodeblocks}
             forceToolCallId={propsRef.current.toolCallId}

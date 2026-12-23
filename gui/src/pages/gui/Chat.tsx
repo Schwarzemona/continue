@@ -154,7 +154,7 @@ export function Chat() {
 
   // 仮想化対応の自動スクロール
   const [userHasScrolled, setUserHasScrolled] = useState(false);
-  const prevSessionId = useRef(sessionId);
+  const prevSessionIdRef = useRef(sessionId);
   // 上部固定アンカー: 送信直後のユーザーメッセージの index。
   // 会話のやり取り(ユーザー発言+応答)がビューポートに収まる限り上寄せし、
   // 超えたら末尾追従へ切り替える(ChatGPT 風の見た目)
@@ -164,8 +164,8 @@ export function Chat() {
 
   // セッション切替検知: userHasScrolled をリセット
   useEffect(() => {
-    if (prevSessionId.current !== sessionId) {
-      prevSessionId.current = sessionId;
+    if (prevSessionIdRef.current !== sessionId) {
+      prevSessionIdRef.current = sessionId;
       setUserHasScrolled(false);
       topAnchorIndexRef.current = null;
     }

@@ -47,7 +47,7 @@ function ParallelListeners() {
   const reasoningEffortSettings = useAppSelector(
     (store) => store.ui.reasoningEffortSettings,
   );
-  const hasDoneInitialConfigLoad = useRef(false);
+  const hasDoneInitialConfigLoadRef = useRef(false);
 
   // Load symbols for chat on any session change
   const sessionId = useAppSelector((state) => state.session.id);
@@ -57,13 +57,13 @@ function ParallelListeners() {
   const handleConfigUpdate = useCallback(
     async (isInitial: boolean, result: FromCoreProtocol["configUpdate"][0]) => {
       const { result: configResult, profileId, profiles } = result;
-      if (isInitial && hasDoneInitialConfigLoad.current) {
+      if (isInitial && hasDoneInitialConfigLoadRef.current) {
         return;
       }
       if (configResult.configLoadInterrupted || !configResult.config) {
         return;
       }
-      hasDoneInitialConfigLoad.current = true;
+      hasDoneInitialConfigLoadRef.current = true;
       dispatch(setProfiles(profiles));
       dispatch(setSelectedProfile(profileId));
       dispatch(setConfigResult(configResult));
@@ -115,7 +115,7 @@ function ParallelListeners() {
     },
     [
       dispatch,
-      hasDoneInitialConfigLoad,
+      hasDoneInitialConfigLoadRef,
       selectedProfileId,
       reasoningSettings,
       reasoningEffortSettings,
@@ -150,7 +150,7 @@ function ParallelListeners() {
     }
     void initialLoadConfig();
     const interval = setInterval(() => {
-      if (hasDoneInitialConfigLoad.current) {
+      if (hasDoneInitialConfigLoadRef.current) {
         // Init to run on initial config load
         ideMessenger.post("docs/initStatuses", undefined);
         void dispatch(updateFileSymbolsFromHistory());
@@ -168,7 +168,7 @@ function ParallelListeners() {
     };
     // dispatch は参照安定。handleConfigUpdate は ref 経由で最新を参照するため deps 不要
   }, [
-    hasDoneInitialConfigLoad,
+    hasDoneInitialConfigLoadRef,
     ideMessenger,
     initialSessionId,
     dispatch,

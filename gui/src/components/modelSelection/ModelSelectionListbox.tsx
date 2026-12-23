@@ -5,7 +5,7 @@ import {
   CubeIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   Listbox,
   ListboxButton,
@@ -62,10 +62,13 @@ function ModelSelectionListbox({
 }: ModelSelectionListboxProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Clear search query when provider changes
-  useEffect(() => {
+  // provider 変更時の検索クエリリセットは effect ではなく render 中の state 調整で行う
+  const [prevSelectedProvider, setPrevSelectedProvider] =
+    useState(selectedProvider);
+  if (selectedProvider !== prevSelectedProvider) {
+    setPrevSelectedProvider(selectedProvider);
     setSearchQuery("");
-  }, [selectedProvider]);
+  }
 
   // Combine and filter options based on fuzzy search
   const filteredTopOptions = useMemo(() => {

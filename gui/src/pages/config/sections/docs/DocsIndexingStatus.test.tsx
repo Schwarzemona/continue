@@ -39,7 +39,7 @@ describe("DocsIndexingStatus", () => {
     const result = await act(async () =>
       render(
         <Provider store={store}>
-          <IdeMessengerContext.Provider value={mockIdeMessenger}>
+          <IdeMessengerContext value={mockIdeMessenger}>
             <AuthProvider>
               <DocsIndexingStatus
                 docConfig={mockDocConfig}
@@ -47,7 +47,7 @@ describe("DocsIndexingStatus", () => {
                 {...props}
               />
             </AuthProvider>
-          </IdeMessengerContext.Provider>
+          </IdeMessengerContext>
         </Provider>,
       ),
     );

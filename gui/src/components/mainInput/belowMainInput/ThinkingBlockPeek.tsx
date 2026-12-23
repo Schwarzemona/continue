@@ -2,7 +2,7 @@
 // src/components/ThinkingBlockPeek.tsx
 import { ChevronRightIcon, CloudIcon } from "@heroicons/react/24/outline";
 import type { ChatHistoryItem } from "core";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import styled from "styled-components";
 
 import { useThrottledValue } from "../../../hooks/useThrottledValue";
@@ -44,11 +44,26 @@ function ThinkingBlockPeek({
   tokens,
 }: ThinkingBlockPeekProps) {
   const [open, setOpen] = useState(false);
-  // startTime は effect 内でのみ読み書きされるため state ではなく ref で保持する。
-  // state だと exhaustive-deps が startTime を deps に要求し、
-  // setStartTime → effect 再実行 の無限ループになる。
-  const startTimeRef = useRef<number | null>(null);
-  const [elapsedTime, setElapsedTime] = useState<string>("");
+  // inProgress の遷移は render 中の state 調整で検知する（effect 内の同期 setState を避ける）。
+  // 経過時間は startTime / endTime から派生する。
+  const [prevInProgress, setPrevInProgress] = useState(inProgress);
+  const [startTime, setStartTime] = useState<number | null>(
+    inProgress ? Date.now() : null,
+  );
+  const [endTime, setEndTime] = useState<number | null>(null);
+  if (inProgress !== prevInProgress) {
+    setPrevInProgress(inProgress);
+    if (inProgress) {
+      setStartTime(Date.now());
+      setEndTime(null);
+    } else {
+      setEndTime(Date.now());
+    }
+  }
+  const elapsedTime =
+    !inProgress && startTime !== null && endTime !== null
+      ? `${((endTime - startTime) / 1000).toFixed(1)}秒`
+      : "";
 
   // 開いている場合のみ Markdown をマウントするため、閉じている間は解析コストゼロ。
   // 開いている間のストリーミングは throttledContent で解析頻度を抑える。
@@ -62,18 +77,6 @@ function ThinkingBlockPeek({
     prevItem?.message.role === "thinking" &&
     redactedThinking &&
     prevItem.message.redactedThinking;
-
-  useEffect(() => {
-    if (inProgress) {
-      startTimeRef.current = Date.now();
-      setElapsedTime("");
-    } else if (startTimeRef.current) {
-      const endTime = Date.now();
-      const diff = endTime - startTimeRef.current;
-      const diffString = `${(diff / 1000).toFixed(1)}秒`;
-      setElapsedTime(diffString);
-    }
-  }, [inProgress]);
 
   return duplicateRedactedThinkingBlock ? null : (
     <div

@@ -318,8 +318,6 @@ export const IdeMessengerProvider: React.FC<{
   messenger?: IIdeMessenger;
 }> = ({ children, messenger = new IdeMessenger() }) => {
   return (
-    <IdeMessengerContext.Provider value={messenger}>
-      {children}
-    </IdeMessengerContext.Provider>
+    <IdeMessengerContext value={messenger}>{children}</IdeMessengerContext>
   );
 };

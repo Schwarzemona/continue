@@ -77,7 +77,10 @@ export default function MermaidDiagram({ code }: { code: string }) {
   const zoomOutButtonRef = useRef<SVGSVGElement>(null);
   const resetZoomButtonRef = useRef<SVGSVGElement>(null);
 
-  const [isLoading, setIsLoading] = useState(false);
+  // 描画が完了した code を保持し、現在の code との比較でローディングを派生する
+  // （code 変更時に effect で setIsLoading(true) しない）
+  const [renderedCode, setRenderedCode] = useState<string | null>(null);
+  const isLoading = renderedCode !== code;
   const [error, setError] = useState("");
 
   /**
@@ -85,10 +88,6 @@ export default function MermaidDiagram({ code }: { code: string }) {
    * 以前は再描画のたびに追加するだけで解除しておらず、listener と Panzoom が蓄積していた。
    */
   const disposeRenderRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    setIsLoading(true);
-  }, [code]);
 
   useEffect(() => {
     return () => {
@@ -173,7 +172,7 @@ export default function MermaidDiagram({ code }: { code: string }) {
             );
           }
         }
-        setIsLoading(false);
+        setRenderedCode(code);
       })();
     },
     500,

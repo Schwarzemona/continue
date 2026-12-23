@@ -48,9 +48,16 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     // ideMessenger は context の singleton で参照安定
   }, [ideMessenger]);
 
-  useEffect(() => {
+  // プロバイダー変更時の関連 state リセット。effect で props を同期せず、
+  // 変更イベントハンドラ内で直接行う。
+  const handleProviderChange = (match: ProviderInfo) => {
+    setSelectedProvider(match);
     setFetchedModelsList([]);
-  }, [selectedProvider]);
+    setSelectedModel(match.packages[0]);
+    if (!match.tags?.includes(ModelProviderTags.RequiresApiKey)) {
+      formMethods.setValue("apiKey", "");
+    }
+  };
 
   const handleFetchModels = useCallback(async () => {
     const apiKey = formMethods.watch("apiKey");
@@ -110,14 +117,6 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
 
     return !required?.every((value) => value !== undefined && value.length > 0);
   }
-
-  useEffect(() => {
-    setSelectedModel(selectedProvider.packages[0]);
-    if (!selectedProvider.tags?.includes(ModelProviderTags.RequiresApiKey)) {
-      formMethods.setValue("apiKey", "");
-    }
-    // formMethods は useForm() の戻り値で参照安定
-  }, [selectedProvider, formMethods]);
 
   const requiresSkPrefix =
     selectedProvider.provider === "openai" ||
@@ -196,7 +195,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                     (provider) => provider.title === val.title,
                   );
                   if (match) {
-                    setSelectedProvider(match);
+                    handleProviderChange(match);
                   }
                 }}
                 topOptions={popularProviders}

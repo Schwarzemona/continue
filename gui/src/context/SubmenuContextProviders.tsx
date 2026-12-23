@@ -144,7 +144,7 @@ export const SubmenuContextProvidersProvider = ({
 }) => {
   const ideMessenger = use(IdeMessengerContext);
   const submenuContextProviders = useAppSelector(selectSubmenuContextProviders);
-  const lastProviders = useRef(submenuContextProviders);
+  const lastProvidersRef = useRef(submenuContextProviders);
 
   const [minisearches, setMinisearches] = useState<{
     [id: string]: MiniSearch<ContextSubmenuItemWithProvider>;
@@ -604,23 +604,23 @@ export const SubmenuContextProvidersProvider = ({
     const newTitles = submenuContextProviders
       .filter(
         (provider) =>
-          !lastProviders.current.find((p) => p.title === provider.title),
+          !lastProvidersRef.current.find((p) => p.title === provider.title),
       )
       .map((provider) => provider.title);
     if (newTitles.length > 0) {
       void loadSubmenuItems(newTitles);
     }
-    lastProviders.current = submenuContextProviders;
+    lastProvidersRef.current = submenuContextProviders;
   }, [loadSubmenuItems, submenuContextProviders]);
 
   return (
-    <SubmenuContextProvidersContext.Provider
+    <SubmenuContextProvidersContext
       value={{
         getSubmenuContextItems,
       }}
     >
       {children}
-    </SubmenuContextProvidersContext.Provider>
+    </SubmenuContextProvidersContext>
   );
 };
 

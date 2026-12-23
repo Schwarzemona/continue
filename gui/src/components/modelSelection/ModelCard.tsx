@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { BookOpenIcon } from "@heroicons/react/24/outline";
 import type React from "react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import styled from "styled-components";
 import {
   defaultBorderRadius,
@@ -99,11 +99,16 @@ function ModelCard(props: ModelCardProps) {
     undefined,
   );
 
-  useEffect(() => {
+  // providerOptions 変更時のリセットは effect ではなく render 中の state 調整で行う
+  const [prevProviderOptions, setPrevProviderOptions] = useState(
+    props.providerOptions,
+  );
+  if (props.providerOptions !== prevProviderOptions) {
+    setPrevProviderOptions(props.providerOptions);
     if (props.providerOptions?.length) {
       setSelectedProvider(props.providerOptions[0]);
     }
-  }, [props.providerOptions]);
+  }
 
   return (
     <Div

@@ -16,9 +16,12 @@ const ErrorPage: React.FC = () => {
   const [initialLoad, setInitialLoad] = useState(true);
 
   useEffect(() => {
-    setTimeout(() => {
+    const initialLoadTimeout = setTimeout(() => {
       setInitialLoad(false);
     }, 500);
+    return () => {
+      clearTimeout(initialLoadTimeout);
+    };
   }, []);
 
   return (

@@ -193,14 +193,16 @@ export const useFindWidget = (
   useEffect(() => {
     const searchContainer = searchRef.current;
     if (!open || !searchContainer) return;
+    let searchClickTimeout: ReturnType<typeof setTimeout> | undefined;
     const handleSearchRefClick = () => {
-      setTimeout(() => {
+      searchClickTimeout = setTimeout(() => {
         refreshSearch("none");
       }, 150);
     };
     searchContainer.addEventListener("click", handleSearchRefClick);
     return () => {
       searchContainer.removeEventListener("click", handleSearchRefClick);
+      clearTimeout(searchClickTimeout);
     };
   }, [searchRef, refreshSearch, open]);
 

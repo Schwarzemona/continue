@@ -12,14 +12,14 @@ export default function List({ llmLog, onClickInteraction }: ListProps) {
   const topRef = useRef<HTMLUListElement>(null);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
 
-  const lastSize = useRef(0);
+  const lastSizeRef = useRef(0);
 
   useEffect(() => {
-    if (llmLog.order.length != lastSize.current) {
+    if (llmLog.order.length != lastSizeRef.current) {
       setSelectedId(llmLog.order[llmLog.order.length - 1]);
       onClickInteraction(llmLog.order[llmLog.order.length - 1]);
 
-      lastSize.current = llmLog.order.length;
+      lastSizeRef.current = llmLog.order.length;
       const lastChild = topRef.current?.lastChild;
       if (lastChild) {
         (lastChild as HTMLElement).scrollIntoView({

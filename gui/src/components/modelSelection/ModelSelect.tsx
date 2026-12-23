@@ -6,7 +6,7 @@ import {
   CubeIcon,
   PlusIcon,
 } from "@heroicons/react/24/outline";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useAuth } from "../../context/Auth";
 import { AddModelForm } from "../../forms/AddModelForm";
 import { useConfigNavigation } from "../../hooks/useConfigNavigation";
@@ -128,8 +128,6 @@ function ModelSelect() {
   const config = useAppSelector((state) => state.config.config);
   const isConfigLoading = useAppSelector((state) => state.config.loading);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [options, setOptions] = useState<Option[]>([]);
-  const [sortedOptions, setSortedOptions] = useState<Option[]>([]);
   const { selectedProfile } = useAuth();
   const tinyFont = useFontSize(-2);
 
@@ -146,19 +144,9 @@ function ModelSelect() {
     allModels = config.modelsByRole.chat;
   }
 
-  // Sort so that options without an API key are at the end
-  useEffect(() => {
-    const alphaSort = options.sort((a, b) => a.title.localeCompare(b.title));
-    const enabledOptions = alphaSort.filter((option) => option.apiKey !== "");
-    const disabledOptions = alphaSort.filter((option) => option.apiKey === "");
-
-    const sorted = [...enabledOptions, ...disabledOptions];
-
-    setSortedOptions(sorted);
-  }, [options]);
-
-  useEffect(() => {
-    setOptions(
+  // options / sortedOptions は allModels からの派生値: effect で setState せず useMemo で計算する
+  const options = useMemo(
+    () =>
       allModels.map((model) => {
         return {
           value: model.title,
@@ -168,8 +156,19 @@ function ModelSelect() {
           isAutoDetected: model.isFromAutoDetect,
         };
       }),
+    [allModels],
+  );
+
+  // Sort so that options without an API key are at the end
+  const sortedOptions = useMemo(() => {
+    const alphaSort = [...options].sort((a, b) =>
+      a.title.localeCompare(b.title),
     );
-  }, [allModels]);
+    const enabledOptions = alphaSort.filter((option) => option.apiKey !== "");
+    const disabledOptions = alphaSort.filter((option) => option.apiKey === "");
+
+    return [...enabledOptions, ...disabledOptions];
+  }, [options]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

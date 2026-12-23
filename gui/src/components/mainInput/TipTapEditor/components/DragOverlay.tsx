@@ -16,11 +16,12 @@ export const DragOverlay: React.FC<DragOverlayProps> = ({ show, setShow }) => {
     };
     window.addEventListener("dragover", overListener);
 
+    let leaveTimeout: ReturnType<typeof setTimeout> | undefined;
     const leaveListener = (event: DragEvent) => {
       if (event.shiftKey) {
         setShow(false);
       } else {
-        setTimeout(() => {
+        leaveTimeout = setTimeout(() => {
           setShow(false);
         }, 2000);
       }
@@ -30,6 +31,7 @@ export const DragOverlay: React.FC<DragOverlayProps> = ({ show, setShow }) => {
     return () => {
       window.removeEventListener("dragover", overListener);
       window.removeEventListener("dragleave", leaveListener);
+      clearTimeout(leaveTimeout);
     };
     // setShow は呼び出し側の useState setter で参照安定
   }, [setShow]);

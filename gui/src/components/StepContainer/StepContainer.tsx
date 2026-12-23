@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatHistoryItem } from "core";
 import { renderChatMessage, stripImages } from "core/util/messageContent";
-import { memo, useEffect, useState } from "react";
+import { memo, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { selectUIConfig } from "../../redux/slices/configSlice";
 import { deleteMessage } from "../../redux/slices/sessionSlice";
@@ -20,7 +20,6 @@ interface StepContainerProps {
 
 export default memo(function StepContainer(props: StepContainerProps) {
   const dispatch = useAppDispatch();
-  const [isTruncated, setIsTruncated] = useState(false);
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
   const uiConfig = useAppSelector(selectUIConfig);
 
@@ -37,24 +36,22 @@ export default memo(function StepContainer(props: StepContainerProps) {
     (props.isLast || nextItemRole === "user") &&
     !(props.isLast && (isStreaming || props.item.toolCallStates));
 
-  useEffect(() => {
-    if (!isStreaming) {
-      const content = renderChatMessage(props.item.message).trim();
-      const endingPunctuation = [".", "?", "!", "```", ":"];
-
-      // If not ending in punctuation or emoji, we assume the response got truncated
-      if (
-        content.trim() !== "" &&
-        !(
-          endingPunctuation.some((p) => content.endsWith(p)) ||
-          /\p{Emoji}/u.test(content.slice(-2))
-        )
-      ) {
-        setIsTruncated(true);
-      } else {
-        setIsTruncated(false);
-      }
+  // メッセージ内容からの派生値: effect で setState せず useMemo で計算する
+  const isTruncated = useMemo(() => {
+    if (isStreaming) {
+      return false;
     }
+    const content = renderChatMessage(props.item.message).trim();
+    const endingPunctuation = [".", "?", "!", "```", ":"];
+
+    // If not ending in punctuation or emoji, we assume the response got truncated
+    return (
+      content.trim() !== "" &&
+      !(
+        endingPunctuation.some((p) => content.endsWith(p)) ||
+        /\p{Emoji}/u.test(content.slice(-2))
+      )
+    );
     // message 全体を renderChatMessage へ渡すため、content ではなく message 参照を追跡する
   }, [props.item.message, isStreaming]);
 
