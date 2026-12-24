@@ -428,7 +428,6 @@ export default class DocsService {
     }
   }
 
-  // eslint-disable-next-line complexity
   async indexAndAdd(
     siteIndexingConfig: SiteIndexingConfig,
     forceReindex = false,

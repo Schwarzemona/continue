@@ -15,6 +15,7 @@
   "author": "Continue Dev, Inc",
   "license": "Apache-2.0",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@shikijs/transformers": "^4.8.1",
     "@types/jsdom": "^30.0.0",
