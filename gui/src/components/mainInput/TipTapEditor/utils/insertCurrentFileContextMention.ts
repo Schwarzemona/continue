@@ -13,7 +13,7 @@ function isEditorContentEmpty(editor: Editor): boolean {
   const firstNode = editorContent.content[0];
   if (
     firstNode.type === "paragraph" &&
-    (firstNode.content || []).length === 0
+    (firstNode.content ?? []).length === 0
   ) {
     return true;
   }

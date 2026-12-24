@@ -369,9 +369,7 @@ export class LanceDbIndex implements CodebaseIndex {
     if (!needToCreateLanceTable) {
       const toDel = [...results.removeTag, ...results.del];
 
-      if (!lanceTable) {
-        lanceTable = await lanceDb.openTable(lanceTableName);
-      }
+      lanceTable ??= await lanceDb.openTable(lanceTableName);
 
       for (const { path, cacheKey } of toDel) {
         await lanceTable.delete(

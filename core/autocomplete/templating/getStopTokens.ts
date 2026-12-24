@@ -17,7 +17,7 @@ export function getStopTokens(
   model: string,
 ): string[] {
   const stopTokens = [
-    ...(completionOptions?.stop || []),
+    ...(completionOptions?.stop ?? []),
     // ...multilineStops,
     ...commonStops,
     ...(model.toLowerCase().includes("starcoder2")

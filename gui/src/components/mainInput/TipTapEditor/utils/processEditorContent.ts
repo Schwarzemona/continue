@@ -30,7 +30,7 @@ function resolvePromptBlock(p: JSONContent): string | undefined {
 function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
   const contextRequests: GetContextRequest[] = [];
 
-  const text = (p.content || [])
+  const text = (p.content ?? [])
     .map((child) => {
       switch (child.type) {
         case Text.name:
@@ -62,7 +62,7 @@ export function processEditorContent(editorState: JSONContent) {
   let slashCommandName: string | undefined;
 
   const parts: MessagePart[] = [];
-  for (const p of editorState?.content || []) {
+  for (const p of editorState?.content ?? []) {
     switch (p.type) {
       case PromptBlock.name:
         slashCommandName = resolvePromptBlock(p);

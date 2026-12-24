@@ -74,9 +74,7 @@ export class ConfigHandler {
   private workspaceDirs: string[] | null = null;
 
   async getWorkspaceId() {
-    if (!this.workspaceDirs) {
-      this.workspaceDirs = await this.ide.getWorkspaceDirs();
-    }
+    this.workspaceDirs ??= await this.ide.getWorkspaceDirs();
     return this.workspaceDirs.join("&");
   }
 

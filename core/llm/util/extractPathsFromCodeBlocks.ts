@@ -11,7 +11,7 @@ export function extractPathsFromCodeBlocks(content: string): string[] {
   // 3. ```language filepath (range)
 
   // First match all code block starts
-  const codeBlockStarts = content.match(/```[^\n]+/g) || [];
+  const codeBlockStarts = content.match(/```[^\n]+/g) ?? [];
 
   for (const blockStart of codeBlockStarts) {
     // Try to extract a valid filename with extension

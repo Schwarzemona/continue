@@ -211,9 +211,7 @@ class MCPConnectionOauthProvider implements OAuthClientProvider {
     // Only create and start local server if using localhost redirect
     // For web-based VS Code, the redirect will be handled by VS Code's built-in mechanism
     if (!this.ide.getExternalUri || this._redirectUrl.includes("localhost")) {
-      if (!serverInstance) {
-        serverInstance = createServerForOAuth();
-      }
+      serverInstance ??= createServerForOAuth();
       if (!serverInstance.listening) {
         await new Promise<void>((resolve, reject) => {
           serverInstance!.listen(PORT, () => {

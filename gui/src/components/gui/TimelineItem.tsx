@@ -46,7 +46,7 @@ function TimelineItem(props: TimelineItemProps) {
           props.onToggle();
         }}
       >
-        {props.iconElement || (
+        {props.iconElement ?? (
           <ChatBubbleOvalLeftIcon width="16px" height="16px" />
         )}
       </CollapseButton>

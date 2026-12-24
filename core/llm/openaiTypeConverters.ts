@@ -90,7 +90,7 @@ function appendReasoningFieldsIfSupported(
   if (!hasThinkingContent) return;
 
   const reasoningDetailsValue =
-    prevMessage.reasoning_details ||
+    prevMessage.reasoning_details ??
     (prevMessage.signature
       ? [{ signature: prevMessage.signature }]
       : undefined);
@@ -425,7 +425,7 @@ interface FunctionCallArgsDeltaEvent {
 function handleFunctionCallArgsDelta(
   e: FunctionCallArgsDeltaEvent,
 ): ChatMessage | undefined {
-  const item = e.item || {};
+  const item = e.item ?? {};
   const name = item && typeof item.name === "string" ? item.name : undefined;
   const argDelta =
     typeof e.delta === "string" ? e.delta : (e.delta?.arguments ?? e.arguments);
@@ -1050,7 +1050,7 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
 
         // Separate fc_ IDs (for function_calls) from msg_ IDs (for messages)
         const allRespIds =
-          (msg.metadata?.responsesOutputItemIds as string[] | undefined) || [];
+          (msg.metadata?.responsesOutputItemIds as string[] | undefined) ?? [];
         const respId = msg.metadata?.responsesOutputItemId as
           string | undefined;
         const fcIds = allRespIds.filter((id) => id.startsWith("fc_"));

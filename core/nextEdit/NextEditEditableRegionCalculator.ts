@@ -730,8 +730,8 @@ function compareAsts(oldAst: Tree, newAst: Tree) {
 
     const maxLength = Math.max(oldChildCount, newChildCount);
     for (let i = 0; i < maxLength; i++) {
-      const oldChild = i < oldChildCount ? oldNode?.child(i) || null : null;
-      const newChild = i < newChildCount ? newNode?.child(i) || null : null;
+      const oldChild = i < oldChildCount ? (oldNode?.child(i) ?? null) : null;
+      const newChild = i < newChildCount ? (newNode?.child(i) ?? null) : null;
       traverse(oldChild, newChild, depth + 1);
     }
   }

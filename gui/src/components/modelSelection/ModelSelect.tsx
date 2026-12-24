@@ -137,9 +137,7 @@ function ModelSelect() {
     allModels = config.modelsByRole.edit;
     selectedModel = config.selectedModelByRole.edit;
   }
-  if (!selectedModel) {
-    selectedModel = config.selectedModelByRole.chat;
-  }
+  selectedModel ??= config.selectedModelByRole.chat;
   if (!allModels || allModels.length === 0) {
     allModels = config.modelsByRole.chat;
   }

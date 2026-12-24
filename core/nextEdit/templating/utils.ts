@@ -39,18 +39,14 @@ export function insertEditableRegionTokensWithStaticRange(
   }
 
   // Ensure editable regions are within bounds.
-  if (editableRegionStart === undefined) {
-    editableRegionStart = Math.max(
-      cursorPos.line - NEXT_EDIT_EDITABLE_REGION_TOP_MARGIN,
-      0,
-    );
-  }
-  if (editableRegionEnd === undefined) {
-    editableRegionEnd = Math.min(
-      cursorPos.line + NEXT_EDIT_EDITABLE_REGION_BOTTOM_MARGIN,
-      lines.length - 1, // Line numbers should be zero-indexed.
-    );
-  }
+  editableRegionStart ??= Math.max(
+    cursorPos.line - NEXT_EDIT_EDITABLE_REGION_TOP_MARGIN,
+    0,
+  );
+  editableRegionEnd ??= Math.min(
+    cursorPos.line + NEXT_EDIT_EDITABLE_REGION_BOTTOM_MARGIN,
+    lines.length - 1, // Line numbers should be zero-indexed.
+  );
 
   const instrumentedLines = [
     ...lines.slice(0, editableRegionStart),

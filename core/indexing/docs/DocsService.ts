@@ -203,9 +203,7 @@ export default class DocsService {
     }
 
     try {
-      if (!DocsService.lance) {
-        DocsService.lance = await import("vectordb");
-      }
+      DocsService.lance ??= await import("vectordb");
       return DocsService.lance;
     } catch (err) {
       console.error("Failed to load LanceDB:", err);
@@ -927,8 +925,8 @@ export default class DocsService {
       this.isSyncing = true;
 
       // Otherwise sync the index based on config changes
-      const oldConfigDocs = oldConfig?.docs || [];
-      const newConfigDocs = newConfig.docs || [];
+      const oldConfigDocs = oldConfig?.docs ?? [];
+      const newConfigDocs = newConfig.docs ?? [];
 
       // NOTE since listMetadata filters by embeddings provider id embedding model changes are accounted for here
       const currentlyIndexedDocs = await this.listMetadata();
@@ -1257,14 +1255,14 @@ export default class DocsService {
       editConfigFile(
         (config) => ({
           ...config,
-          docs: config.docs?.filter((doc) => doc.startUrl !== startUrl) || [],
+          docs: config.docs?.filter((doc) => doc.startUrl !== startUrl) ?? [],
         }),
         (config) => ({
           ...config,
           docs:
             config.docs?.filter(
               (doc) => "startUrl" in doc && doc.startUrl !== startUrl,
-            ) || [],
+            ) ?? [],
         }),
       );
     }

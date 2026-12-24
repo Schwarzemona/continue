@@ -156,7 +156,7 @@ class DocsContextProvider extends BaseContextProvider {
     const { config } = args;
     // This set is used to filter out the docs that is not in docs config but exist in sqlite metadata
     const configDocsSet = new Set(
-      config.docs?.map((doc) => doc.startUrl) || [],
+      config.docs?.map((doc) => doc.startUrl) ?? [],
     );
     // Get docs service
     const docsService = DocsService.getSingleton();

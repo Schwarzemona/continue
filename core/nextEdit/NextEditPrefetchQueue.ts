@@ -32,9 +32,7 @@ export class PrefetchQueue {
   }
 
   public static getInstance(prefetchLimit = 3): PrefetchQueue {
-    if (!PrefetchQueue.instance) {
-      PrefetchQueue.instance = new PrefetchQueue(prefetchLimit);
-    }
+    PrefetchQueue.instance ??= new PrefetchQueue(prefetchLimit);
 
     return PrefetchQueue.instance;
   }

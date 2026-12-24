@@ -436,7 +436,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
   private async insertDeletionBuffer() {
     if (this.deletionBuffer.length || this.insertedInCurrentBlock > 0) {
-      const blocks = this.editorToVerticalDiffCodeLens.get(this.fileUri) || [];
+      const blocks = this.editorToVerticalDiffCodeLens.get(this.fileUri) ?? [];
 
       blocks.push({
         start: this.currentLineIndex - this.insertedInCurrentBlock,
@@ -610,7 +610,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
             return { ...x, start: x.start + offset };
           }
           return x;
-        }) || [];
+        }) ?? [];
     this.editorToVerticalDiffCodeLens.set(this.fileUri, blocks);
 
     this.refreshCodeLens();

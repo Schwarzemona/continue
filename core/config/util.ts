@@ -46,12 +46,8 @@ export function addModel(
 
       // Set the role for the model
       if (role) {
-        if (!config.experimental) {
-          config.experimental = {};
-        }
-        if (!config.experimental.modelRoles) {
-          config.experimental.modelRoles = {};
-        }
+        config.experimental ??= {};
+        config.experimental.modelRoles ??= {};
         config.experimental.modelRoles[role] = model.title;
       }
 
@@ -67,9 +63,7 @@ export function addModel(
         model.title = `${model.title} (${numMatches})`;
       }
 
-      if (!config.models) {
-        config.models = [];
-      }
+      config.models ??= [];
 
       const capabilities: string[] = [];
       if (model.capabilities?.tools) capabilities.push("tool_use");

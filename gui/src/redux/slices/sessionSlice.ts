@@ -174,7 +174,7 @@ export function handleStreamingToolCallUpdates(
     lastItem.message.role === "assistant"
   ) {
     // Start with existing tool call states or empty array if none exist
-    const existingToolCallStates = lastItem.toolCallStates || [];
+    const existingToolCallStates = lastItem.toolCallStates ?? [];
     const updatedToolCallStates: ToolCallState[] = [...existingToolCallStates];
 
     // Filter out duplicate edit/search-replace tool calls - only keep the first one
@@ -670,7 +670,7 @@ export const sessionSlice = createSlice({
             lastMessage.role === "assistant" &&
             message.metadata?.responsesOutputItemId
           ) {
-            lastMessage.metadata = lastMessage.metadata || {};
+            lastMessage.metadata = lastMessage.metadata ?? {};
             // Accumulate fc_ IDs for parallel tool calls (OpenAI Responses API)
             if (!lastMessage.metadata.responsesOutputItemIds) {
               lastMessage.metadata.responsesOutputItemIds = [];

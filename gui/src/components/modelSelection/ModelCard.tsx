@@ -90,7 +90,7 @@ const DimensionOptionDiv = styled.div<{ selected: boolean }>`
 
 function ModelCard(props: ModelCardProps) {
   const [dimensionChoices, setDimensionChoices] = useState<string[]>(
-    props.dimensions?.map((d) => Object.keys(d.options)[0]) || [],
+    props.dimensions?.map((d) => Object.keys(d.options)[0]) ?? [],
   );
 
   const [hovered, setHovered] = useState(false);

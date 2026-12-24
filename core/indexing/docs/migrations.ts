@@ -70,12 +70,12 @@ export async function runSqliteMigrations(db: Database) {
             editConfigFile(
               (config) => ({
                 ...config,
-                docs: [...(config.docs || []), ...sqliteDocs],
+                docs: [...(config.docs ?? []), ...sqliteDocs],
               }),
               (config) => ({
                 ...config,
                 docs: [
-                  ...(config.docs || []),
+                  ...(config.docs ?? []),
                   ...sqliteDocs.map((doc) => ({
                     name: doc.title,
                     startUrl: doc.startUrl,

@@ -68,10 +68,8 @@ export class VsCodeIdeUtils {
 
   private _workspaceDirectories: vscode.Uri[] | undefined = undefined;
   getWorkspaceDirectories(): vscode.Uri[] {
-    if (this._workspaceDirectories === undefined) {
-      this._workspaceDirectories =
-        vscode.workspace.workspaceFolders?.map((folder) => folder.uri) || [];
-    }
+    this._workspaceDirectories ??=
+      vscode.workspace.workspaceFolders?.map((folder) => folder.uri) ?? [];
 
     return this._workspaceDirectories;
   }

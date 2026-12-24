@@ -57,7 +57,7 @@ export class VsCodeWebviewProtocol implements IMessenger<
         this.send(msg.messageType, message, msg.messageId);
 
       const handlers =
-        this.listeners.get(msg.messageType as keyof FromWebviewProtocol) || [];
+        this.listeners.get(msg.messageType as keyof FromWebviewProtocol) ?? [];
       for (const handler of handlers) {
         try {
           const response = await handler(msg);

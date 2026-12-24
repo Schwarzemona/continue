@@ -132,18 +132,14 @@ export function setupStatusBar(
   }
 
   // If statusBarItem hasn't been defined yet, create it
-  if (!statusBarItem) {
-    statusBarItem = vscode.window.createStatusBarItem(
-      vscode.StatusBarAlignment.Right,
-    );
-  }
+  statusBarItem ??= vscode.window.createStatusBarItem(
+    vscode.StatusBarAlignment.Right,
+  );
 
   if (error !== undefined) {
     statusBarError = error;
 
-    if (status === undefined) {
-      status = statusBarStatus;
-    }
+    status ??= statusBarStatus;
   }
 
   statusBarItem.text = statusBarItemText(status, loading, statusBarError);

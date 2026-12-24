@@ -167,7 +167,7 @@ export class ContinueGUIWebviewViewProvider
         <script>window.workspacePaths = ${JSON.stringify(
           vscode.workspace.workspaceFolders?.map((folder) =>
             folder.uri.toString(),
-          ) || [],
+          ) ?? [],
         )}</script>
         <script>window.isFullScreen = ${isFullScreen}</script>
 

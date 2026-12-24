@@ -1192,9 +1192,7 @@ export abstract class BaseLLM implements ILLM {
           } else {
             iterable = useStream
               ? this.openAIAdapterStream(body, signal, (c) => {
-                  if (!citations) {
-                    citations = c;
-                  }
+                  citations ??= c;
                 })
               : this.openAIAdapterNonStream(body, signal);
           }

@@ -530,7 +530,7 @@ export class Core {
             fetch: (url, init) =>
               fetchwithRequestOptions(url, init, config.requestOptions),
           });
-        return items || [];
+        return items ?? [];
       } catch (e) {
         Logger.error(e);
         return [];
@@ -703,7 +703,7 @@ export class Core {
     on("nextEdit/queue/dequeueProcessed", async (_msg) => {
       console.log("nextEdit/queue/dequeueProcessed");
       const queue = PrefetchQueue.getInstance();
-      return queue.dequeueProcessed() || null;
+      return queue.dequeueProcessed() ?? null;
     });
 
     // NOTE: This is not used unless prefetch is used.

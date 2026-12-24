@@ -223,11 +223,9 @@ class MCPConnection {
 
     // currently support oauth for sse transports only
     if (this.options.type === "sse" && this.extras?.ide) {
-      if (!this.options.requestOptions) {
-        this.options.requestOptions = {
-          headers: {},
-        };
-      }
+      this.options.requestOptions ??= {
+        headers: {},
+      };
       const accessToken = await getOauthToken(
         this.options.url,
         this.extras.ide,
@@ -721,7 +719,7 @@ class MCPConnection {
 
     const { command, args } = await this.resolveCommandForPlatform(
       options.command,
-      options.args || [],
+      options.args ?? [],
     );
 
     const cwd = await this.resolveCwd(options.cwd);

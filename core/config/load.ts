@@ -177,13 +177,13 @@ async function serializedToIntermediateConfig(
 ): Promise<Config> {
   // DEPRECATED - load custom slash commands
   const slashCommands: SlashCommandWithSource[] = [];
-  for (const command of initial.slashCommands || []) {
+  for (const command of initial.slashCommands ?? []) {
     const newCommand = getLegacyBuiltInSlashCommandFromDescription(command);
     if (newCommand) {
       slashCommands.push(newCommand);
     }
   }
-  for (const command of initial.customCommands || []) {
+  for (const command of initial.customCommands ?? []) {
     slashCommands.push(convertCustomCommandToSlashCommand(command));
   }
 
@@ -205,7 +205,7 @@ async function serializedToIntermediateConfig(
   const config: Config = {
     ...initial,
     slashCommands,
-    contextProviders: initial.contextProviders || [],
+    contextProviders: initial.contextProviders ?? [],
   };
 
   return config;

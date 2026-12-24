@@ -33,9 +33,7 @@ export class GhostTextAcceptanceTracker {
   }
 
   public static getInstance(): GhostTextAcceptanceTracker {
-    if (!GhostTextAcceptanceTracker.instance) {
-      GhostTextAcceptanceTracker.instance = new GhostTextAcceptanceTracker();
-    }
+    GhostTextAcceptanceTracker.instance ??= new GhostTextAcceptanceTracker();
     return GhostTextAcceptanceTracker.instance;
   }
 

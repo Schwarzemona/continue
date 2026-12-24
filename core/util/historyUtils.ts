@@ -40,9 +40,7 @@ function reformatCodeBlocks(msgText: string): string {
 }
 
 export function toMarkDown(history: ChatMessage[], time?: Date): string {
-  if (!time) {
-    time = new Date();
-  }
+  time ??= new Date();
   let content = `### [Continue](https://continue.dev) session transcript\n Exported: ${time.toLocaleString()}`;
 
   for (const msg of history) {

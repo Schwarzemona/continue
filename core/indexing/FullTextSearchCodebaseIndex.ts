@@ -178,7 +178,7 @@ export class FullTextSearchCodebaseIndex implements CodebaseIndex {
     return [
       text.replace(/\?/g, ""),
       ...tagStrings,
-      ...(filterPaths || []),
+      ...(filterPaths ?? []),
       Math.ceil(n),
     ];
   }

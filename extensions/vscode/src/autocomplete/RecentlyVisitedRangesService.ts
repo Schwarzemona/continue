@@ -58,7 +58,7 @@ export class RecentlyVisitedRangesService {
         timestamp: Date.now(),
       };
 
-      const existing = this.cache.get(filepath) || [];
+      const existing = this.cache.get(filepath) ?? [];
       const newSnippets = [...existing, snippet]
         .sort((a, b) => b.timestamp - a.timestamp)
         .slice(0, this.maxSnippetsPerFile);
@@ -90,7 +90,7 @@ export class RecentlyVisitedRangesService {
 
     // Get most recent snippets from each file in cache
     for (const filepath of Array.from(this.cache.keys())) {
-      const snippets = (this.cache.get(filepath) || [])
+      const snippets = (this.cache.get(filepath) ?? [])
         .sort((a, b) => b.timestamp - a.timestamp)
         .slice(0, this.maxSnippetsPerFile);
       allSnippets = [...allSnippets, ...snippets];

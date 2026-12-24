@@ -55,7 +55,7 @@ export async function getContextProvidersString(
             fetchwithRequestOptions(url, init, config.requestOptions),
           isInAgentMode: false,
         });
-      }) || [],
+      }) ?? [],
     )
   ).flat();
 

@@ -375,7 +375,7 @@ export abstract class BaseNextEditModelProvider {
       userExcerpts: outcomeCtx.userExcerpts ?? "",
       originalEditableRange: outcomeCtx.originalEditableRange ?? "",
       completion: outcomeCtx.completion,
-      cursorPosition: outcomeCtx.cursorPosition || outcomeCtx.helper.pos,
+      cursorPosition: outcomeCtx.cursorPosition ?? outcomeCtx.helper.pos,
       finalCursorPosition: outcomeCtx.finalCursorPosition,
       editableRegionStartLine: outcomeCtx.editableRegionStartLine,
       editableRegionEndLine: outcomeCtx.editableRegionEndLine,

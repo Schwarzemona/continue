@@ -13,9 +13,7 @@ export class CodebaseRulesCache {
   }
 
   public static getInstance(): CodebaseRulesCache {
-    if (CodebaseRulesCache.instance === null) {
-      CodebaseRulesCache.instance = new CodebaseRulesCache();
-    }
+    CodebaseRulesCache.instance ??= new CodebaseRulesCache();
     return CodebaseRulesCache.instance;
   }
   rules: RuleWithSource[] = [];

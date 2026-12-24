@@ -19,10 +19,10 @@ function firstChild(
 ): SyntaxNode | null {
   if (Array.isArray(grammarName)) {
     return (
-      node.children.find((child) => grammarName.includes(child.type)) || null
+      node.children.find((child) => grammarName.includes(child.type)) ?? null
     );
   }
-  return node.children.find((child) => child.type === grammarName) || null;
+  return node.children.find((child) => child.type === grammarName) ?? null;
 }
 
 async function collapseChildren(

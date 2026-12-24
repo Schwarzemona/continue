@@ -326,9 +326,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
 
         const isLastCodeblock = preChildProps["data-islastcodeblock"];
 
-        if (codeblockStreamIdsRef.current[codeBlockIndex] === undefined) {
-          codeblockStreamIdsRef.current[codeBlockIndex] = uuidv4();
-        }
+        codeblockStreamIdsRef.current[codeBlockIndex] ??= uuidv4();
 
         return (
           <StepContainerPreToolbar

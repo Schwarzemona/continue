@@ -28,7 +28,7 @@ export function useRenderDebug(options?: {
     enabled = true,
     flashClassName = "rerender-flash",
     flashDurationMs = 180,
-  } = options || {};
+  } = options ?? {};
 
   const ref = useRef<HTMLElement | null>(null);
   const countRef = useRef(0);

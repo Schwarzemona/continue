@@ -281,7 +281,7 @@ export class QuickEdit {
     // Extracts all file references from the prompt string,
     // which are denoted by  an '@' symbol followed by
     // one or more non-whitespace characters.
-    const fileReferences = prompt.match(/@[^\s]+/g) || [];
+    const fileReferences = prompt.match(/@[^\s]+/g) ?? [];
 
     // Replace file references with the content of the file
     for (const fileRef of fileReferences) {

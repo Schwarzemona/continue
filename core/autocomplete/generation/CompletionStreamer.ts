@@ -73,7 +73,7 @@ export class CompletionStreamer {
           prefix,
           suffix,
           multiline,
-          completionOptions?.stop || [],
+          completionOptions?.stop ?? [],
           fullStop,
           helper,
         )

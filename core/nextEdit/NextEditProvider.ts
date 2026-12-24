@@ -94,16 +94,14 @@ export class NextEditProvider {
     getDefinitionsFromLsp: GetLspDefinitionsFunction,
     endpointType: "default" | "fineTuned",
   ): NextEditProvider {
-    if (!NextEditProvider.instance) {
-      NextEditProvider.instance = new NextEditProvider(
-        configHandler,
-        ide,
-        injectedGetLlm,
-        onError,
-        getDefinitionsFromLsp,
-        endpointType,
-      );
-    }
+    NextEditProvider.instance ??= new NextEditProvider(
+      configHandler,
+      ide,
+      injectedGetLlm,
+      onError,
+      getDefinitionsFromLsp,
+      endpointType,
+    );
     return NextEditProvider.instance;
   }
 
@@ -140,9 +138,7 @@ export class NextEditProvider {
     }
 
     // Set temperature (but don't override)
-    if (llm.completionOptions.temperature === undefined) {
-      llm.completionOptions.temperature = 0.01;
-    }
+    llm.completionOptions.temperature ??= 0.01;
 
     if (llm instanceof OpenAI) {
       llm.useLegacyCompletionsEndpoint = true;

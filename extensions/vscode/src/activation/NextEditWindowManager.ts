@@ -145,9 +145,7 @@ export class NextEditWindowManager {
   private context: vscode.ExtensionContext | null = null;
 
   public static getInstance(): NextEditWindowManager {
-    if (!NextEditWindowManager.instance) {
-      NextEditWindowManager.instance = new NextEditWindowManager();
-    }
+    NextEditWindowManager.instance ??= new NextEditWindowManager();
     return NextEditWindowManager.instance;
   }
 

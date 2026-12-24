@@ -720,7 +720,7 @@ export class StaticContextService {
       case "function_type": {
         const params = node.child(0); // formal_parameters
         const returnType =
-          node.childForFieldName("type") || node.namedChildren[1]; // function_type → parameters, =>, return
+          node.childForFieldName("type") ?? node.namedChildren[1]; // function_type → parameters, =>, return
 
         // normalize は async なので、join 前に Promise.all で文字列へ揃える
         // （未 await の Promise を join すると [object Promise] になっていた）

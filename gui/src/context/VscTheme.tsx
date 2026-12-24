@@ -57,7 +57,7 @@ const hljsToTextMate: Record<string, string[]> = {
 function constructTheme(
   tmTheme: typeof window.fullColorTheme,
 ): Record<string, string> {
-  const rules = tmTheme?.rules || [];
+  const rules = tmTheme?.rules ?? [];
 
   const tokenToForeground: Record<string, string> = {};
   rules.forEach(({ token, foreground }) => {
@@ -155,7 +155,7 @@ interface VscThemeContextType {
 }
 
 const initialVscThemeContext: VscThemeContextType = {
-  theme: constructTheme(window.fullColorTheme || {}),
+  theme: constructTheme(window.fullColorTheme ?? {}),
 };
 export const VscThemeContext = createContext<VscThemeContextType>(
   initialVscThemeContext,

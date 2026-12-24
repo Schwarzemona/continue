@@ -72,9 +72,7 @@ function encodingForModel(modelName: string): Encoding {
   const modelType = autodetectTemplateType(modelName);
 
   if (!modelType || modelType === "none") {
-    if (!gptEncoding) {
-      gptEncoding = _encodingForModel("gpt-4");
-    }
+    gptEncoding ??= _encodingForModel("gpt-4");
 
     return gptEncoding;
   }

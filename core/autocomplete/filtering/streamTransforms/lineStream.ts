@@ -86,8 +86,8 @@ export function validatePatternInLine(
   // Check if pattern appears to be inside quotes
   // Simple heuristic: count unmatched quotes before the pattern
   const beforePattern = line.substring(0, patternIndex);
-  const singleQuotes = (beforePattern.match(/'/g) || []).length;
-  const doubleQuotes = (beforePattern.match(/"/g) || []).length;
+  const singleQuotes = (beforePattern.match(/'/g) ?? []).length;
+  const doubleQuotes = (beforePattern.match(/"/g) ?? []).length;
 
   // If there's an odd number of quotes before pattern, we're likely inside quotes
   if (singleQuotes % 2 !== 0 || doubleQuotes % 2 !== 0) {

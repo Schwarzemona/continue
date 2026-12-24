@@ -105,9 +105,7 @@ export class JumpManager {
   }
 
   public static getInstance(): JumpManager {
-    if (!JumpManager._instance) {
-      JumpManager._instance = new JumpManager();
-    }
+    JumpManager._instance ??= new JumpManager();
     return JumpManager._instance;
   }
 

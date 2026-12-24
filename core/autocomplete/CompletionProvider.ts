@@ -60,9 +60,7 @@ export class CompletionProvider {
   }
 
   private async getCache(): Promise<AutocompleteLruCache> {
-    if (!this.autocompleteCache) {
-      this.autocompleteCache = await autocompleteCachePromise;
-    }
+    this.autocompleteCache ??= await autocompleteCachePromise;
     return this.autocompleteCache;
   }
 
@@ -79,9 +77,7 @@ export class CompletionProvider {
     }
 
     // Set temperature (but don't override)
-    if (llm.completionOptions.temperature === undefined) {
-      llm.completionOptions.temperature = 0.01;
-    }
+    llm.completionOptions.temperature ??= 0.01;
 
     if (llm instanceof OpenAI) {
       llm.useLegacyCompletionsEndpoint = true;

@@ -349,9 +349,7 @@ class VsCodeIde implements IDE {
       }
     }
 
-    if (!terminal) {
-      terminal = vscode.window.createTerminal(options?.terminalName);
-    }
+    terminal ??= vscode.window.createTerminal(options?.terminalName);
     terminal.show();
     terminal.sendText(command, false);
   }

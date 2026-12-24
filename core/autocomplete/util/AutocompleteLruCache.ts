@@ -36,14 +36,13 @@ export class AutocompleteLruCache {
    * Creates the database table if it doesn't exist and loads existing entries.
    */
   static async get(): Promise<AutocompleteLruCache> {
-    if (!AutocompleteLruCache.instancePromise) {
-      AutocompleteLruCache.instancePromise = (async () => {
-        const db = await open({
-          filename: getTabAutocompleteCacheSqlitePath(),
-          driver: sqlite3.Database,
-        });
-        await db.exec("PRAGMA busy_timeout = 3000;");
-        await db.run(`
+    AutocompleteLruCache.instancePromise ??= (async () => {
+      const db = await open({
+        filename: getTabAutocompleteCacheSqlitePath(),
+        driver: sqlite3.Database,
+      });
+      await db.exec("PRAGMA busy_timeout = 3000;");
+      await db.run(`
           CREATE TABLE IF NOT EXISTS cache (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL,
@@ -51,12 +50,11 @@ export class AutocompleteLruCache {
           )
         `);
 
-        const instance = new AutocompleteLruCache(db);
-        await instance.loadFromDb();
-        instance.startFlushTimer();
-        return instance;
-      })();
-    }
+      const instance = new AutocompleteLruCache(db);
+      await instance.loadFromDb();
+      instance.startFlushTimer();
+      return instance;
+    })();
     return AutocompleteLruCache.instancePromise;
   }
 

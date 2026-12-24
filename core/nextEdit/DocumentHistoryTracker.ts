@@ -23,9 +23,7 @@ export class DocumentHistoryTracker {
    * Get the singleton instance of DocumentHistoryTracker.
    */
   public static getInstance(): DocumentHistoryTracker {
-    if (!DocumentHistoryTracker.instance) {
-      DocumentHistoryTracker.instance = new DocumentHistoryTracker();
-    }
+    DocumentHistoryTracker.instance ??= new DocumentHistoryTracker();
 
     return DocumentHistoryTracker.instance;
   }

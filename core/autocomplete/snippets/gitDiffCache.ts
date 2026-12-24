@@ -20,9 +20,7 @@ export class GitDiffCache {
     getDiffFn: GetDiffFn,
     cacheTimeSeconds?: number,
   ): GitDiffCache {
-    if (!GitDiffCache.instance) {
-      GitDiffCache.instance = new GitDiffCache(getDiffFn, cacheTimeSeconds);
-    }
+    GitDiffCache.instance ??= new GitDiffCache(getDiffFn, cacheTimeSeconds);
     return GitDiffCache.instance;
   }
 

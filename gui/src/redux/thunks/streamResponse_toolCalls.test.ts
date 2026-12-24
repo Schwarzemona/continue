@@ -205,7 +205,7 @@ describe("streamResponseThunk - tool calls", () => {
     const debugState = mockStoreWithToolSettings.getState() as RootState;
     const finalStreamingState = debugState.session.isStreaming;
     const toolCallStates = debugState.session.history.flatMap(
-      (item) => item.toolCallStates || [],
+      (item) => item.toolCallStates ?? [],
     );
 
     console.log("Initial streaming state:", lastStreamingState);
@@ -2271,7 +2271,7 @@ describe("streamResponseThunk - tool calls", () => {
       // Get final state
       const finalState = mockStoreWithTerminalTool.getState() as RootState;
       const toolCallStates = finalState.session.history.flatMap(
-        (item) => item.toolCallStates || [],
+        (item) => item.toolCallStates ?? [],
       );
 
       // Find the eval command tool call

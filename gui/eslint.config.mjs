@@ -59,6 +59,24 @@ export default defineConfig(
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
       "@typescript-eslint/prefer-optional-chain": "error",
+      "@typescript-eslint/prefer-nullish-coalescing": [
+        "error",
+        {
+          // 文字列・数値・boolean は falsy と nullish が異なるため、
+          // `||` を `??` へ機械的に置き換えると挙動が変わる。型が object/array の
+          // nullish フォールバックだけを指摘させる。
+          ignorePrimitives: {
+            bigint: true,
+            boolean: true,
+            number: true,
+            string: true,
+          },
+          // 混在論理式は `??` と `&&`/`||` の括弧設計が必要で、提案が挙動を保証しない。
+          ignoreMixedLogicalExpressions: true,
+          // 三項は falsy チェックと nullish チェックの意図を判別できない。
+          ignoreTernaryTests: true,
+        },
+      ],
       "@typescript-eslint/dot-notation": "error",
       "@typescript-eslint/prefer-reduce-type-parameter": "error",
       "@typescript-eslint/prefer-includes": "error",

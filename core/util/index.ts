@@ -43,9 +43,7 @@ export function dedentAndGetCommonWhitespace(s: string): [string, string] {
       continue; // hey that's us!
     }
 
-    if (lcp === undefined) {
-      lcp = lines[i].split(lines[i].trim())[0];
-    }
+    lcp ??= lines[i].split(lines[i].trim())[0];
 
     // Iterate through the leading whitespace characters of the current line
     for (let j = 0; j < lcp.length; j++) {
