@@ -1657,6 +1657,7 @@ gui/src/components/mainInput/ContextStatus.test.tsx
 gui/src/components/mainInput/InputToolbar/ReasoningEffortSelect.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.test.ts
 gui/src/components/mainInput/TipTapEditor/extensions/PlainTextPaste.ts
+gui/src/components/mainInput/util/handleMetaKeyIssues.test.ts
 gui/src/components/StepContainer/ResponseActions.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts

@@ -2,6 +2,7 @@
 // © 2026 Schwarzemona All rights reserved.
 import { act, screen } from "@testing-library/react";
 import { Route, Routes, useLocation } from "react-router-dom";
+import { vi } from "vitest";
 import { renderWithProviders } from "../util/test/render";
 import Layout from "./Layout";
 
@@ -74,4 +75,41 @@ describe("Layout のセッション関連メッセージ処理", () => {
 
     expect(screen.getByTestId("location").textContent).toBe("/");
   });
+});
+
+test("Layout は Ctrl+C でクリップボードを手動書き込みしない", async () => {
+  const originalClipboard = navigator.clipboard;
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText },
+    configurable: true,
+  });
+
+  const getSelectionSpy = vi
+    .spyOn(window, "getSelection")
+    .mockReturnValue({ toString: () => "selected" } as unknown as Selection);
+
+  try {
+    await renderLayout("/");
+
+    await act(async () => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          code: "KeyC",
+          ctrlKey: true,
+        }),
+      );
+      await new Promise((resolve) => {
+        setTimeout(resolve, 150);
+      });
+    });
+
+    expect(writeText).not.toHaveBeenCalled();
+  } finally {
+    getSelectionSpy.mockRestore();
+    Object.defineProperty(navigator, "clipboard", {
+      value: originalClipboard,
+      configurable: true,
+    });
+  }
 });

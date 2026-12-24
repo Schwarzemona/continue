@@ -13,7 +13,7 @@ import { setCodeToEdit } from "../redux/slices/editState";
 import { setShowDialog } from "../redux/slices/uiSlice";
 import { enterEdit, exitEdit } from "../redux/thunks/edit";
 import { saveCurrentSession } from "../redux/thunks/session";
-import { fontSize, isMetaEquivalentKeyPressed } from "../util";
+import { fontSize } from "../util";
 import {
   buildConfigRoute,
   isChatVisiblePath,
@@ -181,27 +181,6 @@ const Layout = () => {
     },
     [],
   );
-
-  useEffect(() => {
-    let copyTimeout: ReturnType<typeof setTimeout> | undefined;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (isMetaEquivalentKeyPressed(event) && event.code === "KeyC") {
-        const selection = window.getSelection()?.toString();
-        if (selection) {
-          copyTimeout = setTimeout(() => {
-            void navigator.clipboard.writeText(selection);
-          }, 100);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      clearTimeout(copyTimeout);
-    };
-  }, []);
 
   useEffect(() => {
     if (isNewUserOnboarding() && isHome) {

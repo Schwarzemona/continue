@@ -13,10 +13,24 @@ export const handleVSCMetaKeyIssues = async (
   e: KeyboardEvent,
   editor: Editor,
 ) => {
-  const text = editor.state.doc.textBetween(
-    editor.state.selection.from,
-    editor.state.selection.to,
-  );
+  const key = e.key.toLowerCase();
+  const hasSelection = !editor.state.selection.empty;
+
+  // コピー・カットは選択範囲があるときだけ横取りする。
+  // 選択なしの Ctrl+C/Ctrl+X でクリップボードやネイティブ操作を壊さない。
+  if (key === "c" || key === "x") {
+    if (e.shiftKey || !hasSelection) {
+      return;
+    }
+  }
+
+  const text = hasSelection
+    ? editor.state.doc.textBetween(
+        editor.state.selection.from,
+        editor.state.selection.to,
+        "\n",
+      )
+    : "";
 
   const handlers: Record<string, () => Promise<void>> = {
     x: () => handleCutOperation(text, editor),
@@ -29,26 +43,43 @@ export const handleVSCMetaKeyIssues = async (
     },
   };
 
-  if (e.key in handlers) {
-    e.stopPropagation();
-    e.preventDefault();
-    await handlers[e.key]();
+  const handler = handlers[key];
+  if (!handler) {
+    return;
   }
+
+  e.stopPropagation();
+  e.preventDefault();
+  await handler();
 };
 
 export const handleCutOperation = async (text: string, editor: Editor) => {
+  if (!text) {
+    return;
+  }
+
   if (isWebEnv) {
     await navigator.clipboard.writeText(text);
     editor.commands.deleteSelection();
-  } else {
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    editor.commands.deleteSelection();
+  } catch {
     document.execCommand("cut");
   }
 };
 
 export const handleCopyOperation = async (text: string) => {
-  if (isWebEnv) {
+  if (!text) {
+    return;
+  }
+
+  try {
     await navigator.clipboard.writeText(text);
-  } else {
+  } catch {
     document.execCommand("copy");
   }
 };
