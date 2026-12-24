@@ -1,10 +1,18 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 import os from "os";
 import path from "path";
 import { localPathOrUriToPath, localPathToUri } from "../util/pathToUri";
 
-// Want this outside of the git repository so we can change branches in tests
-export const TEST_DIR_PATH = path.join(os.tmpdir(), "testWorkspaceDir");
+// Want this outside of the git repository so we can change branches in tests.
+// Per-Vitest-worker isolation: VITEST_POOL_ID is unique per worker, so test
+// files running concurrently in different workers never share the same
+// directory (avoids ENOENT races in setUp/tearDown).
+const workerId = process.env.VITEST_POOL_ID ?? "0";
+export const TEST_DIR_PATH = path.join(
+  os.tmpdir(),
+  `testWorkspaceDir-${workerId}`,
+);
 export const TEST_DIR = localPathToUri(TEST_DIR_PATH); // URI
 
 export function setUpTestDir() {

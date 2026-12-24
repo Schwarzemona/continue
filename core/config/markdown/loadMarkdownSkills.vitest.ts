@@ -26,7 +26,7 @@ function skillFile(name: string): string {
   return `---\nname: ${name}\ndescription: ${name} description\n---\n${name} body`;
 }
 
-// core/test/vitest.global-setup.ts points CONTINUE_GLOBAL_DIR at an isolated
+// core/test/vitest.setup.ts points CONTINUE_GLOBAL_DIR at an isolated
 // directory, so the "global" skills folder can be exercised safely here.
 const hasIsolatedGlobalDir = Boolean(process.env.CONTINUE_GLOBAL_DIR);
 const globalSkillsDir = getGlobalFolderWithName("skills");

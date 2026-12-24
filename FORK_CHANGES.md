@@ -407,6 +407,7 @@ core/protocol/messenger/reverseMessageIde.ts
 core/protocol/passThrough.ts
 core/protocol/util.ts
 core/protocol/webview.ts
+core/test/testDir.ts
 core/test/vitest.setup.ts
 core/tools/applyToolOverrides.ts
 core/tools/applyToolOverrides.vitest.ts
@@ -1042,6 +1043,7 @@ core/llm/templates/chat.vitest.ts
 core/llm/toolSupport.vitest.ts
 core/llm/util/getSecureID.ts
 core/promptFiles/getPromptFiles.vitest.ts
+core/test/testEnv.vitest.ts
 core/tools/definitions/countLines.ts
 core/tools/definitions/createDir.ts
 core/tools/definitions/getErrors.ts
@@ -1744,7 +1746,7 @@ core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
 core/llm/utils/
 core/nextEdit/context/
-core/test/ (2)
+core/test/ (4)
 core/util/ (4)
 core/vendor/modules/
 core/vendor/modules/@xenova/transformers/ (2)

@@ -3,13 +3,15 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    globalSetup: "./test/vitest.global-setup.ts",
     setupFiles: "./test/vitest.setup.ts",
-    // 共有テスト用ディレクトリ（test/testDir.ts の TEST_DIR_PATH は os.tmpdir() 配下の
-    // 固定パス、および getContinueGlobalPath 配下の .utils）を複数テストファイルが共有するため、
-    // ファイル並列実行すると setUp/tearDown が他ワーカーの読取と競合する（ENOENT/EEXIST）。
-    // 並列化するにはテストごとに一意ディレクトリへ作り替える必要があり、現状は逐次実行が安全。
-    fileParallelism: false,
+    // 共有テスト用ディレクトリ（test/testDir.ts の TEST_DIR_PATH と、
+    // test/vitest.setup.ts で設定する CONTINUE_GLOBAL_DIR）は VITEST_POOL_ID により
+    // ワーカー毎へ一意化しているため、ファイル単位の並列実行が安全。
+    fileParallelism: true,
+    // fork ワーカーは各プロセスが重いネイティブモジュールを読むため、既定
+    // （=論理コア数）で並列化するとメモリ逼迫で遅化・ハングする。物理コア相当の
+    // 50% に抑えるのが実測で最速だった（core: 逐次 198s → 50% 115s）。
+    maxWorkers: "50%",
     include: ["**/*.vitest.ts"],
     testTimeout: 10000,
     environment: "node",
