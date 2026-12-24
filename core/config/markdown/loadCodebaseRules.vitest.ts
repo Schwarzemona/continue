@@ -19,10 +19,10 @@ describe("loadCodebaseRules", () => {
   const mockIde = {
     fileExists: vi.fn().mockImplementation(() => true),
     readFile: vi.fn() as unknown as IDE["readFile"] & {
-      mockImplementation: Function;
+      mockImplementation: (...args: any[]) => any;
     },
     getWorkspaceDirs: vi.fn() as unknown as IDE["getWorkspaceDirs"] & {
-      mockImplementation: Function;
+      mockImplementation: (...args: any[]) => any;
     },
   } as unknown as IDE;
 

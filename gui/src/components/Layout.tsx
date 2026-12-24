@@ -209,7 +209,7 @@ const Layout = () => {
     }
     // onboardingCard は useOnboardingCard が毎 render で再生成するオブジェクトで、
     // deps 追加は毎 render 再実行と activeTab リセットを招く。意図は isHome の変化のみに反応すること。
-    // eslint-disable-next-line react/exhaustive-deps
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [isHome]);
 
   return (

@@ -59,7 +59,7 @@ function DiffLines({
           <div
             // diff 行は同一テキストが重複しうるため一意 id がない。
             // リストは diff 確定後静的なため index キーが安全（意図的）。
-            // eslint-disable-next-line react/no-array-index-key -- static diff lines, content can duplicate
+            // eslint-disable-next-line @eslint-react/no-array-index-key -- static diff lines, content can duplicate
             key={lineIndex}
             className={cn("text-foreground px-3 py-px font-mono", className)}
           >
@@ -298,7 +298,7 @@ export function FindAndReplaceDisplay({
               <DiffLines
                 // diff パーツに一意 id はない（value が重複しうる）。リストは
                 // diff 確定後静的なため index キーが安全（意図的）。
-                // eslint-disable-next-line react/no-array-index-key -- static diff parts, no stable id
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- static diff parts, no stable id
                 key={index}
                 lines={part.value.split("\n")}
                 className="border-l-4 border-red-900 bg-red-900/30"
@@ -310,7 +310,7 @@ export function FindAndReplaceDisplay({
             return (
               <DiffLines
                 // 同上（diff パーツは静的。index キーが安全・意図的）。
-                // eslint-disable-next-line react/no-array-index-key -- static diff parts, no stable id
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- static diff parts, no stable id
                 key={index}
                 lines={part.value.split("\n")}
                 diffCharClass="text-green-600"
@@ -340,7 +340,7 @@ export function FindAndReplaceDisplay({
 
             return (
               // 同上（同一 diff の中は静的。context 行の wrapper に一意 id はない）。
-              // eslint-disable-next-line react/no-array-index-key -- static diff parts, no stable id
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- static diff parts, no stable id
               <div key={index}>
                 {showStartEllipsis && <EllipsisLine />}
                 <DiffLines lines={startLines} />

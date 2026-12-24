@@ -102,7 +102,12 @@ LIMIT ${sampleRows as number}`);
 
       return contextItems;
     } catch (error) {
-      throw new Error(`PostgreSQLデータベースのクエリに失敗しました: ${error}`);
+      throw new Error(
+        `PostgreSQLデータベースのクエリに失敗しました: ${error}`,
+        {
+          cause: error,
+        },
+      );
     }
   }
 
@@ -130,7 +135,12 @@ LIMIT ${sampleRows as number}`);
 
       return contextItems;
     } catch (error) {
-      throw new Error(`PostgreSQLデータベースのクエリに失敗しました: ${error}`);
+      throw new Error(
+        `PostgreSQLデータベースのクエリに失敗しました: ${error}`,
+        {
+          cause: error,
+        },
+      );
     }
   }
 

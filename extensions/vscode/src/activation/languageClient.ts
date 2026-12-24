@@ -19,8 +19,8 @@ import { getExtensionUri } from "../util/vscode";
 let client: LanguageClient | undefined;
 
 export async function startLanguageClient(context: ExtensionContext) {
-  const pythonLS = startPythonLanguageServer(context);
-  void pythonLS.start();
+  client = startPythonLanguageServer(context);
+  void client.start();
 }
 
 export async function makeRequest(
@@ -30,16 +30,20 @@ export async function makeRequest(
   if (!client) {
     return;
   } else if (client.state === State.Starting) {
+    // 代入可能性のある module 変数の narrow は callback 内で失われるため局所コピーで受ける
+    const activeClient = client;
     return new Promise((resolve, reject) => {
-      const stateListener = client.onDidChangeState((e: StateChangeEvent) => {
-        if (e.newState === State.Running) {
-          stateListener.dispose();
-          resolve(client.sendRequest(method, param));
-        } else if (e.newState === State.Stopped) {
-          stateListener.dispose();
-          reject(new Error("Language server stopped unexpectedly"));
-        }
-      });
+      const stateListener = activeClient.onDidChangeState(
+        (e: StateChangeEvent) => {
+          if (e.newState === State.Running) {
+            stateListener.dispose();
+            resolve(activeClient.sendRequest(method, param));
+          } else if (e.newState === State.Stopped) {
+            stateListener.dispose();
+            reject(new Error("Language server stopped unexpectedly"));
+          }
+        },
+      );
     });
   } else {
     return client.sendRequest(method, param);

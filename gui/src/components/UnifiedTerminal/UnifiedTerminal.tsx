@@ -223,6 +223,8 @@ function fixBackspace(txt: string) {
   let tmp = txt;
   do {
     txt = tmp;
+    // \x08 (backspace) 文字自体を除去するための意図的な正規表現（no-control-regex は検出自的のため例外）
+    // eslint-disable-next-line no-control-regex
     tmp = txt.replace(/[^\n]\x08/gm, "");
   } while (tmp.length < txt.length);
   return txt;

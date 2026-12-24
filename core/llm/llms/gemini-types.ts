@@ -267,7 +267,7 @@ export interface GeminiTool {
       dynamicThreshold?: number;
     };
   };
-  codeExecution?: {};
+  codeExecution?: object;
 }
 
 export interface GeminiToolConfig {

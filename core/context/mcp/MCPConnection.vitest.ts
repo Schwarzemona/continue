@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import os from "os";
 import path from "path";
 import { pathToFileURL } from "url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -189,8 +190,7 @@ describe("MCPConnection", () => {
       );
       const conn = new MCPConnection(baseOptions, { ide });
 
-      const { homedir } = require("os");
-      await expect((conn as any).resolveCwd("src")).resolves.toBe(homedir());
+      await expect((conn as any).resolveCwd("src")).resolves.toBe(os.homedir());
     });
   });
 

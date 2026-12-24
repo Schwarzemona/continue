@@ -21,7 +21,7 @@ const ResultGroup = memo(function ResultGroupInner({
         <Result
           // チャンクは timestamp が同一ミリ秒になりうるため一意 id にならない。
           // リストは追記専用のため index キーが安全（意図的）。
-          // eslint-disable-next-line react/no-array-index-key -- append-only log items, timestamps can collide
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- append-only log items, timestamps can collide
           key={`${result.timestamp}-${i}`}
           result={result}
           prevResult={i === 0 ? prevGroupItem : group[i - 1]}

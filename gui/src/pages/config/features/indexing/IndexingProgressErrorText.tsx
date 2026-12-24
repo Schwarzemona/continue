@@ -81,7 +81,7 @@ function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
               <div
                 // 警告は文字列で一意 id がなく（同一文が重複しうる）、リストは
                 // 整体置換のため index キーが安全（意図的）。
-                // eslint-disable-next-line react/no-array-index-key -- warning strings can duplicate, no stable id
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- warning strings can duplicate, no stable id
                 key={index}
                 className=""
               >

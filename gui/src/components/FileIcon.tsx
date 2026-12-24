@@ -42,7 +42,7 @@ export default function FileIcon({ filename, height, width }: FileIconProps) {
     <span
       // seti-file-icons の SVG は DOMPurify でサニタイズ済み。アイコン描画のため
       // innerHTML 注入は意図的。
-      // eslint-disable-next-line react/dom-no-dangerously-set-innerhtml -- sanitized SVG (DOMPurify)
+      // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- sanitized SVG (DOMPurify)
       dangerouslySetInnerHTML={{ __html: sanitizedSVG }}
       style={{
         width: width,

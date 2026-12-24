@@ -141,7 +141,7 @@ export default function Details({ interaction }: DetailsProps) {
               <ResultGroup
                 // ログのグループに一意 id はなく、リストは追記専用（並べ替え・挿入なし）
                 // のため index キーが安全（意図的）。
-                // eslint-disable-next-line react/no-array-index-key -- append-only log groups, no stable id
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- append-only log groups, no stable id
                 key={i}
                 group={group}
                 prevGroupItem={interaction.results[i - 1]?.at(-1)}

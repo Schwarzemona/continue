@@ -9,12 +9,16 @@ import * as vscode from "vscode";
 
 function loadNativeModule<T>(id: string): T | null {
   try {
+    // VS Code の appRoot 配下の native モジュールを同期的に読み込むための
+    // 意図的な require（動的 import では同期に読めず、パスも実行時解決）
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require(`${vscode.env.appRoot}/node_modules.asar/${id}`);
   } catch (_err) {
     // ignore
   }
 
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require(`${vscode.env.appRoot}/node_modules/${id}`);
   } catch (_err) {
     // ignore

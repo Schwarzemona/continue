@@ -76,7 +76,7 @@ export function RulesPeek({
         <RulesPeekItem
           // RuleMetadata に一意 id はない（name は省略可能で重複しうる）。
           // リストは整体再計算のため index キーが安全（意図的）。
-          // eslint-disable-next-line react/no-array-index-key -- RuleMetadata has no stable id
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- RuleMetadata has no stable id
           key={`rule-${idx}`}
           rule={rule}
         />

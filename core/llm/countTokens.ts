@@ -113,7 +113,7 @@ function countTokens(
   modelName = "llama2",
 ): number {
   const encoding = encodingForModel(modelName);
-  let baseTokens = 0;
+  let baseTokens: number;
   if (Array.isArray(content)) {
     baseTokens = content.reduce((acc, part) => {
       return (

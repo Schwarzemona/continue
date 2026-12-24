@@ -21,7 +21,7 @@ function FilenameLink({ rif }: FilenameLinkProps) {
     });
   }
 
-  let relPathOrBasename = "";
+  let relPathOrBasename: string;
   try {
     const { relativePathOrBasename } = findUriInDirs(
       rif.filepath,

@@ -84,7 +84,7 @@ export function SimpleToolCallUI({
                 // 同一 tool call 生成の contextItem はすべて同じ id
                 // （toolCallId）を共有して一意にならない。リストは toolCallState
                 // ごとに静的なため index キーが安全（意図的）。
-                // eslint-disable-next-line react/no-array-index-key -- items share one toolCallId
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- items share one toolCallId
                 key={idx}
                 contextItem={contextItem}
               />

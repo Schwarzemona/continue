@@ -18,7 +18,7 @@ export const useAutoScroll = (
   // history を deps にすると毎更新で再計算するため length を proxy にする意図。
   // 結果の numUserMsgs はプリミティブであり、history 追加でも effect 再実行は増えないが、
   // 再計算コストを避け deps 追加はしない
-  // eslint-disable-next-line react/exhaustive-deps
+  // eslint-disable-next-line @eslint-react/exhaustive-deps
   const numUserMsgs = useMemo(() => getNumUserMsgs(history), [history.length]);
 
   // 新規 user メッセージ追加時のリセットは effect ではなく render 中の state 調整で行う

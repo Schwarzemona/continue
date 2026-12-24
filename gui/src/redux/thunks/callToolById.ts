@@ -51,9 +51,9 @@ export const callToolById = createAsyncThunk<
     }),
   );
 
-  let output: ContextItem[] | undefined = undefined;
+  let output: ContextItem[] | undefined;
   let mcpUiState: McpUiState | undefined = undefined;
-  let error: ContinueError | undefined = undefined;
+  let error: ContinueError | undefined;
   let streamResponse: boolean;
 
   // Serialize edit tools across concurrent tool calls so that each call reads

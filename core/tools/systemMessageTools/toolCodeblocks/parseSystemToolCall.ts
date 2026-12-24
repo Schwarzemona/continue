@@ -40,6 +40,7 @@ export function handleToolCallBuffer(
       }
 
       state.currentLineIndex = 1;
+      // fall through: 非標準の開始列は tool_name 行の内容をここで処理する
     }
     // Tool name line - process once line 2 is reached
     case 1: {

@@ -222,7 +222,7 @@ class MCPConnection {
     this.stdioOutput = { stdout: "", stderr: "" };
 
     // currently support oauth for sse transports only
-    if (this.options.type === "sse") {
+    if (this.options.type === "sse" && this.extras?.ide) {
       if (!this.options.requestOptions) {
         this.options.requestOptions = {
           headers: {},
@@ -230,7 +230,7 @@ class MCPConnection {
       }
       const accessToken = await getOauthToken(
         this.options.url,
-        this.extras?.ide!,
+        this.extras.ide,
       );
       if (accessToken) {
         this.isProtectedResource = true;
@@ -536,6 +536,7 @@ class MCPConnection {
       } catch (sseError) {
         throw new Error(
           `URLは指定されていますがタイプが指定されていないMCP設定は、SSEとHTTPの両方の接続に失敗しました: ${sseError instanceof Error ? sseError.message : String(sseError)}`,
+          { cause: sseError },
         );
       }
     }

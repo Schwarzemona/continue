@@ -239,7 +239,7 @@ Determine which tools should be used to answer this query. You should feel free 
       new AbortController().signal,
     );
 
-    let toolCalls: { name: string; args: Record<string, unknown> }[] = [];
+    let toolCalls: { name: string; args: Record<string, unknown> }[];
     // catch のログでも使えるよう、宣言を try の外へ出す
     let responseContent = "";
     try {

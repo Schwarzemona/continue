@@ -184,10 +184,12 @@ export class HistoryManager {
       if (error instanceof SyntaxError) {
         throw new Error(
           `It looks like there is a JSON formatting error in your sessions.json file (${sessionsListFilePath}). Please fix this before creating a new session.`,
+          { cause: error },
         );
       }
       throw new Error(
         `It looks like there is a validation error in your sessions.json file (${sessionsListFilePath}). Please fix this before creating a new session. Error: ${error}`,
+        { cause: error },
       );
     }
   }

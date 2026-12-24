@@ -47,6 +47,6 @@ export function useDebouncedEffect(
       }
     };
     // deps は useDebouncedEffect の API として呼び出し側から受ける配列であり、静的検証は不可能
-    // eslint-disable-next-line react/exhaustive-deps
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [delay, ...deps]);
 }

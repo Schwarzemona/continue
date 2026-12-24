@@ -22,7 +22,9 @@ export function DeprecationBanner({
     () => getLocalStorage("hasDismissedDeprecationBanner") ?? false,
   );
 
-  if (Date.now() > EXPIRATION_DATE.getTime()) {
+  const [isExpired] = useState(() => Date.now() > EXPIRATION_DATE.getTime());
+
+  if (isExpired) {
     return null;
   }
 

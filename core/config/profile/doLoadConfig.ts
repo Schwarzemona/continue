@@ -120,7 +120,7 @@ export default async function doLoadConfig(options: {
 
   let newConfig: ContinueConfig | undefined;
   let errors: ConfigValidationError[] | undefined;
-  let configLoadInterrupted = false;
+  let configLoadInterrupted: boolean;
   let configName: string | undefined;
 
   const hasPreReadContent =

@@ -141,7 +141,7 @@ export function Chat() {
     () => findLatestSummaryIndex(historyRef.current),
     // historyRef は ref のため rule は追跡不能。historyLength は history の内容変化の
     // 意図的な proxy であり、stream 中の content 更新で再計算しないよう deps 追加はしない
-    // eslint-disable-next-line react/exhaustive-deps
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
     [historyLength],
   );
 
@@ -360,7 +360,7 @@ export function Chat() {
     },
     // historyRef は ref のため rule は追跡不能。historyLength は history の内容変化の
     // 意図的な proxy であり、deps 追加で再作成頻度を上げない
-    // eslint-disable-next-line react/exhaustive-deps
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
     [historyLength],
   );
 

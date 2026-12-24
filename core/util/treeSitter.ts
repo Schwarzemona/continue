@@ -236,7 +236,7 @@ export async function getSymbolsForFile(
     return;
   }
 
-  let tree: Tree | null = null;
+  let tree: Tree | null;
   try {
     tree = parser.parse(contents);
   } catch (_e) {

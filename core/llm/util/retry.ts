@@ -231,16 +231,16 @@ export function withRetry(options: RetryOptions = {}) {
     const [target, propertyName, descriptor] = args as [
       Record<string, unknown>,
       string,
-      { value?: Function } | undefined,
+      { value?: (...args: unknown[]) => unknown } | undefined,
     ];
 
     // Get the original method
-    let originalMethod: Function;
+    let originalMethod: (...args: unknown[]) => unknown;
     if (descriptor?.value) {
       originalMethod = descriptor.value;
     } else {
       // Get method from prototype
-      originalMethod = target[propertyName] as Function;
+      originalMethod = target[propertyName] as (...args: unknown[]) => unknown;
     }
 
     if (!originalMethod || typeof originalMethod !== "function") {
@@ -257,7 +257,10 @@ export function withRetry(options: RetryOptions = {}) {
 
           for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
             try {
-              const generator = originalMethod.apply(this, methodArgs);
+              const generator = originalMethod.apply(
+                this,
+                methodArgs,
+              ) as AsyncGenerator<unknown>;
               yield* createRetryableAsyncGenerator(
                 generator,
                 config,
@@ -354,7 +357,7 @@ export function withRetry(options: RetryOptions = {}) {
 async function* createRetryableAsyncGenerator<T>(
   generator: AsyncGenerator<T>,
   config: Required<RetryOptions>,
-  originalMethod: Function,
+  originalMethod: (...args: unknown[]) => unknown,
   context: unknown,
   args: unknown[],
   initialAttempt: number,
@@ -401,7 +404,10 @@ async function* createRetryableAsyncGenerator<T>(
 
       try {
         // Create a new generator and continue iteration
-        const newGenerator = await originalMethod.apply(context, args);
+        const newGenerator = (await originalMethod.apply(
+          context,
+          args,
+        )) as AsyncGenerator<T>;
 
         if (
           newGenerator &&
@@ -412,7 +418,9 @@ async function* createRetryableAsyncGenerator<T>(
           }
           return; // Successfully completed
         } else {
-          throw new Error("Method did not return an async generator on retry");
+          throw new Error("Method did not return an async generator on retry", {
+            cause: error,
+          });
         }
       } catch (retryError) {
         lastError = retryError;

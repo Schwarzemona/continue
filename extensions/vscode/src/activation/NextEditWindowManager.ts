@@ -511,7 +511,7 @@ export class NextEditWindowManager {
     const text = this.currentTooltipText;
     const position = editor.selection.active;
 
-    let success = false;
+    let success: boolean;
 
     // Hide windows first for a snappier feel.
     await this.hideAllNextEditWindows();

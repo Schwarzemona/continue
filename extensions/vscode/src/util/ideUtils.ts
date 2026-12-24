@@ -2,6 +2,8 @@
 import { EXTENSION_NAME } from "core/util/constants";
 import { findUriInDirs } from "core/util/uri";
 import _ from "lodash";
+import { exec } from "node:child_process";
+import util from "node:util";
 import * as URI from "uri-js";
 import * as vscode from "vscode";
 
@@ -19,8 +21,7 @@ import { getUniqueId, openEditorAndRevealRange } from "./vscode";
 
 import type { Range, Thread } from "core";
 
-const util = require("node:util");
-const asyncExec = util.promisify(require("node:child_process").exec);
+const asyncExec = util.promisify(exec);
 
 const NO_FS_PROVIDER_ERROR = "ENOPRO";
 const UNSUPPORTED_SCHEMES = new Set<string>();

@@ -48,7 +48,7 @@ export class ImportDefinitionsService {
       };
     }
 
-    let fileContents: string | undefined = undefined;
+    let fileContents: string | undefined;
     try {
       const { foundInDir } = findUriInDirs(
         filepath,

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import styled from "styled-components";
 import {
   lightGray,
@@ -10,7 +11,7 @@ import {
 } from "../../..";
 import { getFontSize } from "../../../../util";
 
-export const InputBoxDiv = styled.div<{}>`
+export const InputBoxDiv = styled.div`
   resize: none;
   font-family: inherit;
   border-radius: 0.5rem;

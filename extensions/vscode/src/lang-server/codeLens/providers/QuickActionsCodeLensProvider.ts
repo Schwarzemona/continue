@@ -16,7 +16,7 @@ export function getQuickActionsConfig(config: ContinueConfig) {
   return config.experimental?.quickActions;
 }
 
-export function subscribeToVSCodeQuickActionsSettings(listener: Function) {
+export function subscribeToVSCodeQuickActionsSettings(listener: () => void) {
   vscode.workspace.onDidChangeConfiguration((e) => {
     const configKey = `${CONTINUE_WORKSPACE_KEY}.${ENABLE_QUICK_ACTIONS_KEY}`;
 

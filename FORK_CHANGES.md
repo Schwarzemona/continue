@@ -711,6 +711,7 @@ gui/src/components/mainInput/Lump/useEditBlock.ts
 gui/src/components/mainInput/TipTapEditor/components/DragOverlay.tsx
 gui/src/components/mainInput/TipTapEditor/components/ExpandableToolbarPreview.tsx
 gui/src/components/mainInput/TipTapEditor/components/NodeViewWrapper.tsx
+gui/src/components/mainInput/TipTapEditor/components/StyledComponents.ts
 gui/src/components/mainInput/TipTapEditor/extensions/CodeBlock/CodeBlockPreview.test.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/CodeBlock/CodeBlockPreview.tsx
 gui/src/components/mainInput/TipTapEditor/extensions/Mention.ts

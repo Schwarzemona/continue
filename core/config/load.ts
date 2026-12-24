@@ -129,7 +129,7 @@ function loadSerializedConfig(
     try {
       config = resolveSerializedConfig(getConfigJsonPath());
     } catch (e) {
-      throw new Error(`Failed to parse config.json: ${e}`);
+      throw new Error(`Failed to parse config.json: ${e}`, { cause: e });
     }
   }
 
@@ -688,7 +688,7 @@ async function handleEsbuildInstallation(
       );
       const candidate = require.resolve("esbuild", { paths: [userEsbuild] });
 
-      require(candidate);
+      await import(candidate);
       return true; // available via ~/.continue
     } catch {
       // Not available → show friendly instructions and opt out of building
@@ -857,7 +857,9 @@ async function loadContinueConfigFromJson(
       if (!module.modifyConfig) {
         throw new Error("config.ts does not export a modifyConfig function.");
       }
-      intermediate = (module.modifyConfig as Function)(intermediate);
+      intermediate = (module.modifyConfig as (config: Config) => Config)(
+        intermediate,
+      );
     } catch (e) {
       console.log("Error loading config.ts: ", e);
     }
@@ -876,7 +878,9 @@ async function loadContinueConfigFromJson(
       if (!module.modifyConfig) {
         throw new Error("config.ts does not export a modifyConfig function.");
       }
-      intermediate = (module.modifyConfig as Function)(intermediate);
+      intermediate = (module.modifyConfig as (config: Config) => Config)(
+        intermediate,
+      );
     } catch (e) {
       console.log("Error loading remotely set config.js: ", e);
     }

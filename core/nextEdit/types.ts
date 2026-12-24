@@ -93,7 +93,9 @@ export interface NextEditTemplate {
   template: string;
 }
 
-export interface TemplateVars {}
+export interface TemplateVars {
+  [key: string]: unknown;
+}
 
 export interface InstinctTemplateVars extends TemplateVars {
   contextSnippets: string;

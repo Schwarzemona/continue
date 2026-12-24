@@ -17,7 +17,7 @@ import { useMainEditor } from "./MainEditorProvider";
 import "./TipTapEditor.css";
 import { getPlaceholderText, useEditorConfig } from "./utils/editorConfig";
 import { handleImageFile } from "./utils/imageUtils";
-import { useEditorEventHandlers } from "./utils/keyHandlers";
+import { getEditorEventHandlers } from "./utils/keyHandlers";
 
 export interface TipTapEditorProps {
   availableContextProviders: ContextProviderDescription[];
@@ -157,7 +157,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
     [editor],
   );
 
-  const { handleKeyDown } = useEditorEventHandlers({
+  const { handleKeyDown } = getEditorEventHandlers({
     editor,
 
     editorFocusedRef,

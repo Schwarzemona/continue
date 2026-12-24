@@ -429,7 +429,7 @@ export class StaticContextService {
           // build a type span
           // TODO: this fails sometimes with Cannot read properties of undefined (reading 'text')
           // most likely due to my scm query and how I'm not attaching param name along with param type
-          let funcType = "";
+          let funcType: string;
           try {
             funcType = extractFunctionTypeFromDecl(tld);
           } catch (_err) {
@@ -686,8 +686,8 @@ export class StaticContextService {
     if (!node || !typ) {
       return false;
     }
-    let normT1 = "";
-    let normT2 = "";
+    let normT1: string;
+    let normT2: string;
     if (foundNormalForms.has(node.text)) {
       // console.log("found t1", true)
       normT1 = foundNormalForms.get(node.text)!;

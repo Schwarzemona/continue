@@ -392,7 +392,7 @@ function MCPServerPreview({
             <Alert
               // MCP サーバーのエラー文字列に一意 id はない（同一文が重複しうる）。
               // リストは整体更新のため index キーが安全（意図的）。
-              // eslint-disable-next-line react/no-array-index-key -- error strings can duplicate
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- error strings can duplicate
               key={errorIndex}
               type="error"
               size="sm"
@@ -415,7 +415,7 @@ function MCPServerPreview({
             <Alert
               // MCP サーバーの info 文字列に一意 id はない（同一文が重複しうる）。
               // リストは整体更新のため index キーが安全（意図的）。
-              // eslint-disable-next-line react/no-array-index-key -- info strings can duplicate
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- info strings can duplicate
               key={infoIndex}
               type="info"
               size="sm"
@@ -428,7 +428,7 @@ function MCPServerPreview({
                 className=""
                 // MCP サーバーの info 文字列。未検証の入力のため DOMPurify で
                 // サニタイズした上で innerHTML 描画する（意図的）。
-                // eslint-disable-next-line react/dom-no-dangerously-set-innerhtml -- sanitized with DOMPurify
+                // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- sanitized with DOMPurify
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(info) }}
               />
             </Alert>

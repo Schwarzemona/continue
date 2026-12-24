@@ -260,14 +260,13 @@ describe("interceptSystemToolCalls", () => {
       framework,
     );
 
-    let result;
     // Process through all the tool call deltas (name, arg prefix, arg value, closing brace)
     for (let i = 0; i < 4; i++) {
-      result = await generator.next();
+      await generator.next();
     }
 
     // The trailing newline from "```\n" is yielded as text after the tool call ends
-    result = await generator.next();
+    let result = await generator.next();
     expect(result.value).toEqual([
       {
         role: "assistant",
@@ -372,13 +371,13 @@ describe("interceptSystemToolCalls", () => {
     );
 
     // Process the first part
-    let result = await generator.next();
+    await generator.next();
 
     // Abort before processing the second part
     abortController.abort();
 
     // The next value should be undefined
-    result = await generator.next();
+    const result = await generator.next();
     expect(result.value).toBeUndefined();
   });
 

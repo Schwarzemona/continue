@@ -124,7 +124,7 @@ class DFSWalker {
       _dirs++;
 
       section = Date.now();
-      let entries: [string, FileType][] = [];
+      let entries: [string, FileType][];
       const cachedListdir = walkDirCache.dirListCache.get(
         cur.walkableEntry.uri,
       );

@@ -111,6 +111,7 @@ async function fetchProviderModelsViaListModels(
   } catch (error) {
     throw new Error(
       `Failed to fetch models for ${provider}: ${(error as Error)?.message ?? error}`,
+      { cause: error },
     );
   }
 }

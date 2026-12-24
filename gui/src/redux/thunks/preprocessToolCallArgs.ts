@@ -18,8 +18,8 @@ export async function preprocessToolCalls(
   // Tool call pre-processing
   await Promise.all(
     generatedToolCalls.map(async (tcState) => {
-      let errorReason: ContinueErrorReason | undefined = undefined;
-      let errorMessage: string | undefined = undefined;
+      let errorReason: ContinueErrorReason | undefined;
+      let errorMessage: string | undefined;
       let preprocessedArgs: Record<string, unknown> | undefined = undefined;
       const result = await ideMessenger.request("tools/preprocessArgs", {
         toolName: tcState.toolCall.function.name,

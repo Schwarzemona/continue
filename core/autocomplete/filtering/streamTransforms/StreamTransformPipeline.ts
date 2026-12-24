@@ -28,9 +28,7 @@ export class StreamTransformPipeline {
     fullStop: () => void,
     helper: HelperVars,
   ): AsyncGenerator<string> {
-    let charGenerator = generator;
-
-    charGenerator = stopAtStopTokens(generator, [
+    let charGenerator = stopAtStopTokens(generator, [
       ...stopTokens,
       ...STOP_AT_PATTERNS,
     ]);

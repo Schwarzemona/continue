@@ -94,18 +94,14 @@ export async function* stopAtStopTokens(
     buffer += chunk;
 
     while (buffer.length >= maxStopTokenLength) {
-      let found = false;
       for (const stopToken of stopTokens) {
         if (buffer.startsWith(stopToken)) {
-          found = true;
           return;
         }
       }
 
-      if (!found) {
-        yield buffer[0];
-        buffer = buffer.slice(1);
-      }
+      yield buffer[0];
+      buffer = buffer.slice(1);
     }
   }
   // Filter out the possible stop tokens from remaining buffer

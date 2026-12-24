@@ -256,7 +256,7 @@ const TotalUsage: React.FC<TotalUsageProps> = ({ llmLog }) => {
               <div
                 // コスト内訳に一意 id はなく（同一モデルの内訳が複数出現しうる）、
                 // リストは再計算で整体置換のため index キーが安全（意図的）。
-                // eslint-disable-next-line react/no-array-index-key -- recomputed breakdowns, no stable id
+                // eslint-disable-next-line @eslint-react/no-array-index-key -- recomputed breakdowns, no stable id
                 key={index}
                 className="border-b border-(--vscode-panel-border) pb-2 last:border-b-0"
               >

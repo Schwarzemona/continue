@@ -23,6 +23,8 @@ function isWindowsShell(): boolean {
 }
 
 export function quoteGitArg(arg: string, win = isWindowsShell()): string {
+  // 制御文字そのものを拒否するための意図的な正規表現（no-control-regex は検出自的のため例外）
+  // eslint-disable-next-line no-control-regex
   if (/[\u0000\r\n]/.test(arg)) {
     throw new ContinueError(
       ContinueErrorReason.CommandExecutionFailed,
@@ -71,6 +73,8 @@ export function normalizeCommitMessage(message: string): string {
       "コミットメッセージが空です",
     );
   }
+  // 改行以外的の制御文字を拒否するための意図的な正規表現（no-control-regex は検出自的のため例外）
+  // eslint-disable-next-line no-control-regex
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(normalized)) {
     throw new ContinueError(
       ContinueErrorReason.CommandExecutionFailed,

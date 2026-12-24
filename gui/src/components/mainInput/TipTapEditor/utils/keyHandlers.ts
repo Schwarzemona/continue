@@ -4,7 +4,8 @@ import type { KeyboardEvent } from "react";
 import { isMetaEquivalentKeyPressed } from "../../../../util";
 import { handleVSCMetaKeyIssues } from "../../util/handleMetaKeyIssues";
 
-export function useEditorEventHandlers(options: {
+// Hook ではない（Hook を呼ばない）ため use 接頭辞を使わない
+export function getEditorEventHandlers(options: {
   editor: Editor | null;
   editorFocusedRef: React.MutableRefObject<boolean | undefined>;
 }) {

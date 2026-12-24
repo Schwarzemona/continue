@@ -7,9 +7,9 @@
  *
  * The fix uses conditional access (item.uri &&) to safely handle null/undefined uri fields.
  */
+import { vi, type Mock } from "vitest";
 import type { ContextProviderExtras } from "../../index.js";
 import HttpContextProvider from "./HttpContextProvider.js";
-import { vi, type Mock } from "vitest";
 
 describe("HttpContextProvider", () => {
   let provider: HttpContextProvider;
@@ -89,7 +89,6 @@ describe("HttpContextProvider", () => {
         uri: null, // Should be null when uri is null (logical AND with null returns null)
       });
     });
-    ``;
 
     it("should handle response with missing uri field", async () => {
       const mockResponse = {

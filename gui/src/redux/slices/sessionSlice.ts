@@ -120,7 +120,7 @@ function applyToolCallDelta(
 ): void {
   // Find existing state by matching toolCallId - this ensures we update
   // the correct tool call even when multiple tool calls are being streamed
-  let existingStateIndex = -1;
+  let existingStateIndex: number;
 
   if (toolCallDelta.id) {
     // Tool call has an ID - find by exact match
@@ -586,7 +586,6 @@ export const sessionSlice = createSlice({
                 contextItems: [],
               });
               lastItem = state.history[state.history.length - 1];
-              lastMessage = lastItem.message;
 
               handleToolCallsInMessage(message, lastItem);
 

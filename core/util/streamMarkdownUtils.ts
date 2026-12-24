@@ -59,23 +59,19 @@ export async function* stopAtLinesWithMarkdownSupport(
   const source = allLines.join("\n");
   if (!source.match(/```(\w*|.*)(md|markdown|gfm|github-markdown)/)) {
     // No nested markdown blocks detected, check for simple ``` stopping condition
-    let foundStandaloneBackticks = false;
     for (let i = 0; i < allLines.length; i++) {
       if (allLines[i].trim() === "```") {
         // Found standalone backticks, yield lines up to this point
         for (let j = 0; j < i; j++) {
           yield allLines[j];
         }
-        foundStandaloneBackticks = true;
         return;
       }
     }
 
     // No standalone backticks found, yield all lines
-    if (!foundStandaloneBackticks) {
-      for (const line of allLines) {
-        yield line;
-      }
+    for (const line of allLines) {
+      yield line;
     }
     return;
   }

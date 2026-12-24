@@ -47,16 +47,20 @@ function ThinkingBlockPeek({
   // inProgress の遷移は render 中の state 調整で検知する（effect 内の同期 setState を避ける）。
   // 経過時間は startTime / endTime から派生する。
   const [prevInProgress, setPrevInProgress] = useState(inProgress);
-  const [startTime, setStartTime] = useState<number | null>(
+  const [startTime, setStartTime] = useState<number | null>(() =>
     inProgress ? Date.now() : null,
   );
   const [endTime, setEndTime] = useState<number | null>(null);
   if (inProgress !== prevInProgress) {
     setPrevInProgress(inProgress);
     if (inProgress) {
+      // render 中の調整は React 公式パターン。経過時刻の読み取りは effect へ
+      // 移すと set-state-in-effect（error）を再発させるため render 側に残す。
+      // eslint-disable-next-line @eslint-react/purity
       setStartTime(Date.now());
       setEndTime(null);
     } else {
+      // eslint-disable-next-line @eslint-react/purity
       setEndTime(Date.now());
     }
   }

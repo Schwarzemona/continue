@@ -457,7 +457,7 @@ export class LanceDbIndex implements CodebaseIndex {
     )) {
       chunks.push(chunk);
     }
-    let vector = null;
+    let vector: number[];
     try {
       [vector] = await this.embeddingsProvider.embed(
         chunks.map((c) => c.content),

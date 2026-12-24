@@ -40,7 +40,6 @@ function reconstructNewFile(
     replacementNodes,
   } of lazyBlockReplacements) {
     // Get the full string from the replacement nodes
-    let replacementText = "";
     if (replacementNodes.length > 0) {
       const startPosition = replacementNodes[0].startPosition;
       const endPosition =
@@ -53,7 +52,7 @@ function reconstructNewFile(
       replacementLines[replacementLines.length - 1] = replacementLines[
         replacementLines.length - 1
       ].slice(0, endPosition.column);
-      replacementText = replacementLines.join("\n");
+      const replacementText = replacementLines.join("\n");
 
       // Replace the lazy block
       newFileChars.splice(

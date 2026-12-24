@@ -39,7 +39,6 @@ export async function getAllPromptFiles(
   checkV1DefaultFolder = false,
 ): Promise<{ path: string; content: string }[]> {
   const workspaceDirs = await ide.getWorkspaceDirs();
-  let promptFiles: { path: string; content: string }[] = [];
 
   let dirsToCheck = [DEFAULT_PROMPTS_FOLDER_V2];
   if (checkV1DefaultFolder) {
@@ -53,7 +52,7 @@ export async function getAllPromptFiles(
     .map((dir) => dirsToCheck.map((d) => joinPathsToUri(dir, d)))
     .flat();
 
-  promptFiles = (
+  const promptFiles = (
     await Promise.all(fullDirs.map((dir) => getPromptFilesFromDir(ide, dir)))
   ).flat();
 

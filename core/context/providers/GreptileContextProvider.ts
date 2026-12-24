@@ -93,15 +93,17 @@ class GreptileContextProvider extends BaseContextProvider {
           name:
             (source.filepath?.split("/").pop() ?? "").split("\\").pop() ?? "",
         }));
-      } catch (_jsonError) {
+      } catch (jsonError) {
         throw new Error(
           `Greptile のレスポンスの解析に失敗しました:\n${rawText}`,
+          { cause: jsonError },
         );
       }
     } catch (error) {
       console.error("Error getting context items from Greptile:", error);
       throw new Error(
         "Greptile からコンテキスト項目を取得する際にエラーが発生しました",
+        { cause: error },
       );
     }
   }

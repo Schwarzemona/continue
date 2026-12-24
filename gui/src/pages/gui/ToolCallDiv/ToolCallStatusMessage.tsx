@@ -22,7 +22,7 @@ export function ToolCallStatusMessage({
   // TODO go back and replace arg string values and tool names with <code> tags
   // to make them more readable
 
-  let message = "";
+  let message: string;
 
   // Handle the special case for "done" status or instant tools that are calling
   if (

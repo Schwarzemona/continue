@@ -64,7 +64,7 @@ export function getTheme() {
   // Get color theme from settings
   // use user settings if available
   // otherwise use default
-  let colorTheme: string | undefined = undefined;
+  let colorTheme: string | undefined;
 
   // Get color theme from settings
   const workbenchConfig = vscode.workspace.getConfiguration();

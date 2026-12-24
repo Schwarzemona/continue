@@ -137,7 +137,7 @@ export default function MermaidDiagram({ code }: { code: string }) {
             // removeEventListener は disposeRenderRef に集約し、再描画前と
             // unmount の useEffect cleanup で一括実行する（ルールは ref 経由の
             // 解除を追跡できない）。
-            // eslint-disable-next-line react/web-api-no-leaked-event-listener -- cleanup via disposeRenderRef
+            // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener -- cleanup via disposeRenderRef
             target.addEventListener(type, handler);
             listeners.push({ target, type, handler });
           };

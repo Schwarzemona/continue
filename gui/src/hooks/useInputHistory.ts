@@ -13,11 +13,13 @@ const MAX_HISTORY_LENGTH = 100;
 
 export function useInputHistory(historyKey: string) {
   const [inputHistory, setInputHistory] = useState<JSONContent[]>(
-    getLocalStorage(`inputHistory_${historyKey}`)?.slice(-MAX_HISTORY_LENGTH) ??
-      [],
+    () =>
+      getLocalStorage(`inputHistory_${historyKey}`)?.slice(
+        -MAX_HISTORY_LENGTH,
+      ) ?? [],
   );
   const [pendingInput, setPendingInput] =
-    useState<JSONContent>(emptyJsonContent());
+    useState<JSONContent>(emptyJsonContent);
   const [currentIndex, setCurrentIndex] = useState(inputHistory.length);
 
   function prev(currentInput: JSONContent) {

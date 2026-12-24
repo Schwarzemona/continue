@@ -10,7 +10,13 @@ interface SafeImg {
   fallback: React.ReactNode;
 }
 
-const SafeImg: React.FC<SafeImg> = ({
+// src 変更で state をリセットするため key を付けて内部コンポーネントを再マウントする
+// （render 中の localStorage 読み取りと state 調整を不要にする React 公式パターン）
+const SafeImg: React.FC<SafeImg> = (props) => (
+  <SafeImgInner key={props.src} {...props} />
+);
+
+const SafeImgInner: React.FC<SafeImg> = ({
   src,
   height,
   width,
@@ -19,23 +25,18 @@ const SafeImg: React.FC<SafeImg> = ({
 }) => {
   const [hasError, setHasError] = useState(false);
 
-  // キャッシュ値は初期化子と render 中の調整で同期する（effect 内の同期 setState を避ける）
+  // キャッシュ値は state 初期化子でのみ読む（render 中の読み取りを避ける）
   const [cachedSrc, setCachedSrc] = useState<string | null>(() =>
     localStorage.getItem(src),
   );
-  const [prevSrc, setPrevSrc] = useState(src);
-  if (src !== prevSrc) {
-    // React 公式の「props 変更時に render 中に state を調整する」パターン
-    setPrevSrc(src);
-    setCachedSrc(localStorage.getItem(src));
-  }
 
   // キャッシュ未登録の画像のみ非同期で fetch する（非同期コールバック内の setState は許容）
   useEffect(() => {
     if (localStorage.getItem(src)) {
       return;
     }
-    fetch(src)
+    const controller = new AbortController();
+    fetch(src, { signal: controller.signal })
       .then((response) => response.blob())
       .then((blob) => {
         const reader = new FileReader();
@@ -48,6 +49,9 @@ const SafeImg: React.FC<SafeImg> = ({
       .catch((_error) => {
         // console.error("Error fetching image:", error);
       });
+    return () => {
+      controller.abort();
+    };
   }, [src]);
 
   const handleError = () => {

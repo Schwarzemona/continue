@@ -304,7 +304,7 @@ export class VerticalDiffManager {
       if (e instanceof Error) {
         message += `: ${e.message}`;
       }
-      throw new Error(message);
+      throw new Error(message, { cause: e });
     } finally {
       vscode.commands.executeCommand(
         "setContext",
@@ -601,7 +601,7 @@ export class VerticalDiffManager {
       if (e instanceof Error) {
         message += `: ${e.message}`;
       }
-      throw new Error(message);
+      throw new Error(message, { cause: e });
     } finally {
       void vscode.commands.executeCommand(
         "setContext",

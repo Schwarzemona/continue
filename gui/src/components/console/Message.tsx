@@ -42,7 +42,7 @@ function renderMessageContent(
         return (
           // ログメッセージの content パーツは静的不変で一意 id がないため
           // index キーが安全（意図的）。
-          // eslint-disable-next-line react/no-array-index-key -- static content parts, no stable id
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- static content parts, no stable id
           <div key={`content-${index}`}>画像: {part.imageUrl.url}</div>
         );
       }

@@ -49,7 +49,7 @@ export const MainEditorProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const dispatch = useAppDispatch();
-  const [mainEditor, setMainEditorInternal] = useState<Editor | null>(
+  const [mainEditor, setMainEditor] = useState<Editor | null>(
     initialState.mainEditor,
   );
   const [inputId, setInputId] = useState<string | null>(initialState.inputId);
@@ -100,10 +100,6 @@ export const MainEditorProvider: React.FC<{ children: React.ReactNode }> = ({
     inputId: inputId || "",
     editorFocusedRef,
   });
-
-  const setMainEditor = (newEditor: Editor | null) => {
-    setMainEditorInternal(newEditor);
-  };
 
   const value: MainEditorContextType = {
     mainEditor,
