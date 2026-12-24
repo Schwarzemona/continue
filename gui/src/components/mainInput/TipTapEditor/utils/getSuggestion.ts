@@ -6,7 +6,7 @@ import type {
   ContextSubmenuItem,
   ContextSubmenuItemWithProvider,
 } from "core";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import tippy from "tippy.js";
 import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 import type { AppDispatch } from "../../../../redux/store";
@@ -125,8 +125,8 @@ function getSubActionsForSubmenuItem(
 }
 
 export function getContextProviderDropdownOptions(
-  availableContextProvidersRef: MutableRefObject<ContextProviderDescription[]>,
-  getSubmenuContextItemsRef: MutableRefObject<
+  availableContextProvidersRef: RefObject<ContextProviderDescription[]>,
+  getSubmenuContextItemsRef: RefObject<
     (
       providerTitle: string | undefined,
       query: string,
@@ -135,7 +135,7 @@ export function getContextProviderDropdownOptions(
   enterSubmenu: (editor: Editor, providerId: string) => void,
   onClose: () => void,
   onOpen: () => void,
-  inSubmenu: MutableRefObject<string | undefined>,
+  inSubmenu: RefObject<string | undefined>,
   ideMessenger: IIdeMessenger,
 ) {
   const items = async ({ query }: { query: string }) => {
@@ -205,7 +205,7 @@ export function getContextProviderDropdownOptions(
 }
 
 export function getSlashCommandDropdownOptions(
-  availableSlashCommandsRef: MutableRefObject<ComboBoxItem[]>,
+  availableSlashCommandsRef: RefObject<ComboBoxItem[]>,
   onClose: () => void,
   onOpen: () => void,
   ideMessenger: IIdeMessenger,

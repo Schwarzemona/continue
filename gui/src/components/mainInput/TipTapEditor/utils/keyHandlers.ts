@@ -7,7 +7,7 @@ import { handleVSCMetaKeyIssues } from "../../util/handleMetaKeyIssues";
 // Hook ではない（Hook を呼ばない）ため use 接頭辞を使わない
 export function getEditorEventHandlers(options: {
   editor: Editor | null;
-  editorFocusedRef: React.MutableRefObject<boolean | undefined>;
+  editorFocusedRef: React.RefObject<boolean | undefined>;
 }) {
   const { editor, editorFocusedRef } = options;
 

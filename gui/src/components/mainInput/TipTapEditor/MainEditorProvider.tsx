@@ -20,7 +20,7 @@ interface MainEditorContextType {
   /** Set the current input ID */
   setInputId: (id: string) => void;
   /** Reference to the execute content function */
-  onEnterRef: React.MutableRefObject<(modifiers: InputModifiers) => void>;
+  onEnterRef: React.RefObject<(modifiers: InputModifiers) => void>;
 }
 
 const initialState: MainEditorContextType = {

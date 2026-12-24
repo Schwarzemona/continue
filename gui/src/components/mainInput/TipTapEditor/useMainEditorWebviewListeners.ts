@@ -2,7 +2,7 @@
 import type { Editor } from "@tiptap/react";
 import type { InputModifiers } from "core";
 import { rifWithContentsToContextItem } from "core/commands/util";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { useWebviewListener } from "../../../hooks/useWebviewListener";
 import { useAppSelector } from "../../../redux/hooks";
 import { clearCodeToEdit } from "../../../redux/slices/editState";
@@ -56,11 +56,11 @@ export function useMainEditorWebviewListeners({
   editorFocusedRef,
 }: {
   editor: Editor | null;
-  onEnterRef: MutableRefObject<(modifiers: InputModifiers) => void>;
+  onEnterRef: RefObject<(modifiers: InputModifiers) => void>;
   dispatch: AppDispatch;
   historyLength: number;
   inputId: string;
-  editorFocusedRef: MutableRefObject<boolean | undefined>;
+  editorFocusedRef: RefObject<boolean | undefined>;
 }) {
   const activeContextProviders = useAppSelector(
     (state) => state.config.config.contextProviders,

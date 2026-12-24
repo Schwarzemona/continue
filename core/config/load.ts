@@ -120,7 +120,8 @@ const configMergeKeys = {
 function loadSerializedConfig(
   workspaceConfigs: ContinueRcJson[],
   ideSettings: IdeSettings,
-  ideType: IdeType,
+  // 呼び出し側が渡すが本関数では読まない（signature 互換のための意図的未使用）
+  _ideType: IdeType,
   overrideConfigJson: SerializedContinueConfig | undefined,
   ide: IDE,
 ): ConfigResult<SerializedContinueConfig> {
