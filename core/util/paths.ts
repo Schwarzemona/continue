@@ -51,9 +51,9 @@ export function getChromiumPath(): string {
 
 export function getContinueUtilsPath(): string {
   const utilsPath = path.join(getContinueGlobalPath(), ".utils");
-  if (!fs.existsSync(utilsPath)) {
-    fs.mkdirSync(utilsPath);
-  }
+  // recursive: true は既存ディレクトリで EEXIST を投げない。並列テスト実行時に
+  // 複数ワーカーが同時に mkdir しても競合しない（existsSync による TOCTOU を排除）。
+  fs.mkdirSync(utilsPath, { recursive: true });
   return utilsPath;
 }
 

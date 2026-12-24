@@ -125,6 +125,10 @@ dmypy.json
 
 **/node_modules
 **/out
+
+# Tool caches (eslint / prettier / tsc incremental)
+.eslintcache
+*.tsbuildinfo
 notes.txt
 cached_embeddings.pkl
 .ruff_cache
