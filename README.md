@@ -5,8 +5,8 @@
 
 ### ローカライズ
 
-- GUI・拡張機能ホスト・システムプロンプト・ツール説明・ドキュメントの日本語への完全ローカライズ。
-- VS Code拡張機能におけるインライン数式記号（$\to$）およびGFMテーブルのMarkdownレンダリングの修正。
+- GUI・システムプロンプト・ツール説明の日本語へのローカライズ。
+- インライン数式記号（$\to$）およびGFMテーブルのMarkdownレンダリングの修正。
 
 ### LLM・モデル対応
 
@@ -20,9 +20,9 @@
 
 ### ツール
 
-- git系ツールを追加（status / log / diff / show / branch / checkout / commit / pull / push）。引数はホワイトリスト化され安全に実行。
+- git系ツールを追加（status / log / diff / show / branch / checkout / commit / pull / push）。
 - ファイル操作ツールを追加（create_dir / move_file / remove_file / grep_file / count_lines / get_errors / read_file_tail / read_grep_file）。
-- 検索系ツールに`dirPath`によるスコープ指定を追加。
+- 検索系ツールに`dirPath`によるフォルダ指定を追加。
 - `run_terminal_command`をPowerShell 7使用に変更。タイムアウト設定の追加。
 - `run_terminal_command`の承認を簡素化：ツール設定に従う。
 - 索引作成および検索のための、タスク固有の埋め込みプレフィックス（例：「chunk」および「query」）のサポートを追加。
@@ -40,6 +40,7 @@
 - `viewHistory`コマンドで履歴サイドバーをトグル表示（幅のドラッグリサイズと状態の永続化に対応）。
 - セッションタブを1つの場合でもタブバーを表示。
 - 入力欄はプレーンテキストで貼り付けされるよう変更。
+- デフォルトでCtrl+エンターで送信し、エンターでは改行するよう設定。設定で切り替え可能。
 
 ## 必要要件
 

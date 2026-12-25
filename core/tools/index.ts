@@ -19,6 +19,7 @@ export const getBaseToolDefinitions = () => [
   toolDefinitions.globSearchTool,
   toolDefinitions.grepSearchTool,
   toolDefinitions.grepFileTool,
+  toolDefinitions.codebaseTool,
   toolDefinitions.countLinesTool,
   toolDefinitions.runTerminalCommandTool,
   toolDefinitions.getErrorsTool,
@@ -44,7 +45,7 @@ export const getConfigDependentToolDefinitions = async (
   ];
 
   if (params.enableExperimentalTools) {
-    tools.push(toolDefinitions.codebaseTool, toolDefinitions.searchWebTool);
+    tools.push(toolDefinitions.searchWebTool);
   }
 
   return tools;
