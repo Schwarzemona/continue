@@ -33,6 +33,17 @@ export class GUISelectors {
     );
   }
 
+  /**
+   * EditToolbar の "Back to <mode>" リンク。編集モード時のみ描画され、
+   * data-in-edit を含まない旧バンドルでも使える検知経路(fallback)。
+   * "Back to " は GUI 内で EditToolbar 専用の文言。
+   */
+  public static getEditToolbarBackLink(view: WebView) {
+    return view.findWebElement(
+      By.xpath("//*[starts-with(text(), 'Back to ')]"),
+    );
+  }
+
   public static getAllIframes(driver: WebDriver) {
     return driver.findElements(By.css("iframe"));
   }

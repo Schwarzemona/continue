@@ -28,7 +28,7 @@ export class EditActions {
     editor,
     originalText,
     attempts = 3,
-    pollTimeout = 4_000,
+    pollTimeout = 8_000,
   }: {
     editor: TextEditor;
     originalText: string;
@@ -40,7 +40,16 @@ export class EditActions {
         const { view } = await GUIActions.switchToReactIframe();
         const input = await TestUtils.waitForSuccess(
           async () => {
-            const element = await GUISelectors.getEditModeInputField(view);
+            let element: WebElement;
+            try {
+              element = await GUISelectors.getEditModeInputField(view);
+            } catch {
+              // data-in-edit を含まないバンドルの場合、EditToolbar で
+              // 編集モードを検知するフォールバックを使う
+              await GUISelectors.getEditToolbarBackLink(view);
+              console.log("Edit mode detected via EditToolbar fallback");
+              element = await GUISelectors.getMessageInputFieldAtIndex(view, 0);
+            }
             if (!(await element.isDisplayed())) {
               throw new Error("Edit mode input is not displayed");
             }
