@@ -100,7 +100,8 @@ describe("generateToolsSystemMessage", () => {
     expect(result).includes(closeTag(TOOL_INSTRUCTIONS_TAG));
 
     // Check for general section about available tools without requiring exact wording
-    const hasToolsAvailableSection = /tools are available to you/i.test(result);
+    const hasToolsAvailableSection =
+      result.includes("以下のツールが使用できます");
     expect(hasToolsAvailableSection).toBe(true);
   });
 
@@ -135,11 +136,11 @@ describe("generateToolsSystemMessage", () => {
     expect(result).includes(`TOOL_NAME: ${toolName}`);
     expect(result).includes("TOOL_DESCRIPTION:");
     expect(result).includes(toolDesc);
-    expect(result).includes("TOOL_ARG: param1 (string, required)");
+    expect(result).includes("TOOL_ARG: param1 (string, 必須)");
     expect(result).includes(paramDesc);
 
     // Check for dynamic tool section without exact text matching
-    const hasDynamicToolsSection = /additional tool definitions/i.test(result);
+    const hasDynamicToolsSection = result.includes("追加のツール定義");
     expect(hasDynamicToolsSection).toBe(true);
   });
 
@@ -187,10 +188,11 @@ describe("generateToolsSystemMessage", () => {
     expect(result).includes("TOOL_NAME: tool_without_description");
 
     // Verify structure without exact text matching
-    const hasAvailableToolsSection = /tools are available to you/i.test(result);
+    const hasAvailableToolsSection =
+      result.includes("以下のツールが使用できます");
     expect(hasAvailableToolsSection).toBe(true);
 
-    const hasDynamicToolsSection = /additional tool definitions/i.test(result);
+    const hasDynamicToolsSection = result.includes("追加のツール定義");
     expect(hasDynamicToolsSection).toBe(true);
 
     // Dynamic definitions should not duplicate tools that already have predefined messages.
@@ -223,8 +225,8 @@ describe("generateToolsSystemMessage", () => {
     expect(result).includes("```tool");
 
     // Check for example format structure
-    const hasExampleDefinition = /example.*tool definition/i.test(result);
-    const hasExampleCall = /called like this/i.test(result);
+    const hasExampleDefinition = /たとえば.*ツール定義/.test(result);
+    const hasExampleCall = result.includes("次のように呼び出せます");
 
     expect(hasExampleDefinition).toBe(true);
     expect(hasExampleCall).toBe(true);

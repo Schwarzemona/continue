@@ -25,7 +25,7 @@ export const generateToolsSystemMessage = (
   instructions.push(framework.systemMessagePrefix);
 
   if (withPredefinedMessage.length > 0) {
-    instructions.push(`\nThe following tools are available to you:`);
+    instructions.push(`\n以下のツールが使用できます:`);
     for (const tool of withPredefinedMessage) {
       // filter で systemMessageDescription の non-null は型へ残らないため、
       // ローカル参照でガードする。
@@ -44,7 +44,7 @@ export const generateToolsSystemMessage = (
 
   if (withDynamicMessage.length > 0) {
     instructions.push(
-      `\nAlso, these additional tool definitions show other tools you can call with the same syntax:`,
+      `\nまた、以下の追加のツール定義は、同じ構文で呼び出せる他のツールを示しています:`,
     );
 
     for (const tool of withDynamicMessage) {
@@ -59,9 +59,9 @@ export const generateToolsSystemMessage = (
       }
     }
 
-    instructions.push(`\nFor example, this tool definition:\n`);
+    instructions.push(`\nたとえば、このツール定義:\n`);
     instructions.push(framework.exampleDynamicToolDefinition);
-    instructions.push("\nCan be called like this:\n");
+    instructions.push("\nこれは次のように呼び出せます:\n");
     instructions.push(framework.exampleDynamicToolCall);
   }
 

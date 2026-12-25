@@ -41,7 +41,7 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
         tool.function.parameters.properties as object,
       )) {
         const isRequired = tool.function.parameters.required?.includes(key);
-        const requiredText = isRequired ? "required" : "optional";
+        const requiredText = isRequired ? "必須" : "任意";
 
         let argType = "string";
         if ("type" in value) {
@@ -64,28 +64,28 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
     return toolDefinition.trim();
   }
 
-  systemMessagePrefix = `You have access to tools. To call a tool, you MUST respond with EXACTLY the tool code block format shown below.
+  systemMessagePrefix = `あなたにはツールが使用できます。ツールを呼び出すには、以下に示すツールコードブロックの形式と完全に一致する形で応答してください。
 
-CRITICAL: Follow the exact syntax. Do not use XML tags, JSON objects, or any other format for tool calls.`;
+重要: 正確な構文に従ってください。XML タグ、JSON オブジェクト、その他の形式でのツール呼び出しは使用しないでください。`;
 
-  systemMessageSuffix = `RULES FOR TOOL USE:
-1. To call a tool, output a tool code block using EXACTLY the format shown above.
-2. Always start the code block on a new line.
-3. You can only call ONE tool at a time.
-4. The tool code block MUST be the last thing in your response. Stop immediately after the closing fence.
-5. Do NOT wrap tool calls in XML tags like <tool_call> or <function=...>.
-6. Do NOT use JSON format for tool calls.
-7. Do NOT invent tools that are not listed above.
-8. If the user's request can be addressed with a listed tool, use it rather than guessing.
-9. Do not perform actions with hypothetical files. Use tools to find relevant files.`;
+  systemMessageSuffix = `ツール使用の規則:
+1. ツールを呼び出すには、上で示した形式と完全に一致するツールコードブロックを出力してください。
+2. コードブロックは必ず新しい行から開始してください。
+3. 一度に呼び出せるツールは 1 つだけです。
+4. ツールコードブロックは応答の末尾に置いてください。閉じフェンスの直後で停止してください。
+5. <tool_call> や <function=...> のような XML タグでツール呼び出しを囲まないでください。
+6. ツール呼び出しに JSON 形式を使用しないでください。
+7. 上に記載されていないツールを勝手に作らないでください。
+8. 記載されたツールでユーザーの要求に応えられる場合は、推測で済ませるのではなくそのツールを使用してください。
+9. 存在するかどうかわからないファイルに対する操作を行わないでください。関連するファイルを見つけるためにツールを使用してください。`;
 
   exampleDynamicToolDefinition = `
 \`\`\`tool_definition
 TOOL_NAME: example_tool
-TOOL_ARG: arg_1 (string, required)
-Description of the first argument
+TOOL_ARG: arg_1 (string, 必須)
+最初の引数の説明
 END_ARG
-TOOL_ARG: arg_2 (number, optional)
+TOOL_ARG: arg_2 (number, 任意)
 END_ARG
 \`\`\``.trim();
 
@@ -93,8 +93,8 @@ END_ARG
 \`\`\`tool
 TOOL_NAME: example_tool
 BEGIN_ARG: arg_1
-The value
-of arg 1
+引数1の
+値
 END_ARG
 BEGIN_ARG: arg_2
 3
