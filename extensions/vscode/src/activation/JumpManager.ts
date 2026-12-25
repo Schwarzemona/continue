@@ -303,8 +303,14 @@ export class JumpManager {
     }
 
     // Apply the decoration.
+    // _jumpDecoration は mutable なフィールドのため、local const で非 null を確定させる。
+    const jumpDecoration = this._jumpDecoration;
+    if (!jumpDecoration) {
+      console.error("Jump decoration could not be created");
+      return;
+    }
     const lastIndexOfLine = editor.document.lineAt(lineToRenderOn).text.length;
-    editor.setDecorations(this._jumpDecoration!, [
+    editor.setDecorations(jumpDecoration, [
       new vscode.Range(
         lineToRenderOn,
         lastIndexOfLine,

@@ -342,16 +342,16 @@ export async function showSuggestion(
             const content = editor.document.getText(suggestionRange);
 
             const uriString = editor.document.uri.toString();
-            if (editorToSuggestions.has(uriString)) {
-              const suggestions = editorToSuggestions.get(uriString)!;
-              suggestions.push({
+            const existingSuggestions = editorToSuggestions.get(uriString);
+            if (existingSuggestions) {
+              existingSuggestions.push({
                 oldRange: range,
                 newRange: suggestionRange,
                 newSelected: true,
                 newContent: content,
               });
-              editorToSuggestions.set(uriString, suggestions);
-              currentSuggestion.set(uriString, suggestions.length - 1);
+              editorToSuggestions.set(uriString, existingSuggestions);
+              currentSuggestion.set(uriString, existingSuggestions.length - 1);
             } else {
               editorToSuggestions.set(uriString, [
                 {

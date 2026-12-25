@@ -112,9 +112,13 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
       const chunkIndexMap = new Map<Chunk, number>();
       chunks.forEach((chunk, idx) => chunkIndexMap.set(chunk, idx));
 
-      results?.sort(
-        (a, b) => scores[chunkIndexMap.get(b)!] - scores[chunkIndexMap.get(a)!],
-      );
+      // chunkIndexMap.get の undefined を `!` で隠さない。未登録の chunk は
+      // 最下位 (-Infinity) として並べ替える。
+      const scoreOf = (chunk: Chunk): number => {
+        const idx = chunkIndexMap.get(chunk);
+        return idx === undefined ? Number.NEGATIVE_INFINITY : scores[idx];
+      };
+      results?.sort((a, b) => scoreOf(b) - scoreOf(a));
       results = results.slice(0, this.options.nFinal);
       return results;
     } catch (e) {

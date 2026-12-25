@@ -992,7 +992,11 @@ export abstract class BaseLLM implements ILLM {
     signal: AbortSignal,
     onCitations: (c: string[]) => void,
   ): AsyncGenerator<ChatMessage> {
-    const stream = this.openaiAdapter!.chatCompletionStream(
+    const adapter = this.openaiAdapter;
+    if (!adapter) {
+      throw new Error("OpenAI adapter is not available for this provider");
+    }
+    const stream = adapter.chatCompletionStream(
       { ...body, stream: true },
       signal,
     );
@@ -1017,7 +1021,11 @@ export abstract class BaseLLM implements ILLM {
     body: ChatCompletionCreateParams,
     signal: AbortSignal,
   ): AsyncGenerator<ChatMessage> {
-    const response = await this.openaiAdapter!.chatCompletionNonStream(
+    const adapter = this.openaiAdapter;
+    if (!adapter) {
+      throw new Error("OpenAI adapter is not available for this provider");
+    }
+    const response = await adapter.chatCompletionNonStream(
       { ...body, stream: false },
       signal,
     );
@@ -1449,7 +1457,10 @@ export abstract class BaseLLM implements ILLM {
         ...otherData,
       };
       if (history.length > 0 && history[0].role === "system") {
-        data.system_message = history.shift()!.content;
+        const systemMessage = history.shift();
+        if (systemMessage) {
+          data.system_message = systemMessage.content;
+        }
       }
 
       const compiledTemplate = Handlebars.compile(template);

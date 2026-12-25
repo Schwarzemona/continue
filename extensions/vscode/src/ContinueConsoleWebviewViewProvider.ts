@@ -127,10 +127,13 @@ export class ContinueConsoleWebviewViewProvider
         MAX_INTERACTIONS
     ) {
       const toRemove = this._completedInteractions.shift();
+      if (!toRemove) {
+        break;
+      }
       void this._webview?.postMessage({
         type: "remove",
         uuid: this._currentUuid,
-        interactionId: toRemove![0].interactionId,
+        interactionId: toRemove[0].interactionId,
       });
     }
   }

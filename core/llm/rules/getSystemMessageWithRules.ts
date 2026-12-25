@@ -181,12 +181,15 @@ const checkGlobsAndRegex = ({
 
   // Now check for pattern matches in file contents if regex are specified
   if (rule.regex) {
+    // rule.regex はオブジェクトのプロパティのため、クロージャ内では narrow が
+    // 保持されない。local const で非 null を確定させる。
+    const ruleRegex = rule.regex;
     // Check if any of the matching files also match the content regex
     return matchingFiles.some((filePath) => {
       const content = fileContents[filePath];
       // If we don't have the content, we can't check regex
       if (!content) return false;
-      return contentMatchesRegex(content, rule.regex!);
+      return contentMatchesRegex(content, ruleRegex);
     });
   }
 
@@ -287,9 +290,10 @@ export const getApplicableRules = (
     : [];
 
   // Extract file paths from context items
-  const filePathsFromContextItems = contextItems
-    .filter((item) => item.uri?.type === "file" && item.uri?.value)
-    .map((item) => item.uri!.value);
+  // filter の述語では uri の non-null が型へ残らないため、flatMap で絞り込む。
+  const filePathsFromContextItems = contextItems.flatMap((item) =>
+    item.uri?.type === "file" && item.uri?.value ? [item.uri.value] : [],
+  );
 
   // Combine file paths from both sources
   const allFilePaths = [...filePathsFromMessage, ...filePathsFromContextItems];

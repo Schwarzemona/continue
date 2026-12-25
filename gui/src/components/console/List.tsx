@@ -36,19 +36,25 @@ export default function List({ llmLog, onClickInteraction }: ListProps) {
       ref={topRef}
       className="group m-0 w-[150px] flex-none list-none overflow-auto border-0 border-r-2 border-solid border-(--vscode-panel-border) p-0"
     >
-      {llmLog.order.map((id) => (
-        <ListItem
-          key={id}
-          interactionId={id}
-          interaction={llmLog.interactions.get(id)!}
-          onClickInteraction={(interactionId) => {
-            topRef.current?.focus();
-            setSelectedId(interactionId);
-            onClickInteraction(interactionId);
-          }}
-          selected={id == selectedId}
-        ></ListItem>
-      ))}
+      {llmLog.order.map((id) => {
+        const interaction = llmLog.interactions.get(id);
+        if (!interaction) {
+          return null;
+        }
+        return (
+          <ListItem
+            key={id}
+            interactionId={id}
+            interaction={interaction}
+            onClickInteraction={(interactionId) => {
+              topRef.current?.focus();
+              setSelectedId(interactionId);
+              onClickInteraction(interactionId);
+            }}
+            selected={id == selectedId}
+          ></ListItem>
+        );
+      })}
     </ul>
   );
 }

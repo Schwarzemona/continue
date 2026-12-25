@@ -33,7 +33,8 @@ export function getContextItemsFromHistory(
         content?.attrs?.item?.uri?.value &&
         content.attrs.item.uri?.type === "file",
     )
-    .map((content) => content.attrs!.item!);
+    .map((content) => content.attrs?.item)
+    .filter((item): item is NonNullable<typeof item> => !!item);
 
   return [...pastNormalContextItems, ...pastToolbarContextItems];
 }
@@ -86,9 +87,9 @@ export const updateFileSymbolsFromHistory = createAsyncThunk<
     const contextItems = getContextItemsFromHistory(state.session.history);
 
     const uniqueUris = new Set(
-      contextItems
-        .filter((item) => item?.uri?.type === "file" && item?.uri?.value)
-        .map((item) => item.uri!.value),
+      contextItems.flatMap((item) =>
+        item?.uri?.type === "file" && item?.uri?.value ? [item.uri.value] : [],
+      ),
     );
 
     // Remove if already in symbols

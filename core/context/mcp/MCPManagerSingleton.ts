@@ -41,13 +41,13 @@ export class MCPManagerSingleton {
   }
 
   createConnection(id: string, options: InternalMcpOptions): MCPConnection {
-    if (this.connections.has(id)) {
-      return this.connections.get(id)!;
-    } else {
-      const connection = new MCPConnection(options);
-      this.connections.set(id, connection);
-      return connection;
+    const existing = this.connections.get(id);
+    if (existing) {
+      return existing;
     }
+    const connection = new MCPConnection(options);
+    this.connections.set(id, connection);
+    return connection;
   }
 
   getConnection(id: string) {
@@ -194,7 +194,13 @@ export class MCPManagerSingleton {
   }
 
   setStatus(serverId: string, status: MCPServerStatus["status"]) {
-    this.connections.get(serverId)!.status = status;
+    // 存在しない serverId への状態更新は実行時 TypeError ではなく無視として扱う。
+    const connection = this.connections.get(serverId);
+    if (!connection) {
+      console.error(`Cannot set MCP status: connection ${serverId} not found`);
+      return;
+    }
+    connection.status = status;
   }
 
   async getPrompt(

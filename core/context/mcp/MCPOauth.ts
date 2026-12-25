@@ -213,14 +213,17 @@ class MCPConnectionOauthProvider implements OAuthClientProvider {
     if (!this.ide.getExternalUri || this._redirectUrl.includes("localhost")) {
       serverInstance ??= createServerForOAuth();
       if (!serverInstance.listening) {
+        // serverInstance は module レベルの mutable 変数のため、Promise executor の
+        // クロージャ内では narrow が保持されない。local const で非 null を確定させる。
+        const server = serverInstance;
         await new Promise<void>((resolve, reject) => {
-          serverInstance!.listen(PORT, () => {
+          server.listen(PORT, () => {
             console.debug(
               `Server started for MCP Oauth process at http://localhost:${PORT}/`,
             );
             resolve();
           });
-          serverInstance!.on("error", reject);
+          server.on("error", reject);
         });
       }
     }
@@ -310,8 +313,11 @@ async function handleMCPOauthCode(authorizationCode: string, state?: string) {
 
     // Close the server before processing auth
     if (serverInstance) {
+      // module レベルの mutable 変数はクロージャ内で narrow が保持されないため、
+      // local const で非 null を確定させる。
+      const server = serverInstance;
       await new Promise<void>((resolve) => {
-        serverInstance!.close(() => {
+        server.close(() => {
           console.debug("Server for MCP Oauth process was closed");
           serverInstance = null;
           resolve();

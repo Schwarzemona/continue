@@ -103,7 +103,10 @@ function mergeSnippetsByRange(
   const merged: Required<AutocompleteSnippetDeprecated>[] = [];
 
   while (sorted.length > 0) {
-    const next = sorted.shift()!;
+    const next = sorted.shift();
+    if (next === undefined) {
+      break;
+    }
     const last = merged[merged.length - 1];
     if (merged.length > 0 && last.range.end.line >= next.range.start.line) {
       // Merge with previous snippet

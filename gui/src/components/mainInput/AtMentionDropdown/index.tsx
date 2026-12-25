@@ -538,11 +538,15 @@ const AtMentionDropdown = (props: AtMentionDropdownProps) => {
             className="m-0"
             disabled={!queryInputRef.current}
             onClick={() => {
+              const input = queryInputRef.current;
+              if (!input) {
+                return;
+              }
               props.command({
                 ...querySubmenuItem,
                 itemType: querySubmenuItem.type,
-                query: queryInputRef.current!.value,
-                label: `${querySubmenuItem.label}: ${queryInputRef.current!.value}`,
+                query: input.value,
+                label: `${querySubmenuItem.label}: ${input.value}`,
               });
             }}
           >

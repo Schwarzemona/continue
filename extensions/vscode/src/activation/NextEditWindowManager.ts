@@ -458,8 +458,11 @@ export class NextEditWindowManager {
     }
 
     if (this.currentDecoration) {
+      // visibleTextEditors の forEach クロージャ内では this プロパティの
+      // narrow が保持されないため、local const で非 null を確定させる。
+      const decoration = this.currentDecoration;
       vscode.window.visibleTextEditors.forEach((editor) => {
-        editor.setDecorations(this.currentDecoration!, []);
+        editor.setDecorations(decoration, []);
       });
 
       // If we know which editor had the decoration, clear it specifically.
@@ -943,15 +946,21 @@ export class NextEditWindowManager {
     oldDiffChars.forEach((diff) => {
       // TODO: This check if technically redundant.
       if (diff.type === "old") {
+        // DiffChar の old 位置フィールドは optional。欠落した char は描画しない。
+        const oldLineIndex = diff.oldLineIndex;
+        const oldCharIndexInLine = diff.oldCharIndexInLine;
+        if (oldLineIndex === undefined || oldCharIndexInLine === undefined) {
+          return;
+        }
         charsToDelete.push({
           range: new vscode.Range(
             new vscode.Position(
-              this.editableRegionStartLine + diff.oldLineIndex!,
-              diff.oldCharIndexInLine!,
+              this.editableRegionStartLine + oldLineIndex,
+              oldCharIndexInLine,
             ),
             new vscode.Position(
-              this.editableRegionStartLine + diff.oldLineIndex!,
-              diff.oldCharIndexInLine! + diff.char.length,
+              this.editableRegionStartLine + oldLineIndex,
+              oldCharIndexInLine + diff.char.length,
             ),
           ),
         });

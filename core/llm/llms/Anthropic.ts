@@ -328,10 +328,14 @@ class Anthropic extends BaseLLM {
           // Capture initial usage information
           const startEvent = rawEvent as RawMessageStartEvent;
           usage.promptTokens = startEvent.message.usage.input_tokens;
-          usage.promptTokensDetails!.cachedTokens =
-            startEvent.message.usage.cache_read_input_tokens ?? undefined;
-          usage.promptTokensDetails!.cacheWriteTokens =
-            startEvent.message.usage.cache_creation_input_tokens ?? undefined;
+          // usage は初期化済みだが Usage 型では promptTokensDetails が optional。
+          // 参照をまとめて代入し、非 null アサーションを省く。
+          usage.promptTokensDetails = {
+            cachedTokens:
+              startEvent.message.usage.cache_read_input_tokens ?? undefined,
+            cacheWriteTokens:
+              startEvent.message.usage.cache_creation_input_tokens ?? undefined,
+          };
           break;
         }
         case "message_delta": {

@@ -174,14 +174,17 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
   }
 
   const handleDelete = () => {
-    if (!rule.sourceFile) {
+    // rule 参照は async クロージャ内で narrow が保持されないため、
+    // local const で非 null を確定させる。
+    const sourceFile = rule.sourceFile;
+    if (!sourceFile) {
       return;
     }
 
     const deleteRuleFile = async () => {
       try {
         await ideMessenger.request("config/deleteRule", {
-          filepath: rule.sourceFile!,
+          filepath: sourceFile,
         });
       } catch (error) {
         console.error("Failed to delete rule file:", error);

@@ -656,7 +656,9 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
       if (op.type === "removed") {
         // Replace the placeholder line with the original content
-        lines[lineNum] = op.line!;
+        if (op.line !== undefined) {
+          lines[lineNum] = op.line;
+        }
       } else if (op.type === "added") {
         // Delete the added lines
         const startLine = op.range.start.line;

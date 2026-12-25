@@ -64,9 +64,12 @@ async function collapseChildren(
     (await countTokensAsync(code.trim())) > maxChunkSize &&
     collapsedChildren.length > 0
   ) {
-    removedChild = true;
     // Remove children starting at the end - TODO: Add multiple chunks so no children are missing
-    const childCode = collapsedChildren.pop()!;
+    const childCode = collapsedChildren.pop();
+    if (childCode === undefined) {
+      break;
+    }
+    removedChild = true;
     const index = code.lastIndexOf(childCode);
     if (index > 0) {
       code = code.slice(0, index) + code.slice(index + childCode.length);

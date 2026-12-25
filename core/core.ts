@@ -13,6 +13,7 @@ import { addModel, deleteModel } from "./config/util";
 import { DevDataSqliteDb } from "./data/devdataSqlite";
 import { CodebaseIndexer } from "./indexing/CodebaseIndexer";
 import DocsService from "./indexing/docs/DocsService";
+import { DEFAULT_MAX_TOKENS } from "./llm/constants";
 import { countTokens } from "./llm/countTokens";
 import { fetchModels } from "./llm/fetchModels";
 import { EditAggregator } from "./nextEdit/context/aggregateEdits";
@@ -1199,7 +1200,11 @@ export class Core {
 
     const tokens = countTokens(item.content, llm.model);
 
-    if (tokens > llm.contextLength - llm.completionOptions.maxTokens!) {
+    if (
+      tokens >
+      llm.contextLength -
+        (llm.completionOptions.maxTokens ?? DEFAULT_MAX_TOKENS)
+    ) {
       return true;
     }
 

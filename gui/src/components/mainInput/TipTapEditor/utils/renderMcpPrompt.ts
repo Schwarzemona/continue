@@ -14,8 +14,13 @@ export async function renderMcpPrompt(
       args[arg.name] = "";
     });
   }
+  if (!command.mcpServerName) {
+    throw new Error(
+      `MCP prompt ${command.name} does not have a server name configured`,
+    );
+  }
   const response = await ideMessenger.request("mcp/getPrompt", {
-    serverName: command.mcpServerName!,
+    serverName: command.mcpServerName,
     promptName: command.name,
     args: args,
   });

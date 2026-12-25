@@ -237,7 +237,11 @@ function extractToolSequence(messages: ChatMessage[]): ChatMessage[] {
       messages.length > 0 &&
       messages[messages.length - 1].role === "tool"
     ) {
-      toolSequence.unshift(messages.pop()!);
+      const toolMsg = messages.pop();
+      if (toolMsg === undefined) {
+        break;
+      }
+      toolSequence.unshift(toolMsg);
     }
 
     // Get the assistant message with tool calls
@@ -265,7 +269,11 @@ function extractToolSequence(messages: ChatMessage[]): ChatMessage[] {
       (messages[messages.length - 1].role === "thinking" ||
         messages[messages.length - 1].role === "assistant")
     ) {
-      toolSequence.unshift(messages.pop()!);
+      const priorMsg = messages.pop();
+      if (priorMsg === undefined) {
+        break;
+      }
+      toolSequence.unshift(priorMsg);
     }
   } else {
     // Single user message
@@ -515,14 +523,20 @@ function compileChatMessages({
   });
 
   while (historyWithTokens.length > 0 && currentTotal > inputTokensAvailable) {
-    const message = historyWithTokens.shift()!;
+    const message = historyWithTokens.shift();
+    if (message === undefined) {
+      break;
+    }
     currentTotal -= message.tokens;
     didPrune = true;
 
     // At this point make sure no latent tool response without corresponding call
     while (historyWithTokens[0]?.role === "tool") {
       // 外側の `message`（最初に除去する履歴メッセージ）と区別する。
-      const toolMessage = historyWithTokens.shift()!;
+      const toolMessage = historyWithTokens.shift();
+      if (toolMessage === undefined) {
+        break;
+      }
       currentTotal -= toolMessage.tokens;
     }
   }

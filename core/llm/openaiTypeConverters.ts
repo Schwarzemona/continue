@@ -166,9 +166,11 @@ export function toChatMessage(
 
     // Add tool calls if present
     if (message.toolCalls) {
+      // name / arguments と同じ定型で、id / type の欠落も既定値で埋める。
+      // `!` は型だけ通し、欠落時に OpenAI 不正リクエストを生む。
       msg.tool_calls = message.toolCalls.map((toolCall) => ({
-        id: toolCall.id!,
-        type: toolCall.type!,
+        id: toolCall.id ?? "",
+        type: toolCall.type ?? "function",
         function: {
           name: toolCall.function?.name ?? "",
           arguments: toolCall.function?.arguments || "{}",

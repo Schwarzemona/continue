@@ -150,7 +150,10 @@ function nonNullifyConfigYaml(
     mcpServers: unrolledAssistant.mcpServers?.filter((k) => !!k),
     models: unrolledAssistant.models?.filter((k) => !!k),
     prompts: unrolledAssistant.prompts?.filter((k) => !!k),
-    rules: unrolledAssistant.rules?.filter((k) => !!k).map((k) => k!),
+    // 暗黙の型述語は要素の truthiness を narrow しないため、明示する。
+    rules: unrolledAssistant.rules?.filter(
+      (k): k is NonNullable<typeof k> => !!k,
+    ),
   };
 }
 

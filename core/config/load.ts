@@ -125,8 +125,12 @@ function loadSerializedConfig(
   overrideConfigJson: SerializedContinueConfig | undefined,
   ide: IDE,
 ): ConfigResult<SerializedContinueConfig> {
-  let config: SerializedContinueConfig = overrideConfigJson!;
-  if (!config) {
+  // 宣言型を non-undefined に保つ。try/catch 経由の代入は TS の narrow に反映
+  // されないため、代入を if/else の分岐内へ閉じて非 null を確定させる。
+  let config: SerializedContinueConfig;
+  if (overrideConfigJson) {
+    config = overrideConfigJson;
+  } else {
     try {
       config = resolveSerializedConfig(getConfigJsonPath());
     } catch (e) {

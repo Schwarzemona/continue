@@ -19,7 +19,10 @@ function templateFactory(
     }
 
     if (msgs.length > 0 && msgs[0].role === "system") {
-      prompt += systemMessage(msgs.shift()!);
+      const systemMsg = msgs.shift();
+      if (systemMsg) {
+        prompt += systemMessage(systemMsg);
+      }
     } else if (emptySystemMessage) {
       prompt += emptySystemMessage;
     }

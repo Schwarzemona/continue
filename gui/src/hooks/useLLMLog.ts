@@ -275,9 +275,9 @@ export function appendItemsToLLMLog(
   }
 
   // Copy over unchanged interactions
-  for (const interactionId of oldInteractions.keys()) {
+  for (const [interactionId, interaction] of oldInteractions) {
     if (!newInteractions.has(interactionId)) {
-      newInteractions.set(interactionId, oldInteractions.get(interactionId)!);
+      newInteractions.set(interactionId, interaction);
     }
   }
 

@@ -44,7 +44,11 @@ export async function* streamDiff(
     } else {
       // Insert all deleted lines before match
       for (let i = 0; i < matchIndex; i++) {
-        yield { type: "old", line: oldLinesCopy.shift()! };
+        const deletedLine = oldLinesCopy.shift();
+        if (deletedLine === undefined) {
+          break;
+        }
+        yield { type: "old", line: deletedLine };
       }
       type = isPerfectMatch ? "same" : "old";
     }
@@ -54,14 +58,22 @@ export async function* streamDiff(
         yield { type, line: newLine };
         break;
 
-      case "same":
-        yield { type, line: oldLinesCopy.shift()! };
+      case "same": {
+        const sameLine = oldLinesCopy.shift();
+        if (sameLine !== undefined) {
+          yield { type, line: sameLine };
+        }
         break;
+      }
 
-      case "old":
-        yield { type, line: oldLinesCopy.shift()! };
+      case "old": {
+        const oldLine = oldLinesCopy.shift();
+        if (oldLine !== undefined) {
+          yield { type, line: oldLine };
+        }
         yield { type: "new", line: newLine };
         break;
+      }
 
       default:
         console.error(`Error streaming diff, unrecognized diff type: ${type}`);

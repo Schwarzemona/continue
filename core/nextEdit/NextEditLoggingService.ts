@@ -89,8 +89,8 @@ export class NextEditLoggingService {
       clearTimeout(this._logRejectionTimeouts.get(completionId));
       this._logRejectionTimeouts.delete(completionId);
     }
-    if (this._outcomes.has(completionId)) {
-      const outcome = this._outcomes.get(completionId)!;
+    const outcome = this._outcomes.get(completionId);
+    if (outcome) {
       outcome.accepted = true;
       outcome.aborted = false;
       this._outcomes.delete(completionId);
@@ -106,8 +106,8 @@ export class NextEditLoggingService {
       this._logRejectionTimeouts.delete(completionId);
     }
 
-    if (this._outcomes.has(completionId)) {
-      const outcome = this._outcomes.get(completionId)!;
+    const outcome = this._outcomes.get(completionId);
+    if (outcome) {
       outcome.accepted = false;
       outcome.aborted = false;
       this._outcomes.delete(completionId);
@@ -186,8 +186,8 @@ export class NextEditLoggingService {
 
     // The outcome is only tracked once displayed to the user,
     // so cancelled requests that never reached the user are skipped here.
-    if (this._outcomes.has(completionId)) {
-      const outcome = this._outcomes.get(completionId)!;
+    const outcome = this._outcomes.get(completionId);
+    if (outcome) {
       outcome.aborted = true;
       this._outcomes.delete(completionId);
     }

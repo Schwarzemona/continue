@@ -10,7 +10,10 @@ export function findInAst(
   const stack = [node];
   while (stack.length > 0) {
     // 引数 `node` を shadow しないよう、走査中は current と呼ぶ。
-    const current = stack.pop()!;
+    const current = stack.pop();
+    if (current === undefined) {
+      break;
+    }
     if (criterion(current)) {
       return current;
     }

@@ -119,7 +119,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
 
     const remoteMatches = RegExp(
       `\\[${branchRemote}/(?<remote_branch>[^\\]]+)\\]`,
-    ).exec(currentBranchInfo!);
+    ).exec(currentBranchInfo ?? "");
 
     console.dir({ remoteMatches });
 
@@ -155,9 +155,12 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
     const result = [] as Array<ContextItem>;
 
     try {
+      if (!project) {
+        throw new Error("GitLab のプロジェクトを特定できませんでした");
+      }
       const mergeRequests = await api
         .get<Array<GitLabMergeRequest>>(
-          `/projects/${encodeURIComponent(project!)}/merge_requests`,
+          `/projects/${encodeURIComponent(project)}/merge_requests`,
           {
             params: {
               source_branch: branch,

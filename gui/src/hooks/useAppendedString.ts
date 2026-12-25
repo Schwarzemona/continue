@@ -23,7 +23,10 @@ export function useAppendedString(
     processingRef.current = true;
     setUpdateQueue((currentQueue) => {
       while (currentQueue.length > 0) {
-        const nextString = currentQueue.shift()!;
+        const nextString = currentQueue.shift();
+        if (nextString === undefined) {
+          break;
+        }
         if (!nextString.startsWith(lastStringRef.current)) {
           // Invalid
           continue;

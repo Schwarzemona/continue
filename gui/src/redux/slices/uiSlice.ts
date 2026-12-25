@@ -136,7 +136,13 @@ export const uiSlice = createSlice({
     },
     // Rules
     addRule: (state, action: PayloadAction<RuleWithSource>) => {
-      state.ruleSettings[action.payload.name!] = DEFAULT_RULE_SETTING;
+      // RuleWithSource.name は optional。未名称の rule には設定を保持できないため
+      // 変更なしで終える。
+      const ruleName = action.payload.name;
+      if (!ruleName) {
+        return;
+      }
+      state.ruleSettings[ruleName] = DEFAULT_RULE_SETTING;
     },
     toggleRuleSetting: (state, action: PayloadAction<string>) => {
       const setting = state.ruleSettings[action.payload];

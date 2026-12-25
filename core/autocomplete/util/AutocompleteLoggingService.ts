@@ -34,8 +34,8 @@ export class AutocompleteLoggingService {
       this._logRejectionTimeouts.delete(completionId);
     }
 
-    if (this._outcomes.has(completionId)) {
-      const outcome = this._outcomes.get(completionId)!;
+    const outcome = this._outcomes.get(completionId);
+    if (outcome) {
       outcome.accepted = true;
       this._outcomes.delete(completionId);
       return outcome;

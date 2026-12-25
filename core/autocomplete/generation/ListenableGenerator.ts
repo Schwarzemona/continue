@@ -61,13 +61,18 @@ export class ListenableGenerator<T> {
         yield this._buffer[i++];
       }
       while (!this._isEnded) {
-        let resolve: (value: T | null) => void;
+        // Promise executor は同期的に実行されるため resolve は必ず代入されるが、
+        // TS は executor 内での代入を追跡しない。undefined を含む宣言とガードで
+        // 非 null アサーションなしに型を満たす。
+        let resolve: ((value: T | null) => void) | undefined;
         const promise = new Promise<T | null>((res) => {
           resolve = res;
-          this._listeners.add(resolve!);
+          this._listeners.add(res);
         });
         await promise;
-        this._listeners.delete(resolve!);
+        if (resolve) {
+          this._listeners.delete(resolve);
+        }
 
         // Possible timing caused something to slip in between
         // timers so we iterate over the buffer

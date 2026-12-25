@@ -29,6 +29,10 @@ export default defineConfig(
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
+      // 非 null アサーション (`!`) は型システムへの手動断言であり、null 可能性を型へ
+      // 反映させない。recommended プリセットは本ルールを有効化しない（v8.77 実測:
+      // `--print-config` に未収録）ため、ルール単位で明示する。
+      "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/prefer-optional-chain": "error",
       "@typescript-eslint/prefer-nullish-coalescing": [
         "error",
@@ -107,6 +111,10 @@ export default defineConfig(
       // テストは vi.fn() などの mock メソッドを expect に渡して呼び出しを検証する。
       // この参照は this 束縛の実行時危険を伴わないため、unbound-method は off にする。
       "@typescript-eslint/unbound-method": "off",
+      // テストは mock 結果や Map.get の返り値が非 null であることを前提にアサートする。
+      // ガードで包むとアサートの意図が薄れ、失敗理由が分かりにくくなるため `!` を許容する
+      // （no-explicit-any と同じ方針）。
+      "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
   {

@@ -244,7 +244,10 @@ export class SelectionChangeManager {
       // Process remaining queued events sequentially.
       // NOTE: Depending on if we want an event bus or not, skip this.
       while (this.eventQueue.length > 0) {
-        const nextEvent = this.eventQueue.shift()!;
+        const nextEvent = this.eventQueue.shift();
+        if (nextEvent === undefined) {
+          break;
+        }
         await this.processEventWithTimeout(nextEvent);
       }
     } catch (err) {

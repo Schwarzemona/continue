@@ -108,7 +108,7 @@ export function renderPrompt({
   prompt: string;
   prefix: string;
   suffix: string;
-  completionOptions: Partial<CompletionOptions> | undefined;
+  completionOptions: Partial<CompletionOptions>;
 } {
   const {
     prefix,
@@ -222,7 +222,7 @@ export function renderPromptWithTokenLimit({
   prompt: string;
   prefix: string;
   suffix: string;
-  completionOptions: Partial<CompletionOptions> | undefined;
+  completionOptions: Partial<CompletionOptions>;
 } {
   const {
     prefix: initialPrefix,

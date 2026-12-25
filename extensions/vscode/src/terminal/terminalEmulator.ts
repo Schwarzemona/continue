@@ -122,7 +122,11 @@ export class CapturedTerminal {
           while (this.commandQueue.length > 0) {
             // 外側の引数 `command` と Promise の `resolve` を shadow しないため、
             // queued と接頭辞を付ける。
-            const [queuedCommand, queuedResolve] = this.commandQueue.shift()!;
+            const queued = this.commandQueue.shift();
+            if (queued === undefined) {
+              break;
+            }
+            const [queuedCommand, queuedResolve] = queued;
 
             // Refresh the command prompt string every time in case it changes
             await this.refreshCommandPromptString();

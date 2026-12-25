@@ -63,18 +63,18 @@ class FileTreeContextProvider extends BaseContextProvider {
 
         let currentTree = subDirTree;
         for (const part of parts.slice(0, -1)) {
-          if (!currentTree.directories.some((d) => d.name === part)) {
-            currentTree.directories.push({
-              name: part,
-              files: [],
-              directories: [],
-            });
+          let dir = currentTree.directories.find((d) => d.name === part);
+          if (!dir) {
+            dir = { name: part, files: [], directories: [] };
+            currentTree.directories.push(dir);
           }
-
-          currentTree = currentTree.directories.find((d) => d.name === part)!;
+          currentTree = dir;
         }
 
-        currentTree.files.push(parts.pop()!);
+        const leafName = parts.pop();
+        if (leafName !== undefined) {
+          currentTree.files.push(leafName);
+        }
       }
 
       trees.push(formatFileTree(subDirTree));

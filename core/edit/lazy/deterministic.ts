@@ -419,10 +419,12 @@ function findLazyBlockReplacements(
       rightChildren.shift();
 
       // Exit "lazy mode"
-      if (isLazy) {
+      // currentLazyBlockNode は isLazy の設定時に必ず代入されるが、
+      // 型で連結されていないためガードで明示する。
+      if (isLazy && currentLazyBlockNode) {
         // Record the replacement lines
         replacements.push({
-          nodeToReplace: currentLazyBlockNode!,
+          nodeToReplace: currentLazyBlockNode,
           replacementNodes: [...currentLazyBlockReplacementNodes],
         });
         isLazy = false;
@@ -432,9 +434,9 @@ function findLazyBlockReplacements(
     }
   }
 
-  if (isLazy) {
+  if (isLazy && currentLazyBlockNode) {
     replacements.push({
-      nodeToReplace: currentLazyBlockNode!,
+      nodeToReplace: currentLazyBlockNode,
       replacementNodes: [...currentLazyBlockReplacementNodes, ...leftChildren],
     });
   }

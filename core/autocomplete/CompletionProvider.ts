@@ -261,7 +261,7 @@ export class CompletionProvider {
         prompt,
         modelProvider: llm.underlyingProviderName,
         modelName: llm.model,
-        completionOptions: completionOptions!,
+        completionOptions,
         cacheHit,
         filepath: helper.filepath,
         numLines: completion.split("\n").length,

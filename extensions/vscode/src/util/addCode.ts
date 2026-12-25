@@ -113,7 +113,7 @@ export async function addEntireFileToContext(
   // If a directory, add all files in the directory
   const stat = await ideUtils.stat(uri);
   if (stat?.type === vscode.FileType.Directory) {
-    const files = (await ideUtils.readDirectory(uri))!; //files can't be null if we reached this point
+    const files = (await ideUtils.readDirectory(uri)) ?? [];
     for (const [filename, type] of files) {
       if (type === vscode.FileType.File) {
         void addEntireFileToContext(

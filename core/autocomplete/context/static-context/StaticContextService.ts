@@ -121,11 +121,12 @@ export class StaticContextService {
       string,
       string[]
     >();
-    relevantTypes.forEach(({ typeSpan: v, sourceFile: src }, _) => {
-      if (relevantTypesToReturn.has(src)) {
-        const updated = relevantTypesToReturn.get(src)!;
-        updated.push(v);
-        relevantTypesToReturn.set(src, updated);
+    relevantTypes.forEach(({ typeSpan: v, sourceFile: src }) => {
+      // has() ではなく get() の結果を見ることで、Map.get の undefined を
+      // 非 null アサーションで隠さない。
+      const existing = relevantTypesToReturn.get(src);
+      if (existing) {
+        existing.push(v);
       } else {
         relevantTypesToReturn.set(src, [v]);
       }
@@ -136,12 +137,11 @@ export class StaticContextService {
       string[]
     >();
     relevantHeaders.forEach(({ typeSpan: v, sourceFile: src }) => {
-      if (relevantHeadersToReturn.has(src)) {
-        const updated = relevantHeadersToReturn.get(src)!;
-        if (!updated.includes(v)) {
-          updated.push(v);
+      const existing = relevantHeadersToReturn.get(src);
+      if (existing) {
+        if (!existing.includes(v)) {
+          existing.push(v);
         }
-        relevantHeadersToReturn.set(src, updated);
       } else {
         relevantHeadersToReturn.set(src, [v]);
       }
@@ -347,11 +347,8 @@ export class StaticContextService {
           if (typeDefinitionResult.length > 0) {
             const tdLocation = typeDefinitionResult[0];
 
-            let content = "";
-
-            if (foundContents.has(tdLocation.filepath)) {
-              content = foundContents.get(tdLocation.filepath)!;
-            } else {
+            let content = foundContents.get(tdLocation.filepath);
+            if (content === undefined) {
               content = await this.ide.readFile(tdLocation.filepath);
               foundContents.set(tdLocation.filepath, content);
             }
@@ -420,10 +417,18 @@ export class StaticContextService {
       for (const tld of topLevelDecls) {
         // pattern 0 is let/const, 1 is var, 2 is fun
         // if (!seenDecls.has(JSON.stringify()) {
-        const originalDeclText =
+        // scm query の capture 欠落は「この宣言をスキップ」を意味する。
+        // 従来は `!` で undefined を型に通し、後続の `.node.text` で実行時エラーに
+        // なっていた（同箇所の TODO コメントが示す不具合）。ガードで明示的にスキップする。
+        const declCapture = tld.captures.find((d) =>
           tld.patternIndex === 2
-            ? tld.captures.find((d) => d.name === "top.fn.decl")!.node.text
-            : tld.captures.find((d) => d.name === "top.var.decl")!.node.text;
+            ? d.name === "top.fn.decl"
+            : d.name === "top.var.decl",
+        );
+        if (!declCapture) {
+          continue;
+        }
+        const originalDeclText = declCapture.node.text;
 
         if (tld.patternIndex === 2) {
           // build a type span
@@ -498,9 +503,13 @@ export class StaticContextService {
             source,
           );
         } else {
-          const varTypNode = tld.captures.find(
+          const varTypCapture = tld.captures.find(
             (d) => d.name === "top.var.type",
-          )!.node;
+          );
+          if (!varTypCapture) {
+            continue;
+          }
+          const varTypNode = varTypCapture.node;
           await this.extractRelevantHeadersHelper(
             originalDeclText,
             varTypNode,
@@ -639,12 +648,10 @@ export class StaticContextService {
       }
     }
 
-    if (relevantTypes.has(node.text)) {
-      // const ast = relevantTypes.get(node.text)!.ast;
-      const typeSpan = relevantTypes.get(node.text)?.typeSpan;
-
+    const typeSpan = relevantTypes.get(node.text)?.typeSpan;
+    if (typeSpan !== undefined) {
       // const ast = await getAst("file.ts", `type T = ${typeSpan}`);
-      const ast = await getAst("file.ts", typeSpan!);
+      const ast = await getAst("file.ts", typeSpan);
       if (!ast) {
         throw new Error(`failed to generate ast for ${typeSpan}`);
       }
@@ -688,17 +695,19 @@ export class StaticContextService {
     }
     let normT1: string;
     let normT2: string;
-    if (foundNormalForms.has(node.text)) {
+    const cachedNormT1 = foundNormalForms.get(node.text);
+    if (cachedNormT1 !== undefined) {
       // console.log("found t1", true)
-      normT1 = foundNormalForms.get(node.text)!;
+      normT1 = cachedNormT1;
     } else {
       // console.log("not found t1", false)
       normT1 = await this.normalize(node, relevantTypes);
       foundNormalForms.set(node.text, normT1);
     }
-    if (foundNormalForms.has(typ.text)) {
+    const cachedNormT2 = foundNormalForms.get(typ.text);
+    if (cachedNormT2 !== undefined) {
       // console.log("found t2", true)
-      normT2 = foundNormalForms.get(typ.text)!;
+      normT2 = cachedNormT2;
     } else {
       // console.log("not found t2", false)
       normT2 = await this.normalize(typ, relevantTypes);
@@ -729,7 +738,7 @@ export class StaticContextService {
               await Promise.all(
                 params.namedChildren.map((param) =>
                   this.normalize(
-                    param.childForFieldName("type")! ||
+                    param.childForFieldName("type") ??
                       param.namedChildren.at(-1),
                     relevantTypes,
                   ),
@@ -765,11 +774,14 @@ export class StaticContextService {
         // 補間するのは typeSpan 文字列（オブジェクトそのものでは [object Object] になる）
         const wrapped = `type __TMP = ${alias.typeSpan};`;
         const tree = await getAst("file.ts", wrapped);
-        const valueNode = tree!.rootNode
-          .descendantsOfType("type_alias_declaration")[0]
-          ?.childForFieldName("value");
+        const valueNode =
+          tree?.rootNode
+            .descendantsOfType("type_alias_declaration")[0]
+            ?.childForFieldName("value") ?? undefined;
 
-        return this.normalize(valueNode!, relevantTypes);
+        // normalize は SyntaxNode | undefined を受け付け "" を返すため、
+        // 非 null アサーションは不要（従来は undefined 時に `!` が型だけ通していた）。
+        return this.normalize(valueNode, relevantTypes);
       }
 
       case "predefined_type":

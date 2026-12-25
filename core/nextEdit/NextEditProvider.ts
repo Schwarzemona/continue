@@ -484,6 +484,15 @@ export class NextEditProvider {
 
     nextCompletion = postprocessed;
 
+    // promptMetadata は prepareContext で構築される。未構築のままの呼び出しは、
+    // 下流の実行時エラーではなく明示的な Error とする。
+    const promptMetadata = this.promptMetadata;
+    if (!promptMetadata) {
+      throw new Error(
+        "NextEdit: prompt metadata has not been built for this request",
+      );
+    }
+
     let outcome: NextEditOutcome | undefined;
 
     // Handle based on diff type.
@@ -495,7 +504,7 @@ export class NextEditProvider {
         startTime,
         llm,
         nextCompletion,
-        promptMetadata: this.promptMetadata!,
+        promptMetadata,
         ide: this.ide,
       });
     } else {
@@ -506,7 +515,7 @@ export class NextEditProvider {
         startTime,
         llm,
         nextCompletion,
-        promptMetadata: this.promptMetadata!,
+        promptMetadata,
         ide: this.ide,
       });
     }

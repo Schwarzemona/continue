@@ -29,7 +29,7 @@ interface AddModelFormProps {
 
 export function AddModelForm({ onDone }: AddModelFormProps) {
   const [selectedProvider, setSelectedProvider] = useState<ProviderInfo>(
-    providers.openai!,
+    providers.openai,
   );
   const { selectedProfile } = useAuth();
   const [selectedModel, setSelectedModel] = useState(
@@ -311,14 +311,17 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                     ([, provider]) =>
                       provider?.title === selectedProvider.title,
                   )?.[1];
-                  const staticOther = providerInfo?.popularPackages
-                    ? providerInfo.packages.filter(
-                        (p) =>
-                          !new Set(
-                            providerInfo.popularPackages!.map((pp) => pp.title),
-                          ).has(p.title),
-                      )
-                    : undefined;
+                  const popularPackages = providerInfo?.popularPackages;
+                  const allPackages = providerInfo?.packages;
+                  const staticOther =
+                    popularPackages && allPackages
+                      ? allPackages.filter(
+                          (p) =>
+                            !new Set(popularPackages.map((pp) => pp.title)).has(
+                              p.title,
+                            ),
+                        )
+                      : undefined;
                   // Merge dynamically fetched models (deduplicated)
                   if (fetchedModelsList.length > 0) {
                     const existingTitles = new Set(

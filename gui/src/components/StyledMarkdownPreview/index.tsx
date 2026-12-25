@@ -265,7 +265,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
       ctxItemToRifWithContents(item, true),
     );
     const symbols = Object.entries(allSymbols)
-      .filter((e) => pastContextItems.find((item) => item.uri!.value === e[0]))
+      .filter((e) => pastContextItems.find((item) => item.uri?.value === e[0]))
       .map((f) => f[1])
       .flat();
 

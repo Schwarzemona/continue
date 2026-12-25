@@ -28,7 +28,8 @@ export class BracketMatchingService {
         stack.push(char);
       } else if (Object.values(BRACKETS).includes(char)) {
         // It's a closing bracket
-        if (stack.length === 0 || BRACKETS[stack.pop()!] !== char) {
+        const open = stack.pop();
+        if (open === undefined || BRACKETS[open] !== char) {
           break;
         }
       }
@@ -67,7 +68,8 @@ export class BracketMatchingService {
             stack.push(char);
           } else if (Object.values(BRACKETS).includes(char)) {
             // It's a closing bracket
-            if (stack.length === 0 || BRACKETS[stack.pop()!] !== char) {
+            const open = stack.pop();
+            if (open === undefined || BRACKETS[open] !== char) {
               break;
             }
           }
@@ -108,7 +110,8 @@ export class BracketMatchingService {
         const char = chunk[i];
         if (Object.values(BRACKETS).includes(char)) {
           // It's a closing bracket
-          if (stack.length === 0 || BRACKETS[stack.pop()!] !== char) {
+          const open = stack.pop();
+          if (open === undefined || BRACKETS[open] !== char) {
             // If the stack is empty or the top of the stack doesn't match the current closing bracket
             yield chunk.slice(0, i);
             return; // Stop the generator if the closing bracket doesn't have a matching opening bracket in the stream

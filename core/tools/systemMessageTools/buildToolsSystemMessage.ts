@@ -27,10 +27,16 @@ export const generateToolsSystemMessage = (
   if (withPredefinedMessage.length > 0) {
     instructions.push(`\nThe following tools are available to you:`);
     for (const tool of withPredefinedMessage) {
+      // filter で systemMessageDescription の non-null は型へ残らないため、
+      // ローカル参照でガードする。
+      const description = tool.systemMessageDescription;
+      if (!description) {
+        continue;
+      }
       const definition = framework.createSystemMessageExampleCall(
         tool.function.name,
-        tool.systemMessageDescription!.prefix,
-        tool.systemMessageDescription!.exampleArgs,
+        description.prefix,
+        description.exampleArgs,
       );
       instructions.push(`\n${definition}`);
     }

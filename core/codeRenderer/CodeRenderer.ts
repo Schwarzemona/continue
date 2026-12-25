@@ -84,7 +84,7 @@ export class CodeRenderer {
     this.editorBackground = th.bg;
     this.editorForeground = th.fg;
     this.editorLineHighlight =
-      th.colors!["editor.lineHighlightBackground"] ?? "#000000";
+      th.colors?.["editor.lineHighlightBackground"] ?? "#000000";
   }
 
   async init(): Promise<void> {
@@ -208,10 +208,19 @@ export class CodeRenderer {
       }
     }
 
+    // highlighter は setTheme で構築される。null のまま描画しようとした場合は、
+    // 実行時 TypeError ではなく明示的な Error を投げる。
+    const highlighter = this.highlighter;
+    if (!highlighter) {
+      throw new Error(
+        "CodeRenderer: highlighter is not initialized; call setTheme before rendering",
+      );
+    }
+
     const annotatedCode = annotatedLines.join("\n");
 
-    await this.highlighter!.loadLanguage(language as BundledLanguage);
-    return this.highlighter!.codeToHtml(annotatedCode, {
+    await highlighter.loadLanguage(language as BundledLanguage);
+    return highlighter.codeToHtml(annotatedCode, {
       lang: language,
       theme: this.currentTheme,
       transformers: [transformerNotationHighlight(), transformerNotationDiff()],

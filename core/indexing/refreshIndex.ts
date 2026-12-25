@@ -180,8 +180,8 @@ async function getAddRemoveForTag(
   for (const item of saved) {
     const { lastUpdated, path, cacheKey } = item;
 
-    if (pathGroups.has(path)) {
-      const group = pathGroups.get(path)!;
+    const group = pathGroups.get(path);
+    if (group) {
       group.allVersions.push({ cacheKey });
       if (lastUpdated > group.latest.lastUpdated) {
         group.latest = { lastUpdated, cacheKey };

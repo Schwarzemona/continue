@@ -137,17 +137,18 @@ export class EditAggregator {
     // Update the last processed file path
     this.lastProcessedFilePath = filePath;
 
-    if (!this.fileStates.has(filePath)) {
-      this.fileStates.set(filePath, {
+    let fileState = this.fileStates.get(filePath);
+    if (!fileState) {
+      fileState = {
         activeClusters: [],
         currentContent: edit.fileContents, // Post-edit content (will be updated correctly by _processEditInternal)
         priorComparisons: [],
         processingQueue: [],
         isProcessing: false,
-      });
+      };
+      this.fileStates.set(filePath, fileState);
     }
 
-    const fileState = this.fileStates.get(filePath)!;
     const task = async () => {
       await this._processEditInternal(edit, timestamp, fileState);
     };

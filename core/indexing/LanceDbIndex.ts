@@ -268,7 +268,10 @@ export class LanceDbIndex implements CodebaseIndex {
     markComplete: MarkCompleteCallback,
     _repoName: string | undefined,
   ): AsyncGenerator<IndexingProgressUpdate> {
-    const lance = LanceDbIndex.lance!;
+    const lance = LanceDbIndex.lance;
+    if (!lance) {
+      throw new Error("LanceDB not initialized");
+    }
     const sqliteDb = await SqliteDb.get();
     await this.createSqliteCacheTable(sqliteDb);
 
@@ -442,7 +445,10 @@ export class LanceDbIndex implements CodebaseIndex {
     tags: BranchAndDir[],
     filterDirectory: string | undefined,
   ): Promise<Chunk[]> {
-    const lance = LanceDbIndex.lance!;
+    const lance = LanceDbIndex.lance;
+    if (!lance) {
+      throw new Error("LanceDB not initialized");
+    }
     if (!this.embeddingsProvider) {
       return [];
     }

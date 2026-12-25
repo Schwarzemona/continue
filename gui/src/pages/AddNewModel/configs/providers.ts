@@ -46,7 +46,11 @@ export const apiBaseInput: InputDescriptor = {
   required: false,
 };
 
-export const providers: Partial<Record<string, ProviderInfo>> = {
+// openai は UI の既定プロバイダとして常に必要。型で必須化し、呼び出し側の
+// 非 null アサーションを不要にする。
+export const providers: Partial<Record<string, ProviderInfo>> & {
+  openai: ProviderInfo;
+} = {
   openai: {
     title: "OpenAI",
     provider: "openai",

@@ -226,9 +226,14 @@ class VsCodeIde implements IDE {
           vscode.Uri.parse(file),
           false /* No need to catch ENOPRO exceptions */,
         );
+        // ENOENT 等を握りつぶすため stat は undefined になり得る。
+        // 存在しないファイルのエントリは作らない。
+        if (!stat) {
+          return;
+        }
         pathToLastModified[file] = {
-          lastModified: stat!.mtime,
-          size: stat!.size,
+          lastModified: stat.mtime,
+          size: stat.size,
         };
       }),
     );

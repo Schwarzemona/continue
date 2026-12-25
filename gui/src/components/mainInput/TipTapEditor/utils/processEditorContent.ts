@@ -39,7 +39,9 @@ function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
           const attrs = child.attrs as MentionAttrs;
           contextRequests.push({
             provider:
-              attrs.itemType === "contextProvider" ? attrs.id : attrs.itemType!,
+              attrs.itemType === "contextProvider"
+                ? attrs.id
+                : (attrs.itemType ?? attrs.id),
             query: attrs.query,
           });
           return child.attrs?.renderInlineAs ?? child.attrs?.label;

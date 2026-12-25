@@ -273,7 +273,13 @@ Determine which tools should be used to answer this query. You should feel free 
     for (const toolCall of toolCalls) {
       const tool = AVAILABLE_TOOLS.find(
         (t) => t.function.name === toolCall.name,
-      )!;
+      );
+      // LLM が未知のツール名を返した場合、`!` は実行時 TypeError を招く。
+      // 警告してスキップする。
+      if (!tool) {
+        console.warn(`Unknown tool requested by model: ${toolCall.name}`);
+        continue;
+      }
 
       const args = toolCall.args;
       // LLM 応答のツール名 (string) を組み込みツール名との比較へ絞る。

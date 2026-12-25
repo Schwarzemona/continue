@@ -34,7 +34,10 @@ export async function expandSnippet(
   const containedInRange: SyntaxNode[] = [];
   const toExplore: SyntaxNode[] = [root];
   while (toExplore.length > 0) {
-    const node = toExplore.pop()!;
+    const node = toExplore.pop();
+    if (node === undefined) {
+      break;
+    }
     for (const child of node.namedChildren) {
       if (
         child.startPosition.row >= startLine &&

@@ -123,7 +123,14 @@ class OpenAI extends BaseLLM {
   }
 
   protected getMaxStopWords(): number {
-    const url = new URL(this.apiBase!);
+    // _getEndpoint と同じ契約。apiBase 未設定では URL を構築できないため、
+    // `new URL(undefined)` の TypeError ではなく設定を求めるエラーを投げる。
+    if (!this.apiBase) {
+      throw new Error(
+        "No API base URL provided. Please set the 'apiBase' option in config.yaml",
+      );
+    }
+    const url = new URL(this.apiBase);
 
     if (this.maxStopWords !== undefined) {
       return this.maxStopWords;

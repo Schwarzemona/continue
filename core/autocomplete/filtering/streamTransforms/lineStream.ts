@@ -581,7 +581,11 @@ export async function* filterLeadingAndTrailingNewLineInsertion(
         buffer = [];
       } else {
         while (buffer.length > 0) {
-          yield buffer.shift()!;
+          const next = buffer.shift();
+          if (next === undefined) {
+            break;
+          }
+          yield next;
         }
       }
       yield diffLine;
