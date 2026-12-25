@@ -24,6 +24,7 @@ import { lsTool } from "../../../tools/definitions/ls";
 import { readFileTool } from "../../../tools/definitions/readFile";
 import { viewRepoMapTool } from "../../../tools/definitions/viewRepoMap";
 import { viewSubdirectoryTool } from "../../../tools/definitions/viewSubdirectory";
+import { renderChatMessage } from "../../../util/messageContent";
 
 const DEFAULT_CHUNK_SIZE = 384;
 
@@ -206,9 +207,10 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
   }
 
   protected async retrieveWithTools(input: string): Promise<Chunk[]> {
-    const toolSelectionPrompt = `Given the following user input: "${input}"
+    // 不変の指示(役割・使用可能なツール・出力形式)はシステムロールへ置く
+    const systemPrompt = `assistantはツール選択の専門家です。userの入力に答えるためにどのツールを使用すべきかを判断してください。包括的な結果を得るために役立つのであれば、複数のツールを自由に使用してください。
 
-Available tools:
+使用可能なツール:
 ${AVAILABLE_TOOLS.map((tool) => {
   const requiredParams = tool.function.parameters?.required || [];
   const properties = tool.function.parameters?.properties || {};
@@ -220,10 +222,10 @@ ${AVAILABLE_TOOLS.map((tool) => {
     .join(", ");
 
   return `- ${tool.function.name}: ${tool.function.description}
-  Required arguments: ${paramDescriptions || "none"}`;
+  必須引数: ${paramDescriptions || "なし"}`;
 }).join("\n")}
 
-Determine which tools should be used to answer this query. You should feel free to use multiple tools when they would be helpful for comprehensive results. Respond ONLY a JSON object containing the following and nothing else:
+次に示す内容を含む JSON オブジェクトのみで応答し、それ以外は何も出力しないでください:
 {
   "tools": [
     {
@@ -233,22 +235,25 @@ Determine which tools should be used to answer this query. You should feel free 
   ]
 }`;
 
-    // Get LLM response for tool selection
-    const toolSelectionResponse = await this.options.llm.chat(
-      [{ role: "user", content: toolSelectionPrompt }],
-      new AbortController().signal,
-    );
+    // 可変のユーザー入力はユーザーロールへ置く
+    const userPrompt = `${input}`;
 
     let toolCalls: { name: string; args: Record<string, unknown> }[];
     // catch のログでも使えるよう、宣言を try の外へ出す
     let responseContent = "";
     try {
-      responseContent =
-        typeof toolSelectionResponse.content === "string"
-          ? toolSelectionResponse.content
-          : toolSelectionResponse.content
-              .map((part) => (part.type === "text" ? part.text : ""))
-              .join("");
+      // chat は thinking チャンクも応答へ連結するため、assistant のみを拾える streamChat を使う
+      for await (const chunk of this.options.llm.streamChat(
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        new AbortController().signal,
+      )) {
+        if (chunk.role === "assistant") {
+          responseContent += renderChatMessage(chunk);
+        }
+      }
       const parsed = JSON.parse(responseContent);
       toolCalls = parsed.tools || [];
     } catch (e) {
@@ -259,7 +264,7 @@ Determine which tools should be used to answer this query. You should feel free 
       return [];
     }
 
-    // Execute tools and collect results
+    // ツールを実行して結果を集める
     const allContextItems: ContextItem[] = [];
 
     const toolExtras: ToolExtras = {
