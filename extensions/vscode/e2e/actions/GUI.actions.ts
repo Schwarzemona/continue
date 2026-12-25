@@ -110,15 +110,17 @@ export class GUIActions {
     view,
     message,
     inputFieldIndex,
+    input,
   }: {
     view: WebView;
     message: string;
     inputFieldIndex: number;
+    /** 待機済みで確定済みの入力要素。指定時は index 検索を行わない。 */
+    input?: WebElement;
   }) {
-    const editor = await GUISelectors.getMessageInputFieldAtIndex(
-      view,
-      inputFieldIndex,
-    );
+    const editor =
+      input ??
+      (await GUISelectors.getMessageInputFieldAtIndex(view, inputFieldIndex));
     await editor.click();
     await editor.sendKeys(message);
     await editor.sendKeys(Key.ENTER);

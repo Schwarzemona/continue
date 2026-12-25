@@ -20,6 +20,19 @@ export class GUISelectors {
     return elements[index];
   }
 
+  /**
+   * The main input while the GUI is actually in Edit mode. Unlike
+   * getMessageInputFieldAtIndex, this is only present after the webview has
+   * entered Edit mode (isInEdit), so tests can avoid racing the mode switch.
+   */
+  public static getEditModeInputField(view: WebView) {
+    return view.findWebElement(
+      By.css(
+        "[data-testid='continue-input-box-main-editor-input'][data-in-edit='true'] .tiptap",
+      ),
+    );
+  }
+
   public static getAllIframes(driver: WebDriver) {
     return driver.findElements(By.css("iframe"));
   }

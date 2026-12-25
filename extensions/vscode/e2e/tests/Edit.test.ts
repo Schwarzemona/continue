@@ -47,15 +47,23 @@ describe("Edit Test", () => {
     await EditActions.invokeEditShortcut(editor);
 
     ({ view } = await GUIActions.switchToReactIframe());
-    await TestUtils.waitForSuccess(async () => {
-      const input = await GUISelectors.getMessageInputFieldAtIndex(view, 0);
-      expect(await input.isDisplayed()).to.be.true;
+    // focusEdit は webview 側で非同期に編集モードへ遷移するため、チャット入力欄の
+    // 表示だけを待ってもモード切替に間に合わないことがある。編集モード固有の
+    // マーカー(data-in-edit)が出るまで待ってから送信しないと、メッセージが
+    // チャットとして送信され、エディターへ反映されずに失敗する。
+    const editInput = await TestUtils.waitForSuccess(async () => {
+      const input = await GUISelectors.getEditModeInputField(view);
+      if (!(await input.isDisplayed())) {
+        throw new Error("Edit mode input is not displayed");
+      }
+      return input;
     }, DEFAULT_TIMEOUT.MD);
 
     await GUIActions.sendMessage({
       view,
       message: userMessage,
       inputFieldIndex: 0,
+      input: editInput,
     });
 
     await view.switchBack();

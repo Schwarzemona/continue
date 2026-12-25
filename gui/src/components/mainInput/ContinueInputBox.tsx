@@ -112,6 +112,8 @@ function ContinueInputBox(props: ContinueInputBoxProps) {
     <div
       className={`${props.hidden ? "hidden" : ""}`}
       data-testid={`continue-input-box-${props.inputId}`}
+      // e2e テストが編集モードの確定信号として使う（言語に依存しない）
+      data-in-edit={isInEdit ? "true" : "false"}
     >
       <div className={`relative flex flex-col px-2`}>
         {props.isMainInput && <Lump />}
