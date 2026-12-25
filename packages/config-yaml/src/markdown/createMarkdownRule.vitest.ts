@@ -7,7 +7,7 @@ import {
   createRuleMarkdown,
   sanitizeRuleName,
 } from "./createMarkdownRule.js";
-import { markdownToRule } from "./markdownToRule.js";
+import { markdownToRule, parseMarkdownRule } from "./markdownToRule.js";
 
 // Mock package identifier for testing
 const mockPackageId: PackageIdentifier = {
@@ -147,6 +147,46 @@ describe("createRuleMarkdown", () => {
     });
 
     const parsed = markdownToRule(result, mockPackageId);
+
     expect(parsed.alwaysApply).toBe(false);
   });
+});
+
+test("sanitizeRuleName keeps non-ASCII letters so filenames are not empty", () => {
+  expect(sanitizeRuleName("テーマ管理")).toBe("テーマ管理");
+  expect(sanitizeRuleName("お嬢様 ルール 90")).toBe("お嬢様-ルール-90");
+  expect(sanitizeRuleName("日本語/と\\パス区切り")).toBe("日本語とパス区切り");
+  expect(sanitizeRuleName("Ünïcödé Näme")).toBe("ünïcödé-näme");
+  // 記号のみの名前は従来どおり空文字（呼び出し側がフォールバックを持つ）
+  expect(sanitizeRuleName("@#$")).toBe("");
+});
+
+test("createRuleMarkdown keeps the given name in frontmatter", () => {
+  const result = createRuleMarkdown(
+    "テーマ管理",
+    "常にお嬢様言葉で返事をする",
+    {
+      description: "  ペルソナに関するルール  ",
+      alwaysApply: true,
+    },
+  );
+
+  // ファイル実体に name 行が存在すること（欠落していた回帰の直接検出）
+  expect(result).toContain("name: テーマ管理");
+
+  const parsed = markdownToRule(result, mockPackageId);
+  // 読み込み側がファイル名由来のパスフォールバックへ落ちないこと
+  expect(parsed.name).toBe("テーマ管理");
+  expect(parsed.description).toBe("ペルソナに関するルール");
+});
+
+test("createRuleMarkdown falls back to the file path name when name is blank", () => {
+  const result = createRuleMarkdown("   ", "Content");
+
+  const { frontmatter } = parseMarkdownRule(result);
+  expect(frontmatter.name).toBeUndefined();
+
+  const parsed = markdownToRule(result, mockPackageId);
+  // 空の名前では frontmatter に name 行を置かず、パス末尾2セグメントへ落ちる
+  expect(parsed.name).toBe("to/folder");
 });

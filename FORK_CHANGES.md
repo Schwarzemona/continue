@@ -193,6 +193,8 @@ core/config/markdown/loadCodebaseRules.vitest.ts
 core/config/markdown/loadMarkdownRules.ts
 core/config/markdown/loadMarkdownSkills.ts
 core/config/markdown/ruleCollocationApplication.vitest.ts
+core/config/markdown/utils.ts
+core/config/markdown/utils.vitest.ts
 core/config/migrateSharedConfig.ts
 core/config/onboarding.ts
 core/config/profile/doLoadConfig.ts
@@ -963,6 +965,7 @@ packages/config-yaml/src/load/merge.ts
 packages/config-yaml/src/load/typeGuards.ts
 packages/config-yaml/src/load/unroll.ts
 packages/config-yaml/src/markdown/agentFiles.ts
+packages/config-yaml/src/markdown/createMarkdownRule.ts
 packages/config-yaml/src/markdown/markdownToRule.ts
 packages/config-yaml/src/modelName.ts
 packages/config-yaml/src/registryClient.ts

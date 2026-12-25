@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
 import { RuleFrontmatter } from "./markdownToRule.js";
 
@@ -5,13 +6,19 @@ export const RULE_FILE_EXTENSION = "md";
 
 /**
  * Sanitizes a rule name for use in filenames (removes special chars, replaces spaces with dashes)
+ *
+ * 文字・数字を ASCII に限定しない。ASCII 限定だと日本語などのルール名が
+ * 全て除去され、空ファイル名 (".md") が生成されてしまう。
  */
 export function sanitizeRuleName(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/^-+|-+$/g, ""); // Remove leading/trailing dashes
+  return (
+    name
+      .toLowerCase()
+      // 文字(\p{L})・数字(\p{N})・空白・ハイフンのみ残す（パス区切りや制御文字は除去）
+      .replace(/[^\p{L}\p{N}\s-]/gu, "")
+      .replace(/\s+/g, "-")
+      .replace(/^-+|-+$/g, "")
+  );
 }
 
 /**
@@ -39,7 +46,14 @@ export function createRuleMarkdown(
     invokable?: boolean;
   } = {},
 ): string {
+  // name は frontmatter に必ず残す。欠落すると読み込み側 (getRuleName) が
+  // ファイル名由来の "rules/<basename>" へフォールバックし、作成時に渡した
+  // ルール名が request_rule で引けなくなる。
   const frontmatter: RuleFrontmatter = {};
+  const trimmedName = name.trim();
+  if (trimmedName) {
+    frontmatter.name = trimmedName;
+  }
 
   if (options.globs) {
     frontmatter.globs =

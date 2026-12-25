@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
   RULE_FILE_EXTENSION,
   sanitizeRuleName,
@@ -5,7 +6,8 @@ import {
 import { joinPathsToUri } from "../../util/uri";
 
 function createRelativeRuleFilePathParts(ruleName: string): string[] {
-  const safeRuleName = sanitizeRuleName(ruleName);
+  // 記号のみの名前などで空になった場合は拡張子だけの ".md" を作らない
+  const safeRuleName = sanitizeRuleName(ruleName) || "rule";
   return [".continue", "rules", `${safeRuleName}.${RULE_FILE_EXTENSION}`];
 }
 
