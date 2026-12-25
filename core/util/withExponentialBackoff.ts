@@ -39,7 +39,7 @@ const withExponentialBackoff = async <T>(
       }
     }
   }
-  throw new Error(`Failed to make API call after ${maxTries} retries`);
+  throw new Error(`${maxTries}回のリトライ後も API 呼び出しに失敗しました`);
 };
 
 export { withExponentialBackoff };

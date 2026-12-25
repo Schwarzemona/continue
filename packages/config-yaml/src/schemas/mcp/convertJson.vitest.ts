@@ -211,7 +211,7 @@ describe("convertJsonMcpConfigToYamlMcpConfig", () => {
 
     expect(() =>
       convertJsonMcpConfigToYamlMcpConfig("invalid", invalidConfig),
-    ).toThrow("Invalid MCP server configuration");
+    ).toThrow("無効な MCP サーバー設定です");
   });
 });
 
@@ -444,7 +444,7 @@ describe("convertYamlMcpConfigToJsonMcpConfig", () => {
     } as any;
 
     expect(() => convertYamlMcpConfigToJsonMcpConfig(invalidConfig)).toThrow(
-      "Invalid MCP server configuration",
+      "無効な MCP サーバー設定です",
     );
   });
 });

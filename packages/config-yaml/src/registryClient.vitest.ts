@@ -67,7 +67,7 @@ describe("RegistryClient", () => {
       };
 
       await expect(client.getContent(id)).rejects.toThrow(
-        "Slug-based package resolution is not supported",
+        "スラッグベースのパッケージ解決はサポートされていません",
       );
     });
 
@@ -79,7 +79,7 @@ describe("RegistryClient", () => {
       } as any;
 
       await expect(client.getContent(id)).rejects.toThrow(
-        "Unknown package identifier type: unknown",
+        "未知のパッケージ識別子タイプです: unknown",
       );
     });
 
@@ -153,7 +153,7 @@ describe("RegistryClient", () => {
 
       expect(() => {
         (client as any).getContentFromFilePath("relative/path.yaml");
-      }).toThrow("No rootPath provided for relative file path");
+      }).toThrow("相対ファイルパスに対する rootPath が指定されていません");
     });
   });
 });

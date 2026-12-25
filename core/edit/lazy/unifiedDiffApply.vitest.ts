@@ -440,7 +440,7 @@ missing1
 missing3`;
 
     expect(() => applyUnifiedDiff(sourceCode, diffText)).toThrow(
-      "Hunk could not be applied cleanly to source code.",
+      "ハンクをソースコードにクリーンに適用できませんでした。",
     );
   });
 });

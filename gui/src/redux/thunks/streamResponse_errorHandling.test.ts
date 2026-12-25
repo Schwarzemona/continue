@@ -157,7 +157,7 @@ describe("streamResponseThunk", () => {
         payload: expect.objectContaining({
           props: expect.objectContaining({
             error: expect.objectContaining({
-              message: "No chat model selected",
+              message: "チャットモデルが選択されていません",
             }),
           }),
         }),
@@ -210,7 +210,7 @@ describe("streamResponseThunk", () => {
         dialogMessage: expect.objectContaining({
           props: expect.objectContaining({
             error: expect.objectContaining({
-              message: "No chat model selected",
+              message: "チャットモデルが選択されていません",
             }),
           }),
         }),

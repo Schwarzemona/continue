@@ -288,7 +288,7 @@ describe("E2E Scenarios", () => {
     expect(
       result.errors?.some((error) =>
         error.message.includes(
-          "test-org/gemini is block listed and can not be used.",
+          "test-org/gemini はブロックリストに含まれているため、使用できません。",
         ),
       ),
     ).toBe(true);
@@ -332,7 +332,7 @@ describe("E2E Scenarios", () => {
     expect(
       result.errors?.some((error) =>
         error.message.includes(
-          "test-org/gemini is block listed and can not be used.",
+          "test-org/gemini はブロックリストに含まれているため、使用できません。",
         ),
       ),
     ).toBe(true);

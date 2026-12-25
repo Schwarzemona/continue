@@ -81,7 +81,7 @@ describe("PackageSlug", () => {
 
   it("should throw error for invalid FQSN format", () => {
     expect(() => decodeFQSN("owner1/package1/owner2/test-secret")).toThrow(
-      "Invalid FQSN format: package slug must have two parts",
+      "FQSN 形式が無効です: パッケージスラッグは 2 つの部分で構成されている必要があります",
     );
   });
 });
@@ -158,7 +158,7 @@ describe("PackageIdentifier", () => {
     };
 
     expect(() => encodePackageIdentifier(invalidIdentifier as any)).toThrow(
-      "Unknown URI type: invalid",
+      "未知の URI タイプです: invalid",
     );
   });
 

@@ -73,13 +73,13 @@ describe("parseAgentFile", () => {
 
   test("throws error when name field is missing", () => {
     expect(() => parseAgentFile(invalidExample)).toThrow(
-      "Agent file must contain YAML frontmatter with a 'name' field",
+      "エージェントファイルには 'name' フィールドを含む YAML フロントマターが必要です",
     );
   });
 
   test("throws error when no frontmatter is present", () => {
     expect(() => parseAgentFile(noFrontmatterExample)).toThrow(
-      "Agent file must contain YAML frontmatter with a 'name' field",
+      "エージェントファイルには 'name' フィールドを含む YAML フロントマターが必要です",
     );
   });
 
@@ -178,7 +178,7 @@ Prompt
 `.trim();
 
     expect(() => parseAgentFile(invalidNameType)).toThrow(
-      "Invalid agent file frontmatter",
+      "エージェントファイルのフロントマターが無効です",
     );
   });
 });
@@ -306,7 +306,7 @@ Prompt
 `.trim();
 
     expect(() => parseAgentFile(emptyNameExample)).toThrow(
-      "Agent file must contain YAML frontmatter with a 'name' field",
+      "エージェントファイルには 'name' フィールドを含む YAML フロントマターが必要です",
     );
   });
 
@@ -319,7 +319,7 @@ Prompt
 `.trim();
 
     expect(() => parseAgentFile(nullNameExample)).toThrow(
-      "Agent file must contain YAML frontmatter with a 'name' field",
+      "エージェントファイルには 'name' フィールドを含む YAML フロントマターが必要です",
     );
   });
 });
@@ -671,7 +671,7 @@ describe("parseAgentFileTools", () => {
       expect(() =>
         parseAgentFileTools("https://mcp.example.com:tool name"),
       ).toThrow(
-        'Invalid URL-based MCP tool reference "https://mcp.example.com:tool name": the part after the last colon must be either a port number or a valid tool name',
+        '無効な URL ベースの MCP ツール参照 "https://mcp.example.com:tool name" です: 最後のコロン以降の部分は、ポート番号または有効なツール名（英数字、アンダースコア、ハイフン）である必要があります。',
       );
     });
 
@@ -679,7 +679,7 @@ describe("parseAgentFileTools", () => {
       expect(() =>
         parseAgentFileTools("https://mcp.example.com:invalid@tool"),
       ).toThrow(
-        'Invalid URL-based MCP tool reference "https://mcp.example.com:invalid@tool": the part after the last colon must be either a port number or a valid tool name',
+        '無効な URL ベースの MCP ツール参照 "https://mcp.example.com:invalid@tool" です: 最後のコロン以降の部分は、ポート番号または有効なツール名（英数字、アンダースコア、ハイフン）である必要があります。',
       );
     });
 
@@ -687,7 +687,7 @@ describe("parseAgentFileTools", () => {
       expect(() =>
         parseAgentFileTools("https://mcp.example.com :tool"),
       ).toThrow(
-        'Invalid MCP tool reference "https://mcp.example.com :tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "https://mcp.example.com :tool" です: コロン区切りのツール参照に空白を含めることはできません。 "https://server:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
@@ -744,55 +744,55 @@ describe("parseAgentFileTools", () => {
   describe("whitespace validation in colon-separated MCP tool references", () => {
     it("should reject MCP tool reference with space after colon", () => {
       expect(() => parseAgentFileTools("owner/slug: tool")).toThrow(
-        'Invalid MCP tool reference "owner/slug: tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug: tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with space before colon", () => {
       expect(() => parseAgentFileTools("owner/slug :tool")).toThrow(
-        'Invalid MCP tool reference "owner/slug :tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug :tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with spaces around colon", () => {
       expect(() => parseAgentFileTools("owner/slug : tool")).toThrow(
-        'Invalid MCP tool reference "owner/slug : tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug : tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with space in tool name", () => {
       expect(() => parseAgentFileTools("owner/slug:my tool")).toThrow(
-        'Invalid MCP tool reference "owner/slug:my tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug:my tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with space in server slug", () => {
       expect(() => parseAgentFileTools("owner /slug:tool")).toThrow(
-        'Invalid MCP tool reference "owner /slug:tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner /slug:tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with tab character", () => {
       expect(() => parseAgentFileTools("owner/slug:\ttool")).toThrow(
-        'Invalid MCP tool reference "owner/slug:\ttool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug:\ttool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with newline character", () => {
       expect(() => parseAgentFileTools("owner/slug:\ntool")).toThrow(
-        'Invalid MCP tool reference "owner/slug:\ntool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug:\ntool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with multiple spaces", () => {
       expect(() => parseAgentFileTools("owner/slug:  tool  ")).toThrow(
-        'Invalid MCP tool reference "owner/slug:  tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug:  tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
     it("should reject MCP tool reference with leading spaces in tool name", () => {
       expect(() => parseAgentFileTools("owner/slug:  tool")).toThrow(
-        'Invalid MCP tool reference "owner/slug:  tool": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/slug:  tool" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 
@@ -840,7 +840,7 @@ describe("parseAgentFileTools", () => {
       expect(() =>
         parseAgentFileTools("owner/package:tool1, owner/package: tool2, bash"),
       ).toThrow(
-        'Invalid MCP tool reference "owner/package: tool2": colon-separated tool references cannot contain whitespace',
+        '無効な MCP ツール参照 "owner/package: tool2" です: コロン区切りのツール参照に空白を含めることはできません。 "owner/slug:tool_name" の形式で空白なしで指定してください。',
       );
     });
 

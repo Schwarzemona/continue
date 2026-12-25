@@ -29,18 +29,18 @@ describe("parseProxyModelName", () => {
   it("throws an error for invalid model formats (missing provider)", () => {
     expect(() => {
       parseProxyModelName("owner/package");
-    }).toThrow("Invalid model format");
+    }).toThrow("モデル形式が無効です");
   });
 
   it("throws an error for invalid model formats (missing model)", () => {
     expect(() => {
       parseProxyModelName("owner/package/provider");
-    }).toThrow("Invalid model format");
+    }).toThrow("モデル形式が無効です");
   });
 
   it("throws an error for empty string", () => {
     expect(() => {
       parseProxyModelName("");
-    }).toThrow("Invalid model format");
+    }).toThrow("モデル形式が無効です");
   });
 });

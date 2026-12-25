@@ -153,7 +153,7 @@ describe("MCPManagerSingleton", () => {
 
     it("should throw error for non-existent connection", async () => {
       await expect(manager.refreshConnection("non-existent")).rejects.toThrow(
-        "MCP Connection non-existent not found",
+        "MCP 接続 non-existent が見つかりませんでした",
       );
     });
   });
