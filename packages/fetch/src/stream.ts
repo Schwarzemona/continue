@@ -73,6 +73,25 @@ export async function* streamResponse(
   }
 }
 
+/**
+ * サーバーが SSE の data 内で返したエラー。JSON の解析失敗と区別するために使う。
+ */
+export class StreamingResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StreamingResponseError";
+  }
+}
+
+/**
+ * 注意: 以下のメッセージには英語の原文を併記している。
+ * core (retry.ts / withExponentialBackoff.ts) と gui (StreamError.tsx) は
+ * エラーメッセージを小文字化して "malformed json" を検索し、再試行や
+ * 「プロバイダーが過負荷」表示の判定を行っている。日本語だけのメッセージだと
+ * この判定が機能しなくなるため、英語の原文も残す
+ * (Premature Close の併記と同じ方針)。
+ */
+
 // Export for testing purposes
 export function parseDataLine(line: string): any {
   const json = line.startsWith("data: ")
@@ -82,32 +101,27 @@ export function parseDataLine(line: string): any {
   try {
     const data = JSON.parse(json);
     if (data.error) {
-      if (
-        data.error &&
-        typeof data.error === "object" &&
-        "message" in data.error
-      ) {
+      if (typeof data.error === "object" && "message" in data.error) {
         console.error("Error in streamed response:", data.error);
-        throw new Error(
-          `レスポンスのストリーミング中にエラーが発生しました: ${data.error.message}`,
+        throw new StreamingResponseError(
+          `レスポンスのストリーミング中にエラーが発生しました (Error streaming response: ${data.error.message})`,
         );
       }
-      throw new Error(
-        `レスポンスのストリーミング中にエラーが発生しました: ${JSON.stringify(data.error)}`,
+      throw new StreamingResponseError(
+        `レスポンスのストリーミング中にエラーが発生しました (Error streaming response: ${JSON.stringify(data.error)})`,
       );
     }
 
     return data;
   } catch (e) {
-    // If the error was thrown by our error check, rethrow it
-    if (
-      e instanceof Error &&
-      e.message.startsWith("Error streaming response:")
-    ) {
+    // サーバー由来のエラーならそのまま再スローする
+    if (e instanceof StreamingResponseError) {
       throw e;
     }
-    // Otherwise it's a JSON parsing error
-    throw new Error(`サーバーから不正な形式の JSON が送信されました: ${json}`);
+    // そうでなければ JSON 解析エラー
+    throw new Error(
+      `サーバーから不正な形式の JSON が送信されました (Malformed JSON sent from server): ${json}`,
+    );
   }
 }
 
@@ -165,7 +179,7 @@ export async function* streamJSON(response: Response): AsyncGenerator<any> {
         yield data;
       } catch (e) {
         throw new Error(
-          `サーバーから不正な形式の JSON が送信されました: ${line}`,
+          `サーバーから不正な形式の JSON が送信されました (Malformed JSON sent from server): ${line}`,
         );
       }
       buffer = buffer.slice(position + 1);

@@ -979,6 +979,7 @@ packages/config-yaml/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
 packages/fetch/src/fetch.e2e.test.ts
+packages/fetch/src/stream.test.ts
 packages/fetch/src/stream.ts
 packages/fetch/tsconfig.json
 packages/fetch/vitest.config.ts

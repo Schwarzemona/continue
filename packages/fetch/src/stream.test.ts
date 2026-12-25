@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Readable } from "stream";
 import { describe, expect, it, test } from "vitest";
-import { parseDataLine, streamSse } from "./stream.js";
+import { parseDataLine, StreamingResponseError, streamSse } from "./stream.js";
 
 function createMockResponse(sseLines: string[]): Response {
   // Create a Readable stream that emits the SSE lines
@@ -61,6 +62,21 @@ describe("streamSse", () => {
     const iterator = streamSse(response)[Symbol.asyncIterator]();
     await expect(iterator.next()).rejects.toThrow(/Malformed JSON/);
   });
+
+  it("streamSse keeps the 'malformed json' keyword that retry matchers rely on", async () => {
+    const sseLines = ['data: {"foo": "bar"', "data:[DONE]"];
+    const response = createMockResponse(sseLines);
+
+    const iterator = streamSse(response)[Symbol.asyncIterator]();
+    const error = await iterator
+      .next()
+      .then(() => undefined)
+      .catch((e) => e);
+
+    // core/llm/util/retry.ts, core/util/withExponentialBackoff.ts,
+    // gui/src/pages/gui/StreamError.tsx はメッセージの小文字化一致で再試行を決める
+    expect(String(error?.message).toLowerCase()).toContain("malformed json");
+  });
 });
 
 describe("parseDataLine", () => {
@@ -95,6 +111,21 @@ describe("parseDataLine", () => {
     expect(() => parseDataLine(line)).toThrow(
       "Error streaming response: detailed error message",
     );
+  });
+
+  test("parseDataLine should not report a server error as malformed JSON", () => {
+    const line = 'data: {"error":{"message":"detailed error message"}}';
+
+    let caught: unknown;
+    try {
+      parseDataLine(line);
+    } catch (e) {
+      caught = e;
+    }
+
+    // サーバーが返したエラーが JSON 解析エラーに化けないこと
+    expect(caught).toBeInstanceOf(StreamingResponseError);
+    expect((caught as Error).message).not.toMatch(/Malformed JSON/);
   });
 
   test("parseDataLine should handle empty objects", () => {

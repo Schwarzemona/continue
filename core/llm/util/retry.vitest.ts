@@ -211,6 +211,26 @@ describe("Retry Functionality", () => {
       expect(mockFn).toHaveBeenCalledTimes(2);
     });
 
+    it("should retry on the localized malformed JSON error from @continuedev/fetch", async () => {
+      // packages/fetch/src/stream.ts が投げる日本語メッセージ
+      // (再試行判定のため英語の原文を併記している)
+      const error = new Error(
+        'サーバーから不正な形式の JSON が送信されました (Malformed JSON sent from server): {"foo": "bar"',
+      );
+      const mockFn = vi
+        .fn()
+        .mockRejectedValueOnce(error)
+        .mockResolvedValue("success");
+
+      const result = await retryAsync(mockFn, {
+        maxAttempts: 2,
+        baseDelay: 10,
+      });
+
+      expect(result).toBe("success");
+      expect(mockFn).toHaveBeenCalledTimes(2);
+    });
+
     it("should not retry AbortError", async () => {
       const error = new Error("Aborted");
       error.name = "AbortError";
