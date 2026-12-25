@@ -264,7 +264,6 @@ core/context/providers/WebContextProvider.ts
 core/context/retrieval/pipelines/BaseRetrievalPipeline.ts
 core/context/retrieval/pipelines/NoRerankerRetrievalPipeline.ts
 core/context/retrieval/pipelines/RerankerRetrievalPipeline.ts
-core/context/retrieval/repoMapRequest.ts
 core/context/retrieval/retrieval.ts
 core/context/retrieval/util.ts
 core/context/retrieval/utils.vitest.ts
@@ -1737,6 +1736,7 @@ binary/src/ (5)
 binary/test/
 binary/utils/ (3)
 core/ (3)
+core/context/retrieval/
 core/continueServer/stubs/
 core/data/ (2)
 core/deploy/

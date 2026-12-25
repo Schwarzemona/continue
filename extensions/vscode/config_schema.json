@@ -1925,10 +1925,6 @@
                 "applyCodeBlock": {
                   "description": "The 'title' property of the model you wish to use for applying code blocks",
                   "type": "string"
-                },
-                "repoMapFileSelection": {
-                  "description": "The 'title' property of the model you wish to use for repo map file selections",
-                  "type": "string"
                 }
               }
             },

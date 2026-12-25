@@ -2,7 +2,6 @@
 import type { Chunk } from "../../../";
 
 import { findUriInDirs } from "../../../util/uri";
-import { requestFilesFromRepoMap } from "../repoMapRequest";
 import { deduplicateChunks } from "../util";
 
 import type { RetrievalPipelineRunArguments } from "./BaseRetrievalPipeline";
@@ -44,19 +43,6 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
       console.error("Error retrieving recently edited files:", error);
     }
 
-    let repoMapChunks: Chunk[] = [];
-    try {
-      repoMapChunks = await requestFilesFromRepoMap(
-        this.options.llm,
-        this.options.config,
-        this.options.ide,
-        input,
-        filterDirectory,
-      );
-    } catch (error) {
-      console.error("Error retrieving repo map chunks:", error);
-    }
-
     if (this.options.config.experimental?.codebaseToolCallingOnly) {
       let toolBasedChunks: Chunk[] = [];
       try {
@@ -70,7 +56,6 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
         ...recentlyEditedFilesChunks,
         ...ftsChunks,
         ...embeddingsChunks,
-        ...repoMapChunks,
       );
     }
 

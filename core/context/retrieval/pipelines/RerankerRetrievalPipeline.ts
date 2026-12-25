@@ -4,7 +4,6 @@ import { getErrorMessage } from "../../../util/errors";
 import { RETRIEVAL_PARAMS } from "../../../util/parameters";
 
 import { findUriInDirs } from "../../../util/uri";
-import { requestFilesFromRepoMap } from "../repoMapRequest";
 import { deduplicateChunks } from "../util";
 
 import type { RetrievalPipelineRunArguments } from "./BaseRetrievalPipeline";
@@ -42,19 +41,6 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
       console.error("Error retrieving recently edited files chunks:", error);
     }
 
-    let repoMapChunks: Chunk[] = [];
-    try {
-      repoMapChunks = await requestFilesFromRepoMap(
-        this.options.llm,
-        this.options.config,
-        this.options.ide,
-        input,
-        filterDirectory,
-      );
-    } catch (error) {
-      console.error("Error retrieving repo map chunks:", error);
-    }
-
     if (config.experimental?.codebaseToolCallingOnly) {
       let toolBasedChunks: Chunk[] = [];
       try {
@@ -68,7 +54,6 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
         ...recentlyEditedFilesChunks,
         ...ftsChunks,
         ...embeddingsChunks,
-        ...repoMapChunks,
       );
     }
 

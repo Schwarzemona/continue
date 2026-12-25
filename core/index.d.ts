@@ -1472,7 +1472,6 @@ export interface ContextMenuConfig {
 }
 
 export interface ExperimentalModelRoles {
-  repoMapFileSelection?: string;
   inlineEdit?: string;
   applyCodeBlock?: string;
 }
