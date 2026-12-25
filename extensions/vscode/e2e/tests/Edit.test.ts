@@ -30,7 +30,7 @@ describe("Edit Test", () => {
   });
 
   beforeEach(async function () {
-    this.timeout(DEFAULT_TIMEOUT.XXL);
+    this.timeout(DEFAULT_TIMEOUT.XXXL);
 
     await GUIActions.toggleGui();
     await VSBrowser.instance.driver.actions().sendKeys(Key.ESCAPE).perform();
@@ -55,6 +55,15 @@ describe("Edit Test", () => {
     });
     view = edit.view;
 
+    // 寒冷起動では core 起動が遅れ GUI の設定Reduxが未読のままになる。
+    // モデル未選出だと sendInput がサイレントに return し、何も送信されない
+    // (最初の「運が悪いと失敗」の本体はこちらと疑わしい)。送信前に ModelSelect
+    // へ TEST LLM が出現したことを確認する。
+    await TestUtils.waitForSuccess(async () => {
+      const modelButton = await GUISelectors.getModelDropdownButton(view);
+      expect(await modelButton.getText()).to.include("TEST LLM");
+    }, DEFAULT_TIMEOUT.XL);
+
     await GUIActions.sendMessage({
       view,
       message: userMessage,
@@ -64,10 +73,12 @@ describe("Edit Test", () => {
 
     await view.switchBack();
 
+    // 編集ストリームは extension 側の loadConfig(core 往復)を経るため、
+    // 寒冷 CI では反映まで長い時間がかかる。余裕を持った窓で待つ。
     await TestUtils.waitForSuccess(async () => {
       const editorText = await editor.getText();
       expect(editorText).to.include(llmResponse);
-    }, DEFAULT_TIMEOUT.MD);
+    }, DEFAULT_TIMEOUT.XL);
   });
 
   afterEach(async function () {
