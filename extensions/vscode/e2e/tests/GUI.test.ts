@@ -298,13 +298,11 @@ describe.skip("GUI Test", () => {
         DEFAULT_TIMEOUT.SM,
       );
 
-      expect(await statusMessage.getText()).contain(
-        "Continue viewed the git diff",
-      );
+      expect(await statusMessage.getText()).contain("Git差分を取得しました");
     }).timeout(DEFAULT_TIMEOUT.XL);
 
     it("should call tool after approval", async () => {
-      await GUIActions.toggleToolPolicy(view, "view_diff", 2);
+      await GUIActions.toggleToolPolicy(view, "git_diff", 2);
 
       const [messageInput] = await GUISelectors.getMessageInputFields(view);
       await messageInput.sendKeys("Hello");
@@ -321,11 +319,11 @@ describe.skip("GUI Test", () => {
       );
 
       const text = await statusMessage.getText();
-      expect(text).contain("the git diff");
+      expect(text).contain("Git差分を取得しました");
     }).timeout(DEFAULT_TIMEOUT.XL);
 
     it("should cancel tool", async () => {
-      await GUIActions.toggleToolPolicy(view, "view_diff", 2);
+      await GUIActions.toggleToolPolicy(view, "git_diff", 2);
 
       const [messageInput] = await GUISelectors.getMessageInputFields(view);
       await messageInput.sendKeys("Hello");
@@ -342,7 +340,7 @@ describe.skip("GUI Test", () => {
       );
 
       const text = await statusMessage.getText();
-      expect(text).contain("Continue tried to view the git diff");
+      expect(text).contain("Git差分を取得します");
     }).timeout(DEFAULT_TIMEOUT.XL);
   });
 

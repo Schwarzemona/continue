@@ -431,9 +431,6 @@ core/tools/definitions/requestRule.ts
 core/tools/definitions/runTerminalCommand.ts
 core/tools/definitions/searchWeb.ts
 core/tools/definitions/singleFindAndReplace.ts
-core/tools/definitions/viewDiff.ts
-core/tools/definitions/viewRepoMap.ts
-core/tools/definitions/viewSubdirectory.ts
 core/tools/implementations/codebaseTool.ts
 core/tools/implementations/createNewFile.ts
 core/tools/implementations/createRuleBlock.ts
@@ -458,11 +455,6 @@ core/tools/implementations/runTerminalCommand.ts
 core/tools/implementations/runTerminalCommand.vitest.ts
 core/tools/implementations/searchWeb.ts
 core/tools/implementations/searchWeb.vitest.ts
-core/tools/implementations/viewDiff.ts
-core/tools/implementations/viewDiff.vitest.ts
-core/tools/implementations/viewRepoMap.ts
-core/tools/implementations/viewSubdirectory.ts
-core/tools/implementations/viewSubdirectory.vitest.ts
 core/tools/index.ts
 core/tools/mcpToolName.ts
 core/tools/mcpToolName.vitest.ts
@@ -538,6 +530,8 @@ extensions/vscode/e2e/actions/NextEdit.actions.ts
 extensions/vscode/e2e/constants.ts
 extensions/vscode/e2e/get-latest-vsix.sh
 extensions/vscode/e2e/selectors/GUI.selectors.ts
+extensions/vscode/e2e/test-continue-yaml/config.yaml
+extensions/vscode/e2e/test-continue/config.json
 extensions/vscode/e2e/tests/Autocomplete.test.ts
 extensions/vscode/e2e/tests/Edit.test.ts
 extensions/vscode/e2e/tests/GUI.test.ts
@@ -1752,6 +1746,8 @@ core/llm/templates/edit/ (2)
 core/llm/utils/
 core/nextEdit/context/
 core/test/ (4)
+core/tools/definitions/ (3)
+core/tools/implementations/ (5)
 core/util/ (4)
 core/vendor/modules/
 core/vendor/modules/@xenova/transformers/ (2)
@@ -2021,6 +2017,8 @@ extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
 extensions/vscode/CONTRIBUTING.md
 extensions/vscode/e2e/get-latest-vsix.sh
+extensions/vscode/e2e/test-continue-yaml/config.yaml
+extensions/vscode/e2e/test-continue/config.json
 extensions/vscode/manual-testing/config.yaml
 extensions/vscode/manual-testing/README.md
 extensions/vscode/media/icon.png

@@ -11,7 +11,6 @@ export enum BuiltInToolNames {
   GrepSearch = "grep_search",
   FileGlobSearch = "file_glob_search",
   SearchWeb = "search_web",
-  ViewDiff = "view_diff",
   LSTool = "ls",
   CreateRuleBlock = "create_rule_block",
   RequestRule = "request_rule",
@@ -35,10 +34,6 @@ export enum BuiltInToolNames {
   GitCommit = "git_commit",
   GitPull = "git_pull",
   GitPush = "git_push",
-
-  // excluded from allTools for now
-  ViewRepoMap = "view_repo_map",
-  ViewSubdirectory = "view_subdirectory",
 }
 
 export const BUILT_IN_GROUP_NAME = "Built-In";

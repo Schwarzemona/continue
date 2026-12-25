@@ -21,14 +21,11 @@ function migrateToolPolicies(dispatch: AppDispatch) {
     [BuiltInToolNames.GrepSearch]: ["builtin_grep_search"],
     [BuiltInToolNames.FileGlobSearch]: ["builtin_file_glob_search"],
     [BuiltInToolNames.SearchWeb]: ["builtin_search_web"],
-    [BuiltInToolNames.ViewDiff]: ["builtin_view_diff"],
     [BuiltInToolNames.LSTool]: ["builtin_ls"],
     [BuiltInToolNames.CreateRuleBlock]: ["builtin_create_rule_block"],
     [BuiltInToolNames.RequestRule]: ["builtin_request_rule"],
     [BuiltInToolNames.FetchUrlContent]: ["builtin_fetch_url_content"],
     [BuiltInToolNames.CodebaseTool]: ["builtin_codebase"],
-    [BuiltInToolNames.ViewRepoMap]: ["builtin_view_repo_map"],
-    [BuiltInToolNames.ViewSubdirectory]: ["builtin_view_subdirectory"],
   };
   const persistedRedux = localStorage.getItem("persist:root");
   if (persistedRedux) {

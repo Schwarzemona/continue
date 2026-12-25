@@ -38,9 +38,6 @@ import { removeFileImpl } from "./implementations/removeFile";
 import { requestRuleImpl } from "./implementations/requestRule";
 import { runTerminalCommandImpl } from "./implementations/runTerminalCommand";
 import { searchWebImpl } from "./implementations/searchWeb";
-import { viewDiffImpl } from "./implementations/viewDiff";
-import { viewRepoMapImpl } from "./implementations/viewRepoMap";
-import { viewSubdirectoryImpl } from "./implementations/viewSubdirectory";
 import { coerceArgsToSchema, safeParseToolCallArgs } from "./parseArgs";
 
 async function callHttpTool(
@@ -261,8 +258,6 @@ export async function callBuiltInTool(
       return searchWebImpl(args, extras);
     case BuiltInToolNames.FetchUrlContent:
       return fetchUrlContentImpl(args, extras);
-    case BuiltInToolNames.ViewDiff:
-      return viewDiffImpl(args, extras);
     case BuiltInToolNames.LSTool:
       return lsToolImpl(args, extras);
     case BuiltInToolNames.ReadCurrentlyOpenFile:
@@ -275,10 +270,6 @@ export async function callBuiltInTool(
       return codebaseToolImpl(args, extras);
     case BuiltInToolNames.ReadSkill:
       return readSkillImpl(args, extras);
-    case BuiltInToolNames.ViewRepoMap:
-      return viewRepoMapImpl(args, extras);
-    case BuiltInToolNames.ViewSubdirectory:
-      return viewSubdirectoryImpl(args, extras);
     default:
       throw new Error(`Tool "${functionName}" not found`);
   }

@@ -44,13 +44,7 @@ export const getConfigDependentToolDefinitions = async (
   ];
 
   if (params.enableExperimentalTools) {
-    tools.push(
-      toolDefinitions.viewRepoMapTool,
-      toolDefinitions.viewSubdirectoryTool,
-      toolDefinitions.viewDiffTool,
-      toolDefinitions.codebaseTool,
-      toolDefinitions.searchWebTool,
-    );
+    tools.push(toolDefinitions.codebaseTool, toolDefinitions.searchWebTool);
   }
 
   return tools;
