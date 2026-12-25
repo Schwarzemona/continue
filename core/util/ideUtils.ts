@@ -43,7 +43,9 @@ export async function inferResolvedUriFromRelativePath(
   const dirs = dirCandidates ?? (await ide.getWorkspaceDirs());
 
   if (dirs.length === 0) {
-    throw new Error("inferResolvedUriFromRelativePath: no dirs provided");
+    throw new Error(
+      "inferResolvedUriFromRelativePath: ディレクトリが指定されていません",
+    );
   }
 
   const segments = pathToUriPathSegment(relativePath).split("/");

@@ -16,7 +16,7 @@ export async function* llmStreamChat(
 ): AsyncGenerator<ChatMessage, PromptLog> {
   const { config } = await configHandler.loadConfig();
   if (!config) {
-    throw new Error("Config not loaded");
+    throw new Error("設定が読み込まれていません");
   }
 
   // Stop TTS on new StreamChat
@@ -34,7 +34,7 @@ export async function* llmStreamChat(
   const model = config.selectedModelByRole.chat;
 
   if (!model) {
-    throw new Error("No chat model selected");
+    throw new Error("チャットモデルが選択されていません");
   }
 
   // Log to return in case of error
@@ -108,7 +108,7 @@ export async function* llmStreamChat(
       next = await gen.next();
     }
     if (!next.done) {
-      throw new Error("Will never happen");
+      throw new Error("ここには到達しないはずです");
     }
 
     return next.value;
@@ -136,7 +136,7 @@ export async function* llmStreamChat(
     }
 
     if (!next.done) {
-      throw new Error("Will never happen");
+      throw new Error("ここには到達しないはずです");
     }
 
     return next.value;

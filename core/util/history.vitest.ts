@@ -28,7 +28,7 @@ describe("No sessions have been created", () => {
   test("Deleting session throws error", () => {
     expect(() => {
       historyManager.delete(testSessionId);
-    }).toThrow(`Session file ${testSessionPath} does not exist`);
+    }).toThrow(`セッションファイル ${testSessionPath} が存在しません`);
   });
 
   test("Loading session returns default session", () => {

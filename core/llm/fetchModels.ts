@@ -37,7 +37,7 @@ async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
     },
   );
   if (!response.ok) {
-    throw new Error(`Failed to fetch Anthropic models: ${response.status}`);
+    throw new Error(`Anthropic モデルの取得に失敗しました: ${response.status}`);
   }
   const data: { data?: AnthropicModelEntry[] } = await response.json();
   return (data.data ?? []).map((m) => ({
@@ -59,7 +59,7 @@ async function fetchGeminiModels(
   url.searchParams.set("key", apiKey ?? "");
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch Gemini models: ${response.status}`);
+    throw new Error(`Gemini モデルの取得に失敗しました: ${response.status}`);
   }
   const data: { models?: GeminiModelEntry[] } = await response.json();
   return (data.models ?? [])
@@ -110,7 +110,7 @@ async function fetchProviderModelsViaListModels(
     return modelIds.map((id) => ({ name: id }));
   } catch (error) {
     throw new Error(
-      `Failed to fetch models for ${provider}: ${(error as Error)?.message ?? error}`,
+      `${provider} のモデル取得に失敗しました: ${(error as Error)?.message ?? error}`,
       { cause: error },
     );
   }

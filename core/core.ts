@@ -302,7 +302,7 @@ export class Core {
 
     on("ping", (msg) => {
       if (msg.data !== "ping") {
-        throw new Error("ping message incorrect");
+        throw new Error("ping メッセージが正しくありません");
       }
       return "pong";
     });
@@ -407,7 +407,7 @@ export class Core {
           !isColocatedRulesFile(filepath) &&
           !isContinueConfigRelatedUri(filepath)
         ) {
-          throw new Error("Only rule files can be deleted");
+          throw new Error("ルールファイルのみ削除可能です");
         }
         const fileExists = await this.ide.fileExists(filepath);
         if (fileExists) {
@@ -573,7 +573,7 @@ export class Core {
       const { config } = await this.configHandler.loadConfig();
       const model = config?.selectedModelByRole.chat;
       if (!model) {
-        throw new Error("No chat model selected");
+        throw new Error("チャットモデルが選択されていません");
       }
       const abortController = this.addMessageAbortController(msg.messageId);
 
@@ -592,7 +592,7 @@ export class Core {
         ?.selectedModelByRole.chat;
 
       if (!model) {
-        throw new Error("No chat model selected");
+        throw new Error("チャットモデルが選択されていません");
       }
 
       return model.compileChatMessages(messages, options);
@@ -611,7 +611,7 @@ export class Core {
         ?.selectedModelByRole.chat;
 
       if (!currentModel) {
-        throw new Error("No chat model selected");
+        throw new Error("チャットモデルが選択されていません");
       }
 
       return ChatDescriber.describe(currentModel, {}, msg.data.text);
@@ -622,7 +622,7 @@ export class Core {
         ?.selectedModelByRole.chat;
 
       if (!currentModel) {
-        throw new Error("No chat model selected");
+        throw new Error("チャットモデルが選択されていません");
       }
 
       const abortController = this.addMessageAbortController(msg.messageId);
@@ -745,7 +745,7 @@ export class Core {
     on("streamDiffLines", async (msg) => {
       const { config } = await this.configHandler.loadConfig();
       if (!config) {
-        throw new Error("Failed to load config");
+        throw new Error("設定の読み込みに失敗しました");
       }
 
       const { data } = msg;
@@ -759,7 +759,7 @@ export class Core {
         config.selectedModelByRole.chat;
 
       if (!llm) {
-        throw new Error("No model selected");
+        throw new Error("モデルが選択されていません");
       }
 
       const abortManager = ApplyAbortManager.getInstance();
@@ -1058,7 +1058,7 @@ export class Core {
       async ({ data: { toolName, basePolicy, parsedArgs, processedArgs } }) => {
         const { config } = await this.configHandler.loadConfig();
         if (!config) {
-          throw new Error("Config not loaded");
+          throw new Error("設定が読み込まれていません");
         }
 
         const tool = config.tools.find((t) => t.function.name === toolName);
@@ -1087,12 +1087,12 @@ export class Core {
     on("tools/preprocessArgs", async ({ data: { toolName, args } }) => {
       const { config } = await this.configHandler.loadConfig();
       if (!config) {
-        throw new Error("Config not loaded");
+        throw new Error("設定が読み込まれていません");
       }
 
       const tool = config?.tools.find((t) => t.function.name === toolName);
       if (!tool) {
-        throw new Error(`Tool ${toolName} not found`);
+        throw new Error(`ツール ${toolName} が見つかりませんでした`);
       }
 
       try {
@@ -1155,7 +1155,7 @@ export class Core {
   private async handleToolCall(toolCall: ToolCall) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {
-      throw new Error("Config not loaded");
+      throw new Error("設定が読み込まれていません");
     }
 
     const tool = config.tools.find(
@@ -1163,11 +1163,13 @@ export class Core {
     );
 
     if (!tool) {
-      throw new Error(`Tool ${toolCall.function.name} not found`);
+      throw new Error(
+        `ツール ${toolCall.function.name} が見つかりませんでした`,
+      );
     }
 
     if (!config.selectedModelByRole.chat) {
-      throw new Error("No chat model selected");
+      throw new Error("チャットモデルが選択されていません");
     }
 
     // Define a callback for streaming output updates
@@ -1201,7 +1203,7 @@ export class Core {
 
     const llm = config?.selectedModelByRole.chat;
     if (!llm) {
-      throw new Error("No chat model selected");
+      throw new Error("チャットモデルが選択されていません");
     }
 
     const tokens = countTokens(item.content, llm.model);
@@ -1412,7 +1414,7 @@ export class Core {
       ?.selectedModelByRole.chat;
 
     if (!llm) {
-      throw new Error("No chat model selected");
+      throw new Error("チャットモデルが選択されていません");
     }
 
     const provider =

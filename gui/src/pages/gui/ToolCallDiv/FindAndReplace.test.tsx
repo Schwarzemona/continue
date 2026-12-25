@@ -227,7 +227,7 @@ describe("FindAndReplaceDisplay", () => {
 
     it("should handle diff generation errors", () => {
       mockExecuteFindAndReplace.mockImplementation(() => {
-        throw new Error("Test error");
+        throw new Error("テストエラー");
       });
 
       render(<FindAndReplaceDisplay {...defaultProps} />);

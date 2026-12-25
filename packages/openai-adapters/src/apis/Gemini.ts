@@ -142,7 +142,7 @@ export class GeminiApi implements BaseLlmApi {
           text: part.text,
         };
       case "input_audio":
-        throw new Error("Unsupported part type: input_audio");
+        throw new Error("サポートされていないパートタイプです: input_audio");
       case "image_url":
       default:
         return {
@@ -246,7 +246,7 @@ export class GeminiApi implements BaseLlmApi {
                   };
                 }
                 throw new Error(
-                  `Unsupported tool call type in Gemini: ${toolCall.type}`,
+                  `Gemini でサポートされていないツール呼び出しタイプです: ${toolCall.type}`,
                 );
               },
             ),
@@ -520,20 +520,20 @@ export class GeminiApi implements BaseLlmApi {
   completionNonStream(
     _body: CompletionCreateParamsNonStreaming,
   ): Promise<Completion> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
   completionStream(
     body: CompletionCreateParamsStreaming,
   ): AsyncGenerator<Completion> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
   fimStream(
     body: FimCreateParamsStreaming,
   ): AsyncGenerator<ChatCompletionChunk> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
   async rerank(body: RerankCreateParams): Promise<CreateRerankResponse> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   async embed(body: EmbeddingCreateParams): Promise<CreateEmbeddingResponse> {
@@ -572,6 +572,6 @@ export class GeminiApi implements BaseLlmApi {
   }
 
   list(): Promise<Model[]> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 }

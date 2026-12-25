@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { runAdapterTest } from "./adapter-test-utils.js";
 
@@ -229,6 +230,6 @@ describe("Anthropic Adapter Tests", () => {
         model: "text-embedding-ada-002",
         input: ["Hello", "World"],
       }),
-    ).rejects.toThrow("Method not implemented.");
+    ).rejects.toThrow("メソッドが実装されていません。");
   });
 });

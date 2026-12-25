@@ -43,7 +43,7 @@ export async function createNewPromptFileV2(
   const workspaceDirs = await ide.getWorkspaceDirs();
   if (workspaceDirs.length === 0) {
     throw new Error(
-      "No workspace directories found. Make sure you've opened a folder in your IDE.",
+      "ワークスペースディレクトリが見つかりませんでした。IDEでフォルダを開いていることを確認してください。",
     );
   }
 

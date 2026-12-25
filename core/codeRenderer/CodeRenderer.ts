@@ -213,7 +213,7 @@ export class CodeRenderer {
     const highlighter = this.highlighter;
     if (!highlighter) {
       throw new Error(
-        "CodeRenderer: highlighter is not initialized; call setTheme before rendering",
+        "CodeRenderer: highlighter が初期化されていません。描画前に setTheme を呼び出してください",
       );
     }
 

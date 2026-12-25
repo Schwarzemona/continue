@@ -47,12 +47,12 @@ export function parseConfigYaml(configYaml: string): ConfigYaml {
       "cause" in e &&
       e.cause === "result.success was false"
     ) {
-      throw new Error(`Failed to parse config: ${e.message}`);
+      throw new Error(`設定の解析に失敗しました: ${e.message}`);
     } else if (e instanceof ZodError) {
-      throw new Error(`Failed to parse config: ${formatZodError(e)}`);
+      throw new Error(`設定の解析に失敗しました: ${formatZodError(e)}`);
     } else {
       throw new Error(
-        `Failed to parse config: ${e instanceof Error ? e.message : e}`,
+        `設定の解析に失敗しました: ${e instanceof Error ? e.message : e}`,
       );
     }
   }
@@ -67,7 +67,7 @@ export function parseAssistantUnrolled(configYaml: string): AssistantUnrolled {
     console.error(
       `Failed to parse unrolled assistant: ${e.message}\n\n${configYaml}`,
     );
-    throw new Error(`Failed to parse config: ${formatZodError(e)}`);
+    throw new Error(`設定の解析に失敗しました: ${formatZodError(e)}`);
   }
 }
 
@@ -77,7 +77,7 @@ export function parseBlock(configYaml: string): Block {
     const result = blockSchema.parse(parsed);
     return result;
   } catch (e: any) {
-    throw new Error(`Failed to parse block: ${formatZodError(e)}`);
+    throw new Error(`ブロックの解析に失敗しました: ${formatZodError(e)}`);
   }
 }
 
@@ -428,7 +428,7 @@ export async function unrollBlocks(
                         packageSlug: blockIdentifier.fullSlug.packageSlug,
                       })
                     : encodePackageIdentifier(blockIdentifier)
-                } is block listed and can not be used.`,
+                } はブロックリストに含まれているため、使用できません。`,
               );
             }
 
@@ -716,7 +716,9 @@ export async function resolveBlock(
   const rawYaml = await registry.getContent(id);
 
   if (rawYaml === undefined) {
-    throw new Error(`Block ${packageIdentifierToShorthandSlug(id)} not found`);
+    throw new Error(
+      `ブロック ${packageIdentifierToShorthandSlug(id)} が見つかりませんでした`,
+    );
   }
 
   // Convert any input secrets to FQSNs (they get FQSNs as if they are in the block. This is so that we know when to use models add-on / free trial secrets)
@@ -738,8 +740,8 @@ export async function resolveBlock(
     );
     const blockName = packageIdentifierToShorthandSlug(id);
     throw new Error(
-      `Missing required input(s) for block "${blockName}": ${missingInputNames.join(", ")}. ` +
-        `Please provide these values in the "with" block.`,
+      `ブロック "${blockName}" に必要な入力が不足しています: ${missingInputNames.join(", ")}。 ` +
+        `"with" ブロックでこれらの値を指定してください。`,
     );
   }
 

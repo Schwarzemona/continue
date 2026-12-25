@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { CompletionUsage } from "openai/resources/completions.mjs";
 import { BaseLlmApi, constructLlmApi } from "../index.js";
 import { LLMConfig } from "../types.js";
@@ -6,7 +7,7 @@ import { TestConfigOptions } from "./main.test.js";
 export function getLlmApi(config: LLMConfig) {
   const api = constructLlmApi(config);
   if (!api) {
-    throw new Error("Failed to construct LLM");
+    throw new Error("LLM の構築に失敗しました");
   }
   return api;
 }

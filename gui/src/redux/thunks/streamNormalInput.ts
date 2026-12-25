@@ -108,7 +108,7 @@ export const streamNormalInput = createAsyncThunk<
     { dispatch, extra, getState },
   ) => {
     if (process.env.NODE_ENV === "test" && depth > 50) {
-      const message = `Max stream depth of ${50} reached in test`;
+      const message = `テストで最大ストリーム深度 ${50} に達しました`;
       console.error(message, JSON.stringify(getState(), null, 2));
       throw new Error(message);
     }
@@ -116,7 +116,7 @@ export const streamNormalInput = createAsyncThunk<
     const selectedChatModel = selectSelectedChatModel(state);
 
     if (!selectedChatModel) {
-      throw new Error("No chat model selected");
+      throw new Error("チャットモデルが選択されていません");
     }
 
     // Get tools and apply model-level overrides (disabled, description, etc.)

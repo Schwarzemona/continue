@@ -59,11 +59,13 @@ export const getAutocompleteContext = async (
 
   const { config } = await configHandler.loadConfig();
   if (!config) {
-    throw new Error("No config available");
+    throw new Error("設定が利用できません");
   }
 
   if (isSecurityConcern(input.filepath)) {
-    throw new Error("File is a security concern, autocomplete disabled");
+    throw new Error(
+      "このファイルはセキュリティ上の懸念があるため、オートコンプリートを無効にします",
+    );
   }
 
   // Use provided autocomplete model or fall back to configured autocomplete model
@@ -84,7 +86,7 @@ export const getAutocompleteContext = async (
         const configuredModel = config.selectedModelByRole.autocomplete;
         if (!configuredModel) {
           throw new Error(
-            "No autocomplete model configured and provided model not found in config",
+            "オートコンプリートモデルが設定されておらず、指定されたモデルも設定に見つかりませんでした",
           );
         }
         finalModel = configuredModel;
@@ -97,7 +99,9 @@ export const getAutocompleteContext = async (
   } else {
     const configuredModel = config.selectedModelByRole.autocomplete;
     if (!configuredModel) {
-      throw new Error("No autocomplete model configured and no model provided");
+      throw new Error(
+        "オートコンプリートモデルが設定されておらず、モデルも指定されていません",
+      );
     }
     finalModel = configuredModel;
     modelNameForTemplating = configuredModel.model;

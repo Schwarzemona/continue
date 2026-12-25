@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { BaseLlmApi } from "../apis/base.js";
-import { LLMConfig } from "../types.js";
 import { constructLlmApi } from "../index.js";
+import { LLMConfig } from "../types.js";
 
 interface AdapterTestCase {
   config: LLMConfig;
@@ -78,7 +79,7 @@ async function executeAdapterMethod(
 ) {
   if (typeof (api as any)[methodToTest] !== "function") {
     throw new Error(
-      `Method ${String(methodToTest)} does not exist on the adapter instance.`,
+      `アダプターインスタンスにメソッド ${String(methodToTest)} が存在しません。`,
     );
   }
 
@@ -157,7 +158,9 @@ export async function runAdapterTest(testCase: AdapterTestCase) {
 
   const api = constructLlmApi(config);
   if (!api) {
-    throw new Error(`Failed to construct API for provider: ${config.provider}`);
+    throw new Error(
+      `プロバイダー ${config.provider} の API 構築に失敗しました`,
+    );
   }
 
   // For OpenAI adapters, we need to replace the fetch on the OpenAI client

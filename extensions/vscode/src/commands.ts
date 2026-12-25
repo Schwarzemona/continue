@@ -156,14 +156,14 @@ const getCommandsMap: (
   ) {
     const { config } = await configHandler.loadConfig();
     if (!config) {
-      throw new Error("Config not loaded");
+      throw new Error("設定が読み込まれていません");
     }
 
     const llm =
       config.selectedModelByRole.edit ?? config.selectedModelByRole.chat;
 
     if (!llm) {
-      throw new Error("No edit or chat model selected");
+      throw new Error("編集用またはチャット用のモデルが選択されていません");
     }
 
     void sidebar.webviewProtocol.request("incrementFtc", undefined);
@@ -456,7 +456,7 @@ const getCommandsMap: (
       uris: vscode.Uri[],
     ) => {
       if (uris === undefined) {
-        throw new Error("No files were selected");
+        throw new Error("ファイルが選択されていません");
       }
 
       vscode.commands.executeCommand("schwarzemona.continueGUIView.focus");

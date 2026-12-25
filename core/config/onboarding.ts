@@ -145,7 +145,7 @@ export function setupProviderConfig(
       newModels = GEMINI_ONBOARDING_MODELS(apiKey);
       break;
     default:
-      throw new Error(`Unknown provider: ${provider}`);
+      throw new Error(`未知のプロバイダーです: ${provider}`);
   }
 
   const existingModels = config.models ?? [];

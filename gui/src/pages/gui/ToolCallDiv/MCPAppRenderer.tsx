@@ -214,7 +214,9 @@ export function McpAppRenderer({
         },
       });
       if (output.status === "error") {
-        throw new Error(`Failed to call tool from MCP UI: ${output.error}`);
+        throw new Error(
+          `MCP UIからのツール呼び出しに失敗しました: ${output.error}`,
+        );
       }
       return {
         content: output.content.contextItems.map((ci) => ({
@@ -230,7 +232,9 @@ export function McpAppRenderer({
     };
 
     bridge.onreadresource = async () => {
-      throw new Error("Resource reads not supported in this context");
+      throw new Error(
+        "このコンテキストではリソースの読み取りはサポートされていません",
+      );
     };
 
     bridge.onloggingmessage = (params: {

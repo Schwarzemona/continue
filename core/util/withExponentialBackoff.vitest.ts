@@ -117,7 +117,7 @@ describe.skip("withExponentialBackoff", () => {
     // Act & Assert
     await expect(
       withExponentialBackoff(apiCall, maxTries, initialDelaySeconds),
-    ).rejects.toThrow("Failed to make API call after max tries");
+    ).rejects.toThrow("回のリトライ後も API 呼び出しに失敗しました");
 
     expect(apiCall).toHaveBeenCalledTimes(maxTries);
   });
@@ -140,7 +140,7 @@ describe.skip("withExponentialBackoff", () => {
 
     await expect(
       withExponentialBackoff(apiCall, maxTries, initialDelaySeconds),
-    ).rejects.toThrow("Failed to make API call after max tries");
+    ).rejects.toThrow("回のリトライ後も API 呼び出しに失敗しました");
 
     expect(apiCall).toHaveBeenCalledTimes(0);
   });

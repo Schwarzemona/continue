@@ -82,7 +82,7 @@ class CustomLLMClass extends BaseLLM {
       }
     } else {
       throw new Error(
-        "Either streamCompletion or streamChat must be defined in a custom LLM in config.ts",
+        "config.ts のカスタム LLM では、streamCompletion または streamChat のいずれかを定義する必要があります",
       );
     }
   }

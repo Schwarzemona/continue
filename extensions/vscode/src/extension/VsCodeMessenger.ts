@@ -198,14 +198,14 @@ export class VsCodeMessenger {
       const { config } = await configHandler.loadConfig();
 
       if (!config) {
-        throw new Error("Edit: Failed to load config");
+        throw new Error("編集: 設定の読み込みに失敗しました");
       }
 
       const model =
         config?.selectedModelByRole.edit ?? config?.selectedModelByRole.chat;
 
       if (!model) {
-        throw new Error("No Edit or Chat model selected");
+        throw new Error("編集用またはチャット用のモデルが選択されていません");
       }
 
       const fileAfterEdit = await verticalDiffManager.streamEdit({

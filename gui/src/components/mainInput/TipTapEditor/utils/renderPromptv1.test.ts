@@ -101,7 +101,7 @@ describe("get rendered v1 prompt file", () => {
     // Mock readFile to throw an error for nonexistent files
     ideMessenger.responseHandlers["readFile"] = async (filepath) => {
       // readFile のハンドラ引数は { filepath: string } のオブジェクト
-      throw new Error(`File not found: ${filepath.filepath}`);
+      throw new Error(`ファイルが見つかりませんでした: ${filepath.filepath}`);
     };
     const rawContent = "Content with provider {{{ nonexistent }}}";
     const command = getTestPromptV1Command(rawContent);

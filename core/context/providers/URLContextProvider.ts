@@ -40,7 +40,9 @@ export async function getUrlContextItems(
 
   // Check if the response is not OK
   if (!resp.ok) {
-    throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+    throw new Error(
+      `HTTPエラーが発生しました: ${resp.status} ${resp.statusText}`,
+    );
   }
 
   const html = await resp.text();

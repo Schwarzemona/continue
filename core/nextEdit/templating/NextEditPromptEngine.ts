@@ -42,7 +42,9 @@ export class PromptTemplateRenderer {
 export function getTemplateForModel(modelName: NEXT_EDIT_MODELS): string {
   const template = NEXT_EDIT_MODEL_TEMPLATES[modelName];
   if (!template) {
-    throw new Error(`Model ${modelName} is not supported for next edit.`);
+    throw new Error(
+      `モデル ${modelName} は next edit でサポートされていません。`,
+    );
   }
   return template.template;
 }

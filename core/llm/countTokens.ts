@@ -84,7 +84,7 @@ function countImageTokens(content: MessagePart): number {
   if (content.type === "imageUrl") {
     return 1024;
   }
-  throw new Error("Non-image content type");
+  throw new Error("画像以外のコンテンツタイプです");
 }
 
 async function countTokensAsync(
@@ -224,7 +224,9 @@ function countChatMessageTokens(
 function extractToolSequence(messages: ChatMessage[]): ChatMessage[] {
   const lastMsg = messages.pop();
   if (!lastMsg) {
-    throw new Error("Error parsing chat history: no user/tool message found");
+    throw new Error(
+      "チャット履歴の解析エラー: ユーザーまたはツールのメッセージが見つかりませんでした",
+    );
   }
 
   const toolSequence: ChatMessage[] = [];
@@ -257,7 +259,7 @@ function extractToolSequence(messages: ChatMessage[]): ChatMessage[] {
           !messageHasToolCallId(assistantMsg, toolMsg.toolCallId)
         ) {
           throw new Error(
-            `Error parsing chat history: no tool call found to match tool output for id "${toolMsg.toolCallId}"`,
+            `チャット履歴の解析エラー: ID "${toolMsg.toolCallId}" に一致するツール呼び出しが見つかりませんでした`,
           );
         }
       }

@@ -9,7 +9,9 @@ export async function findFaviconPath(url: URL): Promise<string | undefined> {
   try {
     const response = await fetch(baseUrl);
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(
+        `HTTPエラーが発生しました。ステータス: ${response.status}`,
+      );
     }
 
     const html = await response.text();
@@ -42,7 +44,9 @@ export async function getFaviconBase64(
     const response = await fetch(faviconUrl);
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(
+        `HTTPエラーが発生しました。ステータス: ${response.status}`,
+      );
     }
 
     const arrayBuffer = await response.arrayBuffer();

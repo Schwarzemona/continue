@@ -77,7 +77,7 @@ function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
   const jsonSchemaType = jsonSchema.type;
   if (!jsonSchemaType || typeof jsonSchema.type !== "string") {
     throw new Error(
-      `Invalid type property in function declaration\n${JSON.stringify(jsonSchema, null, 2)}`,
+      `関数宣言の type プロパティが無効です\n${JSON.stringify(jsonSchema, null, 2)}`,
     );
   }
   const geminiSchema: GeminiObjectSchema = {
@@ -154,7 +154,7 @@ export function convertContinueToolToGeminiFunction(
   tool: Tool,
 ): GeminiToolFunctionDeclaration {
   if (!tool.function.name) {
-    throw new Error("Function name required");
+    throw new Error("関数名が必要です");
   }
   const description = tool.function.description ?? "";
   const name = tool.function.name;

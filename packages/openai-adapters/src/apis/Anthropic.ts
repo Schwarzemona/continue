@@ -410,7 +410,7 @@ export class AnthropicApi implements BaseLlmApi {
               break;
             case "input_json_delta":
               if (!lastToolUseId || !lastToolUseName) {
-                throw new Error("No tool use found");
+                throw new Error("ツール使用が見つかりませんでした");
               }
               yield chatChunkFromDelta({
                 model,
@@ -474,32 +474,32 @@ export class AnthropicApi implements BaseLlmApi {
     body: CompletionCreateParamsNonStreaming,
     signal: AbortSignal,
   ): Promise<Completion> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
   async *completionStream(
     body: CompletionCreateParamsStreaming,
     signal: AbortSignal,
   ): AsyncGenerator<Completion> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
   async *fimStream(
     body: FimCreateParamsStreaming,
     signal: AbortSignal,
   ): AsyncGenerator<ChatCompletionChunk> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   async embed(
     body: OpenAI.Embeddings.EmbeddingCreateParams,
   ): Promise<OpenAI.Embeddings.CreateEmbeddingResponse> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   async rerank(body: RerankCreateParams): Promise<CreateRerankResponse> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   list(): Promise<OpenAI.Models.Model[]> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 }

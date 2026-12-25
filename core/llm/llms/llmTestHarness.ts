@@ -62,7 +62,7 @@ export async function runLlmTest(testCase: LlmTestCase) {
 
   if (typeof llm[methodToTest] !== "function") {
     throw new Error(
-      `Method ${String(methodToTest)} does not exist on the LLM instance.`,
+      `LLM インスタンスにメソッド ${String(methodToTest)} が存在しません。`,
     );
   }
 

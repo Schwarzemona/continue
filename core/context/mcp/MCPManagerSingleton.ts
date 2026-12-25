@@ -149,7 +149,7 @@ export class MCPManagerSingleton {
   async refreshConnection(serverId: string) {
     const connection = this.connections.get(serverId);
     if (!connection) {
-      throw new Error(`MCP Connection ${serverId} not found`);
+      throw new Error(`MCP 接続 ${serverId} が見つかりませんでした`);
     }
     if (connection.status === "disabled") {
       // 再接続要求は「接続したい」という意図の要求である。disabled のまま
@@ -211,7 +211,7 @@ export class MCPManagerSingleton {
     const connection = this.connections.get(serverName);
     if (!connection) {
       throw new Error(
-        `Error getting prompt: MCP Connection ${serverName} not found`,
+        `プロンプトの取得中にエラーが発生しました: MCP 接続 ${serverName} が見つかりませんでした`,
       );
     }
     return connection.client.getPrompt({

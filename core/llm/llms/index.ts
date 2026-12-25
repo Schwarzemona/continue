@@ -85,7 +85,7 @@ export function llmFromProviderAndOptions(
   const cls = LLMClasses.find((llm) => llm.providerName === providerName);
 
   if (!cls) {
-    throw new Error(`Unknown LLM provider type "${providerName}"`);
+    throw new Error(`未知の LLM プロバイダータイプです: "${providerName}"`);
   }
 
   return new cls(llmOptions);

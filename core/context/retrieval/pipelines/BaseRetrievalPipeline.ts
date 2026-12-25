@@ -106,7 +106,7 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
   }
 
   run(_args: RetrievalPipelineRunArguments): Promise<Chunk[]> {
-    throw new Error("Not implemented");
+    throw new Error("実装されていません");
   }
 
   protected async retrieveWithTools(input: string): Promise<Chunk[]> {

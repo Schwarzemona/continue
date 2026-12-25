@@ -27,7 +27,7 @@ interface GoogleGenAIOptionsSnapshot {
 function lastGoogleGenAIOptions(): GoogleGenAIOptionsSnapshot {
   const options = constructorCalls.options.at(-1);
   if (!options) {
-    throw new Error("GoogleGenAI constructor was not called");
+    throw new Error("GoogleGenAI コンストラクタが呼び出されていません");
   }
   return options as GoogleGenAIOptionsSnapshot;
 }

@@ -135,9 +135,12 @@ function loadSerializedConfig(
     try {
       config = resolveSerializedConfig(getConfigJsonPath());
     } catch (e) {
-      throw new Error(`Failed to parse config.json: ${getErrorMessage(e)}`, {
-        cause: e,
-      });
+      throw new Error(
+        `config.json の解析に失敗しました: ${getErrorMessage(e)}`,
+        {
+          cause: e,
+        },
+      );
     }
   }
 
@@ -853,9 +856,12 @@ async function loadContinueConfigFromJson(
         try {
           module = await import(localPathToUri(configJsPath));
         } catch (fileUrlError) {
-          throw new Error("Could not load config.ts as file url either", {
-            cause: fileUrlError,
-          });
+          throw new Error(
+            "ファイル URL としての config.ts の読み込みにも失敗しました",
+            {
+              cause: fileUrlError,
+            },
+          );
         }
       }
 
@@ -863,7 +869,9 @@ async function loadContinueConfigFromJson(
         delete require.cache[require.resolve(configJsPath)];
       }
       if (!module.modifyConfig) {
-        throw new Error("config.ts does not export a modifyConfig function.");
+        throw new Error(
+          "config.ts が modifyConfig 関数をエクスポートしていません。",
+        );
       }
       intermediate = (module.modifyConfig as (config: Config) => Config)(
         intermediate,
@@ -884,7 +892,9 @@ async function loadContinueConfigFromJson(
         delete require.cache[require.resolve(configJsPathForRemote)];
       }
       if (!module.modifyConfig) {
-        throw new Error("config.ts does not export a modifyConfig function.");
+        throw new Error(
+          "config.ts が modifyConfig 関数をエクスポートしていません。",
+        );
       }
       intermediate = (module.modifyConfig as (config: Config) => Config)(
         intermediate,

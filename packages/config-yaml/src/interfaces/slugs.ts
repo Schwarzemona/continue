@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 type ProcessWithEnv = {
   env?: Record<string, string | undefined>;
 };
@@ -91,7 +92,7 @@ export function encodePackageIdentifier(identifier: PackageIdentifier): string {
       // For file paths, just return the path directly without a prefix
       return identifier.fileUri;
     default:
-      throw new Error(`Unknown URI type: ${(identifier as any).uriType}`);
+      throw new Error(`未知の URI タイプです: ${(identifier as any).uriType}`);
   }
 }
 
@@ -184,7 +185,9 @@ export function decodeFQSN(fqsn: string): FQSN {
   // Process parts two at a time to decode package slugs
   for (let i = 0; i < parts.length; i += 2) {
     if (i + 1 >= parts.length) {
-      throw new Error("Invalid FQSN format: package slug must have two parts");
+      throw new Error(
+        "FQSN 形式が無効です: パッケージスラッグは 2 つの部分で構成されている必要があります",
+      );
     }
     packageSlugs.push({
       ownerSlug: parts[i],

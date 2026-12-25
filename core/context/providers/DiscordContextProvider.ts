@@ -62,7 +62,7 @@ class DiscordContextProvider extends BaseContextProvider {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch messages: ${response.statusText}`);
+      throw new Error(`メッセージの取得に失敗しました: ${response.statusText}`);
     }
 
     return response.json();
@@ -78,7 +78,7 @@ class DiscordContextProvider extends BaseContextProvider {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch channels: ${response.statusText}`);
+      throw new Error(`チャンネルの取得に失敗しました: ${response.statusText}`);
     }
 
     const channels = await response.json();

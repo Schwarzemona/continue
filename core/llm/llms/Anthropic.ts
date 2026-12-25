@@ -288,7 +288,7 @@ class Anthropic extends BaseLLM {
         throw new Error(getAnthropicErrorMessage(json));
       }
       throw new Error(
-        `Anthropic API sent back ${response.status}: ${JSON.stringify(json)}`,
+        `Anthropic API からエラーが返されました (${response.status}): ${JSON.stringify(json)}`,
       );
     }
 
@@ -384,7 +384,7 @@ class Anthropic extends BaseLLM {
               break;
             case "input_json_delta":
               if (!lastToolUseId || !lastToolUseName) {
-                throw new Error("No tool use found");
+                throw new Error("ツール使用が見つかりませんでした");
               }
               yield {
                 role: "assistant",
@@ -427,7 +427,7 @@ class Anthropic extends BaseLLM {
   ): AsyncGenerator<ChatMessage> {
     if (!this.apiKey || this.apiKey === "") {
       throw new Error(
-        "Request not sent. You have an Anthropic model configured in your config.yaml, but the API key is not set.",
+        "リクエストを送信しませんでした。config.yaml に Anthropic モデルが設定されていますが、API キーが設定されていません。",
       );
     }
 

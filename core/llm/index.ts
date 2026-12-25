@@ -527,7 +527,7 @@ export abstract class BaseLLM implements ILLM {
   ): AsyncGenerator<string, PromptLog> {
     // 未実装のプロバイダでは生成器を返さず例外にする
     yield* [];
-    throw new Error("Not implemented");
+    throw new Error("未実装です");
   }
 
   protected useOpenAIAdapterFor: (LlmApiRequestType | "*")[] = [];
@@ -994,7 +994,7 @@ export abstract class BaseLLM implements ILLM {
   ): AsyncGenerator<ChatMessage> {
     const adapter = this.openaiAdapter;
     if (!adapter) {
-      throw new Error("OpenAI adapter is not available for this provider");
+      throw new Error("このプロバイダーでは OpenAI アダプターが利用できません");
     }
     const stream = adapter.chatCompletionStream(
       { ...body, stream: true },
@@ -1023,7 +1023,7 @@ export abstract class BaseLLM implements ILLM {
   ): AsyncGenerator<ChatMessage> {
     const adapter = this.openaiAdapter;
     if (!adapter) {
-      throw new Error("OpenAI adapter is not available for this provider");
+      throw new Error("このプロバイダーでは OpenAI アダプターが利用できません");
     }
     const response = await adapter.chatCompletionNonStream(
       { ...body, stream: false },
@@ -1375,13 +1375,12 @@ export abstract class BaseLLM implements ILLM {
       }
 
       throw new Error(
-        `Unexpected rerank response format from ${this.providerName}. ` +
-          `Expected 'data' array but got: ${JSON.stringify(Object.keys(results))}`,
+        `${this.providerName} から予期しないリランクレスポンス形式が返されました。'data' 配列を期待していましたが、実際には次を受け取りました: ${JSON.stringify(Object.keys(results))}`,
       );
     }
 
     throw new Error(
-      `Reranking is not supported for provider type ${this.providerName}`,
+      `プロバイダータイプ ${this.providerName} ではリランキングはサポートされていません`,
     );
   }
 
@@ -1392,7 +1391,7 @@ export abstract class BaseLLM implements ILLM {
   ): AsyncGenerator<string> {
     // 未実装のプロバイダでは生成器を返さず例外にする
     yield* [];
-    throw new Error("Not implemented");
+    throw new Error("未実装です");
   }
 
   protected async *_streamChat(
@@ -1402,7 +1401,7 @@ export abstract class BaseLLM implements ILLM {
   ): AsyncGenerator<ChatMessage> {
     if (!this.templateMessages) {
       throw new Error(
-        "You must either implement templateMessages or _streamChat",
+        "templateMessages または _streamChat のいずれかを実装する必要があります",
       );
     }
 
@@ -1429,7 +1428,7 @@ export abstract class BaseLLM implements ILLM {
 
   protected async _embed(_chunks: string[]): Promise<number[][]> {
     throw new Error(
-      `Embedding is not supported for provider type ${this.providerName}`,
+      `プロバイダータイプ ${this.providerName} では埋め込みはサポートされていません`,
     );
   }
 

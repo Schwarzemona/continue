@@ -33,7 +33,7 @@ export async function getRenderedV1Prompt(
           return response.content.map((item) => item.content).join("\n\n");
         } else {
           throw new Error(
-            `Failed to get context items from provider "${name}": ${response.error}`,
+            `プロバイダー "${name}" からコンテキストアイテムを取得できませんでした: ${response.error}`,
           );
         }
       },

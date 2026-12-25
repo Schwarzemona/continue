@@ -40,7 +40,7 @@ export async function retrieveContextItemsFromEmbeddings(
   const workspaceDirs = await extras.ide.getWorkspaceDirs();
 
   if (workspaceDirs.length === 0) {
-    throw new Error("No workspace directories found");
+    throw new Error("ワークスペースディレクトリが見つかりませんでした");
   }
 
   // Fill half of the context length, up to a max of 100 snippets

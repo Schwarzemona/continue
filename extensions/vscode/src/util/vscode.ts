@@ -26,7 +26,7 @@ export function getExtensionUri(): vscode.Uri {
   const extension = vscode.extensions.getExtension("schwarzemona.sukedachi");
   if (!extension) {
     throw new Error(
-      "Extension 'schwarzemona.sukedachi' was not found; it may not be activated",
+      "拡張機能 'schwarzemona.sukedachi' が見つかりませんでした。アクティブ化されていない可能性があります",
     );
   }
   return extension.extensionUri;

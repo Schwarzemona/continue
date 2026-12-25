@@ -35,7 +35,7 @@ export const streamResponseThunk = createAsyncThunk<
           const inputIndex = index ?? state.session.history.length; // Either given index or concat to end
 
           if (!selectedChatModel) {
-            throw new Error("No chat model selected");
+            throw new Error("チャットモデルが選択されていません");
           }
           dispatch(
             submitEditorAndInitAtIndex({ index: inputIndex, editorState }),

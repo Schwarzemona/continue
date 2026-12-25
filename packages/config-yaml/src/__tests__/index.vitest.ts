@@ -37,7 +37,7 @@ describe("E2E Scenarios", () => {
       return userSecrets[secretName];
     },
     set: function (secretName: string, secretValue: string): Promise<void> {
-      throw new Error("Function not implemented.");
+      throw new Error("関数が実装されていません。");
     },
   };
 
@@ -58,7 +58,7 @@ describe("E2E Scenarios", () => {
       return proxyEnvSecrets[secretName];
     },
     set: function (secretName: string, secretValue: string): Promise<void> {
-      throw new Error("Function not implemented.");
+      throw new Error("関数が実装されていません。");
     },
   };
 

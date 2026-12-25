@@ -16,7 +16,7 @@ export async function renderMcpPrompt(
   }
   if (!command.mcpServerName) {
     throw new Error(
-      `MCP prompt ${command.name} does not have a server name configured`,
+      `MCP プロンプト ${command.name} にサーバー名が設定されていません`,
     );
   }
   const response = await ideMessenger.request("mcp/getPrompt", {
@@ -32,7 +32,7 @@ export async function renderMcpPrompt(
     return renderedPrompt;
   } else {
     throw new Error(
-      `Failed to get MCP prompt for slash command ${command.name}`,
+      `スラッシュコマンド ${command.name} の MCP プロンプトを取得できませんでした`,
     );
   }
 }

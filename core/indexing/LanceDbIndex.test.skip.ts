@@ -4,6 +4,7 @@ import lance from "vectordb";
 import { testConfigHandler, testIde } from "../test/fixtures";
 import { getLanceDbPath } from "../util/paths";
 
+import { vi } from "vitest";
 import { LanceDbIndex } from "./LanceDbIndex";
 import type { DatabaseConnection } from "./refreshIndex";
 import { SqliteDb } from "./refreshIndex";
@@ -13,7 +14,6 @@ import {
   updateIndexAndAwaitGenerator,
 } from "./test/indexing";
 import { IndexResultType } from "./types";
-import { vi } from "vitest";
 
 vi.useFakeTimers();
 
@@ -29,10 +29,10 @@ describe.skip("ChunkCodebaseIndex", () => {
   beforeAll(async () => {
     const { config: mockConfig } = await testConfigHandler.loadConfig();
     if (!mockConfig) {
-      throw new Error("Failed to load config");
+      throw new Error("設定の読み込みに失敗しました");
     }
     if (!mockConfig.selectedModelByRole.embed) {
-      throw new Error("No embeddings model selected");
+      throw new Error("埋め込みモデルが選択されていません");
     }
 
     index = (await LanceDbIndex.create(

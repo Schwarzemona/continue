@@ -56,7 +56,7 @@ class MockLLM extends BaseLLM {
               };
               break;
             case "ERROR":
-              throw new Error("Intentional error");
+              throw new Error("意図的なエラーです");
             default:
               yield message;
           }

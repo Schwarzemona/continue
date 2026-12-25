@@ -3,9 +3,9 @@ import * as fs from "fs/promises";
 // web-tree-sitter 0.27 exports named members, renames `SyntaxNode` to `Node`, and
 // exposes the parser's language through the `language` property.
 import type {
-  Node as SyntaxNode,
   Parser,
   QueryMatch,
+  Node as SyntaxNode,
   Tree,
 } from "web-tree-sitter";
 import { getFullLanguageName, getQueryForFile } from "../../../util/treeSitter";
@@ -65,7 +65,7 @@ export async function extractTopLevelDecls(
 ) {
   const ast = await getAst(currentFile, await fs.readFile(currentFile, "utf8"));
   if (!ast) {
-    throw new Error(`failed to get ast for file ${currentFile}`);
+    throw new Error(`ファイル ${currentFile} の AST 取得に失敗しました`);
   }
   let language;
   if (givenParser) {
@@ -80,7 +80,7 @@ export async function extractTopLevelDecls(
   );
   if (!query) {
     throw new Error(
-      `failed to get query for file ${currentFile} and language ${language}`,
+      `ファイル ${currentFile} および言語 ${language} のクエリを取得できませんでした`,
     );
   }
   return query.matches(ast.rootNode);
@@ -92,7 +92,7 @@ export async function extractTopLevelDeclsWithFormatting(
 ) {
   const ast = await getAst(currentFile, await fs.readFile(currentFile, "utf8"));
   if (!ast) {
-    throw new Error(`failed to get ast for file ${currentFile}`);
+    throw new Error(`ファイル ${currentFile} の AST 取得に失敗しました`);
   }
   let language;
   if (givenParser) {
@@ -107,7 +107,7 @@ export async function extractTopLevelDeclsWithFormatting(
   );
   if (!query) {
     throw new Error(
-      `failed to get query for file ${currentFile} and language ${language}`,
+      `ファイル ${currentFile} および言語 ${language} のクエリを取得できませんでした`,
     );
   }
   const matches = query.matches(ast.rootNode);
@@ -183,7 +183,7 @@ export function extractFunctionTypeFromDecl(match: QueryMatch): string {
       `extractFunctionTypeFromDecl: paramsNode ${paramsNode} not found`,
     );
     throw new Error(
-      `extractFunctionTypeFromDecl: paramsNode ${paramsNode} not found`,
+      `extractFunctionTypeFromDecl: paramsNode ${paramsNode} が見つかりませんでした`,
     );
   }
 
@@ -192,7 +192,7 @@ export function extractFunctionTypeFromDecl(match: QueryMatch): string {
       `extractFunctionTypeFromDecl: returnNode ${returnNode} not found`,
     );
     throw new Error(
-      `extractFunctionTypeFromDecl: returnNode ${returnNode} not found`,
+      `extractFunctionTypeFromDecl: returnNode ${returnNode} が見つかりませんでした`,
     );
   }
 

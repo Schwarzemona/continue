@@ -261,7 +261,7 @@ export function throwIfFileIsSecurityConcern(filepath: string) {
   if (isSecurityConcern(filepath)) {
     throw new ContinueError(
       ContinueErrorReason.FileIsSecurityConcern,
-      `Reading or Editing ${filepath} is not allowed because it is a security concern. Do not attempt to read or edit this file in any way.`,
+      ` ${filepath} の読み取りまたは編集は、セキュリティ上の懸念があるため許可されていません。いかなる方法でもこのファイルを読み取ったり編集したりしないでください。`,
     );
   }
 }

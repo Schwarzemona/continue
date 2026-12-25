@@ -47,7 +47,7 @@ export function handleToolCallBuffer(
       if (isNewLine) {
         const name = (line.split(/tool_?name:/i)[1] ?? "").trim();
         if (!name) {
-          throw new Error("Invalid tool name");
+          throw new Error("無効なツール名です");
         }
         return createDelta(name, "", state.toolCallId);
       }
@@ -58,7 +58,7 @@ export function handleToolCallBuffer(
         if (isNewLine) {
           const argName = (line.split(/begin_?arg:/i)[1] ?? "").trim();
           if (!argName) {
-            throw new Error("Invalid begin arg line");
+            throw new Error("無効な引数開始行です");
           }
           state.currentArgName = argName;
           state.isWithinArgStart = false;

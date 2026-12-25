@@ -29,7 +29,7 @@ const runGitCommand = (args: string[], cwd: string): Promise<string> => {
 
     gitProcess.on("close", (code) => {
       if (code !== 0) {
-        reject(new Error(`Git command failed: ${stderr}`));
+        reject(new Error(`Git コマンドが失敗しました: ${stderr}`));
         return;
       }
       resolve(stdout);
@@ -55,7 +55,7 @@ class GitCommitContextProvider extends BaseContextProvider {
   ): Promise<ContextItem[]> {
     const lastXCommitsDepth = this.options?.LastXCommitsDepth ?? 10;
     if (typeof lastXCommitsDepth !== "number") {
-      throw new Error("LastXCommitsDepth must be a number");
+      throw new Error("LastXCommitsDepth は数値である必要があります");
     }
     const topLevelDir = fileURLToPath((await extras.ide.getWorkspaceDirs())[0]);
 
@@ -109,10 +109,10 @@ class GitCommitContextProvider extends BaseContextProvider {
     const lastXCommitsDepth = this.options?.LastXCommitsDepth ?? 10;
 
     if (typeof depth !== "number") {
-      throw new Error("Depth must be a number");
+      throw new Error("Depth は数値である必要があります");
     }
     if (typeof lastXCommitsDepth !== "number") {
-      throw new Error("LastXCommitsDepth must be a number");
+      throw new Error("LastXCommitsDepth は数値である必要があります");
     }
 
     const topLevelDir = fileURLToPath((await args.ide.getWorkspaceDirs())[0]);

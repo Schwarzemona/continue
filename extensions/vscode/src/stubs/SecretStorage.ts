@@ -67,7 +67,7 @@ export class SecretStorage {
     const minSize = this.saltLength + this.ivLength + this.tagLength;
     if (data.length < minSize) {
       throw new Error(
-        `Corrupted cache file: insufficient data (${data.length} bytes, expected at least ${minSize})`,
+        `キャッシュファイルが破損しています。データが不足しています (${data.length} バイト、最低 ${minSize} バイト必要です)`,
       );
     }
 

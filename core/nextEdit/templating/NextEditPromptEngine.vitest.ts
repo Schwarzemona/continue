@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 import { NEXT_EDIT_MODELS } from "../../llm/constants";
 import {
@@ -109,7 +110,7 @@ describe("NextEditPromptEngine", () => {
     it("should throw an error for an unsupported model", () => {
       expect(() =>
         getTemplateForModel("unsupported" as NEXT_EDIT_MODELS),
-      ).toThrow("Model unsupported is not supported for next edit.");
+      ).toThrow("モデル unsupported は next edit でサポートされていません。");
     });
   });
 });

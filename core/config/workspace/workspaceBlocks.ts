@@ -161,7 +161,7 @@ export async function createNewWorkspaceBlockFile(
   const workspaceDirs = await ide.getWorkspaceDirs();
   if (workspaceDirs.length === 0) {
     throw new Error(
-      "No workspace directories found. Make sure you've opened a folder in your IDE.",
+      "ワークスペースディレクトリが見つかりませんでした。IDE でフォルダを開いているか確認してください。",
     );
   }
 

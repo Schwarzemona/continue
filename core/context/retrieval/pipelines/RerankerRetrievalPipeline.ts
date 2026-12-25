@@ -52,7 +52,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
 
   private async _rerank(input: string, chunks: Chunk[]): Promise<Chunk[]> {
     if (!this.options.config.selectedModelByRole.rerank) {
-      throw new Error("No reranker set up");
+      throw new Error("リランカーが設定されていません");
     }
 
     // remove empty chunks -- some APIs fail on that

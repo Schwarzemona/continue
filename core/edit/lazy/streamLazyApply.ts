@@ -22,7 +22,9 @@ export async function* streamLazyApply(
 ): AsyncGenerator<DiffLine> {
   const promptFactory = lazyApplyPromptForModel(llm.model, llm.providerName);
   if (!promptFactory) {
-    throw new Error(`Lazy apply not supported for model ${llm.model}`);
+    throw new Error(
+      `モデル ${llm.model} では Lazy apply はサポートされていません`,
+    );
   }
 
   const promptMessages = promptFactory(oldCode, filename, newCode);

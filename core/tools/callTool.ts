@@ -58,7 +58,9 @@ async function callHttpTool(
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(`Failed to call tool at ${url}:\n${JSON.stringify(data)}`);
+    throw new Error(
+      `ツール呼び出しに失敗しました (${url}):\n${JSON.stringify(data)}`,
+    );
   }
 
   return data.output;
@@ -89,7 +91,7 @@ async function callToolFromUri(
 }> {
   const parseable = canParseUrl(uri);
   if (!parseable) {
-    throw new Error(`Invalid URI: ${uri}`);
+    throw new Error(`無効な URI です: ${uri}`);
   }
   const parsedUri = new URL(uri);
 
@@ -102,13 +104,13 @@ async function callToolFromUri(
     case "mcp:": {
       const decoded = decodeMCPToolUri(uri);
       if (!decoded) {
-        throw new Error(`Invalid MCP tool URI: ${uri}`);
+        throw new Error(`無効な MCP ツール URI です: ${uri}`);
       }
       const [mcpId, toolName] = decoded;
       const client = MCPManagerSingleton.getInstance().getConnection(mcpId);
 
       if (!client) {
-        throw new Error("MCP connection not found");
+        throw new Error("MCP 接続が見つかりませんでした");
       }
       const coercedArgs = coerceArgsToSchema(
         args,
@@ -196,7 +198,9 @@ async function callToolFromUri(
       return { contextItems, mcpUiState };
     }
     default:
-      throw new Error(`Unsupported protocol: ${parsedUri?.protocol}`);
+      throw new Error(
+        `サポートされていないプロトコルです: ${parsedUri?.protocol}`,
+      );
   }
 }
 
@@ -271,7 +275,7 @@ export async function callBuiltInTool(
     case BuiltInToolNames.ReadSkill:
       return readSkillImpl(args, extras);
     default:
-      throw new Error(`Tool "${functionName}" not found`);
+      throw new Error(`ツール "${functionName}" が見つかりませんでした`);
   }
 }
 

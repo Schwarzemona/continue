@@ -80,7 +80,7 @@ export function encodeSecretLocation(secretLocation: SecretLocation): string {
   } else if (secretLocation.secretType === SecretType.ProcessEnv) {
     return `${SecretType.ProcessEnv}:${secretLocation.secretName}`;
   } else {
-    throw new Error(`Invalid secret type: ${secretLocation}`);
+    throw new Error(`無効なシークレットタイプです: ${secretLocation}`);
   }
 }
 
@@ -133,7 +133,7 @@ export function decodeSecretLocation(secretLocation: string): SecretLocation {
         secretName,
       };
     default:
-      throw new Error(`Invalid secret type: ${secretType}`);
+      throw new Error(`無効なシークレットタイプです: ${secretType}`);
   }
 }
 

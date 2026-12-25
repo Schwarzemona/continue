@@ -10,7 +10,7 @@ function execCmdSync(cmd) {
       ? err.output.filter(Boolean).join("\n")
       : err.message;
     console.error(`Error executing command '${cmd}': `, output);
-    throw new Error(`Command failed: ${cmd}`);
+    throw new Error(`コマンドの実行に失敗しました: ${cmd}`);
   }
 }
 
@@ -94,9 +94,9 @@ function validateFilesPresent(pathsToVerify) {
 
   if (missingFiles.length > 0 || emptyFiles.length > 0) {
     throw new Error(
-      `The following files were missing:\n- ${missingFiles.join(
+      `以下のファイルが見つかりませんでした:\n- ${missingFiles.join(
         "\n- ",
-      )}\n\nThe following files were empty:\n- ${emptyFiles.join("\n- ")}`,
+      )}\n\n以下のファイルが空でした:\n- ${emptyFiles.join("\n- ")}`,
     );
   } else {
     console.log("All paths exist");

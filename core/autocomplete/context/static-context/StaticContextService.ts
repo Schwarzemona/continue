@@ -201,7 +201,7 @@ export class StaticContextService {
     // Use treesitter to parse.
     const ast = await getAst(sketchFilePath, injectedContent);
     if (!ast) {
-      throw new Error("failed to get ast");
+      throw new Error("AST の取得に失敗しました");
     }
     const language = getFullLanguageName(sketchFilePath);
     const query = await getQueryForFile(
@@ -210,7 +210,7 @@ export class StaticContextService {
     );
     if (!query) {
       throw new Error(
-        `getHoleContext: failed to get query for file ${sketchFilePath} and language ${language}`,
+        `getHoleContext: ファイル ${sketchFilePath} および言語 ${language} のクエリ取得に失敗しました`,
       );
     }
 
@@ -311,7 +311,7 @@ export class StaticContextService {
     if (!foundSoFar.has(typeName)) {
       const ast = await getAst(currentFile, declText);
       if (!ast) {
-        throw new Error(`failed to get ast for file ${currentFile}`);
+        throw new Error(`ファイル ${currentFile} の AST 取得に失敗しました`);
       }
       foundSoFar.set(typeName, {
         typeSpan: declText,
@@ -326,7 +326,7 @@ export class StaticContextService {
       );
       if (!query) {
         throw new Error(
-          `failed to get query for file ${currentFile} and language ${language}`,
+          `ファイル ${currentFile} および言語 ${language} のクエリ取得に失敗しました`,
         );
       }
 
@@ -357,7 +357,7 @@ export class StaticContextService {
             const tdAst = await getAst(tdLocation.filepath, content);
             if (!tdAst) {
               throw new Error(
-                `failed to get ast for file ${tdLocation.filepath}`,
+                `ファイル ${tdLocation.filepath} の AST 取得に失敗しました`,
               );
             }
             const decl = findEnclosingTypeDeclaration(
@@ -475,7 +475,7 @@ export class StaticContextService {
 
           const ast = await getAst("file.ts", wrapped);
           if (!ast) {
-            throw new Error(`failed to generate ast for ${wrapped}`);
+            throw new Error(` ${wrapped} の AST 生成に失敗しました`);
           }
 
           // console.log(ast.rootNode);
@@ -483,12 +483,12 @@ export class StaticContextService {
           // console.log(alias);
           if (alias?.type !== "type_alias_declaration") {
             throw new Error(
-              "extractRelevantHeaders: Failed to parse type alias",
+              "extractRelevantHeaders: 型エイリアスの解析に失敗しました",
             );
           }
 
           const valueNode = alias.childForFieldName("value");
-          if (!valueNode) throw new Error("No type value found");
+          if (!valueNode) throw new Error("型値が見つかりませんでした");
 
           const baseNode = unwrapToBaseType(valueNode);
 
@@ -590,16 +590,16 @@ export class StaticContextService {
     // const ast = relevantTypes.get(holeIdentifier)!.ast;
     const ast = await getAst("file.ts", `type T = ${holeType};`);
     if (!ast) {
-      throw new Error(`failed to generate ast for ${holeType}`);
+      throw new Error(` ${holeType} の AST 生成に失敗しました`);
     }
 
     const alias = ast.rootNode.namedChild(0);
     if (alias?.type !== "type_alias_declaration") {
-      throw new Error("generateTargetTypes: Failed to parse type alias");
+      throw new Error("generateTargetTypes: 型エイリアスの解析に失敗しました");
     }
 
     const valueNode = alias.childForFieldName("value");
-    if (!valueNode) throw new Error("No type value found");
+    if (!valueNode) throw new Error("型値が見つかりませんでした");
 
     const baseNode = unwrapToBaseType(valueNode);
     targetTypes.add(baseNode);
@@ -666,7 +666,7 @@ export class StaticContextService {
       }
 
       const valueNode = alias.childForFieldName("value");
-      if (!valueNode) throw new Error("No type value found");
+      if (!valueNode) throw new Error("型値が見つかりませんでした");
 
       const baseNode = unwrapToBaseType(valueNode);
       await this.generateTargetTypesHelper(
@@ -804,12 +804,12 @@ export class StaticContextService {
     const { line, character } = cursorPosition;
 
     if (line < 0 || line >= lines.length) {
-      throw new Error("Invalid line number");
+      throw new Error("無効な行番号です");
     }
 
     const targetLine = lines[line];
     if (character < 0 || character > targetLine.length) {
-      throw new Error("Invalid character index");
+      throw new Error("無効な文字インデックスです");
     }
 
     // Insert the text

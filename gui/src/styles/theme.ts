@@ -217,7 +217,7 @@ export const getRecursiveVar = (vars: string[], defaultColor: string) => {
 export const varWithFallback = (colorName: keyof typeof THEME_COLORS) => {
   const themeVals = THEME_COLORS[colorName];
   if (!themeVals) {
-    throw new Error(`Invalid theme color name ${colorName}`);
+    throw new Error(`無効なテーマカラー名です: ${colorName}`);
   }
   return getRecursiveVar(themeVals.vars, themeVals.default);
 };

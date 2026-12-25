@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { Registry } from "./interfaces/index.js";
@@ -24,10 +25,12 @@ export class RegistryClient implements Registry {
       case "file":
         return this.getContentFromFilePath(id.fileUri);
       case "slug":
-        throw new Error("Slug-based package resolution is not supported");
+        throw new Error(
+          "スラッグベースのパッケージ解決はサポートされていません",
+        );
       default:
         throw new Error(
-          `Unknown package identifier type: ${(id as any).uriType}`,
+          `未知のパッケージ識別子タイプです: ${(id as any).uriType}`,
         );
     }
   }
@@ -49,7 +52,7 @@ export class RegistryClient implements Registry {
       if (this.rootPath) {
         return fs.readFileSync(path.join(this.rootPath, filepath), "utf8");
       }
-      throw new Error("No rootPath provided for relative file path");
+      throw new Error("相対ファイルパスに対する rootPath が指定されていません");
     }
   }
 }

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export async function* toAsyncIterable(
   nodeReadable: NodeJS.ReadableStream,
 ): AsyncGenerator<Uint8Array> {
@@ -19,7 +20,7 @@ export async function* streamResponse(
   }
 
   if (!response.body) {
-    throw new Error("No response body returned.");
+    throw new Error("レスポンスボディが返されませんでした");
   }
 
   // Get the major version of Node.js
@@ -59,11 +60,11 @@ export async function* streamResponse(
         // - 'Keep alive' header being used in combination with an http agent and a set, low number of maxSockets
         if (chunks === 0) {
           throw new Error(
-            "Stream was closed before any data was received. Try again. (Premature Close)",
+            "データを受信する前にストリームが閉じられました。もう一度お試しください。(Premature Close)",
           );
         } else {
           throw new Error(
-            "The response was cancelled mid-stream. Try again. (Premature Close).",
+            "ストリームの途中でレスポンスがキャンセルされました。もう一度お試しください。(Premature Close)。",
           );
         }
       }
@@ -87,10 +88,12 @@ export function parseDataLine(line: string): any {
         "message" in data.error
       ) {
         console.error("Error in streamed response:", data.error);
-        throw new Error(`Error streaming response: ${data.error.message}`);
+        throw new Error(
+          `レスポンスのストリーミング中にエラーが発生しました: ${data.error.message}`,
+        );
       }
       throw new Error(
-        `Error streaming response: ${JSON.stringify(data.error)}`,
+        `レスポンスのストリーミング中にエラーが発生しました: ${JSON.stringify(data.error)}`,
       );
     }
 
@@ -104,7 +107,7 @@ export function parseDataLine(line: string): any {
       throw e;
     }
     // Otherwise it's a JSON parsing error
-    throw new Error(`Malformed JSON sent from server: ${json}`);
+    throw new Error(`サーバーから不正な形式の JSON が送信されました: ${json}`);
   }
 }
 
@@ -161,7 +164,9 @@ export async function* streamJSON(response: Response): AsyncGenerator<any> {
         const data = JSON.parse(line);
         yield data;
       } catch (e) {
-        throw new Error(`Malformed JSON sent from server: ${line}`);
+        throw new Error(
+          `サーバーから不正な形式の JSON が送信されました: ${line}`,
+        );
       }
       buffer = buffer.slice(position + 1);
     }

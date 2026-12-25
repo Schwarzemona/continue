@@ -9,7 +9,7 @@ const HttpSlashCommand: SlashCommand = {
   run: async function* ({ ide: _ide, llm: _llm, input, params, fetch }) {
     const url = params?.url;
     if (!url) {
-      throw new Error("URL is not defined in params");
+      throw new Error("パラメータに URL が定義されていません");
     }
     const response = await fetch(url, {
       method: "POST",
@@ -23,7 +23,7 @@ const HttpSlashCommand: SlashCommand = {
 
     // Stream the response
     if (response.body === null) {
-      throw new Error("Response body is null");
+      throw new Error("レスポンスボディが null です");
     }
     for await (const chunk of streamResponse(response)) {
       yield chunk;

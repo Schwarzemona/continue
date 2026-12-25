@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { OpenAI } from "openai/index";
 import {
   ChatCompletion,
@@ -141,7 +142,7 @@ export class MockApi implements BaseLlmApi {
   }
 
   async rerank(body: RerankCreateParams): Promise<CreateRerankResponse> {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   async list(): Promise<Model[]> {

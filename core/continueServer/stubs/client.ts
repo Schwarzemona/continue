@@ -42,7 +42,7 @@ export class ContinueServerClient implements IContinueServerClient {
     });
     if (!response.ok) {
       throw new Error(
-        `Failed to sync remote config (HTTP ${response.status}): ${response.statusText}`,
+        `リモート設定の同期に失敗しました (HTTP ${response.status}): ${response.statusText}`,
       );
     }
     const data = await response.json();

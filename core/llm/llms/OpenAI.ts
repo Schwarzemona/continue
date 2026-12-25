@@ -127,7 +127,7 @@ class OpenAI extends BaseLLM {
     // `new URL(undefined)` の TypeError ではなく設定を求めるエラーを投げる。
     if (!this.apiBase) {
       throw new Error(
-        "No API base URL provided. Please set the 'apiBase' option in config.yaml",
+        "API ベース URL が指定されていません。config.yaml の 'apiBase' オプションを設定してください",
       );
     }
     const url = new URL(this.apiBase);
@@ -283,7 +283,7 @@ class OpenAI extends BaseLLM {
   ) {
     if (!this.apiBase) {
       throw new Error(
-        "No API base URL provided. Please set the 'apiBase' option in config.yaml",
+        "API ベース URL が指定されていません。config.yaml の 'apiBase' オプションを設定してください",
       );
     }
 
@@ -584,7 +584,7 @@ class OpenAI extends BaseLLM {
   private _getEmbedEndpoint() {
     if (!this.apiBase) {
       throw new Error(
-        "No API base URL provided. Please set the 'apiBase' option in config.yaml",
+        "API ベース URL が指定されていません。config.yaml の 'apiBase' オプションを設定してください",
       );
     }
 

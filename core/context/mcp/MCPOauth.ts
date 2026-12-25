@@ -36,12 +36,12 @@ const createServerForOAuth = () =>
   http.createServer((req, res) => {
     try {
       if (!req.url) {
-        throw new Error("no url found");
+        throw new Error("URLが見つかりませんでした");
       }
 
       const parsedUrl = url.parse(req.url, true);
       if (!parsedUrl.query.code) {
-        throw new Error("no query params found");
+        throw new Error("クエリパラメータが見つかりませんでした");
       }
 
       const code = parsedUrl.query.code as string;
@@ -305,10 +305,10 @@ async function handleMCPOauthCode(authorizationCode: string, state?: string) {
 
   try {
     if (!serverUrl) {
-      throw new Error("No MCP server url found for authentication");
+      throw new Error("認証用の MCP サーバー URL が見つかりませんでした");
     }
     if (!authorizationCode) {
-      throw new Error(`No MCP authorization code found for ${serverUrl}`);
+      throw new Error(` ${serverUrl} の MCP 認証コードが見つかりませんでした`);
     }
 
     // Close the server before processing auth

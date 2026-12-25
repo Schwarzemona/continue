@@ -11,7 +11,7 @@ export const editToolImpl: ClientToolImpl = async (
 ) => {
   if (!args.filepath || !args.changes) {
     throw new Error(
-      "`filepath` and `changes` arguments are required to edit an existing file.",
+      "`filepath` と `changes` 引数は、既存のファイルを編集するために必要です。",
     );
   }
   let filepath = args.filepath as string;
@@ -35,7 +35,7 @@ export const editToolImpl: ClientToolImpl = async (
   }
 
   if (!firstUriMatch) {
-    throw new Error(`${filepath} does not exist`);
+    throw new Error(`${filepath} が存在しません`);
   }
   const streamId = uuid();
   void extras.dispatch(

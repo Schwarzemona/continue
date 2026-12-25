@@ -316,7 +316,7 @@ describe("DocsIndexingStatus", () => {
 
     const mockMessenger = new MockIdeMessenger();
     mockMessenger.responseHandlers["docs/getIndexedPages"] = async (_data) => {
-      throw new Error("Failed to fetch pages");
+      throw new Error("ページの取得に失敗しました");
     };
     await renderComponent({}, storeState, mockMessenger);
 

@@ -210,7 +210,7 @@ export class ConfigHandler {
       (candidate) => candidate.profileDescription.id === profileId,
     );
     if (!profile) {
-      throw new Error(`Profile ${profileId} not found`);
+      throw new Error(`プロファイル ${profileId} が見つかりませんでした`);
     }
 
     const workspaceId = await this.getWorkspaceId();

@@ -83,7 +83,7 @@ export class LanceDbIndex implements CodebaseIndex {
     private readonly readFile: (filepath: string) => Promise<string>,
   ) {
     if (!LanceDbIndex.lance) {
-      throw new Error("LanceDB not initialized");
+      throw new Error("LanceDB が初期化されていません");
     }
   }
 
@@ -197,7 +197,7 @@ export class LanceDbIndex implements CodebaseIndex {
 
     for await (const chunk of chunkDocument(chunkParams)) {
       if (chunk.content.length === 0) {
-        throw new Error("did not chunk properly");
+        throw new Error("適切にチャンク分割できませんでした");
       }
 
       chunks.push(chunk);
@@ -217,7 +217,7 @@ export class LanceDbIndex implements CodebaseIndex {
       );
     } catch (err) {
       throw new Error(
-        `Failed to generate embeddings for ${chunks.length} chunks with provider: ${this.embeddingsProvider.embeddingId}: ${getErrorMessage(err)}`,
+        `プロバイダー ${this.embeddingsProvider.embeddingId} を使用して ${chunks.length} 個のチャンクの埋め込みを生成できませんでした: ${getErrorMessage(err)}`,
         { cause: err },
       );
     }
@@ -260,7 +260,9 @@ export class LanceDbIndex implements CodebaseIndex {
       try {
         return JSON.parse(`[${vector}]`);
       } catch (err2) {
-        throw new Error(`Failed to parse vector: ${vector}`, { cause: err2 });
+        throw new Error(`ベクトルの解析に失敗しました: ${vector}`, {
+          cause: err2,
+        });
       }
     }
   }
@@ -273,7 +275,7 @@ export class LanceDbIndex implements CodebaseIndex {
   ): AsyncGenerator<IndexingProgressUpdate> {
     const lance = LanceDbIndex.lance;
     if (!lance) {
-      throw new Error("LanceDB not initialized");
+      throw new Error("LanceDB が初期化されていません");
     }
     const sqliteDb = await SqliteDb.get();
     await this.createSqliteCacheTable(sqliteDb);
@@ -450,7 +452,7 @@ export class LanceDbIndex implements CodebaseIndex {
   ): Promise<Chunk[]> {
     const lance = LanceDbIndex.lance;
     if (!lance) {
-      throw new Error("LanceDB not initialized");
+      throw new Error("LanceDB が初期化されていません");
     }
     if (!this.embeddingsProvider) {
       return [];
@@ -520,7 +522,9 @@ export class LanceDbIndex implements CodebaseIndex {
       db.db.serialize(() => {
         db.db.exec("BEGIN", (err: Error | null) => {
           if (err) {
-            reject(new Error("error creating transaction", { cause: err }));
+            reject(
+              new Error("トランザクションの作成に失敗しました", { cause: err }),
+            );
           }
         });
 

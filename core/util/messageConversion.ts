@@ -75,7 +75,9 @@ export function convertToUnifiedMessage(
       };
 
     default:
-      throw new Error(`Unsupported message role: ${message.role}`);
+      throw new Error(
+        `サポートされていないメッセージロールです: ${message.role}`,
+      );
   }
 }
 
@@ -138,7 +140,9 @@ export function convertFromUnifiedMessage(
       };
 
     default:
-      throw new Error(`Unsupported message role: ${(message as any).role}`);
+      throw new Error(
+        `サポートされていないメッセージロールです: ${(message as any).role}`,
+      );
   }
 }
 
@@ -170,11 +174,15 @@ function convertMessageContent(
           imageUrl: { url: (part.image_url as { url: string }).url },
         };
       }
-      throw new Error(`Unsupported content part type: ${(part as any).type}`);
+      throw new Error(
+        `サポートされていないコンテンツパートタイプです: ${(part as any).type}`,
+      );
     });
   }
 
-  throw new Error(`Unsupported content type: ${typeof content}`);
+  throw new Error(
+    `サポートされていないコンテンツタイプです: ${typeof content}`,
+  );
 }
 
 /**
@@ -198,11 +206,15 @@ function convertFromMessageContent(content: MessageContent): string | any[] {
           image_url: { url: part.imageUrl.url },
         };
       }
-      throw new Error(`Unsupported content part type: ${(part as any).type}`);
+      throw new Error(
+        `サポートされていないコンテンツパートタイプです: ${(part as any).type}`,
+      );
     });
   }
 
-  throw new Error(`Unsupported content type: ${typeof content}`);
+  throw new Error(
+    `サポートされていないコンテンツタイプです: ${typeof content}`,
+  );
 }
 
 /**

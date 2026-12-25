@@ -42,7 +42,7 @@ export const callToolById = createAsyncThunk<
   const selectedChatModel = selectSelectedChatModel(state);
 
   if (!selectedChatModel) {
-    throw new Error("No model selected");
+    throw new Error("モデルが選択されていません");
   }
 
   dispatch(

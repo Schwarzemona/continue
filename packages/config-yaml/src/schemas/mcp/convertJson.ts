@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
   HttpMcpServer,
   MCPServer,
@@ -100,7 +101,7 @@ export function convertJsonMcpConfigToYamlMcpConfig(
     };
   }
 
-  throw new Error(`Invalid MCP server configuration`);
+  throw new Error(`無効な MCP サーバー設定です`);
 }
 
 /**
@@ -176,7 +177,7 @@ export function convertYamlMcpConfigToJsonMcpConfig(yamlConfig: MCPServer): {
     };
   }
 
-  throw new Error(`Invalid MCP server configuration`);
+  throw new Error(`無効な MCP サーバー設定です`);
 }
 
 export function converMcpServersJsonConfigFileToYamlBlocks(

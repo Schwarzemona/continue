@@ -297,7 +297,7 @@ describe("extractToolSequence", () => {
     ];
 
     expect(() => extractToolSequence(messages)).toThrow(
-      'Error parsing chat history: no tool call found to match tool output for id "tc_2"',
+      'チャット履歴の解析エラー: ID "tc_2" に一致するツール呼び出しが見つかりませんでした',
     );
   });
 
@@ -352,7 +352,7 @@ describe("extractToolSequence", () => {
     const messages: ChatMessage[] = [];
 
     expect(() => extractToolSequence(messages)).toThrow(
-      "Error parsing chat history: no user/tool message found",
+      "チャット履歴の解析エラー: ユーザーまたはツールのメッセージが見つかりませんでした",
     );
   });
 

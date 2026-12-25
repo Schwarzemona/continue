@@ -128,7 +128,9 @@ export class InProcessMessenger<
     const messageId = uuidv4();
     const listener = this.externalTypeListeners.get(messageType);
     if (!listener) {
-      throw new Error(`No handler for message type "${String(messageType)}"`);
+      throw new Error(
+        `メッセージタイプ "${String(messageType)}" のハンドラが見つかりません`,
+      );
     }
 
     try {
@@ -163,7 +165,9 @@ export class InProcessMessenger<
     const messageId = _messageId ?? uuidv4();
     const listener = this.myTypeListeners.get(messageType);
     if (!listener) {
-      throw new Error(`No handler for message type "${String(messageType)}"`);
+      throw new Error(
+        `メッセージタイプ "${String(messageType)}" のハンドラが見つかりません`,
+      );
     }
 
     try {

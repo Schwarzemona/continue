@@ -125,7 +125,7 @@ export class HelperVars {
   get fileContents(): string {
     if (this._fileContents === undefined) {
       throw new Error(
-        "HelperVars must be initialized before accessing fileContents",
+        "fileContents にアクセスする前に HelperVars を初期化する必要があります",
       );
     }
     return this._fileContents;
@@ -134,7 +134,7 @@ export class HelperVars {
   get fileLines(): string[] {
     if (this._fileLines === undefined) {
       throw new Error(
-        "HelperVars must be initialized before accessing fileLines",
+        "fileLines にアクセスする前に HelperVars を初期化する必要があります",
       );
     }
     return this._fileLines;
@@ -143,7 +143,7 @@ export class HelperVars {
   get fullPrefix(): string {
     if (this._fullPrefix === undefined) {
       throw new Error(
-        "HelperVars must be initialized before accessing fullPrefix",
+        "fullPrefix にアクセスする前に HelperVars を初期化する必要があります",
       );
     }
     return this._fullPrefix;
@@ -152,7 +152,7 @@ export class HelperVars {
   get fullSuffix(): string {
     if (this._fullSuffix === undefined) {
       throw new Error(
-        "HelperVars must be initialized before accessing fullSuffix",
+        "fullSuffix にアクセスする前に HelperVars を初期化する必要があります",
       );
     }
     return this._fullSuffix;
@@ -161,7 +161,7 @@ export class HelperVars {
   get prunedPrefix(): string {
     if (this._prunedPrefix === undefined) {
       throw new Error(
-        "HelperVars must be initialized before accessing prunedPrefix",
+        "prunedPrefix にアクセスする前に HelperVars を初期化する必要があります",
       );
     }
     return this._prunedPrefix;
@@ -170,7 +170,7 @@ export class HelperVars {
   get prunedSuffix(): string {
     if (this._prunedSuffix === undefined) {
       throw new Error(
-        "HelperVars must be initialized before accessing prunedSuffix",
+        "prunedSuffix にアクセスする前に HelperVars を初期化する必要があります",
       );
     }
     return this._prunedSuffix;

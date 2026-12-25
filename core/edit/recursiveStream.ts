@@ -40,7 +40,7 @@ export async function* recursiveStream(
 
       if (totalTokens >= safeTokens) {
         throw new Error(
-          "Token limit reached. File/range likely too large for this edit",
+          "トークン制限に達しました。ファイルまたは範囲がこの編集に対して大きすぎる可能性があります",
         );
         // const continuationPrompt = `${RECURSIVE_PROMPT}:\n\n${buffer}`;
 
@@ -78,7 +78,7 @@ export async function* recursiveStream(
 
       if (totalTokens >= safeTokens) {
         throw new Error(
-          "Token limit reached. File/range likely too large for this edit",
+          "トークン制限に達しました。ファイルまたは範囲がこの編集に対して大きすぎる可能性があります",
         );
         // const continuationPrompt: ChatMessage[] = [
         //   ...(isContinuation ? prompt.slice(0, -2) : prompt),

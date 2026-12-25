@@ -259,7 +259,9 @@ export async function* codeChunker(
 
   const parser = await getParserForFile(filepath);
   if (parser === undefined) {
-    throw new Error(`Failed to load parser for file ${filepath}: `);
+    throw new Error(
+      `ファイル ${filepath} のパーサーの読み込みに失敗しました: `,
+    );
   }
 
   const tree = parser.parse(contents);

@@ -63,7 +63,7 @@ export class HistoryManager {
     // Delete a session
     const sessionFile = getSessionFilePath(sessionId);
     if (!fs.existsSync(sessionFile)) {
-      throw new Error(`Session file ${sessionFile} does not exist`);
+      throw new Error(`セッションファイル ${sessionFile} が存在しません`);
     }
     fs.unlinkSync(sessionFile);
 
@@ -94,7 +94,7 @@ export class HistoryManager {
     try {
       const sessionFile = getSessionFilePath(sessionId);
       if (!fs.existsSync(sessionFile)) {
-        throw new Error(`Session file ${sessionFile} does not exist`);
+        throw new Error(`セッションファイル ${sessionFile} が存在しません`);
       }
       const session: Session = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
       session.sessionId = sessionId;

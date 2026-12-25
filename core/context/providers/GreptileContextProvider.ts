@@ -81,7 +81,9 @@ class GreptileContextProvider extends BaseContextProvider {
 
       // Check for HTTP errors
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(
+          `HTTP エラーが発生しました！ステータス: ${response.status}`,
+        );
       }
 
       // Parse the response as JSON

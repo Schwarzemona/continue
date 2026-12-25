@@ -164,7 +164,11 @@ export class IdeMessenger implements IIdeMessenger {
         settled = true;
         this.post("abort", undefined, messageId);
         cleanup();
-        resolve({ done: true, status: "error", error: "Request aborted" });
+        resolve({
+          done: true,
+          status: "error",
+          error: "リクエストが中断されました",
+        });
       };
 
       const cleanup = () => {

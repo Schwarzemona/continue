@@ -111,7 +111,7 @@ function getOptionalNumberArg(
   const num = typeof value === "string" ? Number(value) : value;
   if (typeof num !== "number" || !Number.isFinite(num)) {
     throw new Error(
-      `Argument \`${argName}\` must be a finite number (type number)`,
+      `引数 \`${argName}\` は有限な数値 (type number) である必要があります`,
     );
   }
   return Math.floor(num);

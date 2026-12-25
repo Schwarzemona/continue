@@ -493,7 +493,9 @@ class VsCodeIde implements IDE {
         } else {
           // ripgrep writes the actual failure (regex parse error, IO error, ...) to stderr
           reject(
-            new Error(stderr.trim() || `Process exited with code ${code}`),
+            new Error(
+              stderr.trim() || `プロセスが終了コード ${code} で終了しました`,
+            ),
           );
         }
       });
@@ -510,7 +512,7 @@ class VsCodeIde implements IDE {
     if (vscode.env.remoteName) {
       if (dirUri) {
         throw new Error(
-          "dirPath is not supported in remote workspaces for glob search",
+          "リモートワークスペースでの glob 検索では dirPath はサポートされていません",
         );
       }
       // TODO better tests for this remote search implementation
@@ -626,7 +628,9 @@ class VsCodeIde implements IDE {
     dirUri?: string,
   ): Promise<string> {
     if (vscode.env.remoteName) {
-      throw new Error("Ripgrep not supported, this workspace is remote");
+      throw new Error(
+        "このワークスペースはリモートであるため、Ripgrep はサポートされていません",
+      );
     }
     const results: string[] = [];
 

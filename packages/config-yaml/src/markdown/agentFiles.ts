@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
 import z from "zod";
 import { parseMarkdownRule } from "./markdownToRule.js";
@@ -50,7 +51,7 @@ export function parseAgentFile(content: string): AgentFile {
 
   if (!frontmatter.name) {
     throw new Error(
-      "Agent file must contain YAML frontmatter with a 'name' field",
+      "エージェントファイルには 'name' フィールドを含む YAML フロントマターが必要です",
     );
   }
 
@@ -60,7 +61,9 @@ export function parseAgentFile(content: string): AgentFile {
     const errorDetails = validationResult.error.issues
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
       .join(", ");
-    throw new Error(`Invalid agent file frontmatter: ${errorDetails}`);
+    throw new Error(
+      `エージェントファイルのフロントマターが無効です: ${errorDetails}`,
+    );
   }
 
   return {
@@ -143,8 +146,8 @@ export function parseAgentFileTools(toolsString?: string): ParsedAgentTools {
           // Reject references with whitespace to prevent silent misconfigurations
           if (/\s/.test(toolRef)) {
             throw new Error(
-              `Invalid MCP tool reference "${toolRef}": colon-separated tool references cannot contain whitespace. ` +
-                `Use format "https://server:tool_name" without spaces.`,
+              `無効な MCP ツール参照 "${toolRef}" です: コロン区切りのツール参照に空白を含めることはできません。 ` +
+                `"https://server:tool_name" の形式で空白なしで指定してください。`,
             );
           }
 
@@ -155,7 +158,7 @@ export function parseAgentFileTools(toolsString?: string): ParsedAgentTools {
           mcpServerSet.add(mcpServer);
         } else {
           throw new Error(
-            `Invalid URL-based MCP tool reference "${toolRef}": the part after the last colon must be either a port number or a valid tool name (alphanumeric, underscores, hyphens).`,
+            `無効な URL ベースの MCP ツール参照 "${toolRef}" です: 最後のコロン以降の部分は、ポート番号または有効なツール名（英数字、アンダースコア、ハイフン）である必要があります。`,
           );
         }
       } else {
@@ -173,8 +176,8 @@ export function parseAgentFileTools(toolsString?: string): ParsedAgentTools {
         // Reject references with whitespace to prevent silent misconfigurations
         if (/\s/.test(toolRef)) {
           throw new Error(
-            `Invalid MCP tool reference "${toolRef}": colon-separated tool references cannot contain whitespace. ` +
-              `Use format "owner/slug:tool_name" without spaces.`,
+            `無効な MCP ツール参照 "${toolRef}" です: コロン区切りのツール参照に空白を含めることはできません。 ` +
+              `"owner/slug:tool_name" の形式で空白なしで指定してください。`,
           );
         }
 

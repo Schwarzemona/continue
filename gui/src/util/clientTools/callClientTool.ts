@@ -53,7 +53,9 @@ export async function callClientTool(
         output = await multiEditImpl(parsedArgs, toolCall.id, extras);
         break;
       default:
-        throw new Error(`Invalid client tool name ${toolCall.function.name}`);
+        throw new Error(
+          `無効なクライアントツール名です: ${toolCall.function.name}`,
+        );
     }
     return output;
   } catch (e) {

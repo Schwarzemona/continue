@@ -50,7 +50,9 @@ export class VsCodeWebviewProtocol implements IMessenger<
 
     const handleMessage = async (msg: Message): Promise<void> => {
       if (!("messageType" in msg) || !("messageId" in msg)) {
-        throw new Error(`Invalid webview protocol msg: ${JSON.stringify(msg)}`);
+        throw new Error(
+          `無効な webview プロトコルメッセージです: ${JSON.stringify(msg)}`,
+        );
       }
 
       const respond = (message: any) =>
@@ -124,11 +126,11 @@ export class VsCodeWebviewProtocol implements IMessenger<
     _data: FromWebviewProtocol[T][0],
     _messageId?: string,
   ): FromWebviewProtocol[T][1] {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   onError(_handler: (message: Message, error: Error) => void): void {
-    throw new Error("Method not implemented.");
+    throw new Error("メソッドが実装されていません。");
   }
 
   public request<T extends keyof ToWebviewProtocol>(

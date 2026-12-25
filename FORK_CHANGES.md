@@ -384,6 +384,7 @@ core/nextEdit/templating/instinct.vitest.ts
 core/nextEdit/templating/mercuryCoderNextEdit.ts
 core/nextEdit/templating/mercuryCoderNextEdit.vitest.ts
 core/nextEdit/templating/NextEditPromptEngine.ts
+core/nextEdit/templating/NextEditPromptEngine.vitest.ts
 core/nextEdit/templating/utils.ts
 core/nextEdit/templating/utils.vitest.ts
 core/nextEdit/types.ts
@@ -543,6 +544,7 @@ extensions/vscode/media/sidebar-icon.png
 extensions/vscode/package-lock.json
 extensions/vscode/package.json
 extensions/vscode/README.md
+extensions/vscode/scripts/download-copy-sqlite.js
 extensions/vscode/scripts/esbuild.js
 extensions/vscode/scripts/generate-copy-config.js
 extensions/vscode/scripts/install-copy-nodemodule.js
@@ -955,12 +957,17 @@ packages/config-yaml/package.json
 packages/config-yaml/src/__tests__/test-files/invokable-rules.yaml
 packages/config-yaml/src/browser.ts
 packages/config-yaml/src/interfaces/SecretResult.ts
+packages/config-yaml/src/interfaces/slugs.ts
 packages/config-yaml/src/load/getBlockType.ts
 packages/config-yaml/src/load/merge.ts
 packages/config-yaml/src/load/typeGuards.ts
 packages/config-yaml/src/load/unroll.ts
+packages/config-yaml/src/markdown/agentFiles.ts
 packages/config-yaml/src/markdown/markdownToRule.ts
+packages/config-yaml/src/modelName.ts
+packages/config-yaml/src/registryClient.ts
 packages/config-yaml/src/schemas/index.ts
+packages/config-yaml/src/schemas/mcp/convertJson.ts
 packages/config-yaml/src/schemas/mcp/index.ts
 packages/config-yaml/src/schemas/models.ts
 packages/config-yaml/src/schemas/policy.ts
@@ -969,6 +976,7 @@ packages/config-yaml/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
 packages/fetch/src/fetch.e2e.test.ts
+packages/fetch/src/stream.ts
 packages/fetch/tsconfig.json
 packages/fetch/vitest.config.ts
 packages/llm-info/package-lock.json
@@ -984,11 +992,15 @@ packages/openai-adapters/src/apis/AnthropicCachingStrategies.ts
 packages/openai-adapters/src/apis/base.ts
 packages/openai-adapters/src/apis/Gemini.test.ts
 packages/openai-adapters/src/apis/Gemini.ts
+packages/openai-adapters/src/apis/Mock.ts
 packages/openai-adapters/src/apis/OpenAI.ts
 packages/openai-adapters/src/apis/openaiResponses.ts
 packages/openai-adapters/src/index.ts
+packages/openai-adapters/src/test/adapter-test-utils.ts
+packages/openai-adapters/src/test/anthropic-adapter.vitest.ts
 packages/openai-adapters/src/test/main.test.ts
 packages/openai-adapters/src/test/openai-adapter.vitest.ts
+packages/openai-adapters/src/test/util.ts
 packages/openai-adapters/src/types.ts
 packages/openai-adapters/src/util/gemini-types.ts
 packages/openai-adapters/tsconfig.json

@@ -59,7 +59,7 @@ export function applyUnifiedDiff(
     );
     if (hunkStart === -1) {
       // All hunks must be found in the source code. If not, throw an error.
-      throw new Error("Hunk could not be applied cleanly to source code.");
+      throw new Error("ハンクをソースコードにクリーンに適用できませんでした。");
     }
 
     // Emit any unchanged lines that come before this hunk.

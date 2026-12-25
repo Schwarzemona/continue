@@ -41,7 +41,7 @@ export async function getElementByTestId(testId: string): Promise<HTMLElement> {
     return testIdElement;
   } catch (e) {
     logAllTestIds();
-    throw new Error(`Element with testId "${testId}" not found`, {
+    throw new Error(`testId "${testId}" の要素が見つかりませんでした`, {
       cause: e,
     });
   }
@@ -64,7 +64,9 @@ export async function getElementByText(text: string): Promise<HTMLElement> {
     return textElement;
   } catch (e) {
     logDomText();
-    throw new Error(`Element with text "${text}" not found.`, { cause: e });
+    throw new Error(`テキスト "${text}" の要素が見つかりませんでした。`, {
+      cause: e,
+    });
   }
 }
 
@@ -73,7 +75,7 @@ export async function getMainEditor(): Promise<Editor> {
   if ("editor" in editorElement) {
     return editorElement.editor as Editor;
   } else {
-    throw new Error("Main editor not found within editor container");
+    throw new Error("エディタコンテナ内にメインエディタが見つかりませんでした");
   }
 }
 

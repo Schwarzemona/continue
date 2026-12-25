@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 const { fork } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -23,7 +24,9 @@ async function downloadFile(url, outputPath) {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to download file, status code: ${response.status}`);
+    throw new Error(
+      `ファイルのダウンロードに失敗しました。ステータスコード: ${response.status}`,
+    );
   }
 
   // Create output directory if it doesn't exist

@@ -71,7 +71,7 @@ describe("MermaidDiagram listener cleanup", () => {
 
     const panzoomHost = container.querySelector(".mermaid");
     if (!panzoomHost) {
-      throw new Error("mermaid container not found");
+      throw new Error("mermaid コンテナが見つかりませんでした");
     }
 
     fireEvent.wheel(panzoomHost, { shiftKey: true });
@@ -91,7 +91,7 @@ describe("MermaidDiagram listener cleanup", () => {
 
     const panzoomHost = container.querySelector(".mermaid");
     if (!panzoomHost) {
-      throw new Error("mermaid container not found");
+      throw new Error("mermaid コンテナが見つかりませんでした");
     }
 
     unmount();

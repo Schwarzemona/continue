@@ -108,7 +108,7 @@ export class NextEditProvider {
   public static getInstance(): NextEditProvider {
     if (!NextEditProvider.instance) {
       throw new Error(
-        "NextEditProvider has not been initialized. Call initialize() first.",
+        "NextEditProvider が初期化されていません。先に initialize() を呼び出してください。",
       );
     }
     return NextEditProvider.instance;
@@ -355,7 +355,7 @@ export class NextEditProvider {
     prompts: Prompt[];
   }> {
     if (!this.modelProvider) {
-      throw new Error("Model provider not initialized");
+      throw new Error("モデルプロバイダーが初期化されていません");
     }
 
     // NOTE: getAllSnippetsWithoutRace doesn't seem to incur much performance penalties when compared to getAllSnippets.
@@ -433,7 +433,7 @@ export class NextEditProvider {
     },
   ): Promise<NextEditOutcome | undefined> {
     if (!this.modelProvider) {
-      throw new Error("Model provider not initialized");
+      throw new Error("モデルプロバイダーが初期化されていません");
     }
 
     const llm = await this._prepareLlm();
@@ -489,7 +489,7 @@ export class NextEditProvider {
     const promptMetadata = this.promptMetadata;
     if (!promptMetadata) {
       throw new Error(
-        "NextEdit: prompt metadata has not been built for this request",
+        "NextEdit: このリクエストのプロンプトメタデータが構築されていません",
       );
     }
 

@@ -775,7 +775,7 @@ export default class DocsService {
       const { provider } = await this.getEmbeddingsProvider();
 
       if (!provider) {
-        throw new Error("No embeddings model set");
+        throw new Error("埋め込みモデルが設定されていません");
       }
 
       const result = await db.get(
@@ -785,7 +785,7 @@ export default class DocsService {
       );
 
       if (!result) {
-        throw new Error(`${startUrl} not found in sqlite`);
+        throw new Error(`${startUrl} が sqlite 内で見つかりませんでした`);
       }
       const siteIndexingConfig: SiteIndexingConfig = {
         startUrl,
@@ -1070,7 +1070,7 @@ export default class DocsService {
   }) {
     const lance = await this.initLanceDb();
     if (!lance) {
-      throw new Error("LanceDB not available on this platform");
+      throw new Error("このプラットフォームでは LanceDB が利用できません");
     }
 
     const conn = await lance.connect(getLanceDbPath());
@@ -1079,7 +1079,7 @@ export default class DocsService {
 
     if (!provider) {
       throw new Error(
-        "Could not retrieve @docs Lance Table: no embeddings provider specified",
+        "@docs Lance テーブルを取得できませんでした: 埋め込みプロバイダーが指定されていません",
       );
     }
 

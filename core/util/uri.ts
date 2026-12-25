@@ -45,7 +45,7 @@ export function findUriInDirs(
 } {
   const uriComps = URI.parse(uri);
   if (!uriComps.scheme) {
-    throw new Error(`Invalid uri: ${uri}`);
+    throw new Error(`無効な URI です: ${uri}`);
   }
   const uriPathParts = getCleanUriPath(uri).split("/");
 
@@ -53,7 +53,7 @@ export function findUriInDirs(
     const dirComps = URI.parse(dir);
 
     if (!dirComps.scheme) {
-      throw new Error(`Invalid uri: ${dir}`);
+      throw new Error(`無効な URI です: ${dir}`);
     }
 
     if (uriComps.scheme !== dirComps.scheme) {

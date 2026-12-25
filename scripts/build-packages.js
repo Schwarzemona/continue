@@ -36,7 +36,9 @@ function runCommand(command, cwd, packageName) {
         console.error(`stderr: ${stderr}`);
         console.error(`stdout: ${stdout}`);
         reject(
-          new Error(`${packageName} failed: ${command} (exit code ${code})`),
+          new Error(
+            `${packageName} が失敗しました: ${command} (終了コード ${code})`,
+          ),
         );
       }
     });
@@ -53,7 +55,7 @@ async function buildPackage(packageName, cleanNodeModules = false) {
   const packagePath = path.join(__dirname, "..", "packages", packageName);
 
   if (!fs.existsSync(packagePath)) {
-    throw new Error(`Package directory not found: ${packagePath}`);
+    throw new Error(`パッケージディレクトリが見つかりません: ${packagePath}`);
   }
 
   if (cleanNodeModules) {
