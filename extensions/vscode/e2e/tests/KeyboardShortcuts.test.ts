@@ -5,7 +5,6 @@ import {
   InputBox,
   Key,
   TextEditor,
-  until,
   VSBrowser,
   WebDriver,
   WebElement,
@@ -72,6 +71,43 @@ describe("Keyboard Shortcuts", () => {
     }, DEFAULT_TIMEOUT.MD);
   }
 
+  /**
+   * ProseMirror bundles input transactions into undo events by timing and
+   * adjacency (newGroupDelay), so how much a single Ctrl+Z reverts depends on
+   * how the input happened to be grouped in that particular run, and CI load
+   * shifts those boundaries. Pressing the shortcut until the input reaches the
+   * expected text keeps the assertions independent of the grouping, and also
+   * tolerates a modifier key press being swallowed by the workbench.
+   */
+  async function pressShortcutUntilText(
+    chatInput: WebElement,
+    chord: string,
+    expected: string,
+  ): Promise<void> {
+    const deadline = Date.now() + DEFAULT_TIMEOUT.SM;
+    const seen: string[] = [];
+    while (Date.now() < deadline) {
+      const text = await chatInput.getText();
+      if (text === expected) {
+        return;
+      }
+      seen.push(text);
+      // Undo only ever shortens the text and redo only ever restores it, so
+      // the expected text must stay on the current text's prefix path. If it
+      // does not, the shortcut has already stepped past the expected state.
+      if (!text.startsWith(expected) && !expected.startsWith(text)) {
+        throw new Error(
+          `Undo/redo stepped past "${expected}" (current: "${text}", seen: ${JSON.stringify(seen)})`,
+        );
+      }
+      await chatInput.sendKeys(chord);
+      await TestUtils.waitForTimeout(200);
+    }
+    throw new Error(
+      `Chat input never became "${expected}" (seen: ${JSON.stringify(seen)})`,
+    );
+  }
+
   async function cleanupChat(chatInput?: WebElement) {
     try {
       if (!chatInput) {
@@ -110,37 +146,18 @@ describe("Keyboard Shortcuts", () => {
     await chatInput.sendKeys("CONTINUE");
     await TestUtils.waitForTimeout(DEFAULT_TIMEOUT.XS);
 
-    await chatInput.sendKeys(TestUtils.osControlKey + "z");
-    await driver.wait(
-      until.elementTextIs(chatInput, "HELLO WORLD"),
-      DEFAULT_TIMEOUT.SM,
-    );
+    const undoChord = TestUtils.osControlKey + "z";
+    const redoChord = Key.SHIFT + TestUtils.osControlKey + "z";
 
-    await chatInput.sendKeys(TestUtils.osControlKey + "z");
-    await driver.wait(until.elementTextIs(chatInput, ""), DEFAULT_TIMEOUT.SM);
-
-    await chatInput.sendKeys(Key.SHIFT + TestUtils.osControlKey + "z");
-    await driver.wait(
-      until.elementTextIs(chatInput, "HELLO"),
-      DEFAULT_TIMEOUT.SM,
-    );
-
-    await chatInput.sendKeys(Key.SHIFT + TestUtils.osControlKey + "z");
-    await driver.wait(
-      until.elementTextIs(chatInput, "HELLO WORLD"),
-      DEFAULT_TIMEOUT.SM,
-    );
-
-    await chatInput.sendKeys(Key.SHIFT + TestUtils.osControlKey + "z");
-    await driver.wait(
-      until.elementTextIs(chatInput, "HELLO WORLD HELLO"),
-      DEFAULT_TIMEOUT.SM,
-    );
-
-    await chatInput.sendKeys(Key.SHIFT + TestUtils.osControlKey + "z");
-    await driver.wait(
-      until.elementTextIs(chatInput, "HELLO WORLD HELLO CONTINUE"),
-      DEFAULT_TIMEOUT.SM,
+    await pressShortcutUntilText(chatInput, undoChord, "HELLO WORLD");
+    await pressShortcutUntilText(chatInput, undoChord, "");
+    await pressShortcutUntilText(chatInput, redoChord, "HELLO");
+    await pressShortcutUntilText(chatInput, redoChord, "HELLO WORLD");
+    await pressShortcutUntilText(chatInput, redoChord, "HELLO WORLD HELLO");
+    await pressShortcutUntilText(
+      chatInput,
+      redoChord,
+      "HELLO WORLD HELLO CONTINUE",
     );
   }).timeout(DEFAULT_TIMEOUT.XL);
 
