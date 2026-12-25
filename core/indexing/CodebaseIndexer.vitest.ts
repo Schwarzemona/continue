@@ -368,8 +368,10 @@ describe("CodebaseIndexer", () => {
       await codebaseIndexer.refreshCodebaseIndex([TEST_DIR]);
 
       // Use the first argument only for the assertion since the second argument doesn't match exactly
+      // getErrorMessage は Error から message を取り出すため、接頭辞 "Error: " は
+      // 付かない（restrict-template-expressions 対応で getErrorMessage へ統一）。
       expect(consoleLogSpy).toHaveBeenCalledWith(
-        `Failed refreshing codebase index directories: Error: ${testError.message}`,
+        `Failed refreshing codebase index directories: ${testError.message}`,
       );
       expect(mockMessenger.request).toHaveBeenCalledWith(
         "indexProgress",

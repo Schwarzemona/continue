@@ -6,6 +6,7 @@ import type {
   ContextProviderExtras,
   IDE,
 } from "../../index.js";
+import { getErrorMessage } from "../../util/errors";
 import { BaseContextProvider } from "../index.js";
 
 class HttpContextProvider extends BaseContextProvider {
@@ -84,7 +85,7 @@ class HttpContextProvider extends BaseContextProvider {
         : [createContextItem(json)];
     } catch (e) {
       console.warn(
-        `Failed to parse response from custom HTTP context provider.\nError:\n${e}\nResponse from server:\n`,
+        `Failed to parse response from custom HTTP context provider.\nError:\n${getErrorMessage(e)}\nResponse from server:\n`,
         json,
       );
       return [];

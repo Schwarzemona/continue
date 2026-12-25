@@ -8,6 +8,7 @@
 import type { IDE } from "..";
 import { deduplicateArray } from "../util";
 import { GlobalContext } from "../util/GlobalContext";
+import { getErrorMessage } from "../util/errors";
 import { resolveSerializedConfig } from "./load";
 import type { SharedConfigSchema } from "./sharedConfig";
 
@@ -197,6 +198,8 @@ export function migrateJsonSharedConfig(filepath: string, _ide: IDE): void {
       new GlobalContext().updateSharedConfig(shareConfigUpdates);
     }
   } catch (e) {
-    console.error(`Migration: Failed to parse config.json: ${e}`);
+    console.error(
+      `Migration: Failed to parse config.json: ${getErrorMessage(e)}`,
+    );
   }
 }

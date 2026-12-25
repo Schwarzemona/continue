@@ -393,7 +393,9 @@ function mapIndexResultTypeToAddRemoveResultType(
     case IndexResultType.RemoveTag:
       return AddRemoveResultType.Remove;
     default:
-      throw new Error(`Unexpected result type: ${resultType}`);
+      // 全 IndexResultType を処理済みで型上は never。実行時の未知値を
+      // 文字列化してメッセージへ残す。
+      throw new Error(`Unexpected result type: ${String(resultType)}`);
   }
 }
 

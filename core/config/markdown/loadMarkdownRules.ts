@@ -3,6 +3,7 @@ import type { ConfigValidationError } from "@continuedev/config-yaml";
 import { markdownToRule } from "@continuedev/config-yaml";
 import type { IDE, RuleWithSource } from "../..";
 import { RULES_DIR_NAME } from "../../promptFiles";
+import { getErrorMessage } from "../../util/errors";
 import { joinPathsToUri } from "../../util/uri";
 import { getAllDotContinueDefinitionFiles } from "../loadLocalAssistants";
 
@@ -89,14 +90,14 @@ export async function loadMarkdownRules(ide: IDE): Promise<{
         } catch (e) {
           errors.push({
             fatal: false,
-            message: `Failed to parse markdown rule file ${file.path}: ${e instanceof Error ? e.message : e}`,
+            message: `Failed to parse markdown rule file ${file.path}: ${getErrorMessage(e)}`,
           });
         }
       }
     } catch (e) {
       errors.push({
         fatal: false,
-        message: `Error loading markdown rule files from ${dirName}: ${e instanceof Error ? e.message : e}`,
+        message: `Error loading markdown rule files from ${dirName}: ${getErrorMessage(e)}`,
       });
     }
   }

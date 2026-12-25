@@ -489,6 +489,7 @@ core/util/ca.ts
 core/util/chatDescriber.ts
 core/util/conversationCompaction.ts
 core/util/errors.ts
+core/util/fetchFavicon.ts
 core/util/filesystem.ts
 core/util/findLast.ts
 core/util/generateRepoMap.ts
@@ -1645,6 +1646,7 @@ extensions/vscode/eslint.config.mjs
 extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt
 extensions/vscode/scripts/install-node-module.js
+extensions/vscode/src/util/errors.ts
 extensions/vscode/src/util/settingsKeys.ts
 extensions/vscode/src/util/vscode.vitest.ts
 FORK_CHANGES.md
@@ -1692,6 +1694,7 @@ gui/src/util/clientTools/editToolQueue.test.ts
 gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/compactionCutoff.test.ts
 gui/src/util/compactionCutoff.ts
+gui/src/util/errors.ts
 gui/src/util/webviewState.ts
 packages/config-yaml/vitest.config.ts
 packages/openai-adapters/src/apis/Gemini.vitest.ts

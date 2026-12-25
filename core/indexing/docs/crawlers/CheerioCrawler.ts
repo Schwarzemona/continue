@@ -30,7 +30,7 @@ export default class CheerioCrawler {
     console.log(
       `[${
         (this.constructor as { name: string }).name
-      }] Starting crawl from: ${this.startUrl} - Max Depth: ${this.maxDepth}`,
+      }] Starting crawl from: ${this.startUrl.toString()} - Max Depth: ${this.maxDepth}`,
     );
 
     const { baseUrl, basePath } = this.splitUrl(this.startUrl);

@@ -10,6 +10,7 @@ import type {
   LoadSubmenuItemsArgs,
 } from "../..";
 import DocsService from "../../indexing/docs/DocsService";
+import { getErrorMessage } from "../../util/errors";
 
 import { INSTRUCTIONS_BASE_ITEM } from "./utils";
 
@@ -59,7 +60,7 @@ class DocsContextProvider extends BaseContextProvider {
     } catch (e) {
       void ide.showToast(
         "warning",
-        `検索結果の再ランク付けに失敗しました\n${e}`,
+        `検索結果の再ランク付けに失敗しました\n${getErrorMessage(e)}`,
       );
 
       chunksCopy = chunksCopy.splice(

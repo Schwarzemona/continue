@@ -85,7 +85,11 @@ import { NextEditProvider } from "./nextEdit/NextEditProvider";
 import type { FromCoreProtocol, ToCoreProtocol } from "./protocol";
 import { OnboardingModes } from "./protocol/core";
 import type { IMessenger, Message } from "./protocol/messenger";
-import { ContinueError, ContinueErrorReason } from "./util/errors";
+import {
+  ContinueError,
+  ContinueErrorReason,
+  getErrorMessage,
+} from "./util/errors";
 import { shareSession } from "./util/historyUtils";
 import { Logger } from "./util/Logger.js";
 
@@ -635,7 +639,9 @@ export class Core {
         if (isAbortError(error)) {
           return undefined;
         }
-        Logger.error(`Error compacting conversation: ${error}`);
+        Logger.error(
+          `Error compacting conversation: ${getErrorMessage(error)}`,
+        );
         return undefined;
       }
     });
@@ -1280,7 +1286,9 @@ export class Core {
               void this.configHandler.reloadConfig("Codebase rule update");
             });
           } catch (e) {
-            Logger.error(`Failed to update codebase rule: ${e}`);
+            Logger.error(
+              `Failed to update codebase rule: ${getErrorMessage(e)}`,
+            );
           }
         } else if (isContinueConfigRelatedUri(uri)) {
           await this.configHandler.reloadConfig(
@@ -1329,7 +1337,7 @@ export class Core {
         return undefined;
       }
     } catch (e) {
-      console.debug(`Error listing models: ${e}`);
+      console.debug(`Error listing models: ${getErrorMessage(e)}`);
       return undefined;
     }
   }
@@ -1466,7 +1474,7 @@ export class Core {
       if (!knownError) {
         void this.ide.showToast(
           "error",
-          `Error getting context items from ${name}: ${e}`,
+          `Error getting context items from ${name}: ${getErrorMessage(e)}`,
         );
       }
       return [];

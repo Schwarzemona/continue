@@ -1,4 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { JSDOM } from "jsdom";
+
+import { getErrorMessage } from "./errors";
 
 export async function findFaviconPath(url: URL): Promise<string | undefined> {
   const baseUrl = `${url.protocol}//${url.hostname}`;
@@ -23,7 +26,9 @@ export async function findFaviconPath(url: URL): Promise<string | undefined> {
       }
     }
   } catch (error) {
-    console.debug(`Failed to fetch favicon for ${baseUrl}: ${error}`);
+    console.debug(
+      `Failed to fetch favicon for ${baseUrl}: ${getErrorMessage(error)}`,
+    );
   }
 
   console.debug(`Failed to find favicon for ${baseUrl}`);
@@ -51,7 +56,9 @@ export async function getFaviconBase64(
 
     return `data:${mimeType};base64,${base64}`;
   } catch (error) {
-    console.debug(`Failed to fetch favicon from ${faviconUrl}: ${error}`);
+    console.debug(
+      `Failed to fetch favicon from ${faviconUrl}: ${getErrorMessage(error)}`,
+    );
     return undefined;
   }
 }

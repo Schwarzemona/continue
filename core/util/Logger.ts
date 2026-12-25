@@ -15,7 +15,9 @@ class LoggerClass {
           const metaStr = Object.keys(meta).length
             ? ` ${JSON.stringify(meta)}`
             : "";
-          return `[@continuedev] ${level}: ${message}${metaStr}`;
+          // winston の TransformableInfo.message は unknown。本文は String() の
+          // 表現で文字列化する。
+          return `[@continuedev] ${level}: ${String(message)}${metaStr}`;
         }),
       ),
       transports: [

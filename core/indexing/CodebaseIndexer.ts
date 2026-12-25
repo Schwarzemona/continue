@@ -20,7 +20,7 @@ import type { ConfigResult } from "@continuedev/config-yaml";
 import { ContinueServerClient } from "../continueServer/stubs/client";
 import { LLMError } from "../llm/index.js";
 import { BuiltInToolNames } from "../tools/builtIn.js";
-import { getRootCause } from "../util/errors.js";
+import { getErrorMessage, getRootCause } from "../util/errors.js";
 import { ChunkCodebaseIndex } from "./chunk/ChunkCodebaseIndex.js";
 import { CodeSnippetsCodebaseIndex } from "./CodeSnippetsIndex.js";
 import { embedModelsAreEqual } from "./docs/DocsService.js";
@@ -132,7 +132,9 @@ export class CodebaseIndexer {
       Logger.error(error, {
         filepath: sqliteFilepath,
       });
-      console.error(`Error deleting ${sqliteFilepath} folder: ${error}`);
+      console.error(
+        `Error deleting ${sqliteFilepath} folder: ${getErrorMessage(error)}`,
+      );
     }
 
     try {
@@ -141,7 +143,9 @@ export class CodebaseIndexer {
       Logger.error(error, {
         folderPath: lanceDbFolder,
       });
-      console.error(`Error deleting ${lanceDbFolder}: ${error}`);
+      console.error(
+        `Error deleting ${lanceDbFolder}: ${getErrorMessage(error)}`,
+      );
     }
   }
 
@@ -473,7 +477,7 @@ export class CodebaseIndexer {
     }
     return {
       progress: 0,
-      desc: `Indexing failed: ${err}`,
+      desc: `Indexing failed: ${getErrorMessage(err)}`,
       status: "failed",
       debugInfo: extractMinimalStackTraceInfo((err as any)?.stack),
     };
@@ -481,7 +485,7 @@ export class CodebaseIndexer {
 
   private errorToProgressUpdate(err: Error): IndexingProgressUpdate {
     const cause = getRootCause(err);
-    const errMsg = `${cause}`;
+    const errMsg = getErrorMessage(cause);
     let shouldClearIndexes = false;
 
     // Check if any of the error regexes match
@@ -740,7 +744,9 @@ export class CodebaseIndexer {
         }
       }
     } catch (e) {
-      console.log(`Failed refreshing codebase index directories: ${e}`);
+      console.log(
+        `Failed refreshing codebase index directories: ${getErrorMessage(e)}`,
+      );
       await this.handleIndexingError(e);
     }
 
@@ -775,7 +781,9 @@ export class CodebaseIndexer {
         }
       }
     } catch (e) {
-      console.log(`Failed refreshing codebase index files: ${e}`);
+      console.log(
+        `Failed refreshing codebase index files: ${getErrorMessage(e)}`,
+      );
       await this.handleIndexingError(e);
     }
 

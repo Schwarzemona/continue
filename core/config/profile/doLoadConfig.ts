@@ -25,6 +25,7 @@ import { initSlashCommand } from "../../promptFiles/initPrompt";
 import { getConfigDependentToolDefinitions } from "../../tools";
 import { encodeMCPToolUri } from "../../tools/callTool";
 import { getMCPToolName } from "../../tools/mcpToolName";
+import { getErrorMessage } from "../../util/errors";
 import { GlobalContext } from "../../util/GlobalContext";
 import { getConfigJsonPath, getConfigYamlPath } from "../../util/paths";
 import { localPathOrUriToPath } from "../../util/pathToUri";
@@ -185,7 +186,7 @@ export default async function doLoadConfig(options: {
         (newConfig.slashCommands ??= []).push(slashCommand);
       } catch (e) {
         errors.push({
-          message: `Error converting invokable rule ${rule.name} to slash command: ${e instanceof Error ? e.message : e}`,
+          message: `Error converting invokable rule ${rule.name} to slash command: ${getErrorMessage(e)}`,
           fatal: false,
         });
       }

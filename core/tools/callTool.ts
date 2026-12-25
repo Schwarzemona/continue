@@ -3,7 +3,7 @@ import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { ContextItem, McpUiState, Tool, ToolCall, ToolExtras } from "..";
 import { MCPManagerSingleton } from "../context/mcp/MCPManagerSingleton";
 import type { ContinueErrorReason } from "../util/errors";
-import { ContinueError } from "../util/errors";
+import { ContinueError, getErrorMessage } from "../util/errors";
 import { canParseUrl } from "../util/url";
 import { BuiltInToolNames } from "./builtIn";
 
@@ -316,15 +316,11 @@ export async function callTool(
       mcpUiState,
     };
   } catch (e) {
-    let errorMessage = `${e}`;
-    let errorReason: ContinueErrorReason | undefined;
-
-    if (e instanceof ContinueError) {
-      errorMessage = e.message;
-      errorReason = e.reason;
-    } else if (e instanceof Error) {
-      errorMessage = e.message;
-    }
+    // getErrorMessage が Error / string / その他を文字列化する。
+    // ContinueError は instanceof で判定して reason を取り出す。
+    const errorMessage = getErrorMessage(e);
+    const errorReason: ContinueErrorReason | undefined =
+      e instanceof ContinueError ? e.reason : undefined;
 
     return {
       contextItems: [],

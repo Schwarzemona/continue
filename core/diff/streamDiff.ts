@@ -76,7 +76,11 @@ export async function* streamDiff(
       }
 
       default:
-        console.error(`Error streaming diff, unrecognized diff type: ${type}`);
+        // 全 diff type を処理済みで型上は never。実行時の未知値を
+        // 文字列化してログへ残す。
+        console.error(
+          `Error streaming diff, unrecognized diff type: ${String(type)}`,
+        );
     }
     newLineResult = await newLines.next();
   }

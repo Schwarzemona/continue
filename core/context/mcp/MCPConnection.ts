@@ -502,8 +502,10 @@ class MCPConnection {
       return openTransport(this.constructWebsocketTransport(this.options));
     }
     if (this.options.type) {
+      // 全 transport を処理済みで型上は never。ただし config 由来の未知値は
+      // 実行時に届いうるため、文字列化してメッセージへ残す。
       throw new Error(
-        `サポートされていないトランスポートタイプです: ${this.options.type}`,
+        `サポートされていないトランスポートタイプです: ${String(this.options.type)}`,
       );
     }
 

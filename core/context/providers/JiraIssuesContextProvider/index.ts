@@ -6,6 +6,7 @@ import type {
   ContextSubmenuItem,
   LoadSubmenuItemsArgs,
 } from "../../../index.js";
+import { getErrorMessage } from "../../../util/errors";
 import { BaseContextProvider } from "../../index.js";
 
 import { JiraClient } from "./JiraClient.js";
@@ -83,7 +84,7 @@ class JiraIssuesContextProvider extends BaseContextProvider {
         description: "",
       }));
     } catch (ex) {
-      console.error(`Unable to get jira tickets: ${ex}`);
+      console.error(`Unable to get jira tickets: ${getErrorMessage(ex)}`);
       return [];
     }
   }

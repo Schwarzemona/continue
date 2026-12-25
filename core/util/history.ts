@@ -5,6 +5,7 @@ import type { BaseSessionMetadata, Session } from "../index.js";
 import type { ListHistoryOptions } from "../protocol/core.js";
 
 import { NEW_SESSION_TITLE } from "./constants.js";
+import { getErrorMessage } from "./errors.js";
 import {
   getSessionFilePath,
   getSessionsFolderPath,
@@ -17,7 +18,7 @@ function safeParseArray<T>(
   try {
     return JSON.parse(value) as T[];
   } catch (e) {
-    console.warn(`${errorMessage}: ${e}`);
+    console.warn(`${errorMessage}: ${getErrorMessage(e)}`);
     return undefined;
   }
 }
@@ -99,7 +100,7 @@ export class HistoryManager {
       session.sessionId = sessionId;
       return session;
     } catch (e) {
-      console.log(`Error loading session: ${e}`);
+      console.log(`Error loading session: ${getErrorMessage(e)}`);
       return {
         history: [],
         title: NEW_SESSION_TITLE,
@@ -188,7 +189,7 @@ export class HistoryManager {
         );
       }
       throw new Error(
-        `It looks like there is a validation error in your sessions.json file (${sessionsListFilePath}). Please fix this before creating a new session. Error: ${error}`,
+        `It looks like there is a validation error in your sessions.json file (${sessionsListFilePath}). Please fix this before creating a new session. Error: ${getErrorMessage(error)}`,
         { cause: error },
       );
     }

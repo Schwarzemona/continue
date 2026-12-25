@@ -8,6 +8,7 @@ import { myersCharDiff } from "core/diff/myers";
 import { getOffsetPositionAtLastNewLine } from "core/nextEdit/diff/diff";
 import { NextEditLoggingService } from "core/nextEdit/NextEditLoggingService";
 import { NextEditProvider } from "core/nextEdit/NextEditProvider";
+import { getErrorMessage } from "../util/errors";
 import { getThemeString } from "../util/getTheme";
 import { ContinueSettingKey } from "../util/settingsKeys";
 import {
@@ -202,7 +203,9 @@ export class NextEditWindowManager {
         this.keyReservationState = reserve ? "reserved" : "free";
       }
     } catch (err) {
-      console.error(`Failed to set nextEditWindowActive to ${reserve}: ${err}`);
+      console.error(
+        `Failed to set nextEditWindowActive to ${reserve}: ${getErrorMessage(err)}`,
+      );
 
       // Only reset to free if we're still the latest operation.
       if (operationId === this.latestOperationId) {
@@ -221,7 +224,9 @@ export class NextEditWindowManager {
     try {
       await this.performKeyReservation(false);
     } catch (err) {
-      console.error(`Failed to reset nextEditWindowActive context: ${err}`);
+      console.error(
+        `Failed to reset nextEditWindowActive context: ${getErrorMessage(err)}`,
+      );
     }
   }
 
@@ -233,7 +238,9 @@ export class NextEditWindowManager {
         reserve,
       );
     } catch (err) {
-      console.error(`Failed to set nextEditWindowActive to ${reserve}: ${err}`);
+      console.error(
+        `Failed to set nextEditWindowActive to ${reserve}: ${getErrorMessage(err)}`,
+      );
       throw err;
     }
   }
@@ -440,7 +447,7 @@ export class NextEditWindowManager {
       await NextEditWindowManager.reserveTabAndEsc();
     } catch (err) {
       console.error(
-        `Error reserving Tab/Esc after showing decorations: ${err}`,
+        `Error reserving Tab/Esc after showing decorations: ${getErrorMessage(err)}`,
       );
       await this.hideAllNextEditWindows();
       return;
@@ -454,7 +461,9 @@ export class NextEditWindowManager {
     try {
       await NextEditWindowManager.freeTabAndEsc();
     } catch (err) {
-      console.error(`Error freeing Tab/Esc while hiding: ${err}`);
+      console.error(
+        `Error freeing Tab/Esc while hiding: ${getErrorMessage(err)}`,
+      );
     }
 
     if (this.currentDecoration) {

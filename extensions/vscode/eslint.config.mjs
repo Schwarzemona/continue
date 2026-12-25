@@ -59,6 +59,24 @@ export default defineConfig(
       "@typescript-eslint/no-confusing-void-expression": "error",
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/no-base-to-string": "error",
+      // テンプレートリテラルの暗黙文字列化は "[object Object]" や "undefined" を
+      // 表示・ログへ混ぜる。string でない値は getErrorMessage() / String() / 明示的な
+      // フィールド参照で文字列化する。選択肢は recommended-type-checked のプリセット
+      // 既定と同じで、意味のある文字列化だけ許容する:
+      // - Error / URL / URLSearchParams は toString が意味を持つ型。
+      // - number / boolean / nullish / RegExp / any は文字列化の表現が定まる
+      //   (any は no-explicit-any のスコープ off ファイル由来)。
+      "@typescript-eslint/restrict-template-expressions": [
+        "error",
+        {
+          allow: [{ name: ["Error", "URL", "URLSearchParams"], from: "lib" }],
+          allowAny: true,
+          allowBoolean: true,
+          allowNullish: true,
+          allowNumber: true,
+          allowRegExp: true,
+        },
+      ],
       "@typescript-eslint/no-unsafe-enum-comparison": "error",
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-for-in-array": "error",

@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { defaultBorderRadius, vscForeground } from "..";
 import { VscThemeContext } from "../../context/VscTheme";
 
-const generateThemeStyles = (theme: Record<string, unknown>) => {
+const generateThemeStyles = (theme: Record<string, string>) => {
   return Object.keys(theme)
     .map((key) => {
       return `
@@ -16,7 +16,7 @@ const generateThemeStyles = (theme: Record<string, unknown>) => {
     .join("");
 };
 
-const StyledPre = styled.pre<{ theme: Record<string, unknown> }>`
+const StyledPre = styled.pre<{ theme: Record<string, string> }>`
   & .hljs {
     color: ${vscForeground};
   }

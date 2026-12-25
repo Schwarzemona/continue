@@ -44,6 +44,7 @@ import { LLMReranker } from "../llm/llms/llm";
 import TransformersJsEmbeddingsProvider from "../llm/llms/TransformersJsEmbeddingsProvider";
 import { getAllPromptFiles } from "../promptFiles/getPromptFiles";
 import { copyOf } from "../util";
+import { getErrorMessage } from "../util/errors";
 import { GlobalContext } from "../util/GlobalContext";
 import mergeJson from "../util/merge";
 import {
@@ -134,7 +135,9 @@ function loadSerializedConfig(
     try {
       config = resolveSerializedConfig(getConfigJsonPath());
     } catch (e) {
-      throw new Error(`Failed to parse config.json: ${e}`, { cause: e });
+      throw new Error(`Failed to parse config.json: ${getErrorMessage(e)}`, {
+        cause: e,
+      });
     }
   }
 
@@ -720,7 +723,7 @@ async function tryBuildConfigTs() {
     }
   } catch (e) {
     console.log(
-      `Build error. Please check your ~/.continue/config.ts file: ${e}`,
+      `Build error. Please check your ~/.continue/config.ts file: ${getErrorMessage(e)}`,
     );
   }
 }

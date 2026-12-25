@@ -93,7 +93,10 @@ export class VsCodeIdeUtils {
       ),
       suggestion,
     ).catch((err) => {
-      console.error(`showSuggestionでファイルを開けませんでした: ${uri}`, err);
+      console.error(
+        `showSuggestionでファイルを開けませんでした: ${uri.fsPath}`,
+        err,
+      );
     });
   }
 

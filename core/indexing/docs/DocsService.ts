@@ -19,6 +19,7 @@ import DocsContextProvider from "../../context/providers/DocsContextProvider";
 import TransformersJsEmbeddingsProvider from "../../llm/llms/TransformersJsEmbeddingsProvider";
 import type { FromCoreProtocol, ToCoreProtocol } from "../../protocol";
 import type { IMessenger } from "../../protocol/messenger";
+import { getErrorMessage } from "../../util/errors";
 import { fetchFavicon } from "../../util/fetchFavicon";
 import { GlobalContext } from "../../util/GlobalContext";
 import {
@@ -504,7 +505,7 @@ export default class DocsService {
       }
       this.handleStatusUpdate({
         ...fixedStatus,
-        description: `Failed to test embeddings connection. ${e}`,
+        description: `Failed to test embeddings connection. ${getErrorMessage(e)}`,
         status: "failed",
         progress: 1,
       });

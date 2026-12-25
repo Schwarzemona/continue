@@ -4,6 +4,7 @@ import { markdownToRule } from "@continuedev/config-yaml";
 import type { IDE, RuleWithSource } from "../..";
 import { walkDirs } from "../../indexing/walkDir";
 import { RULES_MARKDOWN_FILENAME } from "../../llm/rules/constants";
+import { getErrorMessage } from "../../util/errors";
 import { findUriInDirs, getUriPathBasename } from "../../util/uri";
 
 export class CodebaseRulesCache {
@@ -136,14 +137,14 @@ export async function loadCodebaseRules(ide: IDE): Promise<{
       } catch (e) {
         errors.push({
           fatal: false,
-          message: `Failed to parse colocated rule file ${filePath}: ${e instanceof Error ? e.message : e}`,
+          message: `Failed to parse colocated rule file ${filePath}: ${getErrorMessage(e)}`,
         });
       }
     }
   } catch (e) {
     errors.push({
       fatal: false,
-      message: `Error loading colocated rule files: ${e instanceof Error ? e.message : e}`,
+      message: `Error loading colocated rule files: ${getErrorMessage(e)}`,
     });
   }
 

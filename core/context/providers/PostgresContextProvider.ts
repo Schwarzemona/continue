@@ -6,6 +6,7 @@ import type {
   ContextSubmenuItem,
   LoadSubmenuItemsArgs,
 } from "../../index.js";
+import { getErrorMessage } from "../../util/errors";
 import { BaseContextProvider } from "../index.js";
 
 class PostgresContextProvider extends BaseContextProvider {
@@ -103,7 +104,7 @@ LIMIT ${sampleRows as number}`);
       return contextItems;
     } catch (error) {
       throw new Error(
-        `PostgreSQLデータベースのクエリに失敗しました: ${error}`,
+        `PostgreSQLデータベースのクエリに失敗しました: ${getErrorMessage(error)}`,
         {
           cause: error,
         },
@@ -136,7 +137,7 @@ LIMIT ${sampleRows as number}`);
       return contextItems;
     } catch (error) {
       throw new Error(
-        `PostgreSQLデータベースのクエリに失敗しました: ${error}`,
+        `PostgreSQLデータベースのクエリに失敗しました: ${getErrorMessage(error)}`,
         {
           cause: error,
         },

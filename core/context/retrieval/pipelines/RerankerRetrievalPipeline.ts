@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { Chunk } from "../../..";
+import { getErrorMessage } from "../../../util/errors";
 import { RETRIEVAL_PARAMS } from "../../../util/parameters";
 
 import { findUriInDirs } from "../../../util/uri";
@@ -122,7 +123,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
       results = results.slice(0, this.options.nFinal);
       return results;
     } catch (e) {
-      console.warn(`Failed to rerank retrieval results\n${e}`);
+      console.warn(`Failed to rerank retrieval results\n${getErrorMessage(e)}`);
       return chunks.slice(0, this.options.nFinal);
     }
   }

@@ -13,6 +13,7 @@ import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { updateIndexingStatus } from "../../../../redux/slices/indexingSlice";
 import { fontSize } from "../../../../util";
+import { getErrorMessage } from "../../../../util/errors";
 import { IndexedPagesTooltip } from "./IndexedPagesTooltip";
 import { StatusIndicator } from "./StatusIndicator";
 
@@ -79,7 +80,7 @@ function DocsIndexingStatus({
         setIndexedPages(response.content.sort());
       } catch (ex) {
         console.error(
-          `Unable to fetch pages list for ${docConfig.startUrl}: ${ex}`,
+          `Unable to fetch pages list for ${docConfig.startUrl}: ${getErrorMessage(ex)}`,
         );
       }
     }

@@ -27,6 +27,7 @@ import type {
 import { MCPManagerSingleton } from "../../context/mcp/MCPManagerSingleton";
 import TransformersJsEmbeddingsProvider from "../../llm/llms/TransformersJsEmbeddingsProvider";
 import { getAllPromptFiles } from "../../promptFiles/getPromptFiles";
+import { getErrorMessage } from "../../util/errors";
 import { GlobalContext } from "../../util/GlobalContext";
 import { modifyAnyConfigWithSharedConfig } from "../sharedConfig";
 
@@ -232,7 +233,7 @@ export async function configYamlToContinueConfig(options: {
           file.path.toLowerCase().includes("/rules/") ||
           file.path.toLowerCase().includes("\\rules\\");
 
-        let message = `Failed to convert prompt file ${file.path} to slash command: ${e instanceof Error ? e.message : e}`;
+        let message = `Failed to convert prompt file ${file.path} to slash command: ${getErrorMessage(e)}`;
 
         if (isRuleFile) {
           const isYamlError =
@@ -243,7 +244,7 @@ export async function configYamlToContinueConfig(options: {
             ? "Failed to parse rule definition"
             : "Failed to process rule definition";
 
-          const errorDetails = e instanceof Error ? e.message : String(e);
+          const errorDetails = getErrorMessage(e);
           message = `${prefix} ${file.path}: ${errorDetails}`;
         }
 
@@ -256,7 +257,7 @@ export async function configYamlToContinueConfig(options: {
   } catch (e) {
     localErrors.push({
       fatal: false,
-      message: `Error loading local prompt files: ${e instanceof Error ? e.message : e}`,
+      message: `Error loading local prompt files: ${getErrorMessage(e)}`,
     });
   }
 
@@ -266,7 +267,7 @@ export async function configYamlToContinueConfig(options: {
       continueConfig.slashCommands?.push(slashCommand);
     } catch (e) {
       localErrors.push({
-        message: `Error loading prompt ${prompt.name}: ${e instanceof Error ? e.message : e}`,
+        message: `Error loading prompt ${prompt.name}: ${getErrorMessage(e)}`,
         fatal: false,
       });
     }
@@ -333,7 +334,7 @@ export async function configYamlToContinueConfig(options: {
     } catch (e) {
       localErrors.push({
         fatal: false,
-        message: `Failed to load model:\nName: ${model.name}\nModel: ${model.model}\nProvider: ${model.provider}\n${e instanceof Error ? e.message : e}`,
+        message: `Failed to load model:\nName: ${model.name}\nModel: ${model.model}\nProvider: ${model.provider}\n${getErrorMessage(e)}`,
       });
     }
   }

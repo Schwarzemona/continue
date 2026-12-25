@@ -10,6 +10,7 @@ import type {
   IndexTag,
   IndexingProgressUpdate,
 } from "../index";
+import { getErrorMessage } from "../util/errors";
 import { getLanceDbPath, migrate } from "../util/paths";
 import { getUriPathBasename } from "../util/uri";
 
@@ -169,7 +170,9 @@ export class LanceDbIndex implements CodebaseIndex {
         const chunks = await this.getChunks(item, content);
         chunkMap.set(item.path, { item, chunks });
       } catch (err) {
-        console.log(`LanceDBIndex, skipping ${item.path}: ${err}`);
+        console.log(
+          `LanceDBIndex, skipping ${item.path}: ${getErrorMessage(err)}`,
+        );
       }
     }
 
@@ -214,7 +217,7 @@ export class LanceDbIndex implements CodebaseIndex {
       );
     } catch (err) {
       throw new Error(
-        `Failed to generate embeddings for ${chunks.length} chunks with provider: ${this.embeddingsProvider.embeddingId}: ${err}`,
+        `Failed to generate embeddings for ${chunks.length} chunks with provider: ${this.embeddingsProvider.embeddingId}: ${getErrorMessage(err)}`,
         { cause: err },
       );
     }
@@ -342,7 +345,7 @@ export class LanceDbIndex implements CodebaseIndex {
           });
         } catch (err) {
           console.warn(
-            `LanceDBIndex, skipping ${item.path} due to invalid vector JSON:\n${item.vector}\n\nError: ${err}`,
+            `LanceDBIndex, skipping ${item.path} due to invalid vector JSON:\n${item.vector}\n\nError: ${getErrorMessage(err)}`,
           );
         }
       }

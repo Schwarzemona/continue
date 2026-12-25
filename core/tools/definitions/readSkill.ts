@@ -25,7 +25,9 @@ export const readSkillTool: GetTool = async (params) => {
       name: BuiltInToolNames.ReadSkill,
       description: `
 スキルの内容を返します。descriptionに当てはまるタイミングには、そのスキルを必ず読みます。利用可能なスキル: 
-${listedSkills.map((skill) => `\nname: ${skill.name}\ndescription: ${skill.description}\n`)}`,
+${listedSkills
+  .map((skill) => `\nname: ${skill.name}\ndescription: ${skill.description}\n`)
+  .join("")}`,
       parameters: {
         type: "object",
         required: ["skillName"],

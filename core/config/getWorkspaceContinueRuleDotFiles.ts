@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ConfigValidationError } from "@continuedev/config-yaml";
 import type { IDE, RuleWithSource } from "..";
+import { getErrorMessage } from "../util/errors";
 import { joinPathsToUri } from "../util/uri";
 export const SYSTEM_PROMPT_DOT_FILE = ".continuerules";
 
@@ -24,7 +25,7 @@ export async function getWorkspaceContinueRuleDotFiles(ide: IDE) {
     } catch (e) {
       errors.push({
         fatal: false,
-        message: `Failed to load system prompt dot file from workspace ${dir}: ${e instanceof Error ? e.message : e}`,
+        message: `Failed to load system prompt dot file from workspace ${dir}: ${getErrorMessage(e)}`,
       });
     }
   }

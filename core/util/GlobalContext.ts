@@ -14,6 +14,7 @@ import {
   sharedConfigSchema,
 } from "../config/sharedConfig";
 
+import { getErrorMessage } from "./errors";
 import { getGlobalContextFilePath } from "./paths";
 
 export type GlobalContextModelSelections = Partial<
@@ -74,7 +75,7 @@ export class GlobalContext {
         parsed = JSON.parse(data);
       } catch (e) {
         console.warn(
-          `Error updating global context, attempting to salvage security-sensitive values: ${e}`,
+          `Error updating global context, attempting to salvage security-sensitive values: ${getErrorMessage(e)}`,
         );
 
         // Attempt to salvage security-sensitive values before deleting
@@ -98,7 +99,7 @@ export class GlobalContext {
           fs.unlinkSync(filepath);
         } catch (deleteError) {
           console.warn(
-            `Error deleting corrupted global context file: ${deleteError}`,
+            `Error deleting corrupted global context file: ${getErrorMessage(deleteError)}`,
           );
         }
 
@@ -130,14 +131,14 @@ export class GlobalContext {
       return parsed[key];
     } catch (e) {
       console.warn(
-        `Error parsing global context, deleting corrupted file: ${e}`,
+        `Error parsing global context, deleting corrupted file: ${getErrorMessage(e)}`,
       );
       // Delete the corrupted file so it can be recreated fresh
       try {
         fs.unlinkSync(filepath);
       } catch (deleteError) {
         console.warn(
-          `Error deleting corrupted global context file: ${deleteError}`,
+          `Error deleting corrupted global context file: ${getErrorMessage(deleteError)}`,
         );
       }
       return undefined;

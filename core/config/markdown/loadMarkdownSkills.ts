@@ -7,6 +7,7 @@ import { parseMarkdownRule } from "@continuedev/config-yaml";
 import z from "zod";
 import type { IDE, Skill } from "../..";
 import { walkDir } from "../../indexing/walkDir";
+import { getErrorMessage } from "../../util/errors";
 import { compareNormalizedNames } from "../../util/nameOrder";
 import { localPathToUri } from "../../util/pathToUri";
 import { findUriInDirs, joinPathsToUri } from "../../util/uri";
@@ -144,14 +145,14 @@ export async function loadMarkdownSkills(ide: IDE) {
       } catch (error) {
         errors.push({
           fatal: false,
-          message: `Failed to parse markdown skill file: ${error instanceof Error ? error.message : error}`,
+          message: `Failed to parse markdown skill file: ${getErrorMessage(error)}`,
         });
       }
     }
   } catch (err) {
     errors.push({
       fatal: false,
-      message: `Error loading markdown skill files: ${err instanceof Error ? err.message : err}`,
+      message: `Error loading markdown skill files: ${getErrorMessage(err)}`,
     });
   }
 

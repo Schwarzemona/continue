@@ -50,7 +50,7 @@ describe("LocalPlatformClient", () => {
         TEST_WORKSPACE_SECRET_KEY: secretValue + "-workspace",
       };
       envKeyValuesString = Object.entries(envKeyValues)
-        .map(([key, value]) => `${key}=${value}`)
+        .map(([key, value]) => `${key}=${String(value)}`)
         .join("\n");
     },
   );
