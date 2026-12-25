@@ -462,5 +462,72 @@ describe("walkDir functions", () => {
       expect(files).not.toContain("xyz/xyz");
       expect(files).toContain("xyz/normal.txt");
     });
+
+    it("should let walkDir re-include files that .continueignore negates out of .gitignore", async () => {
+      addToTestDir([
+        [".gitignore", "secret.txt"],
+        [".continueignore", "!secret.txt"],
+        ["secret.txt", "content"],
+        ["kept.txt", "content"],
+      ]);
+
+      const files = await walkDir(
+        (await testIde.getWorkspaceDirs())[0],
+        testIde,
+        {
+          returnRelativeUrisPaths: true,
+        },
+      );
+
+      // getIgnoreContext は gitignore → 既定 → local .continueignore の順で
+      // 同一 ignore に合成するため、後勝ちで .gitignore の除外が消える
+      expect(files).toContain("secret.txt");
+      expect(files).toContain("kept.txt");
+    });
+
+    it("should not let walkDir re-include a path below a directory that stays excluded", async () => {
+      addToTestDir([
+        [".continueignore", "!.continue/themes/"],
+        [".continue/themes/a.md", "content"],
+        [".continue/adrs/b.md", "content"],
+        ["kept.txt", "content"],
+      ]);
+
+      const files = await walkDir(
+        (await testIde.getWorkspaceDirs())[0],
+        testIde,
+        {
+          returnRelativeUrisPaths: true,
+        },
+      );
+
+      // 既定 ignore の ".continue/" が残る限り、配下だけの否定では再包含できない
+      // （git / ripgrep と同じ gitignore 意味論）
+      expect(files).not.toContain(".continue/themes/a.md");
+      expect(files).not.toContain(".continue/adrs/b.md");
+      expect(files).toContain("kept.txt");
+    });
+
+    it("should let walkDir re-include a negated directory itself and re-exclude subpaths with later lines", async () => {
+      addToTestDir([
+        [".continueignore", "!.continue/\n.continue/logs/"],
+        [".continue/themes/a.md", "content"],
+        [".continue/logs/b.md", "content"],
+        ["kept.txt", "content"],
+      ]);
+
+      const files = await walkDir(
+        (await testIde.getWorkspaceDirs())[0],
+        testIde,
+        {
+          returnRelativeUrisPaths: true,
+        },
+      );
+
+      // 除外パターン親自体を否定すれば再包含可能。local .continueignore 内では後勝ちで部分再除外できる
+      expect(files).toContain(".continue/themes/a.md");
+      expect(files).not.toContain(".continue/logs/b.md");
+      expect(files).toContain("kept.txt");
+    });
   });
 });

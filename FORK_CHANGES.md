@@ -94,7 +94,6 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 ## 変更したファイル
 
 ```text
-.continueignore
 .github/actions/build-vscode-extension/action.yml
 .github/actions/run-vscode-e2e-test/action.yml
 .github/actions/setup-component/action.yml
@@ -313,6 +312,7 @@ core/indexing/docs/crawlers/GitHubCrawler.ts
 core/indexing/docs/DocsService.ts
 core/indexing/docs/migrations.ts
 core/indexing/ignore.ts
+core/indexing/ignore.vitest.ts
 core/indexing/LanceDbIndex.test.skip.ts
 core/indexing/LanceDbIndex.ts
 core/indexing/README.md
@@ -519,7 +519,6 @@ core/util/withExponentialBackoff.ts
 core/vendor/package-lock.json
 core/vendor/package.json
 core/vitest.config.ts
-extensions/vscode/.continueignore
 extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
@@ -1037,7 +1036,6 @@ worktree-config.yaml
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
 AGENTS.md
-core/.continueignore
 core/config/markdown/loadMarkdownRules.vitest.ts
 core/config/markdown/loadMarkdownSkills.vitest.ts
 core/config/profile/loadRules.vitest.ts
@@ -1662,7 +1660,6 @@ extensions/vscode/src/util/errors.ts
 extensions/vscode/src/util/settingsKeys.ts
 extensions/vscode/src/util/vscode.vitest.ts
 FORK_CHANGES.md
-gui/.continueignore
 gui/eslint.config.mjs
 gui/src/components/console/ResultGroup.test.tsx
 gui/src/components/console/Start.test.tsx
@@ -1717,7 +1714,7 @@ scripts/fork-notice.mjs
 ## 削除したファイル（ディレクトリ単位に集約）
 
 ```text
-./ (5)
+./ (6)
 .claude/skills/docs-style/
 .continue/
 .continue/agents/ (5)
@@ -1918,7 +1915,7 @@ extensions/intellij/src/test/kotlin/com/github/continuedev/continueintellijexten
 extensions/intellij/src/testIntegration/kotlin/com/github/continuedev/continueintellijextension/
 extensions/intellij/src/testIntegration/kotlin/com/github/continuedev/continueintellijextension/test-continue/
 extensions/intellij/testdata/rename/ (2)
-extensions/vscode/ (3)
+extensions/vscode/ (4)
 extensions/vscode/media/ (4)
 extensions/vscode/src/extension/
 extensions/vscode/src/util/
@@ -2003,7 +2000,6 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/skills/react-best-practices/SKILL.md
 .continue/skills/typescript-coding/SKILL.md
 .continue/skills/typescript-testing/SKILL.md
-.continueignore
 .github/actions/build-vscode-extension/action.yml
 .github/actions/run-vscode-e2e-test/action.yml
 .github/actions/setup-component/action.yml
@@ -2023,14 +2019,12 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 AGENTS.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
-core/.continueignore
 core/indexing/README.md
 core/nextEdit/README.md
 core/package-lock.json
 core/package.json
 core/tsconfig.json
 core/tsconfig.npm.json
-extensions/vscode/.continueignore
 extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
@@ -2050,7 +2044,6 @@ extensions/vscode/tsconfig.e2e.json
 extensions/vscode/tsconfig.json
 extensions/vscode/vsc-extension-quickstart.md
 FORK_CHANGES.md
-gui/.continueignore
 gui/package-lock.json
 gui/package.json
 gui/public/logos/anthropic.png

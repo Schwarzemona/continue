@@ -4,7 +4,10 @@ import { exec } from "node:child_process";
 import * as fs from "node:fs";
 
 import type { Range } from "core";
-import { DEFAULT_IGNORES, defaultIgnoresGlob } from "core/indexing/ignore";
+import {
+  defaultSearchIgnoreGlobs,
+  defaultSearchIgnorePatterns,
+} from "core/indexing/ignore";
 import { EXTENSION_NAME } from "core/util/constants";
 import * as URI from "uri-js";
 import * as vscode from "vscode";
@@ -488,7 +491,7 @@ class VsCodeIde implements IDE {
         } else if (code === 1) {
           // No matches
           resolve(
-            "一致が見つかりませんでした。build、secretsなどのディレクトリ・ファイルは検索対象に含まれません。",
+            "一致が見つかりませんでした。secretsなどの機密ファイル・ディレクトリは検索対象に含まれません。",
           );
         } else {
           // ripgrep writes the actual failure (regex parse error, IO error, ...) to stderr
@@ -507,7 +510,7 @@ class VsCodeIde implements IDE {
     maxResults?: number,
     dirUri?: string,
   ): Promise<string[]> {
-    // Create a single combined ignore pattern for ripgrep (calculated once)
+    // 検索経路の除外は Continue のセキュリティ既定だけ。索引専用の ADDITIONAL_INDEXING_IGNORE_* は効かない。
 
     if (vscode.env.remoteName) {
       if (dirUri) {
@@ -519,67 +522,12 @@ class VsCodeIde implements IDE {
       // throw new Error("Ripgrep not supported, this workspace is remote");
 
       // IMPORTANT: findFiles automatically accounts for .gitignore
-      const ignoreFiles = await vscode.workspace.findFiles(
-        "**/.continueignore",
-        null,
-      );
-
+      // 検索経路は .continueignore を参照しない（ローカル経路の --no-ignore と同じ設計）。
+      // findFiles は .gitignore を VS Code 側で処理するため、この経路だけ .gitignore が残る。
       const ignoreGlobs = new Set<string>();
-      // Add default ignores from core
-      for (const pattern of DEFAULT_IGNORES) {
+      // Add the security defaults from core
+      for (const pattern of defaultSearchIgnorePatterns) {
         ignoreGlobs.add(pattern);
-      }
-
-      for (const file of ignoreFiles) {
-        const content = await this.ideUtils.readFile(file);
-        if (content === null) {
-          continue;
-        }
-        const filePath = vscode.workspace.asRelativePath(file);
-        const fileDir = filePath
-          .replace(/\\/g, "/")
-          .replace(/\/$/, "")
-          .split("/")
-          .slice(0, -1)
-          .join("/");
-
-        const patterns = Buffer.from(content)
-          .toString()
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(
-            // 除外対象の行は「.continueignore の行」であり、検索 glob ではない。
-            // `pattern`（検索 glob）を見ていたのは shadow による実バグのため、line を見る。
-            (line) => line && !line.startsWith("#") && !line.startsWith("!"),
-          );
-        // VSCode does not support negations
-
-        patterns
-          // Handle prefix
-          .map((pattern) => {
-            const normalizedPattern = pattern.replace(/\\/g, "/");
-
-            if (normalizedPattern.startsWith("/")) {
-              if (fileDir) {
-                return `{/,}${normalizedPattern}`;
-              } else {
-                return `${fileDir}/${normalizedPattern.substring(1)}`;
-              }
-            } else {
-              if (fileDir) {
-                return `${fileDir}/${normalizedPattern}`;
-              } else {
-                return `**/${normalizedPattern}`;
-              }
-            }
-          })
-          // Handle suffix
-          .map((pattern) => {
-            return pattern.endsWith("/") ? `${pattern}**/*` : pattern;
-          })
-          .forEach((pattern) => {
-            ignoreGlobs.add(pattern);
-          });
       }
 
       const ignoreGlobsArray = Array.from(ignoreGlobs);
@@ -592,19 +540,18 @@ class VsCodeIde implements IDE {
       return results.map((result) => vscode.workspace.asRelativePath(result));
     } else {
       const results: string[] = [];
-      // Create a single combined ignore pattern using glob brace expansion
       const searchDirs = dirUri ? [dirUri] : await this.getWorkspaceDirs();
       for (const dir of searchDirs) {
         const dirResults = await this.runRipgrepQuery(dir, [
           "--files",
           "--iglob",
           globPattern,
-          "--ignore-file",
-          ".continueignore",
-          "--ignore-file",
-          ".gitignore",
-          "--glob",
-          defaultIgnoresGlob,
+          // 検索経路の除外は Continue のセキュリティ既定 glob のみ。
+          // .gitignore / .continueignore は --no-ignore で無効化され、否定行（!）にも頼らない。
+          // 隠しディレクトリも列挙対象にする（既定 glob 側で .git/ 等は除外済み）。
+          "--no-ignore",
+          "--hidden",
+          ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
           ...(maxResults ? ["--max-count", String(maxResults)] : []),
         ]);
 
@@ -638,16 +585,13 @@ class VsCodeIde implements IDE {
     for (const dir of searchDirs) {
       const dirResults = await this.runRipgrepQuery(dir, [
         "-i", // Case-insensitive search
-        "--ignore-file",
-        ".continueignore",
-        "--ignore-file",
-        ".gitignore",
+        // 検索経路の除外は Continue のセキュリティ既定 glob のみ（getFileResults と同じ設計）。
+        "--no-ignore",
+        "--hidden",
         "-C",
         "2", // Show 2 lines of context
         "--heading", // Only show filepath once per result
-        // Use a single glob with all default ignores
-        "--glob",
-        defaultIgnoresGlob,
+        ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
         ...(maxResults ? ["-m", maxResults.toString()] : []),
         "-e",
         query, // Pattern to search for

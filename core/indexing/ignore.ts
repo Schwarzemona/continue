@@ -206,7 +206,19 @@ export const DEFAULT_IGNORES = [
   ...DEFAULT_IGNORE_DIRS,
 ];
 
-export const defaultIgnoresGlob = `!{${DEFAULT_IGNORES.join(",")}}`;
+// 検索（ripgrep の --glob / VS Code findFiles の exclude）で使う除外 glob。
+// 索引専用の ADDITIONAL_INDEXING_IGNORE_* は含めない。検索対象は索引対象より広くする。
+// ripgrep へは項目ごとに個別の --glob として渡す。
+// `!{node_modules/,dist/}` のようにブレース内へ末尾スラッシュ付き項目を置くと、
+// パターン全体が `}` で終わるため globset が末尾スラッシュを「ディレクトリ専用」と
+// 解釈しなくなり、除外が完全に無効化する（テーマ実測 T4/U1/U2）。
+export const defaultSearchIgnorePatterns: string[] = [
+  ...DEFAULT_SECURITY_IGNORE_FILETYPES,
+  ...DEFAULT_SECURITY_IGNORE_DIRS,
+];
+
+export const defaultSearchIgnoreGlobs: string[] =
+  defaultSearchIgnorePatterns.map((pattern) => `!${pattern}`);
 
 // Create ignore instances
 export const defaultSecurityIgnoreFile = ignore().add(

@@ -1,8 +1,11 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SECURITY_IGNORE_DIRS,
   DEFAULT_SECURITY_IGNORE_FILETYPES,
   defaultFileAndFolderSecurityIgnores,
+  defaultSearchIgnoreGlobs,
+  defaultSearchIgnorePatterns,
   isSecurityConcern,
 } from "./ignore";
 
@@ -246,7 +249,7 @@ describe("isSecurityConcern", () => {
   });
 
   describe("Integration with ignore library", () => {
-    it("should use the same ignore instance as defaultFileAndFolderSecurityIgnores", () => {
+    it("should use the same ignore instance as defaultFileAndFolderSecurityIgnores", async () => {
       // Test that our function uses the same logic as the exported ignore instance
       const testFiles = [
         ".env",
@@ -262,4 +265,40 @@ describe("isSecurityConcern", () => {
       });
     });
   });
+});
+
+it("should expose defaultSearchIgnoreGlobs as one negated glob per security pattern", () => {
+  // ripgrep へ渡す除外 glob が項目ごとに個別であること。
+  // 単一の `!{a/,b/}` ブレースへ末尾スラッシュ付き項目を混ぜると globset が
+  // 末尾スラッシュを「ディレクトリ専用」と解釈せず、除外が完全に無効化する
+  // （テーマ「continueignoreの否定行の挙動解明と設定是正」実測 T4 の回帰防止）。
+  expect(defaultSearchIgnoreGlobs.length).toBe(
+    defaultSearchIgnorePatterns.length,
+  );
+  expect(defaultSearchIgnoreGlobs.every((glob) => glob.startsWith("!"))).toBe(
+    true,
+  );
+  expect(defaultSearchIgnoreGlobs.some((glob) => glob.includes("{"))).toBe(
+    false,
+  );
+});
+
+it("should limit defaultSearchIgnoreGlobs to the security defaults", () => {
+  // 検索対象は索引対象より広くする。索引専用の ADDITIONAL_INDEXING_IGNORE_* は検索で除外しない。
+  expect(defaultSearchIgnorePatterns.length).toBe(
+    DEFAULT_SECURITY_IGNORE_FILETYPES.length +
+      DEFAULT_SECURITY_IGNORE_DIRS.length,
+  );
+
+  expect(defaultSearchIgnoreGlobs).toContain("!*.env");
+  expect(defaultSearchIgnoreGlobs).toContain("!config.yaml");
+  expect(defaultSearchIgnoreGlobs).toContain("!.ssh/");
+  expect(defaultSearchIgnoreGlobs).toContain("!keys/");
+
+  expect(defaultSearchIgnoreGlobs).not.toContain("!node_modules/");
+  expect(defaultSearchIgnoreGlobs).not.toContain("!dist/");
+  expect(defaultSearchIgnoreGlobs).not.toContain("!build/");
+  expect(defaultSearchIgnoreGlobs).not.toContain("!.git/");
+  expect(defaultSearchIgnoreGlobs).not.toContain("!.continue/");
+  expect(defaultSearchIgnoreGlobs).not.toContain("!*.log");
 });

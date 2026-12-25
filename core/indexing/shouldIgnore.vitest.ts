@@ -63,7 +63,7 @@ describe("shouldIgnore", () => {
     expect(result).toBe(true);
   });
 
-  test("should return true if a .continueignore override ignores file", async () => {
+  test("should return false if a .continueignore negation overrides .gitignore", async () => {
     addToTestDir([
       ["override-file.txt", "content"],
       [".gitignore", "override-file.txt"],
