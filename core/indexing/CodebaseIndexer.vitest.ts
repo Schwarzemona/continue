@@ -24,7 +24,6 @@ import CodebaseContextProvider from "../context/providers/CodebaseContextProvide
 import type { ContinueConfig } from "../index.js";
 import { localPathToUri } from "../util/pathToUri.js";
 import { CodebaseIndexer } from "./CodebaseIndexer.js";
-import { FullTextSearchCodebaseIndex } from "./FullTextSearchCodebaseIndex.js";
 import { getComputeDeleteAddRemove } from "./refreshIndex.js";
 import { TestCodebaseIndex } from "./TestCodebaseIndex.js";
 import type { CodebaseIndex } from "./types.js";
@@ -60,6 +59,15 @@ struct Foo {
     bar: String,
 }
 `;
+
+class OtherTestCodebaseIndex implements CodebaseIndex {
+  relativeExpectedTime = 0.1;
+  artifactId = "__test2__";
+
+  async *update(): AsyncGenerator<never, void, unknown> {
+    yield* [];
+  }
+}
 
 // A subclass of CodebaseIndexer that adds a new CodebaseIndex
 class TestCodebaseIndexer extends CodebaseIndexer {
@@ -848,7 +856,7 @@ describe("CodebaseIndexer", () => {
 
     test("should return true when indexes to build differ from built indexes", async () => {
       const mockIndex1 = new TestCodebaseIndex();
-      const mockIndex2 = new FullTextSearchCodebaseIndex();
+      const mockIndex2 = new OtherTestCodebaseIndex();
       mockGetIndexesToBuild.mockResolvedValue([mockIndex1]);
       (testIndexer as any).builtIndexes = [mockIndex2];
 
@@ -858,7 +866,7 @@ describe("CodebaseIndexer", () => {
 
     test("should return true when there are more indexes to build than built indexes", async () => {
       const mockIndex1 = new TestCodebaseIndex();
-      const mockIndex2 = new FullTextSearchCodebaseIndex();
+      const mockIndex2 = new OtherTestCodebaseIndex();
       mockGetIndexesToBuild.mockResolvedValue([mockIndex1, mockIndex2]);
       (testIndexer as any).builtIndexes = [mockIndex1];
 
@@ -868,7 +876,7 @@ describe("CodebaseIndexer", () => {
 
     test("should return false when there are fewer indexes to build than built indexes", async () => {
       const mockIndex1 = new TestCodebaseIndex();
-      const mockIndex2 = new FullTextSearchCodebaseIndex();
+      const mockIndex2 = new OtherTestCodebaseIndex();
       mockGetIndexesToBuild.mockResolvedValue([mockIndex1]);
       (testIndexer as any).builtIndexes = [mockIndex1, mockIndex2];
 

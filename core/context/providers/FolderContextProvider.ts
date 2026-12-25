@@ -20,7 +20,7 @@ class FolderContextProvider extends BaseContextProvider {
     displayTitle: "フォルダ",
     description: "入力して検索",
     type: "submenu",
-    dependsOnIndexing: ["embeddings", "fullTextSearch", "chunk"],
+    dependsOnIndexing: ["embeddings", "chunk"],
   };
 
   async getContextItems(

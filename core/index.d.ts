@@ -175,8 +175,7 @@ export interface ModelInstaller {
 }
 
 export type ContextProviderType = "normal" | "query" | "submenu";
-export type ContextIndexingType =
-  "chunk" | "embeddings" | "fullTextSearch" | "codeSnippets";
+export type ContextIndexingType = "chunk" | "embeddings" | "codeSnippets";
 
 export interface ContextProviderDescription {
   title: ContextProviderName;
@@ -1694,7 +1693,7 @@ export interface ExperimentalConfig {
 
   /**
    * If enabled, @codebase will only use tool calling
-   * instead of embeddings, FTS, recently edited files, etc.
+   * instead of embeddings and other retrieval sources.
    */
   codebaseToolCallingOnly?: boolean;
 

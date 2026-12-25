@@ -14,7 +14,7 @@ class CodebaseContextProvider extends BaseContextProvider {
     description: "関連するファイルを自動的に見つける",
     type: "normal",
     renderInlineAs: "",
-    dependsOnIndexing: ["embeddings", "fullTextSearch", "chunk"],
+    dependsOnIndexing: ["embeddings", "chunk"],
   };
 
   async getContextItems(

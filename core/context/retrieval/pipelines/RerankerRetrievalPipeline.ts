@@ -10,19 +10,10 @@ import type { RetrievalPipelineRunArguments } from "./BaseRetrievalPipeline";
 import BaseRetrievalPipeline from "./BaseRetrievalPipeline";
 
 export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
-  private async _retrieveInitial(
-    args: RetrievalPipelineRunArguments,
-  ): Promise<Chunk[]> {
+  private async _retrieveInitial(): Promise<Chunk[]> {
     const { input, nRetrieve, filterDirectory, config } = this.options;
 
     let retrievalResults: Chunk[] = [];
-
-    let ftsChunks: Chunk[] = [];
-    try {
-      ftsChunks = await this.retrieveFts(args, nRetrieve);
-    } catch (_error) {
-      // console.error("Error retrieving FTS chunks:", error);
-    }
 
     let embeddingsChunks: Chunk[] = [];
     try {
@@ -31,14 +22,6 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
         : [];
     } catch (error) {
       console.error("Error retrieving embeddings chunks:", error);
-    }
-
-    let recentlyEditedFilesChunks: Chunk[] = [];
-    try {
-      recentlyEditedFilesChunks =
-        await this.retrieveAndChunkRecentlyEditedFiles(nRetrieve);
-    } catch (error) {
-      console.error("Error retrieving recently edited files chunks:", error);
     }
 
     if (config.experimental?.codebaseToolCallingOnly) {
@@ -50,11 +33,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
       }
       retrievalResults.push(...toolBasedChunks);
     } else {
-      retrievalResults.push(
-        ...recentlyEditedFilesChunks,
-        ...ftsChunks,
-        ...embeddingsChunks,
-      );
+      retrievalResults.push(...embeddingsChunks);
     }
 
     if (filterDirectory) {
@@ -140,7 +119,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
   }
 
   async run(args: RetrievalPipelineRunArguments): Promise<Chunk[]> {
-    let results = await this._retrieveInitial(args);
+    let results = await this._retrieveInitial();
     results = await this._rerank(args.query, results);
 
     // // // Expand top reranked results

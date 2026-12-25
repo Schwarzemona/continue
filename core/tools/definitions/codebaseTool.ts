@@ -13,23 +13,21 @@ export const codebaseTool: Tool = {
   group: BUILT_IN_GROUP_NAME,
   function: {
     name: BuiltInToolNames.CodebaseTool,
-    description:
-      "自然言語のクエリに基づいて関連するコードスニペットを返します。",
+    description: "自然言語で概念・実装箇所・設計意図を探す検索です。",
     parameters: {
       type: "object",
       required: ["query"],
       properties: {
         query: {
           type: "string",
-          description:
-            "コードベース内で検索する自然言語(例: 「認証ロジック」、「データベース接続の設定」、「エラーハンドリング」)。",
+          description: "コードベース内で検索する自然言語。",
         },
       },
     },
   },
   defaultToolPolicy: "allowedWithoutPermission",
   systemMessageDescription: {
-    prefix: `コードベースを検索するには、自然言語のクエリを使用して ${BuiltInToolNames.CodebaseTool} ツールを使用してください。例えば、認証ロジックを見つけるには、次のように応答します:`,
+    prefix: `コードベースを意味検索するには、自然言語のクエリを使用して ${BuiltInToolNames.CodebaseTool} ツールを使用してください。例えば、認証ロジックを見つけるには、次のように応答します:`,
     exampleArgs: [
       ["query", "How is user authentication handled in this codebase?"],
     ],

@@ -1,7 +1,4 @@
-// @ts-expect-error: wink-nlp-utils has no type declarations
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import nlp from "wink-nlp-utils";
-
 import type {
   BranchAndDir,
   Chunk,
@@ -12,9 +9,6 @@ import type {
   Tool,
   ToolExtras,
 } from "../../../";
-import { openedFilesLruCache } from "../../../autocomplete/util/openedFilesLruCache";
-import { chunkDocument } from "../../../indexing/chunk/chunk";
-import { FullTextSearchCodebaseIndex } from "../../../indexing/FullTextSearchCodebaseIndex";
 import { LanceDbIndex } from "../../../indexing/LanceDbIndex";
 import { BuiltInToolNames } from "../../../tools/builtIn";
 import { callBuiltInTool } from "../../../tools/callTool";
@@ -22,19 +16,13 @@ import { globSearchTool } from "../../../tools/definitions/globSearch";
 import { grepSearchTool } from "../../../tools/definitions/grepSearch";
 import { lsTool } from "../../../tools/definitions/ls";
 import { readFileTool } from "../../../tools/definitions/readFile";
-import { viewRepoMapTool } from "../../../tools/definitions/viewRepoMap";
-import { viewSubdirectoryTool } from "../../../tools/definitions/viewSubdirectory";
 import { renderChatMessage } from "../../../util/messageContent";
-
-const DEFAULT_CHUNK_SIZE = 384;
 
 const AVAILABLE_TOOLS: Tool[] = [
   globSearchTool,
   grepSearchTool,
   lsTool,
   readFileTool,
-  viewRepoMapTool,
-  viewSubdirectoryTool,
 ];
 
 export interface RetrievalPipelineOptions {
@@ -60,7 +48,6 @@ export interface IRetrievalPipeline {
 }
 
 export default class BaseRetrievalPipeline implements IRetrievalPipeline {
-  private ftsIndex = new FullTextSearchCodebaseIndex();
   private lanceDbIndex: LanceDbIndex | null = null;
   private lanceDbInitPromise: Promise<void> | null = null;
 
@@ -95,90 +82,6 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
     this.lanceDbInitPromise = null; // clear after init
 
     return this.lanceDbIndex !== null;
-  }
-
-  private getCleanedTrigrams(
-    query: RetrievalPipelineRunArguments["query"],
-  ): string[] {
-    let text = nlp.string.removeExtraSpaces(query);
-    text = nlp.string.stem(text);
-
-    let tokens = nlp.string
-      .tokenize(text, true)
-      .filter((token: any) => token.tag === "word")
-      .map((token: any) => token.value);
-
-    tokens = nlp.tokens.removeWords(tokens);
-    tokens = nlp.tokens.setOfWords(tokens);
-
-    const cleanedTokens = [...tokens].join(" ");
-    const trigrams = nlp.string.ngram(cleanedTokens, 3);
-
-    return trigrams.map((trigram: string) =>
-      this.escapeFtsQueryString(trigram),
-    );
-  }
-
-  private escapeFtsQueryString(query: string): string {
-    const escapedDoubleQuotes = query.replace(/"/g, '""');
-    return `"${escapedDoubleQuotes}"`;
-  }
-
-  protected async retrieveFts(
-    args: RetrievalPipelineRunArguments,
-    n: number,
-  ): Promise<Chunk[]> {
-    if (args.query.trim() === "") {
-      return [];
-    }
-
-    const tokens = this.getCleanedTrigrams(args.query).join(" OR ");
-
-    return this.ftsIndex.retrieve({
-      n,
-      text: tokens,
-      tags: args.tags,
-      directory: args.filterDirectory,
-    });
-  }
-
-  protected async retrieveAndChunkRecentlyEditedFiles(
-    n: number,
-  ): Promise<Chunk[]> {
-    const recentlyEditedFilesSlice = Array.from(
-      openedFilesLruCache.keys(),
-    ).slice(0, n);
-
-    // If the number of recently edited files is less than the retrieval limit,
-    // include additional open files. This is useful in the case where a user
-    // has many tabs open and reloads their IDE. They now have 0 recently edited files,
-    // but many open tabs that represent what they were working on prior to reload.
-    if (recentlyEditedFilesSlice.length < n) {
-      const openFiles = await this.options.ide.getOpenFiles();
-      recentlyEditedFilesSlice.push(
-        ...openFiles.slice(0, n - recentlyEditedFilesSlice.length),
-      );
-    }
-
-    const chunks: Chunk[] = [];
-
-    for (const filepath of recentlyEditedFilesSlice) {
-      const contents = await this.options.ide.readFile(filepath);
-      const fileChunks = chunkDocument({
-        filepath,
-        contents,
-        maxChunkSize:
-          this.options.config.selectedModelByRole.embed
-            ?.maxEmbeddingChunkSize ?? DEFAULT_CHUNK_SIZE,
-        digest: filepath,
-      });
-
-      for await (const chunk of fileChunks) {
-        chunks.push(chunk);
-      }
-    }
-
-    return chunks.slice(0, n);
   }
 
   protected async retrieveEmbeddings(

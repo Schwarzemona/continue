@@ -167,7 +167,6 @@ export default defineConfig(
       "autocomplete/context/ContextRetrievalService.ts",
       "indexing/CodeSnippetsIndex.ts",
       "indexing/CodebaseIndexer.ts",
-      "indexing/FullTextSearchCodebaseIndex.ts",
       "indexing/TestCodebaseIndex.ts",
       "indexing/chunk/ChunkCodebaseIndex.ts",
       "util/paths.ts",

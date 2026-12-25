@@ -310,10 +310,10 @@ core/indexing/docs/crawlers/DocsCrawler.ts
 core/indexing/docs/crawlers/GitHubCrawler.ts
 core/indexing/docs/DocsService.ts
 core/indexing/docs/migrations.ts
-core/indexing/FullTextSearchCodebaseIndex.ts
 core/indexing/ignore.ts
 core/indexing/LanceDbIndex.test.skip.ts
 core/indexing/LanceDbIndex.ts
+core/indexing/README.md
 core/indexing/refreshIndex.ts
 core/indexing/test/indexing.ts
 core/indexing/TestCodebaseIndex.ts
@@ -1741,6 +1741,7 @@ core/continueServer/stubs/
 core/data/ (2)
 core/deploy/
 core/edit/
+core/indexing/ (2)
 core/indexing/docs/crawlers/
 core/llm/
 core/llm/llms/ (65)
@@ -2008,6 +2009,7 @@ AGENTS.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
 core/.continueignore
+core/indexing/README.md
 core/nextEdit/README.md
 core/package-lock.json
 core/package.json

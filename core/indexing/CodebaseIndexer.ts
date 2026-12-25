@@ -24,7 +24,6 @@ import { getErrorMessage, getRootCause } from "../util/errors.js";
 import { ChunkCodebaseIndex } from "./chunk/ChunkCodebaseIndex.js";
 import { CodeSnippetsCodebaseIndex } from "./CodeSnippetsIndex.js";
 import { embedModelsAreEqual } from "./docs/DocsService.js";
-import { FullTextSearchCodebaseIndex } from "./FullTextSearchCodebaseIndex.js";
 import { LanceDbIndex } from "./LanceDbIndex.js";
 import { getComputeDeleteAddRemove, IndexLock } from "./refreshIndex.js";
 import type {
@@ -50,7 +49,7 @@ export class PauseToken {
 export class CodebaseIndexer {
   /**
    * We batch for two reasons:
-   * - To limit memory usage for indexes that perform computations locally, e.g. FTS
+   * - To limit memory usage for indexes that perform computations locally, e.g. chunking
    * - To make as few requests as possible to the embeddings providers
    */
   filesPerBatch = 200;
@@ -64,8 +63,6 @@ export class CodebaseIndexer {
   private builtIndexes: CodebaseIndex[] = [];
 
   private getUserFriendlyIndexName(artifactId: string): string {
-    if (artifactId === FullTextSearchCodebaseIndex.artifactId)
-      return "Full text search";
     if (artifactId === CodeSnippetsCodebaseIndex.artifactId)
       return "Code snippets";
     if (artifactId === ChunkCodebaseIndex.artifactId) return "Chunking";
@@ -181,11 +178,7 @@ export class CodebaseIndexer {
     );
 
     if (this.hasCodebaseTool(config)) {
-      const codebaseIndexTypes: ContextIndexingType[] = [
-        "embeddings",
-        "fullTextSearch",
-        "chunk",
-      ];
+      const codebaseIndexTypes: ContextIndexingType[] = ["embeddings", "chunk"];
       for (const indexType of codebaseIndexTypes) {
         indexTypesToBuild.add(indexType);
       }
@@ -202,7 +195,6 @@ export class CodebaseIndexer {
           embeddingsModel.maxEmbeddingChunkSize,
         ),
       codeSnippets: async () => new CodeSnippetsCodebaseIndex(this.ide),
-      fullTextSearch: async () => new FullTextSearchCodebaseIndex(),
       embeddings: async () => {
         const lanceDbIndex = await LanceDbIndex.create(
           embeddingsModel,

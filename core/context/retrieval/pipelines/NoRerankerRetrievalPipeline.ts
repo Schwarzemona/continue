@@ -8,23 +8,13 @@ import type { RetrievalPipelineRunArguments } from "./BaseRetrievalPipeline";
 import BaseRetrievalPipeline from "./BaseRetrievalPipeline";
 
 export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
-  async run(args: RetrievalPipelineRunArguments): Promise<Chunk[]> {
+  async run(_args: RetrievalPipelineRunArguments): Promise<Chunk[]> {
     const { input, nFinal, filterDirectory, config } = this.options;
 
-    // We give 1/4 weight to recently edited files, 1/4 to full text search,
-    // and the remaining 1/2 to embeddings
-    const recentlyEditedNFinal = nFinal * 0.25;
-    const ftsNFinal = nFinal * 0.25;
-    const embeddingsNFinal = nFinal - recentlyEditedNFinal - ftsNFinal;
+    // The codebase tool uses embeddings as its primary retrieval source.
+    const embeddingsNFinal = nFinal;
 
     let retrievalResults: Chunk[] = [];
-
-    let ftsChunks: Chunk[] = [];
-    try {
-      ftsChunks = await this.retrieveFts(args, ftsNFinal);
-    } catch (_error) {
-      // console.error("Error retrieving FTS chunks:", error);
-    }
 
     let embeddingsChunks: Chunk[] = [];
     try {
@@ -33,14 +23,6 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
         : [];
     } catch (error) {
       console.error("Error retrieving embeddings:", error);
-    }
-
-    let recentlyEditedFilesChunks: Chunk[] = [];
-    try {
-      recentlyEditedFilesChunks =
-        await this.retrieveAndChunkRecentlyEditedFiles(recentlyEditedNFinal);
-    } catch (error) {
-      console.error("Error retrieving recently edited files:", error);
     }
 
     if (this.options.config.experimental?.codebaseToolCallingOnly) {
@@ -52,11 +34,7 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
       }
       retrievalResults.push(...toolBasedChunks);
     } else {
-      retrievalResults.push(
-        ...recentlyEditedFilesChunks,
-        ...ftsChunks,
-        ...embeddingsChunks,
-      );
+      retrievalResults.push(...embeddingsChunks);
     }
 
     if (filterDirectory) {
