@@ -25,6 +25,13 @@ export type DatabaseConnection = Database<sqlite3.Database>;
 
 export class SqliteDb {
   static db: DatabaseConnection | null = null;
+  /**
+   * 接続確立中の Promise を共有する。
+   * db が未設定の窓で複数の呼び出しが各自 open() を実行すると、同一 DB
+   * ファイルに対して多重接続が開かれ、PRAGMA journal_mode=WAL の排他取得が
+   * 競合して SQLITE_BUSY を起こす（例: init 由来の索引と refreshFile の併走）。
+   */
+  private static openPromise: Promise<DatabaseConnection> | null = null;
 
   private static async createTables(db: DatabaseConnection) {
     await db.exec("PRAGMA journal_mode=WAL;");
@@ -94,22 +101,67 @@ export class SqliteDb {
 
   private static indexSqlitePath = getIndexSqlitePath();
 
-  static async get() {
+  static async get(): Promise<DatabaseConnection> {
     if (SqliteDb.db && fs.existsSync(SqliteDb.indexSqlitePath)) {
       return SqliteDb.db;
     }
 
+    // 既に接続確立中なら、その Promise を共有して open() の多重実行を防ぐ
+    if (SqliteDb.openPromise) {
+      return SqliteDb.openPromise;
+    }
+
     SqliteDb.indexSqlitePath = getIndexSqlitePath();
-    SqliteDb.db = await open({
-      filename: SqliteDb.indexSqlitePath,
+    SqliteDb.openPromise = SqliteDb.openAndPrepare(SqliteDb.indexSqlitePath);
+    try {
+      return await SqliteDb.openPromise;
+    } finally {
+      // 失敗時に保留状態を残すと、以降の呼び出しが同じ失敗を再生して
+      // リトライできなくなるため解除する
+      SqliteDb.openPromise = null;
+    }
+  }
+
+  private static async openAndPrepare(
+    filepath: string,
+  ): Promise<DatabaseConnection> {
+    const db = await open({
+      filename: filepath,
       driver: sqlite3.Database,
     });
 
-    await SqliteDb.db.exec("PRAGMA busy_timeout = 3000;");
+    try {
+      await db.exec("PRAGMA busy_timeout = 3000;");
+      await SqliteDb.createTables(db);
+    } catch (error) {
+      // 失敗した接続を残すとロックとリークの原因になる。close 失敗は
+      // 元の例外を優先する。
+      await db.close().catch(() => undefined);
+      throw error;
+    }
 
-    await SqliteDb.createTables(SqliteDb.db);
+    // テーブル準備が完了してから公開する（未完成の接続を返さない）
+    SqliteDb.db = db;
+    return db;
+  }
 
-    return SqliteDb.db;
+  /**
+   * 接続を閉じてシングルトンを解除する。DB ファイルを削除する前や、
+   * 未接続の状態へ決定論的に戻したいときに使う。
+   */
+  static async close(): Promise<void> {
+    const pending = SqliteDb.openPromise;
+    SqliteDb.openPromise = null;
+    if (pending) {
+      // 確立中の接続は閉じる対象として拾得するため待つ（失敗は握りつぶす）
+      await pending.catch(() => undefined);
+    }
+
+    const db = SqliteDb.db;
+    SqliteDb.db = null;
+    if (db) {
+      await db.close();
+    }
   }
 }
 

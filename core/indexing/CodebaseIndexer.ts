@@ -25,7 +25,11 @@ import { ChunkCodebaseIndex } from "./chunk/ChunkCodebaseIndex.js";
 import { CodeSnippetsCodebaseIndex } from "./CodeSnippetsIndex.js";
 import { embedModelsAreEqual } from "./docs/DocsService.js";
 import { LanceDbIndex } from "./LanceDbIndex.js";
-import { getComputeDeleteAddRemove, IndexLock } from "./refreshIndex.js";
+import {
+  getComputeDeleteAddRemove,
+  IndexLock,
+  SqliteDb,
+} from "./refreshIndex.js";
 import type {
   CodebaseIndex,
   PathAndCacheKey,
@@ -122,6 +126,20 @@ export class CodebaseIndexer {
   async clearIndexes() {
     const sqliteFilepath = getIndexSqlitePath();
     const lanceDbFolder = getLanceDbPath();
+
+    // 開いた接続を残したまま DB を削除すると、古い接続と WAL/SHM が残り、
+    // 再作成後の PRAGMA journal_mode=WAL が SQLITE_BUSY で競合する。
+    // close 失敗でも削除は試みる。
+    try {
+      await SqliteDb.close();
+    } catch (error) {
+      Logger.error(error, {
+        filepath: sqliteFilepath,
+      });
+      console.error(
+        `Error closing ${sqliteFilepath}: ${getErrorMessage(error)}`,
+      );
+    }
 
     try {
       await fs.unlink(sqliteFilepath);

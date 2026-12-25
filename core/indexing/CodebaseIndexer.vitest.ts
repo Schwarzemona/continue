@@ -5,7 +5,7 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "path";
-import type { Mock, MockedFunction } from "vitest";
+import type { Mock, MockedFunction, MockInstance } from "vitest";
 import { vi } from "vitest";
 
 import { LLMError } from "../llm/index.js";
@@ -112,6 +112,14 @@ describe("CodebaseIndexer", () => {
 
   let codebaseIndexer: TestCodebaseIndexer;
   let testIndex: TestCodebaseIndex;
+  /**
+   * init() は loadConfig() の結果で refreshCodebaseIndex を fire-and-forget
+   * 発火する（testConfigHandler の既定 config は codebase ツールと embed
+   * モデルを含むため索引条件を満たす）。実索引がテスト本体と併走すると
+   * test_index への重複 INSERT や DB 競合を招くため、集成テストの間だけ
+   * 無効化し、単体テスト側で復元する。
+   */
+  let initRefreshSpy: MockInstance;
 
   beforeAll(async () => {
     tearDownTestDir();
@@ -129,6 +137,12 @@ describe("CodebaseIndexer", () => {
       mockMessenger,
       false,
     );
+    // init 由来の索引を抑止するため、initPromise 待機前に差し替える
+    initRefreshSpy = vi
+      .spyOn(codebaseIndexer, "refreshCodebaseIndex")
+      .mockImplementation(async () => {
+        // no-op: init 由来の実索引を抑止する
+      });
     await codebaseIndexer.initPromise;
     testIndex = new TestCodebaseIndex();
   });
@@ -291,6 +305,9 @@ describe("CodebaseIndexer", () => {
   // Isolated unit tests for Core.ts methods
   describe("Core.ts Methods (Isolated Unit Tests)", () => {
     beforeAll(async () => {
+      // 集成テスト用に無効化した refreshCodebaseIndex を復元する
+      // （このグループは refreshCodebaseIndex 自体を検証するため）
+      initRefreshSpy.mockRestore();
       // Clear database to ensure these tests don't interfere with sequential integration tests
       await testIndex.clearDatabase();
     });
@@ -464,7 +481,7 @@ describe("CodebaseIndexer", () => {
     let mockRefreshCodebaseIndex: MockedFunction<any>;
     let mockGetWorkspaceDirs: MockedFunction<any>;
 
-    beforeEach(() => {
+    beforeEach(async () => {
       testIndexer = new TestCodebaseIndexer(
         testConfigHandler,
         testIde,
@@ -483,6 +500,12 @@ describe("CodebaseIndexer", () => {
       mockGetWorkspaceDirs = vi
         .spyOn(testIde, "getWorkspaceDirs")
         .mockResolvedValue(["/test/workspace"]);
+
+      // init() 由来の handleConfigUpdate は spy 設定後へ到達して
+      // refreshCodebaseIndex / getWorkspaceDirs を呼ぶ。initPromise を待って
+      // から回数をクリアし、テスト本体の呼び出しだけを計測する。
+      await testIndexer.initPromise;
+      vi.clearAllMocks();
     });
 
     afterEach(() => {
@@ -747,6 +770,13 @@ describe("CodebaseIndexer", () => {
           testIde,
           mockMessenger,
           false,
+        );
+        // init 由来の索引を抑止する（getIndexesToBuild は直接呼ぶため
+        // このグループの検証内容には影響しない）
+        vi.spyOn(indexer, "refreshCodebaseIndex").mockImplementation(
+          async () => {
+            // no-op: init 由来の実索引を抑止する
+          },
         );
 
         mockEmbeddingsModel = {

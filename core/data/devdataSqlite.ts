@@ -11,6 +11,13 @@ import { getDevDataSqlitePath } from "../util/paths.js";
 /* The Dev Data SQLITE table is only used for local tokens generated */
 export class DevDataSqliteDb {
   static db: DatabaseConnection | null = null;
+  /**
+   * 接続確立中の Promise を共有する。
+   * db が未設定の窓で複数の呼び出しが各自 open() を実行すると、同一 DB
+   * ファイルへ多重接続が開かれ、createTables の ALTER TABLE などの排他操作が
+   * 競合して SQLITE_BUSY を起こす。
+   */
+  private static openPromise: Promise<DatabaseConnection> | null = null;
 
   private static async createTables(db: DatabaseConnection) {
     await db.exec(
@@ -79,15 +86,61 @@ export class DevDataSqliteDb {
       return DevDataSqliteDb.db;
     }
 
-    DevDataSqliteDb.db = await open({
-      filename: devDataSqlitePath,
+    // 既に接続確立中なら、その Promise を共有して open() の多重実行を防ぐ
+    if (DevDataSqliteDb.openPromise) {
+      return DevDataSqliteDb.openPromise;
+    }
+
+    DevDataSqliteDb.openPromise =
+      DevDataSqliteDb.openAndPrepare(devDataSqlitePath);
+    try {
+      return await DevDataSqliteDb.openPromise;
+    } finally {
+      // 失敗時に保留状態を残すと、以降の呼び出しが同じ失敗を再生して
+      // リトライできなくなるため解除する
+      DevDataSqliteDb.openPromise = null;
+    }
+  }
+
+  private static async openAndPrepare(
+    filepath: string,
+  ): Promise<DatabaseConnection> {
+    const db = await open({
+      filename: filepath,
       driver: sqlite3.Database,
     });
 
-    await DevDataSqliteDb.db.exec("PRAGMA busy_timeout = 3000;");
+    try {
+      await db.exec("PRAGMA busy_timeout = 3000;");
+      await DevDataSqliteDb.createTables(db);
+    } catch (error) {
+      // 失敗した接続を残すとロックとリークの原因になる。close 失敗は
+      // 元の例外を優先する。
+      await db.close().catch(() => undefined);
+      throw error;
+    }
 
-    await DevDataSqliteDb.createTables(DevDataSqliteDb.db);
+    // テーブル準備が完了してから公開する（未完成の接続を返さない）
+    DevDataSqliteDb.db = db;
+    return db;
+  }
 
-    return DevDataSqliteDb.db;
+  /**
+   * 接続を閉じてシングルトンを解除する。DB ファイルを削除する前や、
+   * 未接続の状態へ決定論的に戻したいときに使う。
+   */
+  static async close(): Promise<void> {
+    const pending = DevDataSqliteDb.openPromise;
+    DevDataSqliteDb.openPromise = null;
+    if (pending) {
+      // 確立中の接続は閉じる対象として拾得するため待つ（失敗は握りつぶす）
+      await pending.catch(() => undefined);
+    }
+
+    const db = DevDataSqliteDb.db;
+    DevDataSqliteDb.db = null;
+    if (db) {
+      await db.close();
+    }
   }
 }

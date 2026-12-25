@@ -1038,8 +1038,11 @@ core/config/markdown/loadMarkdownRules.vitest.ts
 core/config/markdown/loadMarkdownSkills.vitest.ts
 core/config/profile/loadRules.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
+core/data/devdataSqlite.vitest.ts
 core/edit/streamDiffLines.vitest.ts
 core/eslint.config.mjs
+core/indexing/clearIndexes.vitest.ts
+core/indexing/refreshIndex.vitest.ts
 core/llm/embedPrefixes.vitest.ts
 core/llm/llms/LlamaCpp.vitest.ts
 core/llm/reasoningEfforts.ts
@@ -1747,7 +1750,7 @@ core/continueServer/stubs/
 core/data/ (2)
 core/deploy/
 core/edit/
-core/indexing/ (2)
+core/indexing/ (3)
 core/indexing/docs/crawlers/
 core/llm/
 core/llm/llms/ (65)
