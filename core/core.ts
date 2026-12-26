@@ -278,6 +278,9 @@ export class Core {
     }
   }
 
+  // messenger のハンドラ登録が 800 行超並ぶ core 起動の要となるメソッド。
+  // 分割は別作業として扱い、閾値超過を明示して許容する。
+  // eslint-disable-next-line max-lines-per-function
   private registerMessageHandlers(_ideSettingsPromise: Promise<IdeSettings>) {
     const on = this.messenger.on.bind(this.messenger);
 

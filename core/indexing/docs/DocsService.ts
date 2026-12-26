@@ -427,6 +427,9 @@ export default class DocsService {
     }
   }
 
+  // 索引キュー・site 設定の解決・失敗処理の分岐が集中して complexity 37。
+  // 分割は別作業として扱い、閾値超過を明示して許容する。
+  // eslint-disable-next-line complexity
   async indexAndAdd(
     siteIndexingConfig: SiteIndexingConfig,
     forceReindex = false,

@@ -93,6 +93,16 @@ export default defineConfig(
         },
       ],
 
+      // 複雑度・サイズ上限。2026-12-24 の recommended プリセットへの置き換え (`76284abbb`) で
+      // 「stricter ポリシーを手放す」一環として削除されたが、基準そのものが消えていたため
+      // 旧閾値のまま復元する。閾値の引き下げは別のステージで扱う。
+      complexity: ["error", { max: 36 }],
+      "max-depth": ["error", { max: 6 }],
+      "max-nested-callbacks": ["error", { max: 4 }],
+      "max-params": ["error", { max: 8 }],
+      "max-statements": ["error", { max: 108 }],
+      "max-lines-per-function": ["error", { max: 500 }],
+
       // 整形は Prettier の責務。
       "@typescript-eslint/semi": "off",
       quotes: ["off", "double", {}],
@@ -127,6 +137,12 @@ export default defineConfig(
       // ガードで包むとアサートの意図が薄れ、失敗理由が分かりにくくなるため `!` を許容する
       // （no-explicit-any と同じ方針）。
       "@typescript-eslint/no-non-null-assertion": "off",
+      // 複雑度・サイズ上限は本番コードの読みやすさの基準であり、テストへは適用しない。
+      // テストは 1 つの describe / it に多数の検証をまとめる慣習で、関数が構造的に大きくなる
+      // （2026-12-26 実測で `max-lines-per-function` 11 件のうち 10 件、`max-nested-callbacks`
+      // 1 件がテスト由来）。
+      "max-lines-per-function": "off",
+      "max-nested-callbacks": "off",
     },
   },
   {

@@ -43,6 +43,9 @@ export const getAutocompleteContext = async (
   maxPromptTokens: number,
   manuallyPassFileContents: string,
   autocompleteModel?: ILLM | string,
+  // 索引・LSP・編集履歴など autocomplete 入力子を集約した引数列表で 10 個。
+  // object 化は呼び出し側全箇所の変更を要するため、閾値超過を明示して許容する。
+  // eslint-disable-next-line max-params
 ): Promise<string> => {
   if (!recentlyEditedRanges) recentlyEditedRanges = [];
   if (!recentlyVisitedRanges) recentlyVisitedRanges = [];
