@@ -63,8 +63,11 @@ export function remarkTables() {
         JSON.stringify(bufferString),
       );
 
+      // 分離行は `:?-+:?` の後続スペースをまとめて消費する必要がある。
+      // 旧パターン `(?:\| *:?-+ *:?)+` ではコロンが末尾(`---:`, `:---:`)の場合に
+      // コロンの後のスペースを消費できず、`| ---: |` でマッチ全体が失敗していた。
       const tableRegex =
-        /((?:\| *[^|\r\n]+ *)+\|)(?:\r?\n)((?:\| *:?-+ *:?)+\|)((?:(?:\r?\n)(?:\| *[^|\r\n]+ *)+\|)+)/g;
+        /((?:\| *[^|\r\n]+ *)+\|)(?:\r?\n)((?:\| *:?-+:? *)+\|)((?:(?:\r?\n)(?:\| *[^|\r\n]+ *)+\|)+)/g;
       //// header                // newline // |:---|----:|        // new line  // table rows
 
       // prevent modifying if no markdown tables are present

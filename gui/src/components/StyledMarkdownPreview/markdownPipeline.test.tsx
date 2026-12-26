@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
-import { remarkTables } from "./utils/remarkTables";
 import { annotateCodeNodes } from "./markdownPlugins";
+import { remarkTables } from "./utils/remarkTables";
 
 test("StyledMarkdownPreview markdown pipeline renders KaTeX style objects without crashing (React 19)", () => {
   const source = [
@@ -66,4 +66,40 @@ test("StyledMarkdownPreview markdown pipeline handles empty source without crash
     );
   expect(renderEmpty).not.toThrow();
   expect(renderEmpty()).toBe("");
+});
+
+/*
+  分離行のコロンが末尾(`---:` `:---:`)の場合、旧regexはコロンの後のスペースを
+  消費できずテーブル全体がテキスト扱いになっていた。揃えが style へ反映される
+  ことまで併せて確認する。
+*/
+test("StyledMarkdownPreview renders aligned markdown tables as tables", () => {
+  const source = [
+    "| 右寄せ | 中央寄せ | 左寄せ |",
+    "| ---: | :---: | :--- |",
+    "| 1 | 2026 | npm test |",
+    "| 1,024 | 中 | npm run lint |",
+  ].join("\n");
+
+  const html = renderToStaticMarkup(
+    <Markdown
+      remarkPlugins={[
+        remarkTables,
+        [remarkMath, { singleDollarTextMath: true }],
+        annotateCodeNodes,
+      ]}
+      rehypePlugins={[rehypeKatex]}
+      skipHtml
+    >
+      {source}
+    </Markdown>,
+  );
+
+  expect(html).toContain('<table class="markdown-table">');
+  expect(html).toContain('<th style="text-align:right">右寄せ</th>');
+  expect(html).toContain('<th style="text-align:center">中央寄せ</th>');
+  expect(html).toContain('<th style="text-align:left">左寄せ</th>');
+  expect(html).toContain('<td style="text-align:right">1,024</td>');
+  // テーブルが未解析のままテキストとして出力されていないこと
+  expect(html).not.toContain("| ---: |");
 });
