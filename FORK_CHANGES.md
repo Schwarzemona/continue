@@ -109,6 +109,7 @@ node scripts/fork-notice.mjs --base=<ref>   # 基準点を変えて実行
 .prettierignore
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 .vscode/tasks.json
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
@@ -519,6 +520,7 @@ core/util/withExponentialBackoff.ts
 core/vendor/package-lock.json
 core/vendor/package.json
 core/vitest.config.ts
+extensions/vscode/.gitignore
 extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py
@@ -1769,6 +1771,7 @@ core/llm/templates/ (2)
 core/llm/templates/edit/ (2)
 core/llm/utils/
 core/nextEdit/context/
+core/tag-qry/ (16)
 core/test/ (4)
 core/tools/definitions/ (3)
 core/tools/implementations/ (6)
@@ -1927,6 +1930,7 @@ extensions/vscode/ (4)
 extensions/vscode/media/ (4)
 extensions/vscode/src/extension/
 extensions/vscode/src/util/
+extensions/vscode/tag-qry/ (16)
 gui/ (2)
 gui/public/ (2)
 gui/public/logos/ (42)
@@ -2026,6 +2030,7 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .prettierignore
 .vscode/extensions.json
 .vscode/launch.json
+.vscode/settings.json
 .vscode/tasks.json
 AGENTS.md
 CODE_OF_CONDUCT.md
@@ -2036,6 +2041,7 @@ core/package-lock.json
 core/package.json
 core/tsconfig.json
 core/tsconfig.npm.json
+extensions/vscode/.gitignore
 extensions/vscode/.vscodeignore
 extensions/vscode/config_schema.json
 extensions/vscode/continue_tutorial.py

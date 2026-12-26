@@ -129,9 +129,6 @@ async function package(target, os, arch, exe) {
     // Queries used to create the index for @code context provider
     "tree-sitter/code-snippet-queries/c_sharp.scm",
 
-    // Queries used for @outline and @highlights context providers
-    "tag-qry/tree-sitter-c_sharp-tags.scm",
-
     // onnx runtime bindngs
     `bin/napi-v6/${os}/${arch}/onnxruntime_binding.node`,
     `bin/napi-v6/${os}/${arch}/${
