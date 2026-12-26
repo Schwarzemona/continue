@@ -123,7 +123,7 @@ export const IGNORE_PATH_PATTERNS: Partial<Record<LanguageName, RegExp[]>> = {
 
 export async function getParserForFile(filepath: string) {
   try {
-    await Parser.init();
+    await initParser();
     const parser = new Parser();
 
     const language = await getLanguageForFile(filepath);
@@ -135,7 +135,8 @@ export async function getParserForFile(filepath: string) {
 
     return parser;
   } catch (e) {
-    console.debug("Unable to load language for file", filepath, e);
+    // 診断: console.debug は DevTools の既定フィルタで隠れるため warn に引き上げ
+    console.warn("Unable to load parser for file", filepath, e);
     return undefined;
   }
 }
@@ -145,11 +146,35 @@ export async function getParserForFile(filepath: string) {
 // to Language object
 const nameToLanguage = new Map<string, Language>();
 
+/*
+ * web-tree-sitter 自身の起動時 wasm（web-tree-sitter.wasm）の絶対パスを返す。
+ * 引数なし Parser.init() は emscripten の自動解決に依存するが、esbuild でバンドルされた
+ * CJS 拡張ホストではその解決が破綻し wasm 未発見等で全ファイルの抽出が無言失敗する
+ * （core の node テストはモジュール隣接で勝手に見つかるため成功し、拡張ホストだけが失敗していた）。
+ * locateFile で絶対パスを明示する。
+ */
+function getWebTreeSitterRuntimeWasm(): string {
+  return process.env.NODE_ENV === "test"
+    ? path.join(
+        process.cwd(),
+        "node_modules",
+        "web-tree-sitter",
+        "web-tree-sitter.wasm",
+      )
+    : path.join(__dirname, "web-tree-sitter.wasm");
+}
+
+async function initParser(): Promise<void> {
+  await Parser.init({
+    locateFile: () => getWebTreeSitterRuntimeWasm(),
+  });
+}
+
 export async function getLanguageForFile(
   filepath: string,
 ): Promise<Language | undefined> {
   try {
-    await Parser.init();
+    await initParser();
     const extension = getUriFileExtension(filepath);
 
     const languageName = supportedLanguages[extension];
@@ -164,7 +189,9 @@ export async function getLanguageForFile(
     }
     return language;
   } catch (e) {
-    console.debug("Unable to load language for file", filepath, e);
+    // 診断: wasm ロード失敗は無言だと気が付けない（空シンボルになる）。
+    // console.debug は DevTools 既定フィルタで隠れるため warn に引き上げる。
+    console.warn("Unable to load language for file", filepath, e);
     return undefined;
   }
 }
@@ -217,11 +244,15 @@ async function loadLanguageForFileExt(
 const GET_SYMBOLS_FOR_NODE_TYPES: SyntaxNode["type"][] = [
   "class_declaration",
   "class_definition",
+  "function", // JS: function expression (const name = function() {})
   "function_item", // function name = first "identifier" child
+  "function_declaration", // JS/TS/Lua/Go 等のトップレベル関数（旧リスト欠落、上流準拠で復活）
   "function_definition",
-  "method_declaration", // method name = first "identifier" child
-  "method_definition",
+  "generator_function",
   "generator_function_declaration",
+  "method_declaration",
+  "method_definition",
+  "lexical_declaration", // export const foo = () => {} 等（子に arrow_function を持つ）
   // property_identifier
   // field_declaration
   // "arrow_function",
@@ -264,13 +295,44 @@ export async function getSymbolsForFile(
       // Especially with languages where return type is declared before the name
       // TODO use findLast in newer version of node target
       let identifier: SyntaxNode | undefined = undefined;
-      for (let i = node.children.length - 1; i >= 0; i--) {
-        if (
-          node.children[i].type === "identifier" ||
-          node.children[i].type === "property_identifier"
-        ) {
-          identifier = node.children[i];
-          break;
+
+      // lexical_declaration には identifier 子がなく、矢印関数への variable_declarator の
+      // name が識別子。矢印関数を含まない宣言（const x = 1）は対象外としてスキップする。
+      if (node.type === "lexical_declaration") {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+          const child = node.children[i];
+          if (child.type !== "variable_declarator") {
+            continue;
+          }
+          const hasArrowFunction = child.children.some(
+            (c) => c.type === "arrow_function",
+          );
+          if (!hasArrowFunction) {
+            continue;
+          }
+          identifier = child.children.find(
+            (c) =>
+              c.type === "identifier" ||
+              c.type === "type_identifier" ||
+              c.type === "property_identifier",
+          );
+          if (identifier) {
+            break;
+          }
+        }
+      } else {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+          // TS/TSX 文法ではクラス名の child は type_identifier（JS 文法の identifier と別物）。
+          // 戻り値の型注釈などは class_declaration/function_declaration の直接子にはならない
+          // ため、直接子の走査では type_identifier を含めても名前誤取得は起きない。
+          if (
+            node.children[i].type === "identifier" ||
+            node.children[i].type === "type_identifier" ||
+            node.children[i].type === "property_identifier"
+          ) {
+            identifier = node.children[i];
+            break;
+          }
         }
       }
 

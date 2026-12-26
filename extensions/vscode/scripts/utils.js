@@ -162,9 +162,15 @@ async function copyTreeSitterWasms() {
     );
   });
 
+  // web-tree-sitter 0.27 の起動時 wasm。バンドル隣接（out/）で
+  // web-tree-sitter.wasm という名前で探されるため、旧名 vendor/tree-sitter.wasm
+  // では無言失敗する（dev ホストでシンボル抽出が全滅していた原因）。
   fs.copyFileSync(
-    path.join(__dirname, "../../../core/vendor/tree-sitter.wasm"),
-    path.join(__dirname, "../out/tree-sitter.wasm"),
+    path.join(
+      __dirname,
+      "../../../core/node_modules/web-tree-sitter/web-tree-sitter.wasm",
+    ),
+    path.join(__dirname, "../out/web-tree-sitter.wasm"),
   );
   console.log("[info] Copied tree-sitter wasms");
 }

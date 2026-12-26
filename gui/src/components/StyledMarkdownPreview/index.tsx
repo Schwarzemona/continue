@@ -225,6 +225,14 @@ const MarkdownBody = memo(function MarkdownBodyInner({
 }: {
   source: string;
   components: Components;
+  /**
+   * シンボルプール（state.session.symbols）の同一性そのものを渡す再描画シグナル。
+   * 本体では読まないが、memo の浅い比較で「source/components 変化なしでも
+   * シンボル到達時に再評価」させる。これが無いと非同期取得したシンボルが
+   * 既存メッセージに反映されない（code コンポーネントは ref 読みでも、
+   * MarkdownBody 自体が遮断されるため再描画が起きない）。
+   */
+  symbolsEpoch?: unknown;
 }) {
   return (
     <Markdown
@@ -274,7 +282,11 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
       rifs,
     };
   }, [props.itemIndex, history, allSymbols]);
-  const pastFileInfoRef = useUpdatingRef(pastFileInfo);
+  // 同期描画で参照するプールは useUpdatingRef（effect 更新）だと 1 拍遅れる。
+  // symbolsEpoch 由来の再描画で「同一 render」のプールを code コンポーネントが
+  // 読むよう、ref への代入は render 中に行う。
+  const pastFileInfoRef = useRef(pastFileInfo);
+  pastFileInfoRef.current = pastFileInfo;
   const itemIndexRef = useUpdatingRef(props.itemIndex);
   // components の閉環から最新の props を読むための参照。
   // components の同一性を安定させ、ストリーミング中の再マウント
@@ -401,7 +413,11 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
       whiteSpace={codeWrapState}
       bgColor={props.useParentBackgroundColor ? "" : vscBackground}
     >
-      <MarkdownBody source={markdownSource} components={components} />
+      <MarkdownBody
+        source={markdownSource}
+        components={components}
+        symbolsEpoch={allSymbols}
+      />
     </StyledMarkdown>
   );
 });

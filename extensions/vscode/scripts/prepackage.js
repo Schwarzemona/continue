@@ -215,7 +215,9 @@ void (async () => {
   });
 
   const filesToCopy = [
-    "../../../core/vendor/tree-sitter.wasm",
+    // web-tree-sitter 0.27 の起動時 wasm。旧名の vendor/tree-sitter.wasm では
+    // バンドル側の探す名前（web-tree-sitter.wasm）と不一致で無言失敗する。
+    "../../../core/node_modules/web-tree-sitter/web-tree-sitter.wasm",
     "../../../core/llm/llamaTokenizerWorkerPool.mjs",
     "../../../core/llm/llamaTokenizer.mjs",
     "../../../core/llm/tiktokenWorkerPool.mjs",
@@ -448,8 +450,8 @@ void (async () => {
 
     // out directory (where the extension.js lives)
     // "out/extension.js", This is generated afterward by vsce
-    // web-tree-sitter
-    "out/tree-sitter.wasm",
+    // web-tree-sitter（0.27 起動時 wasm。モジュール隣接＝out/ 必要）
+    "out/web-tree-sitter.wasm",
     // Worker required by jsdom
     "out/xhr-sync-worker.js",
     // SQLite3 Node native module

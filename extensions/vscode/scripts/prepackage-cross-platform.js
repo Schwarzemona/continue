@@ -166,7 +166,7 @@ async function package(target, os, arch, exe) {
     // out directory (where the extension.js lives)
     // "out/extension.js", This is generated afterward by vsce
     // web-tree-sitter
-    "out/tree-sitter.wasm",
+    "out/web-tree-sitter.wasm",
     // Worker required by jsdom
     "out/xhr-sync-worker.js",
     // SQLite3 Node native module

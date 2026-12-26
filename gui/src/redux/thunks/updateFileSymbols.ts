@@ -36,7 +36,26 @@ export function getContextItemsFromHistory(
     .map((content) => content.attrs?.item)
     .filter((item): item is NonNullable<typeof item> => !!item);
 
-  return [...pastNormalContextItems, ...pastToolbarContextItems];
+  // ツール出力の実体は assistant アイテムの toolCallStates[].output に保存される。
+  // role "tool" の履歴アイテムは streamResponseAfterToolCall で contextItems なしに
+  // 後から作られるため、updateToolCallOutput の toolItem.contextItems 代入は空振りになる
+  // （findChatHistoryItemByToolCallId がまだ該当アイテムを見つけられない）。
+  // 消費側（ctxItemToRifWithContents / uri 収集）は name と uri のみしか見ないため、
+  // id 欠落を許容する here-only キャストで混ぜる。
+  const pastToolOutputItems: ContextItemWithId[] = pastHistoryItems
+    .flatMap(
+      (item) => item.toolCallStates?.flatMap((tc) => tc.output ?? []) ?? [],
+    )
+    .filter(
+      (contextItem) =>
+        contextItem.uri?.type === "file" && !!contextItem.uri?.value,
+    ) as unknown as ContextItemWithId[];
+
+  return [
+    ...pastNormalContextItems,
+    ...pastToolbarContextItems,
+    ...pastToolOutputItems,
+  ];
 }
 
 /*
@@ -113,5 +132,67 @@ export const updateFileSymbolsFromHistory = createAsyncThunk<
   } catch (e) {
     // Catch all - don't want file symbols to break the chat experience for now
     console.error("Error updating file symbols from context items", e);
+  }
+});
+
+// ツール出力由来のシンボル取得を 1 回につき最大 10 ファイルに制限する。
+// grep/codebase ツールは数十ファイルの contextItems を返すため、
+// tree-sitter でのシンボル抽出を毎回全部やるのは重すぎる。
+// 上限を超えた分は次のツール出力トリガに持ち越される。
+export const MAX_TOOL_OUTPUT_FILES_PER_UPDATE = 10;
+
+/*
+    セッション途中でツールが触れたファイルのシンボルを取得する。
+    ツール出力の実体は assistant アイテムの toolCallStates[].output（ContextItem[]）。
+    ファイル名リンクは getContextItemsFromHistory のツール出力追加で即機能し、
+    セッション読込時の updateFileSymbolsFromHistory も同じ経路で拾うようになるが、
+    セッション中の即時反映のためこの thunk をトリガ側（ParallelListeners）で発火する。
+    既にシンボルを持つファイルはスキップし、新しいツール出力から優先して
+    上限まで取得する。
+*/
+export const updateFileSymbolsFromToolOutputs = createAsyncThunk<
+  void,
+  undefined,
+  ThunkApiType
+>("symbols/updateFromToolOutputs", async (_, { dispatch, extra, getState }) => {
+  try {
+    const state = getState();
+
+    // 履歴を新しい順に走査し、toolCallStates[].output のファイル uri を集める
+    const uniqueUris = new Set<string>();
+    for (let i = state.session.history.length - 1; i >= 0; i--) {
+      for (const toolCallState of state.session.history[i].toolCallStates ??
+        []) {
+        for (const outputItem of toolCallState.output ?? []) {
+          if (
+            outputItem?.uri?.type === "file" &&
+            outputItem?.uri?.value &&
+            !state.session.symbols[outputItem.uri.value]
+          ) {
+            uniqueUris.add(outputItem.uri.value);
+          }
+        }
+      }
+    }
+
+    const uriArray = Array.from(uniqueUris).slice(
+      0,
+      MAX_TOOL_OUTPUT_FILES_PER_UPDATE,
+    );
+
+    // And then update symbols for those files
+    if (uriArray.length > 0) {
+      const result = await extra.ideMessenger.request(
+        "context/getSymbolsForFiles",
+        { uris: uriArray },
+      );
+      if (result.status === "error") {
+        throw new Error(result.error);
+      }
+      dispatch(updateFileSymbols(result.content));
+    }
+  } catch (e) {
+    // Catch all - don't want file symbols to break the chat experience for now
+    console.error("Error updating file symbols from tool outputs", e);
   }
 });

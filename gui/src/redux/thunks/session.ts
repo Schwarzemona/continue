@@ -15,6 +15,7 @@ import {
 } from "../slices/sessionSlice";
 import type { ThunkApiType } from "../store";
 import { updateSelectedModelByRole } from "../thunks/updateSelectedModelByRole";
+import { updateFileSymbolsFromHistory } from "./updateFileSymbols";
 
 const MAX_TITLE_LENGTH = 100;
 
@@ -106,6 +107,11 @@ export const loadSession = createAsyncThunk<
     }
     const session = await getSession(extra.ideMessenger, sessionId);
     dispatch(newSession(session));
+
+    // 再読込直後の ParallelListeners の [sessionId] 側は history が空のうちに
+    // 走る競合があるため、history 確定後の全件取得をここで保証する。
+    // （ツール出力由来ファイルも含む、上限なしのセッション読込パス）
+    void dispatch(updateFileSymbolsFromHistory());
 
     // Restore selected chat model from session, if present
     if (session.chatModelTitle) {

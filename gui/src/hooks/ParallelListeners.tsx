@@ -26,7 +26,10 @@ import { toggleHistorySidebar } from "../pages/gui/historySidebar";
 import { cancelStream } from "../redux/thunks/cancelStream";
 import { handleApplyStateUpdate } from "../redux/thunks/handleApplyStateUpdate";
 import { loadSession, refreshSessionMetadata } from "../redux/thunks/session";
-import { updateFileSymbolsFromHistory } from "../redux/thunks/updateFileSymbols";
+import {
+  updateFileSymbolsFromHistory,
+  updateFileSymbolsFromToolOutputs,
+} from "../redux/thunks/updateFileSymbols";
 import { setDocumentStylesFromLocalStorage } from "../styles/theme";
 import { setLocalStorage } from "../util/localStorage";
 import { migrateLocalStorage } from "../util/migrateLocalStorage";
@@ -192,6 +195,31 @@ function ParallelListeners() {
     }
     // dispatch は参照安定
   }, [sessionId, dispatch]);
+
+  // セッション途中でツール出力（assistant アイテムの toolCallStates[].output）が
+  // 増えたときだけ、ツールが触れたファイルのシンボル取得を追加実行する。
+  // role "tool" の history item には contextItems が載らない（実体は output にある）
+  // ため、こちらを数える。マウント時は上の sessionId 側が担う。
+  const toolOutputCount = useAppSelector((state) => {
+    let count = 0;
+    for (const item of state.session.history) {
+      for (const toolCallState of item.toolCallStates ?? []) {
+        if ((toolCallState.output?.length ?? 0) > 0) {
+          count++;
+        }
+      }
+    }
+    return count;
+  });
+  const prevToolOutputCountRef = useRef<number | null>(null);
+  useEffect(() => {
+    const prev = prevToolOutputCountRef.current;
+    prevToolOutputCountRef.current = toolOutputCount;
+    if (prev !== null && toolOutputCount > prev) {
+      void dispatch(updateFileSymbolsFromToolOutputs());
+    }
+    // dispatch は参照安定
+  }, [toolOutputCount, dispatch]);
 
   // ON LOAD
   useEffect(() => {

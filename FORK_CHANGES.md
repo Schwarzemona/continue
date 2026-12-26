@@ -1122,6 +1122,7 @@ core/tools/implementations/resolveFileUri.ts
 core/util/conversationCompaction.vitest.ts
 core/util/nameOrder.ts
 core/util/nameOrder.vitest.ts
+core/util/treeSitter.vitest.ts
 core/util/tts.vitest.ts
 core/vendor/modules/@huggingface/tokenizers/dist/tokenizers.cjs
 core/vendor/modules/@huggingface/tokenizers/LICENSE
@@ -1677,6 +1678,7 @@ gui/src/components/StepContainer/ResponseActions.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPipeline.test.tsx
 gui/src/components/StyledMarkdownPreview/markdownPlugins.ts
 gui/src/components/StyledMarkdownPreview/MermaidBlock.test.tsx
+gui/src/components/StyledMarkdownPreview/toolFilenameLink.test.tsx
 gui/src/components/StyledMarkdownPreview/utils/markdownBlock.ts
 gui/src/components/TabBar/TabBar.test.tsx
 gui/src/components/ThinkingSpinner.tsx
@@ -1704,6 +1706,7 @@ gui/src/redux/thunks/continueAssistantTurn.ts
 gui/src/redux/thunks/editToolSessionTitle.test.ts
 gui/src/redux/thunks/saveCurrentSessionTitle.test.ts
 gui/src/redux/thunks/streamNormalInput.test.ts
+gui/src/redux/thunks/updateFileSymbols.test.ts
 gui/src/util/clientTools/editToolQueue.test.ts
 gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/compactionCutoff.test.ts
