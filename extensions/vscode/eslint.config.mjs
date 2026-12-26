@@ -81,6 +81,16 @@ export default defineConfig(
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-for-in-array": "error",
       "@typescript-eslint/unbound-method": "error",
+      // recommended-type-checked のうち未採用だった群。2026-12-26 実測は 5 ルールで 0 件、
+      // `prefer-promise-reject-errors` のみ 4 件（reject 理由が文字列 / unknown）。
+      // `require-await` は同一計測で vscode 61 件（3 pkg 計 428 件）あり、await 除去は
+      // microtask の段数を変えるためあなた様の判断待ちとし、ここでは有効化しない。
+      "@typescript-eslint/no-array-delete": "error",
+      "@typescript-eslint/no-duplicate-type-constituents": "error",
+      "@typescript-eslint/no-implied-eval": "error",
+      "@typescript-eslint/only-throw-error": "error",
+      "@typescript-eslint/prefer-promise-reject-errors": "error",
+      "@typescript-eslint/restrict-plus-operands": "error",
 
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」（VS Code API 契約で必要なプレースホルダ、

@@ -369,7 +369,8 @@ export async function showSuggestion(
           resolve(success);
         },
         (reason) => {
-          reject(reason);
+          // reject の理由は Error にする（prefer-promise-reject-errors）。
+          reject(reason instanceof Error ? reason : new Error(String(reason)));
         },
       );
   });

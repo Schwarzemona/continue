@@ -90,7 +90,8 @@ export class TTS {
       if (TTS.handle?.exitCode === null) {
         // Use a timeout in case of zombie processes
         const killTimeout: NodeJS.Timeout = setTimeout(() => {
-          reject(`Unable to kill TTS process: ${TTS.handle?.pid}`);
+          // reject の理由は Error にする（prefer-promise-reject-errors）。
+          reject(new Error(`Unable to kill TTS process: ${TTS.handle?.pid}`));
         }, ttsKillTimeout);
 
         // Resolve our promise once the program has exited

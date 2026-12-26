@@ -36,13 +36,15 @@ export function promiseFromEvent<T, U>(
   return {
     promise: new Promise<U>((resolve, reject) => {
       cancel.event((_) => {
-        reject("Cancelled");
+        // reject の理由は Error にする（prefer-promise-reject-errors）。
+        reject(new Error("Cancelled"));
       });
       subscription = event((value: T) => {
         try {
           Promise.resolve(adapter(value, resolve, reject)).catch(reject);
         } catch (error) {
-          reject(error);
+          // catch 引数は unknown のため、Error 以外を Error へ包んで reject する。
+          reject(error instanceof Error ? error : new Error(String(error)));
         }
       });
     }).then(

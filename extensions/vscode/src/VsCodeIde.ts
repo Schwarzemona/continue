@@ -688,7 +688,8 @@ class VsCodeIde implements IDE {
       exec(command, { cwd }, (error, stdout, stderr) => {
         if (error) {
           console.warn(error);
-          reject(stderr);
+          // reject の理由は Error にする。呼び出し側の toGitError は message を読み取る。
+          reject(new Error(stderr));
         }
         resolve([stdout, stderr]);
       });

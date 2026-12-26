@@ -78,6 +78,18 @@ export default defineConfig(
       "@typescript-eslint/no-redundant-type-constituents": "error",
       "@typescript-eslint/no-for-in-array": "error",
       "@typescript-eslint/unbound-method": "error",
+      // recommended-type-checked のうち未採用だった群。2026-12-26 実測で違反 0 件
+      // (`no-array-delete` / `no-duplicate-type-constituents` / `no-implied-eval` /
+      // `only-throw-error` / `restrict-plus-operands`)、`prefer-promise-reject-errors` は
+      // 1 件（`util/tts.ts` の reject が文字列）。`require-await` は同一計測で 428 件
+      // (core 235 / gui 132 / vscode 61) にのぼり、await 除去は microtask の段数を変えるため
+      // あなた様の判断待ちとし、ここでは有効化しない。
+      "@typescript-eslint/no-array-delete": "error",
+      "@typescript-eslint/no-duplicate-type-constituents": "error",
+      "@typescript-eslint/no-implied-eval": "error",
+      "@typescript-eslint/only-throw-error": "error",
+      "@typescript-eslint/prefer-promise-reject-errors": "error",
+      "@typescript-eslint/restrict-plus-operands": "error",
 
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」（デバッグ計測、interface 契約のプレースホルダ、
