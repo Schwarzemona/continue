@@ -311,9 +311,7 @@ export class LanceDbIndex implements CodebaseIndex {
 
     yield {
       progress: 0,
-      desc: `Computing embeddings for ${
-        results.compute.length
-      } ${this.formatListPlurality("file", results.compute.length)}`,
+      desc: `ベクトルを計算中: ${results.compute.length}件のファイル`,
       status: "indexing",
     };
 
@@ -369,7 +367,7 @@ export class LanceDbIndex implements CodebaseIndex {
       accumulatedProgress += 1 / results.addTag.length / 3;
       yield {
         progress: accumulatedProgress,
-        desc: `Indexing ${getUriPathBasename(path)}`,
+        desc: `${getUriPathBasename(path)}の索引を作成中`,
         status: "indexing",
       };
     }
@@ -387,7 +385,7 @@ export class LanceDbIndex implements CodebaseIndex {
         accumulatedProgress += 1 / toDel.length / 3;
         yield {
           progress: accumulatedProgress,
-          desc: `Stashing ${getUriPathBasename(path)}`,
+          desc: `${getUriPathBasename(path)}を一時保存中`,
           status: "indexing",
         };
       }
@@ -405,7 +403,7 @@ export class LanceDbIndex implements CodebaseIndex {
       accumulatedProgress += 1 / results.del.length / 3;
       yield {
         progress: accumulatedProgress,
-        desc: `Removing ${getUriPathBasename(path)}`,
+        desc: `${getUriPathBasename(path)}を削除中`,
         status: "indexing",
       };
     }
@@ -414,7 +412,7 @@ export class LanceDbIndex implements CodebaseIndex {
 
     yield {
       progress: 1,
-      desc: "Completed Calculating Embeddings",
+      desc: "ベクトルの計算が完了",
       status: "done",
     };
   }
@@ -568,9 +566,5 @@ export class LanceDbIndex implements CodebaseIndex {
         });
       });
     });
-  }
-
-  private formatListPlurality(word: string, length: number): string {
-    return length <= 1 ? word : `${word}s`;
   }
 }
