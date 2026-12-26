@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   escapeLiteralForRegex,
+  isLiteralQuery,
   looksLikeLiteralSearch,
   prepareQueryForRipgrep,
   validateAndSanitizeRegex,
@@ -292,5 +293,21 @@ describe("patterns that should NOT be over-sanitized", () => {
       expect(result.query).toBe("name LIKE '%john%'"); // No regex metacharacters here
       expect(result.warning).toBeUndefined();
     });
+  });
+});
+
+describe("isLiteralQuery", () => {
+  it("returns true for plain identifiers with no metacharacters", () => {
+    expect(isLiteralQuery("getSearchResults")).toBe(true);
+    expect(isLiteralQuery("foo bar")).toBe(true);
+    expect(isLiteralQuery("")).toBe(true);
+  });
+
+  it("returns false when any regex metacharacter is present", () => {
+    expect(isLiteralQuery("foo.bar")).toBe(false);
+    expect(isLiteralQuery("a+b")).toBe(false);
+    expect(isLiteralQuery("(foo|bar)")).toBe(false);
+    expect(isLiteralQuery("foo\\d")).toBe(false);
+    expect(isLiteralQuery("x{2,4}")).toBe(false);
   });
 });

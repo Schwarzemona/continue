@@ -9,6 +9,7 @@ import {
   defaultSearchIgnorePatterns,
 } from "core/indexing/ignore";
 import { EXTENSION_NAME } from "core/util/constants";
+import { isLiteralQuery } from "core/util/regexValidator";
 import * as URI from "uri-js";
 import * as vscode from "vscode";
 
@@ -448,7 +449,11 @@ class VsCodeIde implements IDE {
       .map((t) => (t.input as vscode.TabInputText).uri.toString());
   }
 
-  async runRipgrepQuery(dirUri: string, args: string[]) {
+  async runRipgrepQuery(
+    dirUri: string,
+    args: string[],
+    killAfterLines?: number,
+  ) {
     const relativeDir = vscode.Uri.parse(dirUri).fsPath;
     // ripgrep searches its cwd, so a missing or non-directory cwd surfaces as a
     // misleading "spawn rg.exe ENOENT" from child_process
@@ -474,9 +479,22 @@ class VsCodeIde implements IDE {
     });
     let output = "";
     let stderr = "";
+    // ripgrep streams one match per line with `-l`, so once enough lines have
+    // arrived we can terminate the process early instead of walking the whole
+    // tree. ripgrep has no global "stop after N results" flag, hence this kill.
+    let killed = false;
+    let lineCount = 0;
 
     p.stdout.on("data", (data) => {
-      output += data.toString();
+      const chunk = data.toString();
+      output += chunk;
+      if (killAfterLines && !killed) {
+        lineCount += (chunk.match(/\r?\n/g) ?? []).length;
+        if (lineCount >= killAfterLines) {
+          killed = true;
+          p.kill();
+        }
+      }
     });
 
     p.stderr.on("data", (data) => {
@@ -486,7 +504,7 @@ class VsCodeIde implements IDE {
     return new Promise<string>((resolve, reject) => {
       p.on("error", reject);
       p.on("close", (code) => {
-        if (code === 0) {
+        if (killed || code === 0) {
           resolve(output);
         } else if (code === 1) {
           // No matches
@@ -582,22 +600,43 @@ class VsCodeIde implements IDE {
     const results: string[] = [];
 
     const searchDirs = dirUri ? [dirUri] : await this.getWorkspaceDirs();
-    for (const dir of searchDirs) {
-      const dirResults = await this.runRipgrepQuery(dir, [
-        "-i", // Case-insensitive search
-        // 検索経路の除外は Continue のセキュリティ既定 glob のみ（getFileResults と同じ設計）。
-        "--no-ignore",
-        "--hidden",
-        "-l", // Search results are file paths only
-        ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
-        ...(maxResults ? ["-m", maxResults.toString()] : []),
-        "-e",
-        query, // Pattern to search for
-        ".", // Directory to search in
-      ]);
 
-      results.push(dirResults);
-    }
+    // A pure-literal query matches identically as regex or fixed-string, so use
+    // ripgrep's faster literal matcher (option D).
+    const useFixedStrings = isLiteralQuery(query);
+
+    // Run each workspace root concurrently rather than sequentially (option C).
+    const dirResultsList = await Promise.all(
+      searchDirs.map((dir) =>
+        this.runRipgrepQuery(
+          dir,
+          [
+            "-i", // Case-insensitive search
+            // 検索経路の除外は Continue のセキュリティ既定 glob のみ（getFileResults と同じ設計）。
+            "--no-ignore",
+            "--hidden",
+            "-l", // Search results are file paths only
+            // VCS object stores are never useful for source search yet are
+            // often the largest tree in a repo, so exclude them (option A).
+            "--glob",
+            "!.git/",
+            "--glob",
+            "!.hg/",
+            "--glob",
+            "!.svn/",
+            ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
+            ...(useFixedStrings ? ["--fixed-strings"] : []),
+            "-e",
+            query, // Pattern to search for
+            ".", // Directory to search in
+          ],
+          // With -l each match is one line, so stop ripgrep once we have
+          // maxResults matches instead of walking the whole tree (option B).
+          maxResults,
+        ),
+      ),
+    );
+    results.push(...dirResultsList);
 
     const allResults: string[] = [];
     const seen = new Set<string>();

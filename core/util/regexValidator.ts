@@ -161,3 +161,15 @@ export function prepareQueryForRipgrep(query: string): {
     warning: validation.warning,
   };
 }
+
+/**
+ * Detects whether a query is a pure literal string (contains no regex
+ * metacharacters at all). Such a query matches identically whether ripgrep
+ * treats it as a regex or as a fixed string, so callers can safely pass
+ * `--fixed-strings` to use ripgrep's faster literal matcher.
+ * @param query The search query to inspect
+ * @returns true when the query contains no regex metacharacters
+ */
+export function isLiteralQuery(query: string): boolean {
+  return !/[.^$+*?()[\]{}|\\]/.test(query);
+}
