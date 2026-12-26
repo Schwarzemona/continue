@@ -588,9 +588,7 @@ class VsCodeIde implements IDE {
         // 検索経路の除外は Continue のセキュリティ既定 glob のみ（getFileResults と同じ設計）。
         "--no-ignore",
         "--hidden",
-        "-C",
-        "2", // Show 2 lines of context
-        "--heading", // Only show filepath once per result
+        "-l", // Search results are file paths only
         ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
         ...(maxResults ? ["-m", maxResults.toString()] : []),
         "-e",
@@ -601,20 +599,27 @@ class VsCodeIde implements IDE {
       results.push(dirResults);
     }
 
-    const allResults = results.join("\n");
-    if (maxResults) {
-      // In case of multiple workspaces, do max results per workspace and then truncate to maxResults
-      // Will prioritize first workspace results, fine for now
-      // Results are separated by either ./ or --
-      const matches = Array.from(allResults.matchAll(/(\n--|\n\.\/)/g));
-      if (matches.length > maxResults) {
-        return allResults.substring(0, matches[maxResults].index);
-      } else {
-        return allResults;
+    const allResults: string[] = [];
+    const seen = new Set<string>();
+
+    for (const line of results.join("\n").split(/\r?\n/)) {
+      if (!line.startsWith("./") && !line.startsWith(".\\")) {
+        continue;
       }
-    } else {
-      return allResults;
+
+      if (seen.has(line)) {
+        continue;
+      }
+
+      seen.add(line);
+      allResults.push(line);
+
+      if (maxResults && allResults.length === maxResults) {
+        break;
+      }
     }
+
+    return allResults.join("\n");
   }
 
   async getProblems(fileUri?: string): Promise<Problem[]> {

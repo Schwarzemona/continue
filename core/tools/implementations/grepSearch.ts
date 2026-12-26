@@ -11,31 +11,22 @@ const DEFAULT_GREP_SEARCH_RESULTS_LIMIT = 100;
 const DEFAULT_GREP_SEARCH_CHAR_LIMIT = 7500; // ~1500 tokens, will keep truncation simply for now
 
 function splitGrepResultsByFile(content: string): ContextItem[] {
-  const matches = [...content.matchAll(/^\.\/([^\n]+)$/gm)];
+  const matches = [...content.matchAll(/^\.([/\\])([^\r\n]+)$/gm)];
 
   const contextItems: ContextItem[] = [];
 
-  for (let i = 0; i < matches.length; i++) {
-    const match = matches[i];
-    const filepath = match[1];
-    const startIndex = match.index;
-    const endIndex =
-      i < matches.length - 1 ? matches[i + 1].index : content.length;
+  for (const match of matches) {
+    const separator = match[1];
+    const relativePath = match[2];
+    const filepath =
+      separator === "\\" ? relativePath.replace(/\\/g, "/") : relativePath;
 
-    // Extract grepped content for this file
-    const fileContent = content
-      .substring(startIndex, endIndex)
-      .replace(/^\.\/[^\n]+\n/, "") // remove the line with file path
-      .trim();
-
-    if (fileContent) {
-      contextItems.push({
-        name: `検索結果`,
-        description: `Grep検索結果: ${filepath}`,
-        content: fileContent,
-        uri: { type: "file", value: filepath },
-      });
-    }
+    contextItems.push({
+      name: `検索結果`,
+      description: `Grep検索結果: ${filepath}`,
+      content: filepath,
+      uri: { type: "file", value: filepath },
+    });
   }
 
   return contextItems;

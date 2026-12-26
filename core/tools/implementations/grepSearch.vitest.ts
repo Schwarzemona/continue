@@ -8,13 +8,14 @@ import { grepSearchImpl } from "./grepSearch";
 function makeExtras(
   dirExists: (uri: string) => Promise<boolean>,
   searchError?: string,
+  searchOutput = "",
 ) {
   const getSearchResults = vi.fn(
     async (_query: string, _maxResults: number, _dirUri?: string) => {
       if (searchError) {
         throw new Error(searchError);
       }
-      return "";
+      return searchOutput;
     },
   );
   const extras = {
@@ -93,4 +94,25 @@ test("query sanitization warnings reach the caller", async () => {
 
   const results = await grepSearchImpl({ query: "foo\tbar" }, extras);
   expect(results.some((item) => item.name === "クエリ警告")).toBe(true);
+});
+
+test("grepSearchImpl returns ripgrep -l file paths in formatted output", async () => {
+  const { extras } = makeExtras(async () => true, undefined, "./a.ts\n./b.ts");
+
+  const results = await grepSearchImpl({ query: "foo" }, extras);
+
+  expect(results[0].content).toBe("./a.ts\n./b.ts");
+});
+
+test("grepSearchImpl splits ripgrep -l file paths when requested", async () => {
+  const { extras } = makeExtras(async () => true, undefined, "./a.ts\n./b.ts");
+
+  const results = await grepSearchImpl(
+    { query: "foo", splitByFile: true },
+    extras,
+  );
+
+  expect(results).toHaveLength(2);
+  expect(results.map((item) => item.uri?.value)).toEqual(["a.ts", "b.ts"]);
+  expect(results.map((item) => item.content)).toEqual(["a.ts", "b.ts"]);
 });
