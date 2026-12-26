@@ -1,8 +1,6 @@
 ---
 name: 43-adding-vscode-commands
-globs:
-  - "**/extensions/vscode/src/**/*.ts"
-description: extensions/vscode/ 配下、特にgetCommandsMap（コマンドマップ）へ新しいコマンドを追加するときの決まり事。
+description: extensions/vscode/ 配下、特にgetCommandsMap（コマンドマップ）へ新しいコマンドを追加するときに読むルール。
 alwaysApply: false
 ---
 

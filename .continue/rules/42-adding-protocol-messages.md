@@ -1,10 +1,6 @@
 ---
 name: 42-adding-protocol-messages
-globs:
-  - "**/core/protocol/**/*.ts"
-  - "**/core/core.ts"
-  - "**/extensions/vscode/src/extension/VsCodeMessenger.ts"
-description: core/protocol/に新しいプロトコルメッセージ（型）を追加・変更するときの確認手順。
+description: core/protocol/に新しいプロトコルメッセージ（型）を追加・変更するときに読むルール。
 alwaysApply: false
 ---
 

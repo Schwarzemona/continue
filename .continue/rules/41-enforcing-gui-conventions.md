@@ -1,8 +1,6 @@
 ---
 name: 41-enforcing-gui-conventions
-globs:
-  - "**/gui/**/*.{ts,tsx,css}"
-description: gui/ 配下の React・TSX・CSS・styled-components を編集するときの決まり事。
+description: gui/ 配下の React・TSX・CSS・styled-components を編集するときに読むルール。
 alwaysApply: false
 ---
 

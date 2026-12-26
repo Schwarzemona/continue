@@ -89,10 +89,6 @@ class OpenAI extends BaseLLM {
     return !!model && (!!model.match(/^o[0-9]+/) || !!model.match(/gpt-[5-9]/));
   }
 
-  private isFireworksAiModel(model?: string): boolean {
-    return !!model && model.startsWith("accounts/fireworks/models");
-  }
-
   protected supportsPrediction(model: string): boolean {
     const SUPPORTED_MODELS = [
       "gpt-4o-mini",
@@ -347,22 +343,6 @@ class OpenAI extends BaseLLM {
         body.frequency_penalty = undefined;
       }
       body.max_completion_tokens = undefined;
-    }
-
-    if (body.tools?.length) {
-      if (this.isFireworksAiModel(body.model)) {
-        // fireworks.ai does not support parallel tool calls, but their api expects this to be true anyway otherwise they return an error.
-        // tooling works with them as a inference provider once this is set to true.
-        // https://docs.fireworks.ai/guides/function-calling#openai-compatibility
-        body.parallel_tool_calls = true;
-      }
-      // To ensure schema adherence: https://platform.openai.com/docs/guides/function-calling#parallel-function-calling-and-structured-outputs
-      // In practice, setting this to true and asking for multiple tool calls
-      // leads to "arguments" being something like '{"file": "test.ts"}{"file": "test.js"}'
-      // o3 does not support this
-      if (!body.model.startsWith("o3")) {
-        body.parallel_tool_calls = false;
-      }
     }
 
     return body;
