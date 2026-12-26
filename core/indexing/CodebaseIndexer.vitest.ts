@@ -321,7 +321,7 @@ describe("CodebaseIndexer", () => {
     test("should call messenger with progress updates when refreshing codebase index", async () => {
       vi.spyOn(codebaseIndexer as any, "refreshDirs").mockImplementation(
         async function* () {
-          yield { status: "done", progress: 1, desc: "Completed" };
+          yield { status: "done", progress: 1, desc: "完了" };
         },
       );
 
@@ -339,7 +339,7 @@ describe("CodebaseIndexer", () => {
     test("should call messenger with progress updates when refreshing specific files", async () => {
       vi.spyOn(codebaseIndexer as any, "refreshFiles").mockImplementation(
         async function* () {
-          yield { status: "done", progress: 1, desc: "Completed" };
+          yield { status: "done", progress: 1, desc: "完了" };
         },
       );
 
@@ -365,7 +365,7 @@ describe("CodebaseIndexer", () => {
       // Mock refreshDirs to return immediately
       vi.spyOn(codebaseIndexer as any, "refreshDirs").mockImplementation(
         async function* () {
-          yield { status: "done", progress: 1, desc: "Completed" };
+          yield { status: "done", progress: 1, desc: "完了" };
         },
       );
 
@@ -416,7 +416,7 @@ describe("CodebaseIndexer", () => {
       };
 
       // Create a real LLMError
-      const llmError = new LLMError("Test LLM error", mockLlm);
+      const llmError = new LLMError("テストLLMエラー", mockLlm);
 
       // Mock console.log to avoid printing errors
       vi.spyOn(console, "log").mockImplementation(() => {
@@ -439,7 +439,7 @@ describe("CodebaseIndexer", () => {
         "indexProgress",
         expect.objectContaining({
           status: "failed",
-          desc: "Test LLM error",
+          desc: "テストLLMエラー",
         }),
       );
     });
@@ -448,7 +448,7 @@ describe("CodebaseIndexer", () => {
       const testState = {
         progress: 0.5,
         status: "indexing" as const,
-        desc: "Test state",
+        desc: "テスト状態",
       };
 
       // Mock refreshDirs to set a specific state

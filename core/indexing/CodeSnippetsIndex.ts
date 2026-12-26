@@ -256,7 +256,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
       }
 
       yield {
-        desc: `Indexing ${getUriPathBasename(compute.path)}`,
+        desc: `${getUriPathBasename(compute.path)}の索引を作成中`,
         progress: i / results.compute.length,
         status: "indexing",
       };

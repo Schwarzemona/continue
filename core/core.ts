@@ -222,7 +222,7 @@ export class Core {
             this.codeBaseIndexer.paused = true;
             void this.messenger.request("indexProgress", {
               progress: 0,
-              desc: "Initial Indexing Skipped",
+              desc: "初回索引作成をスキップしました",
               status: "paused",
             });
             return;
@@ -233,7 +233,7 @@ export class Core {
           if (!config || config.disableIndexing) {
             void this.messenger.request("indexProgress", {
               progress: 0,
-              desc: "Indexing is disabled",
+              desc: "索引作成は無効になっています",
               status: "disabled",
             });
             return;

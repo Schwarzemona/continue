@@ -93,7 +93,7 @@ export class CodebaseIndexer {
   ) {
     this.codebaseIndexingState = {
       status: "loading",
-      desc: "loading",
+      desc: "読み込み中",
       progress: 0,
     };
 
@@ -327,7 +327,7 @@ export class CodebaseIndexer {
     if (files.length === 0) {
       yield {
         progress: 1,
-        desc: "Indexing Complete",
+        desc: "索引作成完了",
         status: "done",
       };
     }
@@ -339,7 +339,7 @@ export class CodebaseIndexer {
       for (const file of files) {
         yield {
           progress,
-          desc: `Indexing file ${file}...`,
+          desc: `ファイル${file}の索引を作成中...`,
           status: "indexing",
         };
         await this.refreshFile(file, workspaceDirs);
@@ -353,7 +353,7 @@ export class CodebaseIndexer {
 
       yield {
         progress: 1,
-        desc: "Indexing Complete",
+        desc: "索引作成完了",
         status: "done",
       };
     } catch (err) {
@@ -370,7 +370,7 @@ export class CodebaseIndexer {
     if (dirs.length === 0) {
       yield {
         progress: 1,
-        desc: "Nothing to index",
+        desc: "索引を作成するものがありません",
         status: "done",
       };
       return;
@@ -383,14 +383,14 @@ export class CodebaseIndexer {
     if (config.disableIndexing) {
       yield {
         progress,
-        desc: "Indexing is disabled",
+        desc: "索引作成は無効になっています",
         status: "disabled",
       };
       return;
     } else {
       yield {
         progress,
-        desc: "Starting indexing",
+        desc: "索引作成を開始します",
         status: "loading",
       };
     }
@@ -401,7 +401,7 @@ export class CodebaseIndexer {
 
     yield {
       progress,
-      desc: "Starting indexing...",
+      desc: "索引作成を開始しています...",
       status: "loading",
     };
     let collectedWarnings: string[] = [];
@@ -410,7 +410,7 @@ export class CodebaseIndexer {
       const dirBasename = getUriPathBasename(directory);
       yield {
         progress,
-        desc: `Discovering files in ${dirBasename}...`,
+        desc: `${dirBasename}内のファイルを探索中...`,
         status: "indexing",
       };
       const directoryFiles = [];
@@ -421,7 +421,7 @@ export class CodebaseIndexer {
         if (abortSignal.aborted) {
           yield {
             progress: 0,
-            desc: "Indexing cancelled",
+            desc: "索引作成がキャンセルされました",
             status: "cancelled",
           };
           return;
@@ -444,7 +444,7 @@ export class CodebaseIndexer {
         if (abortSignal.aborted) {
           yield {
             progress: 0,
-            desc: "Indexing cancelled",
+            desc: "索引作成がキャンセルされました",
             status: "cancelled",
           };
           return;
@@ -467,8 +467,8 @@ export class CodebaseIndexer {
       progress: 1,
       desc:
         collectedWarnings.length > 0
-          ? `Indexing completed with ${collectedWarnings.length} warning(s)`
-          : "Indexing Complete",
+          ? `${collectedWarnings.length}件の警告付きで索引作成が完了しました`
+          : "索引作成完了",
       status: "done",
       warnings: collectedWarnings.length > 0 ? collectedWarnings : undefined,
     };
@@ -487,7 +487,7 @@ export class CodebaseIndexer {
     }
     return {
       progress: 0,
-      desc: `Indexing failed: ${getErrorMessage(err)}`,
+      desc: `索引作成に失敗しました: ${getErrorMessage(err)}`,
       status: "failed",
       debugInfo: extractMinimalStackTraceInfo((err as any)?.stack),
     };
@@ -521,7 +521,7 @@ export class CodebaseIndexer {
   private async *yieldUpdateAndPause(): AsyncGenerator<IndexingProgressUpdate> {
     yield {
       progress: 0,
-      desc: "Indexing Paused",
+      desc: "索引作成を一時停止しました",
       status: "paused",
     };
     while (this.pauseToken.paused) {
@@ -573,7 +573,7 @@ export class CodebaseIndexer {
       };
       yield {
         progress: progress,
-        desc: `Planning changes for ${codebaseIndex.artifactId} index...`,
+        desc: `${codebaseIndex.artifactId}索引の変更を計画中...`,
         status: "indexing",
         warnings: warnings.length > 0 ? [...warnings] : undefined,
       };
@@ -666,7 +666,7 @@ export class CodebaseIndexer {
     if (warnings.length > 0) {
       yield {
         progress: 1,
-        desc: `Indexing completed with ${warnings.length} warning(s)`,
+        desc: `${warnings.length}件の警告付きで索引作成が完了しました`,
         status: "done",
         warnings: [...warnings],
       };

@@ -557,7 +557,11 @@ export class GlobalCacheCodeBaseIndex implements CodebaseIndex {
         return this.computeOrAddTag(cacheKey, tag);
       }),
     ]);
-    yield { progress: 1, desc: "Done updating global cache", status: "done" };
+    yield {
+      progress: 1,
+      desc: "グローバルキャッシュの更新が完了しました",
+      status: "done",
+    };
   }
 
   private async computeOrAddTag(

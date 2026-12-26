@@ -67,7 +67,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
       const folderName = path.basename(path.dirname(filepath));
 
       yield {
-        desc: `Chunking files in ${folderName}`,
+        desc: `${folderName}内のファイルを分割中`,
         status: "indexing",
         progress: accumulatedProgress,
       };
@@ -99,7 +99,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
       accumulatedProgress += 1 / results.addTag.length / 4;
       yield {
         progress: accumulatedProgress,
-        desc: `Adding ${getUriPathBasename(item.path)}`,
+        desc: `${getUriPathBasename(item.path)}を追加中`,
         status: "indexing",
       };
     }
@@ -121,7 +121,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
       accumulatedProgress += 1 / results.removeTag.length / 4;
       yield {
         progress: accumulatedProgress,
-        desc: `Removing ${getUriPathBasename(item.path)}`,
+        desc: `${getUriPathBasename(item.path)}を削除中`,
         status: "indexing",
       };
     }
@@ -148,7 +148,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
       accumulatedProgress += 1 / results.del.length / 4;
       yield {
         progress: accumulatedProgress,
-        desc: `Removing ${getUriPathBasename(item.path)}`,
+        desc: `${getUriPathBasename(item.path)}を削除中`,
         status: "indexing",
       };
     }
