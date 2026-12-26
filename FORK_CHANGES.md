@@ -1077,6 +1077,7 @@ core/tools/definitions/moveFile.ts
 core/tools/definitions/readFileTail.ts
 core/tools/definitions/readGrepFile.ts
 core/tools/definitions/removeFile.ts
+core/tools/implementations/codebaseTool.vitest.ts
 core/tools/implementations/countLines.ts
 core/tools/implementations/countLines.vitest.ts
 core/tools/implementations/createDir.ts

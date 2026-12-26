@@ -27,8 +27,16 @@ export const codebaseToolImpl: ToolImpl = async (args, extras) => {
       undefined,
     );
 
+    // 検索結果のファイルは uri 付き ContextItem のまま返すと、GUI 側のクリックで
+    // 1 件目のファイルが直接開かれてしまう。grep 系と同じく uri なしの単一 Item へ
+    // 集約し、クリックで開かれる仮想ファイルの中身を assistant へ渡る tool result
+    // (全 output[].content の \n 結合) と一致させる。
+    const filePaths = results
+      .filter((result) => result.uri?.type === "file")
+      .map((result) => result.content);
+
     // If no results found, return helpful message
-    if (results.length === 0) {
+    if (filePaths.length === 0) {
       return [
         {
           name: "結果なし",
@@ -38,7 +46,13 @@ export const codebaseToolImpl: ToolImpl = async (args, extras) => {
       ];
     }
 
-    return results;
+    return [
+      {
+        name: "検索結果",
+        description: "コードベース検索の結果",
+        content: filePaths.join("\n"),
+      },
+    ];
   } catch (error) {
     return [
       {
