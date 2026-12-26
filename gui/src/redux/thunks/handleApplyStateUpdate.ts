@@ -77,6 +77,9 @@ export const handleApplyStateUpdate = createAsyncThunk<
                 );
 
                 // Add autoformatting diff to tool output if present
+                // apply 状態・tool call 状態・autoformat の分岐が入れ子で 7 段になる。
+                // 構造変更は挙動に直結するため別作業とし、閾値超過を明示して許容する。
+                // eslint-disable-next-line max-depth
                 if (applyState.autoFormattingDiff) {
                   dispatch(
                     updateToolCallOutput({

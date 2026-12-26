@@ -142,6 +142,9 @@ export class ContinueCompletionProvider
    * @param position The current cursor position.
    * @param context Contextual information about the inline completion request.
    */
+  // autocomplete と next edit の双方をこの 1 メソッドで処理するため 571 行・148 文・complexity 62。
+  // 経路の分割は挙動に直結するため別作業とし、閾値超過を明示して許容する。
+  // eslint-disable-next-line max-lines-per-function, max-statements, complexity
   public async provideInlineCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,

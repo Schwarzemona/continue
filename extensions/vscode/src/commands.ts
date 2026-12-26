@@ -125,6 +125,9 @@ const getCommandsMap: (
   quickEdit: QuickEdit,
   core: Core,
   editDecorationManager: EditDecorationManager,
+  // getCommandsMap は起動時に必要な依存を並列に受け取る設計で、引数が 10 個になる。
+  // options object へまとめる改修は呼び出し側含め別作業とする。
+  // eslint-disable-next-line max-params
 ) => { [command: string]: (...args: any[]) => any } = (
   ide,
   extensionContext,
@@ -136,6 +139,9 @@ const getCommandsMap: (
   quickEdit,
   core,
   editDecorationManager,
+  // 全コマンドの実装を 1 つの map に並べる設計で 694 行・引数 10 個に達する。
+  // コマンド群の分割は別作業とし、閾値超過を明示して許容する。
+  // eslint-disable-next-line max-params, max-lines-per-function
 ) => {
   /**
    * Streams an inline edit to the vertical diff manager.
@@ -820,6 +826,8 @@ const getCommandsMap: (
   };
 };
 
+// 同上の設計で引数 11 個。options object 化は呼び出し側含め別作業とする。
+// eslint-disable-next-line max-params
 export function registerAllCommands(
   context: vscode.ExtensionContext,
   ide: VsCodeIde,

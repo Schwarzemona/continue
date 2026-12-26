@@ -531,6 +531,9 @@ export const sessionSlice = createSlice({
       state.streamAborter.abort();
       state.streamAborter = new AbortController();
     },
+    // 履歴末尾の更新・tool call 統合・stream 状態の反映を 1 reducer で行うため complexity 39。
+    // 分割は別作業とし、閾値超過を明示して許容する。
+    // eslint-disable-next-line complexity
     streamUpdate: (state, action: PayloadAction<ChatMessage[]>) => {
       if (state.history.length) {
         for (const message of action.payload) {

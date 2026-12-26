@@ -133,6 +133,9 @@ export function getTheme() {
                 currentParsedTheme.include as string,
               );
 
+              // テーマ include の解決は for + while + 分岐で 7 段の入れ子になる。
+              // 関数分割は別作業とし、閾値超過を明示して許容する。
+              // eslint-disable-next-line max-depth
               if (fs.existsSync(includeThemePath)) {
                 const includeThemeString = fs
                   .readFileSync(includeThemePath)

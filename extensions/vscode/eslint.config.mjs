@@ -95,6 +95,14 @@ export default defineConfig(
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      // 複雑度・サイズ上限。core / gui と同値を vscode へ新規適用する。
+      // コマンド登録・inline completion など分割を要する巨大関数は inline disable で理由を残す。
+      complexity: ["error", { max: 36 }],
+      "max-depth": ["error", { max: 6 }],
+      "max-nested-callbacks": ["error", { max: 4 }],
+      "max-params": ["error", { max: 8 }],
+      "max-statements": ["error", { max: 108 }],
+      "max-lines-per-function": ["error", { max: 500 }],
     },
   },
   {
@@ -133,6 +141,11 @@ export default defineConfig(
       // ガードで包むとアサートの意図が薄れ、失敗理由が分かりにくくなるため `!` を許容する
       // （no-explicit-any と同じ方針）。
       "@typescript-eslint/no-non-null-assertion": "off",
+      // 複雑度・サイズ上限は本番コードの読みやすさの基準であり、テストへは適用しない。
+      // テストは 1 つの describe / it に多数の検証をまとめる慣習で、関数が構造的に大きくなる
+      // （2026-12-26 実測で `max-lines-per-function` 2 件、`max-nested-callbacks` 2 件がテスト由来）。
+      "max-lines-per-function": "off",
+      "max-nested-callbacks": "off",
     },
   },
   {

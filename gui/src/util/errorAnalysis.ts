@@ -36,6 +36,9 @@ function parseErrorMessage(fullErrMsg: string): string {
   }
 }
 
+// プロバイダー種別・ステータスコード・カスタムメッセージ判定を一箇所で行うため complexity 37。
+// 分割は別作業とし、閾値超過を明示して許容する。
+// eslint-disable-next-line complexity
 export function analyzeError(
   error: unknown,
   selectedModel: {

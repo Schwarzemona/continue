@@ -106,6 +106,9 @@ export const streamNormalInput = createAsyncThunk<
   async (
     { legacySlashCommandData, depth = 0, isContinuation = false },
     { dispatch, extra, getState },
+    // slash command 経路・tool call の継続ループ・例外処理が集中して complexity 53。
+    // 分割は挙動に直結するため別作業とし、閾値超過を明示して許容する。
+    // eslint-disable-next-line complexity
   ) => {
     if (process.env.NODE_ENV === "test" && depth > 50) {
       const message = `テストで最大ストリーム深度 ${50} に達しました`;

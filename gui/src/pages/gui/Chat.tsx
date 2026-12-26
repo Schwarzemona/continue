@@ -107,6 +107,9 @@ function fallbackRender({
   );
 }
 
+// チャット画面の状態・購読・描画が集約されており 520 行。
+// 分割は別作業とし、閾値超過を明示して許容する。
+// eslint-disable-next-line max-lines-per-function
 export function Chat() {
   const dispatch = useAppDispatch();
   const ideMessenger = use(IdeMessengerContext);

@@ -124,6 +124,16 @@ export default defineConfig(
         },
       ],
 
+      // 複雑度・サイズ上限。core で 2026-12-26 に復元した旧閾値と同じ値を gui へ新規適用する。
+      // 巨大な JSX コンポーネント・stream thunk の分岐など、分割を要する箇所は inline disable
+      // で理由を残す（閾値の引き下げは別のステージで扱う）。
+      complexity: ["error", { max: 36 }],
+      "max-depth": ["error", { max: 6 }],
+      "max-nested-callbacks": ["error", { max: 4 }],
+      "max-params": ["error", { max: 8 }],
+      "max-statements": ["error", { max: 108 }],
+      "max-lines-per-function": ["error", { max: 500 }],
+
       // barrel 禁止は本プロジェクト固有（ADR 相当: gui では barrel を使わず直接 import）。
       "no-barrel-files/no-barrel-files": "error",
 
@@ -169,6 +179,12 @@ export default defineConfig(
       // ガードで包むとアサートの意図が薄れ、失敗理由が分かりにくくなるため `!` を許容する
       // （no-explicit-any と同じ方針）。
       "@typescript-eslint/no-non-null-assertion": "off",
+      // 複雑度・サイズ上限は本番コードの読みやすさの基準であり、テストへは適用しない。
+      // テストは 1 つの describe / it に多数の検証をまとめる慣習で、関数が構造的に大きくなる
+      // （2026-12-26 実測で `max-lines-per-function` 11 件中 10、`max-nested-callbacks` 6 件が
+      // すべてテスト由来）。
+      "max-lines-per-function": "off",
+      "max-nested-callbacks": "off",
     },
   },
   {
