@@ -7,9 +7,9 @@ const RULE_ARG_DESC = "明確で命令的な指示。";
 const DESC_ARG_DESC =
   "具体的で重要な用語を含む説明。使用すべきトリガー/コンテキストを含めます。";
 const GLOB_ARG_DESC =
-  "このルールが適用されるファイル名の正規表現パターン(例: ['**/*.{ts,tsx}'] または ['src/**/*.ts', 'tests/**/*.ts'])。";
+  'このルールが適用されるファイルパスのglobパターン(例: ["**/*.{ts,tsx}"]や["**/src/**/*.ts", "**/tests/**/*.ts"])。';
 const REGEX_ARG_DESC =
-  "このルールが適用されるファイル内容の正規表現パターン(例: Reactフック用の'useEffect'やクラス定義用の'\\bclass\\b')。";
+  'このルールが適用されるファイル内容の正規表現パターン(例: Reactフック用の["useEffect"]やクラス定義用の["\\bclass\\b", "useState"])。';
 const ALWAYS_APPLY_DESC =
   "このルールを常に適用すべきかどうか。falseに設定すると、globsやregexで一致した際や、LLMが読むことで適用させることができます。";
 
@@ -43,11 +43,17 @@ export const createRuleBlock: Tool = {
           description: DESC_ARG_DESC,
         },
         globs: {
-          type: "string",
+          type: "array",
+          items: {
+            type: "string",
+          },
           description: GLOB_ARG_DESC,
         },
         regex: {
-          type: "string",
+          type: "array",
+          items: {
+            type: "string",
+          },
           description: REGEX_ARG_DESC,
         },
         alwaysApply: {
@@ -78,7 +84,7 @@ export const createRuleBlock: Tool = {
         "description",
         "Ensure that all prop types are explicitly declared for better type safety and code maintainability in React components.",
       ],
-      ["globs", "**/*.js"],
+      ["globs", '["**/*.js"]'],
       ["alwaysApply", "false"],
     ],
   },

@@ -6,6 +6,7 @@ import { createRuleFilePath } from "../../config/markdown/utils";
 import {
   getBooleanArg,
   getOptionalStringArg,
+  getOptionalStringOrStringArrayArg,
   getStringArg,
 } from "../parseArgs";
 
@@ -20,8 +21,9 @@ export const createRuleBlockImpl: ToolImpl = async (args, extras) => {
   const rule = getStringArg(args, "rule");
 
   const description = getOptionalStringArg(args, "description");
-  const regex = getOptionalStringArg(args, "regex");
-  const globs = getOptionalStringArg(args, "globs");
+  // globs/regex は glob・regex を並べられるため string[] も受理する。
+  const regex = getOptionalStringOrStringArrayArg(args, "regex");
+  const globs = getOptionalStringOrStringArrayArg(args, "globs");
   const alwaysApply = getBooleanArg(args, "alwaysApply", false);
 
   const fileContent = createRuleMarkdown(name, rule, {

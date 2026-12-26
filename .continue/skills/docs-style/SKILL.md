@@ -1,6 +1,6 @@
 ---
 name: docs-style
-description: ドキュメントの作成および更新のためのスキル。
+description: ドキュメントの作成および編集するときに読むスキル。
 ---
 
 # Docs スタイルガイド

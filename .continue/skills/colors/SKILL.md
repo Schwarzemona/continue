@@ -1,6 +1,6 @@
 ---
 name: colors
-description: GUIコンポーネントで色にかかわる編集するときのスキル。
+description: GUIコンポーネントで色にかかわる編集するときに読むスキル。
 ---
 
 # テーマカラー

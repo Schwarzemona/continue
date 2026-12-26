@@ -1029,6 +1029,9 @@ worktree-config.yaml
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
+.continue/rules/41-enforcing-gui-conventions.md
+.continue/rules/42-adding-protocol-messages.md
+.continue/rules/43-adding-vscode-commands.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md
@@ -1076,6 +1079,7 @@ core/tools/implementations/countLines.ts
 core/tools/implementations/countLines.vitest.ts
 core/tools/implementations/createDir.ts
 core/tools/implementations/createDir.vitest.ts
+core/tools/implementations/createRuleBlock.vitest.ts
 core/tools/implementations/getErrors.ts
 core/tools/implementations/getErrors.vitest.ts
 core/tools/implementations/git.integration.vitest.ts
@@ -1763,7 +1767,7 @@ core/llm/utils/
 core/nextEdit/context/
 core/test/ (4)
 core/tools/definitions/ (3)
-core/tools/implementations/ (5)
+core/tools/implementations/ (6)
 core/util/ (4)
 core/vendor/modules/
 core/vendor/modules/@xenova/transformers/ (2)
@@ -1994,6 +1998,9 @@ JSON・Markdown・設定ファイルなどはこの一覧による通知で代�
 .continue/prompts/migrate-styled-components-to-tailwind.md
 .continue/prompts/stale-comments.md
 .continue/prompts/update-llm-info.md
+.continue/rules/41-enforcing-gui-conventions.md
+.continue/rules/42-adding-protocol-messages.md
+.continue/rules/43-adding-vscode-commands.md
 .continue/skills/bigger-picture-description/SKILL.md
 .continue/skills/colors/SKILL.md
 .continue/skills/docs-style/SKILL.md

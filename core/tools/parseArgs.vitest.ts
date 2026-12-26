@@ -1,11 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import type { ToolCallDelta } from "..";
 import {
   coerceArgsToSchema,
   getBooleanArg,
   getNumberArg,
   getOptionalStringArg,
+  getOptionalStringOrStringArrayArg,
   getStringArg,
   safeParseToolCallArgs,
 } from "./parseArgs";
@@ -498,4 +499,81 @@ describe("getNumberArg", () => {
       "引数「count」が必要です（型: number）",
     );
   });
+});
+
+test("getOptionalStringOrStringArrayArg should return a trimmed array when an array is passed", () => {
+  const result = getOptionalStringOrStringArrayArg(
+    { globs: [" src/**/*.ts ", "tests/**/*.ts"] },
+    "globs",
+  );
+  expect(result).toEqual(["src/**/*.ts", "tests/**/*.ts"]);
+});
+
+test("getOptionalStringOrStringArrayArg should return a single string when a string is passed", () => {
+  const result = getOptionalStringOrStringArrayArg(
+    { globs: "**/*.{ts,tsx}" },
+    "globs",
+  );
+  expect(result).toBe("**/*.{ts,tsx}");
+});
+
+test("getOptionalStringOrStringArrayArg should restore a JSON array given as a string", () => {
+  const result = getOptionalStringOrStringArrayArg(
+    { globs: '["src/**/*.ts", "tests/**/*.ts"]' },
+    "globs",
+  );
+  expect(result).toEqual(["src/**/*.ts", "tests/**/*.ts"]);
+});
+
+test("getOptionalStringOrStringArrayArg should keep a character-class glob as a single string", () => {
+  const result = getOptionalStringOrStringArrayArg(
+    { globs: "[abc]/*.ts" },
+    "globs",
+  );
+  expect(result).toBe("[abc]/*.ts");
+});
+
+test("getOptionalStringOrStringArrayArg should return undefined when the argument is missing or null", () => {
+  expect(
+    getOptionalStringOrStringArrayArg({ other: "x" }, "globs"),
+  ).toBeUndefined();
+  expect(
+    getOptionalStringOrStringArrayArg({ globs: null }, "globs"),
+  ).toBeUndefined();
+  expect(getOptionalStringOrStringArrayArg(null, "globs")).toBeUndefined();
+  expect(getOptionalStringOrStringArrayArg(undefined, "globs")).toBeUndefined();
+});
+
+test("getOptionalStringOrStringArrayArg should return undefined for an empty array or blank string", () => {
+  expect(
+    getOptionalStringOrStringArrayArg({ globs: [] }, "globs"),
+  ).toBeUndefined();
+  expect(
+    getOptionalStringOrStringArrayArg({ globs: "   " }, "globs"),
+  ).toBeUndefined();
+});
+
+test("getOptionalStringOrStringArrayArg should throw when an array element is not a string", () => {
+  expect(() =>
+    getOptionalStringOrStringArrayArg({ globs: ["src/**/*.ts", 3] }, "globs"),
+  ).toThrowError(
+    "引数「globs」の 2 番目の要素は文字列でなければなりません（型: string[]）",
+  );
+});
+
+test("getOptionalStringOrStringArrayArg should throw when an array element is blank", () => {
+  expect(() =>
+    getOptionalStringOrStringArrayArg(
+      { globs: ["src/**/*.ts", "  "] },
+      "globs",
+    ),
+  ).toThrowError(
+    "引数「globs」の 2 番目の要素は空欄や空白のみであってはなりません",
+  );
+});
+
+test("getOptionalStringOrStringArrayArg should throw when the value is neither a string nor an array", () => {
+  expect(() =>
+    getOptionalStringOrStringArrayArg({ globs: 42 }, "globs"),
+  ).toThrowError("引数「globs」は文字列または文字列の配列でなければなりません");
 });

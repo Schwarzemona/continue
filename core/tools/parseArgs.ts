@@ -113,6 +113,74 @@ export function getOptionalStringArg(
   return getStringArg(args, argName, allowEmpty);
 }
 
+function toTrimmedStringList(value: readonly unknown[], argName: string) {
+  const items = value.map((item, index) => {
+    if (typeof item !== "string") {
+      throw new Error(
+        `引数「${argName}」の ${index + 1} 番目の要素は文字列でなければなりません（型: string[]）`,
+      );
+    }
+    const trimmed = item.trim();
+    if (!trimmed) {
+      throw new Error(
+        `引数「${argName}」の ${index + 1} 番目の要素は空欄や空白のみであってはなりません`,
+      );
+    }
+    return trimmed;
+  });
+  return items.length > 0 ? items : undefined;
+}
+
+/**
+ * 「1本の文字列」と「文字列の配列」の両方を受理する任意引数。
+ *
+ * tool call の引数は JSON.parse されるため、配列で渡せば配列のまま届く。
+ * LLM が JSON 配列を「文字列」として渡した場合も配列へ復元する。
+ * JSON として読めない値（文字クラスを含む glob `[abc]/*.ts` など）は
+ * 1 本の文字列のまま返す。
+ */
+export function getOptionalStringOrStringArrayArg(
+  args: unknown,
+  argName: string,
+): string | string[] | undefined {
+  const value =
+    typeof args === "object" && args !== null
+      ? (args as Record<string, unknown>)[argName]
+      : undefined;
+
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (Array.isArray(value)) {
+    return toTrimmedStringList(value as readonly unknown[], argName);
+  }
+
+  if (typeof value !== "string") {
+    throw new Error(
+      `引数「${argName}」は文字列または文字列の配列でなければなりません`,
+    );
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return toTrimmedStringList(parsed as readonly unknown[], argName);
+      }
+    } catch (_e) {
+      // JSON 配列ではない glob 文字列なので、そのまま 1 本の値として返す
+    }
+  }
+
+  return trimmed;
+}
+
 export function getNumberArg(args: any, argName: string): number {
   if (!args || !(argName in args)) {
     throw new Error(`引数「${argName}」が必要です（型: number）`);

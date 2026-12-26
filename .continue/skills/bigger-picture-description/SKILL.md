@@ -1,6 +1,6 @@
 ---
 name: bigger-picture-description
-description: コードが文脈の中でどのように動作するかを説明するためのスキル。
+description: コードが文脈の中でどのように動作するかを説明するときに読むスキル。
 ---
 
 # 全体像の説明
