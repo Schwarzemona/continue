@@ -1146,6 +1146,10 @@ export interface Tool {
   wouldLikeTo?: string;
   isCurrently?: string;
   hasAlready?: string;
+  /** 実行失敗時(errored)に表示する文言。未定義時はGUI側のフォールバックを使う */
+  hasFailed?: string;
+  /** 中止時(canceled)に表示する文言。未定義時はGUI側のフォールバックを使う */
+  hasCanceled?: string;
   readonly: boolean;
   isInstant?: boolean;
   uri?: string;

@@ -60,7 +60,9 @@ export const requestRuleTool: GetTool = async ({ rules }) => ({
   displayTitle: "Request Rules",
   wouldLikeTo: "{{{ name }}}を取得します",
   isCurrently: "{{{ name }}}を取得中",
-  hasAlready: "{{{ name }}}を取得しました",
+  hasAlready: "{{{ name }}}の取得に成功",
+  hasFailed: "{{{ name }}}の取得に失敗",
+  hasCanceled: "ルールの取得を中止しました",
   group: BUILT_IN_GROUP_NAME,
   readonly: true,
   function: {

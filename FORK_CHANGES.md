@@ -1697,6 +1697,7 @@ gui/src/pages/gui/chat-tests/ChatInputKeyboard.test.tsx
 gui/src/pages/gui/historyItemSize.test.ts
 gui/src/pages/gui/historyItemSize.ts
 gui/src/pages/gui/historySidebar.ts
+gui/src/pages/gui/ToolCallDiv/ToolCallStatusMessage.test.tsx
 gui/src/redux/thunks/autoCompaction.test.ts
 gui/src/redux/thunks/continueAssistantTurn.test.ts
 gui/src/redux/thunks/continueAssistantTurn.ts

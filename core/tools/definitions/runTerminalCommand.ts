@@ -32,7 +32,9 @@ export const runTerminalCommandTool: Tool = {
   displayTitle: "Run Terminal Command",
   wouldLikeTo: "コマンドを実行:",
   isCurrently: "コマンドを実行中:",
-  hasAlready: "コマンドを実行:",
+  hasAlready: "コマンドの実行に成功",
+  hasFailed: "コマンドの実行に失敗",
+  hasCanceled: "コマンドの実行を中止しました",
   readonly: false,
   group: BUILT_IN_GROUP_NAME,
   function: {

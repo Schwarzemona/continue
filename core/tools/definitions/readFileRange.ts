@@ -14,7 +14,10 @@ export const readFileRangeTool: Tool = {
   isCurrently:
     "{{{ filepath }}}の{{{ startLine }}}-{{{ endLine }}}行目を読み込み中",
   hasAlready:
-    "{{{ filepath }}}の{{{ startLine }}}-{{{ endLine }}}行目を読み込みました",
+    "{{{ filepath }}}の{{{ startLine }}}-{{{ endLine }}}行目の読み込みに成功",
+  hasFailed:
+    "{{{ filepath }}}の{{{ startLine }}}-{{{ endLine }}}行目の読み込みに失敗",
+  hasCanceled: "ファイルの読み込みを中止しました",
   readonly: true,
   isInstant: true,
   group: BUILT_IN_GROUP_NAME,

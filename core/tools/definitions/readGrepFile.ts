@@ -10,7 +10,10 @@ export const readGrepFileTool: Tool = {
     "{{{ filepath }}}内で'{{{ pattern }}}'に一致する行を読み取ります",
   isCurrently: "{{{ filepath }}}内で'{{{ pattern }}}'に一致する行を読み取り中",
   hasAlready:
-    "{{{ filepath }}}内で'{{{ pattern }}}'に一致する行を読み取りました",
+    "{{{ filepath }}}内で'{{{ pattern }}}'に一致する行の読み取りに成功",
+  hasFailed:
+    "{{{ filepath }}}内で'{{{ pattern }}}'に一致する行の読み取りに失敗",
+  hasCanceled: "ファイル内の読み取りを中止しました",
   readonly: true,
   isInstant: true,
   group: BUILT_IN_GROUP_NAME,
