@@ -9,7 +9,10 @@ import type {
   ChatCompletionTool,
 } from "openai/resources.mjs";
 
+import { fireStop } from "core/hooks/index.js";
+
 import { getLlmHistory, pruneLastMessage } from "../compaction.js";
+import { getCliHookContext } from "../hooks/cliHooks.js";
 import { t } from "../i18n.js";
 import { services } from "../services/index.js";
 import type { ModelService } from "../services/ModelService.js";
@@ -460,6 +463,29 @@ export async function processStreamingResponse(
 // Main function that handles the conversation loop
 
 export async function streamChatResponse(
+  chatHistory: ChatHistoryItem[],
+  model: ModelConfig,
+  llmApi: BaseLlmApi,
+  abortController: AbortController,
+  callbacks?: StreamCallbacks,
+  isCompacting = false,
+  options?: { suppressStopHook?: boolean },
+) {
+  const result = await streamChatResponseInner(
+    chatHistory,
+    model,
+    llmApi,
+    abortController,
+    callbacks,
+    isCompacting,
+  );
+  if (!isCompacting && !options?.suppressStopHook) {
+    await fireStop(getCliHookContext(), result);
+  }
+  return result;
+}
+
+async function streamChatResponseInner(
   chatHistory: ChatHistoryItem[],
   model: ModelConfig,
   llmApi: BaseLlmApi,

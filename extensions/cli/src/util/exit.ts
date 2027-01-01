@@ -192,6 +192,13 @@ function displaySessionUsage(): void {
  * signal that the process encountered errors.
  */
 export async function gracefulExit(code: number = 0): Promise<void> {
+  try {
+    const { fireCliSessionEnd } = await import("../hooks/cliHooks.js");
+    await fireCliSessionEnd();
+  } catch {
+    // フック失敗で終了を妨げない
+  }
+
   // Display session usage breakdown in verbose mode
   displaySessionUsage();
 

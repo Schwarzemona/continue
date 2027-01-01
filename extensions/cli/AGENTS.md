@@ -50,12 +50,7 @@
 
 6. **MCP統合** (`src/mcp.ts`): 拡張されたツール機能のためのModel Context Protocolサービス
 
-7. **フックシステム** (`src/hooks/`): CLIの動作を拡張するためのイベントインターセプトシステム
-   - `HookService.ts`: サービスコンテナの統合、設定のロード、イベントの実行
-   - `hookConfig.ts`: 設定ファイルからフックを読み込み、複数のソースから設定をマージ
-   - `hookRunner.ts`: 終了コードのセマンティクスを持つフックハンドラ（command, HTTP）を実行
-   - `fireHook.ts`: 統合ポイントからイベントを発火させるための便利な関数
-   - `types.ts`: フックの入出力に関するClaude Code互換の型定義
+7. **フックシステム**: イベントインターセプトシステム本体は `core/hooks/` にあり、CLIとGUIで共通。CLI側の配線は `src/hooks/cliHooks.ts`（セッション情報の受け渡し）と各発火点（ツール実行、プロンプト送信、応答完了、セッション開始/終了、圧縮前）。有効化は既定OFFで、`globalContext.json` の `sharedConfig.enableHooks` が正（GUI設定画面のトグルと `/hooks` コマンドで共通に切り替える）。プロジェクト側設定からは有効化できない。
    - **設定の場所**（優先度は低い順に）：
      - `~/.claude/settings.json`, `~/.continue/settings.json` (ユーザーグローバル)
      - `.claude/settings.json`, `.continue/settings.json` (プロジェクト)

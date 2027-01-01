@@ -8,6 +8,11 @@ import { logger } from "src/util/logger.js";
 import { v4 as uuidv4 } from "uuid";
 
 import { DEFAULT_SESSION_TITLE } from "../../constants/session.js";
+import {
+  fireCliSessionEnd,
+  fireCliSessionStart,
+  setPendingSessionEndReason,
+} from "../../hooks/cliHooks.js";
 import { loadSession, startNewSession } from "../../session.js";
 
 import { processImagePlaceholder } from "./useChat.imageProcessing.js";
@@ -67,6 +72,7 @@ export function processSlashCommandResult({
   onClear,
 }: ProcessSlashCommandResultOptions): string | null {
   if (result.exit) {
+    setPendingSessionEndReason("prompt_input_exit");
     void import("../../util/exit.js").then(({ gracefulExit }) =>
       gracefulExit(0),
     );
@@ -108,8 +114,10 @@ export function processSlashCommandResult({
     );
     const newHistory = systemMessage ? [systemMessage] : [];
 
+    void fireCliSessionEnd("clear");
     // Start a new session with a new sessionId
     startNewSession(newHistory);
+    void fireCliSessionStart("clear");
 
     setChatHistory(newHistory);
 

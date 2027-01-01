@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import chalk from "chalk";
+import { fireUserPromptSubmit } from "core/hooks/index.js";
 import type { ChatHistoryItem } from "core/index.js";
 import express, { Request, Response } from "express";
 import http from "http";
@@ -9,6 +10,7 @@ import { prependPrompt } from "src/util/promptProcessor.js";
 import type { SecureContextOptions } from "tls";
 
 import { runEnvironmentInstallSafe } from "../environment/environmentHandler.js";
+import { getCliHookContext } from "../hooks/cliHooks.js";
 import { processCommandFlags } from "../flags/flagProcessor.js";
 import { t } from "../i18n.js";
 import { setAgentId } from "../index.js";
@@ -1058,9 +1060,29 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       const activeLlmApi = currentModelState.llmApi ?? llmApi;
       messageQueue.emit("messageProcessing", queuedMessage);
 
+      const promptHook = await fireUserPromptSubmit(
+        getCliHookContext(),
+        userMessage,
+      );
+      if (promptHook.blocked) {
+        try {
+          services.chatHistory.addAssistantMessage(
+            `フックによりブロックされました: ${promptHook.blockReason ?? "理由なし"}`,
+          );
+        } catch {
+          // 履歴へ書けなくても処理は続ける
+        }
+        state.isProcessing = false;
+        messageQueue.emit("messageProcessed", queuedMessage);
+        continue;
+      }
+
       // Add user message via ChatHistoryService (single source of truth)
       try {
         services.chatHistory.addUserMessage(userMessage);
+        if (promptHook.additionalContext) {
+          services.chatHistory.addUserMessage(promptHook.additionalContext);
+        }
       } catch {
         // Fallback to local array if service unavailable
         state.session.history.push({

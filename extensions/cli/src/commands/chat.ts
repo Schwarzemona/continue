@@ -3,9 +3,11 @@ import { ModelConfig } from "@continuedev/config-yaml";
 import { BaseLlmApi } from "@continuedev/openai-adapters";
 import chalk from "chalk";
 import { ChatHistoryItem, Session } from "core";
+import { fireUserPromptSubmit } from "core/hooks/index.js";
 import { ChatDescriber } from "core/util/chatDescriber.js";
 
 import { compactChatHistory } from "../compaction.js";
+import { getCliHookContext } from "../hooks/cliHooks.js";
 import { processCommandFlags } from "../flags/flagProcessor.js";
 import { safeStderr, safeStdout } from "../init.js";
 import { configureLogger } from "../logger.js";
@@ -310,8 +312,19 @@ async function processMessage(options: ProcessMessageOptions): Promise<void> {
   // The handleAutoCompaction function decides whether compaction is actually needed
   await handleAutoCompaction(chatHistory, model, llmApi, isHeadless, format);
 
+  const promptHook = await fireUserPromptSubmit(getCliHookContext(), userInput);
+  if (promptHook.blocked) {
+    console.info(
+      `フックによりブロックされました: ${promptHook.blockReason ?? "理由なし"}`,
+    );
+    return;
+  }
+
   // Add user message to history AFTER potential compaction
   services.chatHistory.addUserMessage(userInput);
+  if (promptHook.additionalContext) {
+    services.chatHistory.addUserMessage(promptHook.additionalContext);
+  }
 
   // Get AI response with potential tool usage
   if (!isHeadless) {

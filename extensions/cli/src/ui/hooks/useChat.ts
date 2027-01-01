@@ -4,7 +4,10 @@ import type { ChatHistoryItem, Session } from "core/index.js";
 import { useApp } from "ink";
 import { useEffect, useRef, useState } from "react";
 
+import { fireUserPromptSubmit } from "core/hooks/index.js";
+
 import { findCompactionIndex } from "../../compaction.js";
+import { getCliHookContext } from "../../hooks/cliHooks.js";
 import { toolPermissionManager } from "../../permissions/permissionManager.js";
 import type { ToolCallRequest } from "../../permissions/types.js";
 import { services } from "../../services/index.js";
@@ -600,6 +603,31 @@ export function useChat({
       return;
     }
 
+    const promptHook = await fireUserPromptSubmit(
+      getCliHookContext(),
+      convertMessageContentToString(message),
+    );
+    if (promptHook.blocked) {
+      setChatHistory([
+        ...currentHistory,
+        {
+          message: {
+            role: "system",
+            content: `フックによりブロックされました: ${promptHook.blockReason ?? "理由なし"}`,
+          },
+          contextItems: [],
+        },
+      ]);
+      return;
+    }
+    const hookContextItem: ChatHistoryItem | undefined =
+      promptHook.additionalContext
+        ? {
+            message: { role: "user", content: promptHook.additionalContext },
+            contextItems: [],
+          }
+        : undefined;
+
     // For non-queued messages, format and add to chat history
     if (isQueuedMessage) {
       // For queued messages, we need to format and add to history after compaction
@@ -649,7 +677,11 @@ export function useChat({
       }
 
       // Add the formatted queued message to history after compaction completes
-      const newHistory = [...currentChatHistory, formattedQueuedMessage];
+      const newHistory = [
+        ...currentChatHistory,
+        formattedQueuedMessage,
+        ...(hookContextItem ? [hookContextItem] : []),
+      ];
       setChatHistory(newHistory);
 
       // Remove the queued message from display since it's now in chat history
@@ -715,7 +747,11 @@ export function useChat({
       }
 
       // Add the formatted user message to history
-      const newHistory = [...currentChatHistory, newUserMessage];
+      const newHistory = [
+        ...currentChatHistory,
+        newUserMessage,
+        ...(hookContextItem ? [hookContextItem] : []),
+      ];
       setChatHistory(newHistory);
 
       // Remove the triggering message from queue display since it's now in chat history

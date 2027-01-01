@@ -19,13 +19,9 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 
-import { logger } from "../util/logger.js";
+import { Logger } from "../util/Logger";
 
-import type {
-  HookMatcherGroup,
-  HookSettingsFile,
-  HooksConfig,
-} from "./types.js";
+import type { HookMatcherGroup, HookSettingsFile, HooksConfig } from "./types";
 
 /**
  * Load and parse a settings JSON file, returning only the hooks portion.
@@ -40,7 +36,9 @@ function loadSettingsFile(filePath: string): HookSettingsFile | null {
     const parsed = JSON.parse(content);
     return parsed as HookSettingsFile;
   } catch (error) {
-    logger.warn(`Failed to load hooks settings from ${filePath}:`, error);
+    Logger.warn(
+      `Failed to load hooks settings from ${filePath}: ${String(error)}`,
+    );
     return null;
   }
 }
@@ -155,9 +153,8 @@ export function getMatchingHookGroups(
       const regex = new RegExp(group.matcher);
       return regex.test(matcherValue);
     } catch (error) {
-      logger.warn(
-        `Invalid hook matcher regex "${group.matcher}" for event ${eventName}:`,
-        error,
+      Logger.warn(
+        `Invalid hook matcher regex "${group.matcher}" for event ${eventName}: ${String(error)}`,
       );
       return false;
     }

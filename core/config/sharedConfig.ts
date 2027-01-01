@@ -34,6 +34,7 @@ export const sharedConfigSchema = z
     showChatScrollbar: z.boolean(),
     continueAfterToolRejection: z.boolean(),
     enterToSend: z.boolean(),
+    enableHooks: z.boolean(),
 
     // `tabAutocompleteOptions` in `ContinueConfig`
     useAutocompleteCache: z.boolean(),
@@ -59,6 +60,12 @@ export function salvageSharedConfig(sharedConfig: object): SharedConfigSchema {
     const val = z.boolean().safeParse(sharedConfig.disableSessionTitles);
     if (val.success) {
       salvagedConfig.disableSessionTitles = val.data;
+    }
+  }
+  if ("enableHooks" in sharedConfig) {
+    const val = z.boolean().safeParse(sharedConfig.enableHooks);
+    if (val.success) {
+      salvagedConfig.enableHooks = val.data;
     }
   }
   if ("disableAutocompleteInFiles" in sharedConfig) {
@@ -155,6 +162,10 @@ export function modifyAnyConfigWithSharedConfig<
   if (sharedConfig.enterToSend !== undefined) {
     configCopy.ui.enterToSend = sharedConfig.enterToSend;
   }
+
+  // フック有効化はglobalContextのsharedConfigだけが正。
+  // ワークスペースconfig側の値が残らないよう常に上書きする（未設定=false）。
+  configCopy.ui.enableHooks = sharedConfig.enableHooks ?? false;
 
   configCopy.experimental = {
     ...configCopy.experimental,

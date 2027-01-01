@@ -4,6 +4,13 @@
 import { ChatCompletionTool } from "openai/resources.mjs";
 
 import {
+  firePostToolUse,
+  firePostToolUseFailure,
+  firePreToolUse,
+} from "core/hooks/index.js";
+
+import { getCliHookContext } from "../hooks/cliHooks.js";
+import {
   SERVICE_NAMES,
   serviceContainer,
   services,
@@ -231,10 +238,41 @@ export async function executeToolCall(
 
   // IMPORTANT: if preprocessed args are present, uses preprocessed args instead of original args
   // Preprocessed arg names may be different
-  const result = await toolCall.tool.run(
-    toolCall.preprocessResult?.args ?? toolCall.arguments,
-    context,
+  let args = toolCall.preprocessResult?.args ?? toolCall.arguments;
+
+  const hookCtx = getCliHookContext();
+  const pre = await firePreToolUse(hookCtx, toolCall.name, args, toolCall.id);
+  if (pre.blocked) {
+    return `フックによりブロックされました: ${pre.blockReason ?? "理由なし"}`;
+  }
+  if (pre.updatedInput) {
+    args = pre.updatedInput;
+  }
+
+  let result: string;
+  try {
+    result = await toolCall.tool.run(args, context);
+  } catch (error) {
+    await firePostToolUseFailure(
+      hookCtx,
+      toolCall.name,
+      args,
+      toolCall.id,
+      error instanceof Error ? error.message : String(error),
+    );
+    throw error;
+  }
+
+  const post = await firePostToolUse(
+    hookCtx,
+    toolCall.name,
+    args,
+    result,
+    toolCall.id,
   );
+  if (post.additionalContext) {
+    result = `${result}\n\n${post.additionalContext}`;
+  }
 
   // Track edits if Git AI is enabled (no-op if not enabled)
   await services.gitAiIntegration.trackToolUse(toolCall, "PostToolUse");

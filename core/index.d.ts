@@ -1470,6 +1470,7 @@ export interface ContinueUIConfig {
   showSessionTabs?: boolean;
   continueAfterToolRejection?: boolean;
   enterToSend?: boolean;
+  enableHooks?: boolean;
 }
 
 export interface ContextMenuConfig {

@@ -17,6 +17,9 @@ import {
 } from "core/util/compactionCutoff.js";
 import type { ChatCompletionTool } from "openai/resources.mjs";
 
+import { firePreCompact } from "core/hooks/index.js";
+
+import { getCliHookContext } from "./hooks/cliHooks.js";
 import { processStreamingResponse } from "./stream/streamChatResponse.js";
 import { logger } from "./util/logger.js";
 import {
@@ -47,6 +50,8 @@ export interface CompactionCallbacks {
 export interface CompactionOptions {
   callbacks?: CompactionCallbacks;
   abortController?: AbortController;
+  /** フック用。未指定時は手動扱い */
+  trigger?: "manual" | "auto";
   /** summary を添付する位置。未指定時は手動圧縮の cutoff(末尾 1 項目を残す境界) */
   cutoffIndex?: number;
 }
@@ -141,6 +146,8 @@ export async function compactChatHistory(
       "圧縮対象の会話履歴がありません(cutoff を選択できませんでした)",
     );
   }
+
+  await firePreCompact(getCliHookContext(), options.trigger ?? "manual");
 
   // cutoff より前の最新要約までを含めた範囲を要約対象にする(core の再圧縮と同じ扱い)
   const previousSummaryIndex =

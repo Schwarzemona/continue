@@ -579,10 +579,6 @@ extensions/cli/src/flags/flagProcessor.test.ts
 extensions/cli/src/flags/flagProcessor.ts
 extensions/cli/src/flags/flagValidator.test.ts
 extensions/cli/src/flags/flagValidator.ts
-extensions/cli/src/hooks/hookConfig.ts
-extensions/cli/src/hooks/hookRunner.ts
-extensions/cli/src/hooks/hooks.test.ts
-extensions/cli/src/hooks/types.ts
 extensions/cli/src/hooks/useService.ts
 extensions/cli/src/hubLoader.ts
 extensions/cli/src/index.ts
@@ -1339,10 +1335,13 @@ AGENTS.md
 core/config/markdown/loadMarkdownRules.vitest.ts
 core/config/markdown/loadMarkdownSkills.vitest.ts
 core/config/profile/loadRules.vitest.ts
+core/config/sharedConfig.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
 core/data/devdataSqlite.vitest.ts
 core/edit/streamDiffLines.vitest.ts
 core/eslint.config.mjs
+core/hooks/index.ts
+core/hooks/index.vitest.ts
 core/indexing/clearIndexes.vitest.ts
 core/indexing/refreshIndex.vitest.ts
 core/llm/embedPrefixes.vitest.ts
@@ -2004,6 +2003,7 @@ extensions/cli/src/coreBridge/toolExtras.ts
 extensions/cli/src/e2e/serve-auth.test.ts
 extensions/cli/src/e2e/serve-starttls-pairing.test.ts
 extensions/cli/src/e2e/serve-tls.test.ts
+extensions/cli/src/hooks/cliHooks.ts
 extensions/cli/src/i18n.test.ts
 extensions/cli/src/i18n.ts
 extensions/cli/src/services/ModelService.modelName.test.ts
@@ -2251,6 +2251,7 @@ extensions/cli/.github/
 extensions/cli/.github/workflows/
 extensions/cli/media/
 extensions/cli/spec/
+extensions/cli/src/hooks/ (2)
 extensions/cli/src/services/ (2)
 extensions/cli/src/stream/
 extensions/cli/src/telemetry/ (4)
