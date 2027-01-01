@@ -83,5 +83,11 @@ describe("Prompt file", () => {
     // await editor.typeText(Key.ENTER);
     // const text = await editor.getText();
     // expect(text).equals("description: \n\n---");
-  }).timeout(DEFAULT_TIMEOUT.XL);
+  })
+    .timeout(DEFAULT_TIMEOUT.XL)
+    // 補完ポップアップの表示を固定待ち（500ms + 300ms）で待つため、
+    // ランナーが重いと Tab 確定が空振りして間欠的に落ちる（2027-01-01 に
+    // Branch_main の push CI で2回発生。同一コミットの再実行では成功）。
+    // 条件待ちの部品が e2e 側にないため、SSH テストと同様にリトライで吸収する
+    .retries(2);
 });
