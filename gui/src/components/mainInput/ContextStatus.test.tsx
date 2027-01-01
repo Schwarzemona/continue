@@ -132,6 +132,25 @@ describe("ContextStatus", () => {
     expect(screen.getByText("80%")).toBeInTheDocument();
   });
 
+  it("計算根拠付きの使用率も表示できる", () => {
+    const store = createTestStore("model-a");
+    store.dispatch(
+      setContextPercentage({
+        percentage: 0.07,
+        inputTokens: 8960,
+        availableTokens: 128000,
+      }),
+    );
+
+    renderWithContext(store);
+
+    expect(screen.getByText("7%")).toBeInTheDocument();
+    expect(store.getState().session.contextUsage).toEqual({
+      inputTokens: 8960,
+      availableTokens: 128000,
+    });
+  });
+
   it("モデル変更直後は空のバーとして表示し続ける", () => {
     const store = createTestStore("model-a");
     store.dispatch(setContextPercentage(0.75));

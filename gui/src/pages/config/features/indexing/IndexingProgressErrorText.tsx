@@ -22,7 +22,10 @@ const copyWarningsToClipboard = (warnings: string[] = []) => {
 
 function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
   const ideMessenger = use(IdeMessengerContext);
-  const [showWarnings, setShowWarnings] = useState(false);
+  // 警告の中身を確認できることが目的なので、最初から開いておく。
+  // 閉じた状態からクリックで開く形だと、再マウント等で開閉状態が
+  // 失われたときに警告を確認できないままになる。
+  const [showWarnings, setShowWarnings] = useState(true);
   const embeddingsProvider = useAppSelector(
     (state) => state.config.config.selectedModelByRole.embed,
   );
@@ -53,68 +56,67 @@ function IndexingProgressErrorText({ update }: IndexingProgressErrorTextProps) {
   ) {
     return (
       <div>
-        <div
-          className="flex cursor-pointer items-center gap-2 text-yellow-600 italic"
+        <button
+          type="button"
+          aria-expanded={showWarnings}
+          className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-left text-yellow-600 italic"
           onClick={() => {
             setShowWarnings(!showWarnings);
           }}
         >
           <span className="leading-relaxed">
-            {update.warnings.length} warning
-            {update.warnings.length > 1 ? "s" : ""} during indexing
+            索引作成中に警告が{update.warnings.length}件あります
           </span>
           <ChevronRightIcon
-            className={`h-3 w-3 transition-transform duration-300 ${
+            className={`h-3 w-3 shrink-0 transition-transform duration-300 ${
               showWarnings ? "rotate-90" : ""
             }`}
           />
-        </div>
+        </button>
 
-        <div
-          className={`ml-3 overflow-hidden transition-all duration-300 ease-in-out ${
-            showWarnings ? "mt-2 max-h-96 opacity-100" : "max-h-0 opacity-0"
-          }`}
-        >
-          {/* Warning messages */}
-          <div className="space-y-1">
-            {update.warnings.map((warning, index) => (
-              <div
-                // 警告は文字列で一意 id がなく（同一文が重複しうる）、リストは
-                // 整体置換のため index キーが安全（意図的）。
-                // eslint-disable-next-line @eslint-react/no-array-index-key -- warning strings can duplicate, no stable id
-                key={index}
-                className=""
+        {showWarnings && (
+          <div className="mt-2 ml-3">
+            {/* Warning messages */}
+            <div className="thin-scrollbar max-h-48 space-y-1 overflow-y-auto">
+              {update.warnings.map((warning, index) => (
+                <div
+                  // 警告は文字列で一意 id がなく（同一文が重複しうる）、リストは
+                  // 整体置換のため index キーが安全（意図的）。
+                  // eslint-disable-next-line @eslint-react/no-array-index-key -- warning strings can duplicate, no stable id
+                  key={index}
+                  className="break-all"
+                >
+                  • {warning}
+                </div>
+              ))}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-row items-center justify-end gap-2 pt-4">
+              {/* Copy all warnings to clipboard */}
+              <GhostButton
+                onClick={() => {
+                  copyWarningsToClipboard(update.warnings);
+                }}
+                className="flex items-center px-1.5! py-0.5!"
               >
-                • {warning}
-              </div>
-            ))}
-          </div>
+                <ClipboardIcon className="mr-1 h-3 w-3" />
+                <span>出力をコピー</span>
+              </GhostButton>
 
-          {/* Action Buttons */}
-          <div className="flex flex-row items-center justify-end gap-2 pt-4">
-            {/* Copy all warnings to clipboard */}
-            <GhostButton
-              onClick={() => {
-                copyWarningsToClipboard(update.warnings);
-              }}
-              className="flex items-center px-1.5! py-0.5!"
-            >
-              <ClipboardIcon className="mr-1 h-3 w-3" />
-              <span>出力をコピー</span>
-            </GhostButton>
-
-            {/* Open dev tools to view logs */}
-            <GhostButton
-              onClick={() => {
-                ideMessenger.post("toggleDevTools", undefined);
-              }}
-              className="flex items-center px-1.5! py-0.5!"
-            >
-              <ArrowTopRightOnSquareIcon className="mr-1 h-3 w-3" />
-              <span>ログを表示</span>
-            </GhostButton>
+              {/* Open dev tools to view logs */}
+              <GhostButton
+                onClick={() => {
+                  ideMessenger.post("toggleDevTools", undefined);
+                }}
+                className="flex items-center px-1.5! py-0.5!"
+              >
+                <ArrowTopRightOnSquareIcon className="mr-1 h-3 w-3" />
+                <span>ログを表示</span>
+              </GhostButton>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }

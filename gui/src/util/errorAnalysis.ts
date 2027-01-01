@@ -161,6 +161,36 @@ export function analyzeError(
       'リクエストに API キーが送信されませんでした。モデル設定に "apiKey" を追加してください。';
   }
 
+  // TLS 証明書エラー（自己署名証明書のローカルサーバー等）
+  if (
+    errorText.includes("unable to verify the first certificate") ||
+    errorText.includes("unable to get local issuer certificate") ||
+    errorText.includes("self-signed certificate") ||
+    errorText.includes("self signed certificate") ||
+    errorText.includes("depth_zero_self_signed_cert") ||
+    errorText.includes("unable_to_verify_leaf_signature") ||
+    errorText.includes("cert_has_expired") ||
+    errorText.includes("certificate has expired") ||
+    errorText.includes("err_tls_cert_altname_invalid")
+  ) {
+    customErrorMessage =
+      "サーバーの TLS 証明書を検証できませんでした。自己署名証明書を使っている場合は、モデル設定の requestOptions.caBundlePath に CA 証明書ファイルのパスを指定してください。証明書の期限切れやホスト名の不一致も考えられます。検証を無効にする場合は requestOptions.verifySsl を false にできますが、通信相手を確認できなくなるため、信頼できる接続先でのみ使ってください。";
+  }
+
+  // 接続エラー（サーバー未起動・到達不可等）
+  if (
+    !customErrorMessage &&
+    (errorText.includes("econnrefused") ||
+      errorText.includes("connection error") ||
+      errorText.includes("fetch failed") ||
+      errorText.includes("enotfound") ||
+      errorText.includes("etimedout") ||
+      errorText.includes("econnreset"))
+  ) {
+    customErrorMessage =
+      "モデルサーバーに接続できませんでした。サーバーが起動しているか、モデル設定の apiBase（接続先 URL とポート）が正しいかを確認してください。";
+  }
+
   // 402 Insufficient Balance
   if (statusCode === 402 || errorText.includes("insufficient balance")) {
     const providerLabel = providerName || "ご利用のプロバイダー";

@@ -10,6 +10,7 @@ const ContextStatus = () => {
   const contextPercentage = useAppSelector(
     (state) => state.session.contextPercentage,
   );
+  const contextUsage = useAppSelector((state) => state.session.contextUsage);
   const selectedChatModel = useAppSelector(
     (state) => state.config.config.selectedModelByRole.chat?.model,
   );
@@ -39,6 +40,13 @@ const ContextStatus = () => {
 
   const barColorClass = isPruned ? "bg-error" : "bg-description";
 
+  // 使用率は前回送信時点の推定で、システムメッセージやツール定義も含む。
+  // モードやツール設定を変えると、同じ履歴でも次回送信時に値が変わる。
+  const usageDetail =
+    !isStale && contextUsage
+      ? `約${contextUsage.inputTokens.toLocaleString()} / ${contextUsage.availableTokens.toLocaleString()} トークン（前回送信時点の推定。システムメッセージとツール定義を含むため、モードやツール設定の変更でも変わります）`
+      : undefined;
+
   const tooltipTitle = isStale
     ? "モデルを変更しました。送信後に更新されます。"
     : displayPercent === 0
@@ -56,8 +64,13 @@ const ContextStatus = () => {
         }}
         clickable
         content={
-          <div className="flex flex-col gap-0 text-left">
+          <div className="flex max-w-64 flex-col gap-0 text-left">
             <span className="inline-block">{tooltipTitle}</span>
+            {usageDetail && (
+              <span className="text-description inline-block whitespace-normal">
+                {usageDetail}
+              </span>
+            )}
             {isPruned && (
               <span className="inline-block">
                 {`最も古いメッセージが削除されています。`}

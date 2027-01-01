@@ -92,7 +92,7 @@ export function ModeSelect() {
           zIndex: 200001, // in front of listbox
         }}
         className="flex items-center gap-1"
-        content={`${modeName} might not work well with this model.`}
+        content={`${modeName}モードはこのモデルではうまく動作しない可能性があります。`}
       >
         <ExclamationTriangleIcon className="text-warning h-2.5 w-2.5" />
       </ToolTip>
@@ -104,10 +104,13 @@ export function ModeSelect() {
       <div className="relative">
         <ListboxButton
           data-testid="mode-select-button"
-          className="bg-vsc-input-background text-description gap-1 rounded-full border-none px-1.5 py-0.5 transition-colors duration-200 hover:brightness-110"
+          className="bg-vsc-input-background text-description shrink-0 gap-1 rounded-full border-none px-1.5 py-0.5 whitespace-nowrap transition-colors duration-200 hover:brightness-110"
         >
           <ModeIcon mode={mode} />
-          <span className="hidden sm:block" style={{ fontSize: tinyFont }}>
+          <span
+            className="shrink-0 whitespace-nowrap"
+            style={{ fontSize: tinyFont }}
+          >
             {mode === "chat" ? "会話" : mode === "agent" ? "自律" : "計画"}
           </span>
           <ChevronDownIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -132,7 +135,7 @@ export function ModeSelect() {
                 />
               </ToolTip>
               <span className={`text-description-muted mr-auto`}>
-                {getMetaKeyLabel()}L
+                {getMetaKeyLabel()} + L
               </span>
             </div>
             {mode === "chat" && <CheckIcon className="ml-auto h-3 w-3" />}
@@ -153,7 +156,7 @@ export function ModeSelect() {
                 <InformationCircleIcon className="h-3 w-3 shrink-0" />
               </ToolTip>
             </div>
-            {!isGoodAtAgentMode && notGreatAtAgent("Plan")}
+            {!isGoodAtAgentMode && notGreatAtAgent("計画")}
             <CheckIcon
               className={`ml-auto h-3 w-3 ${mode === "plan" ? "" : "opacity-0"}`}
             />
@@ -175,7 +178,7 @@ export function ModeSelect() {
                 <InformationCircleIcon className="h-3 w-3 shrink-0" />
               </ToolTip>
             </div>
-            {!isGoodAtAgentMode && notGreatAtAgent("Agent")}
+            {!isGoodAtAgentMode && notGreatAtAgent("自律")}
             <CheckIcon
               className={`ml-auto h-3 w-3 ${mode === "agent" ? "" : "opacity-0"}`}
             />
@@ -185,7 +188,7 @@ export function ModeSelect() {
             className="text-description-muted px-2 py-1"
             style={{ fontSize: tinyFont }}
           >
-            {`${metaKeyLabel} .で次のモード`}
+            {`${metaKeyLabel} + . で次のモード`}
           </div>
         </ListboxOptions>
       </div>

@@ -483,6 +483,7 @@ core/tsconfig.npm.json
 core/util/ca.ts
 core/util/chatDescriber.ts
 core/util/clipboardCache.ts
+core/util/constants.ts
 core/util/conversationCompaction.ts
 core/util/errors.ts
 core/util/fetchFavicon.ts
@@ -937,6 +938,7 @@ extensions/vscode/tsconfig.e2e.json
 extensions/vscode/tsconfig.json
 extensions/vscode/vitest.config.ts
 extensions/vscode/vsc-extension-quickstart.md
+gui/index.html
 gui/package-lock.json
 gui/package.json
 gui/postcss.config.cjs
@@ -2167,6 +2169,7 @@ gui/src/pages/ChatConfigKeepAlive.tsx
 gui/src/pages/config/configPanel.test.tsx
 gui/src/pages/config/configPanelOpenState.test.ts
 gui/src/pages/config/configPanelState.ts
+gui/src/pages/config/features/indexing/IndexingProgressErrorText.test.tsx
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
 gui/src/pages/config/sections/WebSearchSettingsSection.tsx
 gui/src/pages/gui/chat-tests/ChatConfigPanel.test.tsx
@@ -2532,6 +2535,7 @@ extensions/vscode/tsconfig.e2e.json
 extensions/vscode/tsconfig.json
 extensions/vscode/vsc-extension-quickstart.md
 FORK_CHANGES.md
+gui/index.html
 gui/package-lock.json
 gui/package.json
 gui/public/logos/anthropic.png

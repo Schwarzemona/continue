@@ -246,15 +246,16 @@ function ModelSelect() {
         );
       }}
     >
-      <div className="relative flex">
+      <div className="relative flex min-w-0">
         <ListboxButton
           data-testid="model-select-button"
           ref={buttonRef}
-          className="text-description h-[18px] gap-1 border-none"
+          className="text-description h-[18px] min-w-0 gap-1 border-none"
         >
           <span
-            className="line-clamp-1 break-all hover:brightness-110"
+            className="min-w-[3rem] truncate whitespace-nowrap hover:brightness-110"
             style={{ fontSize: tinyFont }}
+            title={modelSelectTitle(selectedModel) || "モデルを選択"}
           >
             {modelSelectTitle(selectedModel) || "モデルを選択"}
           </span>
