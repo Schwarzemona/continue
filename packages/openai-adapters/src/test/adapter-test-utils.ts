@@ -61,9 +61,9 @@ function setupMockFetch(mockResponse?: any, mockStream?: any[]) {
 
 function setupReadableStreamPolyfill() {
   // This can be removed if https://github.com/nodejs/undici/issues/2888 is resolved
-  // @ts-ignore
+  // @ts-expect-error ReadableStream.from は DOM lib の型にまだない
   const originalFrom = ReadableStream.from;
-  // @ts-ignore
+  // @ts-expect-error ReadableStream.from は DOM lib の型にまだない
   ReadableStream.from = (body) => {
     if (body?.source) {
       return body;

@@ -82,9 +82,10 @@ const systemAndToolsStrategy: CachingStrategy = (body) => {
   }
 
   // Cache tool definitions
-  if (result.tools && Array.isArray(result.tools) && result.tools.length > 0) {
-    result.tools = result.tools.map((tool, index: number) => {
-      if (index === result.tools!.length - 1 && availableCacheMessages > 0) {
+  const tools = result.tools;
+  if (tools && Array.isArray(tools) && tools.length > 0) {
+    result.tools = tools.map((tool, index: number) => {
+      if (index === tools.length - 1 && availableCacheMessages > 0) {
         availableCacheMessages -= 1;
         return {
           ...tool,
@@ -124,9 +125,10 @@ const optimizedStrategy: CachingStrategy = (body) => {
   }
 
   // Cache tool definitions
-  if (result.tools && Array.isArray(result.tools) && result.tools.length > 0) {
-    result.tools = result.tools.map((tool, index: number) => {
-      if (index === result.tools!.length - 1 && availableCacheMessages > 0) {
+  const tools = result.tools;
+  if (tools && Array.isArray(tools) && tools.length > 0) {
+    result.tools = tools.map((tool, index: number) => {
+      if (index === tools.length - 1 && availableCacheMessages > 0) {
         availableCacheMessages -= 1;
         return {
           ...tool,

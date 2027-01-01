@@ -1,10 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, expect, it } from "vitest";
 
 import type { ChatCompletionChunk } from "openai/resources/index.js";
-import type {
-  ChatCompletionAssistantMessageParam,
-  ChatCompletionMessageParam,
-} from "openai/resources/index.js";
+import type { ChatCompletionMessageParam } from "openai/resources/index.js";
 import type {
   Response,
   ResponseCompletedEvent,
@@ -56,7 +54,7 @@ describe("toResponsesInput", () => {
         role: "assistant",
         content: "",
         refusal: "I must decline.",
-      } as ChatCompletionAssistantMessageParam,
+      },
     ];
 
     const inputItems = toResponsesInput(messages);
@@ -76,7 +74,7 @@ describe("toResponsesInput", () => {
       {
         role: "assistant",
         content: [{ type: "text", text: "Structured hello." }],
-      } as ChatCompletionAssistantMessageParam,
+      },
     ];
 
     const inputItems = toResponsesInput(messages);
@@ -116,7 +114,7 @@ describe("toResponsesInput", () => {
           },
         ],
         content: "",
-      } as ChatCompletionAssistantMessageParam,
+      },
       {
         role: "tool",
         tool_call_id: "call_1",
@@ -175,7 +173,7 @@ it("omits function_call id when tool call id lacks fc_ prefix", () => {
         },
       ],
       content: "",
-    } as ChatCompletionAssistantMessageParam,
+    },
   ];
 
   const inputItems = toResponsesInput(messages);

@@ -1,6 +1,14 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // IMPORTANT: Import nativeFetch FIRST to preserve native fetch before any pollution
-import { GoogleGenAI } from "@google/genai";
+import {
+  ContentListUnion,
+  ContentUnion,
+  GenerateContentConfig,
+  GenerateContentResponse,
+  GoogleGenAI,
+  ToolConfig,
+  ToolListUnion,
+} from "@google/genai";
 import { OpenAI } from "openai/index";
 import {
   ChatCompletion,
@@ -31,6 +39,8 @@ import {
 import {
   convertOpenAIToolToGeminiFunction,
   GeminiChatContent,
+  GeminiChatRequestBody,
+  GeminiGenerationConfig,
   GeminiChatContentPart,
   GeminiToolConfig,
   GeminiToolFunctionDeclaration,
@@ -160,8 +170,8 @@ export class GeminiApi implements BaseLlmApi {
     oaiBody: ChatCompletionCreateParams,
     isV1API: boolean,
     includeToolCallIds: boolean,
-  ) {
-    const generationConfig: any = {};
+  ): GeminiChatRequestBody & { generationConfig: GeminiGenerationConfig } {
+    const generationConfig: GeminiGenerationConfig = {};
 
     if (oaiBody.top_p) {
       generationConfig.topP = oaiBody.top_p;
@@ -294,7 +304,7 @@ export class GeminiApi implements BaseLlmApi {
           parts:
             typeof msg.content === "string"
               ? [{ text: msg.content }]
-              : msg.content.map(this._oaiPartToGeminiPart),
+              : msg.content.map((part) => this._oaiPartToGeminiPart(part)),
         };
       })
       .filter((c) => c !== null) as GeminiChatContent[];
@@ -302,13 +312,15 @@ export class GeminiApi implements BaseLlmApi {
     const mergedContents = mergeConsecutiveGeminiMessages(contents);
 
     const sysMsg = oaiBody.messages.find((msg) => msg.role === "system");
-    const finalBody: any = {
+    const finalBody: GeminiChatRequestBody & {
+      generationConfig: GeminiGenerationConfig;
+    } = {
       generationConfig,
       contents: mergedContents,
       // if there is a system message, reformat it for Gemini API
       ...(sysMsg &&
         !isV1API && {
-          systemInstruction: { parts: [{ text: sysMsg.content }] },
+          systemInstruction: { parts: [{ text: sysMsg.content as string }] },
         }),
     };
 
@@ -318,7 +330,7 @@ export class GeminiApi implements BaseLlmApi {
       oaiBody.tools.forEach((tool) => {
         try {
           functions.push(convertOpenAIToolToGeminiFunction(tool));
-        } catch (e) {
+        } catch {
           console.warn(
             `Failed to convert tool to gemini function definition. Skipping: ${JSON.stringify(tool, null, 2)}`,
           );
@@ -383,7 +395,7 @@ export class GeminiApi implements BaseLlmApi {
             content: completion,
             refusal: null,
             ...(reasoning && { reasoning_content: reasoning }),
-          } as OpenAI.Chat.Completions.ChatCompletionMessage,
+          },
         },
       ],
       usage,
@@ -391,7 +403,7 @@ export class GeminiApi implements BaseLlmApi {
   }
 
   private async *processStreamResponse(
-    response: AsyncIterable<any>,
+    response: AsyncIterable<GenerateContentResponse>,
     model: string,
   ): AsyncGenerator<ChatCompletionChunk> {
     let usage: UsageInfo | undefined = undefined;
@@ -409,7 +421,7 @@ export class GeminiApi implements BaseLlmApi {
       if (contentParts) {
         for (const part of contentParts) {
           if (part.text !== undefined) {
-            const thoughtSignature = (part as any)?.thoughtSignature;
+            const thoughtSignature = part.thoughtSignature;
             if (thoughtSignature) {
               yield chatChunkFromDelta({
                 model,
@@ -440,14 +452,14 @@ export class GeminiApi implements BaseLlmApi {
               model,
             });
           } else if (part.functionCall) {
-            const thoughtSignature = (part as any)?.thoughtSignature;
+            const thoughtSignature = part.thoughtSignature;
             yield chatChunkFromDelta({
               model,
               delta: {
                 tool_calls: [
                   {
                     index: 0,
-                    id: (part.functionCall as any).id ?? uuidv4(),
+                    id: part.functionCall.id ?? uuidv4(),
                     type: "function",
                     function: {
                       name: part.functionCall.name ?? "",
@@ -486,13 +498,16 @@ export class GeminiApi implements BaseLlmApi {
     return withNativeFetch(() =>
       genAI.models.generateContentStream({
         model,
-        contents: convertedBody.contents,
+        // 自前の Gemini 型と SDK 型の境界。形は同じだが enum 表現等が異なる。
+        contents: convertedBody.contents as unknown as ContentListUnion,
         config: {
-          systemInstruction: convertedBody.systemInstruction,
-          tools: convertedBody.tools,
-          toolConfig: convertedBody.toolConfig,
+          systemInstruction: convertedBody.systemInstruction as unknown as
+            ContentUnion | undefined,
+          tools: convertedBody.tools as unknown as ToolListUnion | undefined,
+          toolConfig: convertedBody.toolConfig as unknown as
+            ToolConfig | undefined,
           ...convertedBody.generationConfig,
-        },
+        } as GenerateContentConfig,
       }),
     );
   }
@@ -533,17 +548,17 @@ export class GeminiApi implements BaseLlmApi {
     throw new Error("メソッドが実装されていません。");
   }
   completionStream(
-    body: CompletionCreateParamsStreaming,
+    _body: CompletionCreateParamsStreaming,
   ): AsyncGenerator<Completion> {
     throw new Error("メソッドが実装されていません。");
   }
   fimStream(
-    body: FimCreateParamsStreaming,
+    _body: FimCreateParamsStreaming,
   ): AsyncGenerator<ChatCompletionChunk> {
     throw new Error("メソッドが実装されていません。");
   }
-  async rerank(body: RerankCreateParams): Promise<CreateRerankResponse> {
-    throw new Error("メソッドが実装されていません。");
+  rerank(_body: RerankCreateParams): Promise<CreateRerankResponse> {
+    return Promise.reject(new Error("メソッドが実装されていません。"));
   }
 
   async embed(body: EmbeddingCreateParams): Promise<CreateEmbeddingResponse> {
@@ -562,22 +577,24 @@ export class GeminiApi implements BaseLlmApi {
           })),
         }),
         headers: {
-          // eslint-disable-next-line @typescript-eslint/naming-convention
           "x-goog-api-key": this.config.apiKey,
-          // eslint-disable-next-line @typescript-eslint/naming-convention
           "Content-Type": "application/json",
         },
       },
     );
 
-    const data = (await response.json()) as any;
+    const data = (await response.json()) as {
+      total_tokens: number;
+      prompt_tokens: number;
+      batchEmbedContents: { values: number[] }[];
+    };
     return embedding({
       model: body.model,
       usage: {
         total_tokens: data.total_tokens,
         prompt_tokens: data.prompt_tokens,
       },
-      data: data.batchEmbedContents.map((embedding: any) => embedding.values),
+      data: data.batchEmbedContents.map((embedding) => embedding.values),
     });
   }
 

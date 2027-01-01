@@ -29,7 +29,7 @@ function lastGoogleGenAIOptions(): GoogleGenAIOptionsSnapshot {
   if (!options) {
     throw new Error("GoogleGenAI コンストラクタが呼び出されていません");
   }
-  return options as GoogleGenAIOptionsSnapshot;
+  return options;
 }
 
 test("GeminiApi constructor passes apiBase to GoogleGenAI httpOptions", () => {

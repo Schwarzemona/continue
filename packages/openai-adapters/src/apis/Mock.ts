@@ -24,7 +24,7 @@ const MOCK_RESPONSE =
 export class MockApi implements BaseLlmApi {
   async chatCompletionNonStream(
     body: ChatCompletionCreateParamsNonStreaming,
-    signal: AbortSignal,
+    _signal: AbortSignal,
   ): Promise<ChatCompletion> {
     await new Promise((resolve) => setTimeout(resolve, 800));
     const lastMessage = body.messages[body.messages.length - 1].content;
@@ -43,8 +43,8 @@ export class MockApi implements BaseLlmApi {
 
   async *chatCompletionStream(
     body: ChatCompletionCreateParamsStreaming,
-    signal: AbortSignal,
-  ): AsyncGenerator<ChatCompletionChunk, any, unknown> {
+    _signal: AbortSignal,
+  ): AsyncGenerator<ChatCompletionChunk, void, unknown> {
     const lastMessage = body.messages[body.messages.length - 1].content;
     const content = !lastMessage
       ? MOCK_RESPONSE
@@ -65,7 +65,7 @@ export class MockApi implements BaseLlmApi {
 
   async completionNonStream(
     body: CompletionCreateParamsNonStreaming,
-    signal: AbortSignal,
+    _signal: AbortSignal,
   ): Promise<Completion> {
     await new Promise((resolve) => setTimeout(resolve, 800));
     return {
@@ -85,8 +85,8 @@ export class MockApi implements BaseLlmApi {
 
   async *completionStream(
     body: CompletionCreateParamsStreaming,
-    signal: AbortSignal,
-  ): AsyncGenerator<Completion, any, unknown> {
+    _signal: AbortSignal,
+  ): AsyncGenerator<Completion, void, unknown> {
     const chunks = (body.prompt as string).split(" ");
     for (const chunk of chunks) {
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -108,8 +108,8 @@ export class MockApi implements BaseLlmApi {
 
   async *fimStream(
     body: FimCreateParamsStreaming,
-    signal: AbortSignal,
-  ): AsyncGenerator<ChatCompletionChunk, any, unknown> {
+    _signal: AbortSignal,
+  ): AsyncGenerator<ChatCompletionChunk, void, unknown> {
     const chunks = (body.prompt as string).split(" ");
     for (const chunk of chunks) {
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -141,18 +141,18 @@ export class MockApi implements BaseLlmApi {
     };
   }
 
-  async rerank(body: RerankCreateParams): Promise<CreateRerankResponse> {
-    throw new Error("メソッドが実装されていません。");
+  rerank(_body: RerankCreateParams): Promise<CreateRerankResponse> {
+    return Promise.reject(new Error("メソッドが実装されていません。"));
   }
 
-  async list(): Promise<Model[]> {
-    return [
+  list(): Promise<Model[]> {
+    return Promise.resolve([
       {
         id: "mock-model",
         created: Date.now(),
         object: "model",
         owned_by: "mock",
       },
-    ];
+    ]);
   }
 }
