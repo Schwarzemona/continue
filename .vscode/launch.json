@@ -1,7 +1,9 @@
 {
-  // Use IntelliSense to learn about possible attributes.
-  // Hover to view descriptions of existing attributes.
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  // VSCodeのデバッグ実行（F5）の構成。
+  // テストは全パッケージvitestへ移行済みのため、テストデバッグは
+  // パッケージごとに「現在のファイル」を対象にする形にしている。
+  // vitestはcwdから設定（vitest.config.ts）を解決するので、
+  // パッケージをまたぐ汎用1件にはできない。
   "version": "0.2.0",
   "compounds": [],
   "configurations": [
@@ -11,7 +13,7 @@
       "request": "launch",
       "cwd": "${workspaceFolder}/extensions/vscode",
       "args": [
-        // Pass a directory to manually test in
+        // 手動テスト用のフォルダを開く
         "${workspaceFolder}/extensions/vscode/manual-testing",
         "${workspaceFolder}/extensions/vscode/manual-testing/test.js",
         "--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode"
@@ -20,116 +22,9 @@
       "outFiles": ["${workspaceFolder}/extensions/vscode/out/extension.js"],
       "preLaunchTask": "vscode-extension:build-with-packages",
       "env": {
-        // "CONTROL_PLANE_ENV": "local",
+        // 本物の設定やセッションを汚さないよう、デバッグ用の
+        // グローバルディレクトリへ向ける
         "CONTINUE_GLOBAL_DIR": "${workspaceFolder}/extensions/.continue-debug"
-        // "staging" for the preview deployment	        "CONTINUE_GLOBAL_DIR": "${workspaceFolder}/extensions/.continue-debug"
-        // "local" for entirely local development of control plane/proxy
-      }
-    },
-    {
-      "type": "node",
-      "request": "launch",
-      "name": "Core Binary",
-      "skipFiles": ["<node_internals>/**"],
-      "program": "${workspaceFolder}/binary/out/index.js",
-      "outFiles": ["${workspaceFolder}/binary/out/**/*.js"],
-      "sourceMaps": true,
-      "smartStep": true,
-      "internalConsoleOptions": "openOnSessionStart",
-      "cwd": "${workspaceFolder}/binary",
-      "env": {
-        // "CONTROL_PLANE_ENV": "test",
-        "CONTINUE_DEVELOPMENT": "true",
-        "CONTINUE_GLOBAL_DIR": "${workspaceFolder}/extensions/.continue-debug"
-      }
-    },
-    {
-      "name": "Debug Jest Tests",
-      "type": "node",
-      "request": "launch",
-      "runtimeArgs": [
-        "--inspect-brk",
-        "${workspaceRoot}/core/node_modules/.bin/jest",
-        "${fileBasenameNoExtension}",
-        "--runInBand",
-        "--config",
-        "${workspaceRoot}/core/jest.config.js"
-      ],
-
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen"
-    },
-    {
-      "type": "chrome",
-      "request": "attach",
-      "name": "Vite",
-      "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/gui/src",
-      "sourceMapPathOverrides": {
-        "webpack:///./src/*": "${webRoot}/*"
-      },
-      "port": 9222,
-      // "runtimeArgs": ["--remote-debugging-port=9222"],
-      "sourceMaps": true
-      // "preLaunchTask": "gui:dev"
-    },
-    {
-      "name": "[Core] Jest Test Debugger, Current Open File",
-      "type": "node",
-      "request": "launch",
-      "runtimeArgs": [
-        "--inspect-brk",
-        "${workspaceRoot}/core/node_modules/jest/bin/jest.js",
-        "--runInBand",
-        "--config",
-        "${workspaceRoot}/core/jest.config.js",
-        "${relativeFile}"
-      ],
-      "cwd": "${workspaceRoot}/core",
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "env": {
-        "NODE_OPTIONS": "--experimental-vm-modules",
-        "CI": "true",
-        "DEBUG": "jest"
-      }
-    },
-    {
-      "name": "[openai-adapters] Jest Test Debugger, Current Open File",
-      "type": "node",
-      "request": "launch",
-      "runtimeArgs": [
-        "--inspect-brk",
-        "${workspaceRoot}/packages/openai-adapters/node_modules/jest/bin/jest.js",
-        "--runInBand",
-        "--config",
-        "${workspaceRoot}/packages/openai-adapters/jest.config.mjs",
-        "${relativeFile}"
-      ],
-      "cwd": "${workspaceRoot}/packages/openai-adapters",
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "env": {
-        "NODE_OPTIONS": "--experimental-vm-modules"
-      }
-    },
-    {
-      "name": "[config-yaml] Jest Test Debugger, Current Open File",
-      "type": "node",
-      "request": "launch",
-      "runtimeArgs": [
-        "--inspect-brk",
-        "${workspaceRoot}/packages/config-yaml/node_modules/jest/bin/jest.js",
-        "--runInBand",
-        "--config",
-        "${workspaceRoot}/packages/config-yaml/jest.config.mjs",
-        "${relativeFile}"
-      ],
-      "cwd": "${workspaceRoot}/packages/config-yaml",
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "env": {
-        "NODE_OPTIONS": "--experimental-vm-modules"
       }
     },
     {
@@ -140,8 +35,7 @@
       "args": [],
       "runtimeArgs": ["--enable-source-maps"],
       "env": {
-        "NODE_ENV": "development",
-        "USE_VERCEL_AI_SDK_ANTHROPIC": "true"
+        "NODE_ENV": "development"
       },
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
@@ -156,54 +50,107 @@
         "${workspaceFolder}/**",
         "!**/node_modules/**"
       ],
-      "preLaunchTask": "cli:build-and-watch-logs",
+      "preLaunchTask": "cli:build",
       "cwd": "${workspaceFolder}/extensions/vscode/manual-testing"
     },
     {
-      "name": "Debug CLI - AWS Bedrock",
-      "type": "node",
-      "request": "launch",
-      "program": "${workspaceFolder}/extensions/cli/dist/cn.js",
-      "args": [],
-      "runtimeArgs": ["--enable-source-maps"],
-      "env": {
-        "NODE_ENV": "development",
-        "CONTINUE_USE_BEDROCK": "1"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": ["${workspaceFolder}/extensions/cli/dist/**/*.js"],
-      "sourceMapPathOverrides": {
-        "../src/*": "${workspaceFolder}/extensions/cli/src/*",
-        "../../core/*": "${workspaceFolder}/core/*"
-      },
-      "resolveSourceMapLocations": [
-        "${workspaceFolder}/**",
-        "!**/node_modules/**"
-      ],
-      "preLaunchTask": "cli:build-and-watch-logs",
-      "cwd": "${workspaceFolder}/extensions/vscode/manual-testing"
+      // guiの開発サーバー（npm run dev、vite既定の5173番）へ
+      // Chromeデバッガをアタッチする。先にサーバーを起動しておくこと。
+      "name": "Vite",
+      "type": "chrome",
+      "request": "attach",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/gui/src",
+      "port": 9222,
+      "sourceMaps": true
     },
     {
-      "name": "Debug CLI Tests",
+      "name": "[core] Vitest: 現在のファイル",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/extensions/cli/node_modules/.bin/vitest",
-      "args": ["--run", "--no-cache"],
-      "env": {
-        "NODE_ENV": "test"
-      },
+      "program": "${workspaceFolder}/core/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/core",
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "resolveSourceMapLocations": [
-        "${workspaceFolder}/**",
-        "!**/node_modules/**"
-      ],
-      "cwd": "${workspaceFolder}/extensions/cli"
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[cli] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/extensions/cli/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/extensions/cli",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[vscode] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/extensions/vscode/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/extensions/vscode",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[config-yaml] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/config-yaml/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/packages/config-yaml",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[openai-adapters] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/openai-adapters/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/packages/openai-adapters",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[fetch] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/fetch/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/packages/fetch",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[terminal-security] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/terminal-security/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/packages/terminal-security",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "[continue-sdk] Vitest: 現在のファイル",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/continue-sdk/typescript/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "cwd": "${workspaceFolder}/packages/continue-sdk/typescript",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
     }
   ]
 }
