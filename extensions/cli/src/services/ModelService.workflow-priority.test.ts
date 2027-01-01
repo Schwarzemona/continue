@@ -99,6 +99,7 @@ describe("ModelService agent file model prioritization", () => {
     expect(createLlmApiMock).toHaveBeenCalledWith(
       expect.objectContaining({ name: "gpt-4" }),
       mockAuthConfig,
+      undefined,
     );
   });
 
@@ -144,6 +145,7 @@ describe("ModelService agent file model prioritization", () => {
     expect(createLlmApiMock).toHaveBeenCalledWith(
       expect.objectContaining({ name: "claude-3-sonnet" }),
       mockAuthConfig,
+      undefined,
     );
   });
 
@@ -269,6 +271,7 @@ describe("ModelService agent file model prioritization", () => {
     expect(createLlmApiMock).toHaveBeenCalledWith(
       expect.objectContaining({ name: "gpt-4" }),
       mockAuthConfig,
+      undefined,
     );
   });
 });
