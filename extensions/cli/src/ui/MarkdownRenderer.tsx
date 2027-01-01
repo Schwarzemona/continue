@@ -31,57 +31,57 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = React.memo(
       },
       {
         regex: /<think>([\s\S]*?)<\/think>/g,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} color="dim">
-            {content.trim()}
+            {matchedContent.trim()}
           </Text>
         ),
       },
       {
         regex: /^(#{1,6})\s+(.+)$/gm,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} bold>
-            {content}
+            {matchedContent}
           </Text>
         ),
       },
       {
         regex: /\*\*(.+?)\*\*/g,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} bold>
-            {content}
+            {matchedContent}
           </Text>
         ),
       },
       {
         regex: /\*([^\s*][^*]*[^\s*]|[^\s*])\*/g,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} italic>
-            {content}
+            {matchedContent}
           </Text>
         ),
       },
       {
         regex: /_([^_]+)_/g,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} italic>
-            {content}
+            {matchedContent}
           </Text>
         ),
       },
       {
         regex: /~~([^~]+)~~/g,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} strikethrough>
-            {content}
+            {matchedContent}
           </Text>
         ),
       },
       {
         regex: /`([^`\n]+)`/g,
-        render: (content, key) => (
+        render: (matchedContent, key) => (
           <Text key={key} color="magentaBright">
-            {content}
+            {matchedContent}
           </Text>
         ),
       },

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
   Base64ImageSource,
   ErrorResponse,
@@ -171,7 +172,7 @@ export function openaiToolToAnthropicTool(tool: ChatCompletionTool): Tool {
 export function getAnthropicMediaTypeFromDataUrl(
   dataUrl: string,
 ): Base64ImageSource["media_type"] {
-  const match = dataUrl.match(/^data:([^;]+);base64,/);
+  const match = /^data:([^;]+);base64,/.exec(dataUrl);
   if (match) {
     switch (match[1]) {
       case "image/png":

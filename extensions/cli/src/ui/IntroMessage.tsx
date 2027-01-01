@@ -37,9 +37,9 @@ const IntroMessage: React.FC<IntroMessageProps> = ({
 
   // Memoize expensive operations to avoid running on every resize
   const { allRules } = useMemo(() => {
-    const allRules = extractRuleNames(config?.rules);
+    const ruleNames = extractRuleNames(config?.rules);
 
-    return { allRules };
+    return { allRules: ruleNames };
   }, [config?.rules]);
 
   // Render helper components

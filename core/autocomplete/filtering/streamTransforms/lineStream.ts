@@ -78,7 +78,7 @@ export function validatePatternInLine(
   // If so, it might be part of an identifier, so don't handle it
   if (patternIndex > 0) {
     const charBefore = line[patternIndex - 1];
-    if (charBefore && !charBefore.match(/\s/)) {
+    if (charBefore && !/\s/.exec(charBefore)) {
       return { isValid: false, patternIndex, beforePattern: "" };
     }
   }

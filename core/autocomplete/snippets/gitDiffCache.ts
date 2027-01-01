@@ -8,8 +8,8 @@ export class GitDiffCache {
   private cachedDiff: string[] | undefined = undefined;
   private lastFetchTime = 0;
   private pendingRequest: Promise<string[]> | null = null;
-  private getDiffFn: GetDiffFn;
-  private cacheTimeMs: number;
+  private readonly getDiffFn: GetDiffFn;
+  private readonly cacheTimeMs: number;
 
   private constructor(getDiffFn: GetDiffFn, cacheTimeSeconds = 60) {
     this.getDiffFn = getDiffFn;

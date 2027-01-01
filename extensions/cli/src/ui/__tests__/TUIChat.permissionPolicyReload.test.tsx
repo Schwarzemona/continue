@@ -36,19 +36,22 @@ describe("Permission Policy Reload Workflow", () => {
     // Simulate the policy creation flow from useChat
     if (approved && createPolicy && mockActiveRequest) {
       try {
-        const { generatePolicyRule, addPolicyToYaml } =
-          await import("../../permissions/policyWriter.js");
-        const { services } = await import("../../services/index.js");
+        const {
+          generatePolicyRule: importedGeneratePolicyRule,
+          addPolicyToYaml: importedAddPolicyToYaml,
+        } = await import("../../permissions/policyWriter.js");
+        const { services: importedServices } =
+          await import("../../services/index.js");
 
-        const policyRule = generatePolicyRule(
+        const policyRule = importedGeneratePolicyRule(
           mockActiveRequest.toolName,
           mockActiveRequest.toolArgs,
         );
 
-        await addPolicyToYaml(policyRule);
+        await importedAddPolicyToYaml(policyRule);
 
         // This is the key part we're testing - reload should be called
-        await services.toolPermissions.reloadPermissions();
+        await importedServices.toolPermissions.reloadPermissions();
       } catch (_error) {
         // Handle errors gracefully
       }
@@ -89,19 +92,22 @@ describe("Permission Policy Reload Workflow", () => {
     // Test that error handling works correctly - this should not throw
     let errorCaught = false;
     try {
-      const { generatePolicyRule, addPolicyToYaml } =
-        await import("../../permissions/policyWriter.js");
-      const { services } = await import("../../services/index.js");
+      const {
+        generatePolicyRule: importedGeneratePolicyRule,
+        addPolicyToYaml: importedAddPolicyToYaml,
+      } = await import("../../permissions/policyWriter.js");
+      const { services: importedServices } =
+        await import("../../services/index.js");
 
-      const policyRule = generatePolicyRule(
+      const policyRule = importedGeneratePolicyRule(
         mockActiveRequest.toolName,
         mockActiveRequest.toolArgs,
       );
 
-      await addPolicyToYaml(policyRule);
+      await importedAddPolicyToYaml(policyRule);
 
       // This should fail but not break the flow
-      await services.toolPermissions.reloadPermissions();
+      await importedServices.toolPermissions.reloadPermissions();
     } catch (error) {
       // Error should be caught and handled gracefully
       errorCaught = true;
@@ -140,17 +146,20 @@ describe("Permission Policy Reload Workflow", () => {
 
     // The workflow should complete successfully
     if (approved && createPolicy && mockActiveRequest) {
-      const { generatePolicyRule, addPolicyToYaml } =
-        await import("../../permissions/policyWriter.js");
-      const { services } = await import("../../services/index.js");
+      const {
+        generatePolicyRule: importedGeneratePolicyRule,
+        addPolicyToYaml: importedAddPolicyToYaml,
+      } = await import("../../permissions/policyWriter.js");
+      const { services: importedServices } =
+        await import("../../services/index.js");
 
-      const policyRule = generatePolicyRule(
+      const policyRule = importedGeneratePolicyRule(
         mockActiveRequest.toolName,
         mockActiveRequest.toolArgs,
       );
 
-      await addPolicyToYaml(policyRule);
-      await services.toolPermissions.reloadPermissions();
+      await importedAddPolicyToYaml(policyRule);
+      await importedServices.toolPermissions.reloadPermissions();
     }
 
     // AFTER: Policy is now active without restart

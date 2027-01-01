@@ -67,7 +67,7 @@ export function handleToolCallBuffer(
         }
       } else if (state.currentArgName) {
         if (isNewLine) {
-          const isEndArgTag = line.match(/end_?arg/i);
+          const isEndArgTag = /end_?arg/i.exec(line);
           if (isEndArgTag) {
             let trimmedValue = state.currentArgChunks.join("").trim();
             state.currentArgChunks.length = 0;
@@ -107,7 +107,7 @@ export function handleToolCallBuffer(
         }
       } else {
         // Check for entry into arg
-        const isBeginArgLine = line.match(/begin_?arg:/i);
+        const isBeginArgLine = /begin_?arg:/i.exec(line);
         if (isBeginArgLine) {
           state.isWithinArgStart = true;
         }

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -191,10 +192,12 @@ describe("FileWatcher", () => {
 
   describe("shouldIgnorePath method", () => {
     it("should correctly ignore wildcard file patterns", () => {
-      const watcher = new FileWatcher();
+      const ignorePatternWatcher = new FileWatcher();
 
       // Test the private method by accessing it through prototype
-      const shouldIgnorePath = (watcher as any).shouldIgnorePath.bind(watcher);
+      const shouldIgnorePath = (
+        ignorePatternWatcher as any
+      ).shouldIgnorePath.bind(ignorePatternWatcher);
 
       // Test wildcard file patterns
       expect(shouldIgnorePath("/some/path/file.tmp")).toBe(true);

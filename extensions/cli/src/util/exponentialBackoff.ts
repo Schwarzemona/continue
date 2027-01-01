@@ -36,7 +36,7 @@ const DEFAULT_OPTIONS: Required<ExponentialBackoffOptions> = {
 /**
  * Checks if the error is a network-related error
  */
-function isNetworkError(error: any): boolean {
+function isNetworkError(err: any): boolean {
   const networkCodes = [
     "ECONNRESET",
     "ENOTFOUND",
@@ -44,7 +44,7 @@ function isNetworkError(error: any): boolean {
     "EPIPE",
     "ECONNREFUSED",
   ];
-  return networkCodes.includes(error.code);
+  return networkCodes.includes(err.code);
 }
 
 /**
@@ -58,8 +58,8 @@ function isRetryableHttpStatus(status: number): boolean {
 /**
  * Checks if the error type indicates a server issue
  */
-function isServerError(error: any): boolean {
-  return error.type === "server_error" || error.type === "rate_limit_exceeded";
+function isServerError(err: any): boolean {
+  return err.type === "server_error" || err.type === "rate_limit_exceeded";
 }
 
 /**
@@ -83,11 +83,11 @@ function isConnectionError(errorMessage: string): boolean {
 /**
  * Checks if the error indicates a context length issue (non-retryable)
  */
-export function isContextLengthError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
+export function isContextLengthError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
     return false;
   }
-  const errorMessage = error.message?.toLowerCase() || "";
+  const errorMessage = err.message?.toLowerCase() || "";
 
   if (errorMessage.includes("invalid_request_error")) {
     if (errorMessage.includes("context")) {
@@ -117,29 +117,29 @@ export function isContextLengthError(error: unknown): boolean {
 /**
  * Determines if an error is retryable based on the error type and status code
  */
-function isRetryableError(error: any): boolean {
+function isRetryableError(err: any): boolean {
   // Context length errors are never retryable - they need user intervention
-  if (isContextLengthError(error)) {
+  if (isContextLengthError(err)) {
     return false;
   }
 
   // Network errors are retryable
-  if (isNetworkError(error)) {
+  if (isNetworkError(err)) {
     return true;
   }
 
   // HTTP status codes that are retryable
-  if (error.status && isRetryableHttpStatus(error.status)) {
+  if (err.status && isRetryableHttpStatus(err.status)) {
     return true;
   }
 
   // OpenAI/API specific errors
-  if (isServerError(error)) {
+  if (isServerError(err)) {
     return true;
   }
 
   // Check for connection issues by message content
-  const errorMessage = error.message?.toLowerCase();
+  const errorMessage = err.message?.toLowerCase();
   if (errorMessage && isConnectionError(errorMessage)) {
     return true;
   }

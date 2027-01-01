@@ -13,9 +13,9 @@ import { RootPathContextService } from "./root-path-context/RootPathContextServi
 import { StaticContextService } from "./static-context/StaticContextService";
 
 export class ContextRetrievalService {
-  private importDefinitionsService: ImportDefinitionsService;
-  private rootPathContextService: RootPathContextService;
-  private staticContextService: StaticContextService;
+  private readonly importDefinitionsService: ImportDefinitionsService;
+  private readonly rootPathContextService: RootPathContextService;
+  private readonly staticContextService: StaticContextService;
 
   constructor(private readonly ide: IDE) {
     this.importDefinitionsService = new ImportDefinitionsService(this.ide);

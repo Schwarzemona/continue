@@ -10,9 +10,9 @@ import type { ServiceResult, ServiceState } from "./types.js";
  * Uses EventEmitter for reactive updates across the application
  */
 export class ServiceContainer extends EventEmitter {
-  private services = new Map<string, ServiceResult<any>>();
-  private factories = new Map<string, () => Promise<any>>();
-  private dependencies = new Map<string, string[]>();
+  private readonly services = new Map<string, ServiceResult<any>>();
+  private readonly factories = new Map<string, () => Promise<any>>();
+  private readonly dependencies = new Map<string, string[]>();
 
   constructor() {
     super();

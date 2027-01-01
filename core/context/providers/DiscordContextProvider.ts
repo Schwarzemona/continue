@@ -37,7 +37,7 @@ class DiscordContextProvider extends BaseContextProvider {
     type: "submenu",
   };
 
-  private baseUrl = "https://discord.com/api/v10";
+  private readonly baseUrl = "https://discord.com/api/v10";
 
   // Helper function to get the full fetch URL
   private getUrl(path: string): string {

@@ -34,11 +34,11 @@ export interface SubAgentResult {
  */
 async function buildAgentSystemMessage(
   agent: ModelServiceState,
-  services: any,
+  agentServices: any,
 ): Promise<string> {
-  const baseMessage = services.systemMessage
-    ? await services.systemMessage.getSystemMessage(
-        services.toolPermissions.getState().currentMode,
+  const baseMessage = agentServices.systemMessage
+    ? await agentServices.systemMessage.getSystemMessage(
+        agentServices.toolPermissions.getState().currentMode,
       )
     : "";
 

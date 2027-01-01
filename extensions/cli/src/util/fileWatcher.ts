@@ -12,10 +12,10 @@ interface FileWatcherOptions {
 
 export class FileWatcher {
   private watchers: fs.FSWatcher[] = [];
-  private callbacks: Set<() => void> = new Set();
+  private readonly callbacks: Set<() => void> = new Set();
   private debounceTimer: NodeJS.Timeout | null = null;
-  private options: Required<FileWatcherOptions>;
-  private watchedDirs: Set<string> = new Set();
+  private readonly options: Required<FileWatcherOptions>;
+  private readonly watchedDirs: Set<string> = new Set();
   private isInitializing: boolean = false;
   private lastErrorCode: string | null = null;
 
@@ -78,7 +78,7 @@ export class FileWatcher {
     }, this.options.debounceMs);
   }
 
-  private handleFileChange = (
+  private readonly handleFileChange = (
     eventType: string,
     filename: string | null,
     dirPath: string,

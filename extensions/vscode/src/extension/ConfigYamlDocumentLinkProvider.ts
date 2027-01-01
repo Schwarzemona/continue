@@ -6,7 +6,7 @@ import * as vscode from "vscode";
 export class ConfigYamlDocumentLinkProvider
   implements vscode.DocumentLinkProvider
 {
-  private usesPattern = /^\s*#?\s*-\s*uses:\s*(.+)$/;
+  private readonly usesPattern = /^\s*#?\s*-\s*uses:\s*(.+)$/;
   provideDocumentLinks(
     document: vscode.TextDocument,
     token: vscode.CancellationToken,
@@ -26,7 +26,7 @@ export class ConfigYamlDocumentLinkProvider
         slug = slug.replace(/^\s*(#\s*)+/, "");
 
         // Check for surrounding quotes
-        const quoteMatch = slug.match(/^(['"])(.*)\1/);
+        const quoteMatch = /^(['"])(.*)\1/.exec(slug);
         if (quoteMatch) {
           // If quoted, remove the quotes but keep everything inside (including #)
           slug = quoteMatch[2].trim();

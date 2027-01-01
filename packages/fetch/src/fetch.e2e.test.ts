@@ -71,7 +71,7 @@ async function generateCertificate(
     const configPath = path.join(tempDir, `${name}.conf`);
     const altNames = options.san
       .map((san, i) => {
-        return san.match(/^\d+\.\d+\.\d+\.\d+$/)
+        return /^\d+\.\d+\.\d+\.\d+$/.exec(san)
           ? `IP.${i + 1} = ${san}`
           : `DNS.${i + 1} = ${san}`;
       })

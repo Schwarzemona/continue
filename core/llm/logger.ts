@@ -15,7 +15,7 @@ export class LLMLogger implements ILLMLogger {
     return new LLMInteractionLog(this, (this.nextId++).toString());
   }
 
-  private logItemListeners: LLMLogItemFunction[] = [];
+  private readonly logItemListeners: LLMLogItemFunction[] = [];
 
   onLogItem(listener: LLMLogItemFunction) {
     this.logItemListeners.push(listener);
@@ -30,7 +30,7 @@ export class LLMLogger implements ILLMLogger {
 
 export class LLMInteractionLog implements ILLMInteractionLog {
   constructor(
-    private logger: LLMLogger,
+    private readonly logger: LLMLogger,
     public interactionId: string,
   ) {}
 

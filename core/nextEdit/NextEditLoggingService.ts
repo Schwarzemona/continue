@@ -7,11 +7,11 @@ export class NextEditLoggingService {
   private static instance: NextEditLoggingService;
 
   // Key is completionId
-  private _abortControllers = new Map<string, AbortController>();
-  private _logRejectionTimeouts = new Map<string, NodeJS.Timeout>();
-  private _outcomes = new Map<string, NextEditOutcome>();
+  private readonly _abortControllers = new Map<string, AbortController>();
+  private readonly _logRejectionTimeouts = new Map<string, NodeJS.Timeout>();
+  private readonly _outcomes = new Map<string, NextEditOutcome>();
   // Track minimal data for completions that get aborted before we have full outcome.
-  private _pendingCompletions = new Map<
+  private readonly _pendingCompletions = new Map<
     string,
     {
       startTime: number;

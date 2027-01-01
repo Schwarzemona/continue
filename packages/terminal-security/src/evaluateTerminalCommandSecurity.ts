@@ -1107,7 +1107,7 @@ function hasCommandSubstitution(command: string): boolean {
   }
 
   // Process substitution <() or >()
-  if (command.match(/<\(|>\(/)) {
+  if (/<\(|>\(/.exec(command)) {
     return true;
   }
 
@@ -1189,22 +1189,22 @@ function isFunctionDefinition(
  */
 function hasObfuscationPatterns(command: string): boolean {
   // Base64 encoding
-  if (command.match(/base64\s+-d|base64\s+--decode/)) {
+  if (/base64\s+-d|base64\s+--decode/.exec(command)) {
     return true;
   }
 
   // Hex encoding
-  if (command.match(/\\x[0-9a-f]{2}/i)) {
+  if (/\\x[0-9a-f]{2}/i.exec(command)) {
     return true;
   }
 
   // Unicode escapes
-  if (command.match(/\\u[0-9a-f]{4}/i)) {
+  if (/\\u[0-9a-f]{4}/i.exec(command)) {
     return true;
   }
 
   // Octal escapes
-  if (command.match(/\\[0-7]{3}/)) {
+  if (/\\[0-7]{3}/.exec(command)) {
     return true;
   }
 
@@ -1212,13 +1212,13 @@ function hasObfuscationPatterns(command: string): boolean {
   if (
     command.includes("echo") &&
     command.includes("-e") &&
-    command.match(/\\[xnu0-7]/)
+    /\\[xnu0-7]/.exec(command)
   ) {
     return true;
   }
 
   // Suspicious use of printf
-  if (command.includes("printf") && command.match(/\\[xnu0-7]/)) {
+  if (command.includes("printf") && /\\[xnu0-7]/.exec(command)) {
     return true;
   }
 

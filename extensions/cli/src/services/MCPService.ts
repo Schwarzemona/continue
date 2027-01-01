@@ -37,11 +37,11 @@ export class MCPService
   extends BaseService<MCPServiceState>
   implements ServiceWithDependencies
 {
-  private connections: Map<string, ServerConnection> = new Map();
+  private readonly connections: Map<string, ServerConnection> = new Map();
   private assistant: AssistantConfig | null = null;
   private isShuttingDown = false;
   private isHeadless: boolean | undefined;
-  private apiKeyCache: Map<string, string> = new Map();
+  private readonly apiKeyCache: Map<string, string> = new Map();
 
   getDependencies(): string[] {
     return [SERVICE_NAMES.CONFIG, SERVICE_NAMES.AUTH];
@@ -194,7 +194,9 @@ export class MCPService
   public async runTool(name: string, args: Record<string, any>) {
     for (const connection of this.connections.values()) {
       if (connection.status === "connected" && connection.client) {
-        const tool = connection.tools.find((t) => t.name === name);
+        const tool = connection.tools.find(
+          (candidateTool) => candidateTool.name === name,
+        );
         if (tool) {
           const serverName = connection.config.name;
           return this.withTokenRefresh(serverName, async () => {

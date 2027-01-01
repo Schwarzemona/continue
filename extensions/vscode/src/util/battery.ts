@@ -6,7 +6,7 @@ import { EventEmitter } from "vscode";
 const UPDATE_INTERVAL_MS = 1000;
 
 export class Battery implements Disposable {
-  private updateTimeout: NodeJS.Timeout | undefined;
+  private readonly updateTimeout: NodeJS.Timeout | undefined;
   private readonly onChangeACEmitter = new EventEmitter<boolean>();
   private readonly onChangeLevelEmitter = new EventEmitter<number>();
   private acConnected = true;

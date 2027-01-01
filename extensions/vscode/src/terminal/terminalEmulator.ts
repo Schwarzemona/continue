@@ -64,7 +64,7 @@ export class CapturedTerminal {
     kill: () => void;
   };
 
-  private shellPrompt: string | undefined = undefined;
+  private readonly shellPrompt: string | undefined = undefined;
   private dataBuffer = "";
 
   private onDataListeners: ((data: string) => void)[] = [];
@@ -77,8 +77,8 @@ export class CapturedTerminal {
     return this.terminal.exitStatus !== undefined;
   }
 
-  private commandQueue: [string, (output: string) => void][] = [];
-  private hasRunCommand = false;
+  private readonly commandQueue: [string, (output: string) => void][] = [];
+  private readonly hasRunCommand = false;
 
   private dataEndsInPrompt(strippedData: string): boolean {
     const lines = strippedData.split("\n");

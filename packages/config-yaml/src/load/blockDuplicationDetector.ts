@@ -10,7 +10,7 @@ interface DuplicatableBlock {
 }
 
 export class BlockDuplicationDetector {
-  private records: Map<string, Set<string | undefined>>;
+  private readonly records: Map<string, Set<string | undefined>>;
 
   constructor() {
     this.records = new Map();

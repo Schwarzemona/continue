@@ -1039,25 +1039,28 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
     });
   }
 
-  async function processMessages(state: ServerState, llmApi: any) {
+  async function processMessages(
+    serverState: ServerState,
+    fallbackLlmApi: any,
+  ) {
     let processedMessage = false;
-    while (state.serverRunning) {
+    while (serverState.serverRunning) {
       const queuedMessage = messageQueue.getNextMessage();
       if (!queuedMessage) {
         break;
       }
 
       const userMessage = queuedMessage.message;
-      state.isProcessing = true;
-      state.lastActivity = Date.now();
+      serverState.isProcessing = true;
+      serverState.lastActivity = Date.now();
       processedMessage = true;
 
       // Keep the server state aligned with session/model selection made in the TUI.
-      state.session = getCurrentSession();
-      state.session.history = services.chatHistory.getHistory();
+      serverState.session = getCurrentSession();
+      serverState.session.history = services.chatHistory.getHistory();
       const currentModelState = services.model.getState();
-      state.model = currentModelState.model ?? state.model;
-      const activeLlmApi = currentModelState.llmApi ?? llmApi;
+      serverState.model = currentModelState.model ?? serverState.model;
+      const activeLlmApi = currentModelState.llmApi ?? fallbackLlmApi;
       messageQueue.emit("messageProcessing", queuedMessage);
 
       const promptHook = await fireUserPromptSubmit(
@@ -1072,7 +1075,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         } catch {
           // 履歴へ書けなくても処理は続ける
         }
-        state.isProcessing = false;
+        serverState.isProcessing = false;
         messageQueue.emit("messageProcessed", queuedMessage);
         continue;
       }
@@ -1085,7 +1088,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         }
       } catch {
         // Fallback to local array if service unavailable
-        state.session.history.push({
+        serverState.session.history.push({
           message: { role: "user", content: userMessage },
           contextItems: [],
         });
@@ -1093,19 +1096,19 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
       try {
         // Create new abort controller for this response
-        state.currentAbortController = new AbortController();
+        serverState.currentAbortController = new AbortController();
 
         // Stream the response with interruption support
         await streamChatResponseWithInterruption(
-          state,
+          serverState,
           activeLlmApi,
-          state.currentAbortController,
+          serverState.currentAbortController,
           () => false,
         );
 
         // No direct persistence here; ChatHistoryService handles persistence when appropriate
 
-        state.lastActivity = Date.now();
+        serverState.lastActivity = Date.now();
 
         // Update metadata after successful agent turn
         try {
@@ -1123,7 +1126,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       } catch (e: any) {
         if (e.name === "AbortError") {
           logger.debug("Response interrupted");
-          removePartialAssistantMessage(state.session.history);
+          removePartialAssistantMessage(serverState.session.history);
         } else {
           logger.error(`Error: ${formatError(e)}`);
 
@@ -1132,7 +1135,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
           try {
             services.chatHistory.addAssistantMessage(errorMessage);
           } catch {
-            state.session.history.push({
+            serverState.session.history.push({
               message: { role: "assistant", content: errorMessage },
               contextItems: [],
             });
@@ -1151,15 +1154,15 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
           }
         }
       } finally {
-        state.currentAbortController = null;
-        state.isProcessing = false;
+        serverState.currentAbortController = null;
+        serverState.isProcessing = false;
         messageQueue.emit("messageProcessed", queuedMessage);
       }
     }
 
     if (
       processedMessage &&
-      state.serverRunning &&
+      serverState.serverRunning &&
       messageQueue.getQueueLength() === 0
     ) {
       await storageSyncService.markAgentStatusUnread();

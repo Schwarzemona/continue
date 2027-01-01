@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -14,7 +15,7 @@ import { env } from "./env.js";
 
 export class CLIPlatformClient implements PlatformClient {
   constructor(
-    private orgScopeId: string | null,
+    private readonly orgScopeId: string | null,
     private readonly apiClient: DefaultApiInterface,
   ) {}
 
@@ -26,8 +27,8 @@ export class CLIPlatformClient implements PlatformClient {
       if (!fs.existsSync(filePath)) return undefined;
 
       const envContent = fs.readFileSync(filePath, "utf8");
-      const env = dotenv.parse(envContent);
-      return env[secretName];
+      const parsedEnv = dotenv.parse(envContent);
+      return parsedEnv[secretName];
     } catch (error) {
       console.warn(
         `Error reading .env file at ${filePath}: ${

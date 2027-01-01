@@ -85,13 +85,13 @@ describe("AnthropicApi", () => {
     });
 
     it("does not cache user messages when caching strategy is none", () => {
-      const api = new AnthropicApi({
+      const noCachingApi = new AnthropicApi({
         provider: "anthropic",
         apiKey: "test-key",
         cachingStrategy: "none",
       });
 
-      const result = (api as any)._convertBody({
+      const result = (noCachingApi as any)._convertBody({
         model: "claude-sonnet-4-20250514",
         messages: [
           { role: "user", content: "Hello" },

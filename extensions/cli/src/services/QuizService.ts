@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EventEmitter } from "events";
 
 /**Types */
@@ -35,7 +36,7 @@ export interface QuestionAnsweredEvent {
 
 /**Quiz service */
 export class QuizService extends EventEmitter {
-  private pendingRequests = new Map<
+  private readonly pendingRequests = new Map<
     string,
     {
       question: QuizQuestion;

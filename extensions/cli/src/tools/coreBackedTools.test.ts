@@ -120,8 +120,8 @@ describe("core-backed CLI tools", () => {
         /\[現在の日時\]\n\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2} \(.+\)/,
       );
       // 出力されたタイムスタンプは今この瞬間を指している
-      const stamp = output.match(
-        /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}/,
+      const stamp = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}/.exec(
+        output,
       )?.[0];
       expect(Math.abs(Date.parse(stamp ?? "") - Date.now())).toBeLessThan(
         60_000,

@@ -7,8 +7,8 @@ import type { PageData } from "./DocsCrawler";
 
 class GitHubCrawler {
   private readonly markdownRegex = new RegExp(/\.(md|mdx)$/);
-  private octokit: Octokit;
-  private FILES_TO_SKIP = [/TEMPLATE\.md$/, /template\.md$/];
+  private readonly octokit: Octokit;
+  private readonly FILES_TO_SKIP = [/TEMPLATE\.md$/, /template\.md$/];
 
   constructor(
     private readonly startUrl: URL,

@@ -85,7 +85,7 @@ async function getSkillFilesFromDir(dirPath: string): Promise<string[]> {
         }
       }),
     )
-  ).filter((path) => typeof path === "string");
+  ).filter((maybeSkillFilePath) => typeof maybeSkillFilePath === "string");
 }
 
 export async function loadMarkdownSkills(): Promise<LoadSkillsResult> {

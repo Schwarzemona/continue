@@ -146,7 +146,8 @@ export function listAvailableSecrets(
       // Then we look through that list for the matching secret name
       if (secretNamesList) {
         const matchingSecretName = secretNamesList.find(
-          (secretName) => secretName === secretLocation.secretName,
+          (candidateSecretName) =>
+            candidateSecretName === secretLocation.secretName,
         );
         if (matchingSecretName) {
           // If we find a matching secret name, we add the location to the list

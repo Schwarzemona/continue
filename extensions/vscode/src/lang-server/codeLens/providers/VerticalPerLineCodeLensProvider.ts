@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import type { VerticalDiffCodeLens } from "../../../diff/vertical/manager";
 
 export class VerticalDiffCodeLensProvider implements vscode.CodeLensProvider {
-  private _eventEmitter: vscode.EventEmitter<void> =
+  private readonly _eventEmitter: vscode.EventEmitter<void> =
     new vscode.EventEmitter<void>();
 
   onDidChangeCodeLenses: vscode.Event<void> = this._eventEmitter.event;

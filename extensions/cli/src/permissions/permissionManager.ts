@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EventEmitter } from "events";
 
 import { ToolCallRequest } from "./types.js";
@@ -8,7 +9,7 @@ export interface PermissionRequestResult {
 }
 
 export class ToolPermissionManager extends EventEmitter {
-  private pendingRequests = new Map<
+  private readonly pendingRequests = new Map<
     string,
     {
       toolCall: ToolCallRequest;

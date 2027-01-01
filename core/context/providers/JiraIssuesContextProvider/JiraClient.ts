@@ -39,8 +39,8 @@ export interface Issue {
 
 export class JiraClient {
   private readonly options: Required<JiraClientOptions>;
-  private baseUrl: string;
-  private authHeader;
+  private readonly baseUrl: string;
+  private readonly authHeader;
   constructor(options: JiraClientOptions) {
     this.options = {
       issueQuery:

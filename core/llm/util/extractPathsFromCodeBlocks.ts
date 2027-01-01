@@ -15,7 +15,7 @@ export function extractPathsFromCodeBlocks(content: string): string[] {
 
   for (const blockStart of codeBlockStarts) {
     // Try to extract a valid filename with extension
-    const filenameMatches = blockStart.match(/([^\s()```]+\.[a-zA-Z0-9]+)/);
+    const filenameMatches = /([^\s()```]+\.[a-zA-Z0-9]+)/.exec(blockStart);
 
     if (filenameMatches?.[1]) {
       const filename = filenameMatches[1];

@@ -56,7 +56,9 @@ export class QuickActionsCodeLensProvider implements vscode.CodeLensProvider {
     vscode.SymbolKind.Constructor,
   ];
 
-  constructor(private customQuickActionsConfigs?: QuickActionConfig[]) {}
+  constructor(
+    private readonly customQuickActionsConfigs?: QuickActionConfig[],
+  ) {}
 
   getCustomCommands(
     range: vscode.Range,

@@ -96,19 +96,22 @@ export function SessionSelector({
     }
 
     // Calculate scroll offset to keep selected item visible
-    let scrollOffset = 0;
+    let computedScrollOffset = 0;
     if (selectedIndex >= maxDisplayableSessions) {
-      scrollOffset = Math.min(
+      computedScrollOffset = Math.min(
         selectedIndex - maxDisplayableSessions + 1,
         sessions.length - maxDisplayableSessions,
       );
     }
 
-    const displaySessions = sessions.slice(
-      scrollOffset,
-      scrollOffset + maxDisplayableSessions,
+    const visibleSessions = sessions.slice(
+      computedScrollOffset,
+      computedScrollOffset + maxDisplayableSessions,
     );
-    return { displaySessions, scrollOffset };
+    return {
+      displaySessions: visibleSessions,
+      scrollOffset: computedScrollOffset,
+    };
   }, [sessions, terminalHeight, selectedIndex]);
 
   useInput((input, key) => {

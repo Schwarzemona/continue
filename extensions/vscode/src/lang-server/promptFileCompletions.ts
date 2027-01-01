@@ -9,8 +9,8 @@ class PromptFilesCompletionItemProvider
   implements vscode.CompletionItemProvider
 {
   constructor(
-    private fileSearch: FileSearch,
-    private ide: IDE,
+    private readonly fileSearch: FileSearch,
+    private readonly ide: IDE,
   ) {}
   async provideCompletionItems(
     document: vscode.TextDocument,
@@ -114,7 +114,7 @@ function registerPromptFilesCompletionProvider(
 }
 
 class YamlKeysCompletionItemProvider implements vscode.CompletionItemProvider {
-  private yamlKeys: { key: string; description: string }[] = [
+  private readonly yamlKeys: { key: string; description: string }[] = [
     {
       key: "name",
       description: "The name of the prompt template",

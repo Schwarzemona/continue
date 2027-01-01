@@ -100,11 +100,11 @@ export class Core {
   codeBaseIndexer: CodebaseIndexer;
   completionProvider: CompletionProvider;
   nextEditProvider: NextEditProvider;
-  private docsService: DocsService;
-  private globalContext = new GlobalContext();
+  private readonly docsService: DocsService;
+  private readonly globalContext = new GlobalContext();
   llmLogger = new LLMLogger();
 
-  private messageAbortControllers = new Map<string, AbortController>();
+  private readonly messageAbortControllers = new Map<string, AbortController>();
   private addMessageAbortController(id: string): AbortController {
     const controller = new AbortController();
     this.messageAbortControllers.set(id, controller);
@@ -1394,7 +1394,7 @@ export class Core {
     )({});
   }
 
-  private getContextItems = async (
+  private readonly getContextItems = async (
     msg: Message<{
       name: string;
       query: string;

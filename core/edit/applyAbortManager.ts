@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export class ApplyAbortManager {
   private static instance: ApplyAbortManager;
-  private controllers: Map<string, AbortController>;
+  private readonly controllers: Map<string, AbortController>;
 
   private constructor() {
     this.controllers = new Map();

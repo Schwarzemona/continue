@@ -455,11 +455,11 @@ describe("ToolPermissionService", () => {
         mockPolicies,
       );
 
-      const service = new ToolPermissionService();
-      service.initializeSync({ mode: "normal" });
+      const normalModeService = new ToolPermissionService();
+      normalModeService.initializeSync({ mode: "normal" });
 
       // Verify initial state
-      expect(service.getPermissions().policies).toEqual(mockPolicies);
+      expect(normalModeService.getPermissions().policies).toEqual(mockPolicies);
 
       // Simulate new policies being added to the file
       const newMockPolicies = [
@@ -471,10 +471,12 @@ describe("ToolPermissionService", () => {
       );
 
       // Reload permissions
-      await service.reloadPermissions();
+      await normalModeService.reloadPermissions();
 
       // Verify policies were reloaded
-      expect(service.getPermissions().policies).toEqual(newMockPolicies);
+      expect(normalModeService.getPermissions().policies).toEqual(
+        newMockPolicies,
+      );
       expect(
         precedenceResolver.resolvePermissionPrecedence,
       ).toHaveBeenCalledWith({
@@ -484,19 +486,21 @@ describe("ToolPermissionService", () => {
     });
 
     test("should skip reload in non-normal modes", async () => {
-      const service = new ToolPermissionService();
-      service.initializeSync({ mode: "plan" });
+      const planModeService = new ToolPermissionService();
+      planModeService.initializeSync({ mode: "plan" });
 
-      const initialPolicies = service.getPermissions().policies;
+      const initialPolicies = planModeService.getPermissions().policies;
 
       // Clear the mock call count
       vi.mocked(precedenceResolver.resolvePermissionPrecedence).mockClear();
 
       // Try to reload
-      await service.reloadPermissions();
+      await planModeService.reloadPermissions();
 
       // Verify no reload happened
-      expect(service.getPermissions().policies).toEqual(initialPolicies);
+      expect(planModeService.getPermissions().policies).toEqual(
+        initialPolicies,
+      );
       expect(
         precedenceResolver.resolvePermissionPrecedence,
       ).not.toHaveBeenCalled();

@@ -112,9 +112,9 @@ export function embedding(options: {
   usage?: CreateEmbeddingResponse.Usage;
 }): CreateEmbeddingResponse {
   return {
-    data: options.data.map((embedding, i) => ({
+    data: options.data.map((embeddingVector, i) => ({
       index: i,
-      embedding: embedding,
+      embedding: embeddingVector,
       object: "embedding" as const,
     })),
     model: options.model,

@@ -70,13 +70,13 @@ type MCPOauthStorage = GlobalContextType["mcpOauthStorage"][string];
 type MCPOauthStorageKey = keyof MCPOauthStorage;
 
 class MCPConnectionOauthProvider implements OAuthClientProvider {
-  private globalContext: GlobalContext;
+  private readonly globalContext: GlobalContext;
   private _redirectUrl: string;
-  private _redirectUrlInitialized: Promise<void>;
+  private readonly _redirectUrlInitialized: Promise<void>;
 
   constructor(
     public oauthServerUrl: string,
-    private ide: IDE,
+    private readonly ide: IDE,
   ) {
     this.globalContext = new GlobalContext();
     // Set default redirect URL immediately for synchronous access

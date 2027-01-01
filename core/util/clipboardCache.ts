@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 class ClipboardCache {
-  private cache: Map<string, string>;
+  private readonly cache: Map<string, string>;
   private order: string[];
   private readonly maxSize = 30;
 

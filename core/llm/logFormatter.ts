@@ -92,9 +92,9 @@ export class LLMLogFormatter {
    * @param wrapWidth - Maximum width of a line before wrapping
    */
   constructor(
-    private logger: LLMLogger,
-    private output: Writable,
-    private wrapWidth: number = DEFAULT_WRAP_WIDTH,
+    private readonly logger: LLMLogger,
+    private readonly output: Writable,
+    private readonly wrapWidth: number = DEFAULT_WRAP_WIDTH,
   ) {
     this.logger.onLogItem((item) => {
       this.logItem(item);

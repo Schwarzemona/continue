@@ -10,14 +10,14 @@ import * as vscode from "vscode";
  * Service to keep track of recently visited ranges in files.
  */
 export class RecentlyVisitedRangesService {
-  private cache: LRUCache<
+  private readonly cache: LRUCache<
     string,
     Array<AutocompleteCodeSnippet & { timestamp: number }>
   >;
-  private numSurroundingLines = 20;
-  private maxRecentFiles = 3;
-  private maxSnippetsPerFile = 3;
-  private isEnabled = true;
+  private readonly numSurroundingLines = 20;
+  private readonly maxRecentFiles = 3;
+  private readonly maxSnippetsPerFile = 3;
+  private readonly isEnabled = true;
 
   constructor(private readonly ide: IDE) {
     this.cache = new LRUCache<
@@ -28,7 +28,7 @@ export class RecentlyVisitedRangesService {
     });
   }
 
-  private cacheCurrentSelectionContext = async (
+  private readonly cacheCurrentSelectionContext = async (
     event: vscode.TextEditorSelectionChangeEvent,
   ) => {
     const fsPath = event.textEditor.document.fileName;

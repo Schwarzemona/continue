@@ -69,8 +69,9 @@ export function getLlmApi(
   }
 
   const model = assistant.models?.find(
-    (model) =>
-      model?.roles?.includes("chat") || (model && model.roles === undefined),
+    (candidateModel) =>
+      candidateModel?.roles?.includes("chat") ||
+      (candidateModel && candidateModel.roles === undefined),
   );
 
   if (!model) {

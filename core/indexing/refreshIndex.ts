@@ -533,7 +533,7 @@ export async function getComputeDeleteAddRemove(
 export class GlobalCacheCodeBaseIndex implements CodebaseIndex {
   relativeExpectedTime = 1;
 
-  constructor(private db: DatabaseConnection) {}
+  constructor(private readonly db: DatabaseConnection) {}
 
   artifactId = "globalCache";
 

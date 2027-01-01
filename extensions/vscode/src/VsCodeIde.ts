@@ -380,7 +380,7 @@ class VsCodeIde implements IDE {
     await this.ideUtils.saveFile(vscode.Uri.parse(fileUri));
   }
 
-  private static MAX_BYTES = 100000;
+  private static readonly MAX_BYTES = 100000;
 
   async readFile(fileUri: string): Promise<string> {
     try {

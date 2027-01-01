@@ -30,14 +30,14 @@ function parseOwnerRepo(
   remoteUrl: string,
 ): { owner: string; repo: string } | null {
   // HTTPS: https://github.com/owner/repo.git
-  const httpsMatch = remoteUrl.match(
-    /github\.com\/([^/]+)\/([^/.]+?)(?:\.git)?$/,
+  const httpsMatch = /github\.com\/([^/]+)\/([^/.]+?)(?:\.git)?$/.exec(
+    remoteUrl,
   );
   if (httpsMatch?.[1] && httpsMatch[2]) {
     return { owner: httpsMatch[1], repo: httpsMatch[2] };
   }
   // SSH: git@github.com:owner/repo.git
-  const sshMatch = remoteUrl.match(/github\.com:([^/]+)\/([^/.]+?)(?:\.git)?$/);
+  const sshMatch = /github\.com:([^/]+)\/([^/.]+?)(?:\.git)?$/.exec(remoteUrl);
   if (sshMatch?.[1] && sshMatch[2]) {
     return { owner: sshMatch[1], repo: sshMatch[2] };
   }
@@ -151,16 +151,16 @@ async function listChecks(prUrl: string): Promise<void> {
   const response = await get<ChecksStatusResponse>(
     `api/checks/status?pullRequestUrl=${encodeURIComponent(prUrl)}`,
   );
-  const { checks } = response.data;
+  const { checks: checkStatuses } = response.data;
 
-  if (checks.length === 0) {
+  if (checkStatuses.length === 0) {
     console.log(chalk.dim("No checks found for this PR."));
     return;
   }
 
   console.log(chalk.bold(`\nChecks for ${chalk.cyan(prUrl)}\n`));
 
-  for (const check of checks) {
+  for (const check of checkStatuses) {
     const icon = STATE_ICONS[check.state] || "?";
     console.log(`${icon}  ${chalk.bold(check.name)}`);
     console.log(`   ${chalk.dim(check.description)}`);
@@ -187,9 +187,9 @@ async function listChecks(prUrl: string): Promise<void> {
   }
 
   // Summary line
-  const pending = checks.filter((c) => c.state === "pending").length;
-  const failures = checks.filter((c) => c.state === "failure").length;
-  const successes = checks.filter((c) => c.state === "success").length;
+  const pending = checkStatuses.filter((c) => c.state === "pending").length;
+  const failures = checkStatuses.filter((c) => c.state === "failure").length;
+  const successes = checkStatuses.filter((c) => c.state === "success").length;
 
   const parts: string[] = [];
   if (successes > 0) parts.push(chalk.green(`${successes} passed`));
@@ -212,9 +212,9 @@ async function acceptChecks(prUrl: string): Promise<void> {
   const response = await get<ChecksStatusResponse>(
     `api/checks/status?pullRequestUrl=${encodeURIComponent(prUrl)}`,
   );
-  const { checks } = response.data;
+  const { checks: checkStatuses } = response.data;
 
-  const pending = checks.filter(
+  const pending = checkStatuses.filter(
     (c) => c.suggestionStatus === "pending" && c.commitMessage,
   );
 
@@ -247,9 +247,9 @@ async function rejectChecks(prUrl: string): Promise<void> {
   const response = await get<ChecksStatusResponse>(
     `api/checks/status?pullRequestUrl=${encodeURIComponent(prUrl)}`,
   );
-  const { checks } = response.data;
+  const { checks: checkStatuses } = response.data;
 
-  const pending = checks.filter(
+  const pending = checkStatuses.filter(
     (c) => c.suggestionStatus === "pending" && c.commitMessage,
   );
 

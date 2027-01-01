@@ -12,7 +12,7 @@ import { headerIsMarkdown, MarkdownBlockStateTracker } from "./markdownBlock";
 
 export const patchNestedMarkdown = (source: string): string => {
   // Early return if no markdown codeblock pattern is found (including GitHub variants)
-  if (!source.match(/```(\w*|.*)(md|markdown|gfm|github-markdown)/))
+  if (!/```(\w*|.*)(md|markdown|gfm|github-markdown)/.exec(source))
     return source;
 
   let nestCount = 0;

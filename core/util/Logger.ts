@@ -3,7 +3,7 @@ import winston from "winston";
 
 class LoggerClass {
   private static instance: LoggerClass;
-  private winston: winston.Logger;
+  private readonly winston: winston.Logger;
 
   private constructor() {
     this.winston = winston.createLogger({

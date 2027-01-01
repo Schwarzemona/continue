@@ -2,8 +2,8 @@
 import vscode from "vscode";
 class EditDecorationManager {
   private _lastEditor: vscode.TextEditor | undefined;
-  private decorationType: vscode.TextEditorDecorationType;
-  private activeRangesMap = new Map<string, vscode.Range>(); // Store unique active ranges
+  private readonly decorationType: vscode.TextEditorDecorationType;
+  private readonly activeRangesMap = new Map<string, vscode.Range>(); // Store unique active ranges
 
   constructor(_context: vscode.ExtensionContext) {
     this.decorationType = vscode.window.createTextEditorDecorationType({

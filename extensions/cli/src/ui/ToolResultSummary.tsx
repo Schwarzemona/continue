@@ -219,10 +219,10 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
       content.startsWith("Error") ||
       content.startsWith(t("Error", "エラー"))
     ) {
-      const lines = content.split("\n");
+      const errorLines = content.split("\n");
       return t(
-        `Error: ${lines[0]}${lines.length > 1 ? "..." : ""}`,
-        `エラー: ${lines[0]}${lines.length > 1 ? "..." : ""}`,
+        `Error: ${errorLines[0]}${errorLines.length > 1 ? "..." : ""}`,
+        `エラー: ${errorLines[0]}${errorLines.length > 1 ? "..." : ""}`,
       );
     }
 
@@ -241,7 +241,7 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
       case "Read":
         // Try to extract file path from content if it contains line numbers
         if (content.includes("→")) {
-          const pathMatch = content.match(/^(.+?):/);
+          const pathMatch = /^(.+?):/.exec(content);
           const filePath = pathMatch ? pathMatch[1] : t("file", "ファイル");
           return t(
             `${displayName} ${formatPath(filePath)} (${lines} lines)`,

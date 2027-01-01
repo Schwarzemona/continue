@@ -176,13 +176,13 @@ export default class DocsService {
   public isInitialized: Promise<void>;
   public isSyncing = false;
 
-  private docsIndexingQueue = new Set<string>();
-  private lanceTableNamesSet = new Set<string>();
+  private readonly docsIndexingQueue = new Set<string>();
+  private readonly lanceTableNamesSet = new Set<string>();
 
   private config!: ContinueConfig;
   private sqliteDb?: Database;
 
-  private ideInfoPromise: Promise<IdeInfo>;
+  private readonly ideInfoPromise: Promise<IdeInfo>;
   private githubToken?: string;
 
   constructor(

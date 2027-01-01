@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
   COLLAPSE_SIZE,
   RAPID_INPUT_THRESHOLD,
@@ -18,9 +19,9 @@ describe("TextBuffer", () => {
     });
 
     it("should initialize with provided text", () => {
-      const buffer = new TextBuffer("hello");
-      expect(buffer.text).toBe("hello");
-      expect(buffer.cursor).toBe(5);
+      const bufferWithText = new TextBuffer("hello");
+      expect(bufferWithText.text).toBe("hello");
+      expect(bufferWithText.cursor).toBe(5);
     });
   });
 

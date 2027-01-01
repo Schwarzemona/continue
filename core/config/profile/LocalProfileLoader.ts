@@ -16,9 +16,9 @@ export default class LocalProfileLoader implements IProfileLoader {
   description: ProfileDescription;
 
   constructor(
-    private ide: IDE,
-    private llmLogger: ILLMLogger,
-    private overrideAssistantFile?:
+    private readonly ide: IDE,
+    private readonly llmLogger: ILLMLogger,
+    private readonly overrideAssistantFile?:
       { path: string; content: string } | undefined,
   ) {
     this.description = {

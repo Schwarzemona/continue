@@ -70,11 +70,11 @@ export class QuickEdit {
    * Matches the search char followed by non-space chars, excluding matches ending with a space.
    * This is used to detect file search queries while allowing subsequent prompt text
    */
-  private static hasFileSearchQueryRegex = new RegExp(
+  private static readonly hasFileSearchQueryRegex = new RegExp(
     `${FILE_SEARCH_CHAR}[^${FILE_SEARCH_CHAR}\\s]+(?!\\s)$`,
   );
 
-  private static maxFileSearchResults = 20;
+  private static readonly maxFileSearchResults = 20;
 
   private range?: vscode.Range;
   private initialPrompt?: string;
@@ -219,7 +219,7 @@ export class QuickEdit {
     });
   }
 
-  private handleUserPrompt = async (
+  private readonly handleUserPrompt = async (
     prompt: string,
     path: string | undefined,
   ) => {
@@ -260,7 +260,7 @@ export class QuickEdit {
    * @example
    * // "Edit myFile.ts", "Edit myFile.ts:5-10", "Edit myFile.ts:15"
    */
-  private getQuickPickTitle = () => {
+  private readonly getQuickPickTitle = () => {
     const { uri } = this.editorWhenOpened.document;
 
     const fileName = vscode.workspace.asRelativePath(uri, true);
@@ -385,7 +385,7 @@ export class QuickEdit {
    *
    * If the input is empty, shows the initial items.
    */
-  private handleQuickPickChange = ({
+  private readonly handleQuickPickChange = ({
     value,
     quickPick,
     initialItems,
@@ -441,7 +441,7 @@ export class QuickEdit {
    * If the selected item is an initial item, it closes the quick pick
    * and returns the selected item label.
    */
-  private handleQuickPickAccept = ({
+  private readonly handleQuickPickAccept = ({
     quickPick,
     resolve,
   }: {

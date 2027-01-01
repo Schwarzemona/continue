@@ -35,7 +35,9 @@ describe("multiEditTool CLI specific", () => {
     vi.mocked(fs.existsSync).mockReturnValue(true);
     vi.mocked(fs.readFileSync).mockReturnValue(originalContent);
     vi.mocked(fs.writeFileSync).mockImplementation(() => {});
-    vi.mocked(fs.realpathSync).mockImplementation((path) => path.toString());
+    vi.mocked(fs.realpathSync).mockImplementation((filePath) =>
+      filePath.toString(),
+    );
 
     vi.mocked(generateDiff).mockReturnValue("mocked diff");
   });
