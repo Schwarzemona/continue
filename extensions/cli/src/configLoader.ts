@@ -216,16 +216,15 @@ async function loadFromCliFlag(
       apiClient,
       injectBlocks,
     );
-  } else {
-    // Load assistant slug
-    return loadAssistantSlug(
-      configPath,
-      accessToken,
-      organizationId,
-      apiClient,
-      injectBlocks,
-    );
   }
+  // Load assistant slug
+  return loadAssistantSlug(
+    configPath,
+    accessToken,
+    organizationId,
+    apiClient,
+    injectBlocks,
+  );
 }
 
 /**

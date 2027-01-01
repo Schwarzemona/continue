@@ -57,7 +57,7 @@ export class MockApi implements BaseLlmApi {
     for (const chunk of chunks) {
       await new Promise((resolve) => setTimeout(resolve, 100));
       yield chatChunk({
-        content: chunk + " ",
+        content: `${chunk} `,
         model: body.model,
       });
     }
@@ -97,7 +97,7 @@ export class MockApi implements BaseLlmApi {
         model: body.model,
         choices: [
           {
-            text: chunk + " ",
+            text: `${chunk} `,
             index: 0,
             finish_reason: "stop",
           },
@@ -114,7 +114,7 @@ export class MockApi implements BaseLlmApi {
     for (const chunk of chunks) {
       await new Promise((resolve) => setTimeout(resolve, 100));
       yield chatChunk({
-        content: chunk + " ",
+        content: `${chunk} `,
         model: body.model,
       });
     }

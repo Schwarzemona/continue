@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs/promises";
 import * as path from "path";
 
@@ -88,7 +89,7 @@ models:
       args: ["-p", "test prompt"],
       env: {
         ANTHROPIC_API_KEY: "TEST-test-invalid-key-format",
-        CONTINUE_GLOBAL_DIR: context.testDir + "/.continue",
+        CONTINUE_GLOBAL_DIR: `${context.testDir}/.continue`,
       },
       expectError: true, // API call should fail with invalid key
       timeout: 15000,

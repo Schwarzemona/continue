@@ -42,9 +42,8 @@ export const ToolPreview: React.FC<ToolPreviewProps> = ({
                 />
               </Box>
             );
-          } else {
-            return <ColoredDiff key={index} diffContent={preview.content} />;
           }
+          return <ColoredDiff key={index} diffContent={preview.content} />;
         })}
       </Box>
     );

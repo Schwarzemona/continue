@@ -145,14 +145,13 @@ export class GlobalContext {
     const result = sharedConfigSchema.safeParse(sharedConfig);
     if (result.success) {
       return result.data;
-    } else {
-      // in case of damaged shared config, repair it
-      // Attempt to salvage any values that are security concerns
-      console.error("Failed to load shared config, salvaging...", result.error);
-      const salvagedConfig = salvageSharedConfig(sharedConfig);
-      this.update("sharedConfig", salvagedConfig);
-      return salvagedConfig;
     }
+    // in case of damaged shared config, repair it
+    // Attempt to salvage any values that are security concerns
+    console.error("Failed to load shared config, salvaging...", result.error);
+    const salvagedConfig = salvageSharedConfig(sharedConfig);
+    this.update("sharedConfig", salvagedConfig);
+    return salvagedConfig;
   }
 
   updateSharedConfig(

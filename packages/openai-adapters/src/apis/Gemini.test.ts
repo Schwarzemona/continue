@@ -13,7 +13,7 @@ const api = new GeminiApi({
 function fakeGenAI(chunks: unknown[]): GoogleGenAI {
   return {
     models: {
-      generateContentStream: async function* () {
+      async *generateContentStream() {
         for (const chunk of chunks) {
           yield chunk;
         }

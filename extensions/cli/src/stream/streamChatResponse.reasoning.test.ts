@@ -169,7 +169,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("processStreamingResponse accumulates reasoning and fires onReasoning", async () => {
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield reasoningChunk("まず考えよう。");
           yield contentChunk("回答");
           yield reasoningChunk("次に確認。");
@@ -199,7 +199,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("streamChatResponse passes reasoning to handleToolCalls for history storage", async () => {
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield reasoningChunk("推論中…");
           yield contentChunk("最終回答");
         },
@@ -229,7 +229,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("processStreamingResponse captures Responses-bridge delta.reasoning.content", async () => {
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield bridgeReasoningChunk("ブリッジ経由の推論");
           yield contentChunk("回答");
         },
@@ -261,7 +261,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
 
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield contentChunk("ok");
         },
       }),
@@ -293,7 +293,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
 
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield contentChunk("ok");
         },
       }),
@@ -319,7 +319,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("captures reasoning_signature from Anthropic-style chunks", async () => {
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield reasoningChunk("思考テキスト");
           yield signatureChunk("sig_x");
           yield contentChunk("回答");
@@ -345,7 +345,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("streamChatResponse passes signature to handleToolCalls", async () => {
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield reasoningChunk("推論中…");
           yield signatureChunk("sig_y");
           yield contentChunk("最終回答");
@@ -401,7 +401,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("sends medium by default when no override or config effort is set", async () => {
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield contentChunk("ok");
         },
       }),
@@ -435,7 +435,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
 
     mockLlmApi = {
       chatCompletionStream: vi.fn().mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
+        async *[Symbol.asyncIterator]() {
           yield contentChunk("ok");
         },
       }),

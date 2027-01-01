@@ -133,7 +133,7 @@ describe("lineStream", () => {
 
       const result = lineStream.stopAtSimilarLine(
         linesGenerator,
-        "a" + lineToTest,
+        `a${lineToTest}`,
         mockFullStop,
       );
       const filteredLines = await getFilteredLines(result);
@@ -687,7 +687,7 @@ describe("lineStream", () => {
 
     it("should filter out sentences ending in a semi-colon that are not code keywords", async () => {
       const linesGenerator = await getLineGenerator([
-        "a" + lineStream.CODE_KEYWORDS_ENDING_IN_SEMICOLON[0] + ":",
+        `a${lineStream.CODE_KEYWORDS_ENDING_IN_SEMICOLON[0]}:`,
         "const x = 5;",
       ]);
 
@@ -698,7 +698,7 @@ describe("lineStream", () => {
     });
 
     it("should not filter out sentences ending in a semi-colon that are code keywords", async () => {
-      const keyword = lineStream.CODE_KEYWORDS_ENDING_IN_SEMICOLON[0] + ":";
+      const keyword = `${lineStream.CODE_KEYWORDS_ENDING_IN_SEMICOLON[0]}:`;
 
       const linesGenerator = await getLineGenerator([keyword, "const x = 5;"]);
 

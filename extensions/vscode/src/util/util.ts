@@ -43,14 +43,12 @@ export function convertSingleToDoubleQuoteJSON(json: string): string {
       } else {
         newJson += json[i];
       }
+    } else if (isQuote(json[i])) {
+      insideString = true;
+      enclosingQuoteType = json[i];
+      newJson += doubleQuote;
     } else {
-      if (isQuote(json[i])) {
-        insideString = true;
-        enclosingQuoteType = json[i];
-        newJson += doubleQuote;
-      } else {
-        newJson += json[i];
-      }
+      newJson += json[i];
     }
   }
 
@@ -81,9 +79,8 @@ export function getPlatform(): Platform {
     return "linux";
   } else if (platform === "win32") {
     return "windows";
-  } else {
-    return "unknown";
   }
+  return "unknown";
 }
 
 export function getArchitecture(): Architecture {
@@ -92,9 +89,8 @@ export function getArchitecture(): Architecture {
     return "x64";
   } else if (arch === "arm64" || arch === "arm") {
     return "arm64";
-  } else {
-    return "unknown";
   }
+  return "unknown";
 }
 
 export function isUnsupportedPlatform(): {
@@ -125,9 +121,8 @@ export function isUnsupportedPlatform(): {
 export function getAltOrOption() {
   if (getPlatform() === "mac") {
     return "⌥";
-  } else {
-    return "Alt";
   }
+  return "Alt";
 }
 
 export function getMetaKeyLabel() {

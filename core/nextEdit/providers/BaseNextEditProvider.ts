@@ -422,18 +422,16 @@ export abstract class BaseNextEditModelProvider {
           totalTokens += lineTokens;
           addedLine = true;
         }
-      } else {
-        if (editableRegionEndLine < fileLines.length - 1) {
-          editableRegionEndLine++;
-          const lineContent = fileLines[editableRegionEndLine];
-          const lineTokens =
-            heuristic === "tokenizer"
-              ? countTokens(lineContent, helper.modelName)
-              : Math.ceil(lineContent.length / 4);
+      } else if (editableRegionEndLine < fileLines.length - 1) {
+        editableRegionEndLine++;
+        const lineContent = fileLines[editableRegionEndLine];
+        const lineTokens =
+          heuristic === "tokenizer"
+            ? countTokens(lineContent, helper.modelName)
+            : Math.ceil(lineContent.length / 4);
 
-          totalTokens += lineTokens;
-          addedLine = true;
-        }
+        totalTokens += lineTokens;
+        addedLine = true;
       }
 
       if (!addedLine) {

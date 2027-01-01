@@ -21,8 +21,8 @@ export const processSmallEdit = (
 ) => {
   // Get the current context data from the most recent message
   const currentData = EditAggregator.getInstance().latestContextData ?? {
-    configHandler: configHandler,
-    getDefsFromLspFunction: getDefsFromLspFunction,
+    configHandler,
+    getDefsFromLspFunction,
     recentlyEditedRanges: [],
     recentlyVisitedRanges: [],
   };
@@ -45,9 +45,9 @@ export const processSmallEdit = (
     filePath: beforeAfterdiff.filePath,
     beforeContent: beforeAfterdiff.beforeContent,
     afterContent: beforeAfterdiff.afterContent,
-    cursorPosBeforeEdit: cursorPosBeforeEdit,
-    cursorPosAfterPrevEdit: cursorPosAfterPrevEdit,
-    ide: ide,
+    cursorPosBeforeEdit,
+    cursorPosAfterPrevEdit,
+    ide,
     configHandler: currentData.configHandler,
     getDefinitionsFromLsp: currentData.getDefsFromLspFunction,
     recentlyEditedRanges: currentData.recentlyEditedRanges,

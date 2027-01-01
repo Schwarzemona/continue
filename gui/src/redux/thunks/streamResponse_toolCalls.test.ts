@@ -153,22 +153,21 @@ describe("streamResponseThunk - tool calls", () => {
       if (streamCallCount === 1) {
         // First call - main streaming with tool call
         return mockStreamGeneratorWithTool();
-      } else {
-        // Subsequent calls from streamResponseAfterToolCall - return minimal response
-        async function* simpleGenerator(): AsyncGenerator<
-          AssistantChatMessage[],
-          PromptLog
-        > {
-          yield [{ role: "assistant", content: "Search completed." }];
-          return {
-            prompt: "continuing after tool",
-            completion: "Search completed.",
-            modelProvider: "anthropic",
-            modelTitle: "Claude 3.5 Sonnet",
-          };
-        }
-        return simpleGenerator();
       }
+      // Subsequent calls from streamResponseAfterToolCall - return minimal response
+      async function* simpleGenerator(): AsyncGenerator<
+        AssistantChatMessage[],
+        PromptLog
+      > {
+        yield [{ role: "assistant", content: "Search completed." }];
+        return {
+          prompt: "continuing after tool",
+          completion: "Search completed.",
+          modelProvider: "anthropic",
+          modelTitle: "Claude 3.5 Sonnet",
+        };
+      }
+      return simpleGenerator();
     });
 
     mockIdeMessengerWithTool.llmStreamChat = mockStreamChat;
@@ -1139,29 +1138,28 @@ describe("streamResponseThunk - tool calls", () => {
       if (streamCallCount === 1) {
         // First call - initial streaming with tool call
         return mockStreamGeneratorWithApprovalFlow();
-      } else {
-        // Subsequent calls from streamResponseAfterToolCall
-        async function* followupGenerator(): AsyncGenerator<
-          AssistantChatMessage[],
-          PromptLog
-        > {
-          yield [
-            {
-              role: "assistant",
-              content:
-                "I found several test functions in your codebase. Here are the main ones I discovered...",
-            },
-          ];
-          return {
-            prompt: "continuing after tool execution",
-            completion:
-              "I found several test functions in your codebase. Here are the main ones I discovered...",
-            modelProvider: "anthropic",
-            modelTitle: "Claude 3.5 Sonnet",
-          };
-        }
-        return followupGenerator();
       }
+      // Subsequent calls from streamResponseAfterToolCall
+      async function* followupGenerator(): AsyncGenerator<
+        AssistantChatMessage[],
+        PromptLog
+      > {
+        yield [
+          {
+            role: "assistant",
+            content:
+              "I found several test functions in your codebase. Here are the main ones I discovered...",
+          },
+        ];
+        return {
+          prompt: "continuing after tool execution",
+          completion:
+            "I found several test functions in your codebase. Here are the main ones I discovered...",
+          modelProvider: "anthropic",
+          modelTitle: "Claude 3.5 Sonnet",
+        };
+      }
+      return followupGenerator();
     });
     mockIdeMessengerApproval.llmStreamChat = mockChat;
     const requestSpy = vi.spyOn(mockIdeMessengerApproval, "request");
@@ -2120,15 +2118,14 @@ describe("streamResponseThunk - tool calls", () => {
               status: "error",
               error: "Failed to evaluate policy",
             };
-          } else {
-            return {
-              done: true as const,
-              status: "success",
-              content: {
-                policy: "allowedWithPermission",
-              },
-            };
           }
+          return {
+            done: true as const,
+            status: "success",
+            content: {
+              policy: "allowedWithPermission",
+            },
+          };
         }
         mockIdeMessenger.responseHandlers["llm/compileChat"] = async (
           _data,

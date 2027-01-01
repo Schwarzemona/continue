@@ -196,8 +196,8 @@ export async function fetchwithRequestOptions(
     const resp = await patchedFetch(url, {
       ...init,
       body: finalBody,
-      headers: headers,
-      agent: agent,
+      headers,
+      agent,
     });
 
     // Verbose logging for debugging - log response details

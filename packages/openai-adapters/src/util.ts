@@ -213,12 +213,11 @@ export function customFetch(
         init as Parameters<typeof fetchwithRequestOptions>[1],
         requestOptions,
       );
-    } else {
-      return fetchwithRequestOptions(
-        req.url,
-        init as Parameters<typeof fetchwithRequestOptions>[1],
-        requestOptions,
-      );
     }
+    return fetchwithRequestOptions(
+      req.url,
+      init as Parameters<typeof fetchwithRequestOptions>[1],
+      requestOptions,
+    );
   };
 }

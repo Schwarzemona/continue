@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatHistoryItem } from "core/index.js";
 
 import { env } from "../env.js";
@@ -95,7 +96,7 @@ export function extractSummary(
         return trimmedContent;
       }
 
-      return trimmedContent.substring(0, maxLength - 3) + "...";
+      return `${trimmedContent.substring(0, maxLength - 3)}...`;
     }
   }
 

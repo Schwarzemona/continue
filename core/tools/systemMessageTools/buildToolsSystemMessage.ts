@@ -53,8 +53,9 @@ export const generateToolsSystemMessage = (
         instructions.push(`\n${definition}`);
       } catch (_e) {
         console.error(
-          "Failed to convert tool to system message tool:\n" +
-            JSON.stringify(tool),
+          `Failed to convert tool to system message tool:\n${JSON.stringify(
+            tool,
+          )}`,
         );
       }
     }
@@ -65,7 +66,7 @@ export const generateToolsSystemMessage = (
     instructions.push(framework.exampleDynamicToolCall);
   }
 
-  instructions.push("\n" + framework.systemMessageSuffix);
+  instructions.push(`\n${framework.systemMessageSuffix}`);
 
   instructions.push(closeTag(TOOL_INSTRUCTIONS_TAG));
   return instructions.join("\n");

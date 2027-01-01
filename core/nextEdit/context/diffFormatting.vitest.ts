@@ -208,8 +208,8 @@ describe("diffFormatting", () => {
 
       expect(result).toEqual({
         filePath: sampleFilePath,
-        beforeContent: beforeContent + "\n",
-        afterContent: afterContent + "\n",
+        beforeContent: `${beforeContent}\n`,
+        afterContent: `${afterContent}\n`,
       });
     });
 

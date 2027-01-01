@@ -130,7 +130,7 @@ export async function addEntireFileToContext(
   const contents = (await vscode.workspace.fs.readFile(uri)).toString();
   const rangeInFileWithContents = {
     filepath: uri.toString(),
-    contents: contents,
+    contents,
     range: {
       start: {
         line: 0,

@@ -45,13 +45,12 @@ export class FileWatcher {
           // File pattern like **/*.tmp
           const extension = suffix.slice(1); // Remove the '*' to get the extension
           return normalizedPath.endsWith(extension);
-        } else {
-          // File pattern like **/package.json
-          return (
-            normalizedPath.endsWith(`/${suffix}`) ||
-            normalizedPath.endsWith(suffix)
-          );
         }
+        // File pattern like **/package.json
+        return (
+          normalizedPath.endsWith(`/${suffix}`) ||
+          normalizedPath.endsWith(suffix)
+        );
       }
       return normalizedPath.includes(pattern);
     });

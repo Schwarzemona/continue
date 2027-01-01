@@ -40,7 +40,7 @@ describe("TipsDisplay", () => {
 
     // Test with last tip - use partial match due to line wrapping
     vi.mocked(Math.random).mockReturnValue(0.99);
-    const { lastFrame: lastFrame } = render(<TipsDisplay />);
+    const { lastFrame } = render(<TipsDisplay />);
     const lastTip = CONTINUE_CLI_TIPS[CONTINUE_CLI_TIPS.length - 1];
     const firstPartOfLastTip = lastTip.substring(0, 30); // Check first 30 chars
     expect(lastFrame()).toContain(firstPartOfLastTip);

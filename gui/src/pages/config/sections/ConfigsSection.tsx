@@ -79,7 +79,7 @@ export function ConfigsSection() {
                                 error.fatal
                                   ? "bg-error/10 text-error"
                                   : "bg-yellow-500/10 text-yellow-500"
-                              } rounded border border-solid border-transparent px-2 py-1 break-all ${error.uri ? "cursor-pointer " + (error.fatal ? "hover:border-error" : "hover:border-yellow-500") : ""}`}
+                              } rounded border border-solid border-transparent px-2 py-1 break-all ${error.uri ? `cursor-pointer ${error.fatal ? "hover:border-error" : "hover:border-yellow-500"}` : ""}`}
                             >
                               {error.message.split("\n")[0]}
                             </div>

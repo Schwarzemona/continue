@@ -92,11 +92,9 @@ export function matchesArguments(
       if (!regex.test(stringValue)) {
         return false;
       }
-    } else {
+    } else if (argValue !== pattern) {
       // Exact match for non-glob patterns (preserve original behavior)
-      if (argValue !== pattern) {
-        return false;
-      }
+      return false;
     }
   }
 

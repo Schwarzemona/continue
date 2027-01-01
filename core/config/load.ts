@@ -419,21 +419,19 @@ async function intermediateToFinalConfig({
       const { provider, ...options } = embedConfig;
       if (provider === "transformers.js") {
         return new TransformersJsEmbeddingsProvider();
-      } else {
-        const cls = LLMClasses.find((c) => c.providerName === provider);
-        if (cls) {
-          const llmOptions: LLMOptions = {
-            model: options.model ?? "UNSPECIFIED",
-            ...options,
-          };
-          return new cls(llmOptions);
-        } else {
-          errors.push({
-            fatal: false,
-            message: `Embeddings provider ${provider} not found`,
-          });
-        }
       }
+      const cls = LLMClasses.find((c) => c.providerName === provider);
+      if (cls) {
+        const llmOptions: LLMOptions = {
+          model: options.model ?? "UNSPECIFIED",
+          ...options,
+        };
+        return new cls(llmOptions);
+      }
+      errors.push({
+        fatal: false,
+        message: `Embeddings provider ${provider} not found`,
+      });
     }
     if (ideInfo.ideType === "vscode") {
       return new TransformersJsEmbeddingsProvider();
@@ -458,28 +456,26 @@ async function intermediateToFinalConfig({
       const llm = models.find((model) => model.title === params?.modelTitle);
       if (llm) {
         return new LLMReranker(llm);
-      } else {
-        errors.push({
-          fatal: false,
-          message: `Unknown reranking model ${params?.modelTitle}`,
-        });
-        return null;
       }
-    } else {
-      const cls = LLMClasses.find((c) => c.providerName === name);
-      if (cls) {
-        const llmOptions: LLMOptions = {
-          model: params?.model ?? "UNSPECIFIED",
-          ...params,
-        };
-        return new cls(llmOptions);
-      } else {
-        errors.push({
-          fatal: false,
-          message: `Unknown reranking provider ${name}`,
-        });
-      }
+      errors.push({
+        fatal: false,
+        message: `Unknown reranking model ${params?.modelTitle}`,
+      });
+      return null;
     }
+    const cls = LLMClasses.find((c) => c.providerName === name);
+    if (cls) {
+      const llmOptions: LLMOptions = {
+        model: params?.model ?? "UNSPECIFIED",
+        ...params,
+      };
+      return new cls(llmOptions);
+    }
+    errors.push({
+      fatal: false,
+      message: `Unknown reranking provider ${name}`,
+    });
+
     return null;
   }
   const newReranker = getRerankingILLM(config.reranker);

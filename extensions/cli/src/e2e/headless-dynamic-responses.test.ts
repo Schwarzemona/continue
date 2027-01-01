@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs/promises";
 import * as path from "path";
 
@@ -60,9 +61,8 @@ describe("E2E: Headless Mode with Dynamic Responses", () => {
           return "It's sunny and 72°F today!";
         } else if (prompt.includes("time")) {
           return "The current time is 3:30 PM.";
-        } else {
-          return "I don't understand your question.";
         }
+        return "I don't understand your question.";
       },
     });
 

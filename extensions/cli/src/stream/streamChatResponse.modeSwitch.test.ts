@@ -98,7 +98,7 @@ describe("streamChatResponse - Mode Switch During Streaming", () => {
         create: vi.fn().mockImplementation(() => {
           // Return a mock stream that would trigger multiple iterations
           return {
-            [Symbol.asyncIterator]: async function* () {
+            async *[Symbol.asyncIterator]() {
               // First response - content only
               yield {
                 choices: [

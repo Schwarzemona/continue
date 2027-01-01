@@ -35,12 +35,10 @@ export function parseColorForHex(colorVar: string): string {
     .filter((_, i) => i < 3) // Only take the first 3 values (RGB, ignore alpha)
     .map((x) => parseInt(x, 10));
 
-  const hex =
-    "#" +
-    rgbValues
-      .map((x) => x.toString(16))
-      .map((x) => (x.length === 1 ? "0" + x : x))
-      .join("");
+  const hex = `#${rgbValues
+    .map((x) => x.toString(16))
+    .map((x) => (x.length === 1 ? `0${x}` : x))
+    .join("")}`;
 
   return hex;
 }

@@ -458,8 +458,7 @@ export class QuickEdit {
     if (isFileSelection) {
       // Replace the file search query with the selected file path
       const curValue = quickPick.value;
-      const newValue =
-        curValue.substring(0, curValue.lastIndexOf("@") + 1) + label + " ";
+      const newValue = `${curValue.substring(0, curValue.lastIndexOf("@") + 1) + label} `;
 
       quickPick.value = newValue;
       quickPick.items = [SUBMIT_ITEM];

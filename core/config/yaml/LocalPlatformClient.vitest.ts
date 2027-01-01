@@ -44,10 +44,10 @@ describe("LocalPlatformClient", () => {
   beforeEach(
     /**generate unique env key value pairs for each test */
     () => {
-      secretValue = Math.floor(Math.random() * 100) + "";
+      secretValue = `${Math.floor(Math.random() * 100)}`;
       envKeyValues = {
         TEST_CONTINUE_SECRET_KEY: secretValue,
-        TEST_WORKSPACE_SECRET_KEY: secretValue + "-workspace",
+        TEST_WORKSPACE_SECRET_KEY: `${secretValue}-workspace`,
       };
       envKeyValuesString = Object.entries(envKeyValues)
         .map(([key, value]) => `${key}=${String(value)}`)
@@ -96,10 +96,8 @@ describe("LocalPlatformClient", () => {
       );
 
       const originalIdeReadFile = testIde.readFile;
-      const randomValueForContinueDirDotEnv =
-        "continue-dir-" + Math.floor(Math.random() * 100);
-      const randomValueForWorkspaceDotEnv =
-        "dotenv-" + Math.floor(Math.random() * 100);
+      const randomValueForContinueDirDotEnv = `continue-dir-${Math.floor(Math.random() * 100)}`;
+      const randomValueForWorkspaceDotEnv = `dotenv-${Math.floor(Math.random() * 100)}`;
 
       testIde.readFile = vi.fn(async (fileUri: string) => {
         // fileUri should contain .continue/.env and not .env
@@ -131,7 +129,7 @@ describe("LocalPlatformClient", () => {
       )?.value;
       expect(continueDirSecretValue).toContain(secretValue);
       expect(continueDirSecretValue).toContain(randomValueForContinueDirDotEnv);
-      expect(dotEnvSecretValue).toContain(secretValue + "-workspace");
+      expect(dotEnvSecretValue).toContain(`${secretValue}-workspace`);
       expect(dotEnvSecretValue).toContain(randomValueForWorkspaceDotEnv);
     });
 
@@ -141,10 +139,8 @@ describe("LocalPlatformClient", () => {
         fileUri.includes(".env") ? true : originalIdeFileExists(fileUri),
       );
 
-      const randomValueForContinueDirDotEnv =
-        "random-" + Math.floor(Math.random() * 1000);
-      const randomValueForWorkspaceDotEnv =
-        "dotenv-" + Math.floor(Math.random() * 1000);
+      const randomValueForContinueDirDotEnv = `random-${Math.floor(Math.random() * 1000)}`;
+      const randomValueForWorkspaceDotEnv = `dotenv-${Math.floor(Math.random() * 1000)}`;
 
       const originalIdeReadFile = testIde.readFile;
       testIde.readFile = vi.fn(async (fileUri: string) => {

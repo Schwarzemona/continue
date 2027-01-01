@@ -231,13 +231,11 @@ export const defaultIgnoreFile = ignore().add(DEFAULT_IGNORE_FILETYPES);
 export const defaultIgnoreDir = ignore().add(DEFAULT_IGNORE_DIRS);
 
 // String representations
-export const DEFAULT_SECURITY_IGNORE =
-  DEFAULT_SECURITY_IGNORE_FILETYPES.join("\n") +
-  "\n" +
-  DEFAULT_SECURITY_IGNORE_DIRS.join("\n");
+export const DEFAULT_SECURITY_IGNORE = `${DEFAULT_SECURITY_IGNORE_FILETYPES.join(
+  "\n",
+)}\n${DEFAULT_SECURITY_IGNORE_DIRS.join("\n")}`;
 
-export const DEFAULT_IGNORE =
-  DEFAULT_IGNORE_FILETYPES.join("\n") + "\n" + DEFAULT_IGNORE_DIRS.join("\n");
+export const DEFAULT_IGNORE = `${DEFAULT_IGNORE_FILETYPES.join("\n")}\n${DEFAULT_IGNORE_DIRS.join("\n")}`;
 
 // Combined ignore instances
 export const defaultFileAndFolderSecurityIgnores = ignore()
@@ -261,7 +259,7 @@ export function isSecurityConcern(filePathOrUri: string) {
   if (path.isAbsolute(filepath)) {
     const dir = path.dirname(filepath).split(/\/|\\/).at(-1) ?? "";
     const basename = path.basename(filepath);
-    filepath = `${dir ? dir + "/" : ""}${basename}`;
+    filepath = `${dir ? `${dir}/` : ""}${basename}`;
   }
   if (!filepath) {
     return false;

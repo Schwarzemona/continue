@@ -29,9 +29,7 @@ describe("E2E Scenarios", () => {
   };
 
   const platformClient: PlatformClient = {
-    resolveFQSNs: async function (
-      fqsns: FQSN[],
-    ): Promise<(SecretResult | undefined)[]> {
+    async resolveFQSNs(fqsns: FQSN[]): Promise<(SecretResult | undefined)[]> {
       return Promise.all(
         fqsns.map((fqsn) =>
           resolveFQSN("test-user", fqsn, platformSecretStore, "test-org"),
@@ -41,7 +39,7 @@ describe("E2E Scenarios", () => {
   };
 
   const platformSecretStore: PlatformSecretStore = {
-    getSecretFromSecretLocation: async function (
+    async getSecretFromSecretLocation(
       secretLocation: SecretLocation,
     ): Promise<string | undefined> {
       switch (secretLocation.secretType) {
@@ -71,7 +69,7 @@ describe("E2E Scenarios", () => {
   };
 
   const registry: Registry = {
-    getContent: async function (id: PackageIdentifier): Promise<string> {
+    async getContent(id: PackageIdentifier): Promise<string> {
       const slug = packageIdentifierToShorthandSlug(id);
       const filePath =
         id.uriType === "slug"

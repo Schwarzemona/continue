@@ -68,7 +68,7 @@ export class PrefetchQueue {
       const location = this.dequeueUnprocessed();
       console.log("processing:");
       console.log(
-        location?.range.start.line + " to " + location?.range.end.line,
+        `${location?.range.start.line} to ${location?.range.end.line}`,
       );
 
       if (!location) break;

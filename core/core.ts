@@ -294,9 +294,8 @@ export class Core {
         )
       ) {
         return;
-      } else {
-        void this.ide.showToast("error", err.message);
       }
+      void this.ide.showToast("error", err.message);
     });
 
     on("abort", (msg) => {
@@ -1003,7 +1002,7 @@ export class Core {
         getDefsFromLspFunction: data.getDefsFromLspFunction,
         recentlyEditedRanges: data.recentlyEditedRanges,
         recentlyVisitedRanges: data.recentlyVisitedRanges,
-        workspaceDir: workspaceDir,
+        workspaceDir,
       };
 
       // queueMicrotask prevents blocking the UI thread during typing
@@ -1337,9 +1336,8 @@ export class Core {
     try {
       if (model) {
         return await model.listModels();
-      } else {
-        return undefined;
       }
+      return undefined;
     } catch (e) {
       console.debug(`Error listing models: ${getErrorMessage(e)}`);
       return undefined;

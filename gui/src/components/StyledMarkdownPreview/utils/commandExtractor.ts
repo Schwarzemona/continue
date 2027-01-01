@@ -42,10 +42,10 @@ export function extractCommand(cmd: string): string {
       line = line.replace(/(&&|\||\\)\s*$/, "").trim();
       // Join with the next line
       i++;
-      line += " " + lines[i];
+      line += ` ${lines[i]}`;
     }
 
-    result += line + " ";
+    result += `${line} `;
   }
 
   return result.trim().replace(/\s+/g, " ");

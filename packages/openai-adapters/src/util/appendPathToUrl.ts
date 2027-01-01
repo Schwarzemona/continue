@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export function appendPathToUrlIfNotPresent(
   urlString: string,
   pathWithoutSlash: string,
@@ -6,8 +7,8 @@ export function appendPathToUrlIfNotPresent(
   if (!url.pathname.endsWith("/")) {
     url.pathname += "/";
   }
-  if (!url.pathname.endsWith(pathWithoutSlash + "/")) {
-    url.pathname += pathWithoutSlash + "/";
+  if (!url.pathname.endsWith(`${pathWithoutSlash}/`)) {
+    url.pathname += `${pathWithoutSlash}/`;
   }
   if (url.search) {
     return url.toString();

@@ -336,7 +336,7 @@ export default function useLLMLog() {
     },
   );
 
-  useEffect(function () {
+  useEffect(() => {
     // The uuid here marks the "generation" when the webview is
     // reloaded, so we don't get confused if there are inflight
     // messages from the previous generation. In particular, this

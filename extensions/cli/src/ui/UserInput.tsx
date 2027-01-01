@@ -281,7 +281,7 @@ const UserInput: React.FC<UserInputProps> = ({
     // Hide selector if we have an exact match and there's any additional content
     if (exactMatch) {
       // Check if there's anything after the command name (space + args)
-      const commandWithSlash = "/" + exactMatch.name;
+      const commandWithSlash = `/${exactMatch.name}`;
       const textAfterCommand = trimmedText.slice(commandWithSlash.length);
 
       // If there's any content after the command name (space + args), hide dropdown
@@ -395,7 +395,7 @@ const UserInput: React.FC<UserInputProps> = ({
       const afterCursor = inputText.slice(cursorPosition);
 
       // Replace the partial command with the full command
-      const newText = beforeSlash + "/" + commandName + " " + afterCursor;
+      const newText = `${beforeSlash}/${commandName} ${afterCursor}`;
       const newCursorPos = lastSlashIndex + 1 + commandName.length + 1;
 
       textBuffer.setText(newText);
@@ -434,7 +434,7 @@ const UserInput: React.FC<UserInputProps> = ({
       const afterCursor = inputText.slice(cursorPosition);
 
       // Replace the partial file reference with the full file path
-      const newText = beforeAt + "@" + filePath + " " + afterCursor;
+      const newText = `${beforeAt}@${filePath} ${afterCursor}`;
       const newCursorPos = firstAtIndex + 1 + filePath.length + 1;
 
       textBuffer.setText(newText);
@@ -487,7 +487,7 @@ const UserInput: React.FC<UserInputProps> = ({
         const commandName = filteredCommands[selectedCommandIndex].name;
         if (key.return && commandName !== "title") {
           // select and submit the command
-          const commandText = "/" + commandName;
+          const commandText = `/${commandName}`;
           inputHistory.addEntry(commandText);
 
           // queue up when responding/generating
@@ -575,7 +575,7 @@ const UserInput: React.FC<UserInputProps> = ({
         // Handle backslash continuation: remove the trailing "\" and add newline
         const beforeBackslash = trimmedBeforeCursor.slice(0, -1);
         const afterCursor = textBuffer.text.slice(cursorPosition);
-        const newText = beforeBackslash + "\n" + afterCursor;
+        const newText = `${beforeBackslash}\n${afterCursor}`;
         const newCursorPos = beforeBackslash.length + 1;
 
         textBuffer.setText(newText);
@@ -862,23 +862,21 @@ const UserInput: React.FC<UserInputProps> = ({
                   {afterCursor}
                 </Text>
               );
-            } else {
-              // Regular line - ensure empty lines still render
-              return <Text key={lineIndex}>{line || " "}</Text>;
             }
+            // Regular line - ensure empty lines still render
+            return <Text key={lineIndex}>{line || " "}</Text>;
           })}
         </Box>
       );
-    } else {
-      // Not in input mode, just display the text
-      return (
-        <Box flexDirection="column">
-          {inputText.split("\n").map((line, index) => (
-            <Text key={index}>{line || " "}</Text>
-          ))}
-        </Box>
-      );
     }
+    // Not in input mode, just display the text
+    return (
+      <Box flexDirection="column">
+        {inputText.split("\n").map((line, index) => (
+          <Text key={index}>{line || " "}</Text>
+        ))}
+      </Box>
+    );
   };
 
   // Don't render anything when disabled

@@ -500,9 +500,8 @@ export class VsCodeIdeUtils {
           0,
         ),
       );
-    } else {
-      return "unavailable";
     }
+    return "unavailable";
   }
 
   private _getRepo(forDirectory: vscode.Uri): Promise<Repository | undefined> {

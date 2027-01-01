@@ -161,7 +161,7 @@ export function htmlPageToArticleWithChunks(
           })
         : [
             {
-              title: title,
+              title,
               body: readability.textContent ?? "",
             },
           ];
@@ -169,7 +169,7 @@ export function htmlPageToArticleWithChunks(
     const article = {
       url,
       subpath,
-      title: title,
+      title,
       article_components,
     };
     return Promise.resolve({

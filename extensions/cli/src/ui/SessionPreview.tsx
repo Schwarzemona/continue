@@ -101,7 +101,7 @@ export function SessionPreview({
         const firstLine = msg.content.split("\n")[0] ?? "";
         const truncatedContent =
           firstLine.length > 120
-            ? firstLine.substring(0, 120) + "..."
+            ? `${firstLine.substring(0, 120)}...`
             : firstLine;
 
         return (

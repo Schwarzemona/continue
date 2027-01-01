@@ -131,7 +131,7 @@ describe("streamNormalInput automatic compaction", () => {
     await store.dispatch(streamNormalInput({}) as any);
 
     const expectedCutoff = selectCompactionCutoffIndex({
-      history: history,
+      history,
       contextLength: modelWithContextLength.contextLength!,
     });
 
@@ -242,7 +242,7 @@ describe("streamNormalInput automatic compaction", () => {
     await store.dispatch(streamNormalInput({}) as any);
 
     const expectedCutoff = selectCompactionCutoffIndex({
-      history: history,
+      history,
       contextLength: modelWithContextLength.contextLength!,
     });
 
@@ -335,7 +335,7 @@ describe("streamNormalInput automatic compaction", () => {
     const store = createMockStoreFor(history, modelWithContextLength);
     const messenger = store.mockIdeMessenger;
     const expectedCutoff = selectCompactionCutoffIndex({
-      history: history,
+      history,
       contextLength: modelWithContextLength.contextLength!,
     });
 

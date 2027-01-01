@@ -243,7 +243,7 @@ function ModelCard(props: ModelCardProps) {
                           (i === 0 &&
                             typeof selectedProvider === "undefined") ||
                           selectedProvider === option
-                            ? greenButtonColor + "aa"
+                            ? `${greenButtonColor}aa`
                             : undefined,
                       }}
                       onClick={() => {

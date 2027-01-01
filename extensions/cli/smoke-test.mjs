@@ -87,9 +87,8 @@ function getCLICommand(args = "") {
   const isWindows = process.platform === "win32";
   if (isWindows) {
     return `node dist/cn.js ${args}`;
-  } else {
-    return `./dist/cn.js ${args}`;
   }
+  return `./dist/cn.js ${args}`;
 }
 
 // Test 3: Version command works
@@ -289,7 +288,7 @@ runAsyncTest("Tokenizer worker pool encodes text", async () => {
 
 // Summary
 await Promise.all(pendingAsyncTests);
-console.log("\n" + "=".repeat(50));
+console.log(`\n${"=".repeat(50)}`);
 if (testsFailed === 0) {
   console.log(
     `${colors.green}✅ All ${testsPassed} tests passed!${colors.reset}`,

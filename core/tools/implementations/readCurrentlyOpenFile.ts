@@ -31,13 +31,12 @@ export const readCurrentlyOpenFileImpl: ToolImpl = async (_, extras) => {
         },
       },
     ];
-  } else {
-    return [
-      {
-        name: `開いているファイルなし`,
-        description: "",
-        content: "現在開いているファイルはありません。",
-      },
-    ];
   }
+  return [
+    {
+      name: `開いているファイルなし`,
+      description: "",
+      content: "現在開いているファイルはありません。",
+    },
+  ];
 };

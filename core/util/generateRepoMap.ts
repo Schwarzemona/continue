@@ -176,7 +176,7 @@ class RepoMapGenerator {
   private indentMultilineString(str: string) {
     return str
       .split("\n")
-      .map((line: string) => "\t" + line)
+      .map((line: string) => `\t${line}`)
       .join("\n");
   }
 }

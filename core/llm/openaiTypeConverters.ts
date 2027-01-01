@@ -182,37 +182,36 @@ export function toChatMessage(
     appendReasoningFieldsIfSupported(msg, options, prevMessage, providerFlags);
 
     return msg;
-  } else {
-    if (typeof message.content === "string") {
-      return {
-        role: "user",
-        content: message.content ?? " ", // LM Studio (and other providers) don't accept empty content
-      };
-    }
-
-    // If no multi-media is in the message, just send as text
-    // for compatibility with OpenAI-"compatible" servers
-    // that don't support multi-media format
+  }
+  if (typeof message.content === "string") {
     return {
       role: "user",
-      content: message.content.some((item) => item.type !== "text")
-        ? message.content.map((part) => {
-            if (part.type === "imageUrl") {
-              return {
-                type: "image_url" as const,
-                image_url: {
-                  url: part.imageUrl.url,
-                  detail: "auto" as const,
-                },
-              };
-            }
-            return part;
-          })
-        : message.content
-            .map((item) => (item as TextMessagePart).text)
-            .join("") || " ",
+      content: message.content ?? " ", // LM Studio (and other providers) don't accept empty content
     };
   }
+
+  // If no multi-media is in the message, just send as text
+  // for compatibility with OpenAI-"compatible" servers
+  // that don't support multi-media format
+  return {
+    role: "user",
+    content: message.content.some((item) => item.type !== "text")
+      ? message.content.map((part) => {
+          if (part.type === "imageUrl") {
+            return {
+              type: "image_url" as const,
+              image_url: {
+                url: part.imageUrl.url,
+                detail: "auto" as const,
+              },
+            };
+          }
+          return part;
+        })
+      : message.content
+          .map((item) => (item as TextMessagePart).text)
+          .join("") || " ",
+  };
 }
 
 export function toChatBody(

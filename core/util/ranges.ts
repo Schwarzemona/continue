@@ -88,9 +88,8 @@ export function maxPosition(a: Position, b: Position): Position {
     return a;
   } else if (a.line < b.line) {
     return b;
-  } else {
-    return a.character > b.character ? a : b;
   }
+  return a.character > b.character ? a : b;
 }
 
 export function minPosition(a: Position, b: Position): Position {
@@ -98,7 +97,6 @@ export function minPosition(a: Position, b: Position): Position {
     return a;
   } else if (a.line > b.line) {
     return b;
-  } else {
-    return a.character < b.character ? a : b;
   }
+  return a.character < b.character ? a : b;
 }

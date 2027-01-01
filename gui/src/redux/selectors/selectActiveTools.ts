@@ -15,22 +15,21 @@ export const selectActiveTools = createSelector(
   (mode, tools, policies, groupPolicies): Tool[] => {
     if (mode === "chat") {
       return [];
-    } else {
-      const enabledTools = tools.filter((tool) => {
-        const toolPolicy =
-          policies[tool.function.name] ??
-          tool.defaultToolPolicy ??
-          DEFAULT_TOOL_SETTING;
-        return (
-          toolPolicy !== "disabled" && groupPolicies[tool.group] !== "exclude"
-        );
-      });
-      if (mode === "plan") {
-        return enabledTools.filter(
-          (t) => t.group !== BUILT_IN_GROUP_NAME || t.readonly,
-        );
-      }
-      return enabledTools;
     }
+    const enabledTools = tools.filter((tool) => {
+      const toolPolicy =
+        policies[tool.function.name] ??
+        tool.defaultToolPolicy ??
+        DEFAULT_TOOL_SETTING;
+      return (
+        toolPolicy !== "disabled" && groupPolicies[tool.group] !== "exclude"
+      );
+    });
+    if (mode === "plan") {
+      return enabledTools.filter(
+        (t) => t.group !== BUILT_IN_GROUP_NAME || t.readonly,
+      );
+    }
+    return enabledTools;
   },
 );

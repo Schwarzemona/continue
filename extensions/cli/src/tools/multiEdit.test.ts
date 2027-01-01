@@ -116,7 +116,7 @@ describe("multiEditTool CLI specific", () => {
       const args = {
         filepath: testFilePath,
         newContent,
-        originalContent: originalContent,
+        originalContent,
         editCount: 1,
       };
 
@@ -136,7 +136,7 @@ describe("multiEditTool CLI specific", () => {
       const args = {
         filepath: testFilePath,
         newContent: "New content",
-        originalContent: originalContent,
+        originalContent,
         editCount: 3,
       };
 
@@ -155,7 +155,7 @@ describe("multiEditTool CLI specific", () => {
       const args = {
         filepath: testFilePath,
         newContent: "new content",
-        originalContent: originalContent,
+        originalContent,
         editCount: 1,
       };
 

@@ -104,18 +104,16 @@ function renderWordLevelContent(
         // Unchanged text - no special styling
         segments.push(change.value);
       }
-    } else {
-      if (change.added) {
-        // Highlight added words with darker green
-        segments.push(
-          <Text key={index} backgroundColor={COLORS.ADDITION_HIGHLIGHT}>
-            {change.value}
-          </Text>,
-        );
-      } else if (!change.removed) {
-        // Unchanged text - no special styling
-        segments.push(change.value);
-      }
+    } else if (change.added) {
+      // Highlight added words with darker green
+      segments.push(
+        <Text key={index} backgroundColor={COLORS.ADDITION_HIGHLIGHT}>
+          {change.value}
+        </Text>,
+      );
+    } else if (!change.removed) {
+      // Unchanged text - no special styling
+      segments.push(change.value);
     }
   });
 
@@ -258,20 +256,19 @@ export const ColoredDiff: React.FC<{ diffContent: string }> = ({
               </Text>
             </Box>
           );
-        } else {
-          // Word-level diff group
-          const delLines = group.lines.filter((l) => l.type === "del");
-          const addLines = group.lines.filter((l) => l.type === "add");
-
-          return (
-            <WordLevelDiffGroup
-              key={`group-${groupIndex}`}
-              groupIndex={groupIndex}
-              delLines={delLines}
-              addLines={addLines}
-            />
-          );
         }
+        // Word-level diff group
+        const delLines = group.lines.filter((l) => l.type === "del");
+        const addLines = group.lines.filter((l) => l.type === "add");
+
+        return (
+          <WordLevelDiffGroup
+            key={`group-${groupIndex}`}
+            groupIndex={groupIndex}
+            delLines={delLines}
+            addLines={addLines}
+          />
+        );
       })}
       {isTruncated && (
         <Text color="dim" dimColor>

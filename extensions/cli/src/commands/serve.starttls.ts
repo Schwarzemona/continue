@@ -352,13 +352,12 @@ export function attachStartTlsUpgrade(
     if (!isTlsUpgradeRequest(req)) {
       reject("not-tls-upgrade");
       connection.write(
-        "HTTP/1.1 426 Upgrade Required\r\n" +
-          "content-type: application/json\r\n" +
-          "content-length: " +
-          String(Buffer.byteLength(createUpgradeRequiredBody(), "utf8")) +
-          "\r\n" +
-          "connection: close\r\n\r\n" +
-          createUpgradeRequiredBody(),
+        `HTTP/1.1 426 Upgrade Required\r\n` +
+          `content-type: application/json\r\n` +
+          `content-length: ${String(
+            Buffer.byteLength(createUpgradeRequiredBody(), "utf8"),
+          )}\r\n` +
+          `connection: close\r\n\r\n${createUpgradeRequiredBody()}`,
       );
       connection.end();
       return;

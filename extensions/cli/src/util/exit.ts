@@ -152,7 +152,7 @@ function displaySessionUsage(): void {
       return; // No usage to display
     }
 
-    logger.info("\n" + "=".repeat(60));
+    logger.info(`\n${"=".repeat(60)}`);
     logger.info("Session Usage Summary");
     logger.info("=".repeat(60));
     logger.info(`Total Cost: $${usage.totalCost.toFixed(6)}`);
@@ -177,7 +177,7 @@ function displaySessionUsage(): void {
 
     const totalTokens = usage.promptTokens + usage.completionTokens;
     logger.info(`  Total Tokens:      ${totalTokens.toLocaleString()}`);
-    logger.info("=".repeat(60) + "\n");
+    logger.info(`${"=".repeat(60)}\n`);
   } catch (err) {
     logger.debug("Failed to display session usage (non-critical)", err as any);
   }

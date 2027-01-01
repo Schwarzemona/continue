@@ -148,16 +148,15 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
           agentFileState,
           mcpState,
         );
-      } else {
-        // Even if no overrides, we need to initialize with defaults
-        return toolPermissionService.initialize(
-          {
-            isHeadless: initOptions.headless,
-          },
-          agentFileState,
-          mcpState,
-        );
       }
+      // Even if no overrides, we need to initialize with defaults
+      return toolPermissionService.initialize(
+        {
+          isHeadless: initOptions.headless,
+        },
+        agentFileState,
+        mcpState,
+      );
     },
     [SERVICE_NAMES.AGENT_FILE, SERVICE_NAMES.MCP],
   );

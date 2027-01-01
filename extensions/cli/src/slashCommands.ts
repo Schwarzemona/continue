@@ -251,14 +251,11 @@ function handleReasoning(args: string[]): SlashCommandResult {
   if (!CLI_REASONING_EFFORTS.includes(arg as CliReasoningEffort)) {
     return {
       exit: false,
-      output:
-        chalk.red(
-          `${t("Unknown reasoning effort:", "不明な推論強度:")} ${arg}`,
-        ) +
-        "\n" +
-        chalk.white(t("Available options:", "利用可能な選択肢:")) +
-        "\n" +
-        renderList(),
+      output: `${chalk.red(
+        `${t("Unknown reasoning effort:", "不明な推論強度:")} ${arg}`,
+      )}\n${chalk.white(
+        t("Available options:", "利用可能な選択肢:"),
+      )}\n${renderList()}`,
     };
   }
 
@@ -379,10 +376,9 @@ function handleImport(args: string[]): SlashCommandResult {
       return {
         exit: false,
         output: chalk.green(
-          `${t("Session imported with new ID:", "新しいIDでセッションをインポートしました:")} ${session.sessionId}\n` +
-            chalk.gray(
-              `(${t("original ID", "元のID")}: ${originalId} ${t("already existed", "は既に存在していました")})`,
-            ),
+          `${t("Session imported with new ID:", "新しいIDでセッションをインポートしました:")} ${session.sessionId}\n${chalk.gray(
+            `(${t("original ID", "元のID")}: ${originalId} ${t("already existed", "は既に存在していました")})`,
+          )}`,
         ),
       };
     }
@@ -544,7 +540,7 @@ export async function handleSlashCommands(
   });
   if (invokableRule) {
     const ruleObj = invokableRule as any;
-    const newInput = ruleObj.rule + " " + args.join(" ");
+    const newInput = `${ruleObj.rule} ${args.join(" ")}`;
     return { newInput };
   }
 

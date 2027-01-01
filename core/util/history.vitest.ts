@@ -13,7 +13,7 @@ const testSession: Session = {
   history: [],
   title: `${sessionId} title`,
   workspaceDirectory: "workspaceDir",
-  sessionId: sessionId,
+  sessionId,
 };
 
 describe("No sessions have been created", () => {
@@ -176,7 +176,7 @@ describe("Many sessions created", () => {
     const limit = 10;
     const offset = 10;
 
-    const sessions = historyManager.list({ offset: offset, limit: limit });
+    const sessions = historyManager.list({ offset, limit });
     // Sessions are now reversed, so newest (99) comes first
     const sessionIds = Array.from({ length: limit }, (_, i) =>
       (99 - offset - i).toString(),
@@ -189,7 +189,7 @@ describe("Many sessions created", () => {
   test("List 25 sessions, with no offset", () => {
     const limit = 25;
 
-    const sessions = historyManager.list({ limit: limit });
+    const sessions = historyManager.list({ limit });
     // Sessions are now reversed, so newest (99) comes first
     const sessionIds = Array.from({ length: limit }, (_, i) =>
       (99 - i).toString(),
@@ -203,7 +203,7 @@ describe("Many sessions created", () => {
   test("List sessions offset by 75", () => {
     const offset = 75;
 
-    const sessions = historyManager.list({ offset: offset });
+    const sessions = historyManager.list({ offset });
     const sessionIds = Array.from(
       { length: sessions.length - offset },
       (_, i) => (i + offset).toString(),

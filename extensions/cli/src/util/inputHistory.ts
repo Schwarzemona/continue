@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 import path from "path";
 
@@ -91,12 +92,11 @@ export class InputHistory {
     if (this.currentIndex > 0) {
       this.currentIndex--;
       return this.history[this.currentIndex]?.text || null;
-    } else {
-      // Return to original input
-      const originalInput = this.originalInput;
-      this.resetNavigation();
-      return originalInput;
     }
+    // Return to original input
+    const originalInput = this.originalInput;
+    this.resetNavigation();
+    return originalInput;
   }
 
   resetNavigation(): void {

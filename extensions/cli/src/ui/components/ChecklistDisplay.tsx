@@ -67,10 +67,9 @@ export const ChecklistDisplay: React.FC<ChecklistDisplayProps> = ({
               <Text color="white">{line}</Text>
             </Box>
           );
-        } else {
-          // Empty lines
-          return <Box key={index} height={1} />;
         }
+        // Empty lines
+        return <Box key={index} height={1} />;
       })}
     </Box>
   );

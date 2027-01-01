@@ -174,8 +174,9 @@ function applyPatches(results: ReviewResult[]): void {
   }
 
   console.log(
-    `\nApplied ${applied}/${patchResults.length} patches.` +
-      (failed > 0 ? ` ${failed} had conflicts (see above).` : ""),
+    `\nApplied ${applied}/${patchResults.length} patches.${
+      failed > 0 ? ` ${failed} had conflicts (see above).` : ""
+    }`,
   );
 }
 
@@ -246,7 +247,7 @@ function outputResultsAndExit(
     );
   }
 
-  console.log("\n" + report);
+  console.log(`\n${report}`);
 
   if (options.fix) {
     console.log(chalk.dim("\nApplying fixes..."));

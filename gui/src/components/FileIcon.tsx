@@ -15,9 +15,8 @@ export default function FileIcon({ filename, height, width }: FileIconProps) {
       const path = filename.split(" ");
       path.pop();
       return path.join(" ");
-    } else {
-      return filename;
     }
+    return filename;
   }, [filename]);
 
   const getIcon = themeIcons({
@@ -45,8 +44,8 @@ export default function FileIcon({ filename, height, width }: FileIconProps) {
       // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- sanitized SVG (DOMPurify)
       dangerouslySetInnerHTML={{ __html: sanitizedSVG }}
       style={{
-        width: width,
-        height: height,
+        width,
+        height,
         fill: color,
         flexShrink: 0,
         display: "flex",

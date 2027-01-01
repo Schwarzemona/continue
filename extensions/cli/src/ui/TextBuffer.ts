@@ -95,22 +95,21 @@ export class TextBuffer {
       }
 
       return pos;
-    } else {
-      // Find end of current word or next word
-      let pos = position;
-
-      // Skip whitespace
-      while (pos < this._text.length && /\s/.test(this._text[pos])) {
-        pos++;
-      }
-
-      // Find word boundary
-      while (pos < this._text.length && !/\s/.test(this._text[pos])) {
-        pos++;
-      }
-
-      return pos;
     }
+    // Find end of current word or next word
+    let pos = position;
+
+    // Skip whitespace
+    while (pos < this._text.length && /\s/.test(this._text[pos])) {
+      pos++;
+    }
+
+    // Find word boundary
+    while (pos < this._text.length && !/\s/.test(this._text[pos])) {
+      pos++;
+    }
+
+    return pos;
   }
 
   moveWordLeft(): void {
@@ -295,9 +294,8 @@ export class TextBuffer {
 
     if (lineCount === 1) {
       return `[Paste #${this._pasteCounter}]`;
-    } else {
-      return `[Paste #${this._pasteCounter}, ${lineCount} lines]`;
     }
+    return `[Paste #${this._pasteCounter}, ${lineCount} lines]`;
   }
 
   // Handles bracketed paste: \e[200~ (start) and \e[201~ (end) sequences

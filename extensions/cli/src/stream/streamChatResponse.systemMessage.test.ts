@@ -88,7 +88,7 @@ describe("streamChatResponse system message validation", () => {
 
     // Mock the streaming response to avoid actual API call
     const mockStream = {
-      [Symbol.asyncIterator]: async function* () {
+      async *[Symbol.asyncIterator]() {
         yield {
           choices: [{ delta: { content: "test" } }],
         };
@@ -138,7 +138,7 @@ describe("streamChatResponse system message validation", () => {
 
     // Mock the streaming response to avoid actual API call
     const mockStream = {
-      [Symbol.asyncIterator]: async function* () {
+      async *[Symbol.asyncIterator]() {
         yield {
           choices: [{ delta: { content: "test" } }],
         };
@@ -218,7 +218,7 @@ describe("streamChatResponse system message validation", () => {
     ];
 
     const mockStream = {
-      [Symbol.asyncIterator]: async function* () {
+      async *[Symbol.asyncIterator]() {
         yield { choices: [{ delta: { content: "ok" } }] };
       },
     };

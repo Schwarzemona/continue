@@ -111,34 +111,31 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
           </Box>
         </Box>
       );
-    } else {
-      // Show first MAX_TERMINAL_OUTPUT_LINES lines with ellipsis for more lines
-      const firstLines = actualOutput
-        .split("\n")
-        .slice(0, MAX_TERMINAL_OUTPUT_LINES)
-        .join("\n");
-      return (
-        <Box flexDirection="column">
-          <Box>
-            <Text color="dim">⎿ </Text>
-            <Text color="dim"> {t("Terminal output:", "ターミナル出力:")}</Text>
-          </Box>
-          <Box paddingLeft={2}>
-            <Text color={isStderr ? "red" : "white"}>
-              {firstLines.trimEnd()}
-            </Text>
-          </Box>
-          <Box paddingLeft={2}>
-            <Text color="dim">
-              {t(
-                `... +${outputLines.length - MAX_TERMINAL_OUTPUT_LINES} lines`,
-                `... ほか ${outputLines.length - MAX_TERMINAL_OUTPUT_LINES} 行`,
-              )}
-            </Text>
-          </Box>
-        </Box>
-      );
     }
+    // Show first MAX_TERMINAL_OUTPUT_LINES lines with ellipsis for more lines
+    const firstLines = actualOutput
+      .split("\n")
+      .slice(0, MAX_TERMINAL_OUTPUT_LINES)
+      .join("\n");
+    return (
+      <Box flexDirection="column">
+        <Box>
+          <Text color="dim">⎿ </Text>
+          <Text color="dim"> {t("Terminal output:", "ターミナル出力:")}</Text>
+        </Box>
+        <Box paddingLeft={2}>
+          <Text color={isStderr ? "red" : "white"}>{firstLines.trimEnd()}</Text>
+        </Box>
+        <Box paddingLeft={2}>
+          <Text color="dim">
+            {t(
+              `... +${outputLines.length - MAX_TERMINAL_OUTPUT_LINES} lines`,
+              `... ほか ${outputLines.length - MAX_TERMINAL_OUTPUT_LINES} 行`,
+            )}
+          </Text>
+        </Box>
+      </Box>
+    );
   }
 
   // show streaming output for subagent tool output
@@ -177,31 +174,30 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
           </Box>
         </Box>
       );
-    } else {
-      const lastLines = outputLines.slice(-MAX_TASK_OUTPUT_LINES).join("\n");
-      return (
-        <Box flexDirection="column">
-          <Box>
-            <Text color="dim">⎿ </Text>
-            <Text color="dim">
-              {" "}
-              {t("Subagent output:", "サブエージェント出力:")}
-            </Text>
-          </Box>
-          <Box paddingLeft={2}>
-            <Text color="dim">
-              {t(
-                `... +${outputLines.length - MAX_TASK_OUTPUT_LINES} lines`,
-                `... ほか ${outputLines.length - MAX_TASK_OUTPUT_LINES} 行`,
-              )}
-            </Text>
-          </Box>
-          <Box paddingLeft={2}>
-            <Text>{lastLines.trimEnd()}</Text>
-          </Box>
-        </Box>
-      );
     }
+    const lastLines = outputLines.slice(-MAX_TASK_OUTPUT_LINES).join("\n");
+    return (
+      <Box flexDirection="column">
+        <Box>
+          <Text color="dim">⎿ </Text>
+          <Text color="dim">
+            {" "}
+            {t("Subagent output:", "サブエージェント出力:")}
+          </Text>
+        </Box>
+        <Box paddingLeft={2}>
+          <Text color="dim">
+            {t(
+              `... +${outputLines.length - MAX_TASK_OUTPUT_LINES} lines`,
+              `... ほか ${outputLines.length - MAX_TASK_OUTPUT_LINES} 行`,
+            )}
+          </Text>
+        </Box>
+        <Box paddingLeft={2}>
+          <Text>{lastLines.trimEnd()}</Text>
+        </Box>
+      </Box>
+    );
   }
 
   // Handle all other cases with text summary
@@ -297,9 +293,8 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
             `${displayName} output: ${lines} lines`,
             `${displayName} の出力: ${lines} 行`,
           );
-        } else {
-          return content.slice(0, 100) + (content.length > 100 ? "..." : "");
         }
+        return content.slice(0, 100) + (content.length > 100 ? "..." : "");
     }
   };
 

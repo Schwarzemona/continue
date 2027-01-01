@@ -58,9 +58,8 @@ vi.mock("core/llm/rules/getSystemMessageWithRules", async (importOriginal) => {
             return renderChatMessage(userMessage).includes(
               LAST_MESSAGE_RULE.description!,
             );
-          } else {
-            return false;
           }
+          return false;
         }
         if (rule.rule === CONTEXT_RULE.rule) {
           return contextItems.some((item) =>

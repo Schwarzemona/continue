@@ -367,13 +367,12 @@ export class VerticalDiffHandler implements vscode.Disposable {
       .map((line) => line.line)
       .join("\n");
 
-    const oldFileContent = oldContentWithoutTrailingNewline + "\n";
+    const oldFileContent = `${oldContentWithoutTrailingNewline}\n`;
 
-    const newFileContent =
-      diffLines
-        .filter((line) => line.type === "same" || line.type === "new")
-        .map((line) => line.line)
-        .join("\n") + "\n";
+    const newFileContent = `${diffLines
+      .filter((line) => line.type === "same" || line.type === "new")
+      .map((line) => line.line)
+      .join("\n")}\n`;
 
     const myersDiffs = myersDiff(oldFileContent, newFileContent);
 

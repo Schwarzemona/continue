@@ -78,7 +78,7 @@ export function processEditorContent(editorState: JSONContent) {
         if (text) {
           // Merge with previous text part if possible
           if (parts[parts.length - 1]?.type === "text") {
-            (parts[parts.length - 1] as TextMessagePart).text += "\n" + text;
+            (parts[parts.length - 1] as TextMessagePart).text += `\n${text}`;
           } else {
             parts.push({ type: "text", text });
           }
@@ -107,7 +107,7 @@ export function processEditorContent(editorState: JSONContent) {
         const codeText = `\n\`\`\`${extension} ${relativePathOrBasename} (${rif.range.start.line + 1}-${rif.range.end.line + 1})\n${contextItem.content}\n\`\`\`\n`;
 
         if (parts[parts.length - 1]?.type === "text") {
-          (parts[parts.length - 1] as TextMessagePart).text += "\n" + codeText;
+          (parts[parts.length - 1] as TextMessagePart).text += `\n${codeText}`;
         } else {
           parts.push({ type: "text", text: codeText });
         }

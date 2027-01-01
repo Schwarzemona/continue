@@ -507,7 +507,7 @@ function buildChunk(
       ? [
           {
             index: 0,
-            delta: delta,
+            delta,
             finish_reason: finishReason,
             logprobs: null,
           },

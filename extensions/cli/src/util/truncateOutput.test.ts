@@ -120,7 +120,7 @@ describe("truncateOutputFromStart", () => {
 
     it("should truncate at line boundary when possible", () => {
       // Create lines that exceed character limit
-      const line = "x".repeat(100) + "\n";
+      const line = `${"x".repeat(100)}\n`;
       const input = line.repeat(600); // 60600 characters, 600 lines
       const result = truncateOutputFromStart(input, defaultLimits);
 
@@ -176,7 +176,7 @@ describe("truncateOutputFromStart", () => {
     it("should not snap to line boundary if newline is too far into the text", () => {
       // Create a massive line followed by a newline far from the truncation point
       const leadingChars = DEFAULT_MAX_CHARS + 5000;
-      const input = "a".repeat(leadingChars) + "\n" + "b".repeat(10);
+      const input = `${"a".repeat(leadingChars)}\n${"b".repeat(10)}`;
       const result = truncateOutputFromStart(input, defaultLimits);
 
       expect(result.wasTruncated).toBe(true);
@@ -190,8 +190,7 @@ describe("truncateOutputFromStart", () => {
     it("should snap to line boundary if newline is within snap threshold", () => {
       // Create text where truncation point lands within snap threshold of a newline
       const charsBeforeNewline = DEFAULT_MAX_CHARS / 5; // Well under max
-      const input =
-        "a".repeat(charsBeforeNewline) + "\n" + "b".repeat(DEFAULT_MAX_CHARS);
+      const input = `${"a".repeat(charsBeforeNewline)}\n${"b".repeat(DEFAULT_MAX_CHARS)}`;
       const result = truncateOutputFromStart(input, defaultLimits);
 
       expect(result.wasTruncated).toBe(true);

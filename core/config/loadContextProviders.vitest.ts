@@ -314,7 +314,7 @@ describe("loadConfigContextProviders with valid config", () => {
 
 describe("loadConfigContextProviders edge cases", () => {
   it("rethrows constructor errors", () => {
-    const Failing = vi.fn().mockImplementation(function () {
+    const Failing = vi.fn().mockImplementation(() => {
       throw new Error("Provider construction failed");
     }) as any;
 

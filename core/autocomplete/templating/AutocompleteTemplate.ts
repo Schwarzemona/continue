@@ -440,9 +440,9 @@ function hypothenuse(a, b) {
 
 <COMPLETION>a ** 2 + </COMPLETION>`;
 
-    const fullPrompt =
-      SYSTEM_MSG +
-      `\n\n<QUERY>\n${prefix}{{FILL_HERE}}${suffix}\n</QUERY>\nTASK: Fill the {{FILL_HERE}} hole. Answer only with the CORRECT completion, and NOTHING ELSE. Do it now.\n<COMPLETION>`;
+    const fullPrompt = `${
+      SYSTEM_MSG
+    }\n\n<QUERY>\n${prefix}{{FILL_HERE}}${suffix}\n</QUERY>\nTASK: Fill the {{FILL_HERE}} hole. Answer only with the CORRECT completion, and NOTHING ELSE. Do it now.\n<COMPLETION>`;
     return fullPrompt;
   },
   completionOptions: {

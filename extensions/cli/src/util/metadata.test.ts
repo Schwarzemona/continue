@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatHistoryItem } from "core/index.js";
 import { describe, expect, it } from "vitest";
 
@@ -239,7 +240,7 @@ index abc123..def456 100644
       const summary = extractSummary(history);
 
       expect(summary?.length).toBe(500);
-      expect(summary).toBe("a".repeat(497) + "...");
+      expect(summary).toBe(`${"a".repeat(497)}...`);
     });
 
     it("should respect custom maxLength parameter", () => {
@@ -249,7 +250,7 @@ index abc123..def456 100644
       const summary = extractSummary(history, 100);
 
       expect(summary?.length).toBe(100);
-      expect(summary).toBe("b".repeat(97) + "...");
+      expect(summary).toBe(`${"b".repeat(97)}...`);
     });
 
     it("should not truncate messages under the limit", () => {
@@ -374,7 +375,7 @@ index abc123..def456 100644
 
       const summary = extractSummary(history, 500);
 
-      expect(summary).toBe("y".repeat(497) + "...");
+      expect(summary).toBe(`${"y".repeat(497)}...`);
       expect(summary?.length).toBe(500);
     });
   });

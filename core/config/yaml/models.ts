@@ -218,7 +218,6 @@ export async function llmsFromModelConfig({
       config,
     });
     return models;
-  } else {
-    return [baseLlm];
   }
+  return [baseLlm];
 }

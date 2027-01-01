@@ -198,9 +198,9 @@ async function rerankJump(ctx: {
       chunks.push({
         content: chunkContent,
         startLine: i,
-        endLine: endLine,
+        endLine,
         digest: `chunk-${i}-${endLine}`,
-        filepath: filepath,
+        filepath,
         index: i,
       });
     }
@@ -377,7 +377,7 @@ async function staticRerankJump(ctx: {
           startLine: symbol.range.start.line,
           endLine: symbol.range.end.line,
           digest: `symbol-${symbol.name}-${symbol.range.start.line}`,
-          filepath: filepath,
+          filepath,
           index: symbol.range.start.line,
         }));
 

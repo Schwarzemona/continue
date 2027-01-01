@@ -177,7 +177,7 @@ export function postprocessCompletion({
     !prefix.endsWith("\n") &&
     (suffix.startsWith("\n") || suffix.trim().length === 0)
   ) {
-    completion = "\n" + completion;
+    completion = `\n${completion}`;
   }
 
   if (

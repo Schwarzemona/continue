@@ -54,7 +54,7 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
 
         toolDefinition += `TOOL_ARG: ${key} (${argType}, ${requiredText})\n`;
         if (argDescription) {
-          toolDefinition += argDescription + "\n";
+          toolDefinition += `${argDescription}\n`;
         }
         toolDefinition += `END_ARG\n`;
       }

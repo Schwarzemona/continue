@@ -18,10 +18,9 @@ function getPreferredShell(): string {
     return getWindowsShellLabel();
   } else if (platform === "darwin") {
     return process.env.SHELL || "/bin/zsh";
-  } else {
-    // Linux and other Unix-like systems
-    return process.env.SHELL || "/bin/bash";
   }
+  // Linux and other Unix-like systems
+  return process.env.SHELL || "/bin/bash";
 }
 
 const PLATFORM_INFO = `${getPreferredShell()}での実行結果を返します。環境は${os.platform()}の${os.arch()}です。`;

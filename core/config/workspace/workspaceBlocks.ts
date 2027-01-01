@@ -105,9 +105,8 @@ export function getFileContent(blockType: BlockType): string {
         invokable: true,
       },
     );
-  } else {
-    return YAML.stringify(getContentsForNewBlock(blockType));
   }
+  return YAML.stringify(getContentsForNewBlock(blockType));
 }
 
 export async function findAvailableFilename(

@@ -9,7 +9,7 @@ interface ResultProps {
 }
 
 // 外側の const 束縛を shadow しないため、Inner と命名する。
-const Result = memo(function ResultInner({ result, prevResult }: ResultProps) {
+const Result = memo(({ result, prevResult }: ResultProps) => {
   switch (result.kind) {
     case "chunk":
       return <span>{result.chunk}</span>;

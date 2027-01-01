@@ -65,10 +65,9 @@ export async function handleImageFile(
         };
       };
     });
-  } else {
-    ideMessenger.post("showToast", [
-      "error",
-      "画像はJPGまたはPNG形式で、ファイルサイズは10MBまでです。",
-    ]);
   }
+  ideMessenger.post("showToast", [
+    "error",
+    "画像はJPGまたはPNG形式で、ファイルサイズは10MBまでです。",
+  ]);
 }

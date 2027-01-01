@@ -727,7 +727,7 @@ export class NextEditWindowManager {
           imageType: "svg",
           fontSize: this.fontSize,
           fontFamily: this.fontFamily,
-          dimensions: dimensions,
+          dimensions,
           lineHeight: SVG_CONFIG.lineHeight,
         },
         currLineOffsetFromTop,

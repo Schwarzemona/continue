@@ -441,7 +441,7 @@ describe("BaseService", () => {
       );
 
       Object.defineProperty(service, "setState", {
-        value: function () {
+        value() {
           throw new Error("setState failed");
         },
       });

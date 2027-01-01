@@ -79,24 +79,23 @@ class GitCommitContextProvider extends BaseContextProvider {
             content,
           },
         ];
-      } else {
-        const content = await runGitCommand(
-          [
-            "--no-pager",
-            "show",
-            '--pretty=format:"%H,%h,%an,%ae,%ad,%P,%s,%b"',
-            query,
-          ],
-          topLevelDir,
-        );
-        return [
-          {
-            name: query,
-            description: `commit ${query}`,
-            content,
-          },
-        ];
       }
+      const content = await runGitCommand(
+        [
+          "--no-pager",
+          "show",
+          '--pretty=format:"%H,%h,%an,%ae,%ad,%P,%s,%b"',
+          query,
+        ],
+        topLevelDir,
+      );
+      return [
+        {
+          name: query,
+          description: `commit ${query}`,
+          content,
+        },
+      ];
     } catch (_err) {
       return [];
     }

@@ -202,16 +202,14 @@ class DFSWalker {
           relativeUriPath: `${cur.walkableEntry.relativeUriPath}${cur.walkableEntry.relativeUriPath ? "/" : ""}${entry[0]}`,
           uri: joinPathsToUri(cur.walkableEntry.uri, entry[0]),
           type: entry[1],
-          entry: entry,
+          entry,
         };
 
         let relPath = walkableEntry.relativeUriPath;
         if (this.entryIsDirectory(entry)) {
           relPath = `${relPath}/`;
-        } else {
-          if (this.options.include === "dirs") {
-            continue;
-          }
+        } else if (this.options.include === "dirs") {
+          continue;
         }
         let shouldIgnore = false;
         for (const ig of ignoreContexts) {

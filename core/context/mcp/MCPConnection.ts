@@ -412,7 +412,7 @@ class MCPConnection {
                 );
               }
             } else {
-              errorMessage += "エラー: " + error.message;
+              errorMessage += `エラー: ${error.message}`;
             }
           }
 

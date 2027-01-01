@@ -507,9 +507,9 @@ export class EditAggregator {
     }
 
     const diff = createDiff({
-      beforeContent: beforeContent,
-      afterContent: afterContent,
-      filePath: filePath,
+      beforeContent,
+      afterContent,
+      filePath,
       diffType: DiffFormatType.Unified,
       contextLines: 3,
     }); // Used for checks, not for final output

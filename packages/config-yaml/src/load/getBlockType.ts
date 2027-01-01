@@ -26,7 +26,6 @@ export function getBlockType(block: ConfigYaml): BlockType | undefined {
     return "rules";
   } else if (block.prompts?.length) {
     return "prompts";
-  } else {
-    return undefined;
   }
+  return undefined;
 }

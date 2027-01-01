@@ -41,12 +41,11 @@ function formatTimestamp(date: Date): string {
     return japanese
       ? format(date, "M月d日", locale)
       : format(date, "MMM d", locale);
-  } else {
-    // e.g., "Jan 15, 2023" / "2023年1月15日"
-    return japanese
-      ? format(date, "yyyy年M月d日", locale)
-      : format(date, "MMM d, yyyy", locale);
   }
+  // e.g., "Jan 15, 2023" / "2023年1月15日"
+  return japanese
+    ? format(date, "yyyy年M月d日", locale)
+    : format(date, "MMM d, yyyy", locale);
 }
 
 function formatMessage(message: string | undefined): string {

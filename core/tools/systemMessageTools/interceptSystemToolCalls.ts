@@ -42,76 +42,75 @@ export async function* interceptSystemToolCalls(
       }
 
       return result.value;
-    } else {
-      // result.value は ChatMessage[] の同期配列
-      for (const message of result.value) {
-        if (abortController.signal.aborted) {
-          break;
-        }
-        // Skip non-assistant messages or messages with native tool calls
-        if (message.role !== "assistant" || message.toolCalls) {
-          yield [message];
-          continue;
-        }
+    }
+    // result.value は ChatMessage[] の同期配列
+    for (const message of result.value) {
+      if (abortController.signal.aborted) {
+        break;
+      }
+      // Skip non-assistant messages or messages with native tool calls
+      if (message.role !== "assistant" || message.toolCalls) {
+        yield [message];
+        continue;
+      }
 
-        const parts = normalizeToMessageParts(message);
+      const parts = normalizeToMessageParts(message);
 
-        // Image output cannot be combined with tools
-        if (parts.find((part) => part.type === "imageUrl")) {
-          yield [message];
-          continue;
-        }
+      // Image output cannot be combined with tools
+      if (parts.find((part) => part.type === "imageUrl")) {
+        yield [message];
+        continue;
+      }
 
-        const chunks = (parts as TextMessagePart[])
-          .map((part) => splitAtCodeblocksAndNewLines(part.text))
-          .flat();
+      const chunks = (parts as TextMessagePart[])
+        .map((part) => splitAtCodeblocksAndNewLines(part.text))
+        .flat();
 
-        for (const chunk of chunks) {
-          buffer += chunk;
-          if (!parseState) {
-            const { isInPartialStart, isInToolCall, modifiedBuffer } =
-              detectToolCallStart(buffer, systemToolFramework);
+      for (const chunk of chunks) {
+        buffer += chunk;
+        if (!parseState) {
+          const { isInPartialStart, isInToolCall, modifiedBuffer } =
+            detectToolCallStart(buffer, systemToolFramework);
 
-            if (isInPartialStart) {
-              continue;
-            }
-            if (isInToolCall) {
-              parseState = getInitialToolCallParseState();
-              buffer = modifiedBuffer;
-            }
+          if (isInPartialStart) {
+            continue;
           }
+          if (isInToolCall) {
+            parseState = getInitialToolCallParseState();
+            buffer = modifiedBuffer;
+          }
+        }
 
-          if (parseState && !parseState.done) {
-            const delta = systemToolFramework.handleToolCallBuffer(
-              buffer,
-              parseState,
-            );
-            if (delta) {
-              yield [
-                {
-                  ...message,
-                  content: "",
-                  toolCalls: [delta],
-                },
-              ];
-            }
-            // Completed tool calls should not terminate parsing for subsequent
-            // chunks/messages; reset state so normal content (or another tool
-            // call) can be handled.
-            if (parseState.done) {
-              parseState = undefined;
-            }
-          } else {
-            // Yield normal assistant message
+        if (parseState && !parseState.done) {
+          const delta = systemToolFramework.handleToolCallBuffer(
+            buffer,
+            parseState,
+          );
+          if (delta) {
             yield [
               {
                 ...message,
-                content: [{ type: "text", text: buffer }],
+                content: "",
+                toolCalls: [delta],
               },
             ];
           }
-          buffer = "";
+          // Completed tool calls should not terminate parsing for subsequent
+          // chunks/messages; reset state so normal content (or another tool
+          // call) can be handled.
+          if (parseState.done) {
+            parseState = undefined;
+          }
+        } else {
+          // Yield normal assistant message
+          yield [
+            {
+              ...message,
+              content: [{ type: "text", text: buffer }],
+            },
+          ];
         }
+        buffer = "";
       }
     }
   }

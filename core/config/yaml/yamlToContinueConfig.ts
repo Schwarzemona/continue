@@ -12,21 +12,20 @@ import type {
 export function convertYamlRuleToContinueRule(rule: Rule): RuleWithSource {
   if (typeof rule === "string") {
     return {
-      rule: rule,
+      rule,
       source: "rules-block",
-    };
-  } else {
-    return {
-      source: "rules-block",
-      rule: rule.rule,
-      globs: rule.globs,
-      name: rule.name,
-      description: rule.description,
-      sourceFile: rule.sourceFile,
-      alwaysApply: rule.alwaysApply,
-      invokable: rule.invokable ?? false,
     };
   }
+  return {
+    source: "rules-block",
+    rule: rule.rule,
+    globs: rule.globs,
+    name: rule.name,
+    description: rule.description,
+    sourceFile: rule.sourceFile,
+    alwaysApply: rule.alwaysApply,
+    invokable: rule.invokable ?? false,
+  };
 }
 
 export function convertYamlMcpConfigToInternalMcpOptions(
@@ -37,7 +36,7 @@ export function convertYamlMcpConfigToInternalMcpOptions(
   const shared = {
     id: name,
     name,
-    faviconUrl: faviconUrl,
+    faviconUrl,
     timeout: connectionTimeout,
     sourceFile,
   };

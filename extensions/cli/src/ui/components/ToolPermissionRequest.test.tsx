@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Note: This test file tests the formatArgs function that was used in the old ToolPermissionRequest component
 // The function has been moved to ToolPermissionSelector but these tests are still valid for testing the pure function logic
 
@@ -34,7 +35,7 @@ describe("formatArgs function", () => {
     it("should truncate long strings", () => {
       const longString = "a".repeat(100);
       const result = formatArgs({ content: longString });
-      expect(result).toBe("a".repeat(60) + "...");
+      expect(result).toBe(`${"a".repeat(60)}...`);
       expect(result.length).toBe(63); // 60 chars + "..."
     });
 
@@ -55,7 +56,7 @@ describe("formatArgs function", () => {
     it("should handle 61 character strings", () => {
       const slightlyLongString = "a".repeat(61);
       const result = formatArgs({ content: slightlyLongString });
-      expect(result).toBe("a".repeat(60) + "...");
+      expect(result).toBe(`${"a".repeat(60)}...`);
     });
 
     it("should use first key when multiple arguments", () => {

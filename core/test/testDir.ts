@@ -39,9 +39,8 @@ export function addToTestDir(pathsOrUris: (string | [string, string])[]) {
   const paths = pathsOrUris.map((val) => {
     if (Array.isArray(val)) {
       return [localPathOrUriToPath(val[0]), val[1]];
-    } else {
-      return localPathOrUriToPath(val);
     }
+    return localPathOrUriToPath(val);
   });
 
   for (const p of paths) {

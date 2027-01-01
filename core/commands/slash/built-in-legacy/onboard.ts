@@ -39,7 +39,7 @@ const MAX_EXPLORE_DEPTH = 2;
 const OnboardSlashCommand: SlashCommand = {
   name: "onboard",
   description: "Familiarize yourself with the codebase",
-  run: async function* ({ llm, ide, abortController }) {
+  async *run({ llm, ide, abortController }) {
     const [workspaceDir] = await ide.getWorkspaceDirs();
 
     const context = await gatherProjectContext(workspaceDir, ide);
@@ -107,14 +107,12 @@ async function gatherProjectContext(
       if (entry.type === (2 as FileType.Directory)) {
         context += `\nFolder: ${entry.relativePath}\n`;
         await exploreDirectory(entry.uri, currentDepth + 1);
-      } else {
-        if (entry.basename.toLowerCase() === "readme.md") {
-          const content = await ide.readFile(entry.uri);
-          context += `README for ${entry.relativePath}:\n${content}\n\n`;
-        } else if (LANGUAGE_DEP_MGMT_FILENAMES.includes(entry.basename)) {
-          const content = await ide.readFile(entry.uri);
-          context += `${entry.basename} for ${entry.relativePath}:\n${content}\n\n`;
-        }
+      } else if (entry.basename.toLowerCase() === "readme.md") {
+        const content = await ide.readFile(entry.uri);
+        context += `README for ${entry.relativePath}:\n${content}\n\n`;
+      } else if (LANGUAGE_DEP_MGMT_FILENAMES.includes(entry.basename)) {
+        const content = await ide.readFile(entry.uri);
+        context += `${entry.basename} for ${entry.relativePath}:\n${content}\n\n`;
       }
     }
   }

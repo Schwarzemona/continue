@@ -136,7 +136,7 @@ export const selectChatModelForProfile = createAsyncThunk<
       await dispatch(
         updateSelectedModelByRole({
           role: "chat",
-          modelTitle: modelTitle,
+          modelTitle,
           selectedProfile,
         }),
       );
@@ -185,7 +185,7 @@ function getChatTitleFromMessage(message: ChatMessage) {
 
   // Truncate
   if (text.length > MAX_TITLE_LENGTH) {
-    return text.slice(0, MAX_TITLE_LENGTH - 3) + "...";
+    return `${text.slice(0, MAX_TITLE_LENGTH - 3)}...`;
   }
   return text;
 }

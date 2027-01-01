@@ -84,7 +84,7 @@ export class ChromiumCrawler {
     const responseHandler: Handler<HTTPResponse> = (_event) =>
       (responseEventOccurred = true);
 
-    const responseWatcher = new Promise<void>(function (resolve, _reject) {
+    const responseWatcher = new Promise<void>((resolve, _reject) => {
       setTimeout(() => {
         if (responseEventOccurred) {
           setTimeout(() => {

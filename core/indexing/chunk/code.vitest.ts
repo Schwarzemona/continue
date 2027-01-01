@@ -35,14 +35,9 @@ describe.skip("codeChunker", () => {
     const myClass = "class MyClass:\n    def __init__(self):\n        pass";
     const myFunction = 'def my_function():\n    return "Hello, World!"';
 
-    const file =
-      Array(100).fill(extraLine).join("\n") +
-      "\n\n" +
-      myClass +
-      "\n\n" +
-      myFunction +
-      "\n\n" +
-      Array(100).fill(extraLine).join("\n");
+    const file = `${Array(100).fill(extraLine).join("\n")}\n\n${myClass}\n\n${
+      myFunction
+    }\n\n${Array(100).fill(extraLine).join("\n")}`;
 
     const chunks = await genToStrs(codeChunker("test.py", file, 200));
     expect(chunks.length).toBeGreaterThan(1);
@@ -54,13 +49,10 @@ describe.skip("codeChunker", () => {
     const methodI = (i: number) =>
       `    def method${i}():\n        return "Hello, ${i}!"`;
 
-    const file =
-      "class MyClass:\n" +
-      Array(100)
-        .fill(0)
-        .map((_, i) => methodI(i + 1))
-        .join("\n") +
-      "\n\n";
+    const file = `class MyClass:\n${Array(100)
+      .fill(0)
+      .map((_, i) => methodI(i + 1))
+      .join("\n")}\n\n`;
 
     console.log(file);
 

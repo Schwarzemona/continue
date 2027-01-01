@@ -96,10 +96,9 @@ export async function initializeChatHistory(
       logger.info(chalk.yellow("Forking from existing session..."));
       const newSession = startNewSession(sessionToFork.history);
       return newSession.history;
-    } else {
-      logger.error(chalk.red(`Session with ID "${options.fork}" not found.`));
-      await gracefulExit(1);
     }
+    logger.error(chalk.red(`Session with ID "${options.fork}" not found.`));
+    await gracefulExit(1);
   }
 
   // Load previous session if --resume flag is used
@@ -108,9 +107,8 @@ export async function initializeChatHistory(
     if (session) {
       logger.info(chalk.yellow("Resuming previous session..."));
       return session.history;
-    } else {
-      logger.info(chalk.yellow("No previous session found, starting fresh..."));
     }
+    logger.info(chalk.yellow("No previous session found, starting fresh..."));
   }
 
   return [];
@@ -136,11 +134,11 @@ async function handleManualCompaction(
 
     if (isHeadless) {
       safeStdout(
-        JSON.stringify({
+        `${JSON.stringify({
           status: "success",
           message: "Chat history compacted",
           historyLength: services.chatHistory.getHistory().length,
-        }) + "\n",
+        })}\n`,
       );
     } else {
       console.info(chalk.green("Chat history compacted successfully."));
@@ -148,7 +146,7 @@ async function handleManualCompaction(
   } catch (error) {
     const errorMsg = `Compaction error: ${formatError(error)}`;
     if (isHeadless) {
-      safeStdout(JSON.stringify({ status: "error", message: errorMsg }) + "\n");
+      safeStdout(`${JSON.stringify({ status: "error", message: errorMsg })}\n`);
     } else {
       console.error(chalk.red(errorMsg));
     }
@@ -192,7 +190,7 @@ function processAndOutputResponse(
         ? processJsonOutput(processedResponse)
         : processedResponse;
 
-    safeStdout(outputResponse + "\n");
+    safeStdout(`${outputResponse}\n`);
   }
 }
 
@@ -216,10 +214,10 @@ async function handleAutoCompaction(
         } else if (format === "json") {
           // Omit history length here; service updates occur after compaction completes
           safeStdout(
-            JSON.stringify({
+            `${JSON.stringify({
               status: "success",
               message: "Auto-compacted successfully",
-            }) + "\n",
+            })}\n`,
           );
         }
       } else if (message.includes("Warning:")) {
@@ -228,10 +226,10 @@ async function handleAutoCompaction(
           console.info(chalk.yellow("Continuing without compaction..."));
         } else if (format === "json") {
           safeStdout(
-            JSON.stringify({
+            `${JSON.stringify({
               status: "warning",
               message: "Auto-compaction failed, continuing without compaction",
-            }) + "\n",
+            })}\n`,
           );
         }
       }
@@ -551,7 +549,7 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
         status: "error",
         message: err.message || String(err),
       };
-      safeStderr(JSON.stringify(errorOutput) + "\n");
+      safeStderr(`${JSON.stringify(errorOutput)}\n`);
     } else {
       // Use headless-aware error logging for non-headless mode
       logging.error(chalk.red(`Fatal error: ${formatError(err)}`));

@@ -85,13 +85,11 @@ export class MarkdownBlockStateTracker {
           // Going into a nested codeblock
           this.markdownNestCount++;
         }
-      } else {
+      } else if (currentLine.startsWith("```")) {
         // Not inside a markdown block yet
-        if (currentLine.startsWith("```")) {
-          const header = currentLine.replaceAll("`", "");
-          if (headerIsMarkdown(header)) {
-            this.markdownNestCount = 1;
-          }
+        const header = currentLine.replaceAll("`", "");
+        if (headerIsMarkdown(header)) {
+          this.markdownNestCount = 1;
         }
       }
     }

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import chalk from "chalk";
 
 export interface ReviewResult {
@@ -85,13 +86,13 @@ function renderTextReport(
 
     if (result.status === "error") {
       const header = isTTY
-        ? chalk.red(`## ✗ ${result.name}`) + " " + chalk.dim(durationStr)
+        ? `${chalk.red(`## ✗ ${result.name}`)} ${chalk.dim(durationStr)}`
         : `## ✗ ${result.name} ${durationStr}`;
       lines.push(header);
       lines.push(`Error: ${result.error || "Unknown error"}`);
     } else {
       const header = isTTY
-        ? chalk.red(`## ✗ ${result.name}`) + " " + chalk.dim(durationStr)
+        ? `${chalk.red(`## ✗ ${result.name}`)} ${chalk.dim(durationStr)}`
         : `## ✗ ${result.name} ${durationStr}`;
       lines.push(header);
       lines.push("");

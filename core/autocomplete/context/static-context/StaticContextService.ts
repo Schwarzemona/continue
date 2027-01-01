@@ -316,7 +316,7 @@ export class StaticContextService {
       foundSoFar.set(typeName, {
         typeSpan: declText,
         sourceFile: currentFile.slice(7),
-        ast: ast,
+        ast,
       });
 
       const language = getFullLanguageName(currentFile);

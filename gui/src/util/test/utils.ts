@@ -74,9 +74,8 @@ export async function getMainEditor(): Promise<Editor> {
   const editorElement = await getElementByTestId("editor-input-main");
   if ("editor" in editorElement) {
     return editorElement.editor as Editor;
-  } else {
-    throw new Error("エディタコンテナ内にメインエディタが見つかりませんでした");
   }
+  throw new Error("エディタコンテナ内にメインエディタが見つかりませんでした");
 }
 
 export async function sendInputWithMockedResponse(

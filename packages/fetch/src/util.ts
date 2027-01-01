@@ -14,9 +14,8 @@ export function getProxyFromEnv(protocol: string): string | undefined {
       process.env.HTTP_PROXY ||
       process.env.http_proxy
     );
-  } else {
-    return process.env.HTTP_PROXY || process.env.http_proxy;
   }
+  return process.env.HTTP_PROXY || process.env.http_proxy;
 }
 
 // Note that request options proxy (per model) takes precedence over environment variables
@@ -37,9 +36,8 @@ export function getEnvNoProxyPatterns(): string[] {
       .split(",")
       .map((item) => item.trim().toLowerCase())
       .filter((i) => !!i);
-  } else {
-    return [];
   }
+  return [];
 }
 
 export function getReqOptionsNoProxyPatterns(

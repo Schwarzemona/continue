@@ -70,7 +70,7 @@ export class JiraClient {
 
     const response = await customFetch(
       new URL(
-        this.baseUrl + `/issue/${issueId}?fields=description,comment,summary`,
+        `${this.baseUrl}/issue/${issueId}?fields=description,comment,summary`,
       ),
       {
         method: "GET",
@@ -119,11 +119,10 @@ export class JiraClient {
   ): Promise<QueryResult[]> {
     const response = await customFetch(
       new URL(
-        this.baseUrl +
-          `/search?fields=summary&jql=${
-            this.options.issueQuery ??
-            "assignee = currentUser() AND resolution = Unresolved order by updated DESC"
-          }&maxResults=${this.options.maxResults ?? "50"}`,
+        `${this.baseUrl}/search?fields=summary&jql=${
+          this.options.issueQuery ??
+          "assignee = currentUser() AND resolution = Unresolved order by updated DESC"
+        }&maxResults=${this.options.maxResults ?? "50"}`,
       ),
       {
         method: "GET",

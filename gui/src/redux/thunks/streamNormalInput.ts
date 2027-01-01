@@ -208,7 +208,7 @@ export const streamNormalInput = createAsyncThunk<
       dispatch(
         setAppliedRulesAtIndex({
           index: appliedRuleIndex,
-          appliedRules: appliedRules,
+          appliedRules,
         }),
       );
 
@@ -230,9 +230,8 @@ export const streamNormalInput = createAsyncThunk<
           dispatch(setInlineErrorMessage("out-of-context"));
           dispatch(setInactive());
           return null;
-        } else {
-          throw new Error(precompiledRes.error);
         }
+        throw new Error(precompiledRes.error);
       }
 
       const { compiledChatMessages, didPrune, contextPercentage } =

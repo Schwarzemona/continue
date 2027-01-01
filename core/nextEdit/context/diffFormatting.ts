@@ -58,10 +58,10 @@ const createUnifiedDiff = (
 ) => {
   const normalizedBefore = beforeContent.endsWith("\n")
     ? beforeContent
-    : beforeContent + "\n";
+    : `${beforeContent}\n`;
   const normalizedAfter = afterContent.endsWith("\n")
     ? afterContent
-    : afterContent + "\n";
+    : `${afterContent}\n`;
 
   // Use relative path if workspace directory is provided
   let displayPath = filePath;
@@ -91,13 +91,13 @@ export const createBeforeAfterDiff = (
 ) => {
   const normalizedBefore = beforeContent.endsWith("\n")
     ? beforeContent
-    : beforeContent + "\n";
+    : `${beforeContent}\n`;
   const normalizedAfter = afterContent.endsWith("\n")
     ? afterContent
-    : afterContent + "\n";
+    : `${afterContent}\n`;
 
   const result: BeforeAfterDiff = {
-    filePath: filePath,
+    filePath,
     beforeContent: normalizedBefore,
     afterContent: normalizedAfter,
   };
