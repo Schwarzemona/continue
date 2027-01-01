@@ -17,6 +17,8 @@ export function getDefaultToolPolicies(
     { tool: "CreateDir", permission: "ask" },
     { tool: "RemoveFile", permission: "ask" },
     { tool: "MoveFile", permission: "ask" },
+    // .continue/rules/ への書き込みツール
+    { tool: "CreateRuleBlock", permission: "ask" },
     // git 書き込み系は core 側にガードがあるが、CLI でも承認を要求する
     { tool: "GitCheckout", permission: "ask" },
     { tool: "GitCommit", permission: "ask" },
@@ -39,6 +41,8 @@ export function getDefaultToolPolicies(
     { tool: "GetDate", permission: "allow" },
     { tool: "Search", permission: "allow" },
     { tool: "SearchWeb", permission: "allow" },
+    // ワークスペースは読み取りのみ（索引は ~/.continue/index 側を更新する）
+    { tool: "Codebase", permission: "allow" },
     { tool: "Glob", permission: "allow" },
     { tool: "GitStatus", permission: "allow" },
     { tool: "GitLog", permission: "allow" },
@@ -69,6 +73,7 @@ export const PLAN_MODE_POLICIES: ToolPermissionPolicy[] = [
   { tool: "CreateDir", permission: "exclude" },
   { tool: "RemoveFile", permission: "exclude" },
   { tool: "MoveFile", permission: "exclude" },
+  { tool: "CreateRuleBlock", permission: "exclude" },
   { tool: "GitCheckout", permission: "exclude" },
   { tool: "GitCommit", permission: "exclude" },
   { tool: "GitPull", permission: "exclude" },
@@ -92,6 +97,7 @@ export const PLAN_MODE_POLICIES: ToolPermissionPolicy[] = [
   { tool: "ReportFailure", permission: "allow" },
   { tool: "Search", permission: "allow" },
   { tool: "SearchWeb", permission: "allow" },
+  { tool: "Codebase", permission: "allow" },
   { tool: "Glob", permission: "allow" },
   { tool: "GitStatus", permission: "allow" },
   { tool: "GitLog", permission: "allow" },

@@ -43,6 +43,20 @@ describe("createCliToolConfig", () => {
     const config = createCliToolConfig(model);
     expect(config.selectedModelByRole.chat).toBe(model);
   });
+
+  it("passes embed and rerank models through to selectedModelByRole", () => {
+    const embed = { title: "embed" } as never;
+    const rerank = { title: "rerank" } as never;
+    const config = createCliToolConfig(null, [], {}, { embed, rerank });
+    expect(config.selectedModelByRole.embed).toBe(embed);
+    expect(config.selectedModelByRole.rerank).toBe(rerank);
+  });
+
+  it("leaves embed and rerank unset by default", () => {
+    const config = createCliToolConfig(null);
+    expect(config.selectedModelByRole.embed).toBeUndefined();
+    expect(config.selectedModelByRole.rerank).toBeUndefined();
+  });
 });
 
 describe("createCoreToolExtras", () => {
@@ -58,6 +72,33 @@ describe("createCoreToolExtras", () => {
     const extras = createCoreToolExtras({ tool: fakeTool });
     const streamChat = extras.llm.streamChat as unknown as () => void;
     expect(streamChat).toThrow(/LLM 接続/);
+  });
+
+  it("exposes a non-zero llm contextLength for codebase retrieval sizing", () => {
+    const extras = createCoreToolExtras({
+      tool: fakeTool,
+      tokenLimitModel: { title: "chat-model", contextLength: 262_144 },
+    });
+    expect(extras.llm.title).toBe("chat-model");
+    expect(extras.llm.contextLength).toBe(262_144);
+
+    const withoutChatModel = createCoreToolExtras({
+      tool: fakeTool,
+      tokenLimitModel: null,
+    });
+    expect(withoutChatModel.llm.contextLength).toBeGreaterThan(0);
+  });
+
+  it("passes embed and rerank models into the tool config", () => {
+    const embed = { title: "embed" } as never;
+    const rerank = { title: "rerank" } as never;
+    const extras = createCoreToolExtras({
+      tool: fakeTool,
+      embedModel: embed,
+      rerankModel: rerank,
+    });
+    expect(extras.config.selectedModelByRole.embed).toBe(embed);
+    expect(extras.config.selectedModelByRole.rerank).toBe(rerank);
   });
 });
 

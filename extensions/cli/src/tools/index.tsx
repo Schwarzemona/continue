@@ -21,8 +21,10 @@ import { logger } from "../util/logger.js";
 import { ALL_BUILT_IN_TOOLS } from "./allBuiltIns.js";
 import { askQuestionTool } from "./askQuestion.js";
 import { checkBackgroundJobTool } from "./checkBackgroundJob.js";
+import { codebaseCliTool } from "./codebase.js";
 import { countLinesCliTool } from "./countLines.js";
 import { createDirCliTool } from "./createDir.js";
+import { createRuleBlockCliTool } from "./createRuleBlock.js";
 import { exitTool } from "./exit.js";
 import { fetchTool } from "./fetch.js";
 import { getDateCliTool } from "./getDate.js";
@@ -45,6 +47,7 @@ import { reportFailureTool } from "./reportFailure.js";
 import { requestRuleTool } from "./requestRule.js";
 import { runTerminalCommandTool } from "./runTerminalCommand.js";
 import { checkIfRipgrepIsInstalled, searchCodeTool } from "./searchCode.js";
+import { searchWebCliTool } from "./searchWeb.js";
 import { skillsTool } from "./skills.js";
 import { subagentTool } from "./subagent.js";
 import { isBetaSubagentToolEnabled } from "./toolsConfig.js";
@@ -93,6 +96,10 @@ const BASE_BUILTIN_TOOLS: Tool[] = [
   grepFileCliTool,
   readGrepFileCliTool,
   getDateCliTool,
+  createRuleBlockCliTool,
+  searchWebCliTool,
+  // embed 未設定時はツール内で明示エラーを返すため、常時公開する
+  codebaseCliTool,
 ];
 
 // ripgrep を使うツールはまとめて capability ゲートの下に置く

@@ -2020,7 +2020,10 @@ extensions/cli/src/coreBridge/chatModel.test.ts
 extensions/cli/src/coreBridge/chatModel.ts
 extensions/cli/src/coreBridge/cliIde.test.ts
 extensions/cli/src/coreBridge/cliIde.ts
+extensions/cli/src/coreBridge/codebaseIndex.ts
 extensions/cli/src/coreBridge/coreTool.ts
+extensions/cli/src/coreBridge/embedModels.test.ts
+extensions/cli/src/coreBridge/embedModels.ts
 extensions/cli/src/coreBridge/paths.ts
 extensions/cli/src/coreBridge/ripgrep.ts
 extensions/cli/src/coreBridge/terminalJobs.ts
@@ -2044,9 +2047,12 @@ extensions/cli/src/test-helpers/starttls-client.ts
 extensions/cli/src/test-helpers/tls-fixtures.ts
 extensions/cli/src/tools/argAliases.test.ts
 extensions/cli/src/tools/argAliases.ts
+extensions/cli/src/tools/codebase.test.ts
+extensions/cli/src/tools/codebase.ts
 extensions/cli/src/tools/coreBackedTools.test.ts
 extensions/cli/src/tools/countLines.ts
 extensions/cli/src/tools/createDir.ts
+extensions/cli/src/tools/createRuleBlock.ts
 extensions/cli/src/tools/fsToolParity.test.ts
 extensions/cli/src/tools/getDate.ts
 extensions/cli/src/tools/gitTools.test.ts
@@ -2071,6 +2077,7 @@ extensions/cli/src/util/autoCompactionFlag.ts
 extensions/cli/src/util/chatCompletionTools.ts
 extensions/cli/src/util/localBlocks.test.ts
 extensions/cli/src/util/localBlocks.ts
+extensions/cli/stubs/transformersJsEmbeddingsProvider.js
 extensions/vscode/eslint.config.mjs
 extensions/vscode/manual-testing/README.md
 extensions/vscode/NOTICE.txt

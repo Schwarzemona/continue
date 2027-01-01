@@ -57,6 +57,13 @@ export interface CoreToolExtrasParams {
    * 未指定なら空配列（既存のツール実装は rules を参照しない）。
    */
   rules?: RuleWithSource[];
+  /**
+   * core の `codebase` 実装が `extras.config.selectedModelByRole.embed` /
+   * `rerank` として参照する実体化済みモデル。解決は `embedModels.ts` が担当し、
+   * 未指定なら未設定として扱う（codebase 側で明示エラーにする）。
+   */
+  embedModel?: ILLM;
+  rerankModel?: ILLM;
 }
 
 export interface CliWebSearchSettings {
@@ -76,23 +83,32 @@ export function getCliWebSearchSettings(): CliWebSearchSettings {
   };
 }
 
+export interface CliEmbedModels {
+  embed?: ILLM;
+  rerank?: ILLM;
+}
+
 /**
  * core が読む config の必要分だけを埋める。
- * 現時点でツール実装が参照するのは `selectedModelByRole.chat` / `rules` /
- * `experimental.webSearchUrl` / `experimental.webSearchQueryParam` のみ。
+ * 現時点でツール実装が参照するのは `selectedModelByRole.chat` / `embed` /
+ * `rerank` / `rules` / `experimental.webSearchUrl` /
+ * `experimental.webSearchQueryParam` のみ。
  * chat には `ILLM` ではなく token 制限に必要な `title` / `contextLength` だけを入れる
  * （core 側も `ReadTokenLimitModel` 以上の要求はしない）。
+ * embed / rerank は codebase 検索が実物の `embed()` / `rerank()` を呼ぶため、
+ * 実体化済みの `ILLM` をそのまま入れる。
  */
 export function createCliToolConfig(
   tokenLimitModel: ReadTokenLimitModel | null,
   rules: RuleWithSource[] = [],
   webSearch: CliWebSearchSettings = {},
+  embedModels: CliEmbedModels = {},
 ): ContinueConfig {
   return {
     selectedModelByRole: {
       chat: tokenLimitModel ?? undefined,
-      embed: undefined,
-      rerank: undefined,
+      embed: embedModels.embed,
+      rerank: embedModels.rerank,
     },
     rules,
     contextProviders: [],
@@ -103,29 +119,45 @@ export function createCliToolConfig(
   } as unknown as ContinueConfig;
 }
 
-/** codebase ツールなど、CLI 側に未接続の LLM を要求された場面で明示的に失敗させる */
-function createUnavailableLlm(): ILLM {
+/**
+ * codebase ツールなど、CLI 側に未接続の LLM を要求された場面で明示的に失敗させる。
+ * ただし `title` / `contextLength` は実値を返す。codebase の retrieval は
+ * `llm.contextLength` から取得件数を決めるため、0 を返すと検索が常に
+ * 「結果なし」になってしまう。チャットモデル未取得時は既定値で受ける。
+ */
+const DEFAULT_LLM_CONTEXT_LENGTH = 32_768;
+
+function createUnavailableLlm(
+  tokenLimitModel: ReadTokenLimitModel | null,
+): ILLM {
   const fail = (): never => {
     throw new Error(
       "このツールは CLI で LLM 接続を必要とします。現在の CLI 設定では利用できません",
     );
   };
-  return new Proxy({ title: "unavailable", contextLength: 0 } as ILLM, {
-    get(target, prop) {
-      if (prop in target && (prop === "title" || prop === "contextLength")) {
-        return target[prop];
-      }
-      return fail;
+  return new Proxy(
+    {
+      title: tokenLimitModel?.title ?? "unavailable",
+      contextLength:
+        tokenLimitModel?.contextLength ?? DEFAULT_LLM_CONTEXT_LENGTH,
+    } as ILLM,
+    {
+      get(target, prop) {
+        if (prop in target && (prop === "title" || prop === "contextLength")) {
+          return target[prop];
+        }
+        return fail;
+      },
     },
-  });
+  );
 }
 
 export function createCoreToolExtras(params: CoreToolExtrasParams): ToolExtras {
   const tokenLimitModel = params.tokenLimitModel ?? getCliChatModelInfo();
   return {
     ide: params.ide ?? getCliIde(),
-    // token 制限の情報とは別。本物の LLM 接続は CLI に無い為、参照すると明示失敗する
-    llm: createUnavailableLlm(),
+    // token 制限の情報とは別。本物の LLM 接続は CLI に無い為、メソッド参照で明示失敗する
+    llm: createUnavailableLlm(tokenLimitModel),
     fetch,
     tool: params.tool,
     toolCallId: params.toolCallId,
@@ -134,6 +166,7 @@ export function createCoreToolExtras(params: CoreToolExtrasParams): ToolExtras {
       tokenLimitModel,
       params.rules,
       getCliWebSearchSettings(),
+      { embed: params.embedModel, rerank: params.rerankModel },
     ),
   };
 }
