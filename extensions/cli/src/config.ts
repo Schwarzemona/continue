@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import { mergeConfigYamlRequestOptions } from "@continuedev/config-yaml";
 import type { BaseLlmApi, LLMConfig } from "@continuedev/openai-adapters";
 import { constructLlmApi } from "@continuedev/openai-adapters";
 import {
@@ -42,12 +43,19 @@ function _mergeUserAgentIntoRequestOptions(
 export function createLlmApi(
   model: ModelConfig,
   _authConfig: AuthConfig,
+  globalRequestOptions?: ModelConfig["requestOptions"],
 ): BaseLlmApi | null {
   const config = {
     provider: model.provider,
     apiKey: model.apiKey,
     apiBase: model.apiBase,
-    requestOptions: model.requestOptions,
+    // config.yaml 全体の requestOptions (caBundlePath 等) をモデル個別の
+    // 下に敷く。GUI(core の modelConfigToBaseLLM) と同じマージで、
+    // これが無いと全体に書いた証明書設定が CLI チャットだけ効かない。
+    requestOptions: mergeConfigYamlRequestOptions(
+      model.requestOptions,
+      globalRequestOptions,
+    ),
     env: model.env,
     // llama.cpp アダプター 등이サンプラー既定値(minP/topK/mirostat等)として使用するため、
     // モデル設定の completionOptions をそのまま渡す。
@@ -77,7 +85,7 @@ export function getLlmApi(
     );
   }
 
-  const llmApi = createLlmApi(model, authConfig);
+  const llmApi = createLlmApi(model, authConfig, assistant.requestOptions);
 
   if (!llmApi) {
     throw new Error(

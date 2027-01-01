@@ -46,6 +46,11 @@ function createTestCertFile(filename: string, content: string): string {
 }
 
 test("getAgentOptions returns basic configuration with default values", async () => {
+  // 追加の信頼アンカーが無い状態にする
+  delete process.env.NODE_EXTRA_CA_CERTS;
+  delete globalAgent.options.ca;
+  await CertsCache.getInstance().clear();
+
   const options = await getAgentOptions();
 
   // Check default timeout (7200 seconds = 2 hours = 7,200,000 ms)
@@ -53,15 +58,9 @@ test("getAgentOptions returns basic configuration with default values", async ()
   expect(options.sessionTimeout).toBe(7200000);
   expect(options.keepAlive).toBe(true);
 
-  // Verify certificates array exists and contains items
-  expect(options.ca).toBeInstanceOf(Array);
-  expect(options.ca.length).toBeGreaterThan(0);
-
-  // Verify at least one of the real TLS root certificates is included
-  // This assumes there's at least one certificate with "CERTIFICATE" in it
-  expect(options.ca.some((cert: any) => cert.includes("CERTIFICATE"))).toBe(
-    true,
-  );
+  // 追加が無いときは ca を明示せず Node 既定の検証に任せる
+  // (NODE_EXTRA_CA_CERTS / OS ストア連携を無効化しないため)
+  expect(options.ca).toBeUndefined();
 });
 
 test("getAgentOptions respects custom timeout", async () => {
@@ -113,12 +112,10 @@ test("getAgentOptions incorporates custom CA bundle paths", async () => {
   expect(options.ca).toContain(caContent2);
 });
 
-test("getAgentOptions includes global certs when running as binary", async () => {
-  // Set up test certs in globalAgent
+test("getAgentOptions includes globalAgent certs (OS store via setupCa)", async () => {
+  // setupCa が globalAgent へ積んだ OS ストア証明書は、
+  // バイナリ実行かどうかによらず常に取り込む
   globalAgent.options.ca = ["global-cert-1", "global-cert-2"];
-
-  // Set IS_BINARY environment variable
-  process.env.IS_BINARY = "true";
 
   const options = await getAgentOptions();
 

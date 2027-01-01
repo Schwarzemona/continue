@@ -69,9 +69,36 @@ export function getCliAssistantModels(): ModelConfig[] {
   return [];
 }
 
+/**
+ * config.yaml 全体の requestOptions。モデル個別の下に敷くためのもので、
+ * GUI(core) では全モデルへマージされる。CLI のチャット経路
+ * (createLlmApi) と揃えて、埋め込み・リランクにも渡す。
+ */
+export function getCliAssistantRequestOptions():
+  ModelConfig["requestOptions"] | undefined {
+  if (serviceContainer.isReady(SERVICE_NAMES.MODEL)) {
+    const state = serviceContainer.getSync<ModelServiceState>(
+      SERVICE_NAMES.MODEL,
+    ).value;
+    if (state?.assistant) {
+      return state.assistant.requestOptions;
+    }
+  }
+  if (serviceContainer.isReady(SERVICE_NAMES.CONFIG)) {
+    const state = serviceContainer.getSync<ConfigServiceState>(
+      SERVICE_NAMES.CONFIG,
+    ).value;
+    if (state?.config) {
+      return state.config.requestOptions;
+    }
+  }
+  return undefined;
+}
+
 /** core の `llmsFromModelConfig` の形（テストで差し替え可能にする） */
 export type InstantiateModel = (
   model: ModelConfig,
+  globalRequestOptions?: ModelConfig["requestOptions"],
 ) => Promise<ILLM | undefined>;
 
 const noopLlmLogger: ILLMLogger = {
@@ -82,14 +109,17 @@ const noopLlmLogger: ILLMLogger = {
 
 async function instantiateViaCore(
   model: ModelConfig,
+  globalRequestOptions?: ModelConfig["requestOptions"],
 ): Promise<ILLM | undefined> {
   const { llmsFromModelConfig } = await import("core/config/yaml/models.js");
   const llms = await llmsFromModelConfig({
     model,
     uniqueId: "cli-codebase",
     llmLogger: noopLlmLogger,
-    // llmsFromModelConfig が config から読むのは requestOptions のマージのみ
-    config: {} as ContinueConfig,
+    // llmsFromModelConfig が config から読むのは requestOptions のマージのみ。
+    // 全体の requestOptions (caBundlePath 等) を渡さないと、GUI では効く
+    // 証明書設定が CLI の埋め込みだけ効かなくなる。
+    config: { requestOptions: globalRequestOptions } as ContinueConfig,
   });
   return llms[0];
 }
@@ -98,8 +128,11 @@ async function instantiateViaCore(
 // キーは索引の同一性（embeddingId）に関わる項目で構成する。
 const resolvedCache = new Map<string, Promise<EmbedModelResolution>>();
 
-function cacheKey(models: readonly ModelConfig[]): string {
-  return models
+function cacheKey(
+  models: readonly ModelConfig[],
+  globalRequestOptions: ModelConfig["requestOptions"],
+): string {
+  const modelsKey = models
     .map((model) =>
       [
         model.provider,
@@ -107,9 +140,11 @@ function cacheKey(models: readonly ModelConfig[]): string {
         model.name ?? "",
         model.apiBase ?? "",
         (model.roles ?? []).join(","),
+        JSON.stringify(model.requestOptions ?? null),
       ].join("|"),
     )
     .join(";");
+  return `${modelsKey}#${JSON.stringify(globalRequestOptions ?? null)}`;
 }
 
 /** テスト用にキャッシュを空にする */
@@ -120,6 +155,7 @@ export function clearEmbedModelCache(): void {
 async function resolveUncached(
   models: readonly ModelConfig[],
   instantiate: InstantiateModel,
+  globalRequestOptions: ModelConfig["requestOptions"],
 ): Promise<EmbedModelResolution> {
   const embedConfig = findModelByRole(models, "embed");
   if (!embedConfig) {
@@ -131,7 +167,7 @@ async function resolveUncached(
 
   let embed: ILLM | undefined;
   try {
-    embed = await instantiate(embedConfig);
+    embed = await instantiate(embedConfig, globalRequestOptions);
   } catch (error) {
     return {
       status: "instantiation-failed",
@@ -151,7 +187,7 @@ async function resolveUncached(
   const rerankConfig = findModelByRole(models, "rerank");
   if (rerankConfig && rerankConfig.provider !== "transformers.js") {
     try {
-      rerank = await instantiate(rerankConfig);
+      rerank = await instantiate(rerankConfig, globalRequestOptions);
     } catch (error) {
       logger.warn("rerank モデルの実体化に失敗したため rerank なしで続行", {
         error: error instanceof Error ? error.message : String(error),
@@ -169,11 +205,12 @@ async function resolveUncached(
 export function resolveCliEmbedModels(
   models: readonly ModelConfig[] = getCliAssistantModels(),
   instantiate: InstantiateModel = instantiateViaCore,
+  globalRequestOptions: ModelConfig["requestOptions"] = getCliAssistantRequestOptions(),
 ): Promise<EmbedModelResolution> {
-  const key = cacheKey(models);
+  const key = cacheKey(models, globalRequestOptions);
   let cached = resolvedCache.get(key);
   if (!cached) {
-    cached = resolveUncached(models, instantiate);
+    cached = resolveUncached(models, instantiate, globalRequestOptions);
     resolvedCache.set(key, cached);
   }
   return cached;

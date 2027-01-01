@@ -2,7 +2,7 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CertsCache, getCertificateContent } from "./certs.js";
 import { getAgentOptions } from "./getAgentOptions.js";
 
@@ -216,13 +216,25 @@ MIIDOriginalCert1234567890abcdefghijklmnopqrstuvwxyz
     test("should handle non-existent certificate files gracefully", async () => {
       const nonExistentPath = path.join(tempDir, "does-not-exist.pem");
 
-      // Should not throw but should continue with system certificates only
-      const options = await getAgentOptions({ caBundlePath: nonExistentPath });
+      // 追加の信頼アンカーが無い状態にする
+      delete process.env.NODE_EXTRA_CA_CERTS;
+      await CertsCache.getInstance().clear();
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-      expect(options.ca).toBeDefined();
-      expect(Array.isArray(options.ca)).toBe(true);
-      // Should only contain system certificates, not the missing custom one
-      expect(options.ca.length).toBeGreaterThan(0);
+      try {
+        // Should not throw; falls back to Node default verification,
+        // but the unreadable path must be reported, not swallowed
+        const options = await getAgentOptions({
+          caBundlePath: nonExistentPath,
+        });
+
+        expect(options.ca).toBeUndefined();
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining(nonExistentPath),
+        );
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     test("should handle empty certificate files", () => {

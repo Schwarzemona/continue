@@ -145,21 +145,33 @@ test("CertsCache.getAllCachedCustomCerts should return all cached custom certs",
 
 test("CertsCache.getCa should return combined CA when caBundlePath is provided", async () => {
   const certsCache = CertsCache.getInstance();
-  const fixedCa = ["fixed CA cert"];
+  await certsCache.clear();
   const customCertPath = "/path/to/custom/cert.pem";
   const customCertContent = "custom cert content";
 
-  // Directly set _fixedCa to avoid initializing it with real data
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  certsCache._fixedCa = fixedCa;
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  certsCache._initialized = true;
   mockReadFileSync.mockReturnValue(customCertContent);
 
   const ca = await certsCache.getCa(customCertPath);
-  expect(ca).toEqual([...fixedCa, customCertContent]);
+  // 組み込みルートへカスタム証明書を足した明示リストになる
+  expect(ca).toBeDefined();
+  expect(ca).toContain(customCertContent);
+  expect((ca ?? []).length).toBeGreaterThan(1);
+});
+
+test("CertsCache.getCa should return undefined when there are no additions", async () => {
+  const certsCache = CertsCache.getInstance();
+  await certsCache.clear();
+  const originalExtra = process.env.NODE_EXTRA_CA_CERTS;
+  delete process.env.NODE_EXTRA_CA_CERTS;
+  try {
+    // 追加が無いときは Node 既定の検証に任せる
+    expect(await certsCache.getCa(undefined)).toBeUndefined();
+  } finally {
+    if (originalExtra !== undefined) {
+      process.env.NODE_EXTRA_CA_CERTS = originalExtra;
+    }
+    await certsCache.clear();
+  }
 });
 
 test("CertsCache.clear should clear custom certs and reset initialized flag", async () => {
@@ -172,7 +184,7 @@ test("CertsCache.clear should clear custom certs and reset initialized flag", as
   certsCache._initialized = true;
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  certsCache._fixedCa = ["test"];
+  certsCache._extraCerts = ["test"];
 
   await certsCache.clear();
 
@@ -184,5 +196,5 @@ test("CertsCache.clear should clear custom certs and reset initialized flag", as
   expect(certsCache._initialized).toBe(false);
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  expect(certsCache._fixedCa).toEqual([]);
+  expect(certsCache._extraCerts).toEqual([]);
 });

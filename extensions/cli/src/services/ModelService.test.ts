@@ -163,6 +163,7 @@ describe("ModelService", () => {
       expect(vi.mocked(config.createLlmApi)).toHaveBeenCalledWith(
         proxyModel,
         mockAuthConfig,
+        mockAssistant.requestOptions,
       );
     });
   });
