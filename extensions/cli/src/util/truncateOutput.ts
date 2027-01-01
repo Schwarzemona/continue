@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Threshold for snapping to line boundaries during character truncation
 export const TRUNCATION_LINE_SNAP_THRESHOLD = 1000;
 
@@ -145,9 +146,9 @@ export function truncateLinesByCount(
   const contextStr = context ? ` of ${context}` : "";
 
   return {
-    output:
-      preservedLines.join("\n") +
-      `\n\n(${linesTruncated} lines${contextStr} truncated)`,
+    output: `${preservedLines.join(
+      "\n",
+    )}\n\n(${linesTruncated} lines${contextStr} truncated)`,
     wasTruncated: true,
   };
 }

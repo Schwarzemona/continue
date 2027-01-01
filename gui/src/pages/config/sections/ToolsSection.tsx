@@ -402,7 +402,7 @@ function MCPServerPreview({
               }
             >
               <span className="">
-                {error.length > 150 ? error.substring(0, 150) + "..." : error}
+                {error.length > 150 ? `${error.substring(0, 150)}...` : error}
               </span>
             </Alert>
           ))}

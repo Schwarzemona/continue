@@ -69,7 +69,7 @@ export function ResolvedItemIcon({
 
 function DropdownIcon(props: { className?: string; item: ComboBoxItem }) {
   if (props.item.type === "action") {
-    return <PlusIcon className={props.className + " h-3 w-3"} />;
+    return <PlusIcon className={`${props.className} h-3 w-3`} />;
   }
 
   const provider =

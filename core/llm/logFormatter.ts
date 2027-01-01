@@ -144,14 +144,12 @@ export class LLMLogFormatter {
   ) {
     if (item === this.lastLineStartItem) {
       return "          ";
-    } else {
-      if (item === interaction.startItem) {
-        return formatTimestamp(item.timestamp);
-      } else {
-        const delta = (item.timestamp - interaction.startItem.timestamp) / 1000;
-        return ("+" + delta.toFixed(1)).padStart(10, " ");
-      }
     }
+    if (item === interaction.startItem) {
+      return formatTimestamp(item.timestamp);
+    }
+    const delta = (item.timestamp - interaction.startItem.timestamp) / 1000;
+    return `+${delta.toFixed(1)}`.padStart(10, " ");
   }
 
   // the implementation behind logLines and logMessageText
@@ -301,7 +299,7 @@ export class LLMLogFormatter {
     }
 
     if (showRole) {
-      this.logLines(item, "Role: " + message.role);
+      this.logLines(item, `Role: ${message.role}`);
     }
 
     switch (message.role) {
@@ -354,7 +352,7 @@ export class LLMLogFormatter {
   ) {
     this.logLines(
       item,
-      "Options: " + JSON.stringify(item.options, undefined, 2),
+      `Options: ${JSON.stringify(item.options, undefined, 2)}`,
     );
   }
 
@@ -366,7 +364,7 @@ export class LLMLogFormatter {
         this.logLines(item, "[Chat]");
         this.logOptions(item);
         if (item.toolNames?.length) {
-          this.logLines(item, "Tools: " + item.toolNames.join(", "));
+          this.logLines(item, `Tools: ${item.toolNames.join(", ")}`);
         }
         for (const message of item.messages) {
           this.logMessage(item, message, true);

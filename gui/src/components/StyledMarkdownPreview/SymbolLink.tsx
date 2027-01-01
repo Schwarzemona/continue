@@ -34,7 +34,7 @@ function SymbolLink({ symbol, content }: SymbolLinkProps) {
 
     // Truncate
     return symbolContent.length > 200
-      ? symbolContent.slice(0, 196) + "\n..."
+      ? `${symbolContent.slice(0, 196)}\n...`
       : symbolContent;
   }, [symbol]);
 

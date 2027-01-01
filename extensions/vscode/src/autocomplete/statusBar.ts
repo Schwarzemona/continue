@@ -245,7 +245,7 @@ export function getNextEditMenuItems(
       label: nextEditEnabled
         ? USE_FIM_MENU_ITEM_LABEL
         : USE_NEXT_EDIT_MENU_ITEM_LABEL,
-      description: getMetaKeyLabel() + " + K, " + getMetaKeyLabel() + " + N",
+      description: `${getMetaKeyLabel()} + K, ${getMetaKeyLabel()} + N`,
     },
   ];
 }

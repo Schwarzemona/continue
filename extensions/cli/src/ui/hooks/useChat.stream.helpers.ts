@@ -39,7 +39,7 @@ export function createStreamCallbacks(
               contextItems: [],
               message: {
                 role: "assistant",
-                content: content,
+                content,
                 isStreaming: false,
               },
             },
@@ -78,7 +78,7 @@ export function createStreamCallbacks(
 
         const toolCallId = `tool_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
         const toolCallState: ToolCallState = {
-          toolCallId: toolCallId,
+          toolCallId,
           toolCall: {
             id: toolCallId,
             type: "function",

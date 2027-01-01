@@ -108,11 +108,10 @@ export async function* filterCodeBlockLines(
         ) {
           if (shouldStopAtMarkdownBlock(markdownStateTracker, i)) {
             return; // Stop without yielding the final closing ```
-          } else {
-            // This is an inner block delimiter, yield it as content
-            yield line;
-            continue;
           }
+          // This is an inner block delimiter, yield it as content
+          yield line;
+          continue;
         }
 
         // Original logic for non-markdown files or simple cases
@@ -120,10 +119,9 @@ export async function* filterCodeBlockLines(
         if (nestCount === 0) {
           // We've closed the outer wrapper - stop without yielding the closing ```
           return;
-        } else {
-          // This is a nested block closing, yield it as content
-          yield line;
         }
+        // This is a nested block closing, yield it as content
+        yield line;
       } else if (line.startsWith("```")) {
         // Going into a nested codeblock
         nestCount++;

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Battle test suite for Anthropic prompt caching.
  *
@@ -1159,8 +1160,7 @@ describe.skipIf(!API_KEY)(
         const writeTokens1 = details1?.cache_write_tokens ?? 0;
 
         // Second request with MODIFIED system message (added a line)
-        const modifiedSystem =
-          SYSTEM_MESSAGE + "\n\n# Additional Context\n- DEBUG MODE: enabled";
+        const modifiedSystem = `${SYSTEM_MESSAGE}\n\n# Additional Context\n- DEBUG MODE: enabled`;
 
         const resp2 = await api.chatCompletionNonStream(
           {

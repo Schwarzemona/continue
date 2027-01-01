@@ -29,13 +29,14 @@ describe("mercuryCoderNextEdit", () => {
 
       const expected =
         `${MERCURY_RECENTLY_VIEWED_CODE_SNIPPET_OPEN}\n` +
-        "code_snippet_file_path: /path/to/file1.ts\n" +
-        "const a = 1;\n" +
+        `code_snippet_file_path: /path/to/file1.ts\n` +
+        `const a = 1;\n` +
         `${MERCURY_RECENTLY_VIEWED_CODE_SNIPPET_CLOSE}\n` +
         `${MERCURY_RECENTLY_VIEWED_CODE_SNIPPET_OPEN}\n` +
-        "code_snippet_file_path: /path/to/file2.ts\n" +
-        "function test() { return true; }\n" +
-        MERCURY_RECENTLY_VIEWED_CODE_SNIPPET_CLOSE;
+        `code_snippet_file_path: /path/to/file2.ts\n` +
+        `function test() { return true; }\n${
+          MERCURY_RECENTLY_VIEWED_CODE_SNIPPET_CLOSE
+        }`;
 
       expect(result).toBe(expected);
     });
@@ -61,17 +62,11 @@ describe("mercuryCoderNextEdit", () => {
       );
 
       const expected =
-        "line 1\n" +
-        MERCURY_CODE_TO_EDIT_OPEN +
-        "\n" +
-        "line 2\n" +
-        "lin" +
-        MERCURY_CURSOR +
-        "e 3\n" +
-        "line 4\n" +
-        MERCURY_CODE_TO_EDIT_CLOSE +
-        "\n" +
-        "line 5";
+        `line 1\n${MERCURY_CODE_TO_EDIT_OPEN}\n` +
+        `line 2\n` +
+        `lin${MERCURY_CURSOR}e 3\n` +
+        `line 4\n${MERCURY_CODE_TO_EDIT_CLOSE}\n` +
+        `line 5`;
 
       expect(result).toBe(expected);
     });
@@ -90,7 +85,7 @@ describe("mercuryCoderNextEdit", () => {
       );
 
       expect(result).toContain(MERCURY_CODE_TO_EDIT_OPEN);
-      expect(result).toContain(MERCURY_CURSOR + "line 2");
+      expect(result).toContain(`${MERCURY_CURSOR}line 2`);
       expect(result).toContain(MERCURY_CODE_TO_EDIT_CLOSE);
     });
 
@@ -107,7 +102,7 @@ describe("mercuryCoderNextEdit", () => {
         cursorPosition,
       );
 
-      expect(result).toContain("line 2" + MERCURY_CURSOR);
+      expect(result).toContain(`line 2${MERCURY_CURSOR}`);
     });
   });
 

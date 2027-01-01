@@ -551,6 +551,7 @@ extensions/cli/src/__mocks__/services/index.ts
 extensions/cli/src/__mocks__/services/ServiceContainerContext.ts
 extensions/cli/src/__mocks__/systemMessage.ts
 extensions/cli/src/__tests__/CtrlCProcessHandling.test.ts
+extensions/cli/src/asciiArt.ts
 extensions/cli/src/CLIPlatformClient.test.ts
 extensions/cli/src/CLIPlatformClient.ts
 extensions/cli/src/commands/BaseCommandOptions.ts
@@ -561,6 +562,7 @@ extensions/cli/src/commands/init.ts
 extensions/cli/src/commands/ls.ts
 extensions/cli/src/commands/review.ts
 extensions/cli/src/commands/review/diffContext.ts
+extensions/cli/src/commands/review/renderReport.ts
 extensions/cli/src/commands/review/ReviewProgress.tsx
 extensions/cli/src/commands/review/reviewWorker.ts
 extensions/cli/src/commands/serve.helpers.ts
@@ -575,6 +577,8 @@ extensions/cli/src/configLoader.ts
 extensions/cli/src/continueSDK.ts
 extensions/cli/src/e2e/config-switching.test.tsx
 extensions/cli/src/e2e/git-branch-display.test.ts
+extensions/cli/src/e2e/headless-anthropic-api-key.test.ts
+extensions/cli/src/e2e/headless-dynamic-responses.test.ts
 extensions/cli/src/e2e/headless-json-format.test.ts
 extensions/cli/src/e2e/headless-permission-error.test.ts
 extensions/cli/src/e2e/headless-tool-calls.test.ts
@@ -681,6 +685,7 @@ extensions/cli/src/subagent/index.ts
 extensions/cli/src/systemMessage.test.ts
 extensions/cli/src/systemMessage.ts
 extensions/cli/src/test-helpers/__tests__/testServiceContainer.test.ts
+extensions/cli/src/test-helpers/adapter-mocks.ts
 extensions/cli/src/test-helpers/cli-helpers.ts
 extensions/cli/src/test-helpers/mock-helpers.ts
 extensions/cli/src/test-helpers/mock-llm-server.ts
@@ -744,6 +749,7 @@ extensions/cli/src/ui/components/ResourceDebugBar.tsx
 extensions/cli/src/ui/components/ScreenContent.tsx
 extensions/cli/src/ui/components/SessionSelectorWithLoading.tsx
 extensions/cli/src/ui/components/StaticChatContent.tsx
+extensions/cli/src/ui/components/ToolPermissionRequest.test.tsx
 extensions/cli/src/ui/components/ToolPermissionRequest.tsx
 extensions/cli/src/ui/components/ToolPermissionSelector.tsx
 extensions/cli/src/ui/components/ToolPreview.tsx
@@ -805,16 +811,20 @@ extensions/cli/src/util/exponentialBackoff.ts
 extensions/cli/src/util/fileWatcher.test.ts
 extensions/cli/src/util/fileWatcher.ts
 extensions/cli/src/util/formatError.ts
+extensions/cli/src/util/inputHistory.ts
 extensions/cli/src/util/isInHomeDirectory.test.ts
 extensions/cli/src/util/loadMarkdownSkills.test.ts
 extensions/cli/src/util/loadMarkdownSkills.ts
 extensions/cli/src/util/logger.ts
+extensions/cli/src/util/metadata.test.ts
+extensions/cli/src/util/metadata.ts
 extensions/cli/src/util/prompt.test.ts
 extensions/cli/src/util/stdin.ts
 extensions/cli/src/util/tokenizer.contextValidation.test.ts
 extensions/cli/src/util/tokenizer.test.ts
 extensions/cli/src/util/tokenizer.ts
 extensions/cli/src/util/truncateOutput.test.ts
+extensions/cli/src/util/truncateOutput.ts
 extensions/cli/src/util/withExponentialBackoff.test.ts
 extensions/cli/src/util/yamlConfigUpdater.test.ts
 extensions/cli/src/util/yamlConfigUpdater.ts
@@ -1356,12 +1366,14 @@ packages/openai-adapters/src/apis/openaiResponses.ts
 packages/openai-adapters/src/index.ts
 packages/openai-adapters/src/test/adapter-test-utils.ts
 packages/openai-adapters/src/test/anthropic-adapter.vitest.ts
+packages/openai-adapters/src/test/anthropic-caching-scenarios.live.test.ts
 packages/openai-adapters/src/test/main.test.ts
 packages/openai-adapters/src/test/openai-adapter.vitest.ts
 packages/openai-adapters/src/test/openai-responses.vitest.ts
 packages/openai-adapters/src/test/util.ts
 packages/openai-adapters/src/types.ts
 packages/openai-adapters/src/util.ts
+packages/openai-adapters/src/util/appendPathToUrl.ts
 packages/openai-adapters/src/util/emptyChatCompletion.ts
 packages/openai-adapters/src/util/gemini-types.ts
 packages/openai-adapters/src/util/parseArgs.ts

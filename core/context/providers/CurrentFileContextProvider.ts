@@ -37,7 +37,7 @@ class CurrentFileContextProvider extends BaseContextProvider {
     if (query === "non-mention-usage") {
       prefix =
         "以下のファイルが現在開いています。ユーザーのメッセージに関連していない場合は参照しないでください:";
-      name = "アクティブなファイル: " + baseName;
+      name = `アクティブなファイル: ${baseName}`;
     }
 
     return [

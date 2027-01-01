@@ -225,10 +225,9 @@ export function EditMessageSelector({
                 {afterCursor}
               </Text>
             );
-          } else {
-            // Regular line - ensure empty lines still render
-            return <Text key={lineIndex}>{line || " "}</Text>;
           }
+          // Regular line - ensure empty lines still render
+          return <Text key={lineIndex}>{line || " "}</Text>;
         })}
       </Box>
     );

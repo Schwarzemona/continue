@@ -200,7 +200,7 @@ export class CodeRenderer {
           annotatedLines.push(line); // The empty line itself.
         } else {
           // For non-empty lines, append the magic comment.
-          annotatedLines.push(line + "// [!code ++]");
+          annotatedLines.push(`${line}// [!code ++]`);
         }
         newDiffLineMap.delete(line);
       } else {

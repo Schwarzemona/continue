@@ -32,7 +32,7 @@ export function testEmbed(api: BaseLlmApi, model: string) {
 export function testRerank(api: BaseLlmApi, model: string) {
   test("should successfully rerank", async () => {
     const response = await api.rerank({
-      model: model,
+      model,
       query: "What is the capital of spain?",
       documents: [
         "The capital of spain is Madrid",
@@ -56,7 +56,7 @@ export function testFim(api: BaseLlmApi, model: string) {
   test("should successfully fim", async () => {
     const response = api.fimStream(
       {
-        model: model,
+        model,
         prompt: "This is a ",
         suffix: " .",
         stream: true,
@@ -384,7 +384,7 @@ export function testCompletion(api: BaseLlmApi, model: string) {
   test("should successfully stream complete", async () => {
     const stream = api.completionStream(
       {
-        model: model,
+        model,
         prompt: "Hello! Who are you?",
         stream: true,
       },

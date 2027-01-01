@@ -24,7 +24,6 @@ export function AssistantIcon({
         alt=""
       />
     );
-  } else {
-    return <SparklesIcon className={`${size} shrink-0`} />;
   }
+  return <SparklesIcon className={`${size} shrink-0`} />;
 }

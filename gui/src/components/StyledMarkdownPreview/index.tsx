@@ -219,38 +219,38 @@ const REHYPE_PLUGINS: PluggableList = [
   ストリーミング中はhistory購読でこの COMPONENT がトークン毎に再描画されるため、
   sourceとcomponentsが同じMarkdownサブツリーだけをMemoで遮断する。
 */
-const MarkdownBody = memo(function MarkdownBodyInner({
-  source,
-  components,
-}: {
-  source: string;
-  components: Components;
-  /**
-   * シンボルプール（state.session.symbols）の同一性そのものを渡す再描画シグナル。
-   * 本体では読まないが、memo の浅い比較で「source/components 変化なしでも
-   * シンボル到達時に再評価」させる。これが無いと非同期取得したシンボルが
-   * 既存メッセージに反映されない（code コンポーネントは ref 読みでも、
-   * MarkdownBody 自体が遮断されるため再描画が起きない）。
-   */
-  symbolsEpoch?: unknown;
-}) {
-  return (
-    <Markdown
-      remarkPlugins={REMARK_PLUGINS}
-      rehypePlugins={REHYPE_PLUGINS}
-      components={components}
-      // 旧実装(remark-rehype@8)は allowDangerousHtml なしで生のHTMLを
-      // 除去していたため、同じ挙動を維持する。
-      skipHtml
-    >
-      {source}
-    </Markdown>
-  );
-});
+const MarkdownBody = memo(
+  ({
+    source,
+    components,
+  }: {
+    source: string;
+    components: Components;
+    /**
+     * シンボルプール（state.session.symbols）の同一性そのものを渡す再描画シグナル。
+     * 本体では読まないが、memo の浅い比較で「source/components 変化なしでも
+     * シンボル到達時に再評価」させる。これが無いと非同期取得したシンボルが
+     * 既存メッセージに反映されない（code コンポーネントは ref 読みでも、
+     * MarkdownBody 自体が遮断されるため再描画が起きない）。
+     */
+    symbolsEpoch?: unknown;
+  }) => {
+    return (
+      <Markdown
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={REHYPE_PLUGINS}
+        components={components}
+        // 旧実装(remark-rehype@8)は allowDangerousHtml なしで生のHTMLを
+        // 除去していたため、同じ挙動を維持する。
+        skipHtml
+      >
+        {source}
+      </Markdown>
+    );
+  },
+);
 
-const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
-  props: StyledMarkdownPreviewProps,
-) {
+const StyledMarkdownPreview = memo((props: StyledMarkdownPreviewProps) => {
   // The refs are a workaround because rehype options are stored on initiation
   // So they won't use the most up-to-date state values
   // So in this case we just put them in refs
@@ -376,9 +376,8 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreviewInner(
               return (
                 <SymbolLink content={content} symbol={matchedSymbolOrFile} />
               );
-            } else {
-              return <FilenameLink rif={matchedSymbolOrFile} />;
             }
+            return <FilenameLink rif={matchedSymbolOrFile} />;
           }
         }
         if (codeProps.className?.includes("language-mermaid")) {

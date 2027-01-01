@@ -521,26 +521,24 @@ const getCommandsMap: (
           !enabled,
           vscode.ConfigurationTarget.Global,
         );
-      } else {
-        if (enabled) {
-          const paused = getStatusBarStatus() === StatusBarStatus.Paused;
-          if (paused) {
-            setupStatusBar(StatusBarStatus.Enabled);
-          } else {
-            config.update(
-              ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
-              false,
-              vscode.ConfigurationTarget.Global,
-            );
-          }
+      } else if (enabled) {
+        const paused = getStatusBarStatus() === StatusBarStatus.Paused;
+        if (paused) {
+          setupStatusBar(StatusBarStatus.Enabled);
         } else {
-          setupStatusBar(StatusBarStatus.Paused);
           config.update(
             ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
-            true,
+            false,
             vscode.ConfigurationTarget.Global,
           );
         }
+      } else {
+        setupStatusBar(StatusBarStatus.Paused);
+        config.update(
+          ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
+          true,
+          vscode.ConfigurationTarget.Global,
+        );
       }
     },
     "continue.forceAutocomplete": async () => {
@@ -596,17 +594,15 @@ const getCommandsMap: (
         },
         {
           label: "$(comment) Open chat",
-          description: getMetaKeyLabel() + " + L",
+          description: `${getMetaKeyLabel()} + L`,
         },
         {
           label: "$(screen-full) Open full screen chat",
-          description:
-            getMetaKeyLabel() + " + K, " + getMetaKeyLabel() + " + M",
+          description: `${getMetaKeyLabel()} + K, ${getMetaKeyLabel()} + M`,
         },
         {
           label: quickPickStatusText(targetStatus),
-          description:
-            getMetaKeyLabel() + " + K, " + getMetaKeyLabel() + " + A",
+          description: `${getMetaKeyLabel()} + K, ${getMetaKeyLabel()} + A`,
         },
         ...getNextEditMenuItems(currentStatus, nextEditEnabled),
         {

@@ -239,9 +239,8 @@ describe("streamResponseThunk", () => {
           status: "error",
           error: "Not enough context available for this request",
         };
-      } else {
-        return new MockIdeMessenger().request(message, data);
       }
+      return new MockIdeMessenger().request(message, data);
     });
 
     // Execute thunk
@@ -582,9 +581,8 @@ describe("streamResponseThunk", () => {
           status: "error",
           error: "Model configuration is invalid",
         };
-      } else {
-        return mockIdeMessenger.request(message, data);
       }
+      return mockIdeMessenger.request(message, data);
     });
 
     // Execute thunk and expect it to be rejected

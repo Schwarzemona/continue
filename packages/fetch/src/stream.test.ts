@@ -8,7 +8,7 @@ function createMockResponse(sseLines: string[]): Response {
   const stream = new Readable({
     read() {
       for (const line of sseLines) {
-        this.push(line + "\n\n");
+        this.push(`${line}\n\n`);
       }
       this.push(null); // End of stream
     },

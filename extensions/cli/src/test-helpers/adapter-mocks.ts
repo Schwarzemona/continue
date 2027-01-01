@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { vi } from "vitest";
 
 // Mock BaseLlmApi class to avoid inline class definitions
@@ -8,7 +9,7 @@ class MockBaseLlmApi {}
  */
 export function mockLLMResponse(response: string) {
   const mockApi = {
-    chatCompletionStream: async function* () {
+    async *chatCompletionStream() {
       // Simulate streaming response
       const words = response.split(" ");
       for (const word of words) {
@@ -16,7 +17,7 @@ export function mockLLMResponse(response: string) {
           choices: [
             {
               delta: {
-                content: word + " ",
+                content: `${word} `,
               },
             },
           ],
@@ -36,7 +37,7 @@ export function mockLLMResponse(response: string) {
     }),
 
     // Add any other methods that might be used
-    completionStream: async function* () {
+    async *completionStream() {
       yield response;
     },
 
@@ -57,7 +58,7 @@ export function mockLLMResponse(response: string) {
  */
 export function mockLLMStreamResponse(chunks: string[]) {
   const mockApi = {
-    chatCompletionStream: async function* () {
+    async *chatCompletionStream() {
       for (const chunk of chunks) {
         yield {
           choices: [
@@ -82,7 +83,7 @@ export function mockLLMStreamResponse(chunks: string[]) {
       ],
     }),
 
-    completionStream: async function* () {
+    async *completionStream() {
       for (const chunk of chunks) {
         yield chunk;
       }
@@ -105,7 +106,7 @@ export function mockLLMStreamResponse(chunks: string[]) {
  */
 export function mockLLMError(errorMessage: string) {
   const mockApi = {
-    chatCompletionStream: async function* () {
+    async *chatCompletionStream() {
       throw new Error(errorMessage);
     },
 
@@ -113,7 +114,7 @@ export function mockLLMError(errorMessage: string) {
       throw new Error(errorMessage);
     },
 
-    completionStream: async function* () {
+    async *completionStream() {
       throw new Error(errorMessage);
     },
 

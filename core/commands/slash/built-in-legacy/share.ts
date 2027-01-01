@@ -8,7 +8,7 @@ import { shareSession } from "../../../util/historyUtils.js";
 const ShareSlashCommand: SlashCommand = {
   name: "share",
   description: "Export the current chat session to markdown",
-  run: async function* ({ ide, history, params }) {
+  async *run({ ide, history, params }) {
     const fileUrl = await shareSession(ide, history, params?.outputDir);
     const filePath = fileURLToPath(fileUrl);
     // output path is the parent directory of the filePath

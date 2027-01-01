@@ -369,43 +369,40 @@ export abstract class BaseLLM implements ILLM {
         usage,
       });
       return "success";
-    } else {
-      if (isAbortError(error)) {
-        interaction?.logItem({
-          kind: "cancel",
-          promptTokens,
-          generatedTokens,
-          thinkingTokens,
-          usage,
-        });
-        return "cancelled";
-      } else if (error instanceof Error) {
-        console.log(error);
-        interaction?.logItem({
-          kind: "error",
-          name: error.name,
-          message: error.message,
-          promptTokens,
-          generatedTokens,
-          thinkingTokens,
-          usage,
-        });
-        return "error";
-      } else {
-        console.log(error);
-        interaction?.logItem({
-          kind: "error",
-          name: "Unknown",
-          message:
-            error instanceof Error ? error.message : JSON.stringify(error),
-          promptTokens,
-          generatedTokens,
-          thinkingTokens,
-          usage,
-        });
-        return "error";
-      }
     }
+    if (isAbortError(error)) {
+      interaction?.logItem({
+        kind: "cancel",
+        promptTokens,
+        generatedTokens,
+        thinkingTokens,
+        usage,
+      });
+      return "cancelled";
+    } else if (error instanceof Error) {
+      console.log(error);
+      interaction?.logItem({
+        kind: "error",
+        name: error.name,
+        message: error.message,
+        promptTokens,
+        generatedTokens,
+        thinkingTokens,
+        usage,
+      });
+      return "error";
+    }
+    console.log(error);
+    interaction?.logItem({
+      kind: "error",
+      name: "Unknown",
+      message: error instanceof Error ? error.message : JSON.stringify(error),
+      promptTokens,
+      generatedTokens,
+      thinkingTokens,
+      usage,
+    });
+    return "error";
   }
 
   private async parseError(resp: {
@@ -506,14 +503,12 @@ export abstract class BaseLLM implements ILLM {
   private _formatChatMessage(msg: ChatMessage): string {
     let contentToShow = renderChatMessage(msg);
     if (msg.role === "assistant" && msg.toolCalls?.length) {
-      contentToShow +=
-        "\n" +
-        msg.toolCalls
-          ?.map(
-            (toolCall) =>
-              `${toolCall.function?.name}(${toolCall.function?.arguments})`,
-          )
-          .join("\n");
+      contentToShow += `\n${msg.toolCalls
+        ?.map(
+          (toolCall) =>
+            `${toolCall.function?.name}(${toolCall.function?.arguments})`,
+        )
+        .join("\n")}`;
     }
 
     return `<${msg.role}>\n${contentToShow}\n\n`;
@@ -818,7 +813,7 @@ export abstract class BaseLLM implements ILLM {
     if (logEnabled) {
       interaction?.logItem({
         kind: "startComplete",
-        prompt: prompt,
+        prompt,
         options: completionOptions,
         provider: this.providerName,
       });
@@ -1168,71 +1163,72 @@ export abstract class BaseLLM implements ILLM {
           completion.push(chunk);
           interaction?.logItem({
             kind: "chunk",
-            chunk: chunk,
+            chunk,
           });
           yield { role: "assistant", content: chunk };
         }
-      } else {
-        if (this.shouldUseOpenAIAdapter("streamChat") && this.openaiAdapter) {
-          let body = toChatBody(messages, completionOptions, {
-            includeReasoningField: this.supportsReasoningField,
-            includeReasoningDetailsField: this.supportsReasoningDetailsField,
-            includeReasoningContentField: this.supportsReasoningContentField,
-          });
-          const reasoningEffort = resolveReasoningEffort(completionOptions);
-          if (reasoningEffort) {
-            // SDK の union よりフォーク側の強度が広いためこの位置で絞る
-            body.reasoning_effort = reasoningEffort;
-          }
-          body = this.modifyChatBody(body);
+      } else if (
+        this.shouldUseOpenAIAdapter("streamChat") &&
+        this.openaiAdapter
+      ) {
+        let body = toChatBody(messages, completionOptions, {
+          includeReasoningField: this.supportsReasoningField,
+          includeReasoningDetailsField: this.supportsReasoningDetailsField,
+          includeReasoningContentField: this.supportsReasoningContentField,
+        });
+        const reasoningEffort = resolveReasoningEffort(completionOptions);
+        if (reasoningEffort) {
+          // SDK の union よりフォーク側の強度が広いためこの位置で絞る
+          body.reasoning_effort = reasoningEffort;
+        }
+        body = this.modifyChatBody(body);
 
-          const canUseResponses = this.canUseOpenAIResponses(completionOptions);
-          const useStream = completionOptions.stream !== false;
-          logStartChat(
-            body,
-            canUseResponses
-              ? "実際には OpenAI Responses API で送信するため、表示の送信内容は chat-completions 形式の参考値です"
-              : undefined,
-          );
+        const canUseResponses = this.canUseOpenAIResponses(completionOptions);
+        const useStream = completionOptions.stream !== false;
+        logStartChat(
+          body,
+          canUseResponses
+            ? "実際には OpenAI Responses API で送信するため、表示の送信内容は chat-completions 形式の参考値です"
+            : undefined,
+        );
 
-          let iterable: AsyncIterable<ChatMessage>;
-          if (canUseResponses) {
-            iterable = useStream
-              ? this.responsesStream(messages, signal, completionOptions)
-              : this.responsesNonStream(messages, signal, completionOptions);
-          } else {
-            iterable = useStream
-              ? this.openAIAdapterStream(body, signal, (c) => {
-                  citations ??= c;
-                })
-              : this.openAIAdapterNonStream(body, signal);
-          }
-
-          for await (const chunk of iterable) {
-            const result = this.processChatChunk(chunk, interaction);
-            completion.push(...result.completion);
-            thinking.push(...result.thinking);
-            if (result.usage !== null) {
-              usage = result.usage;
-            }
-            yield result.chunk;
-          }
+        let iterable: AsyncIterable<ChatMessage>;
+        if (canUseResponses) {
+          iterable = useStream
+            ? this.responsesStream(messages, signal, completionOptions)
+            : this.responsesNonStream(messages, signal, completionOptions);
         } else {
-          logStartChat();
+          iterable = useStream
+            ? this.openAIAdapterStream(body, signal, (c) => {
+                citations ??= c;
+              })
+            : this.openAIAdapterNonStream(body, signal);
+        }
 
-          for await (const chunk of this._streamChat(
-            messages,
-            signal,
-            completionOptions,
-          )) {
-            const result = this.processChatChunk(chunk, interaction);
-            completion.push(...result.completion);
-            thinking.push(...result.thinking);
-            if (result.usage !== null) {
-              usage = result.usage;
-            }
-            yield result.chunk;
+        for await (const chunk of iterable) {
+          const result = this.processChatChunk(chunk, interaction);
+          completion.push(...result.completion);
+          thinking.push(...result.thinking);
+          if (result.usage !== null) {
+            usage = result.usage;
           }
+          yield result.chunk;
+        }
+      } else {
+        logStartChat();
+
+        for await (const chunk of this._streamChat(
+          messages,
+          signal,
+          completionOptions,
+        )) {
+          const result = this.processChatChunk(chunk, interaction);
+          completion.push(...result.completion);
+          thinking.push(...result.thinking);
+          if (result.usage !== null) {
+            usage = result.usage;
+          }
+          yield result.chunk;
         }
       }
 
@@ -1456,7 +1452,7 @@ export abstract class BaseLLM implements ILLM {
   ): string | ChatMessage[] {
     if (typeof template === "string") {
       const data: Record<string, unknown> = {
-        history: history,
+        history,
         ...otherData,
       };
       if (history.length > 0 && history[0].role === "system") {

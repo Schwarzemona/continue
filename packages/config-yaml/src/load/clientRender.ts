@@ -47,7 +47,7 @@ export async function renderSecrets(
         secretsTemplateData[encodeFQSN(secretResult.fqsn)] = secretResult.value;
       }
 
-      secretsTemplateData["secrets." + encodeFQSN(secretResult.fqsn)] =
+      secretsTemplateData[`secrets.${encodeFQSN(secretResult.fqsn)}`] =
         "value" in secretResult
           ? secretResult.value
           : `\${{ secrets.${encodeSecretLocation(secretResult.secretLocation)} }}`;

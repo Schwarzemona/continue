@@ -137,11 +137,10 @@ export class CapturedTerminal {
           }
         })();
       });
-    } else {
-      return new Promise((resolve, _reject) => {
-        this.commandQueue.push([command, resolve]);
-      });
     }
+    return new Promise((resolve, _reject) => {
+      this.commandQueue.push([command, resolve]);
+    });
   }
 
   private readonly writeEmitter: vscode.EventEmitter<string>;

@@ -971,29 +971,27 @@ export default class DocsService {
             } else {
               changedDocs.push(doc);
             }
+          } else if (forceReindex) {
+            changedDocs.push(doc);
           } else {
-            if (forceReindex) {
-              changedDocs.push(doc);
-            } else {
-              // This is a temperary fix to catch the changes to the docs config that were made when Continue isn't running
-              // We only update title and faviconUrl here
-              await this.updateMetadataInSqlite(doc);
-              // if get's here, not changed, no update needed, mark as complete
-              this.handleStatusUpdate({
-                type: "docs",
-                id: doc.startUrl,
-                embeddingsProviderId:
-                  this.config.selectedModelByRole.embed?.embeddingId,
-                isReindexing: false,
-                title: doc.title,
-                debugInfo: "Config sync: not changed",
-                icon: doc.faviconUrl,
-                url: doc.startUrl,
-                progress: 1,
-                description: "Complete",
-                status: "complete",
-              });
-            }
+            // This is a temperary fix to catch the changes to the docs config that were made when Continue isn't running
+            // We only update title and faviconUrl here
+            await this.updateMetadataInSqlite(doc);
+            // if get's here, not changed, no update needed, mark as complete
+            this.handleStatusUpdate({
+              type: "docs",
+              id: doc.startUrl,
+              embeddingsProviderId:
+                this.config.selectedModelByRole.embed?.embeddingId,
+              isReindexing: false,
+              title: doc.title,
+              debugInfo: "Config sync: not changed",
+              icon: doc.faviconUrl,
+              url: doc.startUrl,
+              progress: 1,
+              description: "Complete",
+              status: "complete",
+            });
           }
         } else {
           addedDocs.push(doc);

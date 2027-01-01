@@ -42,7 +42,7 @@ async function getContextProviderExtras(
     ide,
     config,
     embeddingsProvider: config.selectedModelByRole.embed,
-    fetch: fetch,
+    fetch,
     llm: config.modelsByRole.chat[0],
     reranker: config.selectedModelByRole.rerank,
     selectedCode: [],

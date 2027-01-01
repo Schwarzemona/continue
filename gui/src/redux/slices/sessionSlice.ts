@@ -643,16 +643,14 @@ export const sessionSlice = createSlice({
               ) {
                 lastItem.reasoning.text += messageContent;
               }
-            } else {
+            } else if (
+              lastMessage.content.length > 0 ||
+              messageContent.trim().length > 0
+            ) {
               // Note this only works because new message above
               // was already rendered from parts to string
-              if (
-                lastMessage.content.length > 0 ||
-                messageContent.trim().length > 0
-              ) {
-                lastMessage.content =
-                  contentToText(lastMessage.content) + messageContent;
-              }
+              lastMessage.content =
+                contentToText(lastMessage.content) + messageContent;
             }
           } else if (message.role === "thinking" && message.signature) {
             if (lastMessage.role === "thinking") {

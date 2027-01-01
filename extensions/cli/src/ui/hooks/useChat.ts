@@ -387,7 +387,7 @@ export function useChat({
 
     try {
       const streamCallbacks = createStreamCallbacks({
-        setChatHistory: setChatHistory,
+        setChatHistory,
         setActivePermissionRequest,
         llmApi,
         model,
@@ -660,7 +660,7 @@ export function useChat({
           model,
           llmApi,
           compactionIndex,
-          setChatHistory: setChatHistory,
+          setChatHistory,
           setCompactionIndex,
           abortController: compactionController,
         });
@@ -730,7 +730,7 @@ export function useChat({
           model,
           llmApi,
           compactionIndex,
-          setChatHistory: setChatHistory,
+          setChatHistory,
           setCompactionIndex,
           abortController: compactionController,
         });
@@ -967,7 +967,7 @@ export function useChat({
 
   return {
     chatHistory,
-    setChatHistory: setChatHistory,
+    setChatHistory,
     setCurrentSession,
     isWaitingForResponse,
     responseStartTime,

@@ -84,13 +84,9 @@ export function handleToolCallBuffer(
                   (match) => {
                     const content = match.slice(1, -1);
                     // Replace unescaped newlines
-                    return (
-                      '"' +
-                      content
-                        .replace(/([^\\])\n/g, "$1\\n")
-                        .replace(/^\n/g, "\\n") +
-                      '"'
-                    );
+                    return `"${content
+                      .replace(/([^\\])\n/g, "$1\\n")
+                      .replace(/^\n/g, "\\n")}"`;
                   },
                 );
               }

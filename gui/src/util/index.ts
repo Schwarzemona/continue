@@ -13,9 +13,8 @@ export function getPlatform(): Platform {
     return "linux";
   } else if (platform.includes("WIN")) {
     return "windows";
-  } else {
-    return "unknown";
   }
+  return "unknown";
 }
 
 export function isMetaEquivalentKeyPressed({

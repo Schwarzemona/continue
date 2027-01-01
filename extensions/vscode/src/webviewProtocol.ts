@@ -147,10 +147,9 @@ export class VsCodeWebviewProtocol implements IMessenger<
             if (i >= 10) {
               resolve(undefined);
               return;
-            } else {
-              await new Promise((res) => setTimeout(res, i >= 5 ? 1000 : 500));
-              i++;
             }
+            await new Promise((res) => setTimeout(res, i >= 5 ? 1000 : 500));
+            i++;
           }
         }
 

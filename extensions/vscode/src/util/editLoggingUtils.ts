@@ -59,9 +59,8 @@ export const getBeforeCursorPos = (range: Range, activePos: Position) => {
     range.start.character === activePos.character
   ) {
     return range.end;
-  } else {
-    return range.start;
   }
+  return range.start;
 };
 
 const getWorkspaceDirUri = (event: vscode.TextDocumentChangeEvent) => {
@@ -128,7 +127,7 @@ export const handleTextDocumentChange = async (
 
   return {
     actions: editActions,
-    configHandler: configHandler,
+    configHandler,
     getDefsFromLspFunction: getDefinitionsFromLsp,
     recentlyEditedRanges,
     recentlyVisitedRanges,

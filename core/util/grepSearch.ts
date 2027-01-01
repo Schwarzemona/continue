@@ -43,11 +43,10 @@ export function formatGrepSearchResults(
       numResults,
       truncated: true,
     };
-  } else {
-    return {
-      formatted,
-      numResults,
-      truncated: false,
-    };
   }
+  return {
+    formatted,
+    numResults,
+    truncated: false,
+  };
 }

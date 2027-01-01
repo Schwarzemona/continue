@@ -42,10 +42,9 @@ export const createNewFileImpl: ToolImpl = async (args, extras) => {
         },
       },
     ];
-  } else {
-    throw new ContinueError(
-      ContinueErrorReason.PathResolutionFailed,
-      "パスの解決に失敗しました",
-    );
   }
+  throw new ContinueError(
+    ContinueErrorReason.PathResolutionFailed,
+    "パスの解決に失敗しました",
+  );
 };

@@ -42,18 +42,16 @@ export const patchNestedMarkdown = (source: string): string => {
         // Going into a nested codeblock (with language identifier)
         nestCount++;
       }
-    } else {
+    } else if (line.startsWith("```")) {
       // Not inside a markdown block yet
-      if (line.startsWith("```")) {
-        const header = line.replaceAll("`", "");
+      const header = line.replaceAll("`", "");
 
-        // Check if this is a markdown codeblock using a consolidated approach (including GitHub-specific variants)
-        const isMarkdown = headerIsMarkdown(header);
+      // Check if this is a markdown codeblock using a consolidated approach (including GitHub-specific variants)
+      const isMarkdown = headerIsMarkdown(header);
 
-        if (isMarkdown) {
-          nestCount = 1;
-          lines[i] = lines[i].replaceAll("`", "~");
-        }
+      if (isMarkdown) {
+        nestCount = 1;
+        lines[i] = lines[i].replaceAll("`", "~");
       }
     }
   }

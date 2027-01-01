@@ -105,7 +105,7 @@ export class HistoryManager {
         history: [],
         title: NEW_SESSION_TITLE,
         workspaceDirectory: "",
-        sessionId: sessionId,
+        sessionId,
       };
     }
   }

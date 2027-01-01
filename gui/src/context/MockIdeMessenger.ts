@@ -249,9 +249,9 @@ export class MockIdeMessenger implements IIdeMessenger {
     }
     console.error(messageType);
     throw new Error(
-      "MockIdeMessenger: " +
-        messageType +
-        " のレスポンスハンドラまたはレスポンスが定義されていません",
+      `MockIdeMessenger: ${
+        messageType
+      } のレスポンスハンドラまたはレスポンスが定義されていません`,
     );
   }
 

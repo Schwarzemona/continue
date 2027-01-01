@@ -275,7 +275,7 @@ describe("LLMLogFormatter", () => {
       kind: "message",
       message: {
         role: "assistant",
-        content: "<" + "x".repeat(58) + ">",
+        content: `<${"x".repeat(58)}>`,
       },
     });
     // Test when a first message doesn't wrap, but another message
@@ -286,7 +286,7 @@ describe("LLMLogFormatter", () => {
       kind: "message",
       message: {
         role: "assistant",
-        content: "\n<" + "y".repeat(29),
+        content: `\n<${"y".repeat(29)}`,
       },
     });
     logger._logItem({
@@ -295,7 +295,7 @@ describe("LLMLogFormatter", () => {
       kind: "message",
       message: {
         role: "assistant",
-        content: "y".repeat(29) + ">",
+        content: `${"y".repeat(29)}>`,
       },
     });
     logger._logItem({
@@ -304,17 +304,17 @@ describe("LLMLogFormatter", () => {
       kind: "message",
       message: {
         role: "assistant",
-        content: "\n" + "Artichokes and Beans ".repeat(3),
+        content: `\n${"Artichokes and Beans ".repeat(3)}`,
       },
     });
 
     expect(output.getText()).toBe(
       [
         " 15:17:13.1 Role: assistant",
-        "            | <" + "x".repeat(39),
-        "            . " + "x".repeat(19) + ">",
-        "       +0.1 | <" + "y".repeat(39),
-        "       +0.2 . " + "y".repeat(19) + ">",
+        `            | <${"x".repeat(39)}`,
+        `            . ${"x".repeat(19)}>`,
+        `       +0.1 | <${"y".repeat(39)}`,
+        `       +0.2 . ${"y".repeat(19)}>`,
         "       +0.3 | Artichokes and Beans Artichokes and",
         "            . Beans Artichokes and Beans ",
       ].join("\n"),

@@ -163,7 +163,7 @@ class YamlKeysCompletionItemProvider implements vscode.CompletionItemProvider {
         vscode.CompletionItemKind.Property,
       );
       item.documentation = new vscode.MarkdownString(key.description);
-      item.insertText = key.key + ": ";
+      item.insertText = `${key.key}: `;
       return item;
     });
 

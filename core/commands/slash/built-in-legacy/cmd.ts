@@ -14,7 +14,7 @@ function commandIsPotentiallyDangerous(command: string) {
 const GenerateTerminalCommand: SlashCommand = {
   name: "cmd",
   description: "Generate a shell command",
-  run: async function* ({ ide, llm, input }) {
+  async *run({ ide, llm, input }) {
     if (input.trim() === "") {
       yield "Please provide a description of the shell command you want to generate. For example, '/cmd List all files in the current directory'.";
       return;

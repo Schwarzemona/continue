@@ -317,31 +317,29 @@ export class ToolPermissionService
     if (newMode === "plan" || newMode === "auto") {
       // Absolute override: ignore all user configuration
       allPolicies = [...modePolicies];
-    } else {
+    } else if (this.currentState.originalPolicies) {
       // Normal mode: restore original policies if we have them
-      if (this.currentState.originalPolicies) {
-        // Restore the original user policies
-        // When original policies were stored in normal mode, they had 0 mode policies
-        // So we need to slice from the number of mode policies that were active when stored
-        const originalModePolicyCount = 0; // Normal mode has no mode policies
-        const originalNonModePolicies =
-          this.currentState.originalPolicies.policies.slice(
-            originalModePolicyCount,
-          );
-        allPolicies = [...originalNonModePolicies];
-        logger.debug(
-          `Restored ${originalNonModePolicies.length} original user policies`,
+      // Restore the original user policies
+      // When original policies were stored in normal mode, they had 0 mode policies
+      // So we need to slice from the number of mode policies that were active when stored
+      const originalModePolicyCount = 0; // Normal mode has no mode policies
+      const originalNonModePolicies =
+        this.currentState.originalPolicies.policies.slice(
+          originalModePolicyCount,
         );
-      } else {
-        // Fallback to existing behavior if no original policies stored
-        const existingPolicies = this.currentState.permissions.policies;
-        const previousModePolicyCount = this.currentState.modePolicyCount || 0;
-        const nonModePolicies =
-          existingPolicies.length > previousModePolicyCount
-            ? existingPolicies.slice(previousModePolicyCount)
-            : [];
-        allPolicies = [...nonModePolicies];
-      }
+      allPolicies = [...originalNonModePolicies];
+      logger.debug(
+        `Restored ${originalNonModePolicies.length} original user policies`,
+      );
+    } else {
+      // Fallback to existing behavior if no original policies stored
+      const existingPolicies = this.currentState.permissions.policies;
+      const previousModePolicyCount = this.currentState.modePolicyCount || 0;
+      const nonModePolicies =
+        existingPolicies.length > previousModePolicyCount
+          ? existingPolicies.slice(previousModePolicyCount)
+          : [];
+      allPolicies = [...nonModePolicies];
     }
 
     this.setState({

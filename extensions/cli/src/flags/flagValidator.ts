@@ -244,7 +244,7 @@ export function validateFlags(options: ValidationOptions): ValidationResult {
  */
 export function handleValidationErrors(errors: ValidationError[]): never {
   for (const error of errors) {
-    safeStderr(error.message + "\n");
+    safeStderr(`${error.message}\n`);
   }
 
   if (errors.length > 1) {

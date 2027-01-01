@@ -43,7 +43,7 @@ export async function unrollLocalYamlBlocks(
   } catch (error) {
     let message = "An unknown error occurred while loading local YAML blocks";
     if (error instanceof Error) {
-      message += ": " + error.message;
+      message += `: ${error.message}`;
     }
     return {
       config: undefined,

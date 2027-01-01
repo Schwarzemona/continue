@@ -45,9 +45,8 @@ export async function makeRequest(
         },
       );
     });
-  } else {
-    return client.sendRequest(method, param);
   }
+  return client.sendRequest(method, param);
 }
 
 export function deactivate(): Thenable<void> | undefined {
@@ -64,7 +63,7 @@ function startPythonLanguageServer(_context: ExtensionContext): LanguageClient {
     "scripts",
   )} && source ${path.join("env", "bin", "activate.fish")} && python -m pyls`;
   const serverOptions: ServerOptions = {
-    command: command,
+    command,
     args: ["-vv"],
   };
   const clientOptions: LanguageClientOptions = {

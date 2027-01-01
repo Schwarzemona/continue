@@ -59,7 +59,7 @@ export async function getContextProvidersString(
     )
   ).flat();
 
-  return contextItems.map((item) => item.content).join("\n\n") + "\n\n---\n\n";
+  return `${contextItems.map((item) => item.content).join("\n\n")}\n\n---\n\n`;
 }
 
 export async function getContextProviderQuickPickVal(

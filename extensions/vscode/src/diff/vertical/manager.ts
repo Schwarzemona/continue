@@ -72,9 +72,8 @@ export class VerticalDiffManager {
       );
       this.fileUriToHandler.set(fileUri, handler);
       return handler;
-    } else {
-      return undefined;
     }
+    return undefined;
   }
 
   getHandlerForFile(fileUri: string) {

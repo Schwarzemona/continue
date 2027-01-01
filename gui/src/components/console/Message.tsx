@@ -34,20 +34,18 @@ function renderMessageContent(
 ) {
   if (typeof message.content === "string") {
     return renderMessageText(message.content);
-  } else {
-    return message.content.map((part, index) => {
-      if (part.type === "text") {
-        return renderMessageText(part.text, `content-${index}`);
-      } else {
-        return (
-          // ログメッセージの content パーツは静的不変で一意 id がないため
-          // index キーが安全（意図的）。
-          // eslint-disable-next-line @eslint-react/no-array-index-key -- static content parts, no stable id
-          <div key={`content-${index}`}>画像: {part.imageUrl.url}</div>
-        );
-      }
-    });
   }
+  return message.content.map((part, index) => {
+    if (part.type === "text") {
+      return renderMessageText(part.text, `content-${index}`);
+    }
+    return (
+      // ログメッセージの content パーツは静的不変で一意 id がないため
+      // index キーが安全（意図的）。
+      // eslint-disable-next-line @eslint-react/no-array-index-key -- static content parts, no stable id
+      <div key={`content-${index}`}>画像: {part.imageUrl.url}</div>
+    );
+  });
 }
 
 export function renderMessage(message: ChatMessage, includeRole: boolean) {
@@ -114,7 +112,7 @@ export function renderMessage(message: ChatMessage, includeRole: boolean) {
 }
 
 // 外側の const 束縛を shadow しないため、Inner と命名する。
-const Message = memo(function MessageInner({ message }: MessageProps) {
+const Message = memo(({ message }: MessageProps) => {
   return renderMessage(message, true);
 });
 

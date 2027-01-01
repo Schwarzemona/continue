@@ -112,33 +112,32 @@ export async function* llmStreamChat(
     }
 
     return next.value;
-  } else {
-    const gen = model.streamChat(
-      messages,
-      abortController.signal,
-      completionOptions,
-      messageOptions,
-    );
-    let next = await gen.next();
-    while (!next.done) {
-      if (abortController.signal.aborted) {
-        next = await gen.return(errorPromptLog);
-        break;
-      }
-
-      const chunk = next.value;
-
-      yield chunk;
-      next = await gen.next();
-    }
-    if (config.experimental?.readResponseTTS && "completion" in next.value) {
-      void TTS.read(next.value?.completion);
-    }
-
-    if (!next.done) {
-      throw new Error("ここには到達しないはずです");
-    }
-
-    return next.value;
   }
+  const gen = model.streamChat(
+    messages,
+    abortController.signal,
+    completionOptions,
+    messageOptions,
+  );
+  let next = await gen.next();
+  while (!next.done) {
+    if (abortController.signal.aborted) {
+      next = await gen.return(errorPromptLog);
+      break;
+    }
+
+    const chunk = next.value;
+
+    yield chunk;
+    next = await gen.next();
+  }
+  if (config.experimental?.readResponseTTS && "completion" in next.value) {
+    void TTS.read(next.value?.completion);
+  }
+
+  if (!next.done) {
+    throw new Error("ここには到達しないはずです");
+  }
+
+  return next.value;
 }

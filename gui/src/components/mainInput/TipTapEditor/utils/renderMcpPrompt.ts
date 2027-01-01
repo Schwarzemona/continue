@@ -22,7 +22,7 @@ export async function renderMcpPrompt(
   const response = await ideMessenger.request("mcp/getPrompt", {
     serverName: command.mcpServerName,
     promptName: command.name,
-    args: args,
+    args,
   });
   if (response.status === "success") {
     let renderedPrompt = response.content.prompt;
@@ -30,9 +30,8 @@ export async function renderMcpPrompt(
       renderedPrompt += `\n\n${userInput}`;
     }
     return renderedPrompt;
-  } else {
-    throw new Error(
-      `スラッシュコマンド ${command.name} の MCP プロンプトを取得できませんでした`,
-    );
   }
+  throw new Error(
+    `スラッシュコマンド ${command.name} の MCP プロンプトを取得できませんでした`,
+  );
 }

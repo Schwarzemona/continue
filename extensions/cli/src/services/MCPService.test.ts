@@ -15,7 +15,7 @@ const mockClient = {
 };
 
 vi.mock("@modelcontextprotocol/sdk/client/index.js", () => ({
-  Client: vi.fn(function (this: any) {
+  Client: vi.fn(function Client(this: any) {
     return mockClient;
   }),
 }));
@@ -23,21 +23,23 @@ vi.mock("@modelcontextprotocol/sdk/client/index.js", () => ({
 // Transport classes are instantiated with `new`, so the mocks must be real
 // constructors (vitest >= 3 throws otherwise).
 vi.mock("@modelcontextprotocol/sdk/client/stdio.js", () => ({
-  StdioClientTransport: vi.fn(function (this: any) {
+  StdioClientTransport: vi.fn(function StdioClientTransport(this: any) {
     this.stderr = undefined;
   }),
 }));
 
 vi.mock("@modelcontextprotocol/sdk/client/sse.js", () => ({
-  SSEClientTransport: vi.fn(function (this: any) {}),
+  SSEClientTransport: vi.fn(function SSEClientTransport(this: any) {}),
 }));
 
 vi.mock("@modelcontextprotocol/sdk/client/streamableHttp.js", () => ({
-  StreamableHTTPClientTransport: vi.fn(function (this: any) {}),
+  StreamableHTTPClientTransport: vi.fn(function StreamableHTTPClientTransport(
+    this: any,
+  ) {}),
 }));
 
 vi.mock("https", () => ({
-  Agent: vi.fn(function (this: any) {
+  Agent: vi.fn(function Agent(this: any) {
     this.rejectUnauthorized = false;
   }),
 }));

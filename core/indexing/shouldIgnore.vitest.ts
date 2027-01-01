@@ -28,7 +28,7 @@ describe("shouldIgnore", () => {
       ["ignored-file.txt", "content"],
       [".gitignore", "ignored-file.txt"],
     ]);
-    const result = await shouldIgnore(TEST_DIR + "/ignored-file.txt", testIde, [
+    const result = await shouldIgnore(`${TEST_DIR}/ignored-file.txt`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(true);
@@ -39,7 +39,7 @@ describe("shouldIgnore", () => {
       [".continueignore", "ignored-folder/"],
     ]);
     const result = await shouldIgnore(
-      TEST_DIR + "/ignored-folder/file.txt",
+      `${TEST_DIR}/ignored-folder/file.txt`,
       testIde,
       [TEST_DIR],
     );
@@ -47,7 +47,7 @@ describe("shouldIgnore", () => {
   });
   test("should return false if a file is not ignored", async () => {
     addToTestDir([["kept-file.txt", "contents"]]);
-    const result = await shouldIgnore(TEST_DIR + "/kept-file.txt", testIde, [
+    const result = await shouldIgnore(`${TEST_DIR}/kept-file.txt`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(false);
@@ -57,7 +57,7 @@ describe("shouldIgnore", () => {
       ["ignored file.txt", "content"],
       [".gitignore", "ignored file.txt"],
     ]);
-    const result = await shouldIgnore(TEST_DIR + "/ignored file.txt", testIde, [
+    const result = await shouldIgnore(`${TEST_DIR}/ignored file.txt`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(true);
@@ -70,7 +70,7 @@ describe("shouldIgnore", () => {
       [".continueignore", "!override-file.txt"],
     ]);
     const result = await shouldIgnore(
-      TEST_DIR + "/override-file.txt",
+      `${TEST_DIR}/override-file.txt`,
       testIde,
       [TEST_DIR],
     );
@@ -84,7 +84,7 @@ describe("shouldIgnore", () => {
       ["level1/level2/.continueignore", "level3/"],
     ]);
     const result = await shouldIgnore(
-      TEST_DIR + "/level1/level2/level3/ignored-file.txt",
+      `${TEST_DIR}/level1/level2/level3/ignored-file.txt`,
       testIde,
       [TEST_DIR],
     );
@@ -93,7 +93,7 @@ describe("shouldIgnore", () => {
 
   test("should return false if a file with spaces is not ignored", async () => {
     addToTestDir([["kept file.txt", "contents"]]);
-    const result = await shouldIgnore(TEST_DIR + "/kept file.txt", testIde, [
+    const result = await shouldIgnore(`${TEST_DIR}/kept file.txt`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(false);
@@ -106,14 +106,14 @@ describe("shouldIgnore", () => {
       ["nested/dir2/kept.txt", "content"],
     ]);
     const ignoredResult = await shouldIgnore(
-      TEST_DIR + "/nested/dir1/ignored.txt",
+      `${TEST_DIR}/nested/dir1/ignored.txt`,
       testIde,
       [TEST_DIR],
     );
     expect(ignoredResult).toBe(true);
 
     const keptResult = await shouldIgnore(
-      TEST_DIR + "/nested/dir2/kept.txt",
+      `${TEST_DIR}/nested/dir2/kept.txt`,
       testIde,
       [TEST_DIR],
     );
@@ -127,16 +127,16 @@ describe("shouldIgnore", () => {
       ".idea/",
       [".idea/test.xml", "contents"],
     ]);
-    let result = await shouldIgnore(TEST_DIR + "/.env", testIde, [TEST_DIR]);
+    let result = await shouldIgnore(`${TEST_DIR}/.env`, testIde, [TEST_DIR]);
     expect(result).toBe(true);
 
-    result = await shouldIgnore(TEST_DIR + "/go.sum", testIde, [TEST_DIR]);
+    result = await shouldIgnore(`${TEST_DIR}/go.sum`, testIde, [TEST_DIR]);
     expect(result).toBe(true);
 
-    result = await shouldIgnore(TEST_DIR + "/.idea", testIde, [TEST_DIR]);
+    result = await shouldIgnore(`${TEST_DIR}/.idea`, testIde, [TEST_DIR]);
     expect(result).toBe(true);
 
-    result = await shouldIgnore(TEST_DIR + "/.idea/test.xml", testIde, [
+    result = await shouldIgnore(`${TEST_DIR}/.idea/test.xml`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(true);
@@ -149,20 +149,20 @@ describe("shouldIgnore", () => {
       ["nested/go.sum", "contents"],
     ]);
 
-    let result = await shouldIgnore(TEST_DIR + "/nested/.idea", testIde, [
+    let result = await shouldIgnore(`${TEST_DIR}/nested/.idea`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(true);
 
-    result = await shouldIgnore(TEST_DIR + "/nested/.idea/test.xml", testIde, [
+    result = await shouldIgnore(`${TEST_DIR}/nested/.idea/test.xml`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(true);
 
-    result = await shouldIgnore(TEST_DIR + "/nested/.env", testIde, [TEST_DIR]);
+    result = await shouldIgnore(`${TEST_DIR}/nested/.env`, testIde, [TEST_DIR]);
     expect(result).toBe(true);
 
-    result = await shouldIgnore(TEST_DIR + "/nested/go.sum", testIde, [
+    result = await shouldIgnore(`${TEST_DIR}/nested/go.sum`, testIde, [
       TEST_DIR,
     ]);
     expect(result).toBe(true);

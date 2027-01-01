@@ -45,12 +45,9 @@ const RingLoader = (props: {
   const r = "14"; //(props.size / 2 - 2).toString();
   return (
     <div
-      className={
-        "m-auto mt-2 text-center" +
-        (props.wFull === false ? "" : " w-full") +
-        " " +
-        props.className
-      }
+      className={`m-auto mt-2 text-center${
+        props.wFull === false ? "" : "w-full"
+      } ${props.className}`}
     >
       <LoaderSvg
         period={props.period}

@@ -80,11 +80,10 @@ export function encodeSecretLocation(secretLocation: SecretLocation): string {
     return `${SecretType.LocalEnv}:${secretLocation.secretName}`;
   } else if (secretLocation.secretType === SecretType.ProcessEnv) {
     return `${SecretType.ProcessEnv}:${secretLocation.secretName}`;
-  } else {
-    throw new Error(
-      `無効なシークレットタイプです: ${JSON.stringify(secretLocation)}`,
-    );
   }
+  throw new Error(
+    `無効なシークレットタイプです: ${JSON.stringify(secretLocation)}`,
+  );
 }
 
 export function decodeSecretLocation(secretLocation: string): SecretLocation {

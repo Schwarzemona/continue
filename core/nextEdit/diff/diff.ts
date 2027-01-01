@@ -200,9 +200,8 @@ export function checkFim(
     // Extract the content between prefix and suffix in the new string.
     const fimText = newEditRange.substring(prefixLength, suffixStartInNew);
     return { isFim, fimText };
-  } else {
-    return { isFim, fimText: null };
   }
+  return { isFim, fimText: null };
 }
 
 export function calculateFinalCursorPosition(

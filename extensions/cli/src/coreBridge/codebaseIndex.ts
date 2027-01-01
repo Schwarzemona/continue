@@ -23,6 +23,7 @@
  *   セッション中のファイル変更は次回セッション（または VSCode 側の更新）で反映される。
  */
 import type { ContinueConfig, ILLM } from "core/index.js";
+import type { CodebaseIndexer as CodebaseIndexerClass } from "core/indexing/CodebaseIndexer.js";
 import { codebaseTool as coreCodebaseTool } from "core/tools/definitions/codebaseTool.js";
 
 import type { CliIde } from "./cliIde.js";
@@ -61,7 +62,7 @@ async function refreshIndexOnce(
 ): Promise<void> {
   const { ide, embed, rerank } = params;
 
-  let CodebaseIndexer: typeof import("core/indexing/CodebaseIndexer.js").CodebaseIndexer;
+  let CodebaseIndexer: typeof CodebaseIndexerClass;
   try {
     ({ CodebaseIndexer } = await import("core/indexing/CodebaseIndexer.js"));
   } catch (error) {

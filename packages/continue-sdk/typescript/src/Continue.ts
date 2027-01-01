@@ -142,7 +142,7 @@ export class Continue {
       models: assistant.config.models,
       organizationId: options.organizationId || null,
       apiKey: options.apiKey,
-      baseURL: baseURL,
+      baseURL,
     });
 
     return {

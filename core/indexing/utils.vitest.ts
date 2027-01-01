@@ -53,13 +53,13 @@ test("tagToString ensures uniqueness for different long paths that would otherwi
   const commonSuffix = "/same/ending/path";
 
   const tag1: IndexTag = {
-    directory: basePath + "different1" + "x".repeat(100) + commonSuffix,
+    directory: `${basePath}different1${"x".repeat(100)}${commonSuffix}`,
     branch: "main",
     artifactId: "12345",
   };
 
   const tag2: IndexTag = {
-    directory: basePath + "different2" + "y".repeat(100) + commonSuffix,
+    directory: `${basePath}different2${"y".repeat(100)}${commonSuffix}`,
     branch: "main",
     artifactId: "12345",
   };

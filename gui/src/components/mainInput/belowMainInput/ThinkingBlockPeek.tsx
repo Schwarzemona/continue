@@ -109,9 +109,9 @@ function ThinkingBlockPeek({
               : "推論中"
             : redactedThinking
               ? "検閲された推論"
-              : "推論" +
-                (elapsedTime ? elapsedTime : "") +
-                (tokens ? `(${tokens}トークン)` : "")}
+              : `推論${
+                  elapsedTime ? elapsedTime : ""
+                }${tokens ? `(${tokens}トークン)` : ""}`}
         </span>
         <ChevronRightIcon
           className={`h-3 w-3 transition-transform duration-200 ease-in-out ${

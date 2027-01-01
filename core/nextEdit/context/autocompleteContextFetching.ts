@@ -135,9 +135,9 @@ export const getAutocompleteContext = async (
   const [snippetPayload, workspaceDirs] = await Promise.all([
     getAllSnippetsWithoutRace({
       helper,
-      ide: ide,
-      getDefinitionsFromLsp: getDefinitionsFromLsp,
-      contextRetrievalService: contextRetrievalService,
+      ide,
+      getDefinitionsFromLsp,
+      contextRetrievalService,
     }),
     ide.getWorkspaceDirs(),
   ]);

@@ -390,13 +390,12 @@ export class CodebaseIndexer {
         status: "disabled",
       };
       return;
-    } else {
-      yield {
-        progress,
-        desc: "索引作成を開始します",
-        status: "loading",
-      };
     }
+    yield {
+      progress,
+      desc: "索引作成を開始します",
+      status: "loading",
+    };
 
     // Wait until Git Extension has loaded to report progress
     // so we don't appear stuck at 0% while waiting
@@ -575,7 +574,7 @@ export class CodebaseIndexer {
         artifactId: codebaseIndex.artifactId,
       };
       yield {
-        progress: progress,
+        progress,
         desc: `${codebaseIndex.artifactId}索引の変更を計画中...`,
         status: "indexing",
         warnings: warnings.length > 0 ? [...warnings] : undefined,

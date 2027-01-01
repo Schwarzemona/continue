@@ -119,47 +119,45 @@ export class ModelService
           authConfig,
           reasoningEffort: "medium",
         };
-      } else {
-        // Use the preferred model - but we need to handle initialization specially
-        // During init, currentState isn't set yet, so switchModel would fail
-        // Instead, we'll manually switch here
-        const selectedModel = this.availableModels[modelIndex];
-        logger.debug(`Using ${modelSource} model during initialization`, {
-          modelIndex,
-          provider: selectedModel.provider,
-          name: (selectedModel as any).name || "unnamed",
-          modelSource,
-        });
-
-        const llmApi = createLlmApi(selectedModel, authConfig);
-        if (!llmApi) {
-          throw new Error(
-            t(
-              `Failed to initialize LLM with ${modelSource} model`,
-              `${modelSource} モデルでの LLM の初期化に失敗しました`,
-            ),
-          );
-        }
-
-        return {
-          llmApi,
-          model: selectedModel,
-          assistant,
-          authConfig,
-          reasoningEffort: "medium",
-        };
       }
-    } else {
-      // Use default model selection
-      const [llmApi, model] = getLlmApi(assistant, authConfig);
+      // Use the preferred model - but we need to handle initialization specially
+      // During init, currentState isn't set yet, so switchModel would fail
+      // Instead, we'll manually switch here
+      const selectedModel = this.availableModels[modelIndex];
+      logger.debug(`Using ${modelSource} model during initialization`, {
+        modelIndex,
+        provider: selectedModel.provider,
+        name: (selectedModel as any).name || "unnamed",
+        modelSource,
+      });
+
+      const llmApi = createLlmApi(selectedModel, authConfig);
+      if (!llmApi) {
+        throw new Error(
+          t(
+            `Failed to initialize LLM with ${modelSource} model`,
+            `${modelSource} モデルでの LLM の初期化に失敗しました`,
+          ),
+        );
+      }
+
       return {
         llmApi,
-        model,
+        model: selectedModel,
         assistant,
         authConfig,
         reasoningEffort: "medium",
       };
     }
+    // Use default model selection
+    const [llmApi, model] = getLlmApi(assistant, authConfig);
+    return {
+      llmApi,
+      model,
+      assistant,
+      authConfig,
+      reasoningEffort: "medium",
+    };
   }
 
   /**

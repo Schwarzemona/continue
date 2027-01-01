@@ -330,8 +330,7 @@ describe("TextBuffer", () => {
       });
 
       it("should count lines correctly in placeholders", () => {
-        const multiLineText =
-          "line1\nline2\nline3\n" + "a".repeat(COLLAPSE_SIZE);
+        const multiLineText = `line1\nline2\nline3\n${"a".repeat(COLLAPSE_SIZE)}`;
         buffer.handleInput(multiLineText, { ctrl: false, meta: false } as any);
         buffer.flushPendingInput();
         expect(buffer.text).toBe("[Paste #1, 4 lines]");
@@ -340,7 +339,7 @@ describe("TextBuffer", () => {
 
     describe("expansion and state management", () => {
       it("should expand collapsed content on demand", () => {
-        const longText = "content " + "a".repeat(COLLAPSE_SIZE);
+        const longText = `content ${"a".repeat(COLLAPSE_SIZE)}`;
         buffer.handleInput(longText, { ctrl: false, meta: false } as any);
         buffer.flushPendingInput();
 
@@ -363,8 +362,7 @@ describe("TextBuffer", () => {
       });
 
       it("should normalize line endings when expanding", () => {
-        const textWithMixedEndings =
-          "line1\r\nline2\rline3\n" + "a".repeat(COLLAPSE_SIZE);
+        const textWithMixedEndings = `line1\r\nline2\rline3\n${"a".repeat(COLLAPSE_SIZE)}`;
         buffer.handleInput(textWithMixedEndings, {
           ctrl: false,
           meta: false,
@@ -372,7 +370,7 @@ describe("TextBuffer", () => {
         buffer.flushPendingInput();
 
         buffer.expandAllPasteBlocks();
-        const expected = "line1\nline2\nline3\n" + "a".repeat(COLLAPSE_SIZE);
+        const expected = `line1\nline2\nline3\n${"a".repeat(COLLAPSE_SIZE)}`;
         expect(buffer.text).toBe(expected);
       });
 
@@ -430,7 +428,7 @@ describe("TextBuffer", () => {
 
     describe("bracketed paste (iTerm2)", () => {
       it("should handle bracketed paste sequences", () => {
-        const content = "function test() { return 'hello'; }" + "x".repeat(800);
+        const content = `function test() { return 'hello'; }${"x".repeat(800)}`;
 
         buffer.handleInput("\u001b[200~", { ctrl: false, meta: false } as any);
         expect(buffer.isInPasteMode()).toBe(true);
@@ -517,7 +515,7 @@ describe("TextBuffer", () => {
 
       buffer.handleInput(chunk2, { ctrl: false, meta: false } as any);
       vi.advanceTimersByTime(250);
-      expect(buffer.text).toBe(chunk1 + "[Paste #1]");
+      expect(buffer.text).toBe(`${chunk1}[Paste #1]`);
     });
   });
 
@@ -549,7 +547,7 @@ describe("TextBuffer", () => {
       expect(buffer.text).toBe("a"); // Typed char inserted immediately
 
       vi.advanceTimersByTime(250); // Finalize paste
-      expect(buffer.text).toBe("a" + largeChunk);
+      expect(buffer.text).toBe(`a${largeChunk}`);
 
       vi.useRealTimers();
     });
@@ -570,7 +568,7 @@ describe("TextBuffer", () => {
     });
 
     it("should handle complete paste-to-submit workflow", () => {
-      const pastedCode = 'console.log("test");' + "x".repeat(800);
+      const pastedCode = `console.log("test");${"x".repeat(800)}`;
 
       buffer.handleInput(pastedCode, { ctrl: false, meta: false } as any);
       buffer.flushPendingInput();

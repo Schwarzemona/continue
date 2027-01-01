@@ -79,23 +79,21 @@ export const formatSnippets = (
     helper,
   );
 
-  return (
-    snippets
-      .map((snippet) => {
-        switch (snippet.type) {
-          case AutocompleteSnippetType.Code:
-            return formatCodeSnippet(snippet, workspaceDirs);
-          case AutocompleteSnippetType.Diff:
-            return formatDiffSnippet(snippet);
-          case AutocompleteSnippetType.Clipboard:
-            return formatClipboardSnippet(snippet, workspaceDirs);
-          case AutocompleteSnippetType.Static:
-            return formatStaticSnippet(snippet);
-        }
-      })
-      .map((item) => {
-        return commentifySnippet(helper, item).content;
-      })
-      .join("\n") + `\n${currentFilepathComment}`
-  );
+  return `${snippets
+    .map((snippet) => {
+      switch (snippet.type) {
+        case AutocompleteSnippetType.Code:
+          return formatCodeSnippet(snippet, workspaceDirs);
+        case AutocompleteSnippetType.Diff:
+          return formatDiffSnippet(snippet);
+        case AutocompleteSnippetType.Clipboard:
+          return formatClipboardSnippet(snippet, workspaceDirs);
+        case AutocompleteSnippetType.Static:
+          return formatStaticSnippet(snippet);
+      }
+    })
+    .map((item) => {
+      return commentifySnippet(helper, item).content;
+    })
+    .join("\n")}\n${currentFilepathComment}`;
 };

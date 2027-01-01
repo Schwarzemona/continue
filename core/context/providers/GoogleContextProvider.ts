@@ -39,7 +39,7 @@ class GoogleContextProvider extends BaseContextProvider {
 
     const response = await extras.fetch(url, {
       method: "POST",
-      headers: headers,
+      headers,
       body: payload,
     });
 

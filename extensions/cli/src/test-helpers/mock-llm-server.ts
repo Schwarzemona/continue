@@ -112,7 +112,7 @@ export async function createMockLLMServer(
           // Split response into chunks for more realistic streaming
           const words = responseText.split(" ");
           words.forEach((word, index) => {
-            const content = index === 0 ? word : " " + word;
+            const content = index === 0 ? word : ` ${word}`;
             // Properly escape JSON content
             const escapedContent = JSON.stringify(content).slice(1, -1);
             res.write(

@@ -83,7 +83,7 @@ test("embed truncates content so prefix+content fits maxEmbeddingChunkSize", asy
   await llm.embed([longContent], "chunk");
 
   const sent = llm.capturedChunks.flat();
-  expect(sent[0]).toBe("p: " + "a".repeat(17));
+  expect(sent[0]).toBe(`p: ${"a".repeat(17)}`);
   expect(sent[0].length).toBe(20);
 });
 

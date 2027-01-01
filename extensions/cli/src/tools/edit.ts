@@ -47,7 +47,7 @@ export function validateAndResolveFilePath(args: any): {
     );
   }
 
-  return { originalPath: file_path, resolvedPath: resolvedPath };
+  return { originalPath: file_path, resolvedPath };
 }
 
 export interface EditArgs extends EditOperation {

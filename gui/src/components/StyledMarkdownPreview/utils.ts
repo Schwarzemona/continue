@@ -49,9 +49,8 @@ function childToText(child: unknown): string {
     return childToText((child.props as { children?: unknown }).children);
   } else if (Array.isArray(child)) {
     return childrenToText(child);
-  } else {
-    return "";
   }
+  return "";
 }
 
 export function childrenToText(children: unknown[]) {

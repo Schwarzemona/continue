@@ -249,9 +249,8 @@ export class ContinueCompletionProvider
               const text = cell.document.getText();
               if (cell.kind === vscode.NotebookCellKind.Markup) {
                 return `"""${text}"""`;
-              } else {
-                return text;
               }
+              return text;
             })
             .join("\n\n");
           for (const cell of cells) {
@@ -420,7 +419,7 @@ export class ContinueCompletionProvider
           if (isJumpSuggested) {
             // Store completion to be rendered after a jump.
             this.jumpManager.setCompletionAfterJump({
-              completionId: completionId,
+              completionId,
               outcome,
               currentPosition: jumpPosition,
             });

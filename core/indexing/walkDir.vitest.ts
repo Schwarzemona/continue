@@ -259,8 +259,8 @@ describe("walkDir functions", () => {
       ]);
 
       const files = await walkDirs(testIde, undefined, [
-        (await testIde.getWorkspaceDirs())[0] + "/workspace1",
-        (await testIde.getWorkspaceDirs())[0] + "/workspace2", // Second workspace dir
+        `${(await testIde.getWorkspaceDirs())[0]}/workspace1`,
+        `${(await testIde.getWorkspaceDirs())[0]}/workspace2`, // Second workspace dir
       ]);
 
       expect(files).toContainEqual(expect.stringContaining("file1.ts"));

@@ -147,11 +147,10 @@ function getShellCommand(command: string): { shell: string; args: string[] } {
       shell: resolveWindowsShell(),
       args: ["-NoLogo", "-ExecutionPolicy", "Bypass", "-Command", command],
     };
-  } else {
-    // Unix/macOS: Use login shell to source .bashrc/.zshrc etc.
-    const userShell = process.env.SHELL || "/bin/bash";
-    return { shell: userShell, args: ["-l", "-c", command] };
   }
+  // Unix/macOS: Use login shell to source .bashrc/.zshrc etc.
+  const userShell = process.env.SHELL || "/bin/bash";
+  return { shell: userShell, args: ["-l", "-c", command] };
 }
 
 function getOptionalNumberArg(
@@ -589,190 +588,189 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           reject(error);
         });
       });
-    } else {
-      // Fallback to non-streaming for older clients
-      if (waitForCompletion) {
-        // Standard execution, waiting for completion
-        try {
-          // Use spawn approach for consistency with streaming version
-          const { shell: nonStreamingShell, args: nonStreamingArgs } =
-            getShellCommand(command);
-          const output = await new Promise<{ stdout: string; stderr: string }>(
-            (resolve, reject) => {
-              let timedOut = false;
-              let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    }
+    // Fallback to non-streaming for older clients
+    if (waitForCompletion) {
+      // Standard execution, waiting for completion
+      try {
+        // Use spawn approach for consistency with streaming version
+        const { shell: nonStreamingShell, args: nonStreamingArgs } =
+          getShellCommand(command);
+        const output = await new Promise<{ stdout: string; stderr: string }>(
+          (resolve, reject) => {
+            let timedOut = false;
+            let sigkillTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
-              const childProc = childProcess.spawn(
-                nonStreamingShell,
-                nonStreamingArgs,
-                {
-                  cwd,
-                  env: getColorEnv(),
-                },
-              );
+            const childProc = childProcess.spawn(
+              nonStreamingShell,
+              nonStreamingArgs,
+              {
+                cwd,
+                env: getColorEnv(),
+              },
+            );
 
-              // Track this process for foreground cancellation
-              if (toolCallId) {
-                markProcessAsRunning(toolCallId, childProc, undefined, "");
+            // Track this process for foreground cancellation
+            if (toolCallId) {
+              markProcessAsRunning(toolCallId, childProc, undefined, "");
+            }
+
+            let stdout = "";
+            let stderr = "";
+
+            // Check if the child process is still running.
+            // `childProc.killed` only indicates that kill() was called,
+            // not that the process has actually exited.
+            const isRunning = () =>
+              childProc.exitCode === null && childProc.signalCode === null;
+
+            // Set up timeout
+            const timeoutHandle = setTimeout(() => {
+              if (isRunning()) {
+                timedOut = true;
+                stderr += timeoutMsg;
+
+                // Try graceful termination first, then escalate after grace period
+                killProcessTree(childProc, "SIGTERM");
+                sigkillTimeoutId = armKillEscalation(childProc, isRunning);
+              }
+            }, timeoutMs);
+
+            childProc.stdout?.on("data", (data) => {
+              stdout += getDecodedOutput(data);
+            });
+
+            childProc.stderr?.on("data", (data) => {
+              stderr += getDecodedOutput(data);
+            });
+
+            childProc.on("close", (code, signal) => {
+              // Clear outer timeout
+              if (timeoutHandle) {
+                clearTimeout(timeoutHandle);
               }
 
-              let stdout = "";
-              let stderr = "";
+              // Clear inner SIGKILL timeout if process exits before grace period
+              if (sigkillTimeoutId) {
+                clearTimeout(sigkillTimeoutId);
+              }
 
-              // Check if the child process is still running.
-              // `childProc.killed` only indicates that kill() was called,
-              // not that the process has actually exited.
-              const isRunning = () =>
-                childProc.exitCode === null && childProc.signalCode === null;
+              // Clean up process tracking
+              if (toolCallId) {
+                removeRunningProcess(toolCallId);
+              }
 
-              // Set up timeout
-              const timeoutHandle = setTimeout(() => {
-                if (isRunning()) {
-                  timedOut = true;
-                  stderr += timeoutMsg;
-
-                  // Try graceful termination first, then escalate after grace period
-                  killProcessTree(childProc, "SIGTERM");
-                  sigkillTimeoutId = armKillEscalation(childProc, isRunning);
-                }
-              }, timeoutMs);
-
-              childProc.stdout?.on("data", (data) => {
-                stdout += getDecodedOutput(data);
-              });
-
-              childProc.stderr?.on("data", (data) => {
-                stderr += getDecodedOutput(data);
-              });
-
-              childProc.on("close", (code, signal) => {
-                // Clear outer timeout
-                if (timeoutHandle) {
-                  clearTimeout(timeoutHandle);
-                }
-
-                // Clear inner SIGKILL timeout if process exits before grace period
-                if (sigkillTimeoutId) {
-                  clearTimeout(sigkillTimeoutId);
-                }
-
-                // Clean up process tracking
-                if (toolCallId) {
-                  removeRunningProcess(toolCallId);
-                }
-
-                const completion = getCompletionStatus(
-                  code,
-                  signal,
-                  timedOut,
-                  childProc.killed || isStopRequested(childProc),
-                  timeoutMs,
+              const completion = getCompletionStatus(
+                code,
+                signal,
+                timedOut,
+                childProc.killed || isStopRequested(childProc),
+                timeoutMs,
+              );
+              if (completion.succeeded) {
+                resolve({ stdout, stderr });
+              } else {
+                const error = new ContinueError(
+                  ContinueErrorReason.CommandExecutionFailed,
+                  completion.status,
                 );
-                if (completion.succeeded) {
-                  resolve({ stdout, stderr });
-                } else {
-                  const error = new ContinueError(
-                    ContinueErrorReason.CommandExecutionFailed,
-                    completion.status,
-                  );
-                  (error as any).stderr = stderr;
-                  reject(error);
-                }
-              });
-
-              childProc.on("error", (error) => {
-                // Clear timeout on error
-                if (timeoutHandle) {
-                  clearTimeout(timeoutHandle);
-                }
-
-                // Clear SIGKILL timeout to prevent delayed kill after rejection
-                if (sigkillTimeoutId) {
-                  clearTimeout(sigkillTimeoutId);
-                }
-
-                // Clean up process tracking
-                if (toolCallId) {
-                  removeRunningProcess(toolCallId);
-                }
+                (error as any).stderr = stderr;
                 reject(error);
-              });
-            },
-          );
+              }
+            });
 
-          const status = "実行完了";
-          return [
-            {
-              name: "端末",
-              description: "端末コマンドの出力",
-              content: filterOutput(
-                output.stdout ?? "",
-                includeRegex,
-                tailLines,
-                maxOutputBytes,
-              ),
-              status: status,
-            },
-          ];
-        } catch (error) {
-          const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
-          return [
-            {
-              name: "端末",
-              description: "端末コマンドの出力",
-              content: filterOutput(
-                (error as any).stderr ?? (error as any).toString(),
-                includeRegex,
-                tailLines,
-                maxOutputBytes,
-              ),
-              status: status,
-            },
-          ];
-        }
-      } else {
-        // For non-streaming but also not waiting for completion, use spawn
-        // but don't attach any listeners other than error
-        try {
-          // Use spawn with color environment
-          const { shell: detachedShell, args: detachedArgs } =
-            getShellCommand(command);
-          const childProc = childProcess.spawn(detachedShell, detachedArgs, {
-            cwd,
-            env: getColorEnv(), // Add color environment
-            // Detach the process so it's not tied to the parent
-            detached: true,
-            // Redirect to /dev/null equivalent (works cross-platform)
-            stdio: "ignore",
-          });
+            childProc.on("error", (error) => {
+              // Clear timeout on error
+              if (timeoutHandle) {
+                clearTimeout(timeoutHandle);
+              }
 
-          // Even for detached processes, add event handlers to clean up the background process map
-          childProc.on("close", () => {
-            if (isProcessBackgrounded(toolCallId)) {
-              removeBackgroundedProcess(toolCallId);
-            }
-          });
+              // Clear SIGKILL timeout to prevent delayed kill after rejection
+              if (sigkillTimeoutId) {
+                clearTimeout(sigkillTimeoutId);
+              }
 
-          childProc.on("error", () => {
-            if (isProcessBackgrounded(toolCallId)) {
-              removeBackgroundedProcess(toolCallId);
-            }
-          });
+              // Clean up process tracking
+              if (toolCallId) {
+                removeRunningProcess(toolCallId);
+              }
+              reject(error);
+            });
+          },
+        );
 
-          // Unref the child to allow the Node.js process to exit
-          childProc.unref();
-          return [backgroundToolItem(toolCallId)];
-        } catch (error) {
-          const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
-          return [
-            {
-              name: "端末",
-              description: "端末コマンドの出力",
-              content: status,
-              status: status,
-            },
-          ];
-        }
+        const status = "実行完了";
+        return [
+          {
+            name: "端末",
+            description: "端末コマンドの出力",
+            content: filterOutput(
+              output.stdout ?? "",
+              includeRegex,
+              tailLines,
+              maxOutputBytes,
+            ),
+            status,
+          },
+        ];
+      } catch (error) {
+        const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
+        return [
+          {
+            name: "端末",
+            description: "端末コマンドの出力",
+            content: filterOutput(
+              (error as any).stderr ?? (error as any).toString(),
+              includeRegex,
+              tailLines,
+              maxOutputBytes,
+            ),
+            status,
+          },
+        ];
+      }
+    } else {
+      // For non-streaming but also not waiting for completion, use spawn
+      // but don't attach any listeners other than error
+      try {
+        // Use spawn with color environment
+        const { shell: detachedShell, args: detachedArgs } =
+          getShellCommand(command);
+        const childProc = childProcess.spawn(detachedShell, detachedArgs, {
+          cwd,
+          env: getColorEnv(), // Add color environment
+          // Detach the process so it's not tied to the parent
+          detached: true,
+          // Redirect to /dev/null equivalent (works cross-platform)
+          stdio: "ignore",
+        });
+
+        // Even for detached processes, add event handlers to clean up the background process map
+        childProc.on("close", () => {
+          if (isProcessBackgrounded(toolCallId)) {
+            removeBackgroundedProcess(toolCallId);
+          }
+        });
+
+        childProc.on("error", () => {
+          if (isProcessBackgrounded(toolCallId)) {
+            removeBackgroundedProcess(toolCallId);
+          }
+        });
+
+        // Unref the child to allow the Node.js process to exit
+        childProc.unref();
+        return [backgroundToolItem(toolCallId)];
+      } catch (error) {
+        const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
+        return [
+          {
+            name: "端末",
+            description: "端末コマンドの出力",
+            content: status,
+            status,
+          },
+        ];
       }
     }
   }

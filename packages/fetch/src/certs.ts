@@ -12,13 +12,11 @@ export function getCertificateContent(input: string): string {
     const [header, data] = input.split(",");
     if (header.includes("base64")) {
       return Buffer.from(data, "base64").toString("utf8");
-    } else {
-      return decodeURIComponent(data);
     }
-  } else {
-    // Assume it's a file path
-    return fs.readFileSync(input, "utf8");
+    return decodeURIComponent(data);
   }
+  // Assume it's a file path
+  return fs.readFileSync(input, "utf8");
 }
 
 export class CertsCache {

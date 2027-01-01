@@ -31,11 +31,10 @@ export async function getRenderedV1Prompt(
         });
         if (response.status === "success") {
           return response.content.map((item) => item.content).join("\n\n");
-        } else {
-          throw new Error(
-            `プロバイダー "${name}" からコンテキストアイテムを取得できませんでした: ${response.error}`,
-          );
         }
+        throw new Error(
+          `プロバイダー "${name}" からコンテキストアイテムを取得できませんでした: ${response.error}`,
+        );
       },
     ],
   );
@@ -54,7 +53,7 @@ export async function getRenderedV1Prompt(
   );
   // For prompt file append the input if it isn't rendered
   if (!rendered.includes(userInput)) {
-    rendered = rendered + `\n\n${userInput}`;
+    rendered = `${rendered}\n\n${userInput}`;
   }
   return rendered.trim();
 }

@@ -46,7 +46,7 @@ function CustomCell({ children }: { children: React.ReactNode }) {
 }
 
 function formatSeconds(milliseconds: number) {
-  return (milliseconds / 1000).toFixed(2) + "s";
+  return `${(milliseconds / 1000).toFixed(2)}s`;
 }
 
 export default function Details({ interaction }: DetailsProps) {

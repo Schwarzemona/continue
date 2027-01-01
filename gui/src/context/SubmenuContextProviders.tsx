@@ -339,20 +339,18 @@ export const SubmenuContextProvidersProvider = ({
                 };
               }),
           );
-        } else {
+        } else if (minisearches[providerTitle]) {
           // Only include results from the specified provider
-          if (minisearches[providerTitle]) {
-            searchResults = minisearches[providerTitle]
-              .search(query, MINISEARCH_OPTIONS)
-              .map((result) => {
-                return {
-                  ...result,
-                  providerTitle,
-                  title: result.title,
-                  description: result.description,
-                };
-              });
-          }
+          searchResults = minisearches[providerTitle]
+            .search(query, MINISEARCH_OPTIONS)
+            .map((result) => {
+              return {
+                ...result,
+                providerTitle,
+                title: result.title,
+                description: result.description,
+              };
+            });
         }
 
         // 2. Enhanced sorting for file provider
@@ -433,11 +431,9 @@ export const SubmenuContextProvidersProvider = ({
               if (providersLoading.size > 0) {
                 return loadingFiller;
               }
-            } else {
+            } else if (providersLoading.has(providerTitle)) {
               // Otherwise just check if the provider is loading
-              if (providersLoading.has(providerTitle)) {
-                return loadingFiller;
-              }
+              return loadingFiller;
             }
           }
 

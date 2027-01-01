@@ -402,7 +402,7 @@ export const LANGUAGES: Record<string, AutocompleteLanguageInfo> = {
   fsx: FSharp,
   fsscript: FSharp,
   r: R,
-  R: R,
+  R,
   dart: Dart,
   sol: Solidity,
   yaml: YAML,

@@ -426,9 +426,8 @@ describe("SelectionChangeManager", () => {
           return new Promise<boolean>((resolve) => {
             firstHandlerResolve = resolve;
           });
-        } else {
-          return Promise.resolve(true);
         }
+        return Promise.resolve(true);
       });
 
       selectionChangeManager.registerListener(

@@ -173,7 +173,7 @@ ${AVAILABLE_TOOLS.map((tool) => {
     const toolExtras: ToolExtras = {
       ide: this.options.ide,
       llm: this.options.llm,
-      fetch: fetch,
+      fetch,
       tool: grepSearchTool,
       config: this.options.config,
     };

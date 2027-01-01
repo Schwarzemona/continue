@@ -62,7 +62,7 @@ class GreptileContextProvider extends BaseContextProvider {
         repositories: [
           {
             remote: remoteType,
-            branch: branch,
+            branch,
             repository: repoName,
           },
         ],
@@ -125,11 +125,10 @@ class GreptileContextProvider extends BaseContextProvider {
       const workspaceDirs = await extras.ide.getWorkspaceDirs();
       if (workspaceDirs && workspaceDirs.length > 0) {
         return workspaceDirs[0];
-      } else {
-        console.warn(
-          "extras.ide.getWorkspaceDirs() returned undefined or empty array.",
-        );
       }
+      console.warn(
+        "extras.ide.getWorkspaceDirs() returned undefined or empty array.",
+      );
     } catch (_err) {
       console.warn(
         "Failed to get workspace directories from extras.ide.getWorkspaceDirs():",
@@ -144,12 +143,9 @@ class GreptileContextProvider extends BaseContextProvider {
           .toString()
           .trim();
         return workspaceDir;
-      } else {
-        console.warn(
-          `Current directory is not a Git repository: ${currentDir}`,
-        );
-        return null;
       }
+      console.warn(`Current directory is not a Git repository: ${currentDir}`);
+      return null;
     } catch (_err) {
       console.warn("Failed to get workspace directory using Git commands: ");
       return null;
@@ -196,11 +192,10 @@ function extractRepoName(remote: string): string {
   if (remote.startsWith("http://") || remote.startsWith("https://")) {
     const parts = remote.split("/");
     if (parts.length >= 2) {
-      return (
-        parts[parts.length - 2] +
-        "/" +
-        parts[parts.length - 1].replace(".git", "")
-      );
+      return `${parts[parts.length - 2]}/${parts[parts.length - 1].replace(
+        ".git",
+        "",
+      )}`;
     }
   } else if (remote.startsWith("git@")) {
     const parts = remote.split(":");

@@ -91,9 +91,9 @@ export function myersCharDiff(
             result.push({
               type: "new",
               char: part,
-              newIndex: newIndex,
-              newLineIndex: newLineIndex,
-              newCharIndexInLine: newCharIndexInLine,
+              newIndex,
+              newLineIndex,
+              newCharIndexInLine,
             });
             newIndex += part.length;
             newLineIndex++;
@@ -102,9 +102,9 @@ export function myersCharDiff(
             result.push({
               type: "old",
               char: part,
-              oldIndex: oldIndex,
-              oldLineIndex: oldLineIndex,
-              oldCharIndexInLine: oldCharIndexInLine,
+              oldIndex,
+              oldLineIndex,
+              oldCharIndexInLine,
             });
             oldIndex += part.length;
             oldLineIndex++;
@@ -113,12 +113,12 @@ export function myersCharDiff(
             result.push({
               type: "same",
               char: part,
-              oldIndex: oldIndex,
-              newIndex: newIndex,
-              oldLineIndex: oldLineIndex,
-              newLineIndex: newLineIndex,
-              oldCharIndexInLine: oldCharIndexInLine,
-              newCharIndexInLine: newCharIndexInLine,
+              oldIndex,
+              newIndex,
+              oldLineIndex,
+              newLineIndex,
+              oldCharIndexInLine,
+              newCharIndexInLine,
             });
             oldIndex += part.length;
             newIndex += part.length;
@@ -127,84 +127,80 @@ export function myersCharDiff(
             oldCharIndexInLine = 0;
             newCharIndexInLine = 0;
           }
-        } else {
+        } else if (change.added) {
           // Handle regular text.
-          if (change.added) {
-            result.push({
-              type: "new",
-              char: part,
-              newIndex: newIndex,
-              newLineIndex: newLineIndex,
-              newCharIndexInLine: newCharIndexInLine,
-            });
-            newIndex += part.length;
-            newCharIndexInLine += part.length;
-          } else if (change.removed) {
-            result.push({
-              type: "old",
-              char: part,
-              oldIndex: oldIndex,
-              oldLineIndex: oldLineIndex,
-              oldCharIndexInLine: oldCharIndexInLine,
-            });
-            oldIndex += part.length;
-            oldCharIndexInLine += part.length;
-          } else {
-            result.push({
-              type: "same",
-              char: part,
-              oldIndex: oldIndex,
-              newIndex: newIndex,
-              oldLineIndex: oldLineIndex,
-              newLineIndex: newLineIndex,
-              oldCharIndexInLine: oldCharIndexInLine,
-              newCharIndexInLine: newCharIndexInLine,
-            });
-            oldIndex += part.length;
-            newIndex += part.length;
-            oldCharIndexInLine += part.length;
-            newCharIndexInLine += part.length;
-          }
+          result.push({
+            type: "new",
+            char: part,
+            newIndex,
+            newLineIndex,
+            newCharIndexInLine,
+          });
+          newIndex += part.length;
+          newCharIndexInLine += part.length;
+        } else if (change.removed) {
+          result.push({
+            type: "old",
+            char: part,
+            oldIndex,
+            oldLineIndex,
+            oldCharIndexInLine,
+          });
+          oldIndex += part.length;
+          oldCharIndexInLine += part.length;
+        } else {
+          result.push({
+            type: "same",
+            char: part,
+            oldIndex,
+            newIndex,
+            oldLineIndex,
+            newLineIndex,
+            oldCharIndexInLine,
+            newCharIndexInLine,
+          });
+          oldIndex += part.length;
+          newIndex += part.length;
+          oldCharIndexInLine += part.length;
+          newCharIndexInLine += part.length;
         }
       }
-    } else {
+    } else if (change.added) {
       // No newlines, handle as a simple change.
-      if (change.added) {
-        result.push({
-          type: "new",
-          char: change.value,
-          newIndex: newIndex,
-          newLineIndex: newLineIndex,
-          newCharIndexInLine: newCharIndexInLine,
-        });
-        newIndex += change.value.length;
-        newCharIndexInLine += change.value.length;
-      } else if (change.removed) {
-        result.push({
-          type: "old",
-          char: change.value,
-          oldIndex: oldIndex,
-          oldLineIndex: oldLineIndex,
-          oldCharIndexInLine: oldCharIndexInLine,
-        });
-        oldIndex += change.value.length;
-        oldCharIndexInLine += change.value.length;
-      } else {
-        result.push({
-          type: "same",
-          char: change.value,
-          oldIndex: oldIndex,
-          newIndex: newIndex,
-          oldLineIndex: oldLineIndex,
-          newLineIndex: newLineIndex,
-          oldCharIndexInLine: oldCharIndexInLine,
-          newCharIndexInLine: newCharIndexInLine,
-        });
-        oldIndex += change.value.length;
-        newIndex += change.value.length;
-        oldCharIndexInLine += change.value.length;
-        newCharIndexInLine += change.value.length;
-      }
+      result.push({
+        type: "new",
+        char: change.value,
+        newIndex,
+        newLineIndex,
+        newCharIndexInLine,
+      });
+      newIndex += change.value.length;
+      newCharIndexInLine += change.value.length;
+    } else if (change.removed) {
+      result.push({
+        type: "old",
+        char: change.value,
+        oldIndex,
+        oldLineIndex,
+        oldCharIndexInLine,
+      });
+      oldIndex += change.value.length;
+      oldCharIndexInLine += change.value.length;
+    } else {
+      result.push({
+        type: "same",
+        char: change.value,
+        oldIndex,
+        newIndex,
+        oldLineIndex,
+        newLineIndex,
+        oldCharIndexInLine,
+        newCharIndexInLine,
+      });
+      oldIndex += change.value.length;
+      newIndex += change.value.length;
+      oldCharIndexInLine += change.value.length;
+      newCharIndexInLine += change.value.length;
     }
   }
 

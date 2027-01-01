@@ -55,23 +55,21 @@ export class BracketMatchingService {
       } else {
         this.lastCompletionFile = undefined;
       }
-    } else {
+    } else if (!multiline) {
       // If single line completion, then allow completing bracket pairs that are
       // started on the current line but not finished on the current line
-      if (!multiline) {
-        const currentLine =
-          (prefix.split("\n").pop() ?? "") + (suffix.split("\n")[0] ?? "");
-        for (let i = 0; i < currentLine.length; i++) {
-          const char = currentLine[i];
-          if (Object.keys(BRACKETS).includes(char)) {
-            // It's an opening bracket
-            stack.push(char);
-          } else if (Object.values(BRACKETS).includes(char)) {
-            // It's a closing bracket
-            const open = stack.pop();
-            if (open === undefined || BRACKETS[open] !== char) {
-              break;
-            }
+      const currentLine =
+        (prefix.split("\n").pop() ?? "") + (suffix.split("\n")[0] ?? "");
+      for (let i = 0; i < currentLine.length; i++) {
+        const char = currentLine[i];
+        if (Object.keys(BRACKETS).includes(char)) {
+          // It's an opening bracket
+          stack.push(char);
+        } else if (Object.values(BRACKETS).includes(char)) {
+          // It's a closing bracket
+          const open = stack.pop();
+          if (open === undefined || BRACKETS[open] !== char) {
+            break;
           }
         }
       }

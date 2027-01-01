@@ -235,7 +235,7 @@ export default async function doLoadConfig(options: {
     });
     if (server.status === "connected") {
       const serverTools: Tool[] = server.tools.map((tool) => ({
-        displayTitle: server.name + " " + tool.name,
+        displayTitle: `${server.name} ${tool.name}`,
         function: {
           description: tool.description,
           name: getMCPToolName(server, tool),

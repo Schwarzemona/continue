@@ -543,22 +543,21 @@ describe("streamResponseThunk", () => {
       if (streamCallCount === 1) {
         // First call - main streaming with tool call
         return mockStreamGeneratorWithTool();
-      } else {
-        // Subsequent calls from streamResponseAfterToolCall - return minimal response
-        async function* simpleGenerator(): AsyncGenerator<
-          AssistantChatMessage[],
-          PromptLog
-        > {
-          yield [{ role: "assistant", content: "Search completed." }];
-          return {
-            prompt: "continuing after tool",
-            completion: "Search completed.",
-            modelProvider: "anthropic",
-            modelTitle: "Claude 3.5 Sonnet",
-          };
-        }
-        return simpleGenerator();
       }
+      // Subsequent calls from streamResponseAfterToolCall - return minimal response
+      async function* simpleGenerator(): AsyncGenerator<
+        AssistantChatMessage[],
+        PromptLog
+      > {
+        yield [{ role: "assistant", content: "Search completed." }];
+        return {
+          prompt: "continuing after tool",
+          completion: "Search completed.",
+          modelProvider: "anthropic",
+          modelTitle: "Claude 3.5 Sonnet",
+        };
+      }
+      return simpleGenerator();
     });
     mockIdeMessengerWithTool.llmStreamChat = mockStreamChat;
 

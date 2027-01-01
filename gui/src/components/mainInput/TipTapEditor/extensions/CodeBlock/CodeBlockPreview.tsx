@@ -31,7 +31,7 @@ export const CodeBlockPreview = ({
 
   const fence = useMemo(() => {
     const backticks = content.match(backticksRegex);
-    return backticks ? backticks.sort().at(-1) + "`" : "```";
+    return backticks ? `${backticks.sort().at(-1)}\`` : "```";
   }, [content]);
 
   const handleTitleClick = (e: React.MouseEvent) => {

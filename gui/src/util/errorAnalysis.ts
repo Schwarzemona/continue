@@ -116,7 +116,7 @@ export function analyzeError(
 
   const lowerMessage = (message ?? "").toLowerCase();
   const lowerParsedError = parsedError.toLowerCase();
-  const errorText = lowerMessage + " " + lowerParsedError;
+  const errorText = `${lowerMessage} ${lowerParsedError}`;
 
   // OpenAI organization verification error (reasoning summaries or streaming)
   const isOpenAI =

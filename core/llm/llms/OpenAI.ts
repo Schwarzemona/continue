@@ -139,9 +139,8 @@ class OpenAI extends BaseLLM {
       this.apiType === "azure"
     ) {
       return 4;
-    } else {
-      return Infinity;
     }
+    return Infinity;
   }
 
   protected _convertArgs(

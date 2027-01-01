@@ -66,7 +66,7 @@ export async function renderSlashCommandPrompt(
        */
       slashedParts.push({
         type: "text",
-        text: `/${command.name}${command.prompt ? " " + command.prompt : ""}${userInput ? " " + userInput : ""}`,
+        text: `/${command.name}${command.prompt ? ` ${command.prompt}` : ""}${userInput ? ` ${userInput}` : ""}`,
       });
       break;
     case "mcp-prompt": {

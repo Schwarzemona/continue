@@ -55,7 +55,7 @@ const SVG_CONFIG = {
     return this.paddingX;
   },
   get chatShortcutX() {
-    return this.chatLabelX + this.getEstimatedTextWidth(this.chatLabel + " ");
+    return this.chatLabelX + this.getEstimatedTextWidth(`${this.chatLabel} `);
   },
   get editLabelX() {
     return (
@@ -65,7 +65,7 @@ const SVG_CONFIG = {
     );
   },
   get editShortcutX() {
-    return this.editLabelX + this.getEstimatedTextWidth(this.editLabel + " ");
+    return this.editLabelX + this.getEstimatedTextWidth(`${this.editLabel} `);
   },
   getEstimatedTextWidth(text: string): number {
     return text.length * this.fontSize * 0.6;

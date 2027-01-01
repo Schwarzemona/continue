@@ -224,6 +224,33 @@ export default defineConfig(
     },
   },
   {
+    // 型情報を要しない JS 系ルールは TS / JS の両方へ適用するため、
+    // files を絞らない独立ブロックに置く。
+    rules: {
+      // 文字列連結はテンプレートリテラルに統一し、補間箇所を読み取りやすくする。
+      // 2027-01-01 実測は全11configで183件（ここでは29件）で、全件是正済み。
+      "prefer-template": "error",
+      // 同名のプロパティ代入・メソッド定義は短縮記法に統一する。
+      // 2027-01-01 実測は全11configで138件（ここでは9件）で、全件是正済み。
+      "object-shorthand": "error",
+      // return する分岐の後の else は不要な入れ子になるため禁止する
+      // （else if 連鎖は既定どおり許容する）。
+      // 2027-01-01 実測は全11configで114件（ここでは22件）で、全件是正済み。
+      "no-else-return": "error",
+      // else の中の単独 if は else if に畳んで分岐の並びを平らにする。
+      // 2027-01-01 実測は全11configで21件（ここでは4件）で、全件是正済み。
+      "no-lonely-if": "error",
+      // コールバックは this を束縛しないアロー関数に統一し、
+      // this の指す先の読み違いを防ぐ。名前付き関数式はコンストラクタ
+      // モックや再帰参照など意図がある形として許容する。
+      // 2027-01-01 実測は全11configで13件（ここでは8件）で、全件是正済み。
+      "prefer-arrow-callback": ["error", { allowNamedFunctions: true }],
+      // 同名へのリネームは冗長なため禁止する。
+      // 2027-01-01 実測は全11configで1件（ここでは0件）で、全件是正済み。
+      "no-useless-rename": "error",
+    },
+  },
+  {
     files: ["**/*.cjs"],
     plugins: {
       "@typescript-eslint": tseslint.plugin,

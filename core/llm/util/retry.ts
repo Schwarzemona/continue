@@ -343,11 +343,10 @@ export function withRetry(options: RetryOptions = {}) {
     if (descriptor) {
       descriptor.value = wrappedMethod;
       return descriptor;
-    } else {
-      // Handle case where descriptor is not provided
-      target[propertyName] = wrappedMethod;
-      return wrappedMethod;
     }
+    // Handle case where descriptor is not provided
+    target[propertyName] = wrappedMethod;
+    return wrappedMethod;
   };
 }
 
@@ -417,11 +416,10 @@ async function* createRetryableAsyncGenerator<T>(
             yield value;
           }
           return; // Successfully completed
-        } else {
-          throw new Error("Method did not return an async generator on retry", {
-            cause: error,
-          });
         }
+        throw new Error("Method did not return an async generator on retry", {
+          cause: error,
+        });
       } catch (retryError) {
         lastError = retryError;
         currentError = retryError;

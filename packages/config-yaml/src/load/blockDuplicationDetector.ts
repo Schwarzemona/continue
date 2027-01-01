@@ -23,9 +23,8 @@ export class BlockDuplicationDetector {
   private isRuleDuplicated(rule: string | DuplicatableBlock): boolean {
     if (typeof rule === "string") {
       return this.check(rule, "rules");
-    } else {
-      return this.check(rule.name, "rules");
     }
+    return this.check(rule.name, "rules");
   }
 
   private isContextDuplicated(context: DuplicatableBlock): boolean {
@@ -47,10 +46,9 @@ export class BlockDuplicationDetector {
     }
     if (seen.has(identifier)) {
       return true;
-    } else {
-      seen.add(identifier);
-      return false;
     }
+    seen.add(identifier);
+    return false;
   }
 
   // Check if the name is duplicated within the same blockType

@@ -254,13 +254,12 @@ export function StepContainerPreToolbar({
             </div>
           </span>
         );
-      } else {
-        return (
-          <span className="text-lightgray inline-flex items-center gap-2 text-right">
-            {`${numLines} line${plural} pending`}
-          </span>
-        );
       }
+      return (
+        <span className="text-lightgray inline-flex items-center gap-2 text-right">
+          {`${numLines} line${plural} pending`}
+        </span>
+      );
     }
 
     if (isTerminalCodeBlock(language, codeBlockContent)) {

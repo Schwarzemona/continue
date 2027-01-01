@@ -122,22 +122,21 @@ export class ProfileLifecycleManager {
   ): Promise<ConfigResult<BrowserSerializedContinueConfig>> {
     if (this.savedBrowserConfigResult) {
       return this.savedBrowserConfigResult;
-    } else {
-      const result = await this.loadConfig(additionalContextProviders);
-      if (!result.config) {
-        return {
-          ...result,
-          config: undefined,
-        };
-      }
-      const serializedConfig = await finalToBrowserConfig(
-        result.config,
-        this.ide,
-      );
+    }
+    const result = await this.loadConfig(additionalContextProviders);
+    if (!result.config) {
       return {
         ...result,
-        config: serializedConfig,
+        config: undefined,
       };
     }
+    const serializedConfig = await finalToBrowserConfig(
+      result.config,
+      this.ide,
+    );
+    return {
+      ...result,
+      config: serializedConfig,
+    };
   }
 }

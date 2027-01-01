@@ -126,10 +126,9 @@ export class ConfigHandler {
     } catch (e) {
       if (signal.aborted) {
         return;
-      } else {
-        this.initter.emit("init"); // Error case counts as init
-        throw e;
       }
+      this.initter.emit("init"); // Error case counts as init
+      throw e;
     }
   }
 
@@ -147,7 +146,7 @@ export class ConfigHandler {
     } catch (e) {
       errors.push({
         fatal: true,
-        message: `Error loading local assistants${e instanceof Error ? ":\n" + e.message : ""}`,
+        message: `Error loading local assistants${e instanceof Error ? `:\n${e.message}` : ""}`,
       });
       return {
         profiles: [],

@@ -6,7 +6,7 @@ import { removeQuotesAndEscapes } from "../../../util/index.js";
 const HttpSlashCommand: SlashCommand = {
   name: "http",
   description: "Call an HTTP endpoint to serve response",
-  run: async function* ({ ide: _ide, llm: _llm, input, params, fetch }) {
+  async *run({ ide: _ide, llm: _llm, input, params, fetch }) {
     const url = params?.url;
     if (!url) {
       throw new Error("パラメータに URL が定義されていません");

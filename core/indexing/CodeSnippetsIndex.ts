@@ -166,7 +166,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
         }
 
         if (!hasSeenBody) {
-          signature += nodeText + " ";
+          signature += `${nodeText} `;
 
           if (trimmedCaptureName === "comment") {
             signature += "\n";

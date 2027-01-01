@@ -30,15 +30,15 @@ export function getRuleSourceDisplayName(rule: RuleMetadata): string {
     case "agentFile":
       if (rule.sourceFile) {
         return getLastNPathParts(rule.sourceFile, 2);
-      } else {
-        return "エージェントファイル";
       }
+      return "エージェントファイル";
+
     case "colocated-markdown":
       if (rule.sourceFile) {
         return getLastNPathParts(rule.sourceFile, 2);
-      } else {
-        return "rules.md";
       }
+      return "rules.md";
+
     case "rules-block":
       return "ルールブロック";
     default:

@@ -18,7 +18,7 @@ interface StepContainerProps {
   latestSummaryIndex?: number;
 }
 
-export default memo(function StepContainer(props: StepContainerProps) {
+export default memo((props: StepContainerProps) => {
   const dispatch = useAppDispatch();
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
   const uiConfig = useAppSelector(selectUIConfig);

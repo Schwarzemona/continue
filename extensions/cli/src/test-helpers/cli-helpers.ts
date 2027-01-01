@@ -276,7 +276,7 @@ export async function withInteractiveInput(
   // Send inputs sequentially
   for (const input of inputs) {
     await new Promise((resolve) => setTimeout(resolve, 100)); // Small delay
-    proc.stdin?.write(input + "\n");
+    proc.stdin?.write(`${input}\n`);
   }
 
   // End input

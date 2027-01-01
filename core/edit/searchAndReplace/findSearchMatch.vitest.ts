@@ -499,7 +499,7 @@ export default MyComponent;`;
     });
 
     it("should handle very long content efficiently", () => {
-      const longContent = "a".repeat(10000) + "target" + "b".repeat(10000);
+      const longContent = `${"a".repeat(10000)}target${"b".repeat(10000)}`;
       const searchContent = "target";
       const result = findSearchMatch(longContent, searchContent);
 

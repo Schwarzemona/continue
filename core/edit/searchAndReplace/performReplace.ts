@@ -117,29 +117,28 @@ export function executeFindAndReplace(
         result.substring(match.endIndex);
     }
     return result;
-  } else {
-    // For single replacement, check for multiple matches first
-    if (matches.length > 1) {
-      throw new ContinueError(
-        ContinueErrorReason.FindAndReplaceMultipleOccurrences,
-        `文字列がファイル内で一意ではありません。`,
-      );
-    }
-
-    // Apply single replacement
-    const match = matches[0];
-    const adjustedNew = adjustReplacementIndentation(
-      fileContent,
-      match,
-      oldString,
-      newString,
-    );
-    return (
-      fileContent.substring(0, match.startIndex) +
-      adjustedNew +
-      fileContent.substring(match.endIndex)
+  }
+  // For single replacement, check for multiple matches first
+  if (matches.length > 1) {
+    throw new ContinueError(
+      ContinueErrorReason.FindAndReplaceMultipleOccurrences,
+      `文字列がファイル内で一意ではありません。`,
     );
   }
+
+  // Apply single replacement
+  const match = matches[0];
+  const adjustedNew = adjustReplacementIndentation(
+    fileContent,
+    match,
+    oldString,
+    newString,
+  );
+  return (
+    fileContent.substring(0, match.startIndex) +
+    adjustedNew +
+    fileContent.substring(match.endIndex)
+  );
 }
 
 export function executeMultiFindAndReplace(

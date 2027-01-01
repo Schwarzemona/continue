@@ -57,7 +57,7 @@ function displayDiff(diff: DiffLine[]) {
 }
 
 async function expectDiff(file: string) {
-  const testFilePath = path.join(__dirname, "test-examples", file + ".diff");
+  const testFilePath = path.join(__dirname, "test-examples", `${file}.diff`);
   const testFileContents = fs.readFileSync(testFilePath, "utf-8");
   const [oldText, newText, expectedDiff] = testFileContents
     .split("\n---\n")
@@ -258,7 +258,7 @@ describe("streamDiff(", () => {
       ];
 
       if (trailingWhitespace) {
-        oldLines = oldLines.map((line) => line + " ");
+        oldLines = oldLines.map((line) => `${line} `);
       }
 
       const { streamDiffs } = await collectDiffs(oldLines, newLines);

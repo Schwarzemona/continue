@@ -177,7 +177,7 @@ export function constructMessages(
             toolCallIds: item.toolCallStates.map((s) => s.toolCallId),
             messageContent:
               typeof item.message.content === "string"
-                ? item.message.content?.substring(0, 50) + "..."
+                ? `${item.message.content?.substring(0, 50)}...`
                 : "Non-string content",
           },
         );

@@ -62,12 +62,12 @@ test("getBaseSystemMessage should append no-tools warning for agent/plan modes w
 
   // Test agent mode without tools
   expect(getBaseSystemMessage("agent", mockModel, [])).toBe(
-    "Custom Agent System Message" + NO_TOOL_WARNING,
+    `Custom Agent System Message${NO_TOOL_WARNING}`,
   );
 
   // Test plan mode without tools
   expect(getBaseSystemMessage("plan", mockModel, [])).toBe(
-    "Custom Plan System Message" + NO_TOOL_WARNING,
+    `Custom Plan System Message${NO_TOOL_WARNING}`,
   );
 
   // Test chat mode without tools (should not append warning)
@@ -77,11 +77,11 @@ test("getBaseSystemMessage should append no-tools warning for agent/plan modes w
 
   // Test agent mode with undefined tools
   expect(getBaseSystemMessage("agent", mockModel)).toBe(
-    "Custom Agent System Message" + NO_TOOL_WARNING,
+    `Custom Agent System Message${NO_TOOL_WARNING}`,
   );
 
   // Test plan mode with undefined tools
   expect(getBaseSystemMessage("plan", mockModel)).toBe(
-    "Custom Plan System Message" + NO_TOOL_WARNING,
+    `Custom Plan System Message${NO_TOOL_WARNING}`,
   );
 });

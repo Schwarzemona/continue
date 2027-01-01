@@ -11,10 +11,7 @@ interface ResultGroupProps {
 }
 
 // 外側の const 束縛を shadow しないため、Inner と命名する。
-const ResultGroup = memo(function ResultGroupInner({
-  group,
-  prevGroupItem,
-}: ResultGroupProps) {
+const ResultGroup = memo(({ group, prevGroupItem }: ResultGroupProps) => {
   return (
     <>
       {group.map((result, i) => (

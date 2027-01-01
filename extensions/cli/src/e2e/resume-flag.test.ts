@@ -130,9 +130,8 @@ describe("E2E: Resume Flag", () => {
         responseCount++;
         if (responseCount === 1) {
           return "First response";
-        } else {
-          return "Second response";
         }
+        return "Second response";
       },
     });
 

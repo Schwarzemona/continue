@@ -142,15 +142,14 @@ export class InstinctProvider extends BaseNextEditModelProvider {
   } {
     if (usingFullFileDiff) {
       return this.calculateOptimalEditableRegion(helper, 512, "tokenizer");
-    } else {
-      const { topMargin, bottomMargin } = this.getWindowSize();
-      return {
-        editableRegionStartLine: Math.max(helper.pos.line - topMargin, 0),
-        editableRegionEndLine: Math.min(
-          helper.pos.line + bottomMargin,
-          helper.fileLines.length - 1,
-        ),
-      };
     }
+    const { topMargin, bottomMargin } = this.getWindowSize();
+    return {
+      editableRegionStartLine: Math.max(helper.pos.line - topMargin, 0),
+      editableRegionEndLine: Math.min(
+        helper.pos.line + bottomMargin,
+        helper.fileLines.length - 1,
+      ),
+    };
   }
 }

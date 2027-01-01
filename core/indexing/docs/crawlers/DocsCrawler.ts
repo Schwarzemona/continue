@@ -54,47 +54,45 @@ class DocsCrawler {
         this.maxDepth,
       ).crawl();
       return "chromium";
-    } else {
-      let didCrawlSinglePage = false;
-
-      for await (const pageData of new CheerioCrawler(
-        startUrl,
-        this.maxRequestsPerCrawl,
-        this.maxDepth,
-      ).crawl()) {
-        yield pageData;
-        didCrawlSinglePage = true;
-      }
-
-      // We assume that if we failed to crawl a single page,
-      // it was due to an error that using Chromium can resolve
-      const shouldProposeUseChromium =
-        !didCrawlSinglePage &&
-        this.chromiumInstaller.shouldProposeUseChromiumOnCrawlFailure();
-
-      if (shouldProposeUseChromium) {
-        const didInstall =
-          await this.chromiumInstaller.proposeAndAttemptInstall(
-            startUrl.toString(),
-          );
-
-        if (didInstall) {
-          void this.ide.showToast(
-            "info",
-            `Successfully installed Chromium! Retrying crawl of: ${startUrl.toString()}`,
-          );
-
-          yield* new ChromiumCrawler(
-            startUrl,
-            this.maxRequestsPerCrawl,
-            this.maxDepth,
-          ).crawl();
-          return "chromium";
-        }
-      }
-
-      return "cheerio";
     }
+    let didCrawlSinglePage = false;
+
+    for await (const pageData of new CheerioCrawler(
+      startUrl,
+      this.maxRequestsPerCrawl,
+      this.maxDepth,
+    ).crawl()) {
+      yield pageData;
+      didCrawlSinglePage = true;
+    }
+
+    // We assume that if we failed to crawl a single page,
+    // it was due to an error that using Chromium can resolve
+    const shouldProposeUseChromium =
+      !didCrawlSinglePage &&
+      this.chromiumInstaller.shouldProposeUseChromiumOnCrawlFailure();
+
+    if (shouldProposeUseChromium) {
+      const didInstall = await this.chromiumInstaller.proposeAndAttemptInstall(
+        startUrl.toString(),
+      );
+
+      if (didInstall) {
+        void this.ide.showToast(
+          "info",
+          `Successfully installed Chromium! Retrying crawl of: ${startUrl.toString()}`,
+        );
+
+        yield* new ChromiumCrawler(
+          startUrl,
+          this.maxRequestsPerCrawl,
+          this.maxDepth,
+        ).crawl();
+        return "chromium";
+      }
+    }
+
+    return "cheerio";
   }
 }
 

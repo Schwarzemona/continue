@@ -318,38 +318,35 @@ export function FindAndReplaceDisplay({
                 diffChar="+"
               />
             );
-          } else {
-            const isFirst = index === 0;
-            const isLast = index === diffResult.diff.length - 1;
-            const lines = part.value.split("\n");
-            const showStartEllipsis = isFirst && lines.length > MAX_SAME_LINES;
-            const showEndEllipsis = isLast && lines.length > MAX_SAME_LINES;
-            const showMiddleEllipses =
-              !isFirst && !isLast && lines.length > MAX_SAME_LINES * 2 + 1;
-
-            let startLines = showStartEllipsis
-              ? lines.slice(-MAX_SAME_LINES)
-              : showMiddleEllipses || showEndEllipsis
-                ? lines.slice(0, MAX_SAME_LINES)
-                : lines;
-            startLines = trimEmptyLines({ lines: startLines, fromEnd: false });
-            let endLines = showMiddleEllipses
-              ? lines.slice(-MAX_SAME_LINES)
-              : [];
-            endLines = trimEmptyLines({ lines: endLines, fromEnd: true });
-
-            return (
-              // 同上（同一 diff の中は静的。context 行の wrapper に一意 id はない）。
-              // eslint-disable-next-line @eslint-react/no-array-index-key -- static diff parts, no stable id
-              <div key={index}>
-                {showStartEllipsis && <EllipsisLine />}
-                <DiffLines lines={startLines} />
-                {showMiddleEllipses && <EllipsisLine />}
-                <DiffLines lines={endLines} />
-                {showEndEllipsis && <EllipsisLine />}
-              </div>
-            );
           }
+          const isFirst = index === 0;
+          const isLast = index === diffResult.diff.length - 1;
+          const lines = part.value.split("\n");
+          const showStartEllipsis = isFirst && lines.length > MAX_SAME_LINES;
+          const showEndEllipsis = isLast && lines.length > MAX_SAME_LINES;
+          const showMiddleEllipses =
+            !isFirst && !isLast && lines.length > MAX_SAME_LINES * 2 + 1;
+
+          let startLines = showStartEllipsis
+            ? lines.slice(-MAX_SAME_LINES)
+            : showMiddleEllipses || showEndEllipsis
+              ? lines.slice(0, MAX_SAME_LINES)
+              : lines;
+          startLines = trimEmptyLines({ lines: startLines, fromEnd: false });
+          let endLines = showMiddleEllipses ? lines.slice(-MAX_SAME_LINES) : [];
+          endLines = trimEmptyLines({ lines: endLines, fromEnd: true });
+
+          return (
+            // 同上（同一 diff の中は静的。context 行の wrapper に一意 id はない）。
+            // eslint-disable-next-line @eslint-react/no-array-index-key -- static diff parts, no stable id
+            <div key={index}>
+              {showStartEllipsis && <EllipsisLine />}
+              <DiffLines lines={startLines} />
+              {showMiddleEllipses && <EllipsisLine />}
+              <DiffLines lines={endLines} />
+              {showEndEllipsis && <EllipsisLine />}
+            </div>
+          );
         })}
       </pre>
     </div>,

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import chalk from "chalk";
 import { mind } from "gradient-string";
 
@@ -12,7 +13,7 @@ ${mind.multiline(`  ██████╗ ██████╗ ███╗   �
  ██║     ██║   ██║██║╚██╗██║   ██║   ██║██║╚██╗██║██║   ██║██╔══╝
  ╚██████╗╚██████╔╝██║ ╚████║   ██║   ██║██║ ╚████║╚██████╔╝███████╗
   ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝`)}
-                                                    ${d("v" + getVersion())}`;
+                                                    ${d(`v${getVersion()}`)}`;
 
 // ASCII art for just "CN" (first two letters)
 const CN_ASCII_ART = `
@@ -22,7 +23,7 @@ ${mind.multiline(`  ██████╗███╗   ██╗
  ██║     ██║╚██╗██║
  ╚██████╗██║ ╚████║
   ╚═════╝╚═╝  ╚═══╝`)}
-  ${d("v" + getVersion())}`;
+  ${d(`v${getVersion()}`)}`;
 
 // Minimum terminal width required to display ASCII art properly
 const MIN_WIDTH_FOR_ASCII_ART = 75;

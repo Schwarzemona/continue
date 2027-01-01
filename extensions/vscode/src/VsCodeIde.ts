@@ -580,32 +580,30 @@ class VsCodeIde implements IDE {
         maxResults,
       );
       return results.map((result) => vscode.workspace.asRelativePath(result));
-    } else {
-      const results: string[] = [];
-      const searchDirs = dirUri ? [dirUri] : await this.getWorkspaceDirs();
-      for (const dir of searchDirs) {
-        const dirResults = await this.runRipgrepQuery(dir, [
-          "--files",
-          "--iglob",
-          globPattern,
-          // 検索経路の除外は Continue のセキュリティ既定 glob のみ。
-          // .gitignore 尊重と隠しファイルスキップは ripgrep の既定に委ねる。
-          ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
-          ...(maxResults ? ["--max-count", String(maxResults)] : []),
-        ]);
-
-        results.push(dirResults);
-      }
-
-      const allResults = results.join("\n").split("\n");
-      if (maxResults) {
-        // In the case of multiple workspaces, maxResults will be applied to each workspace
-        // And then the combined results will also be truncated
-        return allResults.slice(0, maxResults);
-      } else {
-        return allResults;
-      }
     }
+    const results: string[] = [];
+    const searchDirs = dirUri ? [dirUri] : await this.getWorkspaceDirs();
+    for (const dir of searchDirs) {
+      const dirResults = await this.runRipgrepQuery(dir, [
+        "--files",
+        "--iglob",
+        globPattern,
+        // 検索経路の除外は Continue のセキュリティ既定 glob のみ。
+        // .gitignore 尊重と隠しファイルスキップは ripgrep の既定に委ねる。
+        ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
+        ...(maxResults ? ["--max-count", String(maxResults)] : []),
+      ]);
+
+      results.push(dirResults);
+    }
+
+    const allResults = results.join("\n").split("\n");
+    if (maxResults) {
+      // In the case of multiple workspaces, maxResults will be applied to each workspace
+      // And then the combined results will also be truncated
+      return allResults.slice(0, maxResults);
+    }
+    return allResults;
   }
 
   async getSearchResults(
