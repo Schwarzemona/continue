@@ -105,6 +105,10 @@ function IndexingProgress() {
       case "done":
         ideMessenger.post("index/forceReIndex", undefined);
         break;
+      case "cancelled":
+      case "waiting":
+        // クリックしても何もしない
+        break;
       default:
         break;
     }

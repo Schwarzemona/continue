@@ -58,7 +58,9 @@ describe("E2E Scenarios", () => {
             return "sk-ant";
           }
           return undefined;
+        case SecretType.LocalEnv:
         case SecretType.NotFound:
+        case SecretType.ProcessEnv:
           return undefined;
         default:
           return undefined;

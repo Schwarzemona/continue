@@ -76,33 +76,38 @@ export function getTheme() {
   );
   const activeColorTheme = vscode.window.activeColorTheme.kind;
 
-  // prettier-ignore
-  switch (true) {
-    case autoDetectColorScheme && vscode.ColorThemeKind.Dark === activeColorTheme:
-      colorTheme = workbenchConfig.get<string>(
-        "workbench.preferredDarkColorTheme",
-      );
-      break;
-    case autoDetectColorScheme && vscode.ColorThemeKind.Light === activeColorTheme:
-      colorTheme = workbenchConfig.get<string>(
-        "workbench.preferredLightColorTheme",
-      );
-      break;
-    case autoDetectHighContrast && vscode.ColorThemeKind.HighContrast === activeColorTheme:
-      colorTheme = workbenchConfig.get<string>(
-        "workbench.preferredHighContrastColorTheme",
-      );
-      break;
-    case autoDetectHighContrast && vscode.ColorThemeKind.HighContrastLight === activeColorTheme:
-      colorTheme = workbenchConfig.get<string>(
-        "workbench.preferredHighContrastLightColorTheme",
-      );
-      break;
-    default:
-      colorTheme =
-        workbenchConfig.get<string>("workbench.colorTheme") ??
-        "Default Dark Modern";
-      break;
+  if (
+    autoDetectColorScheme &&
+    vscode.ColorThemeKind.Dark === activeColorTheme
+  ) {
+    colorTheme = workbenchConfig.get<string>(
+      "workbench.preferredDarkColorTheme",
+    );
+  } else if (
+    autoDetectColorScheme &&
+    vscode.ColorThemeKind.Light === activeColorTheme
+  ) {
+    colorTheme = workbenchConfig.get<string>(
+      "workbench.preferredLightColorTheme",
+    );
+  } else if (
+    autoDetectHighContrast &&
+    vscode.ColorThemeKind.HighContrast === activeColorTheme
+  ) {
+    colorTheme = workbenchConfig.get<string>(
+      "workbench.preferredHighContrastColorTheme",
+    );
+  } else if (
+    autoDetectHighContrast &&
+    vscode.ColorThemeKind.HighContrastLight === activeColorTheme
+  ) {
+    colorTheme = workbenchConfig.get<string>(
+      "workbench.preferredHighContrastLightColorTheme",
+    );
+  } else {
+    colorTheme =
+      workbenchConfig.get<string>("workbench.colorTheme") ??
+      "Default Dark Modern";
   }
 
   let parsed;

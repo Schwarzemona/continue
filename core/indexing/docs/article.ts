@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import type { Chunk } from "../../";
 import { cleanFragment, cleanHeader, markdownChunker } from "../chunk/markdown";
 
-import { type PageData } from "./crawlers/DocsCrawler";
+import type { PageData } from "./crawlers/DocsCrawler";
 
 export interface ArticleComponent {
   title: string;

@@ -5,7 +5,7 @@ import type { LLMOptions } from "../../index.js";
 import { BaseLLM } from "../../llm/index.js";
 // @ts-ignore
 // prettier-ignore
-import { type PipelineType } from "../../vendor/modules/@huggingface/transformers/src/transformers.js";
+import type { PipelineType } from "../../vendor/modules/@huggingface/transformers/src/transformers.js";
 
 class EmbeddingsPipeline {
   static task: PipelineType = "feature-extraction";

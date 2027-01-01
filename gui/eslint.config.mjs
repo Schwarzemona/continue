@@ -132,6 +132,24 @@ export default defineConfig(
       "@typescript-eslint/prefer-find": "error",
       "@typescript-eslint/prefer-string-starts-ends-with": "error",
 
+      // union 型の switch でケース漏れを指摘する。新しいメンバーが増えたときに
+      // default へ黙って落ちるのではなく、処理するかどうかを明示させる。
+      // 2027-01-01 実測は全11configで41件（ここでは12件）で、全件是正済み。
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+      // `import { type X }` だけの import は実行時に副作用 import として残る。
+      // 型だけなら `import type` と書いて実行時依存がないことを明示する。
+      // 2027-01-01 実測は全11configで18件（ここでは1件）で、全件是正済み。
+      "@typescript-eslint/no-import-type-side-effects": "error",
+      // 暗黙の型変換を伴う等値比較を禁止する。ただし `== null` は
+      // null / undefined をまとめて判定する慣習として許容する。
+      // 2027-01-01 実測は全11configで12件（ここでは12件）で、全件是正済み。
+      eqeqeq: ["error", "always", { null: "ignore" }],
+      // 以下3件は 2027-01-01 実測で全11configとも違反0件のため、
+      // 将来の混入を防ぐロックインとして有効化する。
+      "@typescript-eslint/no-useless-empty-export": "error",
+      "@typescript-eslint/no-mixed-enums": "error",
+      "no-var": "error",
+
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」（rest 除外の destructuring など）を示す
       // 慣習として認める。プリセット既定には `_` 除外がないため、このオプションのみ明示する。

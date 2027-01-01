@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { OnboardingModes } from "core/protocol/core";
 import { useEffect } from "react";
 import { useAppSelector } from "../../redux/hooks";
@@ -37,6 +38,7 @@ export function OnboardingCard({ isDialog }: OnboardingCardProps) {
         return <OnboardingProvidersTab />;
       case OnboardingModes.LOCAL:
         return <OnboardingLocalTab />;
+      case undefined:
       default:
         return <OnboardingProvidersTab />;
     }

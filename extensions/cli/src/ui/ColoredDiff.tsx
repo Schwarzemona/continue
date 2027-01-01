@@ -239,6 +239,10 @@ export const ColoredDiff: React.FC<{ diffContent: string }> = ({
               dim = true;
               prefixSymbol = " ";
               break;
+            case "hunk":
+            case "other":
+              // ハンクヘッダ等は行として描画しない
+              return null;
             default:
               return null;
           }

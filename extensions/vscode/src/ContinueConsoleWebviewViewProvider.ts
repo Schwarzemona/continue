@@ -109,6 +109,13 @@ export class ContinueConsoleWebviewViewProvider
         this._completedInteractions.push(iteractionItems);
         this._currentInteractions.delete(item.interactionId);
         break;
+      case "chunk":
+      case "message":
+      case "startChat":
+      case "startComplete":
+      case "startFim":
+        // 進行中の項目は完了リストへ移さない
+        break;
       default:
         break;
     }

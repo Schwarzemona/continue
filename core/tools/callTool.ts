@@ -215,6 +215,9 @@ async function callToolFromUri(
   }
 }
 
+// 組み込みツール全種を switch で列挙しており complexity 40。
+// 網羅列挙自体が目的のため、閾値超過を明示して許容する。
+// eslint-disable-next-line complexity
 export async function callBuiltInTool(
   functionName: string,
   args: Record<string, unknown>,
@@ -293,6 +296,11 @@ export async function callBuiltInTool(
       return writeChecklistImpl(args, extras);
     case BuiltInToolNames.SpawnSubagent:
       return spawnSubagentImpl(args, extras);
+    // クライアント側で実行されるツールは core では実行できない
+    case BuiltInToolNames.AskQuestion:
+    case BuiltInToolNames.EditExistingFile:
+    case BuiltInToolNames.MultiEdit:
+    case BuiltInToolNames.SingleFindAndReplace:
     default:
       throw new Error(`ツール "${functionName}" が見つかりませんでした`);
   }

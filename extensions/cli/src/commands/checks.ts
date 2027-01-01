@@ -309,6 +309,7 @@ export async function checks(
       case "reject":
         await rejectChecks(prUrl);
         break;
+      case "list":
       default:
         await listChecks(prUrl);
         break;

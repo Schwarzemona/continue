@@ -406,7 +406,13 @@ function aggregateResults(
         }
         break;
 
-      // Other events: additionalContext already handled above
+      // 他のイベントは additionalContext の処理のみで、固有の結果はない
+      case "Notification":
+      case "PostToolUse":
+      case "PostToolUseFailure":
+      case "SessionStart":
+      case "SubagentStart":
+      case "UserPromptSubmit":
       default:
         break;
     }

@@ -10,7 +10,7 @@ import type { LLMInteraction } from "./useLLMLog";
  */
 export default function useLLMSummary(interaction: LLMInteraction) {
   return useMemo(() => {
-    if (interaction.start == undefined) {
+    if (interaction.start == null) {
       return {
         result: "",
         type: "",
@@ -40,19 +40,19 @@ export default function useLLMSummary(interaction: LLMInteraction) {
       promptTokens,
       generatedTokens,
       thinkingTokens;
-    if (interaction.start != undefined && interaction.results.length > 0) {
+    if (interaction.start != null && interaction.results.length > 0) {
       const firstGroup = interaction.results[0];
       const firstItem = firstGroup ? firstGroup[0] : undefined;
       toFirstToken = firstItem
         ? firstItem.timestamp - interaction.start.timestamp
         : undefined;
     }
-    if (interaction.end != undefined) {
+    if (interaction.end != null) {
       totalTime = interaction.end.timestamp - interaction.start.timestamp;
       promptTokens = interaction.end.promptTokens;
       generatedTokens = interaction.end.generatedTokens;
       thinkingTokens = interaction.end.thinkingTokens;
-      if (toFirstToken != undefined) {
+      if (toFirstToken != null) {
         tokensPerSecond =
           (generatedTokens + thinkingTokens) /
           ((totalTime - toFirstToken) / 1000);

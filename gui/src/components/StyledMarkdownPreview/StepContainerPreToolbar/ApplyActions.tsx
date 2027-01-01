@@ -73,7 +73,10 @@ export function ApplyActions(props: ApplyActionsProps) {
           </div>
         </div>
       );
+    case "not-started":
     case "closed":
+    case null:
+    case undefined:
     default:
       if (props.disableManualApply) {
         return null;

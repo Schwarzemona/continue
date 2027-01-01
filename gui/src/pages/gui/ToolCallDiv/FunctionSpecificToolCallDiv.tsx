@@ -9,7 +9,8 @@ import { EditFile } from "./EditFile";
 import { FindAndReplaceDisplay } from "./FindAndReplace";
 import { RunTerminalCommand } from "./RunTerminalCommand";
 
-// ツール種別ごとの表示分岐を一箇所に並べており complexity 52。
+// ツール種別ごとの表示分岐と、専用表示を持たないツールの網羅列挙を
+// 一箇所に並べており complexity は閾値を大きく超える。
 // 分割は別作業とし、閾値超過を明示して許容する。
 // eslint-disable-next-line complexity
 function FunctionSpecificToolCallDiv({
@@ -87,6 +88,39 @@ function FunctionSpecificToolCallDiv({
       return <AskQuestion toolCallState={toolCallState} />;
     case BuiltInToolNames.WriteChecklist:
       return <ChecklistDisplay checklist={args?.checklist ?? ""} />;
+    // 専用の表示を持たないツールは汎用表示に任せる
+    case BuiltInToolNames.CodebaseTool:
+    case BuiltInToolNames.CountLines:
+    case BuiltInToolNames.CreateDir:
+    case BuiltInToolNames.CreateRuleBlock:
+    case BuiltInToolNames.FetchUrlContent:
+    case BuiltInToolNames.FileGlobSearch:
+    case BuiltInToolNames.GetDate:
+    case BuiltInToolNames.GetErrors:
+    case BuiltInToolNames.GetTerminalOutput:
+    case BuiltInToolNames.GitBranch:
+    case BuiltInToolNames.GitCheckout:
+    case BuiltInToolNames.GitCommit:
+    case BuiltInToolNames.GitDiff:
+    case BuiltInToolNames.GitLog:
+    case BuiltInToolNames.GitPull:
+    case BuiltInToolNames.GitPush:
+    case BuiltInToolNames.GitShow:
+    case BuiltInToolNames.GitStatus:
+    case BuiltInToolNames.GrepFile:
+    case BuiltInToolNames.GrepSearch:
+    case BuiltInToolNames.LSTool:
+    case BuiltInToolNames.MoveFile:
+    case BuiltInToolNames.ReadCurrentlyOpenFile:
+    case BuiltInToolNames.ReadFile:
+    case BuiltInToolNames.ReadFileRange:
+    case BuiltInToolNames.ReadFileTail:
+    case BuiltInToolNames.ReadGrepFile:
+    case BuiltInToolNames.ReadSkill:
+    case BuiltInToolNames.RemoveFile:
+    case BuiltInToolNames.RequestRule:
+    case BuiltInToolNames.SearchWeb:
+    case BuiltInToolNames.SpawnSubagent:
     default:
       return null;
   }

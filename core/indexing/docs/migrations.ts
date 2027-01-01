@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { type Database } from "sqlite";
-import { type Table } from "vectordb";
+import type { Database } from "sqlite";
+import type { Table } from "vectordb";
 
 import { editConfigFile, migrate } from "../../util/paths.js";
 

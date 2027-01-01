@@ -16,7 +16,7 @@ import type { AuthConfig } from "../auth/workos.js";
 import { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
 import { PermissionMode } from "../permissions/types.js";
 
-import { type MCPService } from "./MCPService.js";
+import type { MCPService } from "./MCPService.js";
 
 /**
  * Service lifecycle states

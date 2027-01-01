@@ -552,6 +552,7 @@ extensions/cli/src/commands/BaseCommandOptions.ts
 extensions/cli/src/commands/chat.ts
 extensions/cli/src/commands/checks.ts
 extensions/cli/src/commands/commands.ts
+extensions/cli/src/commands/init.ts
 extensions/cli/src/commands/ls.ts
 extensions/cli/src/commands/review.ts
 extensions/cli/src/commands/review/diffContext.ts
@@ -604,6 +605,7 @@ extensions/cli/src/permissions/policyWriter.test.ts
 extensions/cli/src/permissions/policyWriter.ts
 extensions/cli/src/permissions/policyWriter.verify.test.ts
 extensions/cli/src/permissions/precedenceResolver.test.ts
+extensions/cli/src/permissions/precedenceResolver.ts
 extensions/cli/src/permissions/yamlPermissions.test.ts
 extensions/cli/src/services/agent-file-integration.test.ts
 extensions/cli/src/services/AgentFileService.test.ts
@@ -1027,6 +1029,7 @@ gui/src/components/OnboardingCard/components/OnboardingLocalTab.tsx
 gui/src/components/OnboardingCard/components/OnboardingProvidersTab.tsx
 gui/src/components/OnboardingCard/hooks/useOnboardingCard.ts
 gui/src/components/OnboardingCard/hooks/useSubmitOnboarding.ts
+gui/src/components/OnboardingCard/OnboardingCard.tsx
 gui/src/components/OnboardingCard/utils.ts
 gui/src/components/ReusableCard.tsx
 gui/src/components/SafeImg.tsx
@@ -1238,6 +1241,7 @@ packages/config-yaml/src/__tests__/test-files/invokable-rules.yaml
 packages/config-yaml/src/browser.ts
 packages/config-yaml/src/cli.ts
 packages/config-yaml/src/converter.ts
+packages/config-yaml/src/interfaces/index.ts
 packages/config-yaml/src/interfaces/SecretResult.ts
 packages/config-yaml/src/interfaces/slugs.ts
 packages/config-yaml/src/load/blockDuplicationDetector.ts

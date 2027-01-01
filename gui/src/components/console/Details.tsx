@@ -32,7 +32,7 @@ function Cell({
   format?: (value: number) => string;
 }) {
   return renderCell(
-    value != undefined
+    value != null
       ? `${label}: ${format && typeof value === "number" ? format(value) : value}`
       : "",
   );
@@ -74,7 +74,7 @@ export default function Details({ interaction }: DetailsProps) {
     }
 
     const last = interaction.results[interaction.results.length - 1];
-    if (last != lastResultRef.current) {
+    if (last !== lastResultRef.current) {
       lastResultRef.current = last;
       if (isAtBottom) {
         const lastChild = scrollTopRef.current?.lastChild;

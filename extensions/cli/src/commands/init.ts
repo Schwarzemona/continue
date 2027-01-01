@@ -1,4 +1,5 @@
-import { type AssistantConfig } from "@continuedev/sdk";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { AssistantConfig } from "@continuedev/sdk";
 import { createRelativeRuleFilePath } from "core/config/markdown/utils.js";
 
 import { SlashCommandResult } from "../ui/hooks/useChat.types.js";
