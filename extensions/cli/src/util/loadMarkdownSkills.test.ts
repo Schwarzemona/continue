@@ -1,8 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as FsModule from "fs";
+import type * as PathModule from "path";
+
+import type * as LoadMarkdownSkillsModule from "./loadMarkdownSkills.js";
 
 vi.mock("./loadMarkdownSkills.js", async (importOriginal) => {
-  const mod = await importOriginal<typeof import("./loadMarkdownSkills.js")>();
+  const mod = await importOriginal<typeof LoadMarkdownSkillsModule>();
   return {
     ...mod,
   };
@@ -17,9 +21,9 @@ vi.mock("../env.js", () => ({
 describe("loadMarkdownSkills", () => {
   let tmpDir: string;
   let originalCwd: string;
-  let fs: typeof import("fs");
-  let path: typeof import("path");
-  let loadMarkdownSkills: typeof import("./loadMarkdownSkills.js").loadMarkdownSkills;
+  let fs: typeof FsModule;
+  let path: typeof PathModule;
+  let loadMarkdownSkills: typeof LoadMarkdownSkillsModule.loadMarkdownSkills;
 
   beforeEach(async () => {
     fs = await import("fs");

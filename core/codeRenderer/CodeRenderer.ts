@@ -284,7 +284,7 @@ export class CodeRenderer {
 
     const additionSegmentsByLine = new Map<
       number,
-      Array<{ start: number; end: number }>
+      { start: number; end: number }[]
     >();
 
     diffChars.forEach((diff) => {
@@ -309,7 +309,7 @@ export class CodeRenderer {
 
     additionSegmentsByLine.forEach((segments, lineIndex) => {
       segments.sort((a, b) => a.start - b.start);
-      const merged: Array<{ start: number; end: number }> = [];
+      const merged: { start: number; end: number }[] = [];
       segments.forEach((segment) => {
         if (merged.length === 0) {
           merged.push({ ...segment });

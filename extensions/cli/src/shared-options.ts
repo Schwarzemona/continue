@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Command } from "commander";
+import type { Command } from "commander";
 
 import { t } from "./i18n.js";
 

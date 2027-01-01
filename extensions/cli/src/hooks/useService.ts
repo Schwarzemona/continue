@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useServiceContainer } from "../services/ServiceContainerContext.js";
-import { ServiceResult } from "../services/types.js";
+import type { ServiceResult } from "../services/types.js";
 
 /**
  * React hook for consuming services reactively
@@ -136,7 +136,7 @@ export function useServices<T extends Record<string, any>>(
 
   useEffect(() => {
     // Set up listeners for all services
-    const listeners: Array<() => void> = [];
+    const listeners: (() => void)[] = [];
 
     for (const serviceName of serviceNames) {
       const name = serviceName as string;

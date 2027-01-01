@@ -25,7 +25,7 @@ export class CertsCache {
   private static instance: CertsCache;
   private _fixedCa: string[] = [];
   private _initialized: boolean = false;
-  private readonly _customCerts: Map<string, string> = new Map();
+  private readonly _customCerts = new Map<string, string>();
 
   private constructor() {}
 

@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { logger } from "../util/logger.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 export const exitTool: Tool = {
   name: "Exit",

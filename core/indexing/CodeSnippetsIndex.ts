@@ -404,7 +404,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     snippetOffset = 0,
     snippetBatchSize = 100,
   ): Promise<{
-    groupedByUri: { [path: string]: string[] };
+    groupedByUri: Record<string, string[]>;
     hasMoreSnippets: boolean;
     hasMoreUris: boolean;
   }> {
@@ -432,7 +432,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
       snippetOffset,
     ]);
 
-    const groupedByUri: { [path: string]: string[] } = {};
+    const groupedByUri: Record<string, string[]> = {};
 
     for (const { path, signature } of rows) {
       if (!groupedByUri[path]) {

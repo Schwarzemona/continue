@@ -12,7 +12,7 @@ import { resolveExistingLocalPath } from "../coreBridge/paths.js";
 import { runCoreToolImpl } from "../coreBridge/toolExtras.js";
 
 import { formatToolArgument } from "./formatters.js";
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 export const listFilesTool: Tool = {
   name: "List",

@@ -2,6 +2,7 @@
 import type { ChatHistoryItem } from "core/index.js";
 import { convertToUnifiedHistory } from "core/util/messageConversion.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as OsModule from "os";
 
 import { setAutoCompactionEnabled } from "../util/autoCompactionFlag.js";
 import { handleAutoCompaction } from "./streamChatResponse.autoCompaction.js";
@@ -54,7 +55,7 @@ vi.mock("../services/index.js", () => ({
 }));
 
 vi.mock("os", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("os")>();
+  const actual = await importOriginal<typeof OsModule>();
   return {
     ...actual,
     homedir: vi.fn(() => "/home/test"),

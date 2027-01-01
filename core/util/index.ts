@@ -66,7 +66,7 @@ export function dedentAndGetCommonWhitespace(s: string): [string, string] {
 }
 
 export function getMarkdownLanguageTagForFile(filepath: string): string {
-  const extToLangMap: { [key: string]: string } = {
+  const extToLangMap: Record<string, string> = {
     py: "python",
     js: "javascript",
     jsx: "jsx",

@@ -1,8 +1,9 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs/promises";
 import * as http from "http";
 import * as path from "path";
 
-import { CLITestContext } from "./cli-helpers.js";
+import type { CLITestContext } from "./cli-helpers.js";
 
 export interface MockLLMServerOptions {
   /** The response to send for chat completions. Can be a string or a function that returns a response based on the request. */
@@ -19,12 +20,12 @@ export interface MockLLMServer {
   port: number;
   url: string;
   /** Track requests received by the server */
-  requests: Array<{
+  requests: {
     method: string;
     url: string;
     body: any;
     timestamp: Date;
-  }>;
+  }[];
 }
 
 /**

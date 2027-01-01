@@ -72,9 +72,8 @@ function deduplicateSnippets(
   snippets: Required<AutocompleteSnippetDeprecated>[],
 ): Required<AutocompleteSnippetDeprecated>[] {
   // Group by file
-  const fileGroups: {
-    [key: string]: Required<AutocompleteSnippetDeprecated>[];
-  } = {};
+  const fileGroups: Record<string, Required<AutocompleteSnippetDeprecated>[]> =
+    {};
   for (const snippet of snippets) {
     if (!fileGroups[snippet.filepath]) {
       fileGroups[snippet.filepath] = [];

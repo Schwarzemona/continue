@@ -19,7 +19,8 @@ import {
   updateSessionHistory,
 } from "../../session.js";
 import { handleSlashCommands } from "../../slashCommands.js";
-import { messageQueue, QueuedMessage } from "../../stream/messageQueue.js";
+import type { QueuedMessage } from "../../stream/messageQueue.js";
+import { messageQueue } from "../../stream/messageQueue.js";
 import { ALL_BUILT_IN_TOOLS } from "../../tools/allBuiltIns.js";
 import { formatError } from "../../util/formatError.js";
 import { logger } from "../../util/logger.js";
@@ -43,7 +44,7 @@ import {
   createStreamCallbacks,
   executeStreaming,
 } from "./useChat.stream.helpers.js";
-import {
+import type {
   ActivePermissionRequest,
   ActiveQuizQuestion,
   AttachedFile,

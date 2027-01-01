@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ServiceContainer } from "../services/ServiceContainer.js";
-import { ServiceState } from "../services/types.js";
+import type { ServiceState } from "../services/types.js";
 
 export interface TestServiceContainer extends ServiceContainer {
   waitForReady(...serviceNames: string[]): Promise<void>;

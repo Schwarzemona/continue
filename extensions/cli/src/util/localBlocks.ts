@@ -3,7 +3,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { BLOCK_TYPES, PackageIdentifier } from "@continuedev/config-yaml";
+import type { PackageIdentifier } from "@continuedev/config-yaml";
+import { BLOCK_TYPES } from "@continuedev/config-yaml";
 
 import { env } from "../env.js";
 

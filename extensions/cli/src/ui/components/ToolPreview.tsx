@@ -4,7 +4,7 @@ import React from "react";
 
 import { t } from "../../i18n.js";
 import { getToolDisplayName } from "../../tools/index.js";
-import { ToolCallPreview } from "../../tools/types.js";
+import type { ToolCallPreview } from "../../tools/types.js";
 import { ColoredDiff } from "../ColoredDiff.js";
 
 import { ChecklistDisplay } from "./ChecklistDisplay.js";

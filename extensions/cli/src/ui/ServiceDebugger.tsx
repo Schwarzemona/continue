@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Box, Text } from "ink";
 import React from "react";
 
-import {
+import type {
   ApiClientServiceState,
   AuthServiceState,
   ConfigServiceState,

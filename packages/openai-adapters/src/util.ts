@@ -1,15 +1,15 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { RequestOptions } from "@continuedev/config-types";
+import type { RequestOptions } from "@continuedev/config-types";
 import { fetchwithRequestOptions, patchedFetch } from "@continuedev/fetch";
-import {
+import type {
   ChatCompletionChunk,
   CompletionUsage,
   CreateEmbeddingResponse,
   Model,
 } from "openai/resources/index";
 
-import { ChatCompletion } from "openai/resources/index.js";
-import { CreateRerankResponse } from "./apis/base.js";
+import type { ChatCompletion } from "openai/resources/index.js";
+import type { CreateRerankResponse } from "./apis/base.js";
 
 export function chatChunk(options: {
   content: string | null | undefined;

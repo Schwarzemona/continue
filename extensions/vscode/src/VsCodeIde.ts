@@ -76,7 +76,7 @@ class VsCodeIde implements IDE {
     }, {});
   }
 
-  async writeSecrets(secrets: { [key: string]: string }): Promise<void> {
+  async writeSecrets(secrets: Record<string, string>): Promise<void> {
     for (const [key, value] of Object.entries(secrets)) {
       await this.secretStorage.store(key, value);
     }

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ToolPermissionPolicy } from "./types.js";
+import type { ToolPermissionPolicy } from "./types.js";
 
 /**
  * Default permission policies for all built-in tools.

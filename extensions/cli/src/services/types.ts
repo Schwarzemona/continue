@@ -1,20 +1,20 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   AgentFile,
   AssistantUnrolled,
   ModelConfig,
   parseAgentFileRules,
   parseAgentFileTools,
 } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
-import { AssistantConfig } from "@continuedev/sdk";
-import { DefaultApiInterface } from "@continuedev/sdk/dist/api/dist/index.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { AssistantConfig } from "@continuedev/sdk";
+import type { DefaultApiInterface } from "@continuedev/sdk/dist/api/dist/index.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import type { ReasoningEffort } from "core/index.js";
 
 import type { AuthConfig } from "../auth/workos.js";
-import { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
-import { PermissionMode } from "../permissions/types.js";
+import type { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
+import type { PermissionMode } from "../permissions/types.js";
 
 import type { MCPService } from "./MCPService.js";
 
@@ -89,7 +89,7 @@ export interface MCPConnectionInfo {
 
 export interface MCPServiceState {
   mcpService: MCPService | null;
-  connections: Array<MCPConnectionInfo>;
+  connections: MCPConnectionInfo[];
   tools: MCPTool[];
   prompts: MCPPrompt[];
 }

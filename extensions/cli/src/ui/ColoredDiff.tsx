@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Change, diffWordsWithSpace } from "diff";
+import type { Change } from "diff";
+import { diffWordsWithSpace } from "diff";
 import { Box, Text } from "ink";
 import React, { useMemo } from "react";
 
@@ -157,7 +158,7 @@ const WordLevelDiffGroup: React.FC<{
 // Helper function to process a group of lines
 function processGroup(
   group: DiffLine[],
-): Array<{ type: "group" | "single"; lines: DiffLine[] }> {
+): { type: "group" | "single"; lines: DiffLine[] }[] {
   if (group.length <= 1) {
     return [{ type: "single", lines: group }];
   }
@@ -191,8 +192,7 @@ export const ColoredDiff: React.FC<{ diffContent: string }> = ({
   const isTruncated = displayableLines.length > 16;
 
   // Group consecutive add/delete lines for word-level diffing
-  const groupedLines: Array<{ type: "group" | "single"; lines: DiffLine[] }> =
-    [];
+  const groupedLines: { type: "group" | "single"; lines: DiffLine[] }[] = [];
   let currentGroup: DiffLine[] = [];
 
   for (let i = 0; i < truncatedLines.length; i++) {

@@ -367,7 +367,7 @@ export const Markdown: AutocompleteLanguageInfo = {
   },
 };
 
-export const LANGUAGES: { [extension: string]: AutocompleteLanguageInfo } = {
+export const LANGUAGES: Record<string, AutocompleteLanguageInfo> = {
   ts: Typescript,
   js: JavaScript,
   tsx: Typescript,

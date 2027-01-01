@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { logger } from "../../util/logger.js";
+import type { MessagePart } from "core/index.js";
 
 /**
  * Dynamically import Sharp without using eval
@@ -112,7 +113,7 @@ export async function processImagePlaceholder(
   placeholder: string,
   originalImageBuffer: Buffer,
   textContent: string,
-  messageParts: import("core/index.js").MessagePart[],
+  messageParts: MessagePart[],
 ): Promise<{ textContent: string }> {
   logger.debug(
     `Processing image placeholder: ${placeholder}, original size: ${originalImageBuffer.length} bytes`,

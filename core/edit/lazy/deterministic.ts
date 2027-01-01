@@ -12,10 +12,10 @@ import { getParserForFile } from "../../util/treeSitter";
 
 import { findInAst } from "./findInAst";
 
-type AstReplacements = Array<{
+type AstReplacements = {
   nodeToReplace: SyntaxNode;
   replacementNodes: SyntaxNode[];
-}>;
+}[];
 
 const LAZY_COMMENT_REGEX = /\.{3}\s*(.+?)\s*\.{3}/;
 export function isLazyText(text: string): boolean {

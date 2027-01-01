@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { CompletionUsage } from "openai/resources/index.js";
-import {
+import type {
   ChatCompletion,
   ChatCompletionChunk,
   ChatCompletionContentPart,
@@ -12,7 +12,7 @@ import {
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources/index.js";
-import {
+import type {
   Response,
   ResponseCreateParams,
   ResponseIncompleteEvent,

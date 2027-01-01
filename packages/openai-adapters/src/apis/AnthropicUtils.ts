@@ -1,12 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   Base64ImageSource,
   ErrorResponse,
   MessageParam,
   Tool,
   ToolChoice,
 } from "@anthropic-ai/sdk/resources";
-import {
+import type {
   ChatCompletionTool,
   ChatCompletionToolChoiceOption,
 } from "openai/resources";

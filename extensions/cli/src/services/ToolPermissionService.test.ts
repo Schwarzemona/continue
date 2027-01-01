@@ -6,7 +6,7 @@ vi.mock("../permissions/permissionsYamlLoader.js");
 vi.mock("../permissions/precedenceResolver.js");
 
 import * as precedenceResolver from "../permissions/precedenceResolver.js";
-import { ToolPermissionPolicy } from "../permissions/types.js";
+import type { ToolPermissionPolicy } from "../permissions/types.js";
 
 import { ToolPermissionService } from "./ToolPermissionService.js";
 

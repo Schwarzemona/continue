@@ -7,7 +7,7 @@ import {
   matchesArguments,
   matchesToolPattern,
 } from "./permissionChecker.js";
-import { ToolPermissions } from "./types.js";
+import type { ToolPermissions } from "./types.js";
 
 // Create a mock function for evaluateToolCallPolicy
 const mockEvaluateToolCallPolicy = vi.fn();

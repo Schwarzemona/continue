@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EventEmitter } from "events";
 
-import { ToolCallRequest } from "./types.js";
+import type { ToolCallRequest } from "./types.js";
 
 export interface PermissionRequestResult {
   approved: boolean;

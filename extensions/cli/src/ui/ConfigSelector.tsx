@@ -8,7 +8,8 @@ import { env } from "../env.js";
 import { t } from "../i18n.js";
 import { services } from "../services/index.js";
 
-import { Selector, SelectorOption } from "./Selector.js";
+import type { SelectorOption } from "./Selector.js";
+import { Selector } from "./Selector.js";
 
 interface ConfigOption extends SelectorOption {
   type: "local" | "assistant" | "create";

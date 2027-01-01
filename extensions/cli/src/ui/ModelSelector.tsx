@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { t } from "../i18n.js";
 import { services } from "../services/index.js";
 
-import { Selector, SelectorOption } from "./Selector.js";
+import type { SelectorOption } from "./Selector.js";
+import { Selector } from "./Selector.js";
 
 interface ModelOption extends SelectorOption {
   index: number;

@@ -4,16 +4,17 @@
 import { ContinueError, ContinueErrorReason } from "core/util/errors.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Skill } from "../util/loadMarkdownSkills.js";
+import type { Skill } from "../util/loadMarkdownSkills.js";
+import type * as CoreLoadMarkdownSkillsModule from "core/config/markdown/loadMarkdownSkills.js";
 
 import { skillsTool } from "./skills.js";
 
 vi.mock("../util/loadMarkdownSkills.js");
 vi.mock("../util/logger.js");
 vi.mock("core/config/markdown/loadMarkdownSkills.js", async () => {
-  const actual = await vi.importActual<
-    typeof import("core/config/markdown/loadMarkdownSkills.js")
-  >("core/config/markdown/loadMarkdownSkills.js");
+  const actual = await vi.importActual<typeof CoreLoadMarkdownSkillsModule>(
+    "core/config/markdown/loadMarkdownSkills.js",
+  );
 
   return {
     ...actual,

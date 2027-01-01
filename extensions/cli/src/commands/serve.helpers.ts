@@ -3,7 +3,7 @@ import type { ChatHistoryItem, Session } from "core/index.js";
 
 import { services } from "../services/index.js";
 import { streamChatResponse } from "../stream/streamChatResponse.js";
-import { StreamCallbacks } from "../stream/streamChatResponse.types.js";
+import type { StreamCallbacks } from "../stream/streamChatResponse.types.js";
 import { logger } from "../util/logger.js";
 
 /**

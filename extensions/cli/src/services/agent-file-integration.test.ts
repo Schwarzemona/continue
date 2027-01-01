@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as ConfigYamlModule from "@continuedev/config-yaml";
 
 import { AgentFileService } from "./AgentFileService.js";
 import { ConfigService } from "./ConfigService.js";
@@ -44,8 +45,7 @@ vi.mock("../auth/workos.js", () => ({
 
 // Mock the config-yaml package
 vi.mock("@continuedev/config-yaml", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@continuedev/config-yaml")>();
+  const actual = await importOriginal<typeof ConfigYamlModule>();
   return {
     ...actual,
     decodePackageIdentifier: vi.fn((id) => ({

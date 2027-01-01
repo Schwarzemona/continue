@@ -1,7 +1,7 @@
 // File name: streamChatResponse.compactedView.test.ts
 // © 2026 Schwarzemona All rights reserved.
-import { ModelConfig } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem } from "core/index.js";
 import type { ChatCompletionChunk } from "openai/resources/chat/completions.mjs";
 import { describe, expect, it, vi } from "vitest";

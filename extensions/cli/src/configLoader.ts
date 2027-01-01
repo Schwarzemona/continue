@@ -3,15 +3,17 @@ import * as fs from "fs";
 import { dirname } from "node:path";
 import * as path from "path";
 
-import {
+import type {
   AssistantUnrolled,
-  mergeUnrolledAssistants,
   PackageIdentifier,
+} from "@continuedev/config-yaml";
+import {
+  mergeUnrolledAssistants,
   RegistryClient,
   unrollAssistant,
   unrollAssistantFromContent,
 } from "@continuedev/config-yaml";
-import { DefaultApiInterface } from "@continuedev/sdk/dist/api/dist/index.js";
+import type { DefaultApiInterface } from "@continuedev/sdk/dist/api/dist/index.js";
 import chalk from "chalk";
 
 import { uriToPath, uriToSlug } from "./auth/uriUtils.js";

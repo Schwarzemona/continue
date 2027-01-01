@@ -6,11 +6,8 @@
  * processing and string detection remain.
  */
 
-import {
-  AgentFile,
-  ModelConfig,
-  parseAgentFile,
-} from "@continuedev/config-yaml";
+import type { AgentFile, ModelConfig } from "@continuedev/config-yaml";
+import { parseAgentFile } from "@continuedev/config-yaml";
 
 import { logger } from "./util/logger.js";
 

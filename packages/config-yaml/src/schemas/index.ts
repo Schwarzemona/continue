@@ -14,7 +14,7 @@ export const contextSchema = z.object({
   params: z.any().optional(),
 });
 
-export { MCPServer } from "./mcp/index.js";
+export type { MCPServer } from "./mcp/index.js";
 
 const promptSchema = z.object({
   name: z.string(),

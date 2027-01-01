@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { exec, spawn } from "child_process";
 
-import { PreprocessedToolCall } from "src/tools/types.js";
+import type { PreprocessedToolCall } from "src/tools/types.js";
 
 import { getCurrentSession, getSessionFilePath } from "../session.js";
 import { logger } from "../util/logger.js";

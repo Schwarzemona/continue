@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { streamSse } from "@continuedev/fetch";
 import { OpenAI } from "openai/index";
-import {
+import type {
   ChatCompletion,
   ChatCompletionChunk,
   ChatCompletionCreateParams,
@@ -17,10 +17,10 @@ import type {
   ResponseCreateParamsStreaming,
   ResponseStreamEvent,
 } from "openai/resources/responses/responses.js";
-import { z } from "zod";
-import { OpenAIConfigSchema } from "../types.js";
+import type { z } from "zod";
+import type { OpenAIConfigSchema } from "../types.js";
 import { customFetch } from "../util.js";
-import {
+import type {
   BaseLlmApi,
   CreateRerankResponse,
   FimCreateParamsStreaming,

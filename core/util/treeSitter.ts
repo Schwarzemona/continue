@@ -38,7 +38,7 @@ export enum LanguageName {
   SOLIDITY = "solidity",
 }
 
-export const supportedLanguages: { [key: string]: LanguageName } = {
+export const supportedLanguages: Record<string, LanguageName> = {
   cpp: LanguageName.CPP,
   hpp: LanguageName.CPP,
   cc: LanguageName.CPP,

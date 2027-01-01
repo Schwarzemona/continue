@@ -1,4 +1,5 @@
-import { ModelProvider } from "../types.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ModelProvider } from "../types.js";
 
 export const Cohere: ModelProvider = {
   models: [

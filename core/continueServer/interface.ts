@@ -16,7 +16,7 @@ interface ArtifactReturnTypes {
 export type ArtifactType = keyof ArtifactReturnTypes;
 
 export interface EmbeddingsCacheResponse<T extends ArtifactType> {
-  files: { [cacheKey: string]: ArtifactReturnTypes[T] };
+  files: Record<string, ArtifactReturnTypes[T]>;
 }
 
 export interface IContinueServerClient {

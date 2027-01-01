@@ -8,11 +8,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ToolPermissionServiceState } from "src/services/ToolPermissionService.js";
+import type { ToolPermissionServiceState } from "src/services/ToolPermissionService.js";
 
 import { useServices } from "../hooks/useService.js";
 import { t } from "../i18n.js";
-import {
+import type {
   ApiClientServiceState,
   AuthServiceState,
   ConfigServiceState,

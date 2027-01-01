@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { Session } from "core/index.js";
 
-import { QuestionRequestedEvent } from "../../services/QuizService.js";
-import { ToolCallPreview } from "../../tools/types.js";
+import type { QuestionRequestedEvent } from "../../services/QuizService.js";
+import type { ToolCallPreview } from "../../tools/types.js";
 
 export interface UseChatProps {
   assistant?: AssistantUnrolled;

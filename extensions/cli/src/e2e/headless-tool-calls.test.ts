@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import * as http from "http";
+import type * as http from "http";
 
 import {
   cleanupTestContext,

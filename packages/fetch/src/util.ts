@@ -1,4 +1,5 @@
-import { RequestOptions } from "@continuedev/config-types";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { RequestOptions } from "@continuedev/config-types";
 
 /**
  * Gets the proxy settings from environment variables

@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { BLOCK_TYPES, BlockType } from "./getBlockType.js";
+import type { BlockType } from "./getBlockType.js";
+import { BLOCK_TYPES } from "./getBlockType.js";
 
 // ブロック種別ごとに形が異なるため、重複判定に使うフィールドだけを構造的に受ける
 interface DuplicatableBlock {

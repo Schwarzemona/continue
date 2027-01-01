@@ -3,29 +3,29 @@
 
 import type { ChatHistoryItem, ToolStatus, Usage } from "core/index.js";
 import { calculateRequestCost } from "core/llm/util/calculateRequestCost.js";
-import { ChatCompletionToolMessageParam } from "openai/resources/chat/completions.mjs";
-import { ToolPermissionServiceState } from "src/services/ToolPermissionService.js";
+import type { ChatCompletionToolMessageParam } from "openai/resources/chat/completions.mjs";
+import type { ToolPermissionServiceState } from "src/services/ToolPermissionService.js";
 
 import { checkToolPermission } from "../permissions/permissionChecker.js";
 import { toolPermissionManager } from "../permissions/permissionManager.js";
-import { ToolCallRequest, ToolPermissions } from "../permissions/types.js";
+import type { ToolCallRequest, ToolPermissions } from "../permissions/types.js";
 import {
   SERVICE_NAMES,
   serviceContainer,
   services,
 } from "../services/index.js";
 import { trackSessionUsage } from "../session.js";
+import type { Tool } from "../tools/index.js";
 import {
   executeToolCall,
   getAllAvailableTools,
-  Tool,
   validateToolCallArgsPresent,
 } from "../tools/index.js";
 import { normalizeLegacyToolArgs } from "../tools/argAliases.js";
-import { PreprocessedToolCall, ToolCall } from "../tools/types.js";
+import type { PreprocessedToolCall, ToolCall } from "../tools/types.js";
 import { logger } from "../util/logger.js";
 
-import { StreamCallbacks } from "./streamChatResponse.types.js";
+import type { StreamCallbacks } from "./streamChatResponse.types.js";
 
 export interface ToolResultWithStatus extends ChatCompletionToolMessageParam {
   status: ToolStatus;

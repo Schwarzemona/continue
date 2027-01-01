@@ -2,10 +2,11 @@
 import chalk from "chalk";
 import { fireUserPromptSubmit } from "core/hooks/index.js";
 import type { ChatHistoryItem } from "core/index.js";
-import express, { Request, Response } from "express";
+import type { Request, Response } from "express";
+import express from "express";
 import http from "http";
 import https from "https";
-import { ToolPermissionServiceState } from "src/services/ToolPermissionService.js";
+import type { ToolPermissionServiceState } from "src/services/ToolPermissionService.js";
 import { prependPrompt } from "src/util/promptProcessor.js";
 import type { SecureContextOptions } from "tls";
 
@@ -21,7 +22,7 @@ import {
   SERVICE_NAMES,
   services,
 } from "../services/index.js";
-import {
+import type {
   AgentFileServiceState,
   ConfigServiceState,
   ModelServiceState,
@@ -41,7 +42,7 @@ import { getGitDiffSnapshot } from "../util/git.js";
 import { logger } from "../util/logger.js";
 import { readStdinSync } from "../util/stdin.js";
 
-import { ExtendedCommandOptions } from "./BaseCommandOptions.js";
+import type { ExtendedCommandOptions } from "./BaseCommandOptions.js";
 import {
   API_KEY_ENV_VAR,
   applyServeHttpGuard,

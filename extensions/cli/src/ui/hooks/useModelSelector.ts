@@ -1,10 +1,14 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { updateModelName } from "../../auth/workos.js";
 import {
   SERVICE_NAMES,
   serviceContainer,
   services,
 } from "../../services/index.js";
-import { AuthServiceState, ModelServiceState } from "../../services/types.js";
+import type {
+  AuthServiceState,
+  ModelServiceState,
+} from "../../services/types.js";
 import { useNavigation } from "../context/NavigationContext.js";
 
 interface ModelOption {

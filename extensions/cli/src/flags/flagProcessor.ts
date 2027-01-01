@@ -3,7 +3,7 @@
  * Shared flag processing utilities to eliminate duplication between TUI and headless modes
  */
 
-import { PermissionMode } from "../permissions/types.js";
+import type { PermissionMode } from "../permissions/types.js";
 import { setAutoCompactionEnabled } from "../util/autoCompactionFlag.js";
 
 export interface PermissionOverrides {

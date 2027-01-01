@@ -51,7 +51,7 @@ class DiscordContextProvider extends BaseContextProvider {
   async fetchMessages(
     channelId: string,
     fetch: FetchFunction,
-  ): Promise<Array<DiscordMessage>> {
+  ): Promise<DiscordMessage[]> {
     const url = this.getUrl(`/channels/${channelId}/messages`);
     // Fetch messages from the specified channel using the provided fetch function
     const response = await fetch(url, {
@@ -68,7 +68,7 @@ class DiscordContextProvider extends BaseContextProvider {
     return response.json();
   }
 
-  async fetchChannels(fetch: FetchFunction): Promise<Array<DiscordChannel>> {
+  async fetchChannels(fetch: FetchFunction): Promise<DiscordChannel[]> {
     const url = this.getUrl(`/guilds/${this.options.guildId}/channels`);
     const response = await fetch(url, {
       headers: {

@@ -1,11 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { SecretLocation, SecretResult, SecretType } from "./SecretResult.js";
-import {
-  FQSN,
-  PackageIdentifier,
-  PackageSlug,
-  packageSlugsEqual,
-} from "./slugs.js";
+import type { SecretLocation, SecretResult } from "./SecretResult.js";
+import { SecretType } from "./SecretResult.js";
+import type { FQSN, PackageIdentifier, PackageSlug } from "./slugs.js";
+import { packageSlugsEqual } from "./slugs.js";
 
 /**
  * A registry stores the content of packages

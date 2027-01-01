@@ -1,7 +1,11 @@
-import { MessageCreateParams, ToolUnion } from "@anthropic-ai/sdk/resources";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type {
+  MessageCreateParams,
+  ToolUnion,
+} from "@anthropic-ai/sdk/resources";
+import type { CachingStrategyName } from "./AnthropicCachingStrategies.js";
 import {
   CACHING_STRATEGIES,
-  CachingStrategyName,
   getAvailableStrategies,
   getStrategyDescription,
 } from "./AnthropicCachingStrategies.js";

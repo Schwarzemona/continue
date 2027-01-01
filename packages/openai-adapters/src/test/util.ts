@@ -1,8 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { CompletionUsage } from "openai/resources/completions.mjs";
-import { BaseLlmApi, constructLlmApi } from "../index.js";
-import { LLMConfig } from "../types.js";
-import { TestConfigOptions } from "./main.test.js";
+import type { CompletionUsage } from "openai/resources/completions.mjs";
+import type { BaseLlmApi } from "../index.js";
+import { constructLlmApi } from "../index.js";
+import type { LLMConfig } from "../types.js";
+import type { TestConfigOptions } from "./main.test.js";
 
 export function getLlmApi(config: LLMConfig) {
   const api = constructLlmApi(config);

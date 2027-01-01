@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
+import type { ModelConfig } from "@continuedev/config-yaml";
 import type { ChatHistoryItem } from "core/index.js";
 import { getAdjustedTokenCountFromModel } from "core/llm/getAdjustedTokenCount.js";
 import { encode } from "gpt-tokenizer";
@@ -83,7 +83,7 @@ function countToolCallFunctionTokens(
  * Count tokens in tool call outputs
  */
 function countToolOutputTokens(
-  output: Array<{ content?: string; name?: string }> | undefined,
+  output: { content?: string; name?: string }[] | undefined,
 ): number {
   if (!output) {
     return 0;

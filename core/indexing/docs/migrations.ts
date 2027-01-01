@@ -65,7 +65,7 @@ export async function runSqliteMigrations(db: Database) {
           const needsToUpdateConfig = !hasFaviconCol || hasBaseUrlCol;
           if (needsToUpdateConfig) {
             const sqliteDocs = await db.all<
-              Array<Pick<SqliteDocsRow, "title" | "startUrl">>
+              Pick<SqliteDocsRow, "title" | "startUrl">[]
             >(`SELECT title, startUrl FROM ${DocsService.sqlitebTableName}`);
             editConfigFile(
               (config) => ({

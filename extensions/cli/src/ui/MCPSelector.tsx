@@ -5,12 +5,12 @@ import { quote } from "shell-quote";
 
 import { useServices } from "../hooks/useService.js";
 import { t } from "../i18n.js";
-import {
+import type {
   MCPConnectionInfo,
   MCPServerStatus,
   MCPServiceState,
-  SERVICE_NAMES,
 } from "../services/types.js";
+import { SERVICE_NAMES } from "../services/types.js";
 import { logger } from "../util/logger.js";
 
 import { defaultBoxStyles } from "./styles.js";

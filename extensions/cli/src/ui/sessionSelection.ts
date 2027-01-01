@@ -1,7 +1,7 @@
 // File name: sessionSelection.ts
 // © 2026 Schwarzemona All rights reserved.
 import type { ChatHistoryItem, Session } from "core/index.js";
-import React from "react";
+import type React from "react";
 
 import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";

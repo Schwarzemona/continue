@@ -66,7 +66,7 @@ describe("Image Pasting Functionality", () => {
         await import("./hooks/useChat.helpers.js");
 
       const message = "Here is an image: [Image #1] and some text";
-      const attachedFiles: Array<{ path: string; content: string }> = [];
+      const attachedFiles: { path: string; content: string }[] = [];
       const imageMap = new Map([
         ["[Image #1]", Buffer.from("fake-image-data")],
       ]);
@@ -101,7 +101,7 @@ describe("Image Pasting Functionality", () => {
         await import("./hooks/useChat.helpers.js");
 
       const message = "Just text, no images";
-      const attachedFiles: Array<{ path: string; content: string }> = [];
+      const attachedFiles: { path: string; content: string }[] = [];
 
       const result = await formatMessageWithFiles(message, attachedFiles);
 
@@ -114,7 +114,7 @@ describe("Image Pasting Functionality", () => {
         await import("./hooks/useChat.helpers.js");
 
       const message = "First [Image #1] then text [Image #2] end";
-      const attachedFiles: Array<{ path: string; content: string }> = [];
+      const attachedFiles: { path: string; content: string }[] = [];
       const imageMap = new Map([
         ["[Image #1]", Buffer.from("fake-image-data-1")],
         ["[Image #2]", Buffer.from("fake-image-data-2")],

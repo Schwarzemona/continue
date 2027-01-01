@@ -36,7 +36,7 @@ export class MessageIde implements IDE {
     return this.request("readSecrets", { keys });
   }
 
-  async writeSecrets(secrets: { [key: string]: string }): Promise<void> {
+  async writeSecrets(secrets: Record<string, string>): Promise<void> {
     return this.request("writeSecrets", { secrets });
   }
 

@@ -5,9 +5,9 @@ import YAML from "yaml";
 
 import { logger } from "../util/logger.js";
 
+import type { PermissionsYamlConfig } from "./permissionsYamlLoader.js";
 import {
   PERMISSIONS_YAML_PATH,
-  PermissionsYamlConfig,
   loadPermissionsYaml,
 } from "./permissionsYamlLoader.js";
 

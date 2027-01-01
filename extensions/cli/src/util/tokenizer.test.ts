@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
+import type { ModelConfig } from "@continuedev/config-yaml";
 import type { ChatHistoryItem } from "core/index.js";
 import { AUTO_COMPACT_THRESHOLD } from "core/util/compactionCutoff.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";

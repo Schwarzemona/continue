@@ -93,9 +93,7 @@ export interface NextEditTemplate {
   template: string;
 }
 
-export interface TemplateVars {
-  [key: string]: unknown;
-}
+export type TemplateVars = Record<string, unknown>;
 
 export interface InstinctTemplateVars extends TemplateVars {
   contextSnippets: string;

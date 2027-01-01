@@ -1,16 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
-import {
-  BaseLlmApi,
-  constructLlmApi,
-  LLMConfig,
-} from "@continuedev/openai-adapters";
+import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi, LLMConfig } from "@continuedev/openai-adapters";
+import { constructLlmApi } from "@continuedev/openai-adapters";
 import {
   Configuration,
   DefaultApi,
 } from "@continuedev/sdk/dist/api/dist/index.js";
 
-import { AuthConfig } from "./auth/workos.js";
+import type { AuthConfig } from "./auth/workos.js";
 import { env } from "./env.js";
 import { getUniqueId } from "./util/uniqueId.js";
 import { getVersion } from "./version.js";

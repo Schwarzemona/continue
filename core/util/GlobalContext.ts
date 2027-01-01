@@ -23,15 +23,9 @@ export type GlobalContextModelSelections = Partial<
 
 export interface GlobalContextType {
   indexingPaused: boolean;
-  lastSelectedProfileForWorkspace: {
-    [workspaceIdentifier: string]: string | null;
-  };
-  lastSelectedOrgIdForWorkspace: {
-    [workspaceIdentifier: string]: string | null;
-  };
-  selectedModelsByProfileId: {
-    [profileId: string]: GlobalContextModelSelections;
-  };
+  lastSelectedProfileForWorkspace: Record<string, string | null>;
+  lastSelectedOrgIdForWorkspace: Record<string, string | null>;
+  selectedModelsByProfileId: Record<string, GlobalContextModelSelections>;
   cliSelectedModel?: string; // CLI-specific model selection for unauthenticated users
 
   /**
@@ -47,15 +41,16 @@ export interface GlobalContextType {
   isSupportedLanceDbCpuTargetForLinux: boolean;
   sharedConfig: SharedConfigSchema;
   failedDocs: SiteIndexingConfig[];
-  shownDeprecatedProviderWarnings: { [providerTitle: string]: boolean };
+  shownDeprecatedProviderWarnings: Record<string, boolean>;
   autoUpdateCli: boolean;
-  mcpOauthStorage: {
-    [serverUrl: string]: {
+  mcpOauthStorage: Record<
+    string,
+    {
       clientInformation?: OAuthClientInformationFull;
       tokens?: OAuthTokens;
       codeVerifier?: string;
-    };
-  };
+    }
+  >;
 }
 
 /**

@@ -7,7 +7,7 @@ import { multiEditTool as coreMultiEditTool } from "core/tools/definitions/multi
 import { ContinueError, ContinueErrorReason } from "core/util/errors.js";
 
 import { validateAndResolveFilePath } from "./edit.js";
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 import { generateDiff } from "./writeFile.js";
 
 export interface EditOperation {

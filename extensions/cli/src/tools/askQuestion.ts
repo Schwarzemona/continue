@@ -3,7 +3,7 @@ import { askQuestionTool as coreAskQuestionTool } from "core/tools/definitions/a
 
 import { quizService } from "../services/QuizService.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 export const askQuestionTool: Tool = {
   name: "AskQuestion",

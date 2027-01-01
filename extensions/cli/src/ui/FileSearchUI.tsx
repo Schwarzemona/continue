@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 
 import { useServices } from "../hooks/useService.js";
 import { t } from "../i18n.js";
-import {
+import type {
   FileIndexServiceState,
   FileItem,
 } from "../services/FileIndexService.js";

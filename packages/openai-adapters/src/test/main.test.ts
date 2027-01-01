@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
+import type { ModelConfig } from "@continuedev/config-yaml";
 import * as dotenv from "dotenv";
 import { vi } from "vitest";
-import { OpenAIApi } from "../apis/OpenAI.js";
+import type { OpenAIApi } from "../apis/OpenAI.js";
 import { constructLlmApi } from "../index.js";
 import { getLlmApi, testChat, testEmbed } from "./util.js";
 

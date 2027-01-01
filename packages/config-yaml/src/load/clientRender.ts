@@ -1,17 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { PlatformClient, SecretStore } from "../interfaces/index.js";
+import type { PlatformClient, SecretStore } from "../interfaces/index.js";
+import type { SecretLocation } from "../interfaces/SecretResult.js";
 import {
   decodeSecretLocation,
   encodeSecretLocation,
-  SecretLocation,
 } from "../interfaces/SecretResult.js";
-import {
-  decodeFQSN,
-  encodeFQSN,
-  FQSN,
-  PackageIdentifier,
-} from "../interfaces/slugs.js";
-import { AssistantUnrolled } from "../schemas/index.js";
+import type { FQSN, PackageIdentifier } from "../interfaces/slugs.js";
+import { decodeFQSN, encodeFQSN } from "../interfaces/slugs.js";
+import type { AssistantUnrolled } from "../schemas/index.js";
 import {
   fillTemplateVariables,
   getTemplateVariables,

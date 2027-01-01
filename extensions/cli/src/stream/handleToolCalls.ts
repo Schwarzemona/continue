@@ -10,11 +10,10 @@ import {
   services,
 } from "../services/index.js";
 import type { ToolPermissionServiceState } from "../services/ToolPermissionService.js";
+import type { Tool, ToolCall } from "../tools/index.js";
 import {
   convertToolToChatCompletionTool,
   getAllAvailableTools,
-  Tool,
-  ToolCall,
 } from "../tools/index.js";
 import { logger } from "../util/logger.js";
 
@@ -22,7 +21,7 @@ import {
   executeStreamedToolCalls,
   preprocessStreamedToolCalls,
 } from "./streamChatResponse.helpers.js";
-import { StreamCallbacks } from "./streamChatResponse.types.js";
+import type { StreamCallbacks } from "./streamChatResponse.types.js";
 
 interface HandleToolCallsOptions {
   toolCalls: ToolCall[];

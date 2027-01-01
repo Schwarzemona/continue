@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import React, { createContext, useContext } from "react";
 
-import { ServiceContainer } from "./ServiceContainer.js";
+import type { ServiceContainer } from "./ServiceContainer.js";
 
 import { serviceContainer as defaultContainer } from "./index.js";
 

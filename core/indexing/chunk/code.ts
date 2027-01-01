@@ -175,13 +175,10 @@ async function constructFunctionDefinitionChunk(
   return collapsedBody;
 }
 
-const collapsedNodeConstructors: {
-  [key: string]: (
-    node: SyntaxNode,
-    code: string,
-    maxChunkSize: number,
-  ) => Promise<string>;
-} = {
+const collapsedNodeConstructors: Record<
+  string,
+  (node: SyntaxNode, code: string, maxChunkSize: number) => Promise<string>
+> = {
   // Classes, structs, etc
   class_definition: constructClassDefinitionChunk,
   class_declaration: constructClassDefinitionChunk,

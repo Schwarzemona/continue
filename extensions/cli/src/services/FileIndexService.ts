@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fdir } from "fdir";
-import { AsyncFzf, FzfResultItem } from "fzf";
+import type { FzfResultItem } from "fzf";
+import { AsyncFzf } from "fzf";
 
 import { FILE_IGNORE_PATTERNS } from "../util/filePatterns.js";
 import { isGitRepo } from "../util/git.js";

@@ -584,7 +584,7 @@ export class VsCodeExtension {
 
   static continueVirtualDocumentScheme = EXTENSION_NAME;
 
-  private PREVIOUS_BRANCH_FOR_WORKSPACE_DIR: { [dir: string]: string } = {};
+  private PREVIOUS_BRANCH_FOR_WORKSPACE_DIR: Record<string, string> = {};
 
   registerCustomContextProvider(contextProvider: IContextProvider) {
     this.configHandler.registerCustomContextProvider(contextProvider);

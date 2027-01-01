@@ -16,11 +16,9 @@ function convertToLetter(num: number): string {
 
 export function registerHelpers(
   handlebars: HandlebarsType,
-  helpers: Array<[string, Handlebars.HelperDelegate]>,
-): {
-  [key: string]: Promise<string>;
-} {
-  const promises: { [key: string]: Promise<string> } = {};
+  helpers: [string, Handlebars.HelperDelegate][],
+): Record<string, Promise<string>> {
+  const promises: Record<string, Promise<string>> = {};
 
   for (const [name, helper] of helpers) {
     handlebars.registerHelper(name, (...args) => {
@@ -104,7 +102,7 @@ export async function prepareTemplatedFilepaths(
 
 export async function resolveHelperPromises(
   renderedString: string,
-  promises: { [key: string]: Promise<string> },
+  promises: Record<string, Promise<string>>,
 ): Promise<string> {
   await Promise.all(Object.values(promises));
 

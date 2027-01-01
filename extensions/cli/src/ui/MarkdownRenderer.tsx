@@ -2,11 +2,11 @@
 import { Text } from "ink";
 import React from "react";
 
+import type { SyntaxHighlighterTheme } from "./SyntaxHighlighter.js";
 import {
   defaultTheme,
   detectLanguage,
   highlightCode,
-  SyntaxHighlighterTheme,
 } from "./SyntaxHighlighter.js";
 
 interface MarkdownRendererProps {
@@ -99,12 +99,12 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = React.memo(
 
       // First, handle code blocks separately
       const codeBlockRegex = /```(?:(\w+)\n)?([\s\S]*?)```/g;
-      const codeBlocks: Array<{
+      const codeBlocks: {
         index: number;
         length: number;
         language: string;
         code: string;
-      }> = [];
+      }[] = [];
 
       let codeMatch;
       while ((codeMatch = codeBlockRegex.exec(text)) !== null) {
@@ -118,12 +118,12 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = React.memo(
       }
 
       // Find all matches for other patterns (excluding code blocks)
-      const allMatches: Array<{
+      const allMatches: {
         index: number;
         length: number;
         content: string;
         render: (content: string, key: string) => React.ReactNode;
-      }> = [];
+      }[] = [];
 
       patterns.slice(1).forEach((pattern) => {
         // Skip the first pattern (code blocks)

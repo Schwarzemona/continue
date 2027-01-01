@@ -1,4 +1,6 @@
-import { Continue, ContinueClient } from "@continuedev/sdk";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ContinueClient } from "@continuedev/sdk";
+import { Continue } from "@continuedev/sdk";
 import chalk from "chalk";
 
 import { env } from "./env.js";

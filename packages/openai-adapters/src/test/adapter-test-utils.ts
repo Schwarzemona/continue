@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { BaseLlmApi } from "../apis/base.js";
+import type { BaseLlmApi } from "../apis/base.js";
 import { constructLlmApi } from "../index.js";
-import { LLMConfig } from "../types.js";
+import type { LLMConfig } from "../types.js";
 
 interface AdapterTestCase {
   config: LLMConfig;

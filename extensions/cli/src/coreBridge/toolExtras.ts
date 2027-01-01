@@ -22,7 +22,8 @@ import {
   truncateOutputFromEnd,
 } from "../util/truncateOutput.js";
 
-import { CliIde, getCliIde } from "./cliIde.js";
+import type { CliIde } from "./cliIde.js";
+import { getCliIde } from "./cliIde.js";
 import { getCliChatModelInfo } from "./chatModel.js";
 
 /** core のツール実装関数の形（`core/tools/implementations` の ToolImpl と同じ） */

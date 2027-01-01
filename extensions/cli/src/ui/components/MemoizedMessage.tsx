@@ -3,7 +3,10 @@ import { Box, Text } from "ink";
 import React, { memo } from "react";
 import { ToolCallTitle } from "src/tools/ToolCallTitle.js";
 
-import type { ChatHistoryItem } from "../../../../../core/index.js";
+import type {
+  ChatHistoryItem,
+  MessageContent,
+} from "../../../../../core/index.js";
 import { t } from "../../i18n.js";
 import { MarkdownRenderer } from "../MarkdownRenderer.js";
 import { ToolResultSummary } from "../ToolResultSummary.js";
@@ -12,9 +15,7 @@ import { ToolResultSummary } from "../ToolResultSummary.js";
  * Formats message content for display, converting message parts array back to
  * user-friendly format with placeholders like [Image #1], [Pasted Text #1], etc.
  */
-function formatMessageContentForDisplay(
-  content: import("../../../../../core/index.js").MessageContent,
-): string {
+function formatMessageContentForDisplay(content: MessageContent): string {
   if (typeof content === "string") {
     return content;
   }

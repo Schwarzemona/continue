@@ -419,7 +419,7 @@ const AtMentionDropdown = (props: AtMentionDropdownProps) => {
 
   const totalItems = allItems.length;
 
-  const itemElementsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const itemElementsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const upHandler = () => {
     setSelectedIndex((prevIndex) => {

@@ -124,6 +124,26 @@ export default defineConfig(
       "@typescript-eslint/no-duplicate-enum-values": "error",
       "prefer-object-spread": "error",
 
+      // 型だけの import は `import type` と明示し、実行時依存と型依存を
+      // 区別する。値として使うものまで型化しないよう autofix 差分を確認した。
+      // 2027-01-01 実測は全11configで335件（ここでは1件）で、全件是正済み。
+      "@typescript-eslint/consistent-type-imports": "error",
+      // 配列型はコードベースの多数派である `T[]` 形式に統一する
+      // （`Array<T>` は86箇所、`T[]` は約3000箇所。複合型でも `T[]` が多数派のため
+      // array-simple ではなく array を選ぶ）。
+      // 2027-01-01 実測は全11configで50件（ここでは0件）で、全件是正済み。
+      "@typescript-eslint/array-type": ["error", { default: "array" }],
+      // インデックス型はコードベースの多数派である `Record<K, V>` 形式に統一する
+      // （Record は388箇所、index signature は73箇所）。
+      // 2027-01-01 実測は全11configで48件（ここでは0件）で、全件是正済み。
+      "@typescript-eslint/consistent-indexed-object-style": ["error", "record"],
+      // ジェネリック型引数はコンストラクタ側ではなく変数側の型注釈に置く。
+      // 2027-01-01 実測は全11configで5件（ここでは0件）で、全件是正済み。
+      "@typescript-eslint/consistent-generic-constructors": "error",
+      // 型だけの再 export は `export type` と明示する。
+      // 2027-01-01 実測は全11configで3件（ここでは0件）で、全件是正済み。
+      "@typescript-eslint/consistent-type-exports": "error",
+
       // 未使用の変数・引数・catch 引数を検出する。`_` 接頭辞は意図的な未使用として認める。
       "@typescript-eslint/no-unused-vars": [
         "error",

@@ -8,7 +8,7 @@ import type { InputDescriptor } from "./providers";
 export interface PackageDimension {
   name: string;
   description: string;
-  options: { [key: string]: Record<string, unknown> };
+  options: Record<string, Record<string, unknown>>;
 }
 
 export interface DisplayInfo {
@@ -37,7 +37,7 @@ export interface ModelPackage {
   isOpenSource: boolean;
 }
 
-export const models: { [key: string]: ModelPackage } = {
+export const models: Record<string, ModelPackage> = {
   gpt5: {
     title: "GPT-5",
     description: "OpenAIの次世代・高インテリジェンスなフラッグシップモデル",

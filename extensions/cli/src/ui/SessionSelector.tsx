@@ -6,7 +6,8 @@ import { Box, Text, useInput } from "ink";
 import React, { useEffect, useMemo, useState } from "react";
 
 import { detectLang, t } from "../i18n.js";
-import { ExtendedSessionMetadata, loadSessionById } from "../session.js";
+import type { ExtendedSessionMetadata } from "../session.js";
+import { loadSessionById } from "../session.js";
 
 import { useTerminalSize } from "./hooks/useTerminalSize.js";
 import { SessionPreview } from "./SessionPreview.js";

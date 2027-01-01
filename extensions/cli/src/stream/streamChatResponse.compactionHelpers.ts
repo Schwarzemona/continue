@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem } from "core/index.js";
 import type { ChatCompletionTool } from "openai/resources/chat/completions.mjs";
 
@@ -8,7 +8,7 @@ import { services } from "../services/index.js";
 import { logger } from "../util/logger.js";
 
 import { handleAutoCompaction } from "./streamChatResponse.autoCompaction.js";
-import { StreamCallbacks } from "./streamChatResponse.types.js";
+import type { StreamCallbacks } from "./streamChatResponse.types.js";
 
 export interface CompactionHelperOptions {
   model: ModelConfig;

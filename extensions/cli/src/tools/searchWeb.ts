@@ -11,7 +11,7 @@ import { searchWebImpl } from "core/tools/implementations/searchWeb.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 export const searchWebCliTool: Tool = createCoreBackedTool({
   coreTool: coreSearchWebTool,

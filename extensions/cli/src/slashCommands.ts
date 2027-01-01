@@ -19,7 +19,7 @@ import type { ModelService } from "./services/ModelService.js";
 import type { CliReasoningEffort } from "./services/types.js";
 import { getCurrentSession, updateSessionTitle } from "./session.js";
 import { buildImportSkillPrompt } from "./tools/skills.js";
-import { SlashCommandResult } from "./ui/hooks/useChat.types.js";
+import type { SlashCommandResult } from "./ui/hooks/useChat.types.js";
 import { loadMarkdownSkills } from "./util/loadMarkdownSkills.js";
 
 type CommandHandler = (

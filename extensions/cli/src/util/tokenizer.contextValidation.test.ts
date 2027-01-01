@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
+import type { ModelConfig } from "@continuedev/config-yaml";
 import { describe, expect, it } from "vitest";
 
 import { validateContextLength } from "./tokenizer.js";

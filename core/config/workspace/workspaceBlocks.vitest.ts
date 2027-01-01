@@ -95,7 +95,7 @@ describe("findAvailableFilename", () => {
   test("handles different block types correctly with proper extensions", async () => {
     const mockFileExists = async (_uri: string) => false;
 
-    const testCases: Array<{ blockType: BlockType; expected: string }> = [
+    const testCases: { blockType: BlockType; expected: string }[] = [
       { blockType: "models", expected: "/test/new-model.yaml" },
       { blockType: "context", expected: "/test/new-context.yaml" },
       { blockType: "rules", expected: `/test/new-rule.${RULE_FILE_EXTENSION}` },

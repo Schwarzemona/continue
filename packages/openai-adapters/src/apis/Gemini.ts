@@ -1,16 +1,16 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // IMPORTANT: Import nativeFetch FIRST to preserve native fetch before any pollution
-import {
+import type {
   ContentListUnion,
   ContentUnion,
   GenerateContentConfig,
   GenerateContentResponse,
-  GoogleGenAI,
   ToolConfig,
   ToolListUnion,
 } from "@google/genai";
-import { OpenAI } from "openai/index";
-import {
+import { GoogleGenAI } from "@google/genai";
+import type { OpenAI } from "openai/index";
+import type {
   ChatCompletion,
   ChatCompletionChunk,
   ChatCompletionCreateParams,
@@ -27,7 +27,7 @@ import {
 import { withNativeFetch } from "../util/nativeFetch.js";
 
 import { v4 as uuidv4 } from "uuid";
-import { GeminiConfig } from "../types.js";
+import type { GeminiConfig } from "../types.js";
 import {
   chatChunk,
   chatChunkFromDelta,
@@ -35,18 +35,20 @@ import {
   embedding,
   usageChatChunk,
 } from "../util.js";
-import {
-  convertOpenAIToolToGeminiFunction,
+import type {
   GeminiChatContent,
   GeminiChatRequestBody,
   GeminiGenerationConfig,
   GeminiChatContentPart,
   GeminiToolConfig,
   GeminiToolFunctionDeclaration,
+} from "../util/gemini-types.js";
+import {
+  convertOpenAIToolToGeminiFunction,
   mergeConsecutiveGeminiMessages,
 } from "../util/gemini-types.js";
 import { safeParseArgs } from "../util/parseArgs.js";
-import {
+import type {
   BaseLlmApi,
   CreateRerankResponse,
   FimCreateParamsStreaming,

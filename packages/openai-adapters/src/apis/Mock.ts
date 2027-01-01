@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { OpenAI } from "openai/index";
-import {
+import type { OpenAI } from "openai/index";
+import type {
   ChatCompletion,
   ChatCompletionChunk,
   ChatCompletionCreateParamsNonStreaming,
@@ -11,7 +11,7 @@ import {
   Model,
 } from "openai/resources/index";
 import { chatChunk, chatCompletion } from "../util.js";
-import {
+import type {
   BaseLlmApi,
   CreateRerankResponse,
   FimCreateParamsStreaming,

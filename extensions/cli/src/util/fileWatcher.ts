@@ -12,10 +12,10 @@ interface FileWatcherOptions {
 
 export class FileWatcher {
   private watchers: fs.FSWatcher[] = [];
-  private readonly callbacks: Set<() => void> = new Set();
+  private readonly callbacks = new Set<() => void>();
   private debounceTimer: NodeJS.Timeout | null = null;
   private readonly options: Required<FileWatcherOptions>;
-  private readonly watchedDirs: Set<string> = new Set();
+  private readonly watchedDirs = new Set<string>();
   private isInitializing: boolean = false;
   private lastErrorCode: string | null = null;
 
