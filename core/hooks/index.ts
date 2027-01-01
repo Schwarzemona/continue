@@ -8,11 +8,11 @@
  * 設定（settings.json系）はcwdごとにキャッシュし、一定時間で読み直す。
  */
 
-import { GlobalContext } from "../util/GlobalContext";
-import { Logger } from "../util/Logger";
+import { GlobalContext } from "../util/GlobalContext.js";
+import { Logger } from "../util/Logger.js";
 
-import { loadHooksConfig, type LoadedHooksConfig } from "./hookConfig";
-import { runHooks } from "./hookRunner";
+import { loadHooksConfig, type LoadedHooksConfig } from "./hookConfig.js";
+import { runHooks } from "./hookRunner.js";
 import type {
   HookEventResult,
   HookInput,
@@ -28,12 +28,12 @@ import type {
   SessionStartSource,
   StopInput,
   UserPromptSubmitInput,
-} from "./types";
+} from "./types.js";
 
-export * from "./types";
-export { getMatchingHookGroups, loadHooksConfig } from "./hookConfig";
-export type { LoadedHooksConfig } from "./hookConfig";
-export { runHooks } from "./hookRunner";
+export * from "./types.js";
+export { getMatchingHookGroups, loadHooksConfig } from "./hookConfig.js";
+export type { LoadedHooksConfig } from "./hookConfig.js";
+export { runHooks } from "./hookRunner.js";
 
 /** 呼び出し側（CLI/GUI）が渡すセッション情報 */
 export interface HookContext {
