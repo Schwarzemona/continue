@@ -1261,6 +1261,8 @@ packages/continue-sdk/typescript/api/tsconfig.esm.json
 packages/continue-sdk/typescript/api/tsconfig.json
 packages/continue-sdk/typescript/package-lock.json
 packages/continue-sdk/typescript/package.json
+packages/continue-sdk/typescript/src/Assistant.ts
+packages/continue-sdk/typescript/src/Continue.ts
 packages/continue-sdk/typescript/src/createOpenAIClient.ts
 packages/continue-sdk/typescript/tsconfig.json
 packages/fetch/package-lock.json
@@ -2097,14 +2099,18 @@ gui/src/util/clientTools/editToolQueue.test.ts
 gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/errors.ts
 gui/src/util/webviewState.ts
+packages/config-types/eslint.config.mjs
 packages/config-yaml/vitest.config.ts
 packages/continue-sdk/typescript/.gitignore
 packages/continue-sdk/typescript/api/package-lock.json
+packages/continue-sdk/typescript/eslint.config.mjs
 packages/continue-sdk/typescript/scripts/postbuild.mjs
 packages/continue-sdk/typescript/vitest.config.ts
+packages/llm-info/eslint.config.mjs
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 packages/openai-adapters/src/apis/LlamaCpp.test.ts
 packages/openai-adapters/src/apis/LlamaCpp.ts
+packages/terminal-security/eslint.config.mjs
 scripts/fork-copyright-header.mjs
 scripts/fork-notice.mjs
 ```

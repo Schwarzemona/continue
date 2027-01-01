@@ -214,7 +214,7 @@ function evaluateTokens(
       currentCommand = [];
 
       // Handle pipe operator specially - check if piping to dangerous command
-      if ((token as ShellOperator).op === "|") {
+      if (token.op === "|") {
         const pipePolicy = evaluatePipeChain(tokens, i);
         mostRestrictivePolicy = getMostRestrictive(
           mostRestrictivePolicy,

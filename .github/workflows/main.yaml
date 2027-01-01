@@ -191,6 +191,7 @@ jobs:
         run: |
           cd packages/${{ matrix.package }}
           npm ci
+          npm run --if-present lint
           npm test
         env:
           IGNORE_API_KEY_TESTS: true
@@ -205,6 +206,8 @@ jobs:
       - name: Test Continue SDK
         run: |
           cd packages/continue-sdk/typescript
+          npm ci
+          npm run lint
           npm test
         env:
           IGNORE_API_KEY_TESTS: true
