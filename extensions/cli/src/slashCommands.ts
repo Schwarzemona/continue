@@ -4,12 +4,14 @@ import fs from "fs";
 import { type AssistantConfig } from "@continuedev/sdk";
 import chalk from "chalk";
 import type { Session } from "core/index.js";
+import { getHooksStatus, setHooksEnabled } from "core/hooks/index.js";
 import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts.js";
 import historyManager from "core/util/history.js";
 import { v4 as uuidv4 } from "uuid";
 
 import { getAllSlashCommands } from "./commands/commands.js";
 import { handleInit } from "./commands/init.js";
+import { fireCliSessionStart } from "./hooks/cliHooks.js";
 import { t } from "./i18n.js";
 import { handleInfoSlashCommand } from "./infoScreen.js";
 import { services } from "./services/index.js";
@@ -402,6 +404,72 @@ function handleImport(args: string[]): SlashCommandResult {
   }
 }
 
+async function handleHooks(args: string[]): Promise<SlashCommandResult> {
+  const arg = (args[0] ?? "").trim().toLowerCase();
+  if (arg === "on" || arg === "off") {
+    setHooksEnabled(arg === "on");
+    if (arg === "on") {
+      await fireCliSessionStart("startup");
+    }
+  } else if (arg !== "" && arg !== "status" && arg !== "list") {
+    return {
+      exit: false,
+      output: chalk.red(t("Usage: /hooks [on|off]", "使い方: /hooks [on|off]")),
+    };
+  }
+
+  const status = getHooksStatus(process.cwd());
+  const lines = [
+    chalk.bold(t("Hooks:", "フック:")),
+    `  ${t("enabled", "有効")}: ${status.enabled ? chalk.green("ON") : chalk.red("OFF")}`,
+  ];
+  if (status.disabledBySettings) {
+    lines.push(
+      `  ${t("disableAllHooks is set in settings.json", "settings.jsonでdisableAllHooksが有効です")}`,
+    );
+  }
+  const events: [
+    string,
+    (
+      | {
+          matcher?: string;
+          hooks: {
+            type: string;
+            command?: string;
+            url?: string;
+            prompt?: string;
+          }[];
+        }[]
+      | undefined
+    ),
+  ][] = Object.entries(status.config);
+  if (events.length === 0) {
+    lines.push(
+      `  ${t("No hooks defined in settings.json", "settings.jsonにフック定義がありません")}`,
+    );
+  } else {
+    for (const [eventName, groups] of events) {
+      for (const group of groups ?? []) {
+        for (const handler of group.hooks) {
+          const detail =
+            handler.type === "command"
+              ? handler.command
+              : handler.type === "http"
+                ? handler.url
+                : handler.prompt;
+          lines.push(
+            `  ${chalk.cyan(eventName)}${group.matcher ? ` [${group.matcher}]` : ""} ${handler.type}: ${detail}`,
+          );
+        }
+      }
+    }
+  }
+  lines.push(
+    chalk.white(t("Usage: /hooks [on|off]", "使い方: /hooks [on|off]")),
+  );
+  return { exit: false, output: lines.join("\n") };
+}
+
 const commandHandlers: Record<string, CommandHandler> = {
   help: handleHelp,
   clear: () => {
@@ -435,6 +503,7 @@ const commandHandlers: Record<string, CommandHandler> = {
   "import-skill": (args) => handleImportSkill(args),
   sessions: handleSessions,
   reasoning_effort: (args) => handleReasoning(args),
+  hooks: (args) => handleHooks(args),
   export: handleExport,
   import: handleImport,
 };

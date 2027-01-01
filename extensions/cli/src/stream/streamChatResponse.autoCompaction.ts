@@ -170,6 +170,7 @@ export async function handleAutoCompaction(
   try {
     const result = await compactChatHistory(chatHistory, model, llmApi, {
       cutoffIndex,
+      trigger: "auto",
       abortController,
       callbacks: isHeadless
         ? undefined

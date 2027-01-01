@@ -5,6 +5,13 @@ import { MCPManagerSingleton } from "../context/mcp/MCPManagerSingleton";
 import type { ContinueErrorReason } from "../util/errors";
 import { ContinueError, getErrorMessage } from "../util/errors";
 import { canParseUrl } from "../util/url";
+import {
+  firePostToolUse,
+  firePostToolUseFailure,
+  firePreToolUse,
+  isHooksEnabled,
+  type HookContext,
+} from "../hooks";
 import { BuiltInToolNames } from "./builtIn";
 
 import { codebaseToolImpl } from "./implementations/codebaseTool";
@@ -304,13 +311,55 @@ export async function callTool(
   errorReason?: ContinueErrorReason;
   mcpUiState?: McpUiState;
 }> {
+  let hookCtx: HookContext | undefined;
+  let hookArgs: Record<string, unknown> | undefined;
   try {
-    const args = safeParseToolCallArgs(toolCall);
+    let args = safeParseToolCallArgs(toolCall);
+    hookArgs = args;
+
+    if (isHooksEnabled()) {
+      const [workspaceDir] = await extras.ide.getWorkspaceDirs();
+      hookCtx = { cwd: workspaceDir ?? process.cwd() };
+      const pre = await firePreToolUse(
+        hookCtx,
+        tool.function.name,
+        args,
+        extras.toolCallId ?? toolCall.id ?? "",
+      );
+      if (pre.blocked) {
+        return {
+          contextItems: [],
+          errorMessage: `フックによりブロックされました: ${pre.blockReason ?? "理由なし"}`,
+        };
+      }
+      if (pre.updatedInput) {
+        args = pre.updatedInput;
+        hookArgs = args;
+      }
+    }
+
     const { contextItems, mcpUiState } = tool.uri
       ? await callToolFromUri(tool.uri, args, extras)
       : {
           contextItems: await callBuiltInTool(tool.function.name, args, extras),
         };
+
+    if (hookCtx) {
+      const post = await firePostToolUse(
+        hookCtx,
+        tool.function.name,
+        args,
+        contextItems.map((item) => item.content).join("\n"),
+        extras.toolCallId ?? toolCall.id ?? "",
+      );
+      if (post.additionalContext) {
+        contextItems.push({
+          name: "フック",
+          description: "Hook additional context",
+          content: post.additionalContext,
+        });
+      }
+    }
     if (tool.faviconUrl) {
       contextItems.forEach((item) => {
         item.icon = tool.faviconUrl;
@@ -328,6 +377,16 @@ export async function callTool(
     const errorMessage = getErrorMessage(e);
     const errorReason: ContinueErrorReason | undefined =
       e instanceof ContinueError ? e.reason : undefined;
+
+    if (hookCtx) {
+      await firePostToolUseFailure(
+        hookCtx,
+        tool.function.name,
+        hookArgs,
+        extras.toolCallId ?? toolCall.id ?? "",
+        errorMessage,
+      );
+    }
 
     return {
       contextItems: [],

@@ -12,6 +12,24 @@ import { setLocalStorage } from "../../../util/localStorage";
 import { ConfigHeader } from "../components/ConfigHeader";
 import { UserSetting } from "../components/UserSetting";
 
+function HooksSetting({
+  value,
+  onChange,
+}: {
+  value: boolean | undefined;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <UserSetting
+      type="toggle"
+      title="フックを有効化"
+      description="settings.jsonに定義したフック（ツール実行前後などにコマンドを実行する仕組み）を有効にします。CLIと共通の設定です。"
+      value={value ?? false}
+      onChange={onChange}
+    />
+  );
+}
+
 export function UserSettingsSection() {
   /////// User settings section //////
   const dispatch = useAppDispatch();
@@ -22,7 +40,11 @@ export function UserSettingsSection() {
 
   function handleUpdate(sharedConfig: SharedConfigSchema) {
     // Optimistic update
-    const updatedConfig = modifyAnyConfigWithSharedConfig(config, sharedConfig);
+    // enableHooksはsharedConfig未指定時にfalseへ上書きされるため、現在値を引き継ぐ
+    const updatedConfig = modifyAnyConfigWithSharedConfig(config, {
+      enableHooks: config.ui?.enableHooks ?? false,
+      ...sharedConfig,
+    });
     dispatch(updateConfig(updatedConfig));
     // IMPORTANT no need for model role updates (separate logic for selected model roles)
     // simply because this function won't be used to update model roles
@@ -167,6 +189,12 @@ export function UserSettingsSection() {
                   value={enterToSend}
                   onChange={(value) => {
                     handleUpdate({ enterToSend: value });
+                  }}
+                />
+                <HooksSetting
+                  value={config.ui?.enableHooks}
+                  onChange={(value) => {
+                    handleUpdate({ enableHooks: value });
                   }}
                 />
               </div>

@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { execFile } from "child_process";
 
-import { logger } from "../util/logger.js";
+import { Logger } from "../util/Logger";
 
-import { getMatchingHookGroups } from "./hookConfig.js";
+import { getMatchingHookGroups } from "./hookConfig";
 import type {
   CommandHookHandler,
   HookEventResult,
@@ -13,8 +13,8 @@ import type {
   HookOutput,
   HooksConfig,
   HttpHookHandler,
-} from "./types.js";
-import { MATCHER_FIELD_MAP, NO_MATCHER_EVENTS } from "./types.js";
+} from "./types";
+import { MATCHER_FIELD_MAP, NO_MATCHER_EVENTS } from "./types";
 
 const DEFAULT_COMMAND_TIMEOUT_SECONDS = 600;
 const DEFAULT_HTTP_TIMEOUT_SECONDS = 30;
@@ -74,9 +74,8 @@ function executeCommandHook(
     if (child.stdin) {
       child.stdin.on("error", (error: NodeJS.ErrnoException) => {
         if (error.code !== "EPIPE") {
-          logger.warn(
-            `Failed writing hook input to stdin: ${handler.command}`,
-            error,
+          Logger.warn(
+            `Failed writing hook input to stdin: ${handler.command}: ${String(error)}`,
           );
         }
       });
@@ -111,7 +110,7 @@ function executeCommandHook(
     });
 
     child.on("error", (error) => {
-      logger.warn(`Hook command failed: ${handler.command}`, error);
+      Logger.warn(`Hook command failed: ${handler.command}: ${String(error)}`);
       resolve({
         output: null,
         stdout: "",
@@ -167,7 +166,7 @@ async function executeHttpHook(
 
     if (!response.ok) {
       // Non-2xx = non-blocking error (matches Claude Code behavior)
-      logger.warn(`HTTP hook returned ${response.status}: ${handler.url}`);
+      Logger.warn(`HTTP hook returned ${response.status}: ${handler.url}`);
       return {
         output: null,
         stdout: "",
@@ -198,7 +197,7 @@ async function executeHttpHook(
     };
   } catch (error) {
     // Connection failures and timeouts = non-blocking errors
-    logger.warn(`HTTP hook failed: ${handler.url}`, error);
+    Logger.warn(`HTTP hook failed: ${handler.url}: ${String(error)}`);
     return {
       output: null,
       stdout: "",
@@ -222,7 +221,7 @@ async function executeHandler(
     case "prompt":
     case "agent":
       // Prompt and agent hooks are not yet implemented
-      logger.debug(
+      Logger.debug(
         `Hook type "${handler.type}" is not yet supported, skipping`,
       );
       return {
@@ -233,7 +232,9 @@ async function executeHandler(
         blocked: false,
       };
     default:
-      logger.warn(`Unknown hook handler type: ${(handler as any).type}`);
+      Logger.warn(
+        `Unknown hook handler type: ${String((handler as { type?: unknown }).type)}`,
+      );
       return {
         output: null,
         stdout: "",
@@ -269,7 +270,8 @@ function getMatcherValue(input: HookInput): string | undefined {
   const field = MATCHER_FIELD_MAP[eventName];
   if (!field) return undefined;
 
-  return (input as any)[field] as string | undefined;
+  return (input as unknown as Record<string, unknown>)[field] as
+    string | undefined;
 }
 
 export async function runHooks(
@@ -319,7 +321,7 @@ export async function runHooks(
   // Fire async hooks (don't await)
   for (const handler of asyncHandlers) {
     executeHandler(handler, input, cwd).catch((err) => {
-      logger.warn("Async hook failed:", err);
+      Logger.warn(`Async hook failed: ${String(err)}`);
     });
   }
 

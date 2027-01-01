@@ -177,6 +177,9 @@ export async function runReviewWorker(): Promise<void> {
           modelState.model,
           modelState.llmApi,
           abortController,
+          undefined,
+          false,
+          { suppressStopHook: true },
         );
 
         agentOutput = response || "";

@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { HookService } from "../hooks/HookService.js";
+import { fireCliSessionStart } from "../hooks/cliHooks.js";
 import { t } from "../i18n.js";
 import { initializeWithOnboarding } from "../onboarding.js";
 import { setBetaSubagentToolEnabled } from "../tools/toolsConfig.js";
@@ -49,7 +49,6 @@ const toolPermissionService = new ToolPermissionService();
 const systemMessageService = new SystemMessageService();
 const artifactUploadService = new ArtifactUploadService();
 const gitAiIntegrationService = new GitAiIntegrationService();
-const hookService = new HookService();
 
 /**
  * Initialize all services and register them with the service container
@@ -302,15 +301,11 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
     [], // No dependencies
   );
 
-  serviceContainer.register(
-    SERVICE_NAMES.HOOKS,
-    () => hookService.initialize(),
-    [], // No dependencies
-  );
-
   // Eagerly initialize all services to ensure they're ready when needed
   // This avoids race conditions and "service not ready" errors
   await serviceContainer.initializeAll();
+
+  await fireCliSessionStart("startup");
 
   logger.debug("Service registry initialized");
 }
@@ -371,7 +366,6 @@ export const services = {
   artifactUpload: artifactUploadService,
   gitAiIntegration: gitAiIntegrationService,
   quiz: quizService,
-  hooks: hookService,
 } as const;
 
 export type ServicesType = typeof services;

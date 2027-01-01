@@ -11,8 +11,8 @@ import * as path from "path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { getMatchingHookGroups, loadHooksConfig } from "./hookConfig.js";
-import { runHooks } from "./hookRunner.js";
+import { getMatchingHookGroups, loadHooksConfig } from "./hookConfig";
+import { runHooks } from "./hookRunner";
 import type {
   HookMatcherGroup,
   HooksConfig,
@@ -20,7 +20,7 @@ import type {
   SessionStartInput,
   StopInput,
   UserPromptSubmitInput,
-} from "./types.js";
+} from "./types";
 
 // ---------------------------------------------------------------------------
 // hookConfig tests

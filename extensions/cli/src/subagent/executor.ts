@@ -161,6 +161,7 @@ export async function executeSubAgent(
           },
         },
         false, // Not compacting
+        { suppressStopHook: true },
       );
 
       // The last message (mostly) contains the important output to be submitted back to the main agent

@@ -142,6 +142,14 @@ export const SYSTEM_SLASH_COMMANDS: SystemCommand[] = [
     category: "system",
   },
   {
+    name: "hooks",
+    description: t(
+      "Show or toggle hooks (on/off)",
+      "フックの状態表示・有効化/無効化",
+    ),
+    category: "system",
+  },
+  {
     name: "import",
     description: t(
       "Import a session from JSON file",
