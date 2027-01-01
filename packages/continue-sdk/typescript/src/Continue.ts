@@ -1,7 +1,8 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { decodePackageSlug } from "@continuedev/config-yaml";
 import type { OpenAI } from "openai";
 import { Configuration, DefaultApi } from "../api/dist/index.js";
-import { Assistant } from "./Assistant.js";
+import { Assistant, type AssistantConfig } from "./Assistant.js";
 import { createOpenAIClient } from "./createOpenAIClient.js";
 
 export interface ContinueClientOptions {
@@ -95,13 +96,12 @@ export class Continue {
     options: ContinueClientOptions,
   ): Promise<ContinueClientBase | ContinueClient> {
     const baseURL = options.baseURL || "https://api.continue.dev/";
+    const apiKey = options.apiKey;
 
     const continueClient = new DefaultApi(
       new Configuration({
         basePath: baseURL,
-        accessToken: options.apiKey
-          ? async () => options.apiKey as string
-          : undefined,
+        accessToken: apiKey ? () => Promise.resolve(apiKey) : undefined,
       }),
     );
 
@@ -129,7 +129,14 @@ export class Continue {
       throw new Error(`Assistant ${options.assistant} not found`);
     }
 
-    const assistant = new Assistant(assistantRes.configResult.config);
+    const assistantConfig = assistantRes.configResult.config;
+    if (!assistantConfig) {
+      throw new Error(
+        `Assistant ${options.assistant} has no resolved configuration`,
+      );
+    }
+    // API の config は汎用 object 型で返るため、解決済み設定として型付けする。
+    const assistant = new Assistant(assistantConfig as AssistantConfig);
 
     const client = createOpenAIClient({
       models: assistant.config.models,

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { AssistantUnrolled } from "@continuedev/config-yaml";
 
 export type AssistantConfig = AssistantUnrolled;
@@ -16,7 +17,7 @@ export class Assistant {
    *
    * @param config - The raw assistant configuration
    */
-  constructor(config: any) {
+  constructor(config: AssistantConfig) {
     this.config = config;
   }
 

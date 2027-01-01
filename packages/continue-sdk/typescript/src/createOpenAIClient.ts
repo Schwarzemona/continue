@@ -52,7 +52,11 @@ export function createOpenAIClient({
     fetch: async (url, init) => {
       // Using node-fetch explicitly, otherwise `fetch` has shadowing issues
       const response: NodeFetchResponse = await nodeFetch(
-        url.toString(),
+        typeof url === "string"
+          ? url
+          : url instanceof URL
+            ? url.toString()
+            : url.url,
         init as unknown as NodeFetchRequestInit,
       );
 

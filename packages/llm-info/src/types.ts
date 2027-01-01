@@ -9,7 +9,7 @@ export interface Parameter {
   valueType: ParameterType;
   displayName?: string;
   description?: string;
-  defaultValue?: any;
+  defaultValue?: string | number | boolean;
 }
 
 export enum ChatTemplate {

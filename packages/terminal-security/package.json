@@ -9,14 +9,18 @@
     "test": "vitest run",
     "test:watch": "vitest watch",
     "build": "tsc",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "lint": "eslint src --cache --max-warnings 0"
   },
   "author": "Continue Dev, Inc",
   "license": "Apache-2.0",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@types/shell-quote": "^1.7.5",
+    "eslint": "^10",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
