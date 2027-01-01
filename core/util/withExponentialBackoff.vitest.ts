@@ -11,7 +11,7 @@ import {
   withExponentialBackoff,
 } from "./withExponentialBackoff";
 
-describe.skip("withExponentialBackoff", () => {
+describe("withExponentialBackoff", () => {
   it("should return result when apiCall succeeds on first attempt", async () => {
     // Arrange
     const apiCall = vi.fn().mockResolvedValue("Success");

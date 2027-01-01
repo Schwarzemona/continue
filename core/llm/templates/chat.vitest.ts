@@ -5,7 +5,7 @@ import type { ChatMessage } from "../../index";
 
 import { chatmlTemplateMessages } from "./chat.js";
 
-describe.skip("Chat Templates", () => {
+describe("Chat Templates", () => {
   describe("chatmlTemplateMessages", () => {
     it("should generate the correct prompt with system and user messages", () => {
       const messages: ChatMessage[] = [

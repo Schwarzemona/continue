@@ -44,7 +44,7 @@ describe("ChunkCodebaseIndex", () => {
     db = await SqliteDb.get();
   });
 
-  it.skip("should update the index and maintain expected database state, following the same processing order of results as the update method", async () => {
+  it("should update the index and maintain expected database state, following the same processing order of results as the update method", async () => {
     const mockMarkComplete = vi
       .fn()
       .mockImplementation(() => Promise.resolve()) as any;
