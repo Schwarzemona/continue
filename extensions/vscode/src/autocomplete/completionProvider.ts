@@ -50,11 +50,11 @@ export class ContinueCompletionProvider
     });
   }
 
-  private completionProvider: CompletionProvider;
-  private nextEditProvider: NextEditProvider;
-  private nextEditLoggingService: NextEditLoggingService;
-  private jumpManager: JumpManager;
-  private prefetchQueue: PrefetchQueue;
+  private readonly completionProvider: CompletionProvider;
+  private readonly nextEditProvider: NextEditProvider;
+  private readonly nextEditLoggingService: NextEditLoggingService;
+  private readonly jumpManager: JumpManager;
+  private readonly prefetchQueue: PrefetchQueue;
 
   public recentlyVisitedRanges: RecentlyVisitedRangesService;
   public recentlyEditedTracker: RecentlyEditedTracker;

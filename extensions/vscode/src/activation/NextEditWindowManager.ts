@@ -111,7 +111,7 @@ export class NextEditWindowManager {
   private theme: string;
   private fontSize: number;
   private fontFamily: string;
-  private codeRenderer: CodeRenderer;
+  private readonly codeRenderer: CodeRenderer;
 
   // Current active decoration
   private currentDecoration: vscode.TextEditorDecorationType | null = null;
@@ -123,7 +123,7 @@ export class NextEditWindowManager {
   // Store the current tooltip text for accepting
   private currentTooltipText: string | null = null;
   // Track for logging purposes.
-  private loggingService: NextEditLoggingService;
+  private readonly loggingService: NextEditLoggingService;
   private mostRecentCompletionId: string | null = null;
   // Helps us skip redundant calculations. No need for cleanup because this always gets reassigned with new values at showNextEditWindow, and we don't reuse windows.
   private editableRegionStartLine = 0;

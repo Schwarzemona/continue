@@ -13,8 +13,8 @@ const ENCRYPTION_KEY_NAME = "dev.schwarzemona.continue";
  * so we store the encryption key in vscode.SecrteStorage, and handle the encrypted data ourselves
  */
 export class SecretStorage {
-  private globalStoragePath: string;
-  private secrets: vscode.SecretStorage;
+  private readonly globalStoragePath: string;
+  private readonly secrets: vscode.SecretStorage;
 
   constructor(context: vscode.ExtensionContext) {
     this.globalStoragePath = context.globalStorageUri.fsPath;
@@ -24,11 +24,11 @@ export class SecretStorage {
     this.secrets = context.secrets;
   }
 
-  private algorithm = "aes-256-gcm";
-  private keyLength = 32; // 256 bits
-  private ivLength = 16; // 128 bits
-  private saltLength = 64;
-  private tagLength = 16;
+  private readonly algorithm = "aes-256-gcm";
+  private readonly keyLength = 32; // 256 bits
+  private readonly ivLength = 16; // 128 bits
+  private readonly saltLength = 64;
+  private readonly tagLength = 16;
 
   async getOrCreateEncryptionKey(): Promise<Buffer> {
     let key = await this.secrets.get(ENCRYPTION_KEY_NAME);
@@ -48,7 +48,7 @@ export class SecretStorage {
       this.algorithm,
       key,
       iv,
-    ) as crypto.CipherGCM;
+    );
     const encrypted = Buffer.concat([
       cipher.update(data, "utf8"),
       cipher.final(),
@@ -84,7 +84,7 @@ export class SecretStorage {
       this.algorithm,
       key,
       iv,
-    ) as crypto.DecipherGCM;
+    );
     decipher.setAuthTag(tag);
 
     const decrypted = Buffer.concat([

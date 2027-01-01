@@ -102,7 +102,7 @@ export function useServices<T extends Record<string, any>>(
   const serviceNamesKey = serviceNames.join(",");
 
   const getServiceStates = useCallback(() => {
-    const services: Partial<T> = {};
+    const collectedServices: Partial<T> = {};
     let hasLoading = false;
     let hasError: Error | null = null;
 
@@ -117,14 +117,14 @@ export function useServices<T extends Record<string, any>>(
         // Auto-load idle services
         container.load(serviceName as string).catch(() => {});
       } else if (result.state === "ready" && result.value !== null) {
-        services[serviceName] = result.value as T[keyof T];
+        collectedServices[serviceName] = result.value as T[keyof T];
       }
     }
 
     return {
       hasLoading,
       hasError,
-      services,
+      services: collectedServices,
     };
   }, [serviceNamesKey, container]);
 
@@ -142,10 +142,14 @@ export function useServices<T extends Record<string, any>>(
       const name = serviceName as string;
 
       const onAnyChange = () => {
-        const { hasLoading, hasError, services } = getServiceStates();
+        const {
+          hasLoading,
+          hasError,
+          services: nextServices,
+        } = getServiceStates();
         setLoading(hasLoading);
         setError(hasError);
-        setServices(services);
+        setServices(nextServices);
       };
 
       container.on(`${name}:loading`, onAnyChange);

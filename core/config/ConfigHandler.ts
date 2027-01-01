@@ -41,7 +41,7 @@ export class ConfigHandler {
   totalConfigReloads = 0;
 
   public isInitialized: Promise<void>;
-  private initter: EventEmitter;
+  private readonly initter: EventEmitter;
 
   cascadeAbortController: AbortController;
   private abortCascade() {
@@ -51,7 +51,7 @@ export class ConfigHandler {
 
   constructor(
     private readonly ide: IDE,
-    private llmLogger: ILLMLogger,
+    private readonly llmLogger: ILLMLogger,
   ) {
     // This profile manager will always be available
     this.globalLocalProfileManager = new ProfileLifecycleManager(
@@ -283,7 +283,7 @@ export class ConfigHandler {
     }
   }
 
-  private updateListeners: ConfigUpdateFunction[] = [];
+  private readonly updateListeners: ConfigUpdateFunction[] = [];
 
   onConfigUpdate(listener: ConfigUpdateFunction) {
     this.updateListeners.push(listener);
@@ -346,7 +346,7 @@ export class ConfigHandler {
   }
 
   // Ancient method of adding custom providers through vs code
-  private additionalContextProviders: IContextProvider[] = [];
+  private readonly additionalContextProviders: IContextProvider[] = [];
   registerCustomContextProvider(contextProvider: IContextProvider) {
     this.additionalContextProviders.push(contextProvider);
     void this.reloadConfig("Custom context provider registered");

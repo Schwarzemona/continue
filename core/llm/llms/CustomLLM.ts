@@ -8,14 +8,14 @@ class CustomLLMClass extends BaseLLM {
     return "custom";
   }
 
-  private customStreamCompletion?: (
+  private readonly customStreamCompletion?: (
     prompt: string,
     signal: AbortSignal,
     options: CompletionOptions,
     fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
   ) => AsyncGenerator<string>;
 
-  private customStreamChat?: (
+  private readonly customStreamChat?: (
     messages: ChatMessage[],
     signal: AbortSignal,
     options: CompletionOptions,

@@ -101,9 +101,9 @@ export const StaticChatContent: React.FC<StaticChatContentProps> = ({
   // Keep more items static now that we've split large messages
   const { staticItems, pendingItems } = React.useMemo(() => {
     // Add intro message as first item if it should be shown
-    const staticItems: React.ReactElement[] = [];
+    const staticElements: React.ReactElement[] = [];
     if (showIntroMessage) {
-      staticItems.push(
+      staticElements.push(
         <IntroMessage
           key="intro"
           config={config}
@@ -126,17 +126,17 @@ export const StaticChatContent: React.FC<StaticChatContentProps> = ({
 
     // Add stable messages to static items
     stableHistory.forEach((item, index) => {
-      staticItems.push(renderMessage(item, index, processedChatHistory));
+      staticElements.push(renderMessage(item, index, processedChatHistory));
     });
 
     // Pending items will be rendered dynamically outside Static
-    const pendingItems = pendingHistory.map((item, index) =>
+    const pendingElements = pendingHistory.map((item, index) =>
       renderMessage(item, stableCount + index, processedChatHistory),
     );
 
     return {
-      staticItems,
-      pendingItems,
+      staticItems: staticElements,
+      pendingItems: pendingElements,
     };
   }, [
     showIntroMessage,

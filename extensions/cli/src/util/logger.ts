@@ -86,8 +86,8 @@ function createReplacer() {
 
 // Custom format for log output
 const logFormat = printf(
-  ({ level, message, timestamp, stack, ...metadata }) => {
-    let msg = `${formatMessage(timestamp)} [${SESSION_ID}] [${level}]: ${formatMessage(message)}`;
+  ({ level, message, timestamp: logTimestamp, stack, ...metadata }) => {
+    let msg = `${formatMessage(logTimestamp)} [${SESSION_ID}] [${level}]: ${formatMessage(message)}`;
 
     // Add metadata if present
     if (Object.keys(metadata).length > 0) {

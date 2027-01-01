@@ -64,23 +64,23 @@ import type { VsCodeWebviewProtocol } from "../webviewProtocol";
 export class VsCodeExtension {
   // Currently some of these are public so they can be used in testing (test/test-suites)
 
-  private configHandler: ConfigHandler;
-  private extensionContext: vscode.ExtensionContext;
-  private ide: VsCodeIde;
-  private ideUtils: VsCodeIdeUtils;
-  private consoleView: ContinueConsoleWebviewViewProvider;
-  private sidebar: ContinueGUIWebviewViewProvider;
-  private windowId: string;
-  private editDecorationManager: EditDecorationManager;
-  private verticalDiffManager: VerticalDiffManager;
+  private readonly configHandler: ConfigHandler;
+  private readonly extensionContext: vscode.ExtensionContext;
+  private readonly ide: VsCodeIde;
+  private readonly ideUtils: VsCodeIdeUtils;
+  private readonly consoleView: ContinueConsoleWebviewViewProvider;
+  private readonly sidebar: ContinueGUIWebviewViewProvider;
+  private readonly windowId: string;
+  private readonly editDecorationManager: EditDecorationManager;
+  private readonly verticalDiffManager: VerticalDiffManager;
   webviewProtocolPromise: Promise<VsCodeWebviewProtocol>;
-  private core: Core;
-  private battery: Battery;
-  private fileSearch: FileSearch;
-  private uriHandler = new UriEventHandler();
-  private completionProvider: ContinueCompletionProvider;
+  private readonly core: Core;
+  private readonly battery: Battery;
+  private readonly fileSearch: FileSearch;
+  private readonly uriHandler = new UriEventHandler();
+  private readonly completionProvider: ContinueCompletionProvider;
 
-  private ARBITRARY_TYPING_DELAY = 2000;
+  private readonly ARBITRARY_TYPING_DELAY = 2000;
 
   /**
    * This is how you turn next edit on or off at the extension level.

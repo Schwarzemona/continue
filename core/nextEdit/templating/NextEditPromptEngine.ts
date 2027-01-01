@@ -27,7 +27,7 @@ export const NEXT_EDIT_MODEL_TEMPLATES: Record<
 
 // Export a utility for providers to use
 export class PromptTemplateRenderer {
-  private compiledTemplate: HandlebarsTemplateDelegate;
+  private readonly compiledTemplate: HandlebarsTemplateDelegate;
 
   constructor(template: string) {
     this.compiledTemplate = Handlebars.compile(template);

@@ -54,15 +54,15 @@ const ERRORS_TO_IGNORE = [
 export class NextEditProvider {
   private static instance: NextEditProvider | null = null;
 
-  private autocompleteCache = AutocompleteLruCache.get();
+  private readonly autocompleteCache = AutocompleteLruCache.get();
   public errorsShown = new Set<string>();
-  private bracketMatchingService = new BracketMatchingService();
-  private debouncer = new AutocompleteDebouncer();
-  private completionStreamer: CompletionStreamer;
-  private loggingService: NextEditLoggingService;
-  private contextRetrievalService: ContextRetrievalService;
-  private endpointType: "default" | "fineTuned";
-  private diffContext: string[] = [];
+  private readonly bracketMatchingService = new BracketMatchingService();
+  private readonly debouncer = new AutocompleteDebouncer();
+  private readonly completionStreamer: CompletionStreamer;
+  private readonly loggingService: NextEditLoggingService;
+  private readonly contextRetrievalService: ContextRetrievalService;
+  private readonly endpointType: "default" | "fineTuned";
+  private readonly diffContext: string[] = [];
   private autocompleteContext = "";
   private promptMetadata: PromptMetadata | null = null;
   private currentEditChainId: string | null = null;

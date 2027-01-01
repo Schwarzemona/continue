@@ -57,7 +57,7 @@ export async function* stopAtLinesWithMarkdownSupport(
   }
 
   const source = allLines.join("\n");
-  if (!source.match(/```(\w*|.*)(md|markdown|gfm|github-markdown)/)) {
+  if (!/```(\w*|.*)(md|markdown|gfm|github-markdown)/.exec(source)) {
     // No nested markdown blocks detected, check for simple ``` stopping condition
     for (let i = 0; i < allLines.length; i++) {
       if (allLines[i].trim() === "```") {

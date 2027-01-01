@@ -15,7 +15,7 @@ import type { ModelSpecificContext, Prompt, PromptMetadata } from "../types.js";
 import { BaseNextEditModelProvider } from "./BaseNextEditProvider.js";
 
 export class InstinctProvider extends BaseNextEditModelProvider {
-  private templateRenderer: PromptTemplateRenderer;
+  private readonly templateRenderer: PromptTemplateRenderer;
 
   constructor() {
     super(NEXT_EDIT_MODELS.INSTINCT);

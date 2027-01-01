@@ -35,14 +35,14 @@ export class VerticalDiffHandler implements vscode.Disposable {
   private cancelled = false;
   private newLinesAdded = 0;
   private deletionBuffer: string[] = [];
-  private removedLineDecorations: RemovedLineDecorationManager;
-  private addedLineDecorations: AddedLineDecorationManager;
-  private _diffLinesQueue: DiffLine[] = [];
+  private readonly removedLineDecorations: RemovedLineDecorationManager;
+  private readonly addedLineDecorations: AddedLineDecorationManager;
+  private readonly _diffLinesQueue: DiffLine[] = [];
   private _queueLock = false;
 
   constructor(
-    private startLine: number,
-    private endLine: number,
+    private readonly startLine: number,
+    private readonly endLine: number,
     private editor: vscode.TextEditor,
     private readonly editorToVerticalDiffCodeLens: Map<
       string,

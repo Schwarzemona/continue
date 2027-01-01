@@ -80,7 +80,7 @@ export function parseToolPattern(
   pattern: string,
   permission: PermissionPolicy,
 ): ToolPermissionPolicy {
-  const match = pattern.match(/^([^(]+)(?:\(([^)]*)\))?$/);
+  const match = /^([^(]+)(?:\(([^)]*)\))?$/.exec(pattern);
   if (!match) {
     throw new Error(`Invalid tool pattern: ${pattern}`);
   }

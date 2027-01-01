@@ -18,7 +18,7 @@ export class FileSearch {
     void this.initializeFileSearchState();
   }
 
-  private miniSearch = new MiniSearch<FileMiniSearchResult>({
+  private readonly miniSearch = new MiniSearch<FileMiniSearchResult>({
     fields: ["relativePath", "id"],
     storeFields: ["relativePath", "id"],
     tokenize: (text) =>

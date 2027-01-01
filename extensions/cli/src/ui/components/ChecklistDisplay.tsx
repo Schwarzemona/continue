@@ -21,7 +21,7 @@ export const ChecklistDisplay: React.FC<ChecklistDisplayProps> = ({
   let firstIncompleteIndex = -1;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const checkboxMatch = line.match(/^(\s*)-\s*\[([ x])\]\s*(.*)$/);
+    const checkboxMatch = /^(\s*)-\s*\[([ x])\]\s*(.*)$/.exec(line);
     if (checkboxMatch?.[2] === " ") {
       firstIncompleteIndex = i;
       break;
@@ -35,7 +35,7 @@ export const ChecklistDisplay: React.FC<ChecklistDisplayProps> = ({
           return null;
         }
         // Match both completed [x] and incomplete [ ] checkboxes
-        const checkboxMatch = line.match(/^(\s*)-\s*\[([ x])\]\s*(.*)$/);
+        const checkboxMatch = /^(\s*)-\s*\[([ x])\]\s*(.*)$/.exec(line);
 
         if (checkboxMatch) {
           const [, indent, status, taskText] = checkboxMatch;

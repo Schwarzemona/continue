@@ -16,28 +16,30 @@ export interface RepoMapOptions {
 }
 
 class RepoMapGenerator {
-  private maxRepoMapTokens: number;
+  private readonly maxRepoMapTokens: number;
 
-  private repoMapPath: string = getRepoMapFilePath();
-  private writeStream: fs.WriteStream = fs.createWriteStream(this.repoMapPath);
+  private readonly repoMapPath: string = getRepoMapFilePath();
+  private readonly writeStream: fs.WriteStream = fs.createWriteStream(
+    this.repoMapPath,
+  );
   private contentTokens = 0;
   private dirs: string[] = [];
   private allUris: string[] = [];
-  private pathsInDirsWithSnippets = new Set<string>();
+  private readonly pathsInDirsWithSnippets = new Set<string>();
 
-  private SNIPPETS_BATCH_SIZE = 100;
-  private URI_BATCH_SIZE = 100;
-  private REPO_MAX_CONTEXT_LENGTH_RATIO = 0.5;
-  private PREAMBLE =
+  private readonly SNIPPETS_BATCH_SIZE = 100;
+  private readonly URI_BATCH_SIZE = 100;
+  private readonly REPO_MAX_CONTEXT_LENGTH_RATIO = 0.5;
+  private readonly PREAMBLE =
     "Below is a repository map. \n" +
     "For each file in the codebase, " +
     "this map contains the name of the file, and the signature for any " +
     "classes, methods, or functions in the file.\n\n";
 
   constructor(
-    private llm: ILLM,
-    private ide: IDE,
-    private options: RepoMapOptions,
+    private readonly llm: ILLM,
+    private readonly ide: IDE,
+    private readonly options: RepoMapOptions,
   ) {
     this.maxRepoMapTokens =
       llm.contextLength * this.REPO_MAX_CONTEXT_LENGTH_RATIO;

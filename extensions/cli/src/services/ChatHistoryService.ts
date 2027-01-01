@@ -27,7 +27,7 @@ export interface ChatHistoryState {
  */
 export class ChatHistoryService extends BaseService<ChatHistoryState> {
   // Simple undo/redo stacks for history snapshots
-  private past: ChatHistoryItem[][] = [];
+  private readonly past: ChatHistoryItem[][] = [];
   private future: ChatHistoryItem[][] = [];
   // Memoized snapshot for referential stability in getState()
   private _memoSnapshot: {

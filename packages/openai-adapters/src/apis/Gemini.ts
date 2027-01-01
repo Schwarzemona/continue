@@ -113,7 +113,7 @@ interface GeminiReasoningDelta
 
 export class GeminiApi implements BaseLlmApi {
   apiBase: string = "https://generativelanguage.googleapis.com/v1/";
-  private genAI: GoogleGenAI;
+  private readonly genAI: GoogleGenAI;
 
   static maxStopSequences = 5;
 
@@ -594,7 +594,9 @@ export class GeminiApi implements BaseLlmApi {
         total_tokens: data.total_tokens,
         prompt_tokens: data.prompt_tokens,
       },
-      data: data.batchEmbedContents.map((embedding) => embedding.values),
+      data: data.batchEmbedContents.map(
+        (batchEmbedding) => batchEmbedding.values,
+      ),
     });
   }
 

@@ -560,8 +560,8 @@ export const sessionSlice = createSlice({
           // OpenAI-compatible models in agent mode sometimes send
           // all of their data in one message, so we handle that case early.
           if (messageContent && message.role !== "tool") {
-            const thinkMatches = messageContent.match(
-              /<think>([\s\S]*)<\/think>([\s\S]*)/,
+            const thinkMatches = /<think>([\s\S]*)<\/think>([\s\S]*)/.exec(
+              messageContent,
             );
             if (thinkMatches) {
               // The order that they seem to consistently use is:

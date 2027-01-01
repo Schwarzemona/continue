@@ -33,11 +33,11 @@ const ERRORS_TO_IGNORE = [
 export class CompletionProvider {
   private autocompleteCache?: AutocompleteLruCache;
   public errorsShown = new Set<string>();
-  private bracketMatchingService = new BracketMatchingService();
-  private debouncer = new AutocompleteDebouncer();
-  private completionStreamer: CompletionStreamer;
-  private loggingService = new AutocompleteLoggingService();
-  private contextRetrievalService: ContextRetrievalService;
+  private readonly bracketMatchingService = new BracketMatchingService();
+  private readonly debouncer = new AutocompleteDebouncer();
+  private readonly completionStreamer: CompletionStreamer;
+  private readonly loggingService = new AutocompleteLoggingService();
+  private readonly contextRetrievalService: ContextRetrievalService;
 
   constructor(
     private readonly configHandler: ConfigHandler,

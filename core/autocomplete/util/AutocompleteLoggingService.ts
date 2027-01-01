@@ -5,9 +5,9 @@ import type { AutocompleteOutcome } from "./types";
 
 export class AutocompleteLoggingService {
   // Key is completionId
-  private _abortControllers = new Map<string, AbortController>();
-  private _logRejectionTimeouts = new Map<string, NodeJS.Timeout>();
-  private _outcomes = new Map<string, AutocompleteOutcome>();
+  private readonly _abortControllers = new Map<string, AbortController>();
+  private readonly _logRejectionTimeouts = new Map<string, NodeJS.Timeout>();
+  private readonly _outcomes = new Map<string, AutocompleteOutcome>();
   _lastDisplayedCompletion: { id: string; displayedAt: number } | undefined =
     undefined;
 

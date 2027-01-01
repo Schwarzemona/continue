@@ -9,7 +9,7 @@ import type {
 } from "../../";
 
 class CustomContextProviderClass implements IContextProvider {
-  constructor(private custom: CustomContextProvider) {}
+  constructor(private readonly custom: CustomContextProvider) {}
 
   get description(): ContextProviderDescription {
     return {

@@ -7,8 +7,8 @@ import { GeneratorReuseManager } from "./GeneratorReuseManager";
 import { stopAfterMaxProcessingTime } from "./utils";
 
 export class CompletionStreamer {
-  private streamTransformPipeline = new StreamTransformPipeline();
-  private generatorReuseManager: GeneratorReuseManager;
+  private readonly streamTransformPipeline = new StreamTransformPipeline();
+  private readonly generatorReuseManager: GeneratorReuseManager;
 
   constructor(onError: (err: unknown) => void) {
     this.generatorReuseManager = new GeneratorReuseManager(onError);

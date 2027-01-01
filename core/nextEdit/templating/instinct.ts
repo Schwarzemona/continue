@@ -18,7 +18,7 @@ export function contextSnippetsBlock(contextSnippets: string) {
 
   return lines
     .reduce<string[]>((acc, line) => {
-      const matches = line.match(headerRegex);
+      const matches = headerRegex.exec(line);
       if (matches) {
         const filename = matches[2];
         acc.push(`${INSTINCT_CONTEXT_FILE_TOKEN}: ${filename}`);

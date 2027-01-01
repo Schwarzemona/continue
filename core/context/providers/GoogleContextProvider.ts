@@ -14,7 +14,7 @@ class GoogleContextProvider extends BaseContextProvider {
     type: "query",
   };
 
-  private _serperApiKey: string;
+  private readonly _serperApiKey: string;
 
   constructor(options: { serperApiKey: string }) {
     super(options);

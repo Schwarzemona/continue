@@ -28,7 +28,7 @@ function parseDiffWithLineNumbers(diffContent: string): DiffLine[] {
   const hunkHeaderRegex = /^@@ -(\d+),?\d* \+(\d+),?\d* @@/;
 
   for (const line of lines) {
-    const hunkMatch = line.match(hunkHeaderRegex);
+    const hunkMatch = hunkHeaderRegex.exec(line);
     if (hunkMatch) {
       currentOldLine = parseInt(hunkMatch[1], 10);
       currentNewLine = parseInt(hunkMatch[2], 10);

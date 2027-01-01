@@ -83,7 +83,8 @@ export class InlineTipManager {
   private lastActiveEditor?: vscode.TextEditor;
   private theme = getTheme();
   private svgTooltipDecoration = this.createSvgTooltipDecoration();
-  private emptyFileTooltipDecoration = this.createEmptyFileTooltipDecoration();
+  private readonly emptyFileTooltipDecoration =
+    this.createEmptyFileTooltipDecoration();
 
   public static getInstance(): InlineTipManager {
     if (!InlineTipManager.instance) {

@@ -12,7 +12,7 @@ export interface MockRemoteServerConfig {
 
 export class MockRemoteServer {
   private server: Server | null = null;
-  private app: express.Application;
+  private readonly app: express.Application;
   private messages: ChatCompletionMessageParam[] = [];
   private responses: string[] = [];
   private currentResponseIndex = 0;

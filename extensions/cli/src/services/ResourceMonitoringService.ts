@@ -43,11 +43,11 @@ class ResourceMonitoringService {
   private monitoringInterval?: NodeJS.Timeout;
   private intervalMs = 1000; // Default 1 second
   private resourceHistory: ResourceUsage[] = [];
-  private maxHistorySize = 300; // Keep 5 minutes at 1s intervals
+  private readonly maxHistorySize = 300; // Keep 5 minutes at 1s intervals
   private lastCpuUsage = process.cpuUsage();
   private lastTimestamp = Date.now();
   private lastFdCheckTime = Date.now();
-  private fdCheckIntervalMs = 5000; // Check file descriptors every 5 seconds
+  private readonly fdCheckIntervalMs = 5000; // Check file descriptors every 5 seconds
   private cacheFileCount: number | null = null;
 
   async initialize(): Promise<void> {

@@ -16,7 +16,7 @@ import type { ModelSpecificContext, Prompt, PromptMetadata } from "../types.js";
 import { BaseNextEditModelProvider } from "./BaseNextEditProvider.js";
 
 export class MercuryCoderProvider extends BaseNextEditModelProvider {
-  private templateRenderer: PromptTemplateRenderer;
+  private readonly templateRenderer: PromptTemplateRenderer;
 
   constructor() {
     super(NEXT_EDIT_MODELS.MERCURY_CODER);

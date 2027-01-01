@@ -11,8 +11,8 @@ export class DocumentHistoryTracker {
   private static instance: DocumentHistoryTracker | null = null;
 
   // Map from document path to history (LIFO stack where newest representation is at the front).
-  private documentAstMap: Map<string, Tree[]>;
-  private documentContentHistoryMap: Map<string, string[]>;
+  private readonly documentAstMap: Map<string, Tree[]>;
+  private readonly documentContentHistoryMap: Map<string, string[]>;
 
   private constructor() {
     this.documentAstMap = new Map<string, Tree[]>();

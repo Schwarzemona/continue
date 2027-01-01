@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Extracts and processes command strings, handling comments and line continuations.
  * @param cmd The command string to process
@@ -13,7 +14,7 @@ export function extractCommand(cmd: string): string {
 
   // Handle the $ prompt case first
   if (cmd.includes("$")) {
-    const match = cmd.match(/\$\s*([^\n]+)/);
+    const match = /\$\s*([^\n]+)/.exec(cmd);
     if (match) {
       // Return just the command after $ without further processing
       return match[1].trim();

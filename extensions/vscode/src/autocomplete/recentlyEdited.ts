@@ -17,14 +17,14 @@ interface VsCodeRecentlyEditedDocument {
 }
 
 export class RecentlyEditedTracker {
-  private static staleTime = 1000 * 60 * 2;
-  private static maxRecentlyEditedRanges = 3;
+  private static readonly staleTime = 1000 * 60 * 2;
+  private static readonly maxRecentlyEditedRanges = 3;
   private recentlyEditedRanges: VsCodeRecentlyEditedRange[] = [];
 
   private recentlyEditedDocuments: VsCodeRecentlyEditedDocument[] = [];
-  private static maxRecentlyEditedDocuments = 10;
+  private static readonly maxRecentlyEditedDocuments = 10;
 
-  constructor(private ideUtils: VsCodeIdeUtils) {
+  constructor(private readonly ideUtils: VsCodeIdeUtils) {
     // TODO merge this and re-enable https://github.com/continuedev/continue/pull/8364
     // vscode.workspace.onDidChangeTextDocument((event) => {
     //   event.contentChanges.forEach((change) => {

@@ -11,7 +11,7 @@ function getLeadingIndent(text: string): string {
   const lines = text.split("\n");
   for (const line of lines) {
     if (line.trim().length > 0) {
-      const match = line.match(/^(\s*)/);
+      const match = /^(\s*)/.exec(line);
       return match ? match[1] : "";
     }
   }
@@ -31,7 +31,7 @@ function getLineIndentAtPosition(
     lineStart,
     lineEnd === -1 ? fileContent.length : lineEnd,
   );
-  const match = line.match(/^(\s*)/);
+  const match = /^(\s*)/.exec(line);
   return match ? match[1] : "";
 }
 

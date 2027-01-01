@@ -205,7 +205,7 @@ export abstract class BaseLLM implements ILLM {
 
   lastRequestId: string | undefined;
 
-  private _llmOptions: LLMOptions;
+  private readonly _llmOptions: LLMOptions;
 
   protected openaiAdapter?: BaseLlmApi;
 

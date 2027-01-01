@@ -10,7 +10,7 @@ export interface AsyncEncoder {
 }
 
 export class LlamaAsyncEncoder implements AsyncEncoder {
-  private workerPool: workerpool.Pool;
+  private readonly workerPool: workerpool.Pool;
 
   constructor() {
     this.workerPool = workerpool.pool(
@@ -34,7 +34,7 @@ export class LlamaAsyncEncoder implements AsyncEncoder {
 
 // this class does not yet do anything asynchronous
 export class GPTAsyncEncoder implements AsyncEncoder {
-  private workerPool: workerpool.Pool;
+  private readonly workerPool: workerpool.Pool;
 
   constructor() {
     this.workerPool = workerpool.pool(

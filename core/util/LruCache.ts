@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export class PrecalculatedLruCache<V> {
-  private items: [string, V][] = [];
+  private readonly items: [string, V][] = [];
   constructor(
     private readonly calculateValue: (key: string) => Promise<V | null>,
     private readonly N: number,

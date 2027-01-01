@@ -334,7 +334,7 @@ export class CodeRenderer {
 
           const el = node as HTMLElement;
           const style = el.getAttribute("style") || "";
-          const colorMatch = style.match(/color:\s*(#[0-9a-fA-F]{6})/);
+          const colorMatch = /color:\s*(#[0-9a-fA-F]{6})/.exec(style);
           const classes = el.getAttribute("class") || "";
           let fill = colorMatch ? ` fill="${colorMatch[1]}"` : "";
           if (classes.includes("highlighted")) {
@@ -407,7 +407,7 @@ export class CodeRenderer {
     let backgroundColor = "#333333"; // Default white background
     if (preElement) {
       const style = preElement.getAttribute("style") || "";
-      const bgColorMatch = style.match(/background-color:\s*(#[0-9a-fA-F]{6})/);
+      const bgColorMatch = /background-color:\s*(#[0-9a-fA-F]{6})/.exec(style);
       if (bgColorMatch) {
         backgroundColor = bgColorMatch[1];
       }

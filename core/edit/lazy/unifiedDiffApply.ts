@@ -19,9 +19,9 @@ export function isUnifiedDiffFormat(diff: string): boolean {
   for (const line of lines) {
     if (line.startsWith("---") || line.startsWith("+++")) {
       // ignore file headers - they are not required or useful
-    } else if (line.match(/^@@ -\d+,?\d* \+\d+,?\d* @@/)) {
+    } else if (/^@@ -\d+,?\d* \+\d+,?\d* @@/.exec(line)) {
       hasHunkHeader = true;
-    } else if (line.match(/^[+ -]/) || line === "") {
+    } else if (/^[+ -]/.exec(line) || line === "") {
       hasValidContent = true;
     }
   }

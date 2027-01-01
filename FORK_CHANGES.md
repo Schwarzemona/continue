@@ -482,6 +482,7 @@ core/tsconfig.json
 core/tsconfig.npm.json
 core/util/ca.ts
 core/util/chatDescriber.ts
+core/util/clipboardCache.ts
 core/util/conversationCompaction.ts
 core/util/errors.ts
 core/util/fetchFavicon.ts
@@ -499,6 +500,7 @@ core/util/incrementalParseJson.ts
 core/util/index.ts
 core/util/isAbortError.ts
 core/util/Logger.ts
+core/util/LruCache.ts
 core/util/merge.ts
 core/util/messageContent.ts
 core/util/messageConversion.ts
@@ -548,6 +550,7 @@ extensions/cli/src/__mocks__/services/index.ts
 extensions/cli/src/__mocks__/services/ServiceContainerContext.ts
 extensions/cli/src/__mocks__/systemMessage.ts
 extensions/cli/src/__tests__/CtrlCProcessHandling.test.ts
+extensions/cli/src/CLIPlatformClient.ts
 extensions/cli/src/commands/BaseCommandOptions.ts
 extensions/cli/src/commands/chat.ts
 extensions/cli/src/commands/checks.ts
@@ -599,6 +602,7 @@ extensions/cli/src/permissions/permissionChecker.integration.test.ts
 extensions/cli/src/permissions/permissionChecker.test.ts
 extensions/cli/src/permissions/permissionChecker.ts
 extensions/cli/src/permissions/permissionManager.test.ts
+extensions/cli/src/permissions/permissionManager.ts
 extensions/cli/src/permissions/permissionsYamlLoader.test.ts
 extensions/cli/src/permissions/permissionsYamlLoader.ts
 extensions/cli/src/permissions/policyWriter.test.ts
@@ -628,6 +632,7 @@ extensions/cli/src/services/MCPService.ts
 extensions/cli/src/services/mcpTransports.ts
 extensions/cli/src/services/ModelService.test.ts
 extensions/cli/src/services/ModelService.ts
+extensions/cli/src/services/QuizService.ts
 extensions/cli/src/services/ResourceMonitoringService.ts
 extensions/cli/src/services/ServiceContainer.ts
 extensions/cli/src/services/StorageSyncService.test.ts
@@ -650,6 +655,7 @@ extensions/cli/src/smoke-api/headless-all-tools.test.ts
 extensions/cli/src/smoke-api/smoke-api-helpers.ts
 extensions/cli/src/stream/handleToolCalls.test.ts
 extensions/cli/src/stream/handleToolCalls.ts
+extensions/cli/src/stream/messageQueue.ts
 extensions/cli/src/stream/streamChatResponse.autoCompaction.test.ts
 extensions/cli/src/stream/streamChatResponse.autoCompaction.ts
 extensions/cli/src/stream/streamChatResponse.compactionHelpers.ts
@@ -711,6 +717,7 @@ extensions/cli/src/ui/__tests__/TUIChat.streamStopping.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.testHelper.ts
 extensions/cli/src/ui/__tests__/TUIChat.toolDisplay.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.toolPermission.test.tsx
+extensions/cli/src/ui/__tests__/UserInput.missingFile.test.tsx
 extensions/cli/src/ui/AppRoot.tsx
 extensions/cli/src/ui/ColoredDiff.test.ts
 extensions/cli/src/ui/ColoredDiff.tsx
@@ -763,6 +770,8 @@ extensions/cli/src/ui/Selector.tsx
 extensions/cli/src/ui/SessionPreview.tsx
 extensions/cli/src/ui/SessionSelector.tsx
 extensions/cli/src/ui/SlashCommandUI.tsx
+extensions/cli/src/ui/TextBuffer.test.ts
+extensions/cli/src/ui/TextBuffer.ts
 extensions/cli/src/ui/Timer.tsx
 extensions/cli/src/ui/TipsDisplay.test.tsx
 extensions/cli/src/ui/TipsDisplay.tsx
@@ -776,6 +785,7 @@ extensions/cli/src/util/cli.ts
 extensions/cli/src/util/clipboard.test.ts
 extensions/cli/src/util/exit.ts
 extensions/cli/src/util/exponentialBackoff.ts
+extensions/cli/src/util/fileWatcher.test.ts
 extensions/cli/src/util/fileWatcher.ts
 extensions/cli/src/util/formatError.ts
 extensions/cli/src/util/isInHomeDirectory.test.ts
@@ -1055,6 +1065,7 @@ gui/src/components/StyledMarkdownPreview/StepContainerPreToolbar/ToolbarButtonWi
 gui/src/components/StyledMarkdownPreview/SymbolLink.tsx
 gui/src/components/StyledMarkdownPreview/SyntaxHighlightedPre.tsx
 gui/src/components/StyledMarkdownPreview/utils.ts
+gui/src/components/StyledMarkdownPreview/utils/commandExtractor.ts
 gui/src/components/StyledMarkdownPreview/utils/patchNestedMarkdown.ts
 gui/src/components/StyledMarkdownPreview/utils/remarkTables.tsx
 gui/src/components/TabBar/TabBar.tsx
@@ -1296,6 +1307,7 @@ packages/openai-adapters/README.md
 packages/openai-adapters/src/apis/Anthropic.test.ts
 packages/openai-adapters/src/apis/Anthropic.ts
 packages/openai-adapters/src/apis/AnthropicCachingStrategies.ts
+packages/openai-adapters/src/apis/AnthropicUtils.ts
 packages/openai-adapters/src/apis/base.ts
 packages/openai-adapters/src/apis/Gemini.test.ts
 packages/openai-adapters/src/apis/Gemini.ts

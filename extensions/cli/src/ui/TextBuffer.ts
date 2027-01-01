@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Key } from "ink";
 
 export const COLLAPSE_SIZE = 800; // Characters threshold for collapsing pasted content
@@ -16,9 +17,9 @@ export class TextBuffer {
   private _lastInputTime: number = 0;
   private _rapidInputTimer: NodeJS.Timeout | null = null;
   private _onStateChange?: () => void;
-  private _pasteMap = new Map<string, string>(); // placeholder -> original content
+  private readonly _pasteMap = new Map<string, string>(); // placeholder -> original content
   private _pasteCounter: number = 0;
-  private _imageMap = new Map<string, Buffer>(); // placeholder -> image buffer
+  private readonly _imageMap = new Map<string, Buffer>(); // placeholder -> image buffer
   private _imageCounter: number = 0;
 
   constructor(initialText: string = "") {

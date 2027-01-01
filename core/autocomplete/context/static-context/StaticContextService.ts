@@ -795,7 +795,7 @@ export class StaticContextService {
     }
   }
 
-  private insertAtPosition = (
+  private readonly insertAtPosition = (
     contents: string,
     cursorPosition: { line: number; character: number },
     insertText: string,

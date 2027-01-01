@@ -23,7 +23,7 @@ export function matchesToolPattern(
   if (pattern === toolName) return true;
 
   // Handle special terminal command patterns like "Terminal(ls*)". `Bash(...)` is accepted as a legacy alias.
-  const terminalCommandMatch = pattern.match(/^(?:Terminal|Bash)\((.+)\)$/);
+  const terminalCommandMatch = /^(?:Terminal|Bash)\((.+)\)$/.exec(pattern);
   if (terminalCommandMatch) {
     // Check if this is a terminal tool. `Bash` remains accepted for existing configs.
     const isTerminalTool = toolName === "Terminal" || toolName === "Bash";

@@ -34,7 +34,10 @@ import type { ImportDefinitionsService } from "../ImportDefinitionsService";
 // }
 
 export class RootPathContextService {
-  private cache = new LRUCache<string, AutocompleteSnippetDeprecated[]>({
+  private readonly cache = new LRUCache<
+    string,
+    AutocompleteSnippetDeprecated[]
+  >({
     max: 100,
   });
 
@@ -47,7 +50,7 @@ export class RootPathContextService {
     return `${node.startIndex}`;
   }
 
-  private static TYPES_TO_USE = new Set([
+  private static readonly TYPES_TO_USE = new Set([
     "arrow_function",
     "generator_function_declaration",
     "program",

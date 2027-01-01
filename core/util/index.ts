@@ -103,7 +103,7 @@ export function getMarkdownLanguageTagForFile(filepath: string): string {
 function sanitizeExtension(ext?: string): string | undefined {
   if (ext) {
     //ignore ranges in extension eg. "java (11-23)"
-    const match = ext.match(/^(\S+)\s*(\(.*\))?$/);
+    const match = /^(\S+)\s*(\(.*\))?$/.exec(ext);
     if (match) {
       ext = match[1];
     }
@@ -148,7 +148,7 @@ export function dedent(strings: TemplateStringsArray, ...values: unknown[]) {
         // Find the indentation level of the last line in strings[i]
         const lines = strings[i].split("\n");
         const lastLine = lines[lines.length - 1];
-        const match = lastLine.match(/(^|\n)([^\S\n]*)$/);
+        const match = /(^|\n)([^\S\n]*)$/.exec(lastLine);
         const indent = match ? match[2] : "";
         // Add indentation to all lines except the first line of value
         let valueLines = value.split("\n");
@@ -176,7 +176,7 @@ export function dedent(strings: TemplateStringsArray, ...values: unknown[]) {
   // Calculate minimum indentation (excluding empty lines)
   const minIndent = lines.reduce<number | null>((min, line) => {
     if (line.trim() === "") return min;
-    const match = line.match(/^(\s*)/);
+    const match = /^(\s*)/.exec(line);
     const indent = match ? match[1].length : 0;
     return min === null ? indent : Math.min(min, indent);
   }, null);

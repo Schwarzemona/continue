@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { EventEmitter } from "events";
 
 import type { InputHistory } from "../util/inputHistory.js";
@@ -18,7 +19,7 @@ export interface MessageProcessor {
  * A queue to store messages that need to be processed later
  */
 class MessageQueue extends EventEmitter {
-  private queue: QueuedMessage[] = [];
+  private readonly queue: QueuedMessage[] = [];
 
   constructor() {
     super();

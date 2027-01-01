@@ -549,8 +549,8 @@ export class VsCodeIdeUtils {
   }
 
   private _repoWasNone = false;
-  private repoCache = new Map<string, Repository>();
-  private static secondsToWaitForGitToLoad =
+  private readonly repoCache = new Map<string, Repository>();
+  private static readonly secondsToWaitForGitToLoad =
     process.env.NODE_ENV === "test" ? 1 : 20;
   async getRepo(forDirectory: vscode.Uri): Promise<Repository | undefined> {
     const workspaceDirs = this.getWorkspaceDirectories().map((dir) =>

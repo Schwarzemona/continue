@@ -148,7 +148,7 @@ export function extractMetadataFromUnifiedDiff(
   // Parse the header lines (first two lines)
   if (lines.length >= 2) {
     // Parse original file info (--- line)
-    const oldFileMatch = lines[0].match(/^--- (a\/)?(.+?)(?:\t(.+))?$/);
+    const oldFileMatch = /^--- (a\/)?(.+?)(?:\t(.+))?$/.exec(lines[0]);
     if (oldFileMatch) {
       metadata.oldFilename = oldFileMatch[2];
       metadata.oldTimestamp = oldFileMatch[3];
@@ -160,7 +160,7 @@ export function extractMetadataFromUnifiedDiff(
     }
 
     // Parse modified file info (+++ line)
-    const newFileMatch = lines[1].match(/^\+\+\+ (b\/)?(.+?)(?:\t(.+))?$/);
+    const newFileMatch = /^\+\+\+ (b\/)?(.+?)(?:\t(.+))?$/.exec(lines[1]);
     if (newFileMatch) {
       metadata.newFilename = newFileMatch[2];
       metadata.newTimestamp = newFileMatch[3];
@@ -194,7 +194,7 @@ export function extractMetadataFromUnifiedDiff(
 
   for (let i = 2; i < lines.length; i++) {
     const line = lines[i];
-    const hunkMatch = line.match(hunkHeaderRegex);
+    const hunkMatch = hunkHeaderRegex.exec(line);
 
     if (hunkMatch) {
       currentHunk = {

@@ -86,7 +86,7 @@ class OpenAI extends BaseLLM {
   }
 
   public isOSeriesOrGpt5PlusModel(model?: string): boolean {
-    return !!model && (!!model.match(/^o[0-9]+/) || !!model.match(/gpt-[5-9]/));
+    return !!model && (!!/^o[0-9]+/.exec(model) || !!/gpt-[5-9]/.exec(model));
   }
 
   protected supportsPrediction(model: string): boolean {

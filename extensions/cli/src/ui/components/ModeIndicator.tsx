@@ -23,15 +23,15 @@ const ModeIndicator: React.FC<ModeIndicatorProps> = ({ mode }) => {
   }
 
   // Get mode display info
-  const getModeDisplay = (mode: PermissionMode) => {
-    switch (mode) {
+  const getModeDisplay = (displayMode: PermissionMode) => {
+    switch (displayMode) {
       case "plan":
         return { text: "⏸ plan", color: "blue" };
       case "auto":
         return { text: "⏵⏵ auto", color: "green" };
       case "normal":
       default:
-        return { text: mode, color: "dim" };
+        return { text: displayMode, color: "dim" };
     }
   };
 

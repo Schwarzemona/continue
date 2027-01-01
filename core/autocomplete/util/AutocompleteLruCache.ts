@@ -21,15 +21,15 @@ interface CacheEntry {
  * - Supports prefix matching for flexible autocomplete retrieval
  */
 export class AutocompleteLruCache {
-  private static capacity = 1000;
-  private static flushInterval = 30000;
+  private static readonly capacity = 1000;
+  private static readonly flushInterval = 30000;
   private static instancePromise?: Promise<AutocompleteLruCache>;
-  private mutex = new Mutex();
-  private cache = new Map<string, CacheEntry>();
-  private dirty = new Set<string>();
+  private readonly mutex = new Mutex();
+  private readonly cache = new Map<string, CacheEntry>();
+  private readonly dirty = new Set<string>();
   private flushTimer?: NodeJS.Timeout;
 
-  constructor(private db: DatabaseConnection) {}
+  constructor(private readonly db: DatabaseConnection) {}
 
   /**
    * Singleton accessor that initializes the cache with SQLite persistence.

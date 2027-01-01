@@ -82,7 +82,7 @@ export class GlobalContext {
         const salvaged: Partial<GlobalContextType> = {};
         try {
           // Try to partially parse the corrupted data to extract sharedConfig
-          const match = data.match(/"sharedConfig"\s*:\s*({[^}]*})/);
+          const match = /"sharedConfig"\s*:\s*({[^}]*})/.exec(data);
           if (match) {
             const sharedConfigObj = JSON.parse(match[1]);
             const salvagedSharedConfig = salvageSharedConfig(sharedConfigObj);

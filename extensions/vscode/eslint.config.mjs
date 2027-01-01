@@ -124,6 +124,28 @@ export default defineConfig(
       "@typescript-eslint/no-mixed-enums": "error",
       "no-var": "error",
 
+      // コンストラクタ外で代入されない private フィールドは readonly と明示し、
+      // 「変わらないもの」と「変わるもの」を型で区別する。
+      // 2027-01-01 実測は全11configで187件（ここでは68件）で、全件是正済み。
+      "@typescript-eslint/prefer-readonly": "error",
+      // 外側スコープの変数を同名で覆う宣言は、どちらを指すか読み手が
+      // 追いにくく、取り違えの温床になるため禁止する。
+      // 2027-01-01 実測は全11configで50件（ここでは0件）で、全件是正済み。
+      "@typescript-eslint/no-shadow": "error",
+      // `String.match` は global フラグで戻り値の形が変わる。
+      // キャプチャ取得は `RegExp.exec` に統一して意図を明示する。
+      // 2027-01-01 実測は全11configで45件（ここでは1件）で、全件是正済み。
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      // 以下7件は 2027-01-01 実測で全11configとも違反0件のため、
+      // 将来の混入を防ぐロックインとして有効化する。
+      "@typescript-eslint/no-confusing-non-null-assertion": "error",
+      "@typescript-eslint/no-unnecessary-qualifier": "error",
+      "@typescript-eslint/prefer-return-this-type": "error",
+      "@typescript-eslint/no-unsafe-unary-minus": "error",
+      "@typescript-eslint/prefer-literal-enum-member": "error",
+      "@typescript-eslint/no-duplicate-enum-values": "error",
+      "prefer-object-spread": "error",
+
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」（VS Code API 契約で必要なプレースホルダ、
       // rest 除外の destructuring など）を示す慣習として認める。

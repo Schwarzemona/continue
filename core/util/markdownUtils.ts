@@ -49,7 +49,7 @@ export class MarkdownBlockStateTracker {
     // Pre-compute positions of all bare backtick lines for faster lookup
     this.bareBacktickPositions = [];
     for (let i = 0; i < this.trimmedLines.length; i++) {
-      if (this.trimmedLines[i].match(/^`+$/)) {
+      if (/^`+$/.exec(this.trimmedLines[i])) {
         this.bareBacktickPositions.push(i);
       }
     }
@@ -70,7 +70,7 @@ export class MarkdownBlockStateTracker {
 
       if (this.markdownNestCount > 0) {
         // Inside a markdown block
-        if (currentLine.match(/^`+$/)) {
+        if (/^`+$/.exec(currentLine)) {
           // Found bare backticks - check if this is the last one
           if (j === currentIndex) {
             const remainingBareBackticks =

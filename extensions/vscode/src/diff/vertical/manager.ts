@@ -28,7 +28,7 @@ export class VerticalDiffManager {
     // no-op: 既定値。実際の更新処理は後続の初期化で差し替わる
   };
 
-  private fileUriToHandler = new Map<string, VerticalDiffHandler>();
+  private readonly fileUriToHandler = new Map<string, VerticalDiffHandler>();
   fileUriToCodeLens = new Map<string, VerticalDiffCodeLens[]>();
 
   private userChangeListener: vscode.Disposable | undefined;
