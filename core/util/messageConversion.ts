@@ -75,6 +75,8 @@ export function convertToUnifiedMessage(
         toolCallId: message.tool_call_id,
       };
 
+    case "developer":
+    case "function":
     default:
       throw new Error(
         `サポートされていないメッセージロールです: ${message.role}`,

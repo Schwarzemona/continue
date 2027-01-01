@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatMessage, ILLM, Prediction } from "..";
-import { type StreamDiffLinesType } from "..";
+import type { StreamDiffLinesType } from "..";
 import { DEFAULT_MAX_TOKENS } from "../llm/constants";
 import { countTokens } from "../llm/countTokens";
 import { renderChatMessage } from "../util/messageContent";

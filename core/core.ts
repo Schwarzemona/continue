@@ -44,7 +44,7 @@ import type {
   RangeInFile,
   ToolCall,
 } from ".";
-import { type ContextItem, type IContextProvider, type IDE } from ".";
+import type { ContextItem, IContextProvider, IDE } from ".";
 
 import type { ConfigYaml } from "@continuedev/config-yaml";
 import {

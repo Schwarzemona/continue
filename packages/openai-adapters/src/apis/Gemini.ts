@@ -13,7 +13,6 @@ import { OpenAI } from "openai/index";
 import {
   ChatCompletion,
   ChatCompletionChunk,
-  ChatCompletionContentPartImage,
   ChatCompletionCreateParams,
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionCreateParamsStreaming,
@@ -151,6 +150,9 @@ export class GeminiApi implements BaseLlmApi {
         return {
           text: part.text,
         };
+      case "file":
+        // 以前は default で画像として扱われ、壊れた inlineData になっていた
+        throw new Error("サポートされていないパートタイプです: file");
       case "input_audio":
         throw new Error("サポートされていないパートタイプです: input_audio");
       case "image_url":
@@ -158,9 +160,7 @@ export class GeminiApi implements BaseLlmApi {
         return {
           inlineData: {
             mimeType: "image/jpeg",
-            data: (part as ChatCompletionContentPartImage).image_url?.url.split(
-              ",",
-            )[1],
+            data: part.image_url?.url.split(",")[1],
           },
         };
     }

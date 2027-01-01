@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { SecretLocation, SecretResult, SecretType } from "./SecretResult.js";
 import {
   FQSN,
@@ -133,6 +134,12 @@ export function listAvailableSecrets(
           ) {
             secretNamesList = blockSecretNames;
           }
+          break;
+        case SecretType.LocalEnv:
+        case SecretType.ModelsAddOn:
+        case SecretType.NotFound:
+        case SecretType.ProcessEnv:
+          // 名前リストで探す対象ではない
           break;
       }
 

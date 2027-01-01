@@ -217,7 +217,9 @@ class Anthropic extends BaseLLM {
         }
         return blocks;
       }
-      // system, etc.
+      case "system":
+        // system は convertMessages 側で除外され、system パラメータへ回る
+        return [];
       default:
         return [];
     }
@@ -400,6 +402,9 @@ class Anthropic extends BaseLLM {
                   },
                 ],
               };
+              break;
+            case "citations_delta":
+              // 引用情報は現状の ChatMessage へ載せる場所がないため読み飛ばす
               break;
           }
           break;

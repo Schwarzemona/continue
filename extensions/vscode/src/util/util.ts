@@ -138,6 +138,7 @@ export function getMetaKeyLabel() {
     case "linux":
     case "windows":
       return "Ctrl";
+    case "unknown":
     default:
       return "Ctrl";
   }
@@ -151,6 +152,7 @@ export function getMetaKeyName() {
     case "linux":
     case "windows":
       return "Ctrl";
+    case "unknown":
     default:
       return "Ctrl";
   }

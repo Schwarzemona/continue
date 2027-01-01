@@ -32,11 +32,11 @@ export function renderMessageRole(role: ChatMessage["role"]) {
 function renderMessageContent(
   message: AssistantChatMessage | UserChatMessage | ThinkingChatMessage,
 ) {
-  if (typeof message.content == "string") {
+  if (typeof message.content === "string") {
     return renderMessageText(message.content);
   } else {
     return message.content.map((part, index) => {
-      if (part.type == "text") {
+      if (part.type === "text") {
         return renderMessageText(part.text, `content-${index}`);
       } else {
         return (

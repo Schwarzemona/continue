@@ -70,6 +70,7 @@ export class TTS {
       case "linux":
         TTS.handle = exec(`espeak "${message}"`);
         break;
+      case undefined:
       default:
         console.log(
           "Text-to-speech is not supported on this operating system.",

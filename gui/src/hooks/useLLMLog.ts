@@ -94,7 +94,7 @@ function appendItemToInteractionResult(
 ) {
   const lastGroup = interaction.results[interaction.results.length - 1];
 
-  if (lastGroup == undefined || lastGroup.length == MAX_GROUP_LENGTH) {
+  if (lastGroup == null || lastGroup.length === MAX_GROUP_LENGTH) {
     interaction.results.push([item]);
   } else {
     lastGroup.push(item);

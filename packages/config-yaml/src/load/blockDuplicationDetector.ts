@@ -73,6 +73,10 @@ export class BlockDuplicationDetector {
           return true;
         }
         return false;
+      case "docs":
+      case "mcpServers":
+      case "models":
+      case "prompts":
       default:
         if (
           this.isCommonBlockDuplicated(block as DuplicatableBlock, blockType)

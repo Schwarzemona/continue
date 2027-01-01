@@ -29,6 +29,7 @@ export function isMetaEquivalentKeyPressed({
     case "linux":
     case "windows":
       return ctrlKey;
+    case "unknown":
     default:
       return metaKey;
   }
@@ -43,6 +44,9 @@ export function getAltKeyLabel(): string {
   switch (platform) {
     case "mac":
       return "⌥";
+    case "linux":
+    case "unknown":
+    case "windows":
     default:
       return "Alt";
   }

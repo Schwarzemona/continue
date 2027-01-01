@@ -15,7 +15,7 @@ export default function List({ llmLog, onClickInteraction }: ListProps) {
   const lastSizeRef = useRef(0);
 
   useEffect(() => {
-    if (llmLog.order.length != lastSizeRef.current) {
+    if (llmLog.order.length !== lastSizeRef.current) {
       setSelectedId(llmLog.order[llmLog.order.length - 1]);
       onClickInteraction(llmLog.order[llmLog.order.length - 1]);
 
@@ -51,7 +51,7 @@ export default function List({ llmLog, onClickInteraction }: ListProps) {
               setSelectedId(interactionId);
               onClickInteraction(interactionId);
             }}
-            selected={id == selectedId}
+            selected={id === selectedId}
           ></ListItem>
         );
       })}

@@ -1,9 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { CompletionProvider } from "core/autocomplete/CompletionProvider";
 import { processSingleLineCompletion } from "core/autocomplete/util/processSingleLineCompletion";
-import {
-  type AutocompleteInput,
-  type AutocompleteOutcome,
+import type {
+  AutocompleteInput,
+  AutocompleteOutcome,
 } from "core/autocomplete/util/types";
 import type { ConfigHandler } from "core/config/ConfigHandler";
 import * as URI from "uri-js";

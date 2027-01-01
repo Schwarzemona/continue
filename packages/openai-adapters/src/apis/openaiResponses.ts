@@ -569,6 +569,9 @@ function getToolCallState(
   return state.toolCalls.get(byIndex);
 }
 
+// Responses ストリームイベント全種を switch で列挙しており complexity 74。
+// 網羅列挙自体が目的のため、閾値超過を明示して許容する。
+// eslint-disable-next-line complexity
 export function fromResponsesChunk(
   state: ResponsesStreamState,
   event: ResponseStreamEvent,
@@ -703,6 +706,54 @@ export function fromResponsesChunk(
       state.context.pendingFinish = "content_filter";
       return undefined;
     }
+    // 対応するチャンクを出さないイベントは読み飛ばす。
+    // SDK に新しいイベントが増えたらここで気づけるよう、明示的に列挙する
+    case "response.audio.delta":
+    case "response.audio.done":
+    case "response.audio.transcript.delta":
+    case "response.audio.transcript.done":
+    case "response.code_interpreter_call_code.delta":
+    case "response.code_interpreter_call_code.done":
+    case "response.code_interpreter_call.completed":
+    case "response.code_interpreter_call.in_progress":
+    case "response.code_interpreter_call.interpreting":
+    case "response.compaction.compacting":
+    case "response.content_part.added":
+    case "response.content_part.done":
+    case "response.custom_tool_call_input.delta":
+    case "response.custom_tool_call_input.done":
+    case "response.file_search_call.completed":
+    case "response.file_search_call.in_progress":
+    case "response.file_search_call.searching":
+    case "response.image_generation_call.completed":
+    case "response.image_generation_call.generating":
+    case "response.image_generation_call.in_progress":
+    case "response.image_generation_call.partial_image":
+    case "response.in_progress":
+    case "response.mcp_call_arguments.delta":
+    case "response.mcp_call_arguments.done":
+    case "response.mcp_call.completed":
+    case "response.mcp_call.failed":
+    case "response.mcp_call.in_progress":
+    case "response.mcp_list_tools.completed":
+    case "response.mcp_list_tools.failed":
+    case "response.mcp_list_tools.in_progress":
+    case "response.output_text.annotation.added":
+    case "response.output_text.done":
+    case "response.queued":
+    case "response.reasoning_summary_part.added":
+    case "response.reasoning_summary_part.done":
+    case "response.reasoning_summary_text.done":
+    case "response.reasoning_text.done":
+    case "response.refusal.done":
+    case "response.shell_call_command.added":
+    case "response.shell_call_command.delta":
+    case "response.shell_call_command.done":
+    case "response.shell_call_output_content.delta":
+    case "response.shell_call_output_content.done":
+    case "response.web_search_call.completed":
+    case "response.web_search_call.in_progress":
+    case "response.web_search_call.searching":
     default:
       return undefined;
   }

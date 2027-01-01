@@ -1,9 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { getDefaultToolPolicies } from "./defaultPolicies.js";
 import {
   loadPermissionsYaml,
   yamlConfigToPolicies,
 } from "./permissionsYamlLoader.js";
-import { type ToolPermissionPolicy } from "./types.js";
+import type { ToolPermissionPolicy } from "./types.js";
 
 export interface PermissionSources {
   /** Command line flags - highest precedence */

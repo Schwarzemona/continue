@@ -551,6 +551,9 @@ function getUriFromSource(source: ConfigSource): string | null {
       return source.uri;
     case "local-config-yaml":
       return `file://${path.join(env.continueHome, "config.yaml")}`;
+    case "no-config":
+    case "remote-default-config":
+    case "user-assistant":
     default:
       return null;
   }

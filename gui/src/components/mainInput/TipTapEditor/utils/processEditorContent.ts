@@ -47,6 +47,7 @@ function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
           return child.attrs?.renderInlineAs ?? child.attrs?.label;
         }
 
+        case undefined:
         default:
           console.warn("Unexpected child type", child.type);
           return "";
@@ -118,6 +119,7 @@ export function processEditorContent(editorState: JSONContent) {
           imageUrl: { url: p.attrs?.src },
         });
         break;
+      case undefined:
       default: {
         console.warn("Unexpected content type", p.type);
       }

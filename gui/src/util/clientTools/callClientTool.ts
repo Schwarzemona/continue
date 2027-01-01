@@ -30,6 +30,9 @@ export type ClientToolImpl = (
   extras: ClientToolExtras,
 ) => Promise<ClientToolOutput>;
 
+// クライアント実行ツールと core 実行ツールの全種を switch で列挙しており complexity 43。
+// 網羅列挙自体が目的のため、閾値超過を明示して許容する。
+// eslint-disable-next-line complexity
 export async function callClientTool(
   toolCallState: ToolCallState,
   extras: ClientToolExtras,
@@ -56,6 +59,42 @@ export async function callClientTool(
       case BuiltInToolNames.AskQuestion:
         output = await askQuestionImpl(parsedArgs, toolCall.id, extras);
         break;
+      // core 側で実行されるツールはクライアントでは実行できない
+      case BuiltInToolNames.CodebaseTool:
+      case BuiltInToolNames.CountLines:
+      case BuiltInToolNames.CreateDir:
+      case BuiltInToolNames.CreateNewFile:
+      case BuiltInToolNames.CreateRuleBlock:
+      case BuiltInToolNames.FetchUrlContent:
+      case BuiltInToolNames.FileGlobSearch:
+      case BuiltInToolNames.GetDate:
+      case BuiltInToolNames.GetErrors:
+      case BuiltInToolNames.GetTerminalOutput:
+      case BuiltInToolNames.GitBranch:
+      case BuiltInToolNames.GitCheckout:
+      case BuiltInToolNames.GitCommit:
+      case BuiltInToolNames.GitDiff:
+      case BuiltInToolNames.GitLog:
+      case BuiltInToolNames.GitPull:
+      case BuiltInToolNames.GitPush:
+      case BuiltInToolNames.GitShow:
+      case BuiltInToolNames.GitStatus:
+      case BuiltInToolNames.GrepFile:
+      case BuiltInToolNames.GrepSearch:
+      case BuiltInToolNames.LSTool:
+      case BuiltInToolNames.MoveFile:
+      case BuiltInToolNames.ReadCurrentlyOpenFile:
+      case BuiltInToolNames.ReadFile:
+      case BuiltInToolNames.ReadFileRange:
+      case BuiltInToolNames.ReadFileTail:
+      case BuiltInToolNames.ReadGrepFile:
+      case BuiltInToolNames.ReadSkill:
+      case BuiltInToolNames.RemoveFile:
+      case BuiltInToolNames.RequestRule:
+      case BuiltInToolNames.RunTerminalCommand:
+      case BuiltInToolNames.SearchWeb:
+      case BuiltInToolNames.SpawnSubagent:
+      case BuiltInToolNames.WriteChecklist:
       default:
         throw new Error(
           `無効なクライアントツール名です: ${toolCall.function.name}`,

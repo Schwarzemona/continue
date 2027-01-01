@@ -54,6 +54,7 @@ const AnsiSpan = styled.span<{
         return "text-decoration: underline;";
       case "blink":
         return "text-decoration: blink;";
+      case undefined:
       default:
         return "";
     }

@@ -24,6 +24,9 @@ const Result = memo(function ResultInner({ result, prevResult }: ResultProps) {
           );
           return renderMessage(result.message, includeRole);
         }
+        case "system":
+        case "tool":
+        case "user":
         default:
           // We don't expect anything but AssistantChatMessages and ThinkingChatMessages in the reply
           // from the LLM output, but log them if they do occur.

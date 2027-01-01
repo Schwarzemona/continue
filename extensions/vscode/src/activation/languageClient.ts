@@ -5,7 +5,7 @@
 
 import * as path from "node:path";
 
-import { type ExtensionContext } from "vscode";
+import type { ExtensionContext } from "vscode";
 import {
   LanguageClient,
   type LanguageClientOptions,

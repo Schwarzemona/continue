@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import fs from "fs";
 
-import { type AssistantConfig } from "@continuedev/sdk";
+import type { AssistantConfig } from "@continuedev/sdk";
 import chalk from "chalk";
 import type { Session } from "core/index.js";
 import { getHooksStatus, setHooksEnabled } from "core/hooks/index.js";

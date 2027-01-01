@@ -284,6 +284,7 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
           `git diff 出力（${lines} 行）`,
         );
 
+      case undefined:
       default:
         // Fallback for all tools using display name
         if (chars > 1000) {

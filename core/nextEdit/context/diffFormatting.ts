@@ -42,6 +42,9 @@ export const createDiff = ({
       );
     case DiffFormatType.TokenLineDiff:
       return createTokenLineDiff(beforeContent, afterContent, filePath);
+    case DiffFormatType.RawBeforeAfter:
+      // 生の before/after 形式はこの関数では整形しない
+      return "";
   }
   return "";
 };

@@ -18,6 +18,15 @@ export async function setupCa() {
         winCa.inject("+");
         break;
       }
+      case "aix":
+      case "android":
+      case "cygwin":
+      case "freebsd":
+      case "haiku":
+      case "linux":
+      case "netbsd":
+      case "openbsd":
+      case "sunos":
       default:
         // https://www.npmjs.com/package/system-ca
         globalAgent.options.ca = await systemCertsAsync();

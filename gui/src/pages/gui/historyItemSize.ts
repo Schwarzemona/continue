@@ -24,6 +24,8 @@ export function estimateHistoryItemSize(
       return item.message.content?.length || item.message.redactedThinking
         ? 150
         : 0;
+    case "system":
+    case "user":
     default:
       return 150;
   }

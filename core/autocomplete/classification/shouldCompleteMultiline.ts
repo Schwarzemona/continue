@@ -16,6 +16,9 @@ export function shouldCompleteMultiline(helper: HelperVars) {
       return true;
     case "never":
       return false;
+    case "auto":
+      // 言語や文脈から判定する下のヒューリスティックへ進む
+      break;
     default:
       break;
   }

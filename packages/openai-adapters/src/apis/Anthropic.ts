@@ -315,7 +315,12 @@ export class AnthropicApi implements BaseLlmApi {
         }
         return blocks;
       }
-      // system, etc.
+      case "developer":
+      case "function":
+      case "system":
+        // system は _convertMessages 側で除外され、system パラメータへ回る。
+        // developer / function は Anthropic 側に対応するロールがない
+        return [];
       default:
         return [];
     }
@@ -515,9 +520,15 @@ export class AnthropicApi implements BaseLlmApi {
                 } as AnthropicReasoningDelta,
               });
               break;
+            case "citations_delta":
+              // 引用情報は現状のチャンクへ載せる場所がないため読み飛ばす
+              break;
           }
           break;
         }
+        case "message_stop":
+          // 終了通知そのものでは何も出さない（usage は後段でまとめて出す）
+          break;
         case "content_block_stop":
           lastToolUseId = undefined;
           lastToolUseName = undefined;

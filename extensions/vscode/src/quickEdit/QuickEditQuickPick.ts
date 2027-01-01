@@ -208,6 +208,9 @@ export class QuickEdit {
             );
           }
           break;
+        case UserPromptLabels.CloseDialog:
+          // 閉じるだけなので何もしない
+          break;
         default:
           break;
       }
@@ -394,45 +397,37 @@ export class QuickEdit {
     const { uri } = this.editorWhenOpened.document;
 
     if (value !== "") {
-      switch (true) {
-        case value.endsWith(FILE_SEARCH_CHAR):
-          quickPick.items = [
-            {
-              label: vscode.workspace.asRelativePath(uri),
-              description: "現在のファイル",
+      if (value.endsWith(FILE_SEARCH_CHAR)) {
+        quickPick.items = [
+          {
+            label: vscode.workspace.asRelativePath(uri),
+            description: "現在のファイル",
+            alwaysShow: true,
+          },
+        ];
+      } else if (QuickEdit.hasFileSearchQueryRegex.test(value)) {
+        const lastAtIndex = value.lastIndexOf(FILE_SEARCH_CHAR);
+
+        // The search query is the last instance of the
+        // search character to the end of the string
+        const searchQuery = value.substring(lastAtIndex + 1);
+
+        const searchResults = this.fileSearch.search(searchQuery);
+
+        if (searchResults.length > 0) {
+          quickPick.items = searchResults
+            .map(({ relativePath }) => ({
+              label: relativePath,
               alwaysShow: true,
-            },
-          ];
-          break;
-
-        case QuickEdit.hasFileSearchQueryRegex.test(value): {
-          const lastAtIndex = value.lastIndexOf(FILE_SEARCH_CHAR);
-
-          // The search query is the last instance of the
-          // search character to the end of the string
-          const searchQuery = value.substring(lastAtIndex + 1);
-
-          const searchResults = this.fileSearch.search(searchQuery);
-
-          if (searchResults.length > 0) {
-            quickPick.items = searchResults
-              .map(({ relativePath }) => ({
-                label: relativePath,
-                alwaysShow: true,
-              }))
-              .slice(0, QuickEdit.maxFileSearchResults);
-          } else {
-            quickPick.items = [NO_RESULTS_ITEM];
-          }
-
-          break;
+            }))
+            .slice(0, QuickEdit.maxFileSearchResults);
+        } else {
+          quickPick.items = [NO_RESULTS_ITEM];
         }
-
-        default:
-          // The user does not have a file search in progress,
-          // tso only show the submit option
-          quickPick.items = [SUBMIT_ITEM];
-          break;
+      } else {
+        // The user does not have a file search in progress,
+        // so only show the submit option
+        quickPick.items = [SUBMIT_ITEM];
       }
     } else {
       quickPick.items = initialItems;
@@ -518,6 +513,9 @@ export class QuickEdit {
           prompt = selectedValue;
           appendToHistory(selectedValue, this.context);
         }
+        break;
+      case undefined:
+        break;
     }
 
     return prompt;
