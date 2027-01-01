@@ -121,3 +121,19 @@ describe("resolveCliEmbedModels", () => {
     }
   });
 });
+
+describe("resolveCliEmbedModels global requestOptions", () => {
+  it("passes global requestOptions to instantiation", async () => {
+    const seen: unknown[] = [];
+    const resolution = await resolveCliEmbedModels(
+      [model({ name: "embed", roles: ["embed"] })],
+      async (config, globalRequestOptions) => {
+        seen.push(globalRequestOptions);
+        return fakeLlm(config.name);
+      },
+      { caBundlePath: "/path/to/ca.pem" },
+    );
+    expect(resolution.status).toBe("ok");
+    expect(seen).toEqual([{ caBundlePath: "/path/to/ca.pem" }]);
+  });
+});

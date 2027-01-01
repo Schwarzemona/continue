@@ -84,3 +84,33 @@ test("createLlmApi passes defaultCompletionOptions to the llama.cpp adapter so m
   expect(body.top_k).toBe(20);
   expect(body.mirostat).toBe(2);
 });
+
+test("createLlmApi merges global requestOptions under model requestOptions", () => {
+  const llmApi = createLlmApi(
+    {
+      provider: "llama.cpp",
+      model: "qwen3-8b",
+      name: "qwen3-8b",
+      apiBase: "https://127.0.0.1:8443/v1/",
+      requestOptions: { headers: { "x-model": "1" } },
+    },
+    null,
+    {
+      caBundlePath: "/path/to/ca.pem",
+      headers: { "x-global": "1", "x-model": "global" },
+    },
+  );
+  expect(llmApi).not.toBeNull();
+
+  const config = (
+    llmApi as unknown as {
+      config: { requestOptions?: Record<string, unknown> };
+    }
+  ).config;
+  // 全体の caBundlePath がチャット経路にも届く (GUI と同じマージ)
+  expect(config.requestOptions?.caBundlePath).toBe("/path/to/ca.pem");
+  expect(config.requestOptions?.headers).toEqual({
+    "x-global": "1",
+    "x-model": "1",
+  });
+});

@@ -131,7 +131,11 @@ export class ModelService
         modelSource,
       });
 
-      const llmApi = createLlmApi(selectedModel, authConfig);
+      const llmApi = createLlmApi(
+        selectedModel,
+        authConfig,
+        assistant.requestOptions,
+      );
       if (!llmApi) {
         throw new Error(
           t(
@@ -291,7 +295,11 @@ export class ModelService
     });
 
     try {
-      const llmApi = createLlmApi(selectedModel, authConfig);
+      const llmApi = createLlmApi(
+        selectedModel,
+        authConfig,
+        assistant.requestOptions,
+      );
 
       if (!llmApi) {
         throw new Error(
@@ -382,8 +390,13 @@ export class ModelService
     if (!subagentModels) {
       return [];
     }
+    const assistant = modelState.assistant;
     return subagentModels?.map((model) => ({
-      llmApi: createLlmApi(model, modelState.authConfig),
+      llmApi: createLlmApi(
+        model,
+        modelState.authConfig,
+        assistant.requestOptions,
+      ),
       model,
       assistant: modelState.assistant,
       authConfig: modelState.authConfig,

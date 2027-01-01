@@ -7,7 +7,12 @@ import { CertsCache, getCertificateContent } from "./certs.js";
  * https.AgentOptions のうち実際に設定する項目だけを具体化したもの。
  */
 export interface AgentOptions {
-  ca: string[];
+  /**
+   * 追加の信頼アンカーがあるときだけ明示リストを渡す。
+   * undefined のときは Node 既定の検証 (NODE_EXTRA_CA_CERTS、
+   * OS 証明書ストア連携等) に任せる。CertsCache.getCa 参照。
+   */
+  ca: string[] | undefined;
   rejectUnauthorized: boolean | undefined;
   timeout: number;
   sessionTimeout: number;
@@ -51,9 +56,13 @@ export async function getAgentOptions(
 
   if (process.env.VERBOSE_FETCH) {
     console.log(`Fetch agent options:`);
-    console.log(`\tTotal CA certs: ${ca.length}`);
+    console.log(
+      `\tTotal CA certs: ${ca ? ca.length : "Node default (no explicit ca)"}`,
+    );
     console.log(`\tGlobal/Root CA certs: ${certsCache.fixedCa.length}`);
-    console.log(`\tCustom CA certs: ${ca.length - certsCache.fixedCa.length}`);
+    console.log(
+      `\tCustom CA certs: ${ca ? ca.length - certsCache.fixedCa.length : 0}`,
+    );
     console.log(
       `\tClient certificate: ${requestOptions?.clientCertificate ? "Yes" : "No"}`,
     );
