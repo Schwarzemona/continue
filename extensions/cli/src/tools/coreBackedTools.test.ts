@@ -16,6 +16,7 @@ import {
 import { ALL_BUILT_IN_TOOLS } from "./allBuiltIns.js";
 import { buildCountLinesTool } from "./countLines.js";
 import { buildCreateDirTool } from "./createDir.js";
+import { buildCreateRuleBlockTool } from "./createRuleBlock.js";
 import { buildGetDateTool } from "./getDate.js";
 import { buildGlobTool } from "./glob.js";
 import { buildGrepFileTool } from "./grepFile.js";
@@ -256,6 +257,35 @@ describe("core-backed CLI tools", () => {
     });
   });
 
+  describe("CreateRuleBlock", () => {
+    const tool = buildCreateRuleBlockTool(ide);
+
+    it("creates a rule file under .continue/rules through the core impl", async () => {
+      const output = await tool.run({
+        name: "Use PropTypes",
+        rule: "Always use PropTypes when declaring React component properties",
+        description: "PropTypes を明示する",
+        globs: ["**/*.js"],
+        alwaysApply: false,
+      });
+      expect(output).toContain("ルールが正常に作成されました");
+
+      const rulesDir = path.join(workspaceDir, ".continue", "rules");
+      const files = fs
+        .readdirSync(rulesDir)
+        .filter((file) => file.endsWith(".md"));
+      expect(files).toHaveLength(1);
+      const content = fs.readFileSync(path.join(rulesDir, files[0]), "utf8");
+      expect(content).toContain("Use PropTypes");
+      expect(content).toContain("Always use PropTypes");
+    });
+
+    it("advertises the call in preprocess", async () => {
+      const pre = await tool.preprocess?.({ name: "My Rule", rule: "x" });
+      expect(pre?.preview?.[0]?.content).toBe("ルール作成予定: My Rule");
+    });
+  });
+
   describe("Glob", () => {
     const tool = buildGlobTool(ide);
 
@@ -280,6 +310,8 @@ describe("core-backed CLI tools", () => {
       "GetDate",
       "Search",
       "SearchWeb",
+      "Codebase",
+      "CreateRuleBlock",
       "CheckBackgroundJob",
       "Glob",
       "CreateDir",
@@ -321,6 +353,7 @@ describe("core-backed CLI tools", () => {
       "CreateDir",
       "RemoveFile",
       "MoveFile",
+      "CreateRuleBlock",
       "GitCommit",
       "GitPush",
     ]) {
@@ -334,6 +367,7 @@ describe("core-backed CLI tools", () => {
       "GrepFile",
       "Search",
       "SearchWeb",
+      "Codebase",
       "CheckBackgroundJob",
       "GitStatus",
       "RequestRule",
@@ -355,6 +389,7 @@ describe("core-backed CLI tools", () => {
     expect(buildCreateDirTool(ide).readonly).toBe(false);
     expect(buildRemoveFileTool(ide).readonly).toBe(false);
     expect(buildMoveFileTool(ide).readonly).toBe(false);
+    expect(buildCreateRuleBlockTool(ide).readonly).toBe(false);
     for (const tool of [
       buildReadRangeTool(ide),
       buildCountLinesTool(ide),

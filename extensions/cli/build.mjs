@@ -18,6 +18,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const external = [
   "fsevents", // macOS native file watcher (optional dependency)
   "./xhr-sync-worker.js", // JSDOM worker file that needs to be copied separately
+  // Codebase 検索の索引（LanceDB + sqlite）が使うネイティブ依存
+  // （sqlite3 / sqlite / vectordb）は external にしない。external の静的
+  // import は単一ファイルバンドルの先頭へ巻き上げられ、依存が無い環境で
+  // CLI 自体が起動しなくなるため。下の lazyNativeDepsPlugin で、実際に
+  // 使われる時点まで読み込みを遅らせるスタブへ差し替える。
 ];
 
 // core/llm は CommonJS 前提で __dirname を使う（asyncEncoder.ts の workerCodeFilePath）。
@@ -45,6 +50,91 @@ const optionalDevtoolsPlugin = {
   },
 };
 
+// core の TransformersJsEmbeddingsProvider は vendored transformers.js を
+// 動的 import し、onnxruntime-node / sharp 等のネイティブ依存を引くため
+// バンドルできない。CLI では transformers.js 埋め込み未対応（Codebase
+// ツールが明示エラーを返す）なので、明示エラーだけを出すスタブへ差し替える。
+// Codebase 索引・embed モデル実体化の経路がこの provider を引くようになった
+// ため必要になった。
+const transformersJsStubPlugin = {
+  name: "transformers-js-stub",
+  setup(build) {
+    build.onResolve({ filter: /TransformersJsEmbeddingsProvider/ }, () => {
+      return {
+        path: resolve(__dirname, "stubs/transformersJsEmbeddingsProvider.js"),
+      };
+    });
+  },
+};
+
+// Codebase 索引（LanceDB + sqlite）のネイティブ依存を遅延読み込みにする。
+// core 側は sqlite / sqlite3 を静的 import するため、そのまま external に
+// するとバンドル先頭の静的 import になり、依存が無い環境で CLI が起動
+// しない。実際に索引へ触る時点（Codebase ツール実行時）まで require を
+// 遅らせ、無い場合はその場で理由付きエラーを投げる。Codebase ツール側が
+// それを「検索は実行されていません」という明示エラーへ変換する。
+const lazyNativeDepsPlugin = {
+  name: "lazy-native-deps",
+  setup(build) {
+    build.onResolve({ filter: /^(sqlite|sqlite3|vectordb)$/ }, (args) => {
+      return { path: args.path, namespace: "lazy-native" };
+    });
+    build.onLoad({ filter: /.*/, namespace: "lazy-native" }, (args) => {
+      const pkg = args.path;
+      const header = `
+import { createRequire } from "module";
+const __req = createRequire(import.meta.url);
+let __cached;
+function __load() {
+  if (!__cached) {
+    try {
+      __cached = __req(${JSON.stringify(pkg)});
+    } catch (error) {
+      throw new Error(
+        "ネイティブ依存 ${pkg} を読み込めません。CLI の依存関係をインストールしてください（extensions/cli で npm install）。元のエラー: " +
+          (error instanceof Error ? error.message : String(error)),
+        { cause: error },
+      );
+    }
+  }
+  return __cached;
+}
+`;
+      const bodies = {
+        sqlite: `
+export async function open(...args) {
+  return __load().open(...args);
+}
+export default { open };
+`,
+        sqlite3: `
+const __proxy = new Proxy(
+  {},
+  {
+    get(_target, prop) {
+      return __load()[prop];
+    },
+    has(_target, prop) {
+      return prop in __load();
+    },
+  },
+);
+export default __proxy;
+`,
+        vectordb: `
+export async function connect(...args) {
+  const mod = __load();
+  const connectFn = mod.connect ?? mod.default?.connect;
+  return connectFn.apply(mod, args);
+}
+export default { connect };
+`,
+      };
+      return { contents: header + bodies[pkg], loader: "js" };
+    });
+  },
+};
+
 try {
   const result = await esbuild.build({
     entryPoints: ["src/index.ts"],
@@ -57,7 +147,11 @@ try {
     sourcemap: true,
     minify: !noMinify, // Use --no-minify flag to control minification
     metafile: true,
-    plugins: [optionalDevtoolsPlugin],
+    plugins: [
+      optionalDevtoolsPlugin,
+      transformersJsStubPlugin,
+      lazyNativeDepsPlugin,
+    ],
 
     // Handle .js extensions in imports
     resolveExtensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
