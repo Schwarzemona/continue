@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -17,9 +18,9 @@ beforeEach(() => {
   process.env = { ...originalEnv };
 });
 
-afterEach(() => {
+afterEach(async () => {
   process.env = originalEnv;
-  CertsCache.getInstance().clear();
+  await CertsCache.getInstance().clear();
 
   // Clean up temporary directory
   if (tempDir && fs.existsSync(tempDir)) {
@@ -199,7 +200,7 @@ MIIDOriginalCert1234567890abcdefghijklmnopqrstuvwxyz
       await certsCache.getCachedCustomCert(certPath);
 
       // Clear cache
-      certsCache.clear();
+      await certsCache.clear();
 
       // Modify file
       const newContent = originalContent.replace("OriginalCert", "NewCert");

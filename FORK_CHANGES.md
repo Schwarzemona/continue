@@ -1267,7 +1267,13 @@ packages/continue-sdk/typescript/src/createOpenAIClient.ts
 packages/continue-sdk/typescript/tsconfig.json
 packages/fetch/package-lock.json
 packages/fetch/package.json
+packages/fetch/src/certs.test.ts
+packages/fetch/src/certs.ts
 packages/fetch/src/fetch.e2e.test.ts
+packages/fetch/src/fetch.ts
+packages/fetch/src/getAgentOptions.test.ts
+packages/fetch/src/getAgentOptions.ts
+packages/fetch/src/ssl-certificate.test.ts
 packages/fetch/src/stream.test.ts
 packages/fetch/src/stream.ts
 packages/fetch/tsconfig.json
@@ -2106,6 +2112,7 @@ packages/continue-sdk/typescript/api/package-lock.json
 packages/continue-sdk/typescript/eslint.config.mjs
 packages/continue-sdk/typescript/scripts/postbuild.mjs
 packages/continue-sdk/typescript/vitest.config.ts
+packages/fetch/eslint.config.mjs
 packages/llm-info/eslint.config.mjs
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 packages/openai-adapters/src/apis/LlamaCpp.test.ts

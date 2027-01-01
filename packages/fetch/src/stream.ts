@@ -3,7 +3,6 @@ export async function* toAsyncIterable(
   nodeReadable: NodeJS.ReadableStream,
 ): AsyncGenerator<Uint8Array> {
   for await (const chunk of nodeReadable) {
-    // @ts-ignore
     yield chunk as Uint8Array;
   }
 }
@@ -30,7 +29,14 @@ export async function* streamResponse(
   try {
     if (nodeMajorVersion >= 20) {
       // Use the new API for Node 20 and above
-      const stream = (ReadableStream as any).from(response.body);
+      // ReadableStream.from は Node 20+ の API で、DOM lib の型にはまだない。
+      const stream = (
+        ReadableStream as unknown as {
+          from: (
+            iterable: AsyncIterable<Uint8Array>,
+          ) => ReadableStream<BufferSource>;
+        }
+      ).from(response.body);
       for await (const chunk of stream.pipeThrough(
         new TextDecoderStream("utf-8"),
       )) {
@@ -61,10 +67,12 @@ export async function* streamResponse(
         if (chunks === 0) {
           throw new Error(
             "データを受信する前にストリームが閉じられました。もう一度お試しください。(Premature Close)",
+            { cause: e },
           );
         } else {
           throw new Error(
             "ストリームの途中でレスポンスがキャンセルされました。もう一度お試しください。(Premature Close)。",
+            { cause: e },
           );
         }
       }
@@ -93,22 +101,32 @@ export class StreamingResponseError extends Error {
  */
 
 // Export for testing purposes
-export function parseDataLine(line: string): any {
+export function parseDataLine(line: string): unknown {
   const json = line.startsWith("data: ")
     ? line.slice("data: ".length)
     : line.slice("data:".length);
 
   try {
-    const data = JSON.parse(json);
-    if (data.error) {
-      if (typeof data.error === "object" && "message" in data.error) {
-        console.error("Error in streamed response:", data.error);
+    const data: unknown = JSON.parse(json);
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "error" in data &&
+      data.error
+    ) {
+      const serverError: unknown = data.error;
+      if (
+        typeof serverError === "object" &&
+        serverError !== null &&
+        "message" in serverError
+      ) {
+        console.error("Error in streamed response:", serverError);
         throw new StreamingResponseError(
-          `レスポンスのストリーミング中にエラーが発生しました (Error streaming response: ${data.error.message})`,
+          `レスポンスのストリーミング中にエラーが発生しました (Error streaming response: ${String(serverError.message)})`,
         );
       }
       throw new StreamingResponseError(
-        `レスポンスのストリーミング中にエラーが発生しました (Error streaming response: ${JSON.stringify(data.error)})`,
+        `レスポンスのストリーミング中にエラーが発生しました (Error streaming response: ${JSON.stringify(serverError)})`,
       );
     }
 
@@ -121,11 +139,12 @@ export function parseDataLine(line: string): any {
     // そうでなければ JSON 解析エラー
     throw new Error(
       `サーバーから不正な形式の JSON が送信されました (Malformed JSON sent from server): ${json}`,
+      { cause: e },
     );
   }
 }
 
-function parseSseLine(line: string): { done: boolean; data: any } {
+function parseSseLine(line: string): { done: boolean; data: unknown } {
   if (line.startsWith("data:[DONE]") || line.startsWith("data: [DONE]")) {
     return { done: true, data: undefined };
   }
@@ -138,6 +157,9 @@ function parseSseLine(line: string): { done: boolean; data: any } {
   return { done: false, data: undefined };
 }
 
+// SSE のペイロードはプロバイダごとに形が異なり、利用側 (core / openai-adapters) が
+// それぞれの型で受け取る境界のため、ここでは any のまま渡す。
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function* streamSse(response: Response): AsyncGenerator<any> {
   let buffer = "";
   for await (const value of streamResponse(response)) {
@@ -166,7 +188,7 @@ export async function* streamSse(response: Response): AsyncGenerator<any> {
   }
 }
 
-export async function* streamJSON(response: Response): AsyncGenerator<any> {
+export async function* streamJSON(response: Response): AsyncGenerator {
   let buffer = "";
   for await (const value of streamResponse(response)) {
     buffer += value;
@@ -175,11 +197,12 @@ export async function* streamJSON(response: Response): AsyncGenerator<any> {
     while ((position = buffer.indexOf("\n")) >= 0) {
       const line = buffer.slice(0, position);
       try {
-        const data = JSON.parse(line);
+        const data: unknown = JSON.parse(line);
         yield data;
       } catch (e) {
         throw new Error(
           `サーバーから不正な形式の JSON が送信されました (Malformed JSON sent from server): ${line}`,
+          { cause: e },
         );
       }
       buffer = buffer.slice(position + 1);

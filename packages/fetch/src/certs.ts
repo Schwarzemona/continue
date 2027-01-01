@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { globalAgent } from "https";
 import * as fs from "node:fs";
 import tls from "node:tls";
@@ -41,7 +42,7 @@ export class CertsCache {
     }
 
     const globalCerts: string[] = [];
-    if (Boolean(process.env.IS_BINARY)) {
+    if (process.env.IS_BINARY) {
       if (Array.isArray(globalAgent.options.ca)) {
         globalCerts.push(
           ...globalAgent.options.ca.map((cert) => cert.toString()),
@@ -76,13 +77,14 @@ export class CertsCache {
     return this._fixedCa;
   }
 
-  async getCachedCustomCert(path: string): Promise<string | undefined> {
+  // 同期処理だが、呼び出し側の型契約 (Promise) を保つため Promise.resolve で包む。
+  getCachedCustomCert(path: string): Promise<string | undefined> {
     if (this._customCerts.has(path)) {
-      return this._customCerts.get(path);
+      return Promise.resolve(this._customCerts.get(path));
     }
     const certContent = getCertificateContent(path);
     this._customCerts.set(path, certContent);
-    return certContent;
+    return Promise.resolve(certContent);
   }
 
   async getAllCachedCustomCerts(
@@ -121,9 +123,11 @@ export class CertsCache {
     return [...this.fixedCa, ...customCerts];
   }
 
-  async clear(): Promise<void> {
+  // 同期処理だが、呼び出し側の型契約 (Promise) を保つため Promise.resolve で包む。
+  clear(): Promise<void> {
     this._customCerts.clear();
     this._initialized = false;
     this._fixedCa = [];
+    return Promise.resolve();
   }
 }

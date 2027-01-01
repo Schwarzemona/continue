@@ -1,0 +1,153 @@
+import js from "@eslint/js";
+import { defineConfig } from "eslint/config";
+import tseslint from "typescript-eslint";
+
+// core / gui / cli / vscode と同じ基準を packages にも段階的に適用する。
+// recommended プリセットを基盤とし、型情報を使うルールはルール単位で明示する。
+export default defineConfig(
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.ts"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        project: "./tsconfig.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
+    rules: {
+      // 型情報を使う recommended-type-checked 群。
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
+      "@typescript-eslint/no-unnecessary-type-assertion": "error",
+      // 非 null アサーション (`!`) は null 可能性を型へ反映させない手動断言のため禁止する。
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/prefer-optional-chain": "error",
+      "@typescript-eslint/prefer-nullish-coalescing": [
+        "error",
+        {
+          // falsy と nullish が異なるプリミティブや、意図を判別できない混在論理式・
+          // 三項は対象外とし、object/array の nullish フォールバックだけを指摘する。
+          ignorePrimitives: {
+            bigint: true,
+            boolean: true,
+            number: true,
+            string: true,
+          },
+          ignoreMixedLogicalExpressions: true,
+          ignoreTernaryTests: true,
+        },
+      ],
+      "@typescript-eslint/dot-notation": "error",
+      "@typescript-eslint/prefer-reduce-type-parameter": "error",
+      "@typescript-eslint/prefer-includes": "error",
+      "@typescript-eslint/return-await": "error",
+      "@typescript-eslint/no-confusing-void-expression": "error",
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/no-base-to-string": "error",
+      // テンプレートリテラルの暗黙文字列化で "[object Object]" 等を混ぜない。
+      // 文字列化の表現が定まる型だけを許容する。
+      "@typescript-eslint/restrict-template-expressions": [
+        "error",
+        {
+          allow: [{ name: ["Error", "URL", "URLSearchParams"], from: "lib" }],
+          allowAny: true,
+          allowBoolean: true,
+          allowNullish: true,
+          allowNumber: true,
+          allowRegExp: true,
+        },
+      ],
+      "@typescript-eslint/no-unsafe-enum-comparison": "error",
+      "@typescript-eslint/no-redundant-type-constituents": "error",
+      "@typescript-eslint/no-for-in-array": "error",
+      "@typescript-eslint/unbound-method": "error",
+      "@typescript-eslint/no-array-delete": "error",
+      "@typescript-eslint/no-duplicate-type-constituents": "error",
+      "@typescript-eslint/no-implied-eval": "error",
+      "@typescript-eslint/only-throw-error": "error",
+      "@typescript-eslint/prefer-promise-reject-errors": "error",
+      "@typescript-eslint/restrict-plus-operands": "error",
+      // async なのに await を含まない関数を指摘する。型契約を保つ場合は
+      // async を外して戻り値を Promise.resolve() で包む。
+      "@typescript-eslint/require-await": "error",
+
+      // 型情報で「不要」と判定できる式・引数・比較を残さない。
+      "@typescript-eslint/no-unnecessary-boolean-literal-compare": "error",
+      "@typescript-eslint/no-unnecessary-template-expression": "error",
+      "@typescript-eslint/no-unnecessary-type-arguments": "error",
+      "@typescript-eslint/no-useless-default-assignment": "error",
+      "@typescript-eslint/prefer-find": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error",
+
+      // 未使用の変数・引数・catch 引数を検出する。`_` 接頭辞は意図的な未使用として認める。
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+
+      // 複雑度・サイズ上限（core と同じ閾値）。
+      complexity: ["error", { max: 36 }],
+      "max-depth": ["error", { max: 6 }],
+      "max-nested-callbacks": ["error", { max: 4 }],
+      "max-params": ["error", { max: 8 }],
+      "max-statements": ["error", { max: 108 }],
+      "max-lines-per-function": ["error", { max: 500 }],
+
+      // 整形は Prettier の責務。
+      "@typescript-eslint/semi": "off",
+      quotes: ["off", "double", {}],
+      curly: "off",
+      semi: "off",
+    },
+  },
+  {
+    files: [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "**/*.test.skip.ts",
+      "**/*.spec.ts",
+      "**/*.spec.tsx",
+      "**/*.vitest.ts",
+      "**/test/**",
+      "**/__tests__/**",
+      "**/*TestHarness*",
+    ],
+    rules: {
+      // テストは private メンバーへ括弧表記でアクセスするため dot-notation と衝突する。
+      "@typescript-eslint/dot-notation": "off",
+      // テスト mock は任意の型でスタブを生成するため any を許容する（プロジェクト規約）。
+      "@typescript-eslint/no-explicit-any": "off",
+      // テストのアサーション連鎖は void を返すため衝突する。
+      "@typescript-eslint/no-confusing-void-expression": "off",
+      // テストは mock メソッドを expect に渡して検証するため this 束縛の危険がない。
+      "@typescript-eslint/unbound-method": "off",
+      // テストは非 null 前提のアサートを許容する。
+      "@typescript-eslint/no-non-null-assertion": "off",
+      // 複雑度・サイズ上限は本番コードの基準であり、テストへは適用しない。
+      "max-lines-per-function": "off",
+      "max-nested-callbacks": "off",
+      // テストのスタブは mock 対象の型契約に合わせて async を付ける。
+      "@typescript-eslint/require-await": "off",
+    },
+  },
+  {
+    ignores: [
+      "dist",
+      "node_modules",
+      "**/*.d.ts",
+      // node-fetch 3.3.2 のパッチ版 vendored コード。手書きのテスト
+      // (node-fetch-patch.test.js) は対象に残し、本体だけ除外する。
+      "src/node-fetch-patch.js",
+    ],
+  },
+);
