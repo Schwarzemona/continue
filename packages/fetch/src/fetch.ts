@@ -3,9 +3,12 @@ import type { RequestOptions } from "@continuedev/config-types";
 import followRedirects from "follow-redirects";
 import { HttpProxyAgent } from "http-proxy-agent";
 import { HttpsProxyAgent } from "https-proxy-agent";
+import type { Agent as HttpsAgent } from "node:https";
+import net from "node:net";
+import tls from "node:tls";
 import type { BodyInit, RequestInit } from "node-fetch";
 import { Response } from "node-fetch";
-import { getAgentOptions } from "./getAgentOptions.js";
+import { getAgentOptions, type AgentOptions } from "./getAgentOptions.js";
 import patchedFetch from "./node-fetch-patch.js";
 import { getProxy, shouldBypassProxy } from "./util.js";
 
@@ -99,6 +102,115 @@ function logError(error: unknown) {
   console.log("===================");
 }
 
+
+/** IPv6 アドレスを 8 グループの数値列へ正規化する (表記ゆれ吸収用) */
+function normalizeIpv6(address: string): string | undefined {
+  const zoneIndex = address.indexOf("%");
+  const addr = zoneIndex === -1 ? address : address.slice(0, zoneIndex);
+  const halves = addr.split("::");
+  if (halves.length > 2) {
+    return undefined;
+  }
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail =
+    halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const groups =
+    halves.length === 2
+      ? [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail]
+      : head;
+  if (groups.length !== 8) {
+    return undefined;
+  }
+  const parsed = groups.map((g) => Number.parseInt(g || "0", 16));
+  if (parsed.some((n) => Number.isNaN(n) || n < 0 || n > 0xffff)) {
+    return undefined;
+  }
+  return parsed.join(":");
+}
+
+/**
+ * 接続先ホスト名に対する証明書のホスト名検証。
+ * tls.checkServerIdentity は環境 (Electron 同梱 Node 等) によって
+ * IPv6 の SAN 表記ゆれ (大文字・圧縮形) を吸収できず、一致している
+ * のに ERR_TLS_CERT_ALTNAME_INVALID になることがあるため、IP 接続先
+ * では SAN の IP 一覧と正規化して比較し直す。
+ */
+export function checkServerIdentityForHost(
+  hostname: string,
+  cert: tls.PeerCertificate,
+): Error | undefined {
+  const host = hostname.replace(/^\[|\]$/g, "");
+  const result = tls.checkServerIdentity(host, cert);
+  if (!result || !net.isIP(host) || !cert.subjectaltname) {
+    return result;
+  }
+  const normalizedHost =
+    net.isIPv6(host) ? normalizeIpv6(host) : host.toLowerCase();
+  for (const entry of cert.subjectaltname.split(", ")) {
+    if (!entry.startsWith("IP Address:")) {
+      continue;
+    }
+    const sanIp = entry.slice("IP Address:".length);
+    const normalizedSan = net.isIPv6(sanIp)
+      ? normalizeIpv6(sanIp)
+      : sanIp.toLowerCase();
+    if (normalizedSan && normalizedSan === normalizedHost) {
+      return undefined;
+    }
+  }
+  return result;
+}
+
+export function createFetchAgent(
+  url: URL,
+  agentOptions: AgentOptions,
+  proxy: string | undefined,
+  shouldBypass: boolean,
+) {
+const protocol = url.protocol === "https:" ? https : http;
+const agent =
+  proxy && !shouldBypass
+    ? protocol === https
+      ? new HttpsProxyAgent(proxy, agentOptions)
+      : new HttpProxyAgent(proxy, agentOptions)
+    : new protocol.Agent(agentOptions);
+
+if (agent instanceof HttpsProxyAgent) {
+  // HttpsProxyAgent のコンストラクタ引数はプロキシサーバーへの
+  // 接続オプションとして使われ、this.options は { path: undefined }
+  // で上書きされる。接続先への TLS アップグレードでは
+  // agent-base が this.options をリクエストオプションへマージした
+  // ものが tls.connect に渡るため、ca / rejectUnauthorized /
+  // クライアント証明書をここへ入れ直さないと、プロキシ経由の
+  // ときだけ caBundlePath も NODE_EXTRA_CA_CERTS 由来の追加 CA も
+  // 接続先の検証に効かず、自己署名 CA の接続先で
+  // 「unable to verify the first certificate」になる。
+  // あわせてホスト名検証の対象も明示する。プロキシ経由の TLS
+  // アップグレードでは host が除かれて tls.connect に渡るため、
+  // そのままだと検証対象が空になり、CA が合っていても
+  // ERR_TLS_CERT_ALTNAME_INVALID で失敗する。servername に
+  // IP リテラルを入れると SNI として送られて接続先に切られる
+  // ことがあるため、checkServerIdentity で接続先ホスト名に
+  // 対して検証する形にする。
+  agent.options = {
+    path: undefined,
+    ...agentOptions,
+    checkServerIdentity: (_host: string, cert: tls.PeerCertificate) =>
+      checkServerIdentityForHost(url.hostname, cert),
+  };
+} else if (protocol === https) {
+  // 直接接続でも IPv6 SAN の表記ゆれを吸収する (checkServerIdentityForHost 参照)
+  (agent as HttpsAgent).options = {
+    path: undefined,
+    ...agentOptions,
+    checkServerIdentity: (_host: string, cert: tls.PeerCertificate) =>
+      checkServerIdentityForHost(url.hostname, cert),
+  };
+}
+
+  return agent;
+}
+
 export async function fetchwithRequestOptions(
   url_: URL | string,
   init?: RequestInit,
@@ -117,14 +229,7 @@ export async function fetchwithRequestOptions(
   // Check if should bypass proxy based on requestOptions or NO_PROXY env var
   const shouldBypass = shouldBypassProxy(url.hostname, requestOptions);
 
-  // Create agent
-  const protocol = url.protocol === "https:" ? https : http;
-  const agent =
-    proxy && !shouldBypass
-      ? protocol === https
-        ? new HttpsProxyAgent(proxy, agentOptions)
-        : new HttpProxyAgent(proxy, agentOptions)
-      : new protocol.Agent(agentOptions);
+  const agent = createFetchAgent(url, agentOptions, proxy, shouldBypass);
 
   let headers: Record<string, string> = {};
 

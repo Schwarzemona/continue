@@ -28,6 +28,7 @@ export function useOnboardingCard(): UseOnboardingCard {
   const hasSelectedChatModel = useAppSelector(
     (state) => !!state.config.config.selectedModelByRole.chat,
   );
+  const configLoading = useAppSelector((state) => state.config.loading);
 
   const onboardingStatus = getLocalStorage("onboardingStatus");
   const hasDismissedOnboardingCard = getLocalStorage(
@@ -40,7 +41,9 @@ export function useOnboardingCard(): UseOnboardingCard {
   if (onboardingCard.show) {
     show = true;
   } else {
+    // 設定読み込み中はモデル選択の有無がまだ分からないため出さない
     show =
+      !configLoading &&
       onboardingStatus !== "Completed" &&
       !hasDismissedOnboardingCard &&
       !hasSelectedChatModel;
