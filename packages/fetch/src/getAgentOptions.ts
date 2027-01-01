@@ -1,21 +1,35 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { RequestOptions } from "@continuedev/config-types";
 import { CertsCache, getCertificateContent } from "./certs.js";
+
+/**
+ * Node の https.Agent / プロキシエージェントへ渡すオプション。
+ * https.AgentOptions のうち実際に設定する項目だけを具体化したもの。
+ */
+export interface AgentOptions {
+  ca: string[];
+  rejectUnauthorized: boolean | undefined;
+  timeout: number;
+  sessionTimeout: number;
+  keepAlive: boolean;
+  cert?: string;
+  key?: string;
+  passphrase?: string;
+}
 
 /**
  * Prepares agent options based on request options and certificates
  */
 export async function getAgentOptions(
   requestOptions?: RequestOptions,
-): Promise<{
-  [key: string]: any;
-}> {
+): Promise<AgentOptions> {
   const TIMEOUT = 7200; // 7200 seconds = 2 hours
   const timeout = (requestOptions?.timeout ?? TIMEOUT) * 1000; // measured in ms
 
   const certsCache = CertsCache.getInstance();
   const ca = await certsCache.getCa(requestOptions?.caBundlePath);
 
-  const agentOptions: { [key: string]: any } = {
+  const agentOptions: AgentOptions = {
     ca,
     rejectUnauthorized: requestOptions?.verifySsl,
     timeout,

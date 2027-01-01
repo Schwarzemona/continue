@@ -1,5 +1,6 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { RequestOptions } from "@continuedev/config-types";
-import * as followRedirects from "follow-redirects";
+import followRedirects from "follow-redirects";
 import { HttpProxyAgent } from "http-proxy-agent";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { BodyInit, RequestInit, Response } from "node-fetch";
@@ -7,7 +8,25 @@ import { getAgentOptions } from "./getAgentOptions.js";
 import patchedFetch from "./node-fetch-patch.js";
 import { getProxy, shouldBypassProxy } from "./util.js";
 
-const { http, https } = (followRedirects as any).default;
+// follow-redirects は CommonJS のため、名前付き import では実行時に取得できない。
+// default import から http / https を取り出す (@types の型がそのまま使える)。
+const { http, https } = followRedirects;
+
+interface HeadersLike {
+  forEach: (callback: (value: string, key: string) => void) => void;
+}
+
+// ログ用に body を文字列化する。文字列でない body (FormData やストリーム等) は
+// 中身を出さず、型名だけを示す ("[object Object]" を出さないため)。
+function formatBodyForLog(body: BodyInit): string {
+  if (typeof body === "string") {
+    return body;
+  }
+  if (body instanceof URLSearchParams) {
+    return body.toString();
+  }
+  return `[${body.constructor.name}]`;
+}
 
 function logRequest(
   method: string,
@@ -34,7 +53,7 @@ function logRequest(
 
   // Log body
   if (body) {
-    console.log(`Body: ${body}`);
+    console.log(`Body: ${formatBodyForLog(body)}`);
   }
 
   // Generate equivalent curl command
@@ -43,7 +62,7 @@ function logRequest(
     curlCommand += ` -H '${key}: ${value}'`;
   }
   if (body) {
-    curlCommand += ` -d '${body}'`;
+    curlCommand += ` -d '${formatBodyForLog(body)}'`;
   }
   if (proxy && !shouldBypass) {
     curlCommand += ` --proxy '${proxy}'`;
@@ -53,7 +72,7 @@ function logRequest(
   console.log("=====================");
 }
 
-async function logResponse(resp: Response) {
+function logResponse(resp: Response) {
   console.log("=== FETCH RESPONSE ===");
   console.log(`Status: ${resp.status} ${resp.statusText}`);
   console.log("Response Headers:");
@@ -75,7 +94,7 @@ async function logResponse(resp: Response) {
 
 function logError(error: unknown) {
   console.log("=== FETCH ERROR ===");
-  console.log(`Error: ${error}`);
+  console.log(`Error: ${String(error)}`);
   console.log("===================");
 }
 
@@ -108,25 +127,33 @@ export async function fetchwithRequestOptions(
 
   let headers: { [key: string]: string } = {};
 
-  // Handle different header formats
+  // Handle different header formats.
+  // node-fetch の HeadersInit (Headers / [key, value][] / plain object) に加え、
+  // OpenAI v5 の HeadersList のような forEach を持つオブジェクトも受け付ける。
   if (init?.headers) {
-    const headersSource = init.headers as any;
+    const headersSource: unknown = init.headers;
 
-    // Check if it's a Headers-like object (OpenAI v5 HeadersList, standard Headers)
-    if (headersSource && typeof headersSource.forEach === "function") {
+    if (Array.isArray(headersSource)) {
+      // This is an array of [key, value] tuples.
+      // 配列も forEach を持つため、Headers-like 判定より先に見る。
+      for (const [key, value] of headersSource as [string, string][]) {
+        headers[key] = value;
+      }
+    } else if (
+      headersSource &&
+      typeof (headersSource as HeadersLike).forEach === "function"
+    ) {
+      // Check if it's a Headers-like object (OpenAI v5 HeadersList, standard Headers)
       // Use forEach method which works reliably on Headers objects
-      headersSource.forEach((value: string, key: string) => {
+      (headersSource as HeadersLike).forEach((value, key) => {
         headers[key] = value;
       });
-    } else if (Array.isArray(headersSource)) {
-      // This is an array of [key, value] tuples
-      for (const [key, value] of headersSource) {
-        headers[key] = value as string;
-      }
     } else if (headersSource && typeof headersSource === "object") {
       // This is a plain object
-      for (const [key, value] of Object.entries(headersSource)) {
-        headers[key] = value as string;
+      for (const [key, value] of Object.entries(
+        headersSource as Record<string, string>,
+      )) {
+        headers[key] = value;
       }
     }
   }
@@ -174,7 +201,7 @@ export async function fetchwithRequestOptions(
 
     // Verbose logging for debugging - log response details
     if (process.env.VERBOSE_FETCH) {
-      await logResponse(resp);
+      logResponse(resp);
     }
 
     if (!resp.ok) {
