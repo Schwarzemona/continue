@@ -15,7 +15,7 @@ import type { DatabaseConnection } from "./refreshIndex";
 import { SqliteDb } from "./refreshIndex";
 import { IndexResultType } from "./types";
 
-describe.skip("CodeSnippetsCodebaseIndex", () => {
+describe("CodeSnippetsCodebaseIndex", () => {
   let index: CodeSnippetsCodebaseIndex;
   let db: DatabaseConnection;
 
