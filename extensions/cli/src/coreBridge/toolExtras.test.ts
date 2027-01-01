@@ -26,6 +26,18 @@ describe("createCliToolConfig", () => {
     expect(config.rules).toEqual([]);
   });
 
+  it("puts web search settings into experimental config", () => {
+    const config = createCliToolConfig(null, [], {
+      webSearchUrl: "https://search.example.com",
+      webSearchQueryParam: "query",
+    });
+    expect(config.experimental?.webSearchUrl).toBe(
+      "https://search.example.com",
+    );
+    expect(config.experimental?.webSearchQueryParam).toBe("query");
+    expect(config.contextProviders).toEqual([]);
+  });
+
   it("keeps a supplied chat model", () => {
     const model = { title: "model-x", contextLength: 128 } as never;
     const config = createCliToolConfig(model);

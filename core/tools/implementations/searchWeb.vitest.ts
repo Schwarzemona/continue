@@ -6,6 +6,7 @@ import { searchWebImpl } from "./searchWeb";
 vi.mock("../../context/providers/WebContextProvider", () => ({
   fetchSearchResults: vi.fn(),
   getWebSearchUrl: vi.fn(() => "https://search.example.com"),
+  getWebSearchQueryParam: vi.fn(() => "q"),
 }));
 const mockExtras = {
   fetch: vi.fn() as any,

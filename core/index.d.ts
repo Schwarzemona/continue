@@ -1722,6 +1722,19 @@ export interface ExperimentalConfig {
    * Disable to keep context intact and rely on manual compaction only.
    */
   autoCompactConversation?: boolean;
+
+  /**
+   * セルフホスト型Web検索サーバーのURL。
+   * globalContextのsharedConfigが正で、GUIの「ウェブ検索」タブで設定する。
+   * 未設定の場合は@webコンテキストプロバイダーのoptions.urlへフォールバックする。
+   */
+  webSearchUrl?: string;
+
+  /**
+   * Web検索サーバーへPOSTするJSONボディでクエリを入れるキー名。
+   * 既定は "q"（koboldcpp互換）。サーバー側の仕様に合わせて "query" 等へ変更できる。
+   */
+  webSearchQueryParam?: string;
 }
 
 export interface JSONModelDescription {

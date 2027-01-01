@@ -24,6 +24,8 @@ export const sharedConfigSchema = z
     codebaseToolCallingOnly: z.boolean(),
     enableStaticContextualization: z.boolean(),
     autoCompactConversation: z.boolean(),
+    webSearchUrl: z.string(),
+    webSearchQueryParam: z.string(),
 
     // `ui` in `ContinueConfig`
     showSessionTabs: z.boolean(),
@@ -207,6 +209,17 @@ export function modifyAnyConfigWithSharedConfig<
   if (sharedConfig.autoCompactConversation !== undefined) {
     configCopy.experimental.autoCompactConversation =
       sharedConfig.autoCompactConversation;
+  }
+
+  // Web検索サーバー設定はglobalContextのsharedConfigが正（GUI/CLI共通）。
+  // 未設定の場合はconfig側の値を残し、@webプロバイダーのoptions.urlへ
+  // フォールバックできるようにする。
+  if (sharedConfig.webSearchUrl !== undefined) {
+    configCopy.experimental.webSearchUrl = sharedConfig.webSearchUrl;
+  }
+  if (sharedConfig.webSearchQueryParam !== undefined) {
+    configCopy.experimental.webSearchQueryParam =
+      sharedConfig.webSearchQueryParam;
   }
 
   return configCopy;

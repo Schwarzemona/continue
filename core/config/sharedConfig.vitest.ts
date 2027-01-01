@@ -35,3 +35,26 @@ describe("enableHooks in sharedConfig", () => {
     expect(salvageSharedConfig({})).toEqual({});
   });
 });
+
+describe("webSearch settings in sharedConfig", () => {
+  it("sharedConfigのURLとキー名がexperimentalへ適用される", () => {
+    const result = modifyAnyConfigWithSharedConfig(baseConfig(), {
+      webSearchUrl: "https://search.example.com",
+      webSearchQueryParam: "query",
+    });
+    expect(result.experimental?.webSearchUrl).toBe(
+      "https://search.example.com",
+    );
+    expect(result.experimental?.webSearchQueryParam).toBe("query");
+  });
+
+  it("sharedConfig未設定ならconfig側の値を残す", () => {
+    const config = {
+      experimental: { webSearchUrl: "https://config.example.com" },
+    } as ContinueConfig;
+    const result = modifyAnyConfigWithSharedConfig(config, {});
+    expect(result.experimental?.webSearchUrl).toBe(
+      "https://config.example.com",
+    );
+  });
+});

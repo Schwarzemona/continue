@@ -16,23 +16,29 @@ interface WebSearchResult {
   content: string;
 }
 
+/** Web検索リクエストでクエリを入れるJSONキー名の既定値（koboldcpp互換） */
+export const DEFAULT_WEB_SEARCH_QUERY_PARAM = "q";
+
 /**
  * 自前サーバーへの検索リクエスト。
- * 契約: POST { url } body { q } -> [{ title, url, desc, content }]
+ * 契約: POST { url } body { [queryParam]: query } -> [{ title, url, desc, content }]
+ * queryParamはサーバー側の仕様に合わせて変更できる（既定 "q"、空文字は既定へ戻す）。
  */
 export const fetchSearchResults = async (
   query: string,
 
   url: string,
   fetchFn: FetchFunction,
+  queryParam: string = DEFAULT_WEB_SEARCH_QUERY_PARAM,
 ): Promise<ContextItem[]> => {
+  const param = queryParam.trim() || DEFAULT_WEB_SEARCH_QUERY_PARAM;
   const resp = await fetchFn(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
 
-    body: JSON.stringify({ q: query }),
+    body: JSON.stringify({ [param]: query }),
   });
 
   if (!resp.ok) {
@@ -52,15 +58,45 @@ export const fetchSearchResults = async (
   }));
 };
 
+function getWebProviderOptions(
+  config: ContinueConfig,
+): Record<string, unknown> | undefined {
+  const provider = config.contextProviders?.find(
+    (p) => p.description.title === "web",
+  );
+  return (provider as any)?.options;
+}
+
+function nonEmptyString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
 /**
- * 設定済みの web context provider から検索サーバーの URL を解決する。
+ * 検索サーバーの URL を解決する。
+ * globalContextのsharedConfig由来の experimental.webSearchUrl が正で、
+ * 未設定の場合は @web コンテキストプロバイダーの options.url へ
+ * フォールバックする（後方互換）。
  * searchWeb ツールなど、provider の外から URL が必要な箇所でも使用する。
  */
 export function getWebSearchUrl(config: ContinueConfig): string | undefined {
-  const provider = config.contextProviders.find(
-    (p) => p.description.title === "web",
+  return (
+    nonEmptyString(config.experimental?.webSearchUrl) ??
+    nonEmptyString(getWebProviderOptions(config)?.url)
   );
-  return (provider as any)?.options?.url;
+}
+
+/**
+ * 検索リクエストのJSONキー名を解決する。
+ * sharedConfig由来の experimental.webSearchQueryParam が正で、
+ * 未設定の場合は @web プロバイダーの options.queryParam、
+ * それも無ければ既定の "q" を使う。
+ */
+export function getWebSearchQueryParam(config: ContinueConfig): string {
+  return (
+    nonEmptyString(config.experimental?.webSearchQueryParam) ??
+    nonEmptyString(getWebProviderOptions(config)?.queryParam) ??
+    DEFAULT_WEB_SEARCH_QUERY_PARAM
+  );
 }
 
 export default class WebContextProvider extends BaseContextProvider {
@@ -77,12 +113,18 @@ export default class WebContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    const url = (this.options.url as string) ?? getWebSearchUrl(extras.config);
+    // sharedConfig（GUIの「ウェブ検索」タブ）が正で、providerのparamsは後方互換
+    const url =
+      getWebSearchUrl(extras.config) ?? nonEmptyString(this.options.url);
     if (!url) {
       throw new Error(
-        "ウェブのコンテキストプロバイダーには url の設定が必要です(自前で用意した検索サーバーの URL を params に指定してください)",
+        "ウェブ検索サーバーのURLが未設定です。設定画面の「ウェブ検索」タブで、自前で用意した検索サーバーのURLを指定してください",
       );
     }
-    return fetchSearchResults(extras.fullInput, url, extras.fetch);
+    const queryParam =
+      nonEmptyString(extras.config.experimental?.webSearchQueryParam) ??
+      nonEmptyString(this.options.queryParam) ??
+      getWebSearchQueryParam(extras.config);
+    return fetchSearchResults(extras.fullInput, url, extras.fetch, queryParam);
   }
 }
