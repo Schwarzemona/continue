@@ -102,7 +102,6 @@ function logError(error: unknown) {
   console.log("===================");
 }
 
-
 /** IPv6 アドレスを 8 グループの数値列へ正規化する (表記ゆれ吸収用) */
 function normalizeIpv6(address: string): string | undefined {
   const zoneIndex = address.indexOf("%");
@@ -112,8 +111,7 @@ function normalizeIpv6(address: string): string | undefined {
     return undefined;
   }
   const head = halves[0] ? halves[0].split(":") : [];
-  const tail =
-    halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
   const groups =
     halves.length === 2
       ? [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail]
@@ -144,8 +142,9 @@ export function checkServerIdentityForHost(
   if (!result || !net.isIP(host) || !cert.subjectaltname) {
     return result;
   }
-  const normalizedHost =
-    net.isIPv6(host) ? normalizeIpv6(host) : host.toLowerCase();
+  const normalizedHost = net.isIPv6(host)
+    ? normalizeIpv6(host)
+    : host.toLowerCase();
   for (const entry of cert.subjectaltname.split(", ")) {
     if (!entry.startsWith("IP Address:")) {
       continue;
@@ -167,46 +166,46 @@ export function createFetchAgent(
   proxy: string | undefined,
   shouldBypass: boolean,
 ) {
-const protocol = url.protocol === "https:" ? https : http;
-const agent =
-  proxy && !shouldBypass
-    ? protocol === https
-      ? new HttpsProxyAgent(proxy, agentOptions)
-      : new HttpProxyAgent(proxy, agentOptions)
-    : new protocol.Agent(agentOptions);
+  const protocol = url.protocol === "https:" ? https : http;
+  const agent =
+    proxy && !shouldBypass
+      ? protocol === https
+        ? new HttpsProxyAgent(proxy, agentOptions)
+        : new HttpProxyAgent(proxy, agentOptions)
+      : new protocol.Agent(agentOptions);
 
-if (agent instanceof HttpsProxyAgent) {
-  // HttpsProxyAgent のコンストラクタ引数はプロキシサーバーへの
-  // 接続オプションとして使われ、this.options は { path: undefined }
-  // で上書きされる。接続先への TLS アップグレードでは
-  // agent-base が this.options をリクエストオプションへマージした
-  // ものが tls.connect に渡るため、ca / rejectUnauthorized /
-  // クライアント証明書をここへ入れ直さないと、プロキシ経由の
-  // ときだけ caBundlePath も NODE_EXTRA_CA_CERTS 由来の追加 CA も
-  // 接続先の検証に効かず、自己署名 CA の接続先で
-  // 「unable to verify the first certificate」になる。
-  // あわせてホスト名検証の対象も明示する。プロキシ経由の TLS
-  // アップグレードでは host が除かれて tls.connect に渡るため、
-  // そのままだと検証対象が空になり、CA が合っていても
-  // ERR_TLS_CERT_ALTNAME_INVALID で失敗する。servername に
-  // IP リテラルを入れると SNI として送られて接続先に切られる
-  // ことがあるため、checkServerIdentity で接続先ホスト名に
-  // 対して検証する形にする。
-  agent.options = {
-    path: undefined,
-    ...agentOptions,
-    checkServerIdentity: (_host: string, cert: tls.PeerCertificate) =>
-      checkServerIdentityForHost(url.hostname, cert),
-  };
-} else if (protocol === https) {
-  // 直接接続でも IPv6 SAN の表記ゆれを吸収する (checkServerIdentityForHost 参照)
-  (agent as HttpsAgent).options = {
-    path: undefined,
-    ...agentOptions,
-    checkServerIdentity: (_host: string, cert: tls.PeerCertificate) =>
-      checkServerIdentityForHost(url.hostname, cert),
-  };
-}
+  if (agent instanceof HttpsProxyAgent) {
+    // HttpsProxyAgent のコンストラクタ引数はプロキシサーバーへの
+    // 接続オプションとして使われ、this.options は { path: undefined }
+    // で上書きされる。接続先への TLS アップグレードでは
+    // agent-base が this.options をリクエストオプションへマージした
+    // ものが tls.connect に渡るため、ca / rejectUnauthorized /
+    // クライアント証明書をここへ入れ直さないと、プロキシ経由の
+    // ときだけ caBundlePath も NODE_EXTRA_CA_CERTS 由来の追加 CA も
+    // 接続先の検証に効かず、自己署名 CA の接続先で
+    // 「unable to verify the first certificate」になる。
+    // あわせてホスト名検証の対象も明示する。プロキシ経由の TLS
+    // アップグレードでは host が除かれて tls.connect に渡るため、
+    // そのままだと検証対象が空になり、CA が合っていても
+    // ERR_TLS_CERT_ALTNAME_INVALID で失敗する。servername に
+    // IP リテラルを入れると SNI として送られて接続先に切られる
+    // ことがあるため、checkServerIdentity で接続先ホスト名に
+    // 対して検証する形にする。
+    agent.options = {
+      path: undefined,
+      ...agentOptions,
+      checkServerIdentity: (_host: string, cert: tls.PeerCertificate) =>
+        checkServerIdentityForHost(url.hostname, cert),
+    };
+  } else if (protocol === https) {
+    // 直接接続でも IPv6 SAN の表記ゆれを吸収する (checkServerIdentityForHost 参照)
+    (agent as HttpsAgent).options = {
+      path: undefined,
+      ...agentOptions,
+      checkServerIdentity: (_host: string, cert: tls.PeerCertificate) =>
+        checkServerIdentityForHost(url.hostname, cert),
+    };
+  }
 
   return agent;
 }
