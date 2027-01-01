@@ -2,6 +2,7 @@
 import type { ToolImpl } from ".";
 import {
   fetchSearchResults,
+  getWebSearchQueryParam,
   getWebSearchUrl,
 } from "../../context/providers/WebContextProvider";
 import { getStringArg } from "../parseArgs";
@@ -14,11 +15,16 @@ export const searchWebImpl: ToolImpl = async (args, extras) => {
   const url = getWebSearchUrl(extras.config);
   if (!url) {
     throw new Error(
-      "searchWebツールにはweb context providerのurl設定が必要です(自前で用意した検索サーバーのURLをparamsに指定してください)",
+      "ウェブ検索サーバーのURLが未設定です。設定画面の「ウェブ検索」タブで、自前で用意した検索サーバーのURLを指定してください",
     );
   }
 
-  const webResults = await fetchSearchResults(query, url, extras.fetch);
+  const webResults = await fetchSearchResults(
+    query,
+    url,
+    extras.fetch,
+    getWebSearchQueryParam(extras.config),
+  );
 
   // Track truncated results
   const truncatedResults: string[] = [];

@@ -24,6 +24,7 @@ import { reportFailureTool } from "./reportFailure.js";
 import { REQUEST_RULE_TOOL_META } from "./requestRule.js";
 import { runTerminalCommandTool } from "./runTerminalCommand.js";
 import { searchCodeTool } from "./searchCode.js";
+import { searchWebCliTool } from "./searchWeb.js";
 import { SKILLS_TOOL_META } from "./skills.js";
 import { statusTool } from "./status.js";
 import { writeChecklistTool } from "./writeChecklist.js";
@@ -43,6 +44,7 @@ export const ALL_BUILT_IN_TOOLS = [
   reportFailureTool,
   runTerminalCommandTool,
   searchCodeTool,
+  searchWebCliTool,
   statusTool,
   SUBAGENT_TOOL_META,
   SKILLS_TOOL_META,

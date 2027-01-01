@@ -5,6 +5,7 @@ import {
   Cog6ToothIcon,
   CubeIcon,
   DocumentIcon,
+  GlobeAltIcon,
   PencilIcon,
   QuestionMarkCircleIcon,
   WrenchScrewdriverIcon,
@@ -17,6 +18,7 @@ import { ModelsSection } from "./sections/ModelsSection";
 import { RulesSection } from "./sections/RulesSection";
 import { ToolsSection } from "./sections/ToolsSection";
 import { UserSettingsSection } from "./sections/UserSettingsSection";
+import { WebSearchSettingsSection } from "./sections/WebSearchSettingsSection";
 
 interface TabOption {
   id: string;
@@ -112,6 +114,16 @@ export const topTabSections: TabSection[] = [
           </ConfigSection>
         ),
         icon: <CircleStackIcon className="xs:h-4 xs:w-4 h-3 w-3 shrink-0" />,
+      },
+      {
+        id: "web-search",
+        label: "ウェブ検索",
+        component: (
+          <ConfigSection>
+            <WebSearchSettingsSection />
+          </ConfigSection>
+        ),
+        icon: <GlobeAltIcon className="xs:h-4 xs:w-4 h-3 w-3 shrink-0" />,
       },
     ],
   },

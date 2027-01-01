@@ -2048,6 +2048,7 @@ extensions/cli/src/tools/readTail.ts
 extensions/cli/src/tools/removeFile.ts
 extensions/cli/src/tools/requestRule.test.ts
 extensions/cli/src/tools/requestRule.ts
+extensions/cli/src/tools/searchWeb.ts
 extensions/cli/src/ui/components/MemoizedMessage.thinking.test.tsx
 extensions/cli/src/ui/Selector.test.tsx
 extensions/cli/src/ui/sessionSelection.test.ts
@@ -2095,6 +2096,7 @@ gui/src/pages/config/configPanel.test.tsx
 gui/src/pages/config/configPanelOpenState.test.ts
 gui/src/pages/config/configPanelState.ts
 gui/src/pages/config/sections/IndexingSettingsSection.test.ts
+gui/src/pages/config/sections/WebSearchSettingsSection.tsx
 gui/src/pages/gui/chat-tests/ChatConfigPanel.test.tsx
 gui/src/pages/gui/chat-tests/ChatInputKeyboard.test.tsx
 gui/src/pages/gui/historyItemSize.test.ts

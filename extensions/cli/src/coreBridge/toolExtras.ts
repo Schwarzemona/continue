@@ -15,6 +15,7 @@ import type {
   ToolExtras,
 } from "core/index.js";
 import type { ReadTokenLimitModel } from "core/tools/implementations/readFileLimit.js";
+import { GlobalContext } from "core/util/GlobalContext.js";
 
 import {
   parseEnvNumber,
@@ -58,15 +59,34 @@ export interface CoreToolExtrasParams {
   rules?: RuleWithSource[];
 }
 
+export interface CliWebSearchSettings {
+  webSearchUrl?: string;
+  webSearchQueryParam?: string;
+}
+
+/**
+ * globalContextのsharedConfigからWeb検索設定を読む。
+ * GUIの「ウェブ検索」タブと共通の置き場で、CLI側に別の設定手段は持たない。
+ */
+export function getCliWebSearchSettings(): CliWebSearchSettings {
+  const sharedConfig = new GlobalContext().getSharedConfig();
+  return {
+    webSearchUrl: sharedConfig.webSearchUrl,
+    webSearchQueryParam: sharedConfig.webSearchQueryParam,
+  };
+}
+
 /**
  * core が読む config の必要分だけを埋める。
- * 現時点でツール実装が参照するのは `selectedModelByRole.chat` / `rules` / `search` のみ。
+ * 現時点でツール実装が参照するのは `selectedModelByRole.chat` / `rules` /
+ * `experimental.webSearchUrl` / `experimental.webSearchQueryParam` のみ。
  * chat には `ILLM` ではなく token 制限に必要な `title` / `contextLength` だけを入れる
  * （core 側も `ReadTokenLimitModel` 以上の要求はしない）。
  */
 export function createCliToolConfig(
   tokenLimitModel: ReadTokenLimitModel | null,
   rules: RuleWithSource[] = [],
+  webSearch: CliWebSearchSettings = {},
 ): ContinueConfig {
   return {
     selectedModelByRole: {
@@ -75,6 +95,11 @@ export function createCliToolConfig(
       rerank: undefined,
     },
     rules,
+    contextProviders: [],
+    experimental: {
+      webSearchUrl: webSearch.webSearchUrl,
+      webSearchQueryParam: webSearch.webSearchQueryParam,
+    },
   } as unknown as ContinueConfig;
 }
 
@@ -105,7 +130,11 @@ export function createCoreToolExtras(params: CoreToolExtrasParams): ToolExtras {
     tool: params.tool,
     toolCallId: params.toolCallId,
     onPartialOutput: params.onPartialOutput,
-    config: createCliToolConfig(tokenLimitModel, params.rules),
+    config: createCliToolConfig(
+      tokenLimitModel,
+      params.rules,
+      getCliWebSearchSettings(),
+    ),
   };
 }
 
