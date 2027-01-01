@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ConfigYaml, configYamlSchema } from "./schemas/index.js";
 
 export interface ConfigValidationError {
@@ -15,6 +16,8 @@ export interface ConfigResult<T> {
 }
 
 function containsUnicode(str: string): boolean {
+  // ASCII 範囲外（制御文字を含む）を検出するのが目的のため \x00 を含む
+  // eslint-disable-next-line no-control-regex
   return /[^\x00-\x7F]/.test(str);
 }
 
@@ -25,11 +28,11 @@ export function validateConfigYaml(
 
   try {
     configYamlSchema.parse(config);
-  } catch (e: any) {
+  } catch (e) {
     return [
       {
         fatal: true,
-        message: e.message,
+        message: e instanceof Error ? e.message : String(e),
       },
     ];
   }

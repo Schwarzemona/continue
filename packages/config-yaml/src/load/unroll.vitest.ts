@@ -106,8 +106,8 @@ data:
   value: \${{ inputs.apiKey }}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.apiKey }}");
-    expect(result).not.toContain("\${{ inputs.apiKey }}");
+    expect(result).toContain("${{ secrets.apiKey }}");
+    expect(result).not.toContain("${{ inputs.apiKey }}");
   });
 
   it("replaces multiple inputs with secrets", () => {
@@ -120,12 +120,12 @@ data:
   endpoint: \${{ inputs.endpoint }}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.apiKey }}");
-    expect(result).toContain("\${{ secrets.dbPassword }}");
-    expect(result).toContain("\${{ secrets.endpoint }}");
-    expect(result).not.toContain("\${{ inputs.apiKey }}");
-    expect(result).not.toContain("\${{ inputs.dbPassword }}");
-    expect(result).not.toContain("\${{ inputs.endpoint }}");
+    expect(result).toContain("${{ secrets.apiKey }}");
+    expect(result).toContain("${{ secrets.dbPassword }}");
+    expect(result).toContain("${{ secrets.endpoint }}");
+    expect(result).not.toContain("${{ inputs.apiKey }}");
+    expect(result).not.toContain("${{ inputs.dbPassword }}");
+    expect(result).not.toContain("${{ inputs.endpoint }}");
   });
 
   it("leaves secrets template variables unchanged", () => {
@@ -137,9 +137,9 @@ data:
   dbPassword: \${{ inputs.dbPassword }}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.existingSecret }}");
-    expect(result).toContain("\${{ secrets.dbPassword }}");
-    expect(result).not.toContain("\${{ inputs.dbPassword }}");
+    expect(result).toContain("${{ secrets.existingSecret }}");
+    expect(result).toContain("${{ secrets.dbPassword }}");
+    expect(result).not.toContain("${{ inputs.dbPassword }}");
   });
 
   it("leaves other template variables unchanged", () => {
@@ -152,10 +152,10 @@ data:
   customVar: \${{ other.variable }}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.apiKey }}");
-    expect(result).toContain("\${{ continue.environment }}");
-    expect(result).toContain("\${{ other.variable }}");
-    expect(result).not.toContain("\${{ inputs.apiKey }}");
+    expect(result).toContain("${{ secrets.apiKey }}");
+    expect(result).toContain("${{ continue.environment }}");
+    expect(result).toContain("${{ other.variable }}");
+    expect(result).not.toContain("${{ inputs.apiKey }}");
   });
 
   it("handles yaml with no input template variables", () => {
@@ -168,7 +168,7 @@ data:
 `;
     const result = replaceInputsWithSecrets(yamlContent);
     expect(result).toBe(yamlContent); // Should remain unchanged
-    expect(result).toContain("\${{ secrets.mySecret }}");
+    expect(result).toContain("${{ secrets.mySecret }}");
   });
 
   it("handles empty string", () => {
@@ -187,9 +187,9 @@ data:
   value3: \${{\n  inputs.multiline  \n}}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.apiKey }}");
-    expect(result).toContain("\${{ secrets.tabbed }}");
-    expect(result).toContain("\${{ secrets.multiline }}");
+    expect(result).toContain("${{ secrets.apiKey }}");
+    expect(result).toContain("${{ secrets.tabbed }}");
+    expect(result).toContain("${{ secrets.multiline }}");
     expect(result).not.toContain("inputs.apiKey");
     expect(result).not.toContain("inputs.tabbed");
     expect(result).not.toContain("inputs.multiline");
@@ -204,8 +204,8 @@ data:
   port: \${{ inputs.database.port }}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.database.host }}");
-    expect(result).toContain("\${{ secrets.database.port }}");
+    expect(result).toContain("${{ secrets.database.host }}");
+    expect(result).toContain("${{ secrets.database.port }}");
     expect(result).not.toContain("inputs.database.host");
     expect(result).not.toContain("inputs.database.port");
   });
@@ -218,9 +218,9 @@ data:
   connectionString: "host=\${{ inputs.host }};port=\${{ inputs.port }};user=\${{ inputs.user }}"
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.host }}");
-    expect(result).toContain("\${{ secrets.port }}");
-    expect(result).toContain("\${{ secrets.user }}");
+    expect(result).toContain("${{ secrets.host }}");
+    expect(result).toContain("${{ secrets.port }}");
+    expect(result).toContain("${{ secrets.user }}");
     expect(result).not.toContain("inputs.host");
     expect(result).not.toContain("inputs.port");
     expect(result).not.toContain("inputs.user");
@@ -236,9 +236,9 @@ data:
   value3: \${{ input.typo }}
 `;
     const result = replaceInputsWithSecrets(yamlContent);
-    expect(result).toContain("\${{ secrets.valid }}");
-    expect(result).toContain("\${{ malformed.inputs.something }}"); // Should remain unchanged
-    expect(result).toContain("\${{ input.typo }}"); // Should remain unchanged (typo in 'input')
+    expect(result).toContain("${{ secrets.valid }}");
+    expect(result).toContain("${{ malformed.inputs.something }}"); // Should remain unchanged
+    expect(result).toContain("${{ input.typo }}"); // Should remain unchanged (typo in 'input')
     expect(result).not.toContain("inputs.valid");
   });
 
@@ -265,13 +265,13 @@ data:
 `;
     const result = replaceInputsWithSecrets(yamlContent);
     // Check all inputs were replaced with secrets
-    expect(result).toContain("\${{ secrets.openaiKey }}");
-    expect(result).toContain("\${{ secrets.style }}");
-    expect(result).toContain("\${{ secrets.dbHost }}");
-    expect(result).toContain("\${{ secrets.dbPassword }}");
+    expect(result).toContain("${{ secrets.openaiKey }}");
+    expect(result).toContain("${{ secrets.style }}");
+    expect(result).toContain("${{ secrets.dbHost }}");
+    expect(result).toContain("${{ secrets.dbPassword }}");
     // Check that non-input variables remain unchanged
-    expect(result).toContain("\${{ secrets.external }}");
-    expect(result).toContain("\${{ other.variable }}");
+    expect(result).toContain("${{ secrets.external }}");
+    expect(result).toContain("${{ other.variable }}");
     // Check that no input variables remain
     expect(result).not.toContain("inputs.openaiKey");
     expect(result).not.toContain("inputs.style");
@@ -302,13 +302,13 @@ describe("getTemplateVariables edge cases", () => {
   });
 
   it("extracts template variables from valid input", () => {
-    const result = getTemplateVariables("\${{ secrets.apiKey }}");
+    const result = getTemplateVariables("${{ secrets.apiKey }}");
     expect(result).toEqual(["secrets.apiKey"]);
   });
 
   it("extracts multiple template variables", () => {
     const result = getTemplateVariables(
-      "\${{ secrets.key1 }} and \${{ inputs.key2 }}",
+      "${{ secrets.key1 }} and ${{ inputs.key2 }}",
     );
     expect(result).toContain("secrets.key1");
     expect(result).toContain("inputs.key2");
@@ -338,14 +338,14 @@ describe("fillTemplateVariables edge cases", () => {
   });
 
   it("fills template variables with valid input", () => {
-    const result = fillTemplateVariables("\${{ secrets.apiKey }}", {
+    const result = fillTemplateVariables("${{ secrets.apiKey }}", {
       "secrets.apiKey": "my-secret-key",
     });
     expect(result).toBe("my-secret-key");
   });
 
   it("leaves unfilled variables unchanged", () => {
-    const result = fillTemplateVariables("\${{ secrets.apiKey }}", {});
-    expect(result).toBe("\${{ secrets.apiKey }}");
+    const result = fillTemplateVariables("${{ secrets.apiKey }}", {});
+    expect(result).toBe("${{ secrets.apiKey }}");
   });
 });

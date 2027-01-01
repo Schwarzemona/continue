@@ -1238,8 +1238,12 @@ packages/config-yaml/package-lock.json
 packages/config-yaml/package.json
 packages/config-yaml/src/__tests__/test-files/invokable-rules.yaml
 packages/config-yaml/src/browser.ts
+packages/config-yaml/src/cli.ts
+packages/config-yaml/src/converter.ts
 packages/config-yaml/src/interfaces/SecretResult.ts
 packages/config-yaml/src/interfaces/slugs.ts
+packages/config-yaml/src/load/blockDuplicationDetector.ts
+packages/config-yaml/src/load/clientRender.ts
 packages/config-yaml/src/load/getBlockType.ts
 packages/config-yaml/src/load/merge.ts
 packages/config-yaml/src/load/typeGuards.ts
@@ -1255,6 +1259,7 @@ packages/config-yaml/src/schemas/mcp/index.ts
 packages/config-yaml/src/schemas/models.ts
 packages/config-yaml/src/schemas/policy.ts
 packages/config-yaml/src/scripts/generateJsonSchema.ts
+packages/config-yaml/src/validation.ts
 packages/config-yaml/tsconfig.json
 packages/continue-sdk/typescript/api/package.json
 packages/continue-sdk/typescript/api/tsconfig.esm.json
@@ -2106,6 +2111,7 @@ gui/src/util/clientTools/editToolQueue.ts
 gui/src/util/errors.ts
 gui/src/util/webviewState.ts
 packages/config-types/eslint.config.mjs
+packages/config-yaml/eslint.config.mjs
 packages/config-yaml/vitest.config.ts
 packages/continue-sdk/typescript/.gitignore
 packages/continue-sdk/typescript/api/package-lock.json

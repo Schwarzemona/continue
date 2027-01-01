@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ConfigJson } from "@continuedev/config-types";
 import { ConfigYaml } from "./schemas/index.js";
 import { ModelRole } from "./schemas/models.js";
@@ -46,53 +47,6 @@ function convertReranker(m: NonNullable<ConfigJson["reranker"]>): ModelYaml {
   };
 }
 
-function withFromContextProvider(
-  contextProvider: NonNullable<ConfigJson["contextProviders"]>[number],
-): Record<string, string> | undefined {
-  const { name, params } = contextProvider;
-
-  switch (name) {
-    case "greptile":
-      return {
-        GITHUB_TOKEN: params?.GithubToken ?? "",
-        GREPTILE_TOKEN: params?.GreptileToken ?? "",
-      };
-    case "jira":
-      return {
-        JIRA_TOKEN: params?.JiraToken ?? "",
-        JIRA_API_VERSION: params?.JiraEmail,
-        JIRA_DOMAIN: params?.JiraDomain ?? "",
-      };
-    case "postgres":
-      return {
-        POSTGRES_HOST: params?.host,
-        POSTGRES_PORT: params?.port,
-        POSTGRES_USER: params?.user,
-        POSTGRES_PASSWORD: params?.password,
-        POSTGRES_DATABASE: params?.database,
-        POSTGRES_SCHEMA: params?.schema,
-      };
-    case "gitlab-mr":
-      return {
-        GITLAB_TOKEN: params?.token,
-        DOMAIN: params?.domain,
-      };
-    case "discord":
-      return {
-        DISCORD_KEY: params?.discordKey,
-        DISCORD_GUILD_ID: params?.guildId,
-        DISCORD_CHANNELS: params?.channels,
-      };
-    case "commits":
-      return {
-        DEPTH: params?.Depth,
-        LAST_N_COMMITS_DEPTH: params?.LastXCommitsDepth,
-      };
-    default:
-      return undefined;
-  }
-}
-
 function convertContext(configJson: ConfigJson): ContextYaml[] {
   const context: ContextYaml[] =
     configJson.contextProviders?.map((ctx) => {
@@ -122,11 +76,23 @@ function convertCustomCommand(
   return {
     name: cmd.name,
     description: cmd.description,
-    prompt: (cmd as any).prompt, // The type is wrong in @continuedev/config-types
+    // The type is wrong in @continuedev/config-types: prompt が型にない
+    prompt: (cmd as typeof cmd & { prompt?: string }).prompt ?? "",
   };
 }
 
-function convertMcp(mcp: any): NonNullable<ConfigYaml["mcpServers"]>[number] {
+interface McpJsonServer {
+  transport: {
+    command: string;
+    args?: string[];
+    env?: Record<string, string>;
+    server_name?: string;
+  };
+}
+
+function convertMcp(
+  mcp: McpJsonServer,
+): NonNullable<ConfigYaml["mcpServers"]>[number] {
   const { transport } = mcp;
   const { command, args, env, server_name } = transport;
 
@@ -175,7 +141,9 @@ export function convertJsonToYamlConfig(configJson: ConfigJson): ConfigYaml {
   // mcpServers
   // Types for "experimental" don't exist
   const mcpServers = (
-    configJson as any
+    configJson as ConfigJson & {
+      experimental?: { modelContextProtocolServers?: McpJsonServer[] };
+    }
   ).experimental?.modelContextProtocolServers?.map(convertMcp);
 
   // prompts

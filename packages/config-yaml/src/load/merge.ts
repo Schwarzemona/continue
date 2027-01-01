@@ -49,7 +49,8 @@ export function mergeUnrolledAssistants(
       }
     }
     if (deduplicated.length > 0) {
-      assistant[blockType] = deduplicated as any;
+      (assistant as Record<typeof blockType, unknown>)[blockType] =
+        deduplicated;
     } else {
       assistant[blockType] = undefined;
     }

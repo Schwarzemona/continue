@@ -908,7 +908,7 @@ describe("Environment variable conversion", () => {
 
       // Convert back to JSON
       const jsonResult = convertYamlMcpConfigToJsonMcpConfig(
-        yamlResult.yamlConfig as StdioMcpServer,
+        yamlResult.yamlConfig,
       );
 
       expect(jsonResult.jsonConfig).toEqual({

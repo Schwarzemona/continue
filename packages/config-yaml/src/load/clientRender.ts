@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { PlatformClient, SecretStore } from "../interfaces/index.js";
 import {
   decodeSecretLocation,
@@ -91,7 +92,7 @@ export function getUnrenderedSecretLocation(
     try {
       const secretLocation = decodeSecretLocation(secretLocationEncoded);
       return secretLocation;
-    } catch (e) {
+    } catch {
       // If it's a templated secret but not a valid secret location, leave it be
       // in case on-prem proxy has the secret in an env variable
       if (templateVars[0].startsWith("secrets.")) {

@@ -1,7 +1,16 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { BLOCK_TYPES, BlockType } from "./getBlockType.js";
 
+// ブロック種別ごとに形が異なるため、重複判定に使うフィールドだけを構造的に受ける
+interface DuplicatableBlock {
+  name?: string;
+  provider?: string;
+  params?: { title?: string };
+  [key: string]: unknown;
+}
+
 export class BlockDuplicationDetector {
-  private records: Map<string, Set<string>>;
+  private records: Map<string, Set<string | undefined>>;
 
   constructor() {
     this.records = new Map();
@@ -10,7 +19,7 @@ export class BlockDuplicationDetector {
     }
   }
 
-  private isRuleDuplicated(rule: any): boolean {
+  private isRuleDuplicated(rule: string | DuplicatableBlock): boolean {
     if (typeof rule === "string") {
       return this.check(rule, "rules");
     } else {
@@ -18,26 +27,36 @@ export class BlockDuplicationDetector {
     }
   }
 
-  private isContextDuplicated(context: any): boolean {
+  private isContextDuplicated(context: DuplicatableBlock): boolean {
     const key = context.name ?? context.params?.title ?? context.provider;
     return this.check(key, "context");
   }
 
-  private isCommonBlockDuplicated(block: any, blockType: BlockType): boolean {
+  private isCommonBlockDuplicated(
+    block: DuplicatableBlock,
+    blockType: BlockType,
+  ): boolean {
     return this.check(block.name, blockType);
   }
 
-  private check(identifier: string, blockType: BlockType): boolean {
-    if (this.records.get(blockType)!.has(identifier)) {
+  private check(identifier: string | undefined, blockType: BlockType): boolean {
+    const seen = this.records.get(blockType);
+    if (!seen) {
+      return false;
+    }
+    if (seen.has(identifier)) {
       return true;
     } else {
-      this.records.get(blockType)!.add(identifier);
+      seen.add(identifier);
       return false;
     }
   }
 
   // Check if the name is duplicated within the same blockType
-  isDuplicated(block: any, blockType: BlockType): boolean {
+  isDuplicated(
+    block: string | DuplicatableBlock | null | undefined,
+    blockType: BlockType,
+  ): boolean {
     // Not checking any null or undefined object
     if (block === null || block === undefined) {
       return false;
@@ -50,12 +69,14 @@ export class BlockDuplicationDetector {
         }
         return false;
       case "context":
-        if (this.isContextDuplicated(block)) {
+        if (this.isContextDuplicated(block as DuplicatableBlock)) {
           return true;
         }
         return false;
       default:
-        if (this.isCommonBlockDuplicated(block, blockType)) {
+        if (
+          this.isCommonBlockDuplicated(block as DuplicatableBlock, blockType)
+        ) {
           return true;
         }
         return false;

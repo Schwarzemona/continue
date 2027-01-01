@@ -80,7 +80,9 @@ export function encodeSecretLocation(secretLocation: SecretLocation): string {
   } else if (secretLocation.secretType === SecretType.ProcessEnv) {
     return `${SecretType.ProcessEnv}:${secretLocation.secretName}`;
   } else {
-    throw new Error(`無効なシークレットタイプです: ${secretLocation}`);
+    throw new Error(
+      `無効なシークレットタイプです: ${JSON.stringify(secretLocation)}`,
+    );
   }
 }
 
@@ -89,7 +91,8 @@ export function decodeSecretLocation(secretLocation: string): SecretLocation {
   const parts = rest.split("/");
   const secretName = parts[parts.length - 1];
 
-  switch (secretType) {
+  // 文字列として切り出した secretType を enum として比較する
+  switch (secretType as SecretType) {
     case SecretType.Organization:
       return {
         secretType: SecretType.Organization,

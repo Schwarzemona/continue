@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 
 import { readFileSync } from "fs";
 import { parseConfigYaml } from "./load/unroll.js";
 import { validateConfigYaml } from "./validation.js";
 
-async function main() {
+function main() {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error("Please provide a YAML file path");
@@ -29,10 +30,13 @@ async function main() {
       });
       process.exit(1);
     }
-  } catch (error: any) {
-    console.error("Error processing file:", error.message);
+  } catch (error) {
+    console.error(
+      "Error processing file:",
+      error instanceof Error ? error.message : error,
+    );
     process.exit(1);
   }
 }
 
-main().catch(console.error);
+main();
