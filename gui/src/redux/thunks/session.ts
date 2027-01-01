@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
 import type { BaseSessionMetadata, ChatMessage, Session } from "core";
-import { NEW_SESSION_TITLE } from "core/util/constants";
+import { isNewSessionTitle, NEW_SESSION_TITLE } from "core/util/constants";
 import { renderChatMessage } from "core/util/messageContent";
 import type { IIdeMessenger } from "../../context/IdeMessenger";
 import { selectSelectedChatModel } from "../slices/configSlice";
@@ -211,7 +211,7 @@ export const saveCurrentSession = createAsyncThunk<
     // New session has already been dispatched
     // Now save previous session and update chat title if relevant
     let title = session.title;
-    if (title === NEW_SESSION_TITLE) {
+    if (isNewSessionTitle(title)) {
       if (
         !getState().config.config?.disableSessionTitles &&
         selectedChatModel
@@ -246,7 +246,7 @@ export const saveCurrentSession = createAsyncThunk<
       // Fallbacks if above doesn't work out or session titles disabled.
       // generateTitle が false の保存(ツールループ中の自動圧縮前保存など)では
       // 暫定タイトルを確定しない。後続の最終保存で正規のタイトルを生成させる
-      if (title === NEW_SESSION_TITLE && generateTitle) {
+      if (isNewSessionTitle(title) && generateTitle) {
         title = getChatTitleFromMessage(session.history[0].message);
       }
     }

@@ -139,7 +139,7 @@ export class ContinueGUIWebviewViewProvider
         <title>Continue</title>
       </head>
       <body>
-        <div id="root"></div>
+        <div id="root"><div role="status" aria-label="Continueを読み込み中" style="display:flex;height:100%;align-items:center;justify-content:center;gap:8px;color:var(--vscode-descriptionForeground,#999);font-family:system-ui,sans-serif;font-size:13px"><span style="display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:continue-loading-spin 0.8s linear infinite"></span><span>Continueを読み込み中…</span><style>@keyframes continue-loading-spin{to{transform:rotate(360deg)}}</style></div></div>
 
         ${
           inDevelopmentMode

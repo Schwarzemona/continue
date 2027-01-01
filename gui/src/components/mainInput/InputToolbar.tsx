@@ -86,12 +86,12 @@ function InputToolbar(props: InputToolbarProps) {
     <>
       <div
         onClick={props.onClick}
-        className={`find-widget-skip bg-vsc-input-background flex flex-row items-center justify-between gap-1 pt-1 select-none ${props.hidden ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-2 cursor-text opacity-100"}`}
+        className={`find-widget-skip bg-vsc-input-background @container flex flex-row items-center justify-between gap-1 pt-1 select-none ${props.hidden ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-2 cursor-text opacity-100"}`}
         style={{
           fontSize: smallFont,
         }}
       >
-        <div className="flex flex-row items-center gap-1">
+        <div className="flex min-w-0 flex-1 flex-row items-center gap-1">
           {!isInEdit && (
             <ToolTip place="top" content="モードを選択">
               <HoverItem className="p-0!">
@@ -100,11 +100,11 @@ function InputToolbar(props: InputToolbarProps) {
             </ToolTip>
           )}
           <ToolTip place="top" content="モデルを選択">
-            <HoverItem className="p-0!">
+            <HoverItem className="min-w-0 p-0!">
               <ModelSelect />
             </HoverItem>
           </ToolTip>
-          <div className="text-description xs:flex -mb-1 hidden items-center transition-colors duration-200">
+          <div className="text-description -mb-1 flex shrink-0 items-center transition-colors duration-200 @max-[460px]:hidden">
             {props.toolbarOptions?.hideImageUpload ||
               (supportsImages && (
                 <>
@@ -174,14 +174,14 @@ function InputToolbar(props: InputToolbarProps) {
         </div>
 
         <div
-          className="text-description flex items-center gap-2 whitespace-nowrap"
+          className="text-description flex shrink-0 items-center gap-2 whitespace-nowrap"
           style={{
             fontSize: tinyFont,
           }}
         >
           {!isInEdit && <ContextStatus />}
           {!isInEdit && (
-            <div className="hidden md:flex">
+            <div className="flex @max-[560px]:hidden">
               <ToolTip place="top-end" content="改行">
                 <span data-testid="input-newline-hint">
                   {enterToSend ? <i>⇧ + ⏎</i> : <i>⏎</i>} 改行
@@ -220,11 +220,11 @@ function InputToolbar(props: InputToolbarProps) {
               }}
               disabled={isEnterDisabled}
             >
-              <span className="hidden md:inline">
+              <span className="@max-[460px]:hidden">
                 {enterToSend ? "⏎" : `${getMetaKeyLabel()} + ⏎`}{" "}
                 {props.toolbarOptions?.enterText ?? "送信"}
               </span>
-              <span className="md:hidden">
+              <span className="hidden @max-[460px]:inline">
                 {props.toolbarOptions?.enterText ?? "送信"}
               </span>
             </Button>

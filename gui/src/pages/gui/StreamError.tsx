@@ -1,6 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import {
-  ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
   ClipboardIcon,
   Cog6ToothIcon,
@@ -13,10 +12,8 @@ import { useEditModel } from "../../components/mainInput/Lump/useEditBlock";
 import { useMainEditor } from "../../components/mainInput/TipTapEditor/MainEditorProvider";
 import ToggleDiv from "../../components/ToggleDiv";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { useAppSelector } from "../../redux/hooks";
 import { selectSelectedChatModel } from "../../redux/slices/configSlice";
-import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
-import { streamResponseThunk } from "../../redux/thunks/streamResponse";
 import { analyzeError } from "../../util/errorAnalysis";
 
 interface StreamErrorProps {
@@ -24,7 +21,6 @@ interface StreamErrorProps {
 }
 
 const StreamErrorDialog = ({ error }: StreamErrorProps) => {
-  const dispatch = useAppDispatch();
   const ideMessenger = use(IdeMessengerContext);
   const selectedModel = useAppSelector(selectSelectedChatModel);
   const { mainEditor } = useMainEditor();
@@ -43,8 +39,6 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const copyErrorToClipboard = () => {
     void navigator.clipboard.writeText(parsedError);
   };
-
-  const history = useAppSelector((store) => store.session.history);
 
   const checkKeysButton = apiKeyUrl ? (
     <GhostButton
@@ -72,56 +66,18 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
     </GhostButton>
   );
 
-  const resubmitButton = (
-    <GhostButton
-      className="flex items-center"
-      onClick={() => {
-        let index = -1;
-        for (let i = history.length - 1; i >= 0; i--) {
-          if (
-            history[i].message.role === "user" ||
-            history[i].message.role === "tool"
-          ) {
-            index = i;
-            break;
-          }
-        }
-
-        if (!mainEditor) {
-          console.error("Main editor not found, cannot resubmit message.");
-          return;
-        }
-
-        const editorState =
-          index === -1 ? mainEditor.getJSON() : history[index].editorState;
-
-        void dispatch(
-          streamResponseThunk({
-            editorState,
-            modifiers: {
-              noContext: true,
-              useCodebase: false,
-            },
-            index: index === -1 ? 0 : index,
-          }),
-        );
-        dispatch(setShowDialog(false));
-        dispatch(setDialogMessage(undefined));
-      }}
-    >
-      <ArrowPathIcon className="mr-1.5 h-3.5 w-3.5" />
-      <span>最後のメッセージを再送信</span>
-    </GhostButton>
-  );
-
   let errorContent = (
     <div className="mt-3 mb-1">
       <div className="m-0 p-0">
         <p className="m-0 mb-2 p-0">
-          応答の処理中にエラーが発生: {selectedModel?.title || "the model"}.
+          応答の処理中にエラーが発生しました
+          {selectedModel?.title ? `（${selectedModel.title}）` : ""}。
         </p>
-        <p className="m-0 p-0">メッセージを再度送信してください。</p>
-        <div className="mt-3">{resubmitButton}</div>
+        <p className="m-0 p-0">
+          {mainEditor?.getText().trim()
+            ? "送信したメッセージは入力欄に戻しました。内容を確認して、もう一度送信してください。"
+            : "メッセージを確認して、もう一度送信してください。"}
+        </p>
       </div>
     </div>
   );
@@ -204,7 +160,7 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
         <span>{`おそらく、プロバイダーのサーバーが過負荷状態になり、ストリーミングが中断されたものと思われます。後ほど改めてお試しください。`}</span>
         {selectedModel ? (
           <span>
-            {`Provider: `}
+            {`プロバイダー: `}
             <code>{selectedModel.underlyingProviderName}</code>
           </span>
         ) : null}

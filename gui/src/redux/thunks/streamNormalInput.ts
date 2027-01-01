@@ -234,11 +234,24 @@ export const streamNormalInput = createAsyncThunk<
         throw new Error(precompiledRes.error);
       }
 
-      const { compiledChatMessages, didPrune, contextPercentage } =
-        precompiledRes.content;
+      const {
+        compiledChatMessages,
+        didPrune,
+        contextPercentage,
+        inputTokens,
+        availableTokens,
+      } = precompiledRes.content;
 
       dispatch(setIsPruned(didPrune));
-      dispatch(setContextPercentage(contextPercentage));
+      dispatch(
+        inputTokens !== undefined && availableTokens !== undefined
+          ? setContextPercentage({
+              percentage: contextPercentage,
+              inputTokens,
+              availableTokens,
+            })
+          : setContextPercentage(contextPercentage),
+      );
 
       return { compiledChatMessages, appliedRules, contextPercentage };
     };

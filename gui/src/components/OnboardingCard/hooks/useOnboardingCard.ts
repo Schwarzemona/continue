@@ -23,6 +23,11 @@ export function useOnboardingCard(): UseOnboardingCard {
   const dispatch = useAppDispatch();
 
   const onboardingCard = useAppSelector((state) => state.ui.onboardingCard);
+  // ローカル設定が読み込まれてモデルが選ばれているなら、APIキー入力の
+  // オンボーディングを初期表示で出す必要はない
+  const hasSelectedChatModel = useAppSelector(
+    (state) => !!state.config.config.selectedModelByRole.chat,
+  );
 
   const onboardingStatus = getLocalStorage("onboardingStatus");
   const hasDismissedOnboardingCard = getLocalStorage(
@@ -35,7 +40,10 @@ export function useOnboardingCard(): UseOnboardingCard {
   if (onboardingCard.show) {
     show = true;
   } else {
-    show = onboardingStatus !== "Completed" && !hasDismissedOnboardingCard;
+    show =
+      onboardingStatus !== "Completed" &&
+      !hasDismissedOnboardingCard &&
+      !hasSelectedChatModel;
   }
 
   function open(tab?: OnboardingModes) {

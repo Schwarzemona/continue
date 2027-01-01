@@ -644,6 +644,24 @@ describe("errorAnalysis", () => {
 
         expect(result.customErrorMessage).toContain("クレジットが不足している");
       });
+
+      it("証明書エラーでは CA 設定の確認を案内する", () => {
+        const error = new Error(
+          "request to https://example.invalid/v1/chat/completions failed, reason: unable to verify the first certificate",
+        );
+        const result = analyzeError(error, null);
+
+        expect(result.customErrorMessage).toContain("TLS 証明書");
+        expect(result.customErrorMessage).toContain("caBundlePath");
+      });
+
+      it("接続エラーではサーバーと apiBase の確認を案内する", () => {
+        const error = new Error("fetch failed: connect ECONNREFUSED");
+        const result = analyzeError(error, null);
+
+        expect(result.customErrorMessage).toContain("接続できませんでした");
+        expect(result.customErrorMessage).toContain("apiBase");
+      });
     });
   });
 });

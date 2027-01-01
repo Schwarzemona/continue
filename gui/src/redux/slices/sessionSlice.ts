@@ -231,6 +231,8 @@ interface SessionState {
   reasoningEffort?: ReasoningEffort;
   isPruned?: boolean;
   contextPercentage?: number;
+  // contextPercentage の計算根拠（前回送信時点の推定トークン数）
+  contextUsage?: { inputTokens: number; availableTokens: number };
   inlineErrorMessage?: InlineErrorMessageType;
   compactionLoading: Record<number, boolean>; // Track compaction loading by message index
 }
@@ -444,6 +446,7 @@ export const sessionSlice = createSlice({
         state.inlineErrorMessage = undefined;
         state.isPruned = false;
         state.contextPercentage = undefined;
+        state.contextUsage = undefined;
       }
     },
     deleteMessage: (state, action: PayloadAction<number>) => {
@@ -452,6 +455,7 @@ export const sessionSlice = createSlice({
       state.inlineErrorMessage = undefined;
       state.isPruned = false;
       state.contextPercentage = undefined;
+      state.contextUsage = undefined;
     },
     deleteCompaction: (state, action: PayloadAction<number>) => {
       // Removes the conversation summary from the specified message
@@ -709,6 +713,7 @@ export const sessionSlice = createSlice({
       state.inlineErrorMessage = undefined;
       state.isPruned = false;
       state.contextPercentage = undefined;
+      state.contextUsage = undefined;
 
       if (payload) {
         state.history =
@@ -1030,8 +1035,31 @@ export const sessionSlice = createSlice({
     setIsPruned: (state, action: PayloadAction<boolean>) => {
       state.isPruned = action.payload;
     },
-    setContextPercentage: (state, action: PayloadAction<number>) => {
-      state.contextPercentage = action.payload;
+    setContextPercentage: (
+      state,
+      action: PayloadAction<
+        | number
+        | {
+            percentage: number;
+            inputTokens?: number;
+            availableTokens?: number;
+          }
+      >,
+    ) => {
+      if (typeof action.payload === "number") {
+        state.contextPercentage = action.payload;
+        state.contextUsage = undefined;
+      } else {
+        state.contextPercentage = action.payload.percentage;
+        state.contextUsage =
+          action.payload.inputTokens !== undefined &&
+          action.payload.availableTokens !== undefined
+            ? {
+                inputTokens: action.payload.inputTokens,
+                availableTokens: action.payload.availableTokens,
+              }
+            : undefined;
+      }
     },
   },
   selectors: {

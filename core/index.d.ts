@@ -1970,6 +1970,11 @@ export interface CompiledMessagesResult {
   compiledChatMessages: ChatMessage[];
   didPrune: boolean;
   contextPercentage: number;
+  // contextPercentage の計算根拠（推定トークン数）。
+  // inputTokens はシステムメッセージ・ツール定義・履歴の合計、
+  // availableTokens は出力用に残す分を除いた入力可能量。
+  inputTokens?: number;
+  availableTokens?: number;
 }
 
 export interface AddToChatPayload {

@@ -590,14 +590,14 @@ const getCommandsMap: (
 
       quickPick.items = [
         {
-          label: "$(gear) Open settings",
+          label: "$(gear) 設定を開く",
         },
         {
-          label: "$(comment) Open chat",
+          label: "$(comment) チャットを開く",
           description: `${getMetaKeyLabel()} + L`,
         },
         {
-          label: "$(screen-full) Open full screen chat",
+          label: "$(screen-full) 全画面チャットを開く",
           description: `${getMetaKeyLabel()} + K, ${getMetaKeyLabel()} + M`,
         },
         {
@@ -607,7 +607,7 @@ const getCommandsMap: (
         ...getNextEditMenuItems(currentStatus, nextEditEnabled),
         {
           kind: vscode.QuickPickItemKind.Separator,
-          label: "Switch model",
+          label: "モデルを切り替え",
         },
         ...autocompleteModels.map((model) => ({
           label: getAutocompleteStatusBarTitle(selected, model),
@@ -640,11 +640,11 @@ const getCommandsMap: (
               title: selectedOption,
             });
           }
-        } else if (selectedOption === "$(comment) Open chat") {
+        } else if (selectedOption === "$(comment) チャットを開く") {
           vscode.commands.executeCommand("continue.focusContinueInput");
-        } else if (selectedOption === "$(screen-full) Open full screen chat") {
+        } else if (selectedOption === "$(screen-full) 全画面チャットを開く") {
           vscode.commands.executeCommand("continue.openInNewWindow");
-        } else if (selectedOption === "$(gear) Open settings") {
+        } else if (selectedOption === "$(gear) 設定を開く") {
           vscode.commands.executeCommand("continue.navigateTo", "/config");
         }
 

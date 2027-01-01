@@ -566,6 +566,13 @@ export class CodebaseIndexer {
     let completedIndexCount = 0;
     let progress = 0;
     const warnings: string[] = [];
+    // 同じ原因の警告（チャンク数など数字だけ違うものを含む）は1件にまとめる
+    const addWarning = (warning: string) => {
+      const normalize = (text: string) => text.replace(/\d+/g, "#");
+      if (!warnings.some((w) => normalize(w) === normalize(warning))) {
+        warnings.push(warning);
+      }
+    };
 
     for (const codebaseIndex of indexesToBuild) {
       const tag: IndexTag = {
@@ -623,18 +630,16 @@ export class CodebaseIndexer {
               const friendlyName = this.getUserFriendlyIndexName(
                 codebaseIndex.artifactId,
               );
-              warnings.push(`${friendlyName}: ${warningMsg}`);
+              addWarning(`${friendlyName}: ${warningMsg}`);
               console.warn(`${friendlyName}: ${warningMsg}`, err);
 
-              // Complete this batch and continue with next
-              completedOps +=
-                subResult.compute.length +
-                subResult.del.length +
-                subResult.addTag.length +
-                subResult.removeTag.length;
+              // 埋め込みサーバー停止のような失敗は残りのバッチでも
+              // 同じ警告を繰り返すだけなので、この索引はここで止めて
+              // 次の索引へ進む。未処理分は次回の索引作成で再試行される。
+              completedOps = totalOps;
               progress =
-                (completedIndexCount + completedOps / totalOps) *
-                (1 / indexesToBuild.length);
+                (completedIndexCount + 1) * (1 / indexesToBuild.length);
+              break;
             }
           }
         }
@@ -654,7 +659,7 @@ export class CodebaseIndexer {
         const friendlyName = this.getUserFriendlyIndexName(
           codebaseIndex.artifactId,
         );
-        warnings.push(`${friendlyName}: ${errorMsg}`);
+        addWarning(`${friendlyName}: ${errorMsg}`);
         console.warn(
           `Warning during ${codebaseIndex.artifactId} planning:`,
           err,
