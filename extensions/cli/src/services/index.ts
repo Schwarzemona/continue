@@ -20,19 +20,17 @@ import { ResourceMonitoringService } from "./ResourceMonitoringService.js";
 import { serviceContainer } from "./ServiceContainer.js";
 import { StorageSyncService } from "./StorageSyncService.js";
 import { SystemMessageService } from "./SystemMessageService.js";
-import {
-  InitializeToolServiceOverrides,
-  ToolPermissionService,
-} from "./ToolPermissionService.js";
-import {
+import type { InitializeToolServiceOverrides } from "./ToolPermissionService.js";
+import { ToolPermissionService } from "./ToolPermissionService.js";
+import type {
   AgentFileServiceState,
   ApiClientServiceState,
   AuthServiceState,
   ConfigServiceState,
   MCPServiceState,
-  SERVICE_NAMES,
   ServiceInitOptions,
 } from "./types.js";
+import { SERVICE_NAMES } from "./types.js";
 
 // Service instances
 const authService = new AuthService();

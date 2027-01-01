@@ -27,7 +27,7 @@ interface FileState {
   activeClusters: ClusterState[]; // Stores active clusters for the file
   currentContent: string; // Stores the current content of the file
   priorComparisons: string[]; // Stores prior comparisons for the file (not currently used, but kept for future use)
-  processingQueue: Array<() => Promise<void>>; // Stores a queue of small edits to be processed into clusters
+  processingQueue: (() => Promise<void>)[]; // Stores a queue of small edits to be processed into clusters
   isProcessing: boolean;
 }
 

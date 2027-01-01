@@ -2,6 +2,9 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import type * as ConfigYamlModule from "@continuedev/config-yaml";
+import type * as PathModule from "path";
+import type * as UrlModule from "url";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -24,7 +27,7 @@ vi.mock("fs", async () => {
 
 // Mock path module
 vi.mock("path", async () => {
-  const actual = await vi.importActual<typeof import("path")>("path");
+  const actual = await vi.importActual<typeof PathModule>("path");
   return {
     ...actual,
     default: {
@@ -37,7 +40,7 @@ vi.mock("path", async () => {
 
 // Mock url module
 vi.mock("url", async () => {
-  const actual = await vi.importActual<typeof import("url")>("url");
+  const actual = await vi.importActual<typeof UrlModule>("url");
   return {
     ...actual,
     fileURLToPath: vi.fn(),
@@ -85,8 +88,7 @@ vi.mock("../auth/workos.js", () => ({
 
 // Mock the config-yaml package
 vi.mock("@continuedev/config-yaml", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@continuedev/config-yaml")>();
+  const actual = await importOriginal<typeof ConfigYamlModule>();
   return {
     ...actual,
   };

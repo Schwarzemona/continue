@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Server } from "http";
+import type { Server } from "http";
 
 import express from "express";
 import type { ChatCompletionMessageParam } from "openai/resources.mjs";

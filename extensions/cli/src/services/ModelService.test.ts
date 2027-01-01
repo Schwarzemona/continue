@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Mock dependencies before imports
@@ -7,7 +7,7 @@ vi.mock("../config.js");
 vi.mock("../auth/workos.js");
 
 import * as workos from "../auth/workos.js";
-import { AuthConfig } from "../auth/workos.js";
+import type { AuthConfig } from "../auth/workos.js";
 import * as config from "../config.js";
 
 import { ModelService } from "./ModelService.js";

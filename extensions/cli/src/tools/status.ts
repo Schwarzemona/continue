@@ -10,7 +10,7 @@ import {
 import { updateAgentMetadata } from "../util/exit.js";
 import { logger } from "../util/logger.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 /**
  * Extract the agent ID from the --id command line flag

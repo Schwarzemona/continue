@@ -877,7 +877,7 @@ function convertThinkingMessageToReasoningItem(
   let encrypted: string | undefined;
   let reasoningText = "";
 
-  for (const raw of details as Array<Record<string, unknown>>) {
+  for (const raw of details as Record<string, unknown>[]) {
     const d = raw as {
       type?: string;
       id?: string;

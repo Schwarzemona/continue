@@ -10,8 +10,8 @@ import { ContinueError, ContinueErrorReason } from "core/util/errors.js";
 
 import { t } from "../i18n.js";
 
-import { EditOperation } from "./multiEdit.js";
-import { Tool } from "./types.js";
+import type { EditOperation } from "./multiEdit.js";
+import type { Tool } from "./types.js";
 import { generateDiff } from "./writeFile.js";
 
 export function validateAndResolveFilePath(args: any): {

@@ -95,7 +95,7 @@ export class QuickActionsCodeLensProvider implements vscode.CodeLensProvider {
    */
   async getTopLevelAndChildrenSymbols(uri: vscode.Uri) {
     const topLevelSymbols = await vscode.commands.executeCommand<
-      Array<vscode.DocumentSymbol> | undefined
+      vscode.DocumentSymbol[] | undefined
     >("vscode.executeDocumentSymbolProvider", uri);
 
     if (!topLevelSymbols) {

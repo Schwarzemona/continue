@@ -2,7 +2,7 @@
 import { Text } from "ink";
 import React, { useEffect, useState } from "react";
 
-const BRAILLE_BY_DENSITY: { [key: number]: string[] } = {
+const BRAILLE_BY_DENSITY: Record<number, string[]> = {
   0: ["⠀"], // No dots
   1: ["⠁", "⠂", "⠄", "⠈", "⠐", "⠠", "⡀", "⢀"], // 1 dot
   2: ["⠃", "⠅", "⠉", "⠑", "⠡", "⠊", "⠒", "⠔"], // 2 dots

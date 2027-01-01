@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { Key } from "ink";
+import type { Key } from "ink";
 
 export const COLLAPSE_SIZE = 800; // Characters threshold for collapsing pasted content
 export const RAPID_INPUT_THRESHOLD = 200; // Minimum characters to trigger rapid input detection

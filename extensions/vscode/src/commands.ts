@@ -128,7 +128,7 @@ const getCommandsMap: (
   // getCommandsMap は起動時に必要な依存を並列に受け取る設計で、引数が 10 個になる。
   // options object へまとめる改修は呼び出し側含め別作業とする。
   // eslint-disable-next-line max-params
-) => { [command: string]: (...args: any[]) => any } = (
+) => Record<string, (...args: any[]) => any> = (
   ide,
   extensionContext,
   sidebar,

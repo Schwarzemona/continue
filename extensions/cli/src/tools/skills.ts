@@ -17,7 +17,7 @@ import {
 import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";
 
-import { Tool, ToolParametersSchema } from "./types.js";
+import type { Tool, ToolParametersSchema } from "./types.js";
 
 const SKILLS_PARAMETERS: ToolParametersSchema = {
   type: "object",

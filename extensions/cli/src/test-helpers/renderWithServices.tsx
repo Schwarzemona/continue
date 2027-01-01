@@ -4,10 +4,8 @@ import React from "react";
 
 import { ServiceContainerProvider } from "../services/ServiceContainerContext.js";
 
-import {
-  createTestServiceContainer,
-  TestServiceContainer,
-} from "./testServiceContainer.js";
+import type { TestServiceContainer } from "./testServiceContainer.js";
+import { createTestServiceContainer } from "./testServiceContainer.js";
 
 export interface RenderWithServicesOptions {
   services?: Record<string, any>;

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ToolPermissionManager } from "./permissionManager.js";
-import { ToolCallRequest } from "./types.js";
+import type { ToolCallRequest } from "./types.js";
 
 describe("ToolPermissionManager", () => {
   let manager: ToolPermissionManager;

@@ -59,7 +59,7 @@ interface GitLabComment {
   };
 }
 
-const trimFirstElement = (args: Array<string>): string => {
+const trimFirstElement = (args: string[]): string => {
   return args[0].trim();
 };
 
@@ -152,14 +152,14 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
 
     const api = await this.getApi();
 
-    const result = [] as Array<ContextItem>;
+    const result = [] as ContextItem[];
 
     try {
       if (!project) {
         throw new Error("GitLab のプロジェクトを特定できませんでした");
       }
       const mergeRequests = await api
-        .get<Array<GitLabMergeRequest>>(
+        .get<GitLabMergeRequest[]>(
           `/projects/${encodeURIComponent(project)}/merge_requests`,
           {
             params: {
@@ -180,7 +180,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
           "## コメント",
         ];
 
-        const comments = await api.get<Array<GitLabComment>>(
+        const comments = await api.get<GitLabComment[]>(
           `/projects/${mergeRequest.project_id}/merge_requests/${mergeRequest.iid}/notes`,
           {
             params: {
@@ -194,7 +194,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
           (x) => x.type === "DiffNote",
         );
 
-        const locations = {} as Record<string, Array<GitLabComment>>;
+        const locations = {} as Record<string, GitLabComment[]>;
 
         for (const comment of filteredComments) {
           const filename = comment.position?.new_path ?? "general";

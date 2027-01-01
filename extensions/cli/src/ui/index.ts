@@ -1,10 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { Session } from "core/index.js";
-import { render, RenderOptions } from "ink";
+import type { RenderOptions } from "ink";
+import { render } from "ink";
 import React from "react";
 
 import { enableSigintHandler, setTUIUnmount } from "../index.js";
-import { PermissionMode } from "../permissions/types.js";
+import type { PermissionMode } from "../permissions/types.js";
 import { initializeServices } from "../services/index.js";
 import { ServiceContainerProvider } from "../services/ServiceContainerContext.js";
 import { isHeadlessMode, isTTYless } from "../util/cli.js";

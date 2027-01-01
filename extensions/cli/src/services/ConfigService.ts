@@ -1,30 +1,34 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   AssistantUnrolled,
-  decodePackageIdentifier,
-  mergeUnrolledAssistants,
   PackageIdentifier,
 } from "@continuedev/config-yaml";
-import { DefaultApiInterface } from "@continuedev/sdk/dist/api/dist/index.js";
+import {
+  decodePackageIdentifier,
+  mergeUnrolledAssistants,
+} from "@continuedev/config-yaml";
+import type { DefaultApiInterface } from "@continuedev/sdk/dist/api/dist/index.js";
 import { isStringRule } from "src/hubLoader.js";
 import { loadMarkdownRulesWithMetadata } from "src/systemMessage.js";
 import { getErrorString } from "src/util/error.js";
 
-import { AuthConfig, loadAuthConfig } from "../auth/workos.js";
-import { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
+import type { AuthConfig } from "../auth/workos.js";
+import { loadAuthConfig } from "../auth/workos.js";
+import type { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
 import { loadConfiguration } from "../configLoader.js";
 import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";
 
-import { BaseService, ServiceWithDependencies } from "./BaseService.js";
+import type { ServiceWithDependencies } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
 import { serviceContainer } from "./ServiceContainer.js";
-import { ToolPermissionServiceState } from "./ToolPermissionService.js";
-import {
+import type { ToolPermissionServiceState } from "./ToolPermissionService.js";
+import type {
   AgentFileServiceState,
   ApiClientServiceState,
   ConfigServiceState,
-  SERVICE_NAMES,
 } from "./types.js";
+import { SERVICE_NAMES } from "./types.js";
 
 interface ConfigServiceInit {
   authConfig: AuthConfig;

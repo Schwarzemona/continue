@@ -29,7 +29,7 @@ import { SERVICE_NAMES } from "../services/types.js";
 import { loadMarkdownRulesWithMetadata } from "../systemMessage.js";
 import { logger } from "../util/logger.js";
 
-import { Tool, ToolParametersSchema } from "./types.js";
+import type { Tool, ToolParametersSchema } from "./types.js";
 
 const REQUEST_RULE_PARAMETERS: ToolParametersSchema = {
   type: "object",

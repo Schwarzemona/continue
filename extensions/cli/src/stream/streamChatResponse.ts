@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem } from "core/index.js";
 import { convertFromUnifiedHistoryWithSystemMessage } from "core/util/messageConversion.js";
 import * as dotenv from "dotenv";
@@ -18,7 +18,7 @@ import { services } from "../services/index.js";
 import type { ModelService } from "../services/ModelService.js";
 import type { CliReasoningEffort } from "../services/types.js";
 import { applyChatCompletionToolOverrides } from "../tools/applyToolOverrides.js";
-import { ToolCall } from "../tools/index.js";
+import type { ToolCall } from "../tools/index.js";
 import { getToolName } from "../util/chatCompletionTools.js";
 import {
   chatCompletionStreamWithBackoff,
@@ -41,10 +41,8 @@ import {
   processToolCallDelta,
   trackFirstTokenTime,
 } from "./streamChatResponse.helpers.js";
-import {
-  getDefaultCompletionOptions,
-  StreamCallbacks,
-} from "./streamChatResponse.types.js";
+import type { StreamCallbacks } from "./streamChatResponse.types.js";
+import { getDefaultCompletionOptions } from "./streamChatResponse.types.js";
 
 /**
  * 送信すべき推論強度を解決する。

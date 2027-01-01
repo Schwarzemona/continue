@@ -25,7 +25,7 @@ const OPENSSL_AVAILABLE =
   }).status === 0;
 
 // Track servers and temp dirs for cleanup
-const serversToCleanup: Array<http.Server | https.Server> = [];
+const serversToCleanup: (http.Server | https.Server)[] = [];
 const tempDirsToCleanup: string[] = [];
 
 afterEach(() => {

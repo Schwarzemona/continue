@@ -3,7 +3,7 @@ import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";
 
 import { BaseService } from "./BaseService.js";
-import { AuthServiceState } from "./types.js";
+import type { AuthServiceState } from "./types.js";
 
 /**
  * Service for managing authentication state.

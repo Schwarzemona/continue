@@ -1,10 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
-import {
-  PackageIdentifier,
-  packageIdentifierToDisplayName,
-} from "../browser.js";
-import { RuleObject } from "../schemas/index.js";
+import type { PackageIdentifier } from "../browser.js";
+import { packageIdentifierToDisplayName } from "../browser.js";
+import type { RuleObject } from "../schemas/index.js";
 
 export interface RuleFrontmatter {
   globs?: RuleObject["globs"];

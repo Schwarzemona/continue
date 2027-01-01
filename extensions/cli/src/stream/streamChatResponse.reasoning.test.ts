@@ -5,10 +5,12 @@
  * - processStreamingResponseが推論文を蓄積しonReasoningを呼ぶ
  * - streamChatResponseが推論文をhandleToolCallsへ渡す
  */
-import { ModelConfig } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem } from "core/index.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type * as HandleToolCallsModule from "./handleToolCalls.js";
 
 import {
   processStreamingResponse,
@@ -372,7 +374,7 @@ describe("reasoning_content handling (llama.cpp)", () => {
   it("handleToolCalls stores thinking before assistant even when content is empty", async () => {
     // handleToolCallsの保存挙動(fallbackパス)を直接検証する
     const { handleToolCalls: actualHandleToolCalls } = await vi.importActual<
-      typeof import("./handleToolCalls.js")
+      typeof HandleToolCallsModule
     >("./handleToolCalls.js");
 
     const chatHistory: ChatHistoryItem[] = [];

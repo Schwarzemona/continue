@@ -225,7 +225,7 @@ async function getAddRemoveForTag(
     string,
     {
       latest: { lastUpdated: number; cacheKey: string };
-      allVersions: Array<{ cacheKey: string }>;
+      allVersions: { cacheKey: string }[];
     }
   >();
 
@@ -297,9 +297,7 @@ async function getAddRemoveForTag(
 
   // Create the markComplete callback function
   const db = await SqliteDb.get();
-  const itemToAction: {
-    [key in AddRemoveResultType]: PathAndCacheKey[];
-  } = {
+  const itemToAction: Record<AddRemoveResultType, PathAndCacheKey[]> = {
     [AddRemoveResultType.Add]: [],
     [AddRemoveResultType.Remove]: [],
     [AddRemoveResultType.UpdateNewVersion]: [],

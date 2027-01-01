@@ -1,10 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-export const BRACKETS: { [key: string]: string } = {
+export const BRACKETS: Record<string, string> = {
   "(": ")",
   "{": "}",
   "[": "]",
 };
-export const BRACKETS_REVERSE: { [key: string]: string } = {
+export const BRACKETS_REVERSE: Record<string, string> = {
   ")": "(",
   "}": "{",
   "]": "[",

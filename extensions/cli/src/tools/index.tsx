@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /* eslint-disable-next-line @typescript-eslint/ban-ts-comment -- fork: upstream module resolution requires ignoring this import error */
 // @ts-ignore
-import { ChatCompletionTool } from "openai/resources.mjs";
+import type { ChatCompletionTool } from "openai/resources.mjs";
 
 import {
   firePostToolUse,
@@ -48,13 +48,12 @@ import { checkIfRipgrepIsInstalled, searchCodeTool } from "./searchCode.js";
 import { skillsTool } from "./skills.js";
 import { subagentTool } from "./subagent.js";
 import { isBetaSubagentToolEnabled } from "./toolsConfig.js";
-import {
-  type Tool,
-  type ToolCall,
-  type ToolParametersSchema,
-  type ToolRunContext,
-  ParameterSchema,
-  PreprocessedToolCall,
+import type { ParameterSchema, PreprocessedToolCall } from "./types.js";
+import type {
+  Tool,
+  ToolCall,
+  ToolParametersSchema,
+  ToolRunContext,
 } from "./types.js";
 import { writeChecklistTool } from "./writeChecklist.js";
 import { writeFileTool } from "./writeFile.js";
@@ -156,7 +155,7 @@ export function getToolDisplayName(toolName: string): string {
 
 export function extractToolCalls(
   response: string,
-): Array<{ name: string; arguments: Record<string, any> }> {
+): { name: string; arguments: Record<string, any> }[] {
   const toolCallRegex = /<tool>([\s\S]*?)<\/tool>/g;
   const matches = [...response.matchAll(toolCallRegex)];
 

@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { FQSN, PackageSlug, encodePackageSlug } from "./slugs.js";
+import type { FQSN, PackageSlug } from "./slugs.js";
+import { encodePackageSlug } from "./slugs.js";
 
 export enum SecretType {
   User = "user",

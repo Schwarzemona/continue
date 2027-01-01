@@ -104,7 +104,7 @@ END_ARG
   createSystemMessageExampleCall(
     toolName: string,
     prefix: string,
-    exampleArgs: Array<[string, string | number]> = [],
+    exampleArgs: [string, string | number][] = [],
   ) {
     let callExample = `\`\`\`tool
 TOOL_NAME: ${toolName}`;

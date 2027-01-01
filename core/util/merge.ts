@@ -1,17 +1,15 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ConfigMergeType } from "../index.js";
 
-interface JsonObject {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type JsonObject = Record<string, any>;
 
 export function mergeJson(
   first: JsonObject,
   second: JsonObject,
   mergeBehavior?: ConfigMergeType,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  mergeKeys?: { [key: string]: (a: any, b: any) => boolean },
+  mergeKeys?: Record<string, (a: any, b: any) => boolean>,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any {
   const copyOfFirst = JSON.parse(JSON.stringify(first));

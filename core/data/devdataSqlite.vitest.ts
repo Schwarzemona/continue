@@ -1,6 +1,7 @@
 // File name: devdataSqlite.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import { open } from "sqlite";
+import type * as SqliteModule from "sqlite";
 import { vi } from "vitest";
 
 import type { DatabaseConnection } from "../indexing/refreshIndex.js";
@@ -9,7 +10,7 @@ import { DevDataSqliteDb } from "./devdataSqlite";
 
 // open をラップして接続回数を検証できるようにする（実動作は保つ）
 vi.mock("sqlite", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("sqlite")>();
+  const actual = await importOriginal<typeof SqliteModule>();
   return { ...actual, open: vi.fn(actual.open) };
 });
 

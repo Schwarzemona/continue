@@ -2,16 +2,18 @@
 import * as fs from "fs";
 import * as path from "path";
 
-import { parseMarkdownRule, RuleObject } from "@continuedev/config-yaml";
+import type { RuleObject } from "@continuedev/config-yaml";
+import { parseMarkdownRule } from "@continuedev/config-yaml";
 import type { ChatHistoryItem, RuleWithSource } from "core/index.js";
 import { shouldApplyRule } from "core/llm/rules/getSystemMessageWithRules.js";
 import { extractPathsFromCodeBlocks } from "core/llm/util/extractPathsFromCodeBlocks.js";
 
 import { env } from "./env.js";
 import { processRule } from "./hubLoader.js";
-import { PermissionMode } from "./permissions/types.js";
+import type { PermissionMode } from "./permissions/types.js";
 import { serviceContainer } from "./services/ServiceContainer.js";
-import { ConfigServiceState, SERVICE_NAMES } from "./services/types.js";
+import type { ConfigServiceState } from "./services/types.js";
+import { SERVICE_NAMES } from "./services/types.js";
 
 const baseSystemMessage = `assistantはContinue CLIである。`;
 

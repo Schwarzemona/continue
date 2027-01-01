@@ -146,12 +146,12 @@ export const SubmenuContextProvidersProvider = ({
   const submenuContextProviders = useAppSelector(selectSubmenuContextProviders);
   const lastProvidersRef = useRef(submenuContextProviders);
 
-  const [minisearches, setMinisearches] = useState<{
-    [id: string]: MiniSearch<ContextSubmenuItemWithProvider>;
-  }>({});
-  const [fallbackResults, setFallbackResults] = useState<{
-    [id: string]: ContextSubmenuItemWithProvider[];
-  }>({});
+  const [minisearches, setMinisearches] = useState<
+    Record<string, MiniSearch<ContextSubmenuItemWithProvider>>
+  >({});
+  const [fallbackResults, setFallbackResults] = useState<
+    Record<string, ContextSubmenuItemWithProvider[]>
+  >({});
 
   // Update open files for file provider on an interval
   const lastOpenFilesRef = useRef<ContextSubmenuItemWithProvider[]>([]);

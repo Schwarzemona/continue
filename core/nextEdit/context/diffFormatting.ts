@@ -119,20 +119,20 @@ export interface DiffMetadata {
   newFilename?: string; // Filename in the modified version
   oldTimestamp?: string; // Timestamp of the original file
   newTimestamp?: string; // Timestamp of the modified file
-  hunks?: Array<{
+  hunks?: {
     // Information about each change hunk
     oldStart: number; // Starting line in original file
     oldCount: number; // Number of lines in original file
     newStart: number; // Starting line in modified file
     newCount: number; // Number of lines in modified file
     header?: string; // Optional section header
-    lines: Array<{
+    lines: {
       type: "context" | "addition" | "deletion";
       content: string;
       oldLineNumber?: number;
       newLineNumber?: number;
-    }>;
-  }>;
+    }[];
+  }[];
   isBinary?: boolean; // Whether this is a binary file diff
   isNew?: boolean; // Whether this is a new file
   isDeleted?: boolean; // Whether this file was deleted

@@ -1,11 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
 import { Box, Text } from "ink";
 import React, { useMemo } from "react";
 
 import { getDisplayableAsciiArt } from "../asciiArt.js";
 import { t } from "../i18n.js";
-import { MCPService } from "../services/MCPService.js";
+import type { MCPService } from "../services/MCPService.js";
 
 import { TipsDisplay, shouldShowTip } from "./TipsDisplay.js";
 

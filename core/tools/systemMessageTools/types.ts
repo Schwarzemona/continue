@@ -25,7 +25,7 @@ export interface SystemMessageToolsFramework {
   createSystemMessageExampleCall(
     toolName: string,
     prefix: string,
-    exampleArgs?: Array<[string, string | number]>,
+    exampleArgs?: [string, string | number][],
   ): string;
 }
 

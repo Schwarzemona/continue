@@ -1,13 +1,15 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
 
-import { AuthConfig, getModelName } from "../auth/workos.js";
+import type { AuthConfig } from "../auth/workos.js";
+import { getModelName } from "../auth/workos.js";
 import { createLlmApi, getLlmApi } from "../config.js";
 import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";
 
-import { BaseService, ServiceWithDependencies } from "./BaseService.js";
-import {
+import type { ServiceWithDependencies } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
+import type {
   AgentFileServiceState,
   CliReasoningEffort,
   ModelServiceState,
@@ -203,11 +205,11 @@ export class ModelService
   /**
    * Get list of available chat models
    */
-  getAvailableChatModels(): Array<{
+  getAvailableChatModels(): {
     provider: string;
     name: string;
     index: number;
-  }> {
+  }[] {
     // Get assistant from state to ensure we have the latest data
     const { assistant } = this.getState();
     if (!assistant?.models) {

@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigYaml, configYamlSchema } from "./schemas/index.js";
+import type { ConfigYaml } from "./schemas/index.js";
+import { configYamlSchema } from "./schemas/index.js";
 
 export interface ConfigValidationError {
   fatal: boolean;

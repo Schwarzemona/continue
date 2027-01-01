@@ -1,7 +1,7 @@
 // File name: serve.starttls.ts
 // © 2026 Schwarzemona All rights reserved.
 import type { ServerOptions as HttpServerOptions, IncomingMessage } from "http";
-import http from "http";
+import type http from "http";
 import net from "net";
 import type { Duplex } from "stream";
 import type { SecureContextOptions } from "tls";

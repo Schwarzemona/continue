@@ -1,9 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { RequestOptions } from "@continuedev/config-types";
+import type { RequestOptions } from "@continuedev/config-types";
 import followRedirects from "follow-redirects";
 import { HttpProxyAgent } from "http-proxy-agent";
 import { HttpsProxyAgent } from "https-proxy-agent";
-import { BodyInit, RequestInit, Response } from "node-fetch";
+import type { BodyInit, RequestInit } from "node-fetch";
+import { Response } from "node-fetch";
 import { getAgentOptions } from "./getAgentOptions.js";
 import patchedFetch from "./node-fetch-patch.js";
 import { getProxy, shouldBypassProxy } from "./util.js";
@@ -31,7 +32,7 @@ function formatBodyForLog(body: BodyInit): string {
 function logRequest(
   method: string,
   url: URL,
-  headers: { [key: string]: string },
+  headers: Record<string, string>,
   body: BodyInit | null | undefined,
   proxy?: string,
   shouldBypass?: boolean,
@@ -125,7 +126,7 @@ export async function fetchwithRequestOptions(
         : new HttpProxyAgent(proxy, agentOptions)
       : new protocol.Agent(agentOptions);
 
-  let headers: { [key: string]: string } = {};
+  let headers: Record<string, string> = {};
 
   // Handle different header formats.
   // node-fetch の HeadersInit (Headers / [key, value][] / plain object) に加え、

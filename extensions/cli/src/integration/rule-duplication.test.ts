@@ -1,9 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { decodePackageIdentifier } from "@continuedev/config-yaml";
+import type * as ConfigYamlModule from "@continuedev/config-yaml";
 import { isStringRule } from "src/hubLoader.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
+import type { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
 import { ConfigService } from "../services/ConfigService.js";
 
 // Mock the required functions - need to match the import path used by ConfigService
@@ -12,7 +13,7 @@ vi.mock("src/hubLoader.js", () => ({
 }));
 
 vi.mock("@continuedev/config-yaml", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@continuedev/config-yaml")>()),
+  ...(await importOriginal<typeof ConfigYamlModule>()),
   decodePackageIdentifier: vi.fn((id) => ({
     type: "slug" as const,
     slug: id,

@@ -1,4 +1,5 @@
-import { Box } from "ink";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { Box } from "ink";
 
 export const baseBoxStyles: React.ComponentProps<typeof Box> = {
   flexDirection: "column",

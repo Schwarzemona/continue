@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import {
+import type {
   ContentBlockParam,
   MessageCreateParams,
   MessageParam,
@@ -8,8 +8,8 @@ import {
   ToolUseBlockParam,
 } from "@anthropic-ai/sdk/resources";
 import { streamSse } from "@continuedev/fetch";
-import { OpenAI } from "openai/index";
-import {
+import type { OpenAI } from "openai/index";
+import type {
   ChatCompletion,
   ChatCompletionChunk,
   ChatCompletionContentPartRefusal,
@@ -21,8 +21,8 @@ import {
   CompletionCreateParamsStreaming,
   CompletionUsage,
 } from "openai/resources/index";
-import { ChatCompletionCreateParams } from "openai/resources/index.js";
-import { AnthropicConfig } from "../types.js";
+import type { ChatCompletionCreateParams } from "openai/resources/index.js";
+import type { AnthropicConfig } from "../types.js";
 import {
   chatChunk,
   chatChunkFromDelta,
@@ -32,10 +32,8 @@ import {
 import { EMPTY_CHAT_COMPLETION } from "../util/emptyChatCompletion.js";
 import { safeParseArgs } from "../util/parseArgs.js";
 import { extractBase64FromDataUrl } from "../util/url.js";
-import {
-  CACHING_STRATEGIES,
-  CachingStrategyName,
-} from "./AnthropicCachingStrategies.js";
+import type { CachingStrategyName } from "./AnthropicCachingStrategies.js";
+import { CACHING_STRATEGIES } from "./AnthropicCachingStrategies.js";
 import {
   addCacheControlToLastTwoUserMessages,
   getAnthropicHeaders,
@@ -43,7 +41,7 @@ import {
   openAiToolChoiceToAnthropicToolChoice,
   openaiToolToAnthropicTool,
 } from "./AnthropicUtils.js";
-import {
+import type {
   BaseLlmApi,
   CreateRerankResponse,
   FimCreateParamsStreaming,

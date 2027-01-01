@@ -82,7 +82,7 @@ const FileSearchMaybe: React.FC<{
   filter: string;
   selectedIndex: number;
   onSelect: (path: string) => void | Promise<void>;
-  onFilesUpdated: (files: Array<{ path: string; displayName: string }>) => void;
+  onFilesUpdated: (files: { path: string; displayName: string }[]) => void;
 }> = ({
   show,
   inputMode,
@@ -178,7 +178,7 @@ const UserInput: React.FC<UserInputProps> = ({
   const [fileSearchFilter, setFileSearchFilter] = useState("");
   const [selectedFileIndex, setSelectedFileIndex] = useState(0);
   const [currentFiles, setCurrentFiles] = useState<
-    Array<{ path: string; displayName: string }>
+    { path: string; displayName: string }[]
   >([]);
   const { exit } = useApp();
 

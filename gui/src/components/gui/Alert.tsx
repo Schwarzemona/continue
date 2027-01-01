@@ -16,14 +16,15 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
   size?: AlertSize;
 }
 
-type AlertConfig = {
-  [key in AlertTypes]: {
+type AlertConfig = Record<
+  AlertTypes,
+  {
     Icon: React.ElementType;
     iconColor: string;
     border: string;
     text: string;
-  };
-};
+  }
+>;
 
 const ALERT_CONFIGS: AlertConfig = {
   info: {

@@ -1,11 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { render } from "ink-testing-library";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  BottomStatusBar,
-  BottomStatusBarProps,
-} from "../components/BottomStatusBar.js";
+import type { BottomStatusBarProps } from "../components/BottomStatusBar.js";
+import { BottomStatusBar } from "../components/BottomStatusBar.js";
 
 // Mock the index module functions
 vi.mock("../../index.js", () => ({

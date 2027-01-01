@@ -1,9 +1,10 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Runtime permission overrides that are set synchronously from command line
  * This ensures they're available immediately, before services are initialized
  */
 
-import { ToolPermissionPolicy } from "./types.js";
+import type { ToolPermissionPolicy } from "./types.js";
 
 let runtimeOverrides: ToolPermissionPolicy[] | null = null;
 

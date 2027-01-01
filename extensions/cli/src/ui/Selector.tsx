@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Box, Text, useInput } from "ink";
-import React, { ReactNode, useMemo } from "react";
+import type { ReactNode } from "react";
+import React, { useMemo } from "react";
 
 import { t } from "../i18n.js";
 import { useTerminalSize } from "./hooks/useTerminalSize.js";

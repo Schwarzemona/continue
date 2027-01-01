@@ -9,7 +9,7 @@ import {
 import { findUriInDirs } from "../../util/uri";
 
 interface FileInfo {
-  imports: { [key: string]: RangeInFileWithContents[] };
+  imports: Record<string, RangeInFileWithContents[]>;
 }
 
 export class ImportDefinitionsService {

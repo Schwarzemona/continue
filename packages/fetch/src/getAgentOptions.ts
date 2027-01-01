@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { RequestOptions } from "@continuedev/config-types";
+import type { RequestOptions } from "@continuedev/config-types";
 import { CertsCache, getCertificateContent } from "./certs.js";
 
 /**

@@ -12,7 +12,8 @@ import { logger } from "../util/logger.js";
 import { ConfigService } from "./ConfigService.js";
 import { serviceContainer } from "./ServiceContainer.js";
 
-import { AgentFileServiceState, SERVICE_NAMES } from "./types.js";
+import type { AgentFileServiceState } from "./types.js";
+import { SERVICE_NAMES } from "./types.js";
 vi.mock("../auth/workos.js");
 vi.mock("../configLoader.js", () => ({
   loadConfiguration: vi.fn(),

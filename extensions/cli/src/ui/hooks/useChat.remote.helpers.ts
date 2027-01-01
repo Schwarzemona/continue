@@ -5,7 +5,7 @@ import { bearerAuthHeaders } from "../../commands/serve.auth.js";
 import { services } from "../../services/index.js";
 import { logger } from "../../util/logger.js";
 
-import { RemoteServerState } from "./useChat.types.js";
+import type { RemoteServerState } from "./useChat.types.js";
 
 function historiesEqual(a: ChatHistoryItem[], b: ChatHistoryItem[]): boolean {
   if (a.length !== b.length) return false;

@@ -7,7 +7,7 @@ import YAML from "yaml";
 import { env } from "../env.js";
 import { logger } from "../util/logger.js";
 
-import { PermissionPolicy, ToolPermissionPolicy } from "./types.js";
+import type { PermissionPolicy, ToolPermissionPolicy } from "./types.js";
 
 export const PERMISSIONS_YAML_PATH = path.resolve(
   path.join(env.continueHome, "permissions.yaml"),

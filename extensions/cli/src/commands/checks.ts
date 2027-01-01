@@ -81,7 +81,7 @@ async function detectPrUrl(): Promise<string | null> {
       return null;
     }
 
-    const prs = (await response.json()) as Array<{ html_url: string }>;
+    const prs = (await response.json()) as { html_url: string }[];
     if (prs.length > 0 && prs[0]) {
       return prs[0].html_url;
     }

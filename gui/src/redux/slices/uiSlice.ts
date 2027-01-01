@@ -13,21 +13,11 @@ export type RulePolicy = "on" | "off";
 
 export type ToolGroupPolicy = "include" | "exclude";
 
-export interface ToolPolicies {
-  [toolName: string]: ToolPolicy;
-}
-export interface RulePolicies {
-  [ruleName: string]: RulePolicy;
-}
-export interface ToolGroupPolicies {
-  [toolGroupName: string]: ToolGroupPolicy;
-}
-export interface ReasoningSettings {
-  [modelTitle: string]: boolean;
-}
-export interface ReasoningEffortSettings {
-  [modelTitle: string]: ReasoningEffort;
-}
+export type ToolPolicies = Record<string, ToolPolicy>;
+export type RulePolicies = Record<string, RulePolicy>;
+export type ToolGroupPolicies = Record<string, ToolGroupPolicy>;
+export type ReasoningSettings = Record<string, boolean>;
+export type ReasoningEffortSettings = Record<string, ReasoningEffort>;
 
 interface UIState {
   showDialog: boolean;

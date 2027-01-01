@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
-import { RuleFrontmatter } from "./markdownToRule.js";
+import type { RuleFrontmatter } from "./markdownToRule.js";
 
 export const RULE_FILE_EXTENSION = "md";
 

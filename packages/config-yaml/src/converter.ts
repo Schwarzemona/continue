@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ConfigJson } from "@continuedev/config-types";
-import { ConfigYaml } from "./schemas/index.js";
-import { ModelRole } from "./schemas/models.js";
+import type { ConfigJson } from "@continuedev/config-types";
+import type { ConfigYaml } from "./schemas/index.js";
+import type { ModelRole } from "./schemas/models.js";
 
 type ModelYaml = NonNullable<ConfigYaml["models"]>[number];
 type ContextYaml = NonNullable<ConfigYaml["context"]>[number];

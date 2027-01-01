@@ -3,7 +3,7 @@ import { Box, Text } from "ink";
 import React, { useEffect, useState } from "react";
 
 import { services } from "../../services/index.js";
-import { ResourceUsage } from "../../services/ResourceMonitoringService.js";
+import type { ResourceUsage } from "../../services/ResourceMonitoringService.js";
 
 interface ResourceDebugBarProps {
   visible: boolean;

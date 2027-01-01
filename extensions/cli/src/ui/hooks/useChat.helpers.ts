@@ -1,7 +1,11 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as path from "node:path";
 
-import type { ChatHistoryItem } from "core/index.js";
+import type {
+  ChatHistoryItem,
+  MessageContent,
+  MessagePart,
+} from "core/index.js";
 import { getLastNPathParts } from "core/util/uri.js";
 import { bearerAuthHeaders } from "src/commands/serve.auth.js";
 import { logger } from "src/util/logger.js";
@@ -16,7 +20,7 @@ import {
 import { loadSession, startNewSession } from "../../session.js";
 
 import { processImagePlaceholder } from "./useChat.imageProcessing.js";
-import { SlashCommandResult } from "./useChat.types.js";
+import type { SlashCommandResult } from "./useChat.types.js";
 
 /**
  * Initialize chat history
@@ -174,9 +178,9 @@ export function processSlashCommandResult({
  */
 export async function formatMessageWithFiles(
   message: string,
-  attachedFiles: Array<{ path: string; content: string }>,
+  attachedFiles: { path: string; content: string }[],
   imageMap?: Map<string, Buffer>,
-): Promise<import("core/index.js").ChatHistoryItem> {
+): Promise<ChatHistoryItem> {
   // Convert attached files to context items
   const contextItems = attachedFiles.map((file) => ({
     id: {
@@ -193,10 +197,10 @@ export async function formatMessageWithFiles(
   }));
 
   // Process message content for images
-  let messageContent: import("core/index.js").MessageContent = message;
+  let messageContent: MessageContent = message;
 
   if (imageMap && imageMap.size > 0) {
-    const messageParts: import("core/index.js").MessagePart[] = [];
+    const messageParts: MessagePart[] = [];
     let textContent = message;
 
     // Replace image placeholders with image parts

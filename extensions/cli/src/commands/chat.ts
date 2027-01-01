@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import { ModelConfig } from "@continuedev/config-yaml";
-import { BaseLlmApi } from "@continuedev/openai-adapters";
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import chalk from "chalk";
-import { ChatHistoryItem, Session } from "core";
+import type { ChatHistoryItem, Session } from "core";
 import { fireUserPromptSubmit } from "core/hooks/index.js";
 import { ChatDescriber } from "core/util/chatDescriber.js";
 
@@ -14,11 +14,11 @@ import { configureLogger } from "../logger.js";
 import * as logging from "../logging.js";
 import { initializeServices, services } from "../services/index.js";
 import { serviceContainer } from "../services/ServiceContainer.js";
-import {
+import type {
   AgentFileServiceState,
   ModelServiceState,
-  SERVICE_NAMES,
 } from "../services/types.js";
+import { SERVICE_NAMES } from "../services/types.js";
 import {
   loadSession,
   updateSessionHistory,
@@ -32,7 +32,7 @@ import { logger } from "../util/logger.js";
 import { question } from "../util/prompt.js";
 import { prependPrompt } from "../util/promptProcessor.js";
 
-import { ExtendedCommandOptions } from "./BaseCommandOptions.js";
+import type { ExtendedCommandOptions } from "./BaseCommandOptions.js";
 
 /**
  * Processes and validates JSON output for headless mode

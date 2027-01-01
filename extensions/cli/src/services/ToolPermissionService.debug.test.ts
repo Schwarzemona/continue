@@ -1,6 +1,7 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { PermissionMode } from "../permissions/types.js";
+import type { PermissionMode } from "../permissions/types.js";
 
 import { ToolPermissionService } from "./ToolPermissionService.js";
 

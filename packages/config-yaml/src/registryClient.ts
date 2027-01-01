@@ -1,8 +1,8 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { Registry } from "./interfaces/index.js";
-import { PackageIdentifier } from "./interfaces/slugs.js";
+import type { Registry } from "./interfaces/index.js";
+import type { PackageIdentifier } from "./interfaces/slugs.js";
 
 interface RegistryClientOptions {
   rootPath?: string;

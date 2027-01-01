@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // File name: createMarkdownRule.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
-import { PackageIdentifier } from "../browser.js";
+import type { PackageIdentifier } from "../browser.js";
 import {
   createMarkdownWithFrontmatter,
   createRuleMarkdown,

@@ -7,7 +7,8 @@ import { t } from "../i18n.js";
 import { getErrorString } from "../util/error.js";
 import { logger } from "../util/logger.js";
 
-import { BaseService, ServiceWithDependencies } from "./BaseService.js";
+import type { ServiceWithDependencies } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
 import {
   constructHttpTransport,
   constructSseTransport,
@@ -15,12 +16,12 @@ import {
 } from "./mcpTransports.js";
 import { isAuthError } from "./mcpUtils.js";
 import { serviceContainer } from "./ServiceContainer.js";
-import {
+import type {
   MCPConnectionInfo,
   MCPServerConfig,
   MCPServiceState,
-  SERVICE_NAMES,
 } from "./types.js";
+import { SERVICE_NAMES } from "./types.js";
 
 interface ServerConnection extends MCPConnectionInfo {
   client: Client | null;
@@ -37,11 +38,11 @@ export class MCPService
   extends BaseService<MCPServiceState>
   implements ServiceWithDependencies
 {
-  private readonly connections: Map<string, ServerConnection> = new Map();
+  private readonly connections = new Map<string, ServerConnection>();
   private assistant: AssistantConfig | null = null;
   private isShuttingDown = false;
   private isHeadless: boolean | undefined;
-  private readonly apiKeyCache: Map<string, string> = new Map();
+  private readonly apiKeyCache = new Map<string, string>();
 
   getDependencies(): string[] {
     return [SERVICE_NAMES.CONFIG, SERVICE_NAMES.AUTH];

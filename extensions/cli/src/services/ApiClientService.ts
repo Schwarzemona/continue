@@ -1,9 +1,11 @@
-import { AuthConfig } from "../auth/workos.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { AuthConfig } from "../auth/workos.js";
 import { getApiClient } from "../config.js";
 import { logger } from "../util/logger.js";
 
-import { BaseService, ServiceWithDependencies } from "./BaseService.js";
-import { ApiClientServiceState } from "./types.js";
+import type { ServiceWithDependencies } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
+import type { ApiClientServiceState } from "./types.js";
 
 /**
  * Service for managing API client state

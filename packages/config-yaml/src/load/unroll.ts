@@ -1,34 +1,40 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
 import { ZodError } from "zod";
-import { mergeConfigYamlRequestOptions, RequestOptions } from "../browser.js";
-import { PlatformClient, Registry } from "../interfaces/index.js";
+import type { RequestOptions } from "../browser.js";
+import { mergeConfigYamlRequestOptions } from "../browser.js";
+import type { PlatformClient, Registry } from "../interfaces/index.js";
 import { encodeSecretLocation } from "../interfaces/SecretResult.js";
+import type {
+  FQSN,
+  PackageIdentifier,
+  PackageSlug,
+} from "../interfaces/slugs.js";
 import {
   decodeFQSN,
   decodePackageIdentifier,
   encodeFQSN,
   encodePackageIdentifier,
   encodePackageSlug,
-  FQSN,
-  PackageIdentifier,
-  PackageSlug,
   packageSlugsEqual,
 } from "../interfaces/slugs.js";
 import { markdownToRule } from "../markdown/index.js";
-import {
+import type {
   AssistantUnrolled,
-  assistantUnrolledSchema,
   Block,
-  blockSchema,
   ConfigYaml,
-  configYamlSchema,
   Rule,
 } from "../schemas/index.js";
-import { ConfigResult, ConfigValidationError } from "../validation.js";
+import {
+  assistantUnrolledSchema,
+  blockSchema,
+  configYamlSchema,
+} from "../schemas/index.js";
+import type { ConfigResult, ConfigValidationError } from "../validation.js";
 import { BlockDuplicationDetector } from "./blockDuplicationDetector.js";
 import { packageIdentifierToShorthandSlug } from "./clientRender.js";
-import { BlockType, getBlockType } from "./getBlockType.js";
+import type { BlockType } from "./getBlockType.js";
+import { getBlockType } from "./getBlockType.js";
 
 export function parseConfigYaml(configYaml: string): ConfigYaml {
   try {
@@ -108,7 +114,7 @@ export function getTemplateVariables(templatedYaml: string): string[] {
 
 export function fillTemplateVariables(
   templatedYaml: string,
-  data: { [key: string]: string },
+  data: Record<string, string>,
 ): string {
   // Defensive guard against undefined/null/non-string values
   if (!templatedYaml || typeof templatedYaml !== "string") {

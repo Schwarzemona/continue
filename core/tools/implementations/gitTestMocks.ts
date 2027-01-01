@@ -27,7 +27,7 @@ type GitScript = (command: string) => [string, string];
 export function makeGitExtras(
   script: GitScript = () => ["", ""],
   options: {
-    responses?: { [matcher: string]: [string, string] };
+    responses?: Record<string, [string, string]>;
     workspaceDirs?: string[];
   } = {},
 ): { extras: ToolExtras; calls: GitCall[]; writes: GitWrite[] } {

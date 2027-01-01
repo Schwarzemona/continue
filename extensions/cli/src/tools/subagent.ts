@@ -4,7 +4,8 @@ import { getSpawnSubagentTool } from "core/tools/definitions/spawnSubagent.js";
 import { getCliIde } from "../coreBridge/cliIde.js";
 import { t } from "../i18n.js";
 import { serviceContainer } from "../services/ServiceContainer.js";
-import { ModelServiceState, SERVICE_NAMES } from "../services/types.js";
+import type { ModelServiceState } from "../services/types.js";
+import { SERVICE_NAMES } from "../services/types.js";
 import { executeSubAgent } from "../subagent/executor.js";
 import {
   getSubagent,
@@ -13,7 +14,7 @@ import {
 import { SUBAGENT_TOOL_META } from "../subagent/index.js";
 import { logger } from "../util/logger.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 export const subagentTool = async (): Promise<Tool> => {
   const modelServiceState = await serviceContainer.get<ModelServiceState>(

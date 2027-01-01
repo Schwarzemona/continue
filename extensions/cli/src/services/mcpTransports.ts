@@ -4,13 +4,13 @@ import { Agent as HttpsAgent } from "https";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import {
+import type {
   HttpMcpServer,
   SseMcpServer,
   StdioMcpServer,
 } from "node_modules/@continuedev/config-yaml/dist/schemas/mcp/index.js";
 
-import { MCPConnectionInfo } from "./types.js";
+import type { MCPConnectionInfo } from "./types.js";
 
 export function constructSseTransport(
   serverConfig: SseMcpServer,

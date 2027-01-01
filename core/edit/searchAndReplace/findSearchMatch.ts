@@ -303,7 +303,7 @@ function findFuzzyMatch(
 /**
  * Ordered list of matching strategies to try with their names
  */
-const matchingStrategies: Array<{ strategy: MatchStrategy; name: string }> = [
+const matchingStrategies: { strategy: MatchStrategy; name: string }[] = [
   { strategy: exactMatch, name: "exactMatch" },
   { strategy: trimmedMatch, name: "trimmedMatch" },
   { strategy: caseInsensitiveMatch, name: "caseInsensitiveMatch" },

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { parse } from "shell-quote";
-import { ToolPolicy } from "./types.js";
+import type { ToolPolicy } from "./types.js";
 
 /**
  * Token types from shell-quote

@@ -34,7 +34,7 @@ export interface Issue {
   key: string;
   summary: string;
   description?: string;
-  comments: Array<Comment>;
+  comments: Comment[];
 }
 
 export class JiraClient {
@@ -116,7 +116,7 @@ export class JiraClient {
 
   async listIssues(
     customFetch: (url: string | URL, init?: RequestInit) => Promise<Response>,
-  ): Promise<Array<QueryResult>> {
+  ): Promise<QueryResult[]> {
     const response = await customFetch(
       new URL(
         this.baseUrl +

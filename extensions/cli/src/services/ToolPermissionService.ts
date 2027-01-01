@@ -6,7 +6,7 @@ import {
 
 import { ensurePermissionsYamlExists } from "../permissions/permissionsYamlLoader.js";
 import { resolvePermissionPrecedence } from "../permissions/precedenceResolver.js";
-import {
+import type {
   PermissionMode,
   ToolPermissionPolicy,
   ToolPermissions,
@@ -14,13 +14,11 @@ import {
 import { getBuiltInToolNames } from "../tools/allBuiltIns.js";
 import { logger } from "../util/logger.js";
 
-import { BaseService, ServiceWithDependencies } from "./BaseService.js";
+import type { ServiceWithDependencies } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
 import { serviceContainer } from "./ServiceContainer.js";
-import {
-  AgentFileServiceState,
-  MCPServiceState,
-  SERVICE_NAMES,
-} from "./types.js";
+import type { AgentFileServiceState, MCPServiceState } from "./types.js";
+import { SERVICE_NAMES } from "./types.js";
 
 export interface InitializeToolServiceOverrides {
   allow?: string[];

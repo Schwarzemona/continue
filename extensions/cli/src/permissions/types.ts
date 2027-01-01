@@ -1,4 +1,5 @@
-import { ToolCallPreview } from "../tools/types.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ToolCallPreview } from "../tools/types.js";
 
 export type PermissionPolicy = "allow" | "ask" | "exclude";
 

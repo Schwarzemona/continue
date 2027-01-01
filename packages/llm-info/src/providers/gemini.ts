@@ -1,4 +1,6 @@
-import { AllMediaTypes, ModelProvider } from "../types.js";
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ModelProvider } from "../types.js";
+import { AllMediaTypes } from "../types.js";
 
 // See https://ai.google.dev/gemini-api/docs/models
 export const Gemini: ModelProvider = {

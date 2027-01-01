@@ -5,7 +5,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { pathToFileURL } from "url";
-import { PackageIdentifier } from "./interfaces/slugs.js";
+import type { PackageIdentifier } from "./interfaces/slugs.js";
 import { RegistryClient } from "./registryClient.js";
 
 describe("RegistryClient", () => {

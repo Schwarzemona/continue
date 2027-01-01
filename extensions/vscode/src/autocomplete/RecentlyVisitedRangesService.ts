@@ -12,7 +12,7 @@ import * as vscode from "vscode";
 export class RecentlyVisitedRangesService {
   private readonly cache: LRUCache<
     string,
-    Array<AutocompleteCodeSnippet & { timestamp: number }>
+    (AutocompleteCodeSnippet & { timestamp: number })[]
   >;
   private readonly numSurroundingLines = 20;
   private readonly maxRecentFiles = 3;
@@ -22,7 +22,7 @@ export class RecentlyVisitedRangesService {
   constructor(private readonly ide: IDE) {
     this.cache = new LRUCache<
       string,
-      Array<AutocompleteCodeSnippet & { timestamp: number }>
+      (AutocompleteCodeSnippet & { timestamp: number })[]
     >({
       max: this.maxRecentFiles,
     });
@@ -85,8 +85,7 @@ export class RecentlyVisitedRangesService {
 
     const currentFilepath =
       vscode.window.activeTextEditor?.document.uri.toString();
-    let allSnippets: Array<AutocompleteCodeSnippet & { timestamp: number }> =
-      [];
+    let allSnippets: (AutocompleteCodeSnippet & { timestamp: number })[] = [];
 
     // Get most recent snippets from each file in cache
     for (const filepath of Array.from(this.cache.keys())) {

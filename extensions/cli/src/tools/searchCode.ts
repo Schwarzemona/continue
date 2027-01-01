@@ -12,7 +12,7 @@ import { grepSearchImpl } from "core/tools/implementations/grepSearch.js";
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import { runRipgrep } from "../coreBridge/ripgrep.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 export function checkIfRipgrepIsInstalled(): Promise<boolean> {
   return runRipgrep(process.cwd(), ["--version"], {})

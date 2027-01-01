@@ -29,7 +29,7 @@ class FileSystemIde implements IDE {
     return Promise.resolve({});
   }
 
-  async writeSecrets(_secrets: { [key: string]: string }): Promise<void> {
+  async writeSecrets(_secrets: Record<string, string>): Promise<void> {
     // no-op: ファイルシステム上の IDE にはシークレットの保存先がない
   }
 

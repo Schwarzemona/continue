@@ -34,7 +34,7 @@ import {
 } from "../util/truncateOutput.js";
 
 import { formatToolArgument } from "./formatters.js";
-import { Tool, ToolRunContext } from "./types.js";
+import type { Tool, ToolRunContext } from "./types.js";
 
 // Output truncation defaults
 const DEFAULT_READ_FILE_MAX_CHARS = 100000; // ~25k tokens

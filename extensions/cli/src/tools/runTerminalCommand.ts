@@ -15,7 +15,7 @@ import { runTerminalCommandImpl } from "core/tools/implementations/runTerminalCo
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import { t } from "../i18n.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 function formatPartialOutput(
   contextItems: { status?: string; content: string }[],

@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { services } from "./services/index.js";
+import type * as ServicesIndexModule from "./services/index.js";
 import * as sessionModule from "./session.js";
 import { handleSlashCommands } from "./slashCommands.js";
 import * as versionModule from "./version.js";
@@ -13,7 +14,7 @@ vi.mock("./version.js", () => ({
 vi.mock("./session.js");
 
 vi.mock("./services/index.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./services/index.js")>();
+  const actual = await importOriginal<typeof ServicesIndexModule>();
   return {
     ...actual,
     services: {

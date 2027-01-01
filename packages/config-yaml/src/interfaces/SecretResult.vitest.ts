@@ -6,7 +6,7 @@ import {
   decodeSecretLocation,
   encodeSecretLocation,
 } from "./SecretResult.js";
-import { PackageSlug } from "./slugs.js";
+import type { PackageSlug } from "./slugs.js";
 
 describe("SecretLocation encoding/decoding", () => {
   it("encodes/decodes organization secret location", () => {

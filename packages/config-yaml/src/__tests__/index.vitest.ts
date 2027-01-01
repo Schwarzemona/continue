@@ -2,16 +2,18 @@
 // File name: index.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import * as fs from "fs";
-import {
+import type {
   FQSN,
   PackageIdentifier,
-  packageIdentifierToShorthandSlug,
   PlatformClient,
   PlatformSecretStore,
   Registry,
-  resolveFQSN,
   SecretLocation,
   SecretResult,
+} from "../index.js";
+import {
+  packageIdentifierToShorthandSlug,
+  resolveFQSN,
   SecretType,
   unrollAssistant,
 } from "../index.js";

@@ -3,8 +3,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import type { AgentFile } from "@continuedev/config-yaml";
 import {
-  AgentFile,
   parseAgentFile,
   parseAgentFileRules,
   parseAgentFileTools,
@@ -19,14 +19,15 @@ import {
 import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";
 
-import { BaseService, ServiceWithDependencies } from "./BaseService.js";
+import type { ServiceWithDependencies } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
 import { serviceContainer } from "./ServiceContainer.js";
-import {
+import type {
   AgentFileServiceState,
   ApiClientServiceState,
   AuthServiceState,
-  SERVICE_NAMES,
 } from "./types.js";
+import { SERVICE_NAMES } from "./types.js";
 
 export const EMPTY_AGENT_FILE_STATE: AgentFileServiceState = {
   agentFile: null,

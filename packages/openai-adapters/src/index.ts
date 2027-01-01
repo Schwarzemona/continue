@@ -5,8 +5,8 @@ import { GeminiApi } from "./apis/Gemini.js";
 import { LlamaCppApi } from "./apis/LlamaCpp.js";
 import { MockApi } from "./apis/Mock.js";
 import { OpenAIApi } from "./apis/OpenAI.js";
-import { BaseLlmApi } from "./apis/base.js";
-import { LLMConfig } from "./types.js";
+import type { BaseLlmApi } from "./apis/base.js";
+import type { LLMConfig } from "./types.js";
 
 dotenv.config();
 

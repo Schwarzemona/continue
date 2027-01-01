@@ -25,7 +25,7 @@ import { resolveWritableLocalPath } from "../coreBridge/paths.js";
 import { t } from "../i18n.js";
 import { truncateOutputFromEnd } from "../util/truncateOutput.js";
 
-import { Tool, ToolCallPreview } from "./types.js";
+import type { Tool, ToolCallPreview } from "./types.js";
 
 export function generateDiff(
   oldContent: string,

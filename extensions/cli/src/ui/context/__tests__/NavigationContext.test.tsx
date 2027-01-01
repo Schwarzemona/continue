@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * @vitest-environment jsdom
  */
@@ -5,11 +6,8 @@ import { renderHook, act } from "@testing-library/react";
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 
-import {
-  NavigationProvider,
-  useNavigation,
-  NavigationScreen,
-} from "../NavigationContext.js";
+import type { NavigationScreen } from "../NavigationContext.js";
+import { NavigationProvider, useNavigation } from "../NavigationContext.js";
 
 describe("NavigationContext", () => {
   // Helper to create wrapper
@@ -160,7 +158,7 @@ describe("NavigationContext", () => {
 
       it("closes from any screen back to chat", () => {
         const { result } = renderHook(() => useNavigation(), { wrapper });
-        const screens: Array<"config" | "model" | "mcp"> = [
+        const screens: ("config" | "model" | "mcp")[] = [
           "config",
           "model",
           "mcp",

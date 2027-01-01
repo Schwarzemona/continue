@@ -9,7 +9,7 @@ import {
   truncateOutputFromEnd,
 } from "../util/truncateOutput.js";
 
-import { Tool } from "./types.js";
+import type { Tool } from "./types.js";
 
 // Output truncation defaults
 const DEFAULT_FETCH_MAX_CHARS = 20000;

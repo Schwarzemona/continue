@@ -2,13 +2,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import {
+import type {
   FQSN,
   PlatformClient,
   SecretResult,
-  SecretType,
 } from "@continuedev/config-yaml";
-import { DefaultApiInterface } from "@continuedev/sdk/dist/api";
+import { SecretType } from "@continuedev/config-yaml";
+import type { DefaultApiInterface } from "@continuedev/sdk/dist/api";
 import * as dotenv from "dotenv";
 
 import { env } from "./env.js";

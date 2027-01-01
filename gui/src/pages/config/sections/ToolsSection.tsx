@@ -136,9 +136,9 @@ function MCPServerPreview({
   allToolsOff,
   duplicateDetection,
 }: MCPServerStatusProps) {
-  const [expandedSections, setExpandedSections] = useState<{
-    [key: string]: boolean;
-  }>({});
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, boolean>
+  >({});
   const ideMessenger = use(IdeMessengerContext);
   const config = useAppSelector((store) => store.config.config);
   const editBlock = useEditBlock();

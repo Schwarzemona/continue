@@ -3,7 +3,7 @@
 import express from "express";
 import fs from "fs/promises";
 import http from "http";
-import net from "net";
+import type net from "net";
 import os from "os";
 import path from "path";
 import type { Duplex } from "stream";
