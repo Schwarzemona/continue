@@ -706,7 +706,7 @@
   "overrides": {
     "tar": "^8.2.3",
     "ws": "^8.23.0",
-    "minimatch": "^11.0.13",
+    "minimatch": "^11.0.33",
     "glob": "^15.0.5"
   },
   "allowScripts": {
