@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "node:fs";
 import { beforeEach, expect, test, vi } from "vitest";
 import { CertsCache, getCertificateContent } from "./certs.js";
@@ -161,7 +162,7 @@ test("CertsCache.getCa should return combined CA when caBundlePath is provided",
   expect(ca).toEqual([...fixedCa, customCertContent]);
 });
 
-test("CertsCache.clear should clear custom certs and reset initialized flag", () => {
+test("CertsCache.clear should clear custom certs and reset initialized flag", async () => {
   const certsCache = CertsCache.getInstance();
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
@@ -173,7 +174,7 @@ test("CertsCache.clear should clear custom certs and reset initialized flag", ()
   // @ts-ignore
   certsCache._fixedCa = ["test"];
 
-  certsCache.clear();
+  await certsCache.clear();
 
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore

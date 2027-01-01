@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { globalAgent } from "https";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -23,17 +24,17 @@ beforeEach(() => {
   globalAgent.options = { ...originalGlobalAgentOptions };
 });
 
-afterEach(() => {
+afterEach(async () => {
   process.env = originalEnv;
   globalAgent.options = originalGlobalAgentOptions;
 
-  CertsCache.getInstance().clear();
+  await CertsCache.getInstance().clear();
 
   // Clean up temporary directory
   try {
     fs.rmSync(tempDir, { recursive: true, force: true });
   } catch (error) {
-    console.error(`Failed to remove temp directory: ${error}`);
+    console.error(`Failed to remove temp directory: ${String(error)}`);
   }
 });
 
@@ -180,7 +181,7 @@ test("getAgentOptions reads NODE_EXTRA_CA_CERTS", async () => {
 
   expect(CertsCache.getInstance().fixedCa).not.toContain(extraCertContent);
 
-  CertsCache.getInstance().clear();
+  await CertsCache.getInstance().clear();
 
   process.env.NODE_EXTRA_CA_CERTS = certPath;
   expect(CertsCache.getInstance().fixedCa).toContain(extraCertContent);
