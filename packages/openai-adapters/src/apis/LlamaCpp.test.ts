@@ -28,7 +28,7 @@ function baseBody(
     model: "test-model",
     messages: [{ role: "user", content: "hello" }],
     ...overrides,
-  } as ChatCompletionCreateParams;
+  };
 }
 
 describe("LlamaCppApi", () => {
@@ -43,7 +43,7 @@ describe("LlamaCppApi", () => {
       const body = api.modifyChatBody(
         baseBody({
           reasoning_effort: "none",
-        } as ChatCompletionCreateParams),
+        }),
       ) as WithTemplateKwargs;
       expect(body.reasoning_effort).toBeUndefined();
       expect(body.chat_template_kwargs).toEqual({ enable_thinking: false });
@@ -53,7 +53,7 @@ describe("LlamaCppApi", () => {
       const body = api.modifyChatBody(
         baseBody({
           reasoning_effort: "low",
-        } as ChatCompletionCreateParams),
+        }),
       ) as WithTemplateKwargs;
       expect(body.reasoning_effort).toBe("low");
       expect(body.chat_template_kwargs).toEqual({

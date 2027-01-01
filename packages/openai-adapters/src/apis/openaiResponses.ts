@@ -2,7 +2,6 @@
 import type { CompletionUsage } from "openai/resources/index.js";
 import {
   ChatCompletion,
-  ChatCompletionAssistantMessageParam,
   ChatCompletionChunk,
   ChatCompletionContentPart,
   ChatCompletionContentPartImage,
@@ -16,7 +15,6 @@ import {
 import {
   Response,
   ResponseCreateParams,
-  ResponseFunctionCallArgumentsDoneEvent,
   ResponseIncompleteEvent,
   ResponseInput,
   ResponseInputContent,
@@ -24,10 +22,8 @@ import {
   ResponseInputImage,
   ResponseInputText,
   ResponseOutputItem,
-  ResponseOutputMessage,
   ResponseOutputRefusal,
   ResponseOutputText,
-  ResponseReasoningSummaryTextDeltaEvent,
   ResponseStreamEvent,
   ResponseUsage,
 } from "openai/resources/responses/responses.js";
@@ -47,8 +43,11 @@ function convertImagePart(
     image_url: image.image_url.url,
     detail: image.image_url.detail ?? "auto",
   };
-  if ((image.image_url as any).file_id) {
-    (converted as any).file_id = (image.image_url as any).file_id;
+  const imageUrl = image.image_url as typeof image.image_url & {
+    file_id?: string;
+  };
+  if (imageUrl.file_id) {
+    converted.file_id = imageUrl.file_id;
   }
   return converted;
 }
@@ -61,7 +60,9 @@ function convertFilePart(
     file_id: part.file.file_id ?? undefined,
     file_data: part.file.file_data ?? undefined,
     filename: part.file.filename ?? undefined,
-    file_url: (part.file as any).file_url ?? undefined,
+    file_url:
+      (part.file as typeof part.file & { file_url?: string }).file_url ??
+      undefined,
   };
 }
 
@@ -164,7 +165,7 @@ function collectAssistantContentParts(
 
       const partType = part.type;
       if (partType === "text") {
-        const textPart = part as ChatCompletionContentPartText;
+        const textPart = part;
         if (
           typeof textPart.text === "string" &&
           textPart.text.trim().length > 0
@@ -172,12 +173,12 @@ function collectAssistantContentParts(
           parts.push(createOutputTextPart(textPart.text));
         }
       } else if (partType === "output_text") {
-        const textValue = (part as { type: "output_text"; text: string }).text;
+        const textValue = part.text;
         if (typeof textValue === "string" && textValue.trim().length > 0) {
           parts.push(createOutputTextPart(textValue));
         }
       } else if (partType === "refusal") {
-        const refusalPart = part as ChatCompletionContentPartRefusal;
+        const refusalPart = part;
         const refusalText = refusalPart.refusal;
         if (typeof refusalText === "string" && refusalText.trim().length > 0) {
           parts.push(createRefusalPart(refusalText));
@@ -229,7 +230,9 @@ function convertTools(
             tool.function.strict !== undefined ? tool.function.strict : null,
         };
       }
-      return tool as any;
+      return tool as unknown as NonNullable<
+        ResponseCreateParams["tools"]
+      >[number];
     });
   }
 
@@ -250,7 +253,7 @@ function resolveToolChoice(
   params: ChatCompletionCreateParams,
 ): ResponseCreateParams["tool_choice"] | undefined {
   if (params.tool_choice) {
-    return params.tool_choice as any;
+    return params.tool_choice as ResponseCreateParams["tool_choice"];
   }
   if (params.function_call) {
     if (typeof params.function_call === "string") {
@@ -317,13 +320,13 @@ export function toResponsesInput(
     }
 
     if (message.role === "assistant") {
-      const assistantMessage = message as ChatCompletionAssistantMessageParam;
+      const assistantMessage = message;
       const assistantContentParts = collectAssistantContentParts(
         assistantMessage.content,
         assistantMessage.refusal ?? null,
       );
       if (assistantContentParts.length > 0) {
-        const providedId = (message as any).id;
+        const providedId = (message as typeof message & { id?: unknown }).id;
         const assistantId =
           typeof providedId === "string" && providedId.startsWith("msg_")
             ? providedId
@@ -334,13 +337,19 @@ export function toResponsesInput(
           content: assistantContentParts,
           id: assistantId,
           status: "completed",
-        } as ResponseOutputMessage as any);
+        });
       }
       if (assistantMessage.tool_calls?.length) {
         assistantMessage.tool_calls.forEach((toolCall, index) => {
           if (toolCall.type === "function") {
             const callId = toolCall.id ?? `tool_call_${index}`;
-            const functionCall: any = {
+            const functionCall: {
+              type: "function_call";
+              call_id: string;
+              name: string;
+              arguments: string;
+              id?: string;
+            } = {
               type: "function_call",
               call_id: callId,
               name: toolCall.function.name ?? "",
@@ -371,10 +380,9 @@ export function toResponsesParams(
   const responsesParams: ResponseCreateParams = {
     model: params.model,
     input,
-    stream:
-      (params as ChatCompletionCreateParamsStreaming).stream === true
-        ? true
-        : false,
+    stream: (params as ChatCompletionCreateParamsStreaming).stream
+      ? true
+      : false,
     tool_choice: resolveToolChoice(params),
     tools: convertTools(params.tools, params.functions),
   };
@@ -475,6 +483,10 @@ export function createResponsesStreamState(context: {
   };
 }
 
+type ReasoningDelta = Partial<ChatCompletionChunk["choices"][0]["delta"]> & {
+  reasoning: { content: { type: string; text: string }[] };
+};
+
 function buildChunk(
   state: ResponsesStreamState,
   delta: Partial<ChatCompletionChunk["choices"][0]["delta"]> = {},
@@ -495,7 +507,7 @@ function buildChunk(
       ? [
           {
             index: 0,
-            delta: delta as ChatCompletionChunk.Choice["delta"],
+            delta: delta,
             finish_reason: finishReason,
             logprobs: null,
           },
@@ -525,17 +537,16 @@ function mapIncompleteReason(
 
 function upsertToolCallState(
   state: ResponsesStreamState,
-  item: ResponseOutputItem,
+  item: Extract<ResponseOutputItem, { type: "function_call" }>,
   outputIndex: number,
 ): ToolCallState {
-  const callId =
-    (item as any).call_id ?? item.id ?? `tool_call_${state.toolCalls.size}`;
+  const callId = item.call_id ?? item.id ?? `tool_call_${state.toolCalls.size}`;
   const toolState: ToolCallState = {
     id: item.id ?? callId,
     callId,
     index: outputIndex,
-    name: (item as any).name ?? undefined,
-    arguments: (item as any).arguments ?? "",
+    name: item.name ?? undefined,
+    arguments: item.arguments ?? "",
   };
   state.toolCalls.set(item.id ?? callId, toolState);
   state.indexToToolCallId.set(outputIndex, callId);
@@ -597,10 +608,10 @@ export function fromResponsesChunk(
             },
           ],
         },
-      } as any);
+      } as ReasoningDelta);
     }
     case "response.reasoning_summary_text.delta": {
-      const summaryEvent = event as ResponseReasoningSummaryTextDeltaEvent;
+      const summaryEvent = event;
       return buildChunk(state, {
         reasoning: {
           content: [
@@ -610,7 +621,7 @@ export function fromResponsesChunk(
             },
           ],
         },
-      } as any);
+      } as ReasoningDelta);
     }
     case "response.refusal.delta": {
       const messageState = state.messages.get(event.item_id);
@@ -644,7 +655,7 @@ export function fromResponsesChunk(
       });
     }
     case "response.function_call_arguments.done": {
-      const doneEvent = event as ResponseFunctionCallArgumentsDoneEvent;
+      const doneEvent = event;
       const callState = getToolCallState(
         state,
         doneEvent.item_id,
@@ -677,9 +688,9 @@ export function fromResponsesChunk(
       return undefined;
     }
     case "response.incomplete": {
-      const reason = mapIncompleteReason(event as ResponseIncompleteEvent);
+      const reason = mapIncompleteReason(event);
       state.context.pendingFinish = reason;
-      const usage = mapUsage((event as ResponseIncompleteEvent).response.usage);
+      const usage = mapUsage(event.response.usage);
       if (usage) {
         return buildChunk(state, {}, null, usage, {
           includeChoices: false,

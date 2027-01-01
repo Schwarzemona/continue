@@ -277,15 +277,15 @@ describe("GeminiApi", () => {
       const result = api._convertBody(toolBody, true, true);
 
       expect(result.tools).toHaveLength(1);
-      expect(result.tools[0].functionDeclarations).toHaveLength(1);
-      expect(result.tools[0].functionDeclarations[0].name).toBe("calculator");
+      expect(result.tools![0].functionDeclarations).toHaveLength(1);
+      expect(result.tools![0].functionDeclarations![0].name).toBe("calculator");
     });
 
     it("includes functionDeclarations when isV1API is false", () => {
       const result = api._convertBody(toolBody, false, true);
 
       expect(result.tools).toHaveLength(1);
-      expect(result.tools[0].functionDeclarations[0].name).toBe("calculator");
+      expect(result.tools![0].functionDeclarations![0].name).toBe("calculator");
     });
   });
 

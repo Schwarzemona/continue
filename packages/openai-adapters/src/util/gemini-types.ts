@@ -13,6 +13,12 @@ export interface GeminiGenerationConfig {
   topK?: number;
   presencePenalty?: number;
   frequencyPenalty?: number;
+  thinkingConfig?: {
+    includeThoughts?: boolean;
+    thinkingBudget?: number;
+    // 強度値はフォーク側の広い一覧をそのまま透過する。
+    thinkingLevel?: string;
+  };
   responseLogprobs?: boolean;
   logprobs?: number;
   // responseSchema?: object; // https://ai.google.dev/api/caching#Schema
@@ -66,9 +72,27 @@ const jsonSchemaTypeToGeminiType = (
   }
 };
 
-function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
-  const jsonSchemaType = jsonSchema["type"];
-  if (!jsonSchemaType || typeof jsonSchema.type !== "string") {
+interface JsonSchemaLike {
+  type?: unknown;
+  title?: string;
+  description?: string;
+  nullable?: boolean;
+  enum?: unknown[];
+  maxItems?: number;
+  minItems?: number;
+  items?: JsonSchemaLike;
+  minimum?: unknown;
+  maximum?: unknown;
+  properties?: Record<string, JsonSchemaLike>;
+  required?: string[];
+  anyOf?: JsonSchemaLike[];
+}
+
+function convertJsonSchemaToGeminiSchema(
+  jsonSchema: JsonSchemaLike,
+): GeminiObjectSchema {
+  const jsonSchemaType = jsonSchema.type;
+  if (!jsonSchemaType || typeof jsonSchemaType !== "string") {
     throw new Error(
       `関数宣言の type プロパティが無効です\n${JSON.stringify(jsonSchema, null, 2)}`,
     );
@@ -261,7 +285,7 @@ export interface GeminiTool {
       dynamicThreshold?: number;
     };
   };
-  codeExecution?: {};
+  codeExecution?: Record<string, never>;
 }
 
 export interface GeminiToolConfig {

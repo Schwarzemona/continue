@@ -3,10 +3,6 @@ import {
   ContentBlockParam,
   MessageCreateParams,
   MessageParam,
-  RawContentBlockDeltaEvent,
-  RawContentBlockStartEvent,
-  RawMessageDeltaEvent,
-  RawMessageStartEvent,
   RawMessageStreamEvent,
   Tool,
   ToolUseBlockParam,
@@ -53,6 +49,12 @@ import {
   FimCreateParamsStreaming,
   RerankCreateParams,
 } from "./base.js";
+
+// OpenAI 型にない cache_read/write_tokens を併せて返すための拡張。
+type PromptTokensDetailsWithCache = CompletionUsage["prompt_tokens_details"] & {
+  cache_read_tokens: number;
+  cache_write_tokens: number;
+};
 
 // 思考テキストと signature は OpenAI 形式ブリッジでは本文(delta.content)外の
 // 専用チャネルで送出する(Gemini の GeminiReasoningDelta と同様の拡張型)
@@ -129,9 +131,8 @@ export class AnthropicApi implements BaseLlmApi {
         oaiBody.tool_choice?.type === "allowed_tools"
       ) {
         const allowedToolNames = new Set(
-          oaiBody.tool_choice?.allowed_tools.tools.map(
-            (tool) => tool["name"],
-          ) ?? [],
+          oaiBody.tool_choice?.allowed_tools.tools.map((tool) => tool.name) ??
+            [],
         );
         const allowedTools = functionTools.filter((t) =>
           allowedToolNames.has(t.function.name),
@@ -173,12 +174,12 @@ export class AnthropicApi implements BaseLlmApi {
       tools,
       tool_choice: openAiToolChoiceToAnthropicToolChoice(oaiBody.tool_choice),
       thinking: thinkingEnabled
-        ? ({
+        ? {
             type: "adaptive",
             display: "summarized",
-          } as MessageCreateParams["thinking"])
+          }
         : reasoningEffort === "none"
-          ? ({ type: "disabled" } as MessageCreateParams["thinking"])
+          ? { type: "disabled" }
           : undefined,
       output_config: thinkingEnabled
         ? ({ effort: reasoningEffort } as MessageCreateParams["output_config"])
@@ -381,16 +382,15 @@ export class AnthropicApi implements BaseLlmApi {
     // 思考は reasoning_content/reasoning_signature として分離する。
     // signature はブロック単位のため、thinking が複数ある場合は signature を付けない
     // (signature 無し thinking は再送時に strip され、不正な再送を防げる)
-    const contentBlocks = Array.isArray(completion.content)
-      ? completion.content
-      : [];
-    const textBlock = contentBlocks.find((b: any) => b?.type === "text");
-    const thinkingBlocks = contentBlocks.filter(
-      (b: any) => b?.type === "thinking",
-    );
-    const reasoningText = thinkingBlocks
-      .map((b: any) => b.thinking ?? "")
-      .join("");
+    const contentBlocks: {
+      type?: string;
+      text?: string;
+      thinking?: string;
+      signature?: string;
+    }[] = Array.isArray(completion.content) ? completion.content : [];
+    const textBlock = contentBlocks.find((b) => b?.type === "text");
+    const thinkingBlocks = contentBlocks.filter((b) => b?.type === "thinking");
+    const reasoningText = thinkingBlocks.map((b) => b.thinking ?? "").join("");
     const singleSignature =
       thinkingBlocks.length === 1 ? thinkingBlocks[0].signature : undefined;
 
@@ -407,7 +407,7 @@ export class AnthropicApi implements BaseLlmApi {
           cached_tokens: usage?.cache_read_input_tokens ?? 0,
           cache_read_tokens: usage?.cache_read_input_tokens ?? 0,
           cache_write_tokens: usage?.cache_creation_input_tokens ?? 0,
-        } as any,
+        } as PromptTokensDetailsWithCache,
       },
       choices: [
         {
@@ -419,7 +419,7 @@ export class AnthropicApi implements BaseLlmApi {
             refusal: null,
             ...(reasoningText && { reasoning_content: reasoningText }),
             ...(singleSignature && { reasoning_signature: singleSignature }),
-          } as OpenAI.Chat.Completions.ChatCompletionMessage,
+          },
           index: 0,
         },
       ],
@@ -427,7 +427,7 @@ export class AnthropicApi implements BaseLlmApi {
   }
 
   // This is split off so e.g. VertexAI can use it
-  async *handleStreamResponse(response: any, model: string) {
+  async *handleStreamResponse(response: Response, model: string) {
     let lastToolUseId: string | undefined;
     let lastToolUseName: string | undefined;
 
@@ -440,15 +440,16 @@ export class AnthropicApi implements BaseLlmApi {
       // https://docs.anthropic.com/en/api/messages-streaming#event-types
       const rawEvent = event as RawMessageStreamEvent;
       switch (rawEvent.type) {
-        case "content_block_start":
-          const blockStartEvent = rawEvent as RawContentBlockStartEvent;
+        case "content_block_start": {
+          const blockStartEvent = rawEvent;
           if (blockStartEvent.content_block.type === "tool_use") {
             lastToolUseId = blockStartEvent.content_block.id;
             lastToolUseName = blockStartEvent.content_block.name;
           }
           break;
-        case "message_start":
-          const startEvent = rawEvent as RawMessageStartEvent;
+        }
+        case "message_start": {
+          const startEvent = rawEvent;
           usage.prompt_tokens = startEvent.message.usage?.input_tokens ?? 0;
           usage.prompt_tokens_details = {
             cache_write_tokens:
@@ -457,15 +458,17 @@ export class AnthropicApi implements BaseLlmApi {
               startEvent.message.usage?.cache_read_input_tokens ?? 0,
             cached_tokens:
               startEvent.message.usage?.cache_read_input_tokens ?? 0,
-          } as any;
+          } as CompletionUsage["prompt_tokens_details"];
           break;
-        case "message_delta":
-          const deltaEvent = rawEvent as RawMessageDeltaEvent;
+        }
+        case "message_delta": {
+          const deltaEvent = rawEvent;
           usage.completion_tokens = deltaEvent.usage?.output_tokens ?? 0;
           break;
-        case "content_block_delta":
+        }
+        case "content_block_delta": {
           // https://docs.anthropic.com/en/api/messages-streaming#delta-types
-          const blockDeltaEvent = rawEvent as RawContentBlockDeltaEvent;
+          const blockDeltaEvent = rawEvent;
           switch (blockDeltaEvent.delta.type) {
             case "text_delta":
               yield chatChunk({
@@ -514,6 +517,7 @@ export class AnthropicApi implements BaseLlmApi {
               break;
           }
           break;
+        }
         case "content_block_stop":
           lastToolUseId = undefined;
           lastToolUseName = undefined;
@@ -553,33 +557,37 @@ export class AnthropicApi implements BaseLlmApi {
     return getAnthropicHeaders(this.config.apiKey, enableCaching, this.apiBase);
   }
 
-  async completionNonStream(
-    body: CompletionCreateParamsNonStreaming,
-    signal: AbortSignal,
+  completionNonStream(
+    _body: CompletionCreateParamsNonStreaming,
+    _signal: AbortSignal,
   ): Promise<Completion> {
-    throw new Error("メソッドが実装されていません。");
+    return Promise.reject(new Error("メソッドが実装されていません。"));
   }
+  // 未実装スタブ。AsyncGenerator 契約のため yield なしで throw する。
+  // eslint-disable-next-line require-yield, @typescript-eslint/require-await
   async *completionStream(
-    body: CompletionCreateParamsStreaming,
-    signal: AbortSignal,
+    _body: CompletionCreateParamsStreaming,
+    _signal: AbortSignal,
   ): AsyncGenerator<Completion> {
     throw new Error("メソッドが実装されていません。");
   }
+  // 未実装スタブ。AsyncGenerator 契約のため yield なしで throw する。
+  // eslint-disable-next-line require-yield, @typescript-eslint/require-await
   async *fimStream(
-    body: FimCreateParamsStreaming,
-    signal: AbortSignal,
+    _body: FimCreateParamsStreaming,
+    _signal: AbortSignal,
   ): AsyncGenerator<ChatCompletionChunk> {
     throw new Error("メソッドが実装されていません。");
   }
 
-  async embed(
-    body: OpenAI.Embeddings.EmbeddingCreateParams,
+  embed(
+    _body: OpenAI.Embeddings.EmbeddingCreateParams,
   ): Promise<OpenAI.Embeddings.CreateEmbeddingResponse> {
-    throw new Error("メソッドが実装されていません。");
+    return Promise.reject(new Error("メソッドが実装されていません。"));
   }
 
-  async rerank(body: RerankCreateParams): Promise<CreateRerankResponse> {
-    throw new Error("メソッドが実装されていません。");
+  rerank(_body: RerankCreateParams): Promise<CreateRerankResponse> {
+    return Promise.reject(new Error("メソッドが実装されていません。"));
   }
 
   list(): Promise<OpenAI.Models.Model[]> {

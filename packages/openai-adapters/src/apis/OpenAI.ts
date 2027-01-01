@@ -14,6 +14,7 @@ import {
 } from "openai/resources/index";
 import type {
   Response,
+  ResponseCreateParamsStreaming,
   ResponseStreamEvent,
 } from "openai/resources/responses/responses.js";
 import { z } from "zod";
@@ -59,7 +60,7 @@ export class OpenAIApi implements BaseLlmApi {
   modifyChatBody<T extends ChatCompletionCreateParams>(body: T): T {
     // Add stream_options to include usage in streaming responses
     if (body.stream) {
-      (body as any).stream_options = { include_usage: true };
+      body.stream_options = { include_usage: true };
     }
 
     // DeepSeek reasoner models use max_completion_tokens instead of max_tokens
@@ -83,7 +84,7 @@ export class OpenAIApi implements BaseLlmApi {
         // b) use "developer" message role rather than "system"
         body.messages = body.messages.map((message) => {
           if (message.role === "system") {
-            return { ...message, role: "developer" } as any;
+            return { ...message, role: "developer" as const };
           }
           return message;
         });
@@ -152,7 +153,7 @@ export class OpenAIApi implements BaseLlmApi {
   async *chatCompletionStream(
     body: ChatCompletionCreateParamsStreaming,
     signal: AbortSignal,
-  ): AsyncGenerator<ChatCompletionChunk, any, unknown> {
+  ): AsyncGenerator<ChatCompletionChunk, void, unknown> {
     if (this.shouldUseResponsesEndpoint()) {
       for await (const chunk of this.responsesStream(body, signal)) {
         yield chunk;
@@ -193,7 +194,7 @@ export class OpenAIApi implements BaseLlmApi {
   async *completionStream(
     body: CompletionCreateParamsStreaming,
     signal: AbortSignal,
-  ): AsyncGenerator<Completion, any, unknown> {
+  ): AsyncGenerator<Completion, void, unknown> {
     const response = await this.openai.completions.create(
       this.modifyCompletionBody(body),
       { signal },
@@ -205,7 +206,7 @@ export class OpenAIApi implements BaseLlmApi {
   async *fimStream(
     body: FimCreateParamsStreaming,
     signal: AbortSignal,
-  ): AsyncGenerator<ChatCompletionChunk, any, unknown> {
+  ): AsyncGenerator<ChatCompletionChunk, void, unknown> {
     const endpoint = new URL("fim/completions", this.apiBase);
     const modifiedBody = this.modifyFimBody(body);
     const resp = await customFetch(this.config.requestOptions)(endpoint, {
@@ -215,7 +216,11 @@ export class OpenAIApi implements BaseLlmApi {
         prompt: modifiedBody.prompt,
         suffix: modifiedBody.suffix,
         max_tokens: modifiedBody.max_tokens,
-        max_completion_tokens: (modifiedBody as any).max_completion_tokens,
+        max_completion_tokens: (
+          modifiedBody as FimCreateParamsStreaming & {
+            max_completion_tokens?: number;
+          }
+        ).max_completion_tokens,
         temperature: modifiedBody.temperature,
         top_p: modifiedBody.top_p,
         frequency_penalty: modifiedBody.frequency_penalty,
@@ -226,7 +231,7 @@ export class OpenAIApi implements BaseLlmApi {
       headers: this.getHeaders(),
       signal,
     });
-    for await (const chunk of streamSse(resp as any)) {
+    for await (const chunk of streamSse(resp)) {
       if (chunk.choices && chunk.choices.length > 0) {
         yield chunk;
       }
@@ -251,7 +256,7 @@ export class OpenAIApi implements BaseLlmApi {
       headers: this.getHeaders(),
     });
     const data = await response.json();
-    return data as any;
+    return data;
   }
 
   async list(): Promise<Model[]> {
@@ -284,9 +289,12 @@ export class OpenAIApi implements BaseLlmApi {
       model: body.model,
     });
 
-    const stream = this.openai.responses.stream(params as any, {
-      signal,
-    });
+    const stream = this.openai.responses.stream(
+      params as ResponseCreateParamsStreaming,
+      {
+        signal,
+      },
+    );
 
     for await (const event of stream as AsyncIterable<ResponseStreamEvent>) {
       const chunk = fromResponsesChunk(state, event);

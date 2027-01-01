@@ -107,7 +107,7 @@ describe("AnthropicApi", () => {
         const textPart = lastUserMsg.content.find(
           (p: any) => p.type === "text",
         );
-        expect((textPart as any)?.cache_control).toBeUndefined();
+        expect(textPart?.cache_control).toBeUndefined();
       }
     });
   });
@@ -127,7 +127,7 @@ describe("AnthropicApi", () => {
       const body = { ...baseBody };
       (body as { reasoning_effort?: string }).reasoning_effort = "low";
 
-      const result = plainApi._convertToCleanAnthropicBody(body as any);
+      const result = plainApi._convertToCleanAnthropicBody(body);
 
       expect(result.thinking).toEqual({
         type: "adaptive",
@@ -140,14 +140,14 @@ describe("AnthropicApi", () => {
       const body = { ...baseBody };
       (body as { reasoning_effort?: string }).reasoning_effort = "none";
 
-      const result = plainApi._convertToCleanAnthropicBody(body as any);
+      const result = plainApi._convertToCleanAnthropicBody(body);
 
       expect(result.thinking).toEqual({ type: "disabled" });
       expect((result as any).output_config).toBeUndefined();
     });
 
     it("omits thinking/output_config when reasoning_effort is unset", () => {
-      const result = plainApi._convertToCleanAnthropicBody(baseBody as any);
+      const result = plainApi._convertToCleanAnthropicBody(baseBody);
 
       expect(result.thinking).toBeUndefined();
       expect((result as any).output_config).toBeUndefined();

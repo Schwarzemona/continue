@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { RequestOptions } from "@continuedev/config-types";
 import { fetchwithRequestOptions, patchedFetch } from "@continuedev/fetch";
 import {
@@ -159,15 +160,17 @@ export function customFetch(
     return patchedFetch;
   }
 
-  function letRequestOptionsOverrideAuthHeaders(init: any): any {
-    if (!init || !init.headers || !requestOptions || !requestOptions.headers) {
+  function letRequestOptionsOverrideAuthHeaders(
+    init: RequestInit | undefined,
+  ): RequestInit | undefined {
+    if (!init?.headers || !requestOptions?.headers) {
       return init;
     }
 
     // Check if custom Authorization or x-api-key headers are provided
     const hasCustomAuth =
-      requestOptions.headers["Authorization"] ||
-      requestOptions.headers["authorization"];
+      requestOptions.headers.Authorization ||
+      requestOptions.headers.authorization;
     const hasCustomXApiKey =
       requestOptions.headers["x-api-key"] ||
       requestOptions.headers["X-Api-Key"];
@@ -190,8 +193,8 @@ export function customFetch(
         });
       } else if (typeof init.headers === "object") {
         if (hasCustomAuth) {
-          delete init.headers["Authorization"];
-          delete init.headers["authorization"];
+          delete init.headers.Authorization;
+          delete init.headers.authorization;
         }
         if (hasCustomXApiKey) {
           delete init.headers["x-api-key"];
@@ -202,12 +205,20 @@ export function customFetch(
     return init;
   }
 
-  return (req: URL | string | Request, init?: any) => {
+  return (req: URL | string | Request, init?: RequestInit) => {
     init = letRequestOptionsOverrideAuthHeaders(init);
     if (typeof req === "string" || req instanceof URL) {
-      return fetchwithRequestOptions(req, init, requestOptions);
+      return fetchwithRequestOptions(
+        req,
+        init as Parameters<typeof fetchwithRequestOptions>[1],
+        requestOptions,
+      );
     } else {
-      return fetchwithRequestOptions(req.url, init, requestOptions);
+      return fetchwithRequestOptions(
+        req.url,
+        init as Parameters<typeof fetchwithRequestOptions>[1],
+        requestOptions,
+      );
     }
   };
 }

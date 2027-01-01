@@ -1301,9 +1301,12 @@ packages/openai-adapters/src/test/adapter-test-utils.ts
 packages/openai-adapters/src/test/anthropic-adapter.vitest.ts
 packages/openai-adapters/src/test/main.test.ts
 packages/openai-adapters/src/test/openai-adapter.vitest.ts
+packages/openai-adapters/src/test/openai-responses.vitest.ts
 packages/openai-adapters/src/test/util.ts
 packages/openai-adapters/src/types.ts
+packages/openai-adapters/src/util.ts
 packages/openai-adapters/src/util/gemini-types.ts
+packages/openai-adapters/src/util/parseArgs.ts
 packages/openai-adapters/tsconfig.json
 packages/terminal-security/package-lock.json
 packages/terminal-security/package.json
@@ -2120,6 +2123,7 @@ packages/continue-sdk/typescript/scripts/postbuild.mjs
 packages/continue-sdk/typescript/vitest.config.ts
 packages/fetch/eslint.config.mjs
 packages/llm-info/eslint.config.mjs
+packages/openai-adapters/eslint.config.mjs
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 packages/openai-adapters/src/apis/LlamaCpp.test.ts
 packages/openai-adapters/src/apis/LlamaCpp.ts
