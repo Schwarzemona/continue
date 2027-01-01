@@ -149,6 +149,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
+      # CLIの型チェックはpathsでcore/distを参照するため、先にcoreをビルドする
+      - name: Build core
+        run: |
+          cd core
+          npm run build
+
       - name: Type check and lint
         run: |
           cd extensions/cli
