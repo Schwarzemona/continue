@@ -15,22 +15,25 @@ export class RegistryClient implements Registry {
     this.rootPath = options.rootPath;
   }
 
-  async getContent(id: PackageIdentifier): Promise<string> {
+  getContent(id: PackageIdentifier): Promise<string> {
     // Return pre-read content if available (for vscode-remote:// URIs in WSL)
     if (id.uriType === "file" && id.content !== undefined) {
-      return id.content;
+      return Promise.resolve(id.content);
     }
 
     switch (id.uriType) {
       case "file":
-        return this.getContentFromFilePath(id.fileUri);
+        return Promise.resolve(this.getContentFromFilePath(id.fileUri));
       case "slug":
-        throw new Error(
-          "スラッグベースのパッケージ解決はサポートされていません",
+        // async を外したため、例外ではなく rejected promise で返す
+        return Promise.reject(
+          new Error("スラッグベースのパッケージ解決はサポートされていません"),
         );
       default:
-        throw new Error(
-          `未知のパッケージ識別子タイプです: ${(id as any).uriType}`,
+        return Promise.reject(
+          new Error(
+            `未知のパッケージ識別子タイプです: ${(id as { uriType: string }).uriType}`,
+          ),
         );
     }
   }

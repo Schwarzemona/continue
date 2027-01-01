@@ -15,10 +15,9 @@ const agentFileFrontmatterSchema = z.object({
 });
 export type AgentFileFrontmatter = z.infer<typeof agentFileFrontmatterSchema>;
 
-const agentFileSchema = agentFileFrontmatterSchema.extend({
-  prompt: z.string(),
-});
-export type AgentFile = z.infer<typeof agentFileSchema>;
+export type AgentFile = z.infer<typeof agentFileFrontmatterSchema> & {
+  prompt: string;
+};
 
 /**
  * Parsed agent tool reference

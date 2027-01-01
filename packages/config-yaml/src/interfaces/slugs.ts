@@ -92,7 +92,9 @@ export function encodePackageIdentifier(identifier: PackageIdentifier): string {
       // For file paths, just return the path directly without a prefix
       return identifier.fileUri;
     default:
-      throw new Error(`未知の URI タイプです: ${(identifier as any).uriType}`);
+      throw new Error(
+        `未知の URI タイプです: ${(identifier as { uriType: string }).uriType}`,
+      );
   }
 }
 
@@ -179,7 +181,10 @@ export function encodeFQSN(fqsn: FQSN): string {
 
 export function decodeFQSN(fqsn: string): FQSN {
   const parts = fqsn.split("/");
-  const secretName = parts.pop()!;
+  const secretName = parts.pop();
+  if (secretName === undefined) {
+    throw new Error("FQSN 形式が無効です: シークレット名がありません");
+  }
   const packageSlugs: PackageSlug[] = [];
 
   // Process parts two at a time to decode package slugs

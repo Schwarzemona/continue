@@ -1,15 +1,9 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type {
-  HttpMcpServer,
-  MCPServer,
-  SseMcpServer,
-  StdioMcpServer,
-} from "./index.js";
+import type { MCPServer, SseMcpServer, StdioMcpServer } from "./index.js";
 import type {
   HttpMcpJsonConfig,
   McpJsonConfig,
   McpServersJsonConfigFile,
-  SseMcpJsonConfig,
 } from "./json.js";
 
 /**
@@ -79,7 +73,7 @@ export function convertJsonMcpConfigToYamlMcpConfig(
 
   // SSE/HTTP
   if ("url" in jsonConfig) {
-    const sseOrHttpConfig: SseMcpServer | HttpMcpServer = {
+    const sseOrHttpConfig: SseMcpServer = {
       name,
       url: jsonConfig.url,
     };
@@ -159,7 +153,7 @@ export function convertYamlMcpConfigToJsonMcpConfig(yamlConfig: MCPServer): {
       );
     }
 
-    const httpOrSseJsonConfig: HttpMcpJsonConfig | SseMcpJsonConfig = {
+    const httpOrSseJsonConfig: HttpMcpJsonConfig = {
       url,
       headers,
     };

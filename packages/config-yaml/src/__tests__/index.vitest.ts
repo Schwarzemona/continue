@@ -12,7 +12,6 @@ import {
   resolveFQSN,
   SecretLocation,
   SecretResult,
-  SecretStore,
   SecretType,
   unrollAssistant,
 } from "../index.js";
@@ -27,38 +26,15 @@ describe("E2E Scenarios", () => {
     GEMINI_API_KEY: "gemini-api-key",
   };
 
-  const proxyEnvSecrets: Record<string, string> = {
-    ANTHROPIC_API_KEY: "sk-ant-env",
-    GEMINI_API_KEY: "gemini-api-key-env",
-  };
-
-  const localUserSecretStore: SecretStore = {
-    get: async function (secretName: string): Promise<string | undefined> {
-      return userSecrets[secretName];
-    },
-    set: function (secretName: string, secretValue: string): Promise<void> {
-      throw new Error("関数が実装されていません。");
-    },
-  };
-
   const platformClient: PlatformClient = {
     resolveFQSNs: async function (
       fqsns: FQSN[],
     ): Promise<(SecretResult | undefined)[]> {
-      return await Promise.all(
+      return Promise.all(
         fqsns.map((fqsn) =>
           resolveFQSN("test-user", fqsn, platformSecretStore, "test-org"),
         ),
       );
-    },
-  };
-
-  const environmentSecretStore: SecretStore = {
-    get: async function (secretName: string): Promise<string | undefined> {
-      return proxyEnvSecrets[secretName];
-    },
-    set: function (secretName: string, secretValue: string): Promise<void> {
-      throw new Error("関数が実装されていません。");
     },
   };
 
@@ -145,18 +121,18 @@ describe("E2E Scenarios", () => {
     // Test that packages were correctly unrolled and params replaced
     expect(config?.models?.length).toBe(4);
 
-    const openAiModel = config?.models?.[0]!;
-    expect(openAiModel.apiKey).toBe("sk-123");
+    const openAiModel = config?.models?.[0];
+    expect(openAiModel?.apiKey).toBe("sk-123");
 
-    const geminiModel = config?.models?.[1]!;
-    expect(geminiModel.provider).toBe("gemini");
+    const geminiModel = config?.models?.[1];
+    expect(geminiModel?.provider).toBe("gemini");
 
-    const anthropicModel = config?.models?.[2]!;
-    expect(anthropicModel.provider).toBe("anthropic");
+    const anthropicModel = config?.models?.[2];
+    expect(anthropicModel?.provider).toBe("anthropic");
 
-    const proxyOllamaModel = config?.models?.[3]!;
-    expect(proxyOllamaModel.provider).toBe("ollama");
-    expect(proxyOllamaModel.defaultCompletionOptions?.stream).toBe(false);
+    const proxyOllamaModel = config?.models?.[3];
+    expect(proxyOllamaModel?.provider).toBe("ollama");
+    expect(proxyOllamaModel?.defaultCompletionOptions?.stream).toBe(false);
 
     expect(config?.rules?.length).toBe(2);
     expect(config?.docs?.[0]?.startUrl).toBe(
@@ -247,7 +223,6 @@ describe("E2E Scenarios", () => {
     );
 
     const config = unrolledConfig.config;
-    const errors = unrolledConfig.errors;
 
     // Check if all the duplicate blocks get removed
     expect(config?.models?.length).toBe(1);

@@ -47,12 +47,17 @@ export function parseConfigYaml(configYaml: string): ConfigYaml {
       "cause" in e &&
       e.cause === "result.success was false"
     ) {
-      throw new Error(`設定の解析に失敗しました: ${e.message}`);
+      throw new Error(`設定の解析に失敗しました: ${e.message}`, {
+        cause: e,
+      });
     } else if (e instanceof ZodError) {
-      throw new Error(`設定の解析に失敗しました: ${formatZodError(e)}`);
+      throw new Error(`設定の解析に失敗しました: ${formatZodError(e)}`, {
+        cause: e,
+      });
     } else {
       throw new Error(
-        `設定の解析に失敗しました: ${e instanceof Error ? e.message : e}`,
+        `設定の解析に失敗しました: ${e instanceof Error ? e.message : String(e)}`,
+        { cause: e },
       );
     }
   }
@@ -63,11 +68,13 @@ export function parseAssistantUnrolled(configYaml: string): AssistantUnrolled {
     const parsed = YAML.parse(configYaml);
     const result = assistantUnrolledSchema.parse(parsed);
     return result;
-  } catch (e: any) {
+  } catch (e) {
     console.error(
-      `Failed to parse unrolled assistant: ${e.message}\n\n${configYaml}`,
+      `Failed to parse unrolled assistant: ${e instanceof Error ? e.message : String(e)}\n\n${configYaml}`,
     );
-    throw new Error(`設定の解析に失敗しました: ${formatZodError(e)}`);
+    throw new Error(`設定の解析に失敗しました: ${formatZodError(e)}`, {
+      cause: e,
+    });
   }
 }
 
@@ -76,8 +83,10 @@ export function parseBlock(configYaml: string): Block {
     const parsed = YAML.parse(configYaml);
     const result = blockSchema.parse(parsed);
     return result;
-  } catch (e: any) {
-    throw new Error(`ブロックの解析に失敗しました: ${formatZodError(e)}`);
+  } catch (e) {
+    throw new Error(`ブロックの解析に失敗しました: ${formatZodError(e)}`, {
+      cause: e,
+    });
   }
 }
 
@@ -119,7 +128,7 @@ export function fillTemplateVariables(
 export interface TemplateData {
   inputs: Record<string, string> | undefined;
   secrets: Record<string, string> | undefined;
-  continue: {};
+  continue: Record<string, never>;
 }
 
 function flattenTemplateData(
@@ -278,7 +287,7 @@ export async function unrollAssistantFromContent(
   options: UnrollAssistantOptions,
 ): Promise<ConfigResult<AssistantUnrolled>> {
   // Parse string to Zod-validated YAML
-  let parsedYaml = parseMarkdownRuleOrConfigYaml(rawYaml, id);
+  const parsedYaml = parseMarkdownRuleOrConfigYaml(rawYaml, id);
 
   // Unroll blocks and convert their secrets to FQSNs
   const {
@@ -299,7 +308,7 @@ export async function unrollAssistantFromContent(
 
   // Convert all of the template variables to FQSNs
   // Secrets from the block will have the assistant slug prepended to the FQSN
-  let templatedYaml = renderTemplateData(rawUnrolledYaml, {
+  const templatedYaml = renderTemplateData(rawUnrolledYaml, {
     secrets: extractFQSNMap(rawUnrolledYaml, [id]),
   });
 
@@ -354,8 +363,7 @@ function isPackageAllowed(
   }
 
   if (
-    blocklistedBlocks &&
-    blocklistedBlocks.some((block) => packageSlugsEqual(block, packageSlug))
+    blocklistedBlocks?.some((block) => packageSlugsEqual(block, packageSlug))
   ) {
     return false;
   }
@@ -469,7 +477,9 @@ export async function unrollBlocks(
     const blockResults = await Promise.all(blockPromises);
 
     // Collect errors and maintain order
-    const sectionBlocks: any[] = [];
+    const sectionBlocks: (
+      NonNullable<ConfigYaml[typeof section]>[number] | null
+    )[] = [];
     const sectionErrors: ConfigValidationError[] = [];
 
     for (const result of blockResults) {
@@ -483,9 +493,10 @@ export async function unrollBlocks(
   });
 
   // Process rules in parallel
-  const rulesPromise = assistant.rules
+  const assistantRules = assistant.rules;
+  const rulesPromise = assistantRules
     ? (async () => {
-        const rulePromises = assistant.rules!.map(async (rule, index) => {
+        const rulePromises = assistantRules.map(async (rule, index) => {
           if (typeof rule === "string" || !("uses" in rule)) {
             return { index, rule, error: null };
           } else if ("uses" in rule) {
@@ -565,12 +576,10 @@ export async function unrollBlocks(
               error: null,
             };
           } catch (err) {
-            let msg = "";
-            if (injectBlock.uriType === "file") {
-              msg = `${(err as Error).message}.\n> ${injectBlock.fileUri}`;
-            } else {
-              msg = `${(err as Error).message}.\n> ${injectBlock.fullSlug}`;
-            }
+            const msg =
+              injectBlock.uriType === "file"
+                ? `${(err as Error).message}.\n> ${injectBlock.fileUri}`
+                : `${(err as Error).message}.\n> ${packageIdentifierToShorthandSlug(injectBlock)}`;
 
             console.error(
               `Failed to unroll block ${JSON.stringify(injectBlock)}: ${(err as Error).message}`,
@@ -588,7 +597,7 @@ export async function unrollBlocks(
         const injectedErrors: ConfigValidationError[] = [];
         const injectedBlocks: {
           blockType: BlockType;
-          resolvedBlock: any;
+          resolvedBlock: ConfigYaml;
           source?: string;
         }[] = [];
 
@@ -629,7 +638,9 @@ export async function unrollBlocks(
   // Assign section results
   for (const sectionResult of sectionResults) {
     if (sectionResult.blocks) {
-      unrolledAssistant[sectionResult.section] = sectionResult.blocks.filter(
+      (unrolledAssistant as Record<typeof sectionResult.section, unknown>)[
+        sectionResult.section
+      ] = sectionResult.blocks.filter(
         (block) => !detector.isDuplicated(block, sectionResult.section),
       );
     }
@@ -649,16 +660,14 @@ export async function unrollBlocks(
     source,
   } of injectedResult.injectedBlocks) {
     const key = blockType;
-    if (!unrolledAssistant[key]) {
-      unrolledAssistant[key] = [];
-    }
+    unrolledAssistant[key] ??= [];
 
     const filteredBlocks = injectLocalSourceFile(
       key,
       resolvedBlock,
       source,
-    ).filter((block: any) => !detector.isDuplicated(block, blockType));
-    unrolledAssistant[key]?.push(...filteredBlocks);
+    ).filter((block) => !detector.isDuplicated(block, blockType));
+    (unrolledAssistant[key] as unknown[]).push(...filteredBlocks);
   }
 
   const configResult: ConfigResult<AssistantUnrolled> = {
@@ -674,12 +683,22 @@ export async function unrollBlocks(
   return configResult;
 }
 
+// ブロック種別ごとに形が異なるため、sourceFile を足せる構造として受ける
+interface SourceBlock {
+  name?: string;
+  provider?: string;
+  params?: { title?: string };
+  source?: string;
+  sourceFile?: string;
+  [key: string]: unknown;
+}
+
 function injectLocalSourceFile(
   blockType: BlockType,
-  resolvedBlock: any,
+  resolvedBlock: ConfigYaml,
   source?: string,
-): (any & { source?: string })[] {
-  const blocks: any[] = resolvedBlock[blockType] ?? [];
+): (string | SourceBlock)[] {
+  const blocks = (resolvedBlock[blockType] ?? []) as (string | SourceBlock)[];
   if (source === undefined) {
     // If no source is provided, return blocks as is
     return blocks;
@@ -701,10 +720,9 @@ function injectLocalSourceFile(
     });
   }
   // For other block types, we can directly inject the source file
-  return blocks.map((block) => ({
-    ...block,
-    sourceFile: source,
-  }));
+  return blocks.map((block) =>
+    typeof block === "object" ? { ...block, sourceFile: source } : block,
+  );
 }
 
 export async function resolveBlock(
@@ -722,7 +740,7 @@ export async function resolveBlock(
   }
 
   // Convert any input secrets to FQSNs (they get FQSNs as if they are in the block. This is so that we know when to use models add-on / free trial secrets)
-  const renderedInputs = inputsToFQSNs(inputs || {}, id);
+  const renderedInputs = inputsToFQSNs(inputs ?? {}, id);
 
   // Render template variables
   const templatedYaml = renderTemplateData(rawYaml, {
@@ -793,7 +811,7 @@ function parseYamlOrMarkdownRule<T>(
       const rule = markdownToRule(content, id);
       // Convert the rule object to the expected format
       parsedYaml = { name: rule.name, version: "1.0.0", rules: [rule] } as T;
-    } catch (markdownError) {
+    } catch {
       // If both fail, throw the original YAML error
       throw yamlError;
     }
@@ -822,26 +840,28 @@ function inputsToFQSNs(
   return renderedInputs;
 }
 
-export function mergeOverrides<T extends Record<string, any>>(
+export function mergeOverrides<T extends Record<string, unknown>>(
   block: T,
   overrides: Partial<T>,
 ): T {
-  for (const key in overrides) {
-    if (overrides.hasOwnProperty(key)) {
-      block[key] = overrides[key]!;
+  for (const key of Object.keys(overrides) as (keyof T)[]) {
+    if (Object.prototype.hasOwnProperty.call(overrides, key)) {
+      block[key] = overrides[key] as T[keyof T];
     }
   }
   return block;
 }
 
-function formatZodError(error: any): string {
-  if (Array.isArray(error.issues)) {
+function formatZodError(error: unknown): string {
+  if (error instanceof ZodError) {
     return error.issues
-      .map((e: any) => {
-        const path = e.path.length > 0 ? `${e.path.join(".")}: ` : "";
-        return `${path}${e.message}`;
+      .map((issue) => {
+        const path = issue.path.length > 0 ? `${issue.path.join(".")}: ` : "";
+        return `${path}${issue.message}`;
       })
       .join(", ");
   }
-  return error.message || "Validation failed";
+  return error instanceof Error && error.message
+    ? error.message
+    : "Validation failed";
 }
