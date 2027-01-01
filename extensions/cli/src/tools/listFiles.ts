@@ -37,11 +37,13 @@ export const listFilesTool: Tool = {
   readonly: true,
   isBuiltIn: true,
   preprocess: async (args) => {
-    const target = await resolveExistingLocalPath(getCliIde(), args.dirpath);
+    // 旧名 `dirPath` は argAliases で `dirpath` へ正規化されるが、直接呼び出し向けに吸収を残す
+    const dirPath = args.dirpath ?? args.dirPath;
+    const target = await resolveExistingLocalPath(getCliIde(), dirPath);
     if (!target) {
       throw new ContinueError(
         ContinueErrorReason.DirectoryNotFound,
-        `ディレクトリを解決できませんでした: ${args.dirpath}`,
+        `ディレクトリを解決できませんでした: ${dirPath}`,
       );
     }
     return {
@@ -60,7 +62,7 @@ export const listFilesTool: Tool = {
   }): Promise<string> =>
     runCoreToolImpl(
       lsToolImpl,
-      { dirPath: args.dirpath, recursive: args.recursive ?? false },
+      { dirpath: args.dirpath, recursive: args.recursive ?? false },
       { tool: coreLsTool, ide: getCliIde() },
     ),
 };
