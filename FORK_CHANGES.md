@@ -1291,6 +1291,7 @@ packages/config-yaml/src/load/merge.ts
 packages/config-yaml/src/load/typeGuards.ts
 packages/config-yaml/src/load/unroll.ts
 packages/config-yaml/src/markdown/agentFiles.ts
+packages/config-yaml/src/markdown/createMarkdownPrompt.ts
 packages/config-yaml/src/markdown/createMarkdownRule.ts
 packages/config-yaml/src/markdown/getRuleType.ts
 packages/config-yaml/src/markdown/markdownToRule.ts
@@ -1369,6 +1370,7 @@ packages/openai-adapters/src/index.ts
 packages/openai-adapters/src/test/adapter-test-utils.ts
 packages/openai-adapters/src/test/anthropic-adapter.vitest.ts
 packages/openai-adapters/src/test/anthropic-caching-scenarios.live.test.ts
+packages/openai-adapters/src/test/anthropic-caching.live.test.ts
 packages/openai-adapters/src/test/main.test.ts
 packages/openai-adapters/src/test/openai-adapter.vitest.ts
 packages/openai-adapters/src/test/openai-responses.vitest.ts

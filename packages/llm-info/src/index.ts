@@ -43,7 +43,7 @@ export function findLlmInfo(
   model: string,
   preferProviderId?: string,
 ): LlmInfoWithProvider | undefined {
-  if (preferProviderId) {
+  if (preferProviderId !== undefined && preferProviderId !== "") {
     const provider = allModelProviders.find((p) => p.id === preferProviderId);
     const info = provider?.models.find((llm) =>
       llm.regex ? llm.regex.test(model) : llm.model === model,
@@ -61,5 +61,7 @@ export function findLlmInfo(
 }
 
 export function getAllRecommendedFor(useCase: UseCase): LlmInfoWithProvider[] {
-  return allLlms.filter((llm) => llm.recommendedFor?.includes(useCase));
+  return allLlms.filter(
+    (llm) => llm.recommendedFor?.includes(useCase) === true,
+  );
 }

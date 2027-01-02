@@ -1,21 +1,30 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { RequestOptions } from "@continuedev/config-types";
 
+// 環境変数の候補から、設定されている (undefined でも空文字でもない)
+// 最初の値を返す。従来の `a || b || ...` と同じ選択になる。
+function firstNonEmptyEnvValue(
+  ...values: (string | undefined)[]
+): string | undefined {
+  return values.find((value) => value !== undefined && value !== "");
+}
+
 /**
  * Gets the proxy settings from environment variables
  * @param protocol The URL protocol (http: or https:)
  * @returns The proxy URL if available, otherwise undefined
  */
+
 export function getProxyFromEnv(protocol: string): string | undefined {
   if (protocol === "https:") {
-    return (
-      process.env.HTTPS_PROXY ||
-      process.env.https_proxy ||
-      process.env.HTTP_PROXY ||
-      process.env.http_proxy
+    return firstNonEmptyEnvValue(
+      process.env.HTTPS_PROXY,
+      process.env.https_proxy,
+      process.env.HTTP_PROXY,
+      process.env.http_proxy,
     );
   }
-  return process.env.HTTP_PROXY || process.env.http_proxy;
+  return firstNonEmptyEnvValue(process.env.HTTP_PROXY, process.env.http_proxy);
 }
 
 // Note that request options proxy (per model) takes precedence over environment variables
@@ -23,15 +32,20 @@ export function getProxy(
   protocol: string,
   requestOptions?: RequestOptions,
 ): string | undefined {
-  if (requestOptions?.proxy) {
-    return requestOptions.proxy;
+  const proxy = requestOptions?.proxy;
+  if (proxy !== undefined && proxy !== "") {
+    return proxy;
   }
   return getProxyFromEnv(protocol);
 }
 
 export function getEnvNoProxyPatterns(): string[] {
-  const envValue = process.env.NO_PROXY || process.env.no_proxy;
-  if (envValue && typeof envValue === "string") {
+  const envValue = firstNonEmptyEnvValue(
+    process.env.NO_PROXY,
+    process.env.no_proxy,
+  );
+  // 環境によっては env の値が文字列でないことがあるため、型でも判定する。
+  if (typeof envValue === "string" && envValue !== "") {
     return envValue
       .split(",")
       .map((item) => item.trim().toLowerCase())

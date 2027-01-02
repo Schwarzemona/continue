@@ -100,6 +100,18 @@ export class StreamingResponseError extends Error {
  * (Premature Close の併記と同じ方針)。
  */
 
+// JSON.parse の結果が truthy かどうか。falsy な JSON 値
+// (null / false / 0 / "") を従来どおり除外するために明示する。
+function isTruthyJsonValue(value: unknown): boolean {
+  return (
+    value !== undefined &&
+    value !== null &&
+    value !== false &&
+    value !== 0 &&
+    value !== ""
+  );
+}
+
 // Export for testing purposes
 export function parseDataLine(line: string): unknown {
   const json = line.startsWith("data: ")
@@ -108,13 +120,11 @@ export function parseDataLine(line: string): unknown {
 
   try {
     const data: unknown = JSON.parse(json);
-    if (
-      typeof data === "object" &&
-      data !== null &&
-      "error" in data &&
-      data.error
-    ) {
-      const serverError: unknown = data.error;
+    const serverError: unknown =
+      typeof data === "object" && data !== null && "error" in data
+        ? data.error
+        : undefined;
+    if (isTruthyJsonValue(serverError)) {
       if (
         typeof serverError === "object" &&
         serverError !== null &&
@@ -157,8 +167,11 @@ function parseSseLine(line: string): { done: boolean; data: unknown } {
   return { done: false, data: undefined };
 }
 
-// SSE のペイロードはプロバイダごとに形が異なり、利用側 (core / openai-adapters) が
-// それぞれの型で受け取る境界のため、ここでは any のまま渡す。
+// SSE のペイロードはプロバイダごとに形が異なり、ここでは形を検証できない。
+// unknown 化すると利用側 (core / openai-adapters) の chunk.choices や
+// event.type といった直接アクセスが全て型エラーになり、各利用箇所で
+// cast か検証が必要になるため、利用側がそれぞれの型で受け取る境界として
+// any のまま渡す。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function* streamSse(response: Response): AsyncGenerator<any> {
   let buffer = "";
@@ -174,7 +187,7 @@ export async function* streamSse(response: Response): AsyncGenerator<any> {
       if (done) {
         break;
       }
-      if (data) {
+      if (isTruthyJsonValue(data)) {
         yield data;
       }
     }
@@ -182,7 +195,7 @@ export async function* streamSse(response: Response): AsyncGenerator<any> {
 
   if (buffer.length > 0) {
     const { done, data } = parseSseLine(buffer);
-    if (!done && data) {
+    if (!done && isTruthyJsonValue(data)) {
       yield data;
     }
   }

@@ -37,7 +37,8 @@ function getGlobalAgentCerts(): string[] {
 }
 
 export class CertsCache {
-  private static instance: CertsCache;
+  // 初回 getInstance() までは未初期化 (undefined) のため、型にも含める。
+  private static instance: CertsCache | undefined;
   private _extraCerts: string[] = [];
   private _initialized: boolean = false;
   private readonly _customCerts = new Map<string, string>();
@@ -46,9 +47,7 @@ export class CertsCache {
   private constructor() {}
 
   public static getInstance(): CertsCache {
-    if (!CertsCache.instance) {
-      CertsCache.instance = new CertsCache();
-    }
+    CertsCache.instance ??= new CertsCache();
     return CertsCache.instance;
   }
 
@@ -72,17 +71,15 @@ export class CertsCache {
     }
 
     const extraCerts: string[] = [];
-    if (process.env.NODE_EXTRA_CA_CERTS) {
+    const extraCaCertsPath = process.env.NODE_EXTRA_CA_CERTS;
+    if (extraCaCertsPath !== undefined && extraCaCertsPath !== "") {
       try {
-        const content = fs.readFileSync(
-          process.env.NODE_EXTRA_CA_CERTS,
-          "utf8",
-        );
+        const content = fs.readFileSync(extraCaCertsPath, "utf8");
         extraCerts.push(content);
       } catch (error) {
         this.warnOnce(
-          process.env.NODE_EXTRA_CA_CERTS,
-          `NODE_EXTRA_CA_CERTS の証明書ファイルを読めませんでした: ${process.env.NODE_EXTRA_CA_CERTS} (${error instanceof Error ? error.message : String(error)})`,
+          extraCaCertsPath,
+          `NODE_EXTRA_CA_CERTS の証明書ファイルを読めませんでした: ${extraCaCertsPath} (${error instanceof Error ? error.message : String(error)})`,
         );
       }
     }
@@ -125,7 +122,7 @@ export class CertsCache {
       paths.map(async (path) => {
         try {
           const certContent = await this.getCachedCustomCert(path);
-          if (certContent) {
+          if (certContent !== undefined && certContent !== "") {
             certs.push(certContent);
           } else {
             this.warnOnce(path, `caBundlePath の証明書が空でした: ${path}`);
@@ -158,9 +155,10 @@ export class CertsCache {
   async getCa(
     caBundlePath: undefined | string | string[],
   ): Promise<string[] | undefined> {
-    const customCerts = caBundlePath
-      ? await this.getAllCachedCustomCerts(caBundlePath)
-      : [];
+    const customCerts =
+      caBundlePath !== undefined && caBundlePath !== ""
+        ? await this.getAllCachedCustomCerts(caBundlePath)
+        : [];
     const additions = [
       ...getGlobalAgentCerts(),
       ...this.extraCerts,

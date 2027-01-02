@@ -41,7 +41,7 @@ export function evaluateTerminalCommandSecurity(
   }
 
   // Handle null/undefined/empty commands
-  if (!command || typeof command !== "string") {
+  if (typeof command !== "string" || command === "") {
     return basePolicy;
   }
 
