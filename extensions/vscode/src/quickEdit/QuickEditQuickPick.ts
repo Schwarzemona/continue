@@ -137,12 +137,9 @@ export class QuickEdit {
     // Set state that is unique to each quick pick instance
     this.setActiveEditorAndPrevInput(editor);
 
-    if (!this.editorWhenOpened) {
-      return;
-    }
-
-    if (params?.initialPrompt) {
-      this.initialPrompt = params.initialPrompt;
+    const initialPrompt = params?.initialPrompt;
+    if (initialPrompt !== undefined && initialPrompt !== "") {
+      this.initialPrompt = initialPrompt;
     }
 
     this.range = params?.range ? params.range : this.editorWhenOpened.selection;
@@ -150,7 +147,10 @@ export class QuickEdit {
     const { label: selectedLabel, value: selectedValue } =
       await this._getInitialQuickPickVal();
 
-    if (!selectedValue && !selectedLabel) {
+    if (
+      (selectedValue === undefined || selectedValue === "") &&
+      selectedLabel === undefined
+    ) {
       return;
     }
 
@@ -161,7 +161,7 @@ export class QuickEdit {
       params,
     });
 
-    if (prompt) {
+    if (prompt !== undefined && prompt !== "") {
       await this.handleUserPrompt(prompt, editor.document.uri.toString());
     }
   }
@@ -298,7 +298,10 @@ export class QuickEdit {
       );
     }
 
-    if (this.contextProviderStr) {
+    if (
+      this.contextProviderStr !== undefined &&
+      this.contextProviderStr !== ""
+    ) {
       prompt = this.contextProviderStr + prompt;
     }
 
@@ -499,7 +502,7 @@ export class QuickEdit {
           config,
           this.ide,
         );
-        this.contextProviderStr = contextProviderVal ?? "";
+        this.contextProviderStr = contextProviderVal;
 
         // Recurse back to let the user write their prompt
         void this.initiateNewQuickPick(editor, params);
@@ -508,7 +511,7 @@ export class QuickEdit {
       }
 
       case QuickEditInitialItemLabels.Submit:
-        if (selectedValue) {
+        if (selectedValue !== undefined && selectedValue !== "") {
           prompt = selectedValue;
           appendToHistory(selectedValue, this.context);
         }

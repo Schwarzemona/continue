@@ -91,7 +91,7 @@ export class ContinueConsoleWebviewViewProvider
   }
 
   private addItem(item: LLMInteractionItem) {
-    if (!this._saveLog) {
+    if (this._saveLog !== true) {
       return;
     }
 
@@ -120,7 +120,7 @@ export class ContinueConsoleWebviewViewProvider
         break;
     }
 
-    if (this._currentUuid) {
+    if (this._currentUuid !== undefined && this._currentUuid !== "") {
       void this._webview?.postMessage({
         type: "item",
         uuid: this._currentUuid,
@@ -159,7 +159,7 @@ export class ContinueConsoleWebviewViewProvider
     this._completedInteractions = [];
     this._currentInteractions = new Map();
 
-    if (this._currentUuid) {
+    if (this._currentUuid !== undefined && this._currentUuid !== "") {
       void this._webview?.postMessage({
         type: "clear",
         uuid: this._currentUuid,

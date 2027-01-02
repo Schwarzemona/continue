@@ -185,7 +185,7 @@ export class ContinueCompletionProvider
       return undefined;
     }
     // Don't autocomplete with multi-cursor
-    if (editor && editor.selections.length > 1) {
+    if (editor.selections.length > 1) {
       return null;
     }
 
@@ -388,7 +388,7 @@ export class ContinueCompletionProvider
         // Try suggesting jump for each location.
         let isJumpSuggested = false;
 
-        while (this.prefetchQueue.processedCount > 0 && !isJumpSuggested) {
+        while (this.prefetchQueue.processedCount > 0) {
           const nextItemInQueue = this.prefetchQueue.dequeueProcessed();
           if (!nextItemInQueue) continue;
 
@@ -430,13 +430,9 @@ export class ContinueCompletionProvider
           }
         }
 
-        if (!isJumpSuggested) {
-          // console.debug(
-          //   "No suitable jump location found after trying all positions",
-          // );
-          void this.nextEditProvider.deleteChain();
-          return undefined;
-        }
+        // ループ内で jump が提案された場合は return 済みのため、ここへ来たら未提案。
+        void this.nextEditProvider.deleteChain();
+        return undefined;
       } else {
         // Case 1: Typing (chain does not exist).
         // if resetChainInFullFileDiff is true then we are Rebuilding next edit chain after clearing empty queues in full file diff mode
@@ -568,7 +564,7 @@ export class ContinueCompletionProvider
       const isSingleLineCompletion = outcome.completion.split("\n").length <= 1;
 
       if (isSingleLineCompletion) {
-        const lastLineOfCompletionText = completionText.split("\n").pop() || "";
+        const lastLineOfCompletionText = completionText.split("\n").pop() ?? "";
         const currentText = document
           .lineAt(startPos)
           .text.substring(startPos.character);

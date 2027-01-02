@@ -100,8 +100,14 @@ export async function openEditorAndRevealRange(
   }
   showTextDocumentInProcess = true;
   try {
+    const existingViewColumn = getViewColumnOfFile(uri);
     const editor = await vscode.window.showTextDocument(doc, {
-      viewColumn: getViewColumnOfFile(uri) || viewColumn,
+      viewColumn:
+        existingViewColumn === undefined ||
+        Number(existingViewColumn) === 0 ||
+        Number.isNaN(existingViewColumn)
+          ? viewColumn
+          : existingViewColumn,
       preview,
     });
     if (range) {

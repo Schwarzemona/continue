@@ -23,14 +23,14 @@ class PromptFilesCompletionItemProvider
         .lineAt(position)
         .text.substr(0, position.character)
         .split(" ")
-        .pop() || "";
+        .pop() ?? "";
 
     // Check if the last character typed is '@'
     if (!linePrefix.includes("@")) {
       return undefined;
     }
 
-    const searchText = linePrefix.split("@").pop() || "";
+    const searchText = linePrefix.split("@").pop() ?? "";
     const files = this.fileSearch.search(searchText);
 
     if (files.length === 0) {

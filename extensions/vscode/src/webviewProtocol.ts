@@ -12,9 +12,11 @@ export class VsCodeWebviewProtocol implements IMessenger<
 
   send(messageType: string, data: any, messageId?: string): string {
     const id = messageId ?? uuidv4();
+    // 公開シグネチャは IMessenger 互換のため any のままにし、送信境界で unknown へ寄せる。
+    const payload: unknown = data;
     this.webview?.postMessage({
       messageType,
-      data,
+      data: payload,
       messageId: id,
     });
     return id;
@@ -55,21 +57,18 @@ export class VsCodeWebviewProtocol implements IMessenger<
         );
       }
 
-      const respond = (message: any) =>
+      const respond = (message: unknown) =>
         this.send(msg.messageType, message, msg.messageId);
 
       const handlers =
         this.listeners.get(msg.messageType as keyof FromWebviewProtocol) ?? [];
       for (const handler of handlers) {
         try {
-          const response = await handler(msg);
+          const response: unknown = await handler(msg);
           // For generator types e.g. llm/streamChat
-          if (
-            response &&
-            typeof response[Symbol.asyncIterator] === "function"
-          ) {
+          if (isAsyncIterator(response)) {
             let next = await response.next();
-            while (!next.done) {
+            while (next.done !== true) {
               respond({
                 done: false,
                 content: next.value,
@@ -201,6 +200,22 @@ export class VsCodeWebviewProtocol implements IMessenger<
       })();
     });
   }
+}
+
+// ハンドラの戻り値はプロトコルごとに型が異なるため unknown で受け、
+// AsyncGenerator（llm/streamChat 等）だけをここで絞り込む。
+// 判定は従来どおり Symbol.asyncIterator の有無で行い、next() の呼び出し方も変えない。
+function isAsyncIterator(
+  value: unknown,
+): value is AsyncIterator<unknown, unknown> {
+  if (
+    (typeof value !== "object" || value === null) &&
+    typeof value !== "function"
+  ) {
+    return false;
+  }
+  const candidate = value as { [Symbol.asyncIterator]?: unknown };
+  return typeof candidate[Symbol.asyncIterator] === "function";
 }
 
 function isErrorLike(value: unknown): value is Error {

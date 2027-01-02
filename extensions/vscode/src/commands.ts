@@ -52,11 +52,22 @@ import type { VsCodeIde } from "./VsCodeIde";
 
 let fullScreenPanel: vscode.WebviewPanel | undefined;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function getFullScreenTab() {
   const tabs = vscode.window.tabGroups.all.flatMap((tabGroup) => tabGroup.tabs);
-  return tabs.find((tab) =>
-    (tab.input as any)?.viewType?.endsWith("schwarzemona.continueGUIView"),
-  );
+  return tabs.find((tab) => {
+    // tab.input は TabInputWebview / TabInputCustom のほか unknown にも
+    // なり得るため、viewType を持つ形かどうかをここで確かめる。
+    const input: unknown = tab.input;
+    return (
+      isRecord(input) &&
+      typeof input.viewType === "string" &&
+      input.viewType.endsWith("schwarzemona.continueGUIView")
+    );
+  });
 }
 
 function focusGUI() {
@@ -85,7 +96,7 @@ function hideGUI() {
 
 function openOrToggleConfigPage(sidebar: ContinueGUIWebviewViewProvider) {
   // 設定は会話欄右側のパネルとして表示するため、同じコマンドで開閉を切り替える
-  void sidebar.webviewProtocol?.request("navigateTo", {
+  void sidebar.webviewProtocol.request("navigateTo", {
     path: "/config",
     toggle: true,
   });
@@ -278,7 +289,7 @@ const getCommandsMap: (
         if (historyLength === 0) {
           hideGUI();
         } else {
-          void sidebar.webviewProtocol?.request(
+          void sidebar.webviewProtocol.request(
             "focusContinueInputWithNewSession",
             undefined,
             false,
@@ -286,7 +297,7 @@ const getCommandsMap: (
         }
       } else {
         focusGUI();
-        void sidebar.webviewProtocol?.request(
+        void sidebar.webviewProtocol.request(
           "focusContinueInputWithNewSession",
           undefined,
           false,
@@ -317,7 +328,7 @@ const getCommandsMap: (
       } else {
         focusGUI();
 
-        void sidebar.webviewProtocol?.request(
+        void sidebar.webviewProtocol.request(
           "focusContinueInputWithoutClear",
           undefined,
         );
@@ -329,11 +340,11 @@ const getCommandsMap: (
     // until we update to new params specific to Edit
     "continue.focusEdit": (_args?: QuickEditShowParams) => {
       focusGUI();
-      void sidebar.webviewProtocol?.request("focusEdit", undefined);
+      void sidebar.webviewProtocol.request("focusEdit", undefined);
     },
     "continue.exitEditMode": () => {
       editDecorationManager.clear();
-      void sidebar.webviewProtocol?.request("exitEditMode", undefined);
+      void sidebar.webviewProtocol.request("exitEditMode", undefined);
     },
     "continue.writeCommentsForCode": () => {
       void streamInlineEdit(
@@ -373,7 +384,7 @@ const getCommandsMap: (
 
       vscode.commands.executeCommand("schwarzemona.continueGUIView.focus");
 
-      void sidebar.webviewProtocol?.request("userInput", {
+      void sidebar.webviewProtocol.request("userInput", {
         input: `以下のエラーが発生しました。解決方法を説明してください。\n\n${terminalContents.trim()}`,
       });
     },
@@ -390,15 +401,15 @@ const getCommandsMap: (
     // Commands without keyboard shortcuts
     "continue.addModel": () => {
       vscode.commands.executeCommand("schwarzemona.continueGUIView.focus");
-      void sidebar.webviewProtocol?.request("addModel", undefined);
+      void sidebar.webviewProtocol.request("addModel", undefined);
     },
     "continue.newSession": () => {
-      void sidebar.webviewProtocol?.request("newSession", undefined);
+      void sidebar.webviewProtocol.request("newSession", undefined);
     },
 
     "continue.shareSession": async (sessionId: string | undefined) => {
-      if (!sessionId) {
-        sessionId = await sidebar.webviewProtocol?.request(
+      if (sessionId === undefined || sessionId === "") {
+        sessionId = await sidebar.webviewProtocol.request(
           "getCurrentSessionId",
           undefined,
         );
@@ -442,12 +453,12 @@ const getCommandsMap: (
     "continue.focusContinueSessionId": async (
       sessionId: string | undefined,
     ) => {
-      if (!sessionId) {
+      if (sessionId === undefined || sessionId === "") {
         sessionId = await vscode.window.showInputBox({
           prompt: "セッションIDを入力してください",
         });
       }
-      void sidebar.webviewProtocol?.request("focusContinueSessionId", {
+      void sidebar.webviewProtocol.request("focusContinueSessionId", {
         sessionId,
       });
     },
@@ -459,7 +470,8 @@ const getCommandsMap: (
     },
     "continue.selectFilesAsContext": async (
       firstUri: vscode.Uri,
-      uris: vscode.Uri[],
+      // エクスプローラー以外から実行されると uris が渡らないことがある。
+      uris: vscode.Uri[] | undefined,
     ) => {
       if (uris === undefined) {
         throw new Error("ファイルが選択されていません");
@@ -471,7 +483,7 @@ const getCommandsMap: (
         // If it's a folder, add the entire folder contents recursively by using walkDir (to ignore ignored files)
         const isDirectory = await vscode.workspace.fs
           .stat(uri)
-          ?.then((stat) => stat.type === vscode.FileType.Directory);
+          .then((stat) => stat.type === vscode.FileType.Directory);
         if (isDirectory) {
           for await (const fileUri of walkDirAsync(uri.toString(), ide, {
             source: "vscode continue.selectFilesAsContext command",
@@ -511,17 +523,19 @@ const getCommandsMap: (
     },
     "continue.toggleTabAutocompleteEnabled": () => {
       const config = vscode.workspace.getConfiguration(EXTENSION_NAME);
-      const enabled = config.get(ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE);
+      const enabled = config.get<boolean>(
+        ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
+      );
       const pauseOnBattery = config.get<boolean>(
         ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
       );
-      if (!pauseOnBattery || battery.isACConnected()) {
+      if (pauseOnBattery !== true || battery.isACConnected()) {
         config.update(
           ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
-          !enabled,
+          enabled !== true,
           vscode.ConfigurationTarget.Global,
         );
-      } else if (enabled) {
+      } else if (enabled === true) {
         const paused = getStatusBarStatus() === StatusBarStatus.Paused;
         if (paused) {
           setupStatusBar(StatusBarStatus.Enabled);
@@ -559,13 +573,13 @@ const getCommandsMap: (
       const autocompleteModels =
         continueConfig?.modelsByRole.autocomplete ?? [];
       const selected =
-        continueConfig?.selectedModelByRole?.autocomplete?.title ?? undefined;
+        continueConfig?.selectedModelByRole.autocomplete?.title ?? undefined;
 
       // Toggle between Disabled, Paused, and Enabled
       const pauseOnBattery =
         config.get<boolean>(
           ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
-        ) && !battery.isACConnected();
+        ) === true && !battery.isACConnected();
       const currentStatus = getStatusBarStatus();
 
       let targetStatus: StatusBarStatus | undefined;
@@ -632,10 +646,11 @@ const getCommandsMap: (
         } else if (
           autocompleteModels.some((model) => model.title === selectedOption)
         ) {
-          if (core.configHandler.currentProfile?.profileDescription.id) {
+          const profileId =
+            core.configHandler.currentProfile?.profileDescription.id;
+          if (profileId !== undefined && profileId !== "") {
             core.invoke("config/updateSelectedModel", {
-              profileId:
-                core.configHandler.currentProfile?.profileDescription.id,
+              profileId,
               role: "autocomplete",
               title: selectedOption,
             });
@@ -653,13 +668,22 @@ const getCommandsMap: (
       quickPick.show();
     },
     "continue.navigateTo": (path: string, toggle: boolean) => {
-      void sidebar.webviewProtocol?.request("navigateTo", { path, toggle });
+      void sidebar.webviewProtocol.request("navigateTo", { path, toggle });
       focusGUI();
     },
     "continue.convertConfigJsonToConfigYaml": async () => {
       const configJson = fs.readFileSync(getConfigJsonPath(), "utf-8");
-      const parsed = JSON.parse(configJson);
-      const configYaml = convertJsonToYamlConfig(parsed);
+      const parsed: unknown = JSON.parse(configJson);
+      // config.json は外部ファイルのため、変換関数が前提とする
+      // models 配列を持つオブジェクトかどうかをここで確かめる。
+      if (!isRecord(parsed) || !Array.isArray(parsed.models)) {
+        throw new Error(
+          "config.json の形式が不正です。models 配列を持つオブジェクトが必要です。",
+        );
+      }
+      const configYaml = convertJsonToYamlConfig(
+        parsed as Parameters<typeof convertJsonToYamlConfig>[0],
+      );
 
       const configYamlPath = getConfigYamlPath();
       fs.writeFileSync(configYamlPath, YAML.stringify(configYaml));
@@ -694,7 +718,7 @@ const getCommandsMap: (
         placeHolder: "ライセンスキー",
       });
 
-      if (!licenseKey) {
+      if (licenseKey === undefined || licenseKey === "") {
         return;
       }
 
@@ -726,7 +750,7 @@ const getCommandsMap: (
         ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
       );
 
-      if (!tabAutocompleteEnabled) {
+      if (tabAutocompleteEnabled !== true) {
         vscode.window.showInformationMessage(
           "次の編集候補機能を使用するには、まずタブ自動補完を有効にしてください",
         );

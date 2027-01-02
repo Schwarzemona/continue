@@ -10,7 +10,7 @@ export const FAST_APPLY_MODELS: ILLM["model"][] = ["Fast-Apply"];
  * @returns
  */
 export function isFastApplyModel(llm: ILLM): boolean {
-  return FAST_APPLY_MODELS?.some((fastApplyModel) =>
+  return FAST_APPLY_MODELS.some((fastApplyModel) =>
     llm.model.toLowerCase().includes(fastApplyModel.toLowerCase()),
   );
 }

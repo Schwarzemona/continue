@@ -34,7 +34,7 @@ export class ApplyManager {
     toolCallId,
     isSearchAndReplace,
   }: ApplyToFilePayload) {
-    if (filepath) {
+    if (filepath !== undefined && filepath !== "") {
       await this.ensureFileOpen(filepath);
     }
 
@@ -49,7 +49,8 @@ export class ApplyManager {
       throw new Error(message);
     }
     if (
-      filepath &&
+      filepath !== undefined &&
+      filepath !== "" &&
       !URI.equal(activeTextEditor.document.uri.toString(), filepath)
     ) {
       // If the target file failed to open/focus, applying to whatever editor
@@ -74,7 +75,7 @@ export class ApplyManager {
     if (hasExistingDocument) {
       // Currently `isSearchAndReplace` will always provide a full file rewrite
       // as the contents of `text`, so we can just instantly apply
-      if (isSearchAndReplace) {
+      if (isSearchAndReplace === true) {
         await this.verticalDiffManager.instantApplyDiff(
           originalFileContent,
           text,
@@ -124,7 +125,7 @@ export class ApplyManager {
     // In the agent tool flow there is no accept/reject step for an empty
     // document, and other tools (e.g. terminal commands) read from disk, so
     // persist the inserted content before reporting completion.
-    if (toolCallId) {
+    if (toolCallId !== undefined && toolCallId !== "") {
       await editor.document.save();
     }
 
@@ -274,7 +275,7 @@ export class ApplyManager {
         text,
       );
 
-      if (finalContent) {
+      if (finalContent !== undefined && finalContent !== "") {
         const diffLinesGenerator = generateLines(
           myersDiff(editor.document.getText(), finalContent),
         );

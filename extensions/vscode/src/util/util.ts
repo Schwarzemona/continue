@@ -155,7 +155,19 @@ export function getMetaKeyName() {
 
 export function getExtensionVersion(): string {
   const extension = vscode.extensions.getExtension("schwarzemona.sukedachi");
-  return extension?.packageJSON.version || "0.1.0";
+  // packageJSON は any のため、unknown で受けて version が文字列か検証する。
+  const packageJSON: unknown = extension?.packageJSON;
+  if (
+    typeof packageJSON === "object" &&
+    packageJSON !== null &&
+    "version" in packageJSON
+  ) {
+    const version: unknown = packageJSON.version;
+    if (typeof version === "string" && version !== "") {
+      return version;
+    }
+  }
+  return "0.1.0";
 }
 
 export function getvsCodeUriScheme(): string {

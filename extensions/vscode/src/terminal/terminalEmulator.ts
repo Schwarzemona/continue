@@ -10,16 +10,22 @@ import * as vscode from "vscode";
 function loadNativeModule<T>(id: string): T | null {
   try {
     // VS Code の appRoot 配下の native モジュールを同期的に読み込むための
-    // 意図的な require（動的 import では同期に読めず、パスも実行時解決）
+    // 意図的な require（動的 import では同期に読めず、パスも実行時解決）。
+    // 読み込んだモジュールの形は呼び出し側が型引数で宣言する境界のため、
+    // unknown で受けてからその型へ寄せる。
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require(`${vscode.env.appRoot}/node_modules.asar/${id}`);
+    const loaded: unknown = require(
+      `${vscode.env.appRoot}/node_modules.asar/${id}`,
+    );
+    return loaded as T;
   } catch (_err) {
     // ignore
   }
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require(`${vscode.env.appRoot}/node_modules/${id}`);
+    const loaded: unknown = require(`${vscode.env.appRoot}/node_modules/${id}`);
+    return loaded as T;
   } catch (_err) {
     // ignore
   }
@@ -27,20 +33,36 @@ function loadNativeModule<T>(id: string): T | null {
   return null;
 }
 
-const pty = loadNativeModule<Record<string, any>>("node-pty");
+interface PtyProcess {
+  onData: (cb: (data: string) => void) => void;
+  write: (data: string) => void;
+  kill: () => void;
+}
+
+interface NodePtyModule {
+  spawn: (
+    file: string,
+    args: string[],
+    options: {
+      name: string;
+      cols: number;
+      rows: number;
+      cwd: string | undefined;
+      env: Record<string, string | undefined>;
+      useConpty: boolean;
+    },
+  ) => PtyProcess;
+}
+
+const pty = loadNativeModule<NodePtyModule>("node-pty");
 
 function getDefaultShell(): string {
-  if (process.platform !== "win32") {
-    return os.userInfo().shell || "cmd";
+  if (process.platform === "win32") {
+    const comspec = process.env.COMSPEC;
+    return comspec !== undefined && comspec !== "" ? comspec : "cmd.exe";
   }
-  switch (process.platform) {
-    case "win32":
-      return process.env.COMSPEC || "cmd.exe";
-    // case "darwin":
-    //   return process.env.SHELL || "/bin/zsh";
-    // default:
-    //   return process.env.SHELL || "/bin/sh";
-  }
+  const shell = os.userInfo().shell;
+  return shell !== null && shell !== "" ? shell : "cmd";
 }
 
 function getRootDir(): string | undefined {
@@ -58,11 +80,7 @@ function getRootDir(): string | undefined {
 export class CapturedTerminal {
   private readonly terminal: vscode.Terminal;
   private readonly shellCmd: string;
-  private readonly ptyProcess: {
-    onData: (cb: (data: string) => void) => void;
-    write: (data: string) => void;
-    kill: () => void;
-  };
+  private readonly ptyProcess: PtyProcess;
 
   private readonly shellPrompt: string | undefined = undefined;
   private dataBuffer = "";
@@ -262,7 +280,7 @@ export class CapturedTerminal {
     });
 
     process.on("exit", () => {
-      this.ptyProcess?.kill();
+      this.ptyProcess.kill();
     });
 
     const newPty: vscode.Pseudoterminal = {

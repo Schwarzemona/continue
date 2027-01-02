@@ -16,7 +16,10 @@ export async function activateExtension(context: vscode.ExtensionContext) {
     "hasShownUnsupportedPlatformWarning",
   );
 
-  if (platformCheck.isUnsupported && !hasShownUnsupportedPlatformWarning) {
+  if (
+    platformCheck.isUnsupported &&
+    hasShownUnsupportedPlatformWarning !== true
+  ) {
     const platformTarget = "windows-arm64";
 
     globalContext.update("hasShownUnsupportedPlatformWarning", true);
@@ -35,7 +38,7 @@ export async function activateExtension(context: vscode.ExtensionContext) {
   const vscodeExtension = new VsCodeExtension(context);
 
   // Load Continue configuration
-  if (!context.globalState.get("hasBeenInstalled")) {
+  if (context.globalState.get<boolean>("hasBeenInstalled") !== true) {
     void context.globalState.update("hasBeenInstalled", true);
   }
 

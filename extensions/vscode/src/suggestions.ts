@@ -312,10 +312,8 @@ export async function showSuggestion(
     return Promise.resolve(false);
   }
 
+  // openEditorAndRevealRange は失敗時に reject するため、editor はつねに存在する。
   const editor = await openEditorAndRevealRange(editorUri, range);
-  if (!editor) {
-    return Promise.resolve(false);
-  }
 
   return new Promise((resolve, reject) => {
     editor

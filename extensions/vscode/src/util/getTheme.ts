@@ -38,6 +38,10 @@ function stripInLineComment(line: string): string {
   return line;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function parseThemeString(
   themeString: string | undefined,
 ): Record<string, unknown> | null {
@@ -48,7 +52,94 @@ function parseThemeString(
     })
     .map(stripInLineComment)
     .join("\n");
-  return JSON.parse(themeString ?? "{}");
+  // テーマファイルは外部入力のため unknown で受け、オブジェクトでない
+  // 場合は null として扱う（従来の戻り値型が想定していた形）。
+  const parsed: unknown = JSON.parse(themeString ?? "{}");
+  return isRecord(parsed) ? parsed : null;
+}
+
+interface ThemeContribution {
+  id: string | undefined;
+  label: string | undefined;
+  path: string;
+}
+
+// extension.packageJSON は any のため、contributes.themes の形を
+// ここで検証してから使う。id / label が無いテーマは従来どおり
+// undefined として残す（colorTheme が undefined のときの照合挙動を変えない）。
+function getThemeContributions(packageJSON: unknown): ThemeContribution[] {
+  if (!isRecord(packageJSON) || !isRecord(packageJSON.contributes)) {
+    return [];
+  }
+  const themes: unknown = packageJSON.contributes.themes;
+  if (!Array.isArray(themes)) {
+    return [];
+  }
+  return themes.flatMap((theme: unknown) =>
+    isRecord(theme) && typeof theme.path === "string"
+      ? [
+          {
+            id: typeof theme.id === "string" ? theme.id : undefined,
+            label: typeof theme.label === "string" ? theme.label : undefined,
+            path: theme.path,
+          },
+        ]
+      : [],
+  );
+}
+
+// mergeJson は any を返すため、結果がオブジェクトであることを
+// 確かめてからテーマとして扱う。null のテーマは空オブジェクトと
+// 同じく「上書きなし」として渡す。
+function mergeThemeJson(
+  first: Record<string, unknown> | null,
+  second: Record<string, unknown> | null,
+): Record<string, unknown> {
+  const merged: unknown = mergeJson(first ?? {}, second ?? {});
+  return isRecord(merged) ? merged : {};
+}
+
+// テーマの include を辿ってベーステーマへ重ねる。include が
+// 文字列でない・空・ファイルが無い場合はそこで打ち切る。
+function resolveThemeIncludes(
+  parsedTheme: Record<string, unknown> | null,
+  themePath: string,
+  currentTheme: string,
+): Record<string, unknown> | null {
+  let currentParsedTheme = parsedTheme;
+  let currentThemePath = themePath;
+  let mergedTheme = currentParsedTheme;
+
+  for (;;) {
+    const include = currentParsedTheme?.include;
+    if (typeof include !== "string" || include === "") {
+      break;
+    }
+    const themeDir = path.dirname(currentThemePath);
+    const includeThemePath = path.join(themeDir, include);
+
+    if (!fs.existsSync(includeThemePath)) {
+      console.log(
+        `include theme not found for ${currentTheme} looked for ${include} in ${themeDir}`,
+        includeThemePath,
+      );
+      break;
+    }
+
+    const includeThemeString = fs.readFileSync(includeThemePath).toString();
+    const includeTheme = parseThemeString(includeThemeString);
+    // Merge with base theme taking precedence, then overlay current customizations
+    mergedTheme = mergeThemeJson(
+      mergeThemeJson({}, includeTheme), // Start with base
+      mergedTheme, // Overlay with customizations
+    );
+
+    // Update for next iteration - only update path and parsed theme for include checking
+    currentThemePath = includeThemePath;
+    currentParsedTheme = includeTheme;
+  }
+
+  return mergedTheme;
 }
 
 export function getThemeString(): string {
@@ -77,28 +168,28 @@ export function getTheme() {
   const activeColorTheme = vscode.window.activeColorTheme.kind;
 
   if (
-    autoDetectColorScheme &&
+    autoDetectColorScheme === true &&
     vscode.ColorThemeKind.Dark === activeColorTheme
   ) {
     colorTheme = workbenchConfig.get<string>(
       "workbench.preferredDarkColorTheme",
     );
   } else if (
-    autoDetectColorScheme &&
+    autoDetectColorScheme === true &&
     vscode.ColorThemeKind.Light === activeColorTheme
   ) {
     colorTheme = workbenchConfig.get<string>(
       "workbench.preferredLightColorTheme",
     );
   } else if (
-    autoDetectHighContrast &&
+    autoDetectHighContrast === true &&
     vscode.ColorThemeKind.HighContrast === activeColorTheme
   ) {
     colorTheme = workbenchConfig.get<string>(
       "workbench.preferredHighContrastColorTheme",
     );
   } else if (
-    autoDetectHighContrast &&
+    autoDetectHighContrast === true &&
     vscode.ColorThemeKind.HighContrastLight === activeColorTheme
   ) {
     colorTheme = workbenchConfig.get<string>(
@@ -110,69 +201,33 @@ export function getTheme() {
       "Default Dark Modern";
   }
 
-  let parsed;
+  let parsed: Record<string, unknown> | null | undefined;
   try {
     // Pass color theme to webview for syntax highlighting
     for (let i = vscode.extensions.all.length - 1; i >= 0; i--) {
       const extension = vscode.extensions.all[i];
-      if (extension.packageJSON?.contributes?.themes?.length > 0) {
-        if (currentTheme) {
+      const themes = getThemeContributions(extension.packageJSON);
+      if (themes.length > 0) {
+        if (currentTheme !== undefined && currentTheme !== "") {
           break;
         }
-        for (const theme of extension.packageJSON.contributes.themes) {
+        for (const theme of themes) {
           if (theme.id === colorTheme || theme.label === colorTheme) {
             const themePath = path.join(extension.extensionPath, theme.path);
             currentTheme = fs.readFileSync(themePath).toString();
 
-            parsed = parseThemeString(currentTheme);
-
-            // Handle nested includes
-            let currentParsedTheme = parsed;
-            let currentThemePath = themePath;
-            let mergedTheme = currentParsedTheme;
-
-            while (currentParsedTheme?.include) {
-              const themeDir = path.dirname(currentThemePath);
-              const includeThemePath = path.join(
-                themeDir,
-                currentParsedTheme.include as string,
-              );
-
-              // テーマ include の解決は for + while + 分岐で 7 段の入れ子になる。
-              // 関数分割は別作業とし、閾値超過を明示して許容する。
-              // eslint-disable-next-line max-depth
-              if (fs.existsSync(includeThemePath)) {
-                const includeThemeString = fs
-                  .readFileSync(includeThemePath)
-                  .toString();
-
-                const includeTheme = parseThemeString(includeThemeString);
-                // Merge with base theme taking precedence, then overlay current customizations
-                mergedTheme = mergeJson(
-                  mergeJson({}, includeTheme as any), // Start with base
-                  mergedTheme as any, // Overlay with customizations
-                );
-
-                // Update for next iteration - only update path and parsed theme for include checking
-                currentThemePath = includeThemePath;
-                currentParsedTheme = includeTheme;
-              } else {
-                console.log(
-                  `include theme not found for ${currentTheme} looked for ${(currentParsedTheme as any)?.include as string} in ${themeDir}`,
-                  includeThemePath,
-                );
-                break;
-              }
-            }
-
-            parsed = mergedTheme;
+            parsed = resolveThemeIncludes(
+              parseThemeString(currentTheme),
+              themePath,
+              currentTheme,
+            );
             break;
           }
         }
       }
     }
 
-    if (!currentTheme) {
+    if (currentTheme === undefined || currentTheme === "") {
       console.warn(`did not find any theme files for theme ${colorTheme}`);
       return undefined;
     }

@@ -187,14 +187,14 @@ function createDocument(
   return {
     uri: vscode.Uri.parse("file:///test"),
     isUntitled: false,
-    getText: (range?: any) => {
+    getText: (range?: vscode.Range) => {
       if (!range) {
         return text;
       }
-      const startLine = range.start?.line ?? 0;
-      const endLine = range.end?.line ?? startLine;
-      const startChar = range.start?.character ?? 0;
-      const endChar = range.end?.character ?? lines[endLine]?.length ?? 0;
+      const startLine = range.start.line;
+      const endLine = range.end.line;
+      const startChar = range.start.character;
+      const endChar = range.end.character;
       if (startLine === endLine) {
         const lineText = lines[startLine] ?? "";
         return lineText.slice(startChar, endChar);

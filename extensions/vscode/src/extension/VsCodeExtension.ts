@@ -226,7 +226,7 @@ export class VsCodeExtension {
 
     this.core = new Core(inProcessMessenger, this.ide);
     this.configHandler = this.core.configHandler;
-    resolveConfigHandler?.(this.configHandler);
+    resolveConfigHandler(this.configHandler);
 
     void this.configHandler.loadConfig();
 
@@ -235,7 +235,7 @@ export class VsCodeExtension {
       this.editDecorationManager,
       this.ide,
     );
-    resolveVerticalDiffManager?.(this.verticalDiffManager);
+    resolveVerticalDiffManager(this.verticalDiffManager);
 
     void this.configHandler.loadConfig().then(async ({ config }) => {
       const shouldUseFullFileDiff = await getUsingFullFileDiff();
@@ -287,7 +287,7 @@ export class VsCodeExtension {
 
     // Register inline completion provider
     setupStatusBar(
-      enabled ? StatusBarStatus.Enabled : StatusBarStatus.Disabled,
+      enabled === true ? StatusBarStatus.Enabled : StatusBarStatus.Disabled,
     );
     this.completionProvider = new ContinueCompletionProvider(
       this.configHandler,
@@ -399,7 +399,7 @@ export class VsCodeExtension {
     const globalRulesDir = path.join(getContinueGlobalPath(), "rules");
     if (fs.existsSync(globalRulesDir)) {
       fs.watch(globalRulesDir, { recursive: true }, (eventType, filename) => {
-        if (filename?.endsWith(".md")) {
+        if (filename?.endsWith(".md") === true) {
           void this.configHandler.reloadConfig(
             "Global rules directory updated - fs file watch",
           );
@@ -511,8 +511,8 @@ export class VsCodeExtension {
         if (repo) {
           repo.state.onDidChange(() => {
             // args passed to this callback are always undefined, so keep track of previous branch
-            const currentBranch = repo?.state?.HEAD?.name;
-            if (currentBranch) {
+            const currentBranch = repo.state.HEAD?.name;
+            if (currentBranch !== undefined && currentBranch !== "") {
               if (this.PREVIOUS_BRANCH_FOR_WORKSPACE_DIR[dir]) {
                 if (
                   currentBranch !== this.PREVIOUS_BRANCH_FOR_WORKSPACE_DIR[dir]

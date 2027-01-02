@@ -49,14 +49,14 @@ const statusBarItemText = (
   loading?: boolean,
   error?: boolean,
 ) => {
-  if (error) {
+  if (error === true) {
     return "$(alert)Continue(設定エラー)";
   }
 
   let text: string;
   switch (status) {
     case undefined:
-      if (loading) {
+      if (loading === true) {
         text = "$(loading~spin)Continue";
       } else {
         text = "Continue";
@@ -160,11 +160,11 @@ export function setupStatusBar(
         const enabled = getContinueWorkspaceConfig().get<boolean>(
           ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
         );
-        if (enabled && statusBarStatus === StatusBarStatus.Paused) {
+        if (enabled === true && statusBarStatus === StatusBarStatus.Paused) {
           return;
         }
         setupStatusBar(
-          enabled ? StatusBarStatus.Enabled : StatusBarStatus.Disabled,
+          enabled === true ? StatusBarStatus.Enabled : StatusBarStatus.Disabled,
         );
       }
     });
@@ -181,12 +181,12 @@ export function monitorBatteryChanges(battery: Battery): vscode.Disposable {
     const enabled = config.get<boolean>(
       ContinueSettingKey.ENABLE_TAB_AUTOCOMPLETE,
     );
-    if (enabled) {
+    if (enabled === true) {
       const pauseOnBattery = config.get<boolean>(
         ContinueSettingKey.PAUSE_TAB_AUTOCOMPLETE_ON_BATTERY,
       );
       setupStatusBar(
-        acConnected || !pauseOnBattery
+        acConnected || pauseOnBattery !== true
           ? StatusBarStatus.Enabled
           : StatusBarStatus.Paused,
       );
@@ -217,7 +217,7 @@ export function getAutocompleteStatusBarTitle(
   selected: string | undefined,
   { title }: ILLM,
 ): string {
-  if (!title) {
+  if (title === undefined || title === "") {
     return "名前のないモデル";
   }
 

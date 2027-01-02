@@ -32,7 +32,7 @@ export class SecretStorage {
 
   async getOrCreateEncryptionKey(): Promise<Buffer> {
     let key = await this.secrets.get(ENCRYPTION_KEY_NAME);
-    if (!key) {
+    if (key === undefined || key === "") {
       key = crypto.randomBytes(this.keyLength).toString("hex");
       await this.secrets.store(ENCRYPTION_KEY_NAME, key);
     }

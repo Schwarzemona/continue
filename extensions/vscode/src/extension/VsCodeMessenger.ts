@@ -202,7 +202,7 @@ export class VsCodeMessenger {
       }
 
       const model =
-        config?.selectedModelByRole.edit ?? config?.selectedModelByRole.chat;
+        config.selectedModelByRole.edit ?? config.selectedModelByRole.chat;
 
       if (!model) {
         throw new Error("編集用またはチャット用のモデルが選択されていません");
