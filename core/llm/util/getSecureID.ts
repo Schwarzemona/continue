@@ -11,7 +11,7 @@ export interface GetSecureID {
 // Utility function to get or generate UUID for LLM prompts
 export const getSecureID: GetSecureID = Object.assign(
   () => {
-    if (!getSecureID.uuid) {
+    if (getSecureID.uuid === undefined || getSecureID.uuid === "") {
       getSecureID.uuid = uuidv4();
     }
     return `<!-- SID: ${getSecureID.uuid} -->`;

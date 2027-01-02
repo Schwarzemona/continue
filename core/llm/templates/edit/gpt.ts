@@ -56,18 +56,21 @@ const gptFullFileEditPrompt: PromptTemplateFunction = (_, otherData) => {
 };
 
 export const gptEditPrompt: PromptTemplateFunction = (history, otherData) => {
-  if (otherData?.codeToEdit?.trim().length === 0) {
+  // Record の添字アクセスは型上 string を返すが、キーが無ければ実行時に
+  // undefined になるため、型を正直にして防御を残す
+  const { codeToEdit, prefix, suffix } = otherData as Record<
+    string,
+    string | undefined
+  >;
+  if (codeToEdit?.trim().length === 0) {
     return gptInsertionEditPrompt(history, otherData);
-  } else if (
-    otherData?.prefix?.trim().length === 0 &&
-    otherData?.suffix?.trim().length === 0
-  ) {
+  } else if (prefix?.trim().length === 0 && suffix?.trim().length === 0) {
     return gptFullFileEditPrompt(history, otherData);
   }
 
   const systemParts: string[] = [];
 
-  if (otherData.prefix?.trim().length > 0) {
+  if (prefix !== undefined && prefix.trim().length > 0) {
     systemParts.push(dedent`
       これはファイルの前置部分です：
       \`\`\`${otherData.language}
@@ -76,7 +79,7 @@ export const gptEditPrompt: PromptTemplateFunction = (history, otherData) => {
     `);
   }
 
-  if (otherData.suffix?.trim().length > 0) {
+  if (suffix !== undefined && suffix.trim().length > 0) {
     systemParts.push(dedent`
       これはファイルの後置部分です：
       \`\`\`${otherData.language}

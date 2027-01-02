@@ -116,7 +116,7 @@ function calculateAnthropicCost(
   if (usage.promptTokensDetails) {
     const { cachedTokens, cacheWriteTokens } = usage.promptTokensDetails;
 
-    if (cacheWriteTokens && cacheWriteTokens > 0) {
+    if (cacheWriteTokens !== undefined && cacheWriteTokens > 0) {
       const cacheWriteCost =
         (cacheWriteTokens / 1_000_000) * modelPricing.cacheWrite;
       cacheCost += cacheWriteCost;
@@ -125,7 +125,7 @@ function calculateAnthropicCost(
       );
     }
 
-    if (cachedTokens && cachedTokens > 0) {
+    if (cachedTokens !== undefined && cachedTokens > 0) {
       const cacheReadCost = (cachedTokens / 1_000_000) * modelPricing.cacheRead;
       cacheCost += cacheReadCost;
       breakdownParts.push(

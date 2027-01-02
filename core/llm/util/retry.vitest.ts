@@ -285,8 +285,10 @@ describe("Retry Functionality", () => {
         configurable: true,
       });
 
-      if ((descriptor as any)?.value) {
-        testClass.testMethod = (descriptor as any).value;
+      const wrapped = descriptor as
+        { value?: typeof testClass.testMethod } | undefined;
+      if (wrapped?.value !== undefined) {
+        testClass.testMethod = wrapped.value;
       }
 
       const result = await testClass.testMethod();
@@ -329,8 +331,10 @@ describe("Retry Functionality", () => {
         configurable: true,
       });
 
-      if ((descriptor as any)?.value) {
-        testClass.testMethod = (descriptor as any).value;
+      const wrapped = descriptor as
+        { value?: typeof testClass.testMethod } | undefined;
+      if (wrapped?.value !== undefined) {
+        testClass.testMethod = wrapped.value;
       }
 
       await expect(testClass.testMethod()).rejects.toThrow(
@@ -365,8 +369,10 @@ describe("Retry Functionality", () => {
         configurable: true,
       });
 
-      if ((descriptor as any)?.value) {
-        testLLM.streamChat = (descriptor as any).value;
+      const wrapped = descriptor as
+        { value?: typeof testLLM.streamChat } | undefined;
+      if (wrapped?.value !== undefined) {
+        testLLM.streamChat = wrapped.value;
       }
 
       const result = await testLLM.streamChat();

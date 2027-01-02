@@ -59,7 +59,7 @@ const llamaAsyncEncoder = new LlamaAsyncEncoder();
 
 function asyncEncoderForModel(modelName: string): AsyncEncoder {
   // Temporary due to issues packaging the worker files
-  if (process.env.IS_BINARY) {
+  if (process.env.IS_BINARY !== undefined && process.env.IS_BINARY !== "") {
     const encoding = encodingForModel(modelName);
     return new NonWorkerAsyncEncoder(encoding);
   }
@@ -98,11 +98,11 @@ async function countTokensAsync(
       if (part.type === "imageUrl") {
         return countImageTokens(part);
       }
-      return (await encoding.encode(part.text ?? "")).length;
+      return (await encoding.encode(part.text)).length;
     });
     return (await Promise.all(promises)).reduce((sum, val) => sum + val, 0);
   }
-  return (await encoding.encode(content ?? "")).length;
+  return (await encoding.encode(content)).length;
 }
 
 function countTokens(
@@ -117,12 +117,12 @@ function countTokens(
       return (
         acc +
         (part.type === "text"
-          ? encoding.encode(part.text ?? "", "all", []).length
+          ? encoding.encode(part.text, "all", []).length
           : countImageTokens(part))
       );
     }, 0);
   } else {
-    baseTokens = encoding.encode(content ?? "", "all", []).length;
+    baseTokens = encoding.encode(content, "all", []).length;
   }
   return getAdjustedTokenCountFromModel(baseTokens, modelName);
 }
@@ -136,27 +136,32 @@ function countToolsTokens(tools: Tool[], modelName: string): number {
 
   for (const tool of tools) {
     let functionTokens = count(tool.function.name);
-    if (tool.function.description) {
+    if (
+      tool.function.description !== undefined &&
+      tool.function.description !== ""
+    ) {
       functionTokens += count(tool.function.description);
     }
-    const props = tool.function.parameters?.properties;
-    if (props) {
+    // parameters はツール定義由来で properties の形が保証されないため unknown で検証する
+    const props: unknown = tool.function.parameters?.properties;
+    if (typeof props === "object" && props !== null) {
       for (const key in props) {
         functionTokens += count(key);
-        const fields = props[key];
-        if (fields) {
-          const fieldType = fields.type;
-          const fieldDesc = fields.description;
-          const fieldEnum = fields.enum;
-          if (fieldType && typeof fieldType === "string") {
+        const fields: unknown = (props as Record<string, unknown>)[key];
+        if (typeof fields === "object" && fields !== null) {
+          const fieldRecord = fields as Record<string, unknown>;
+          const fieldType = fieldRecord.type;
+          const fieldDesc = fieldRecord.description;
+          const fieldEnum = fieldRecord.enum;
+          if (typeof fieldType === "string" && fieldType !== "") {
             functionTokens += 2;
             functionTokens += count(fieldType);
           }
-          if (fieldDesc && typeof fieldDesc === "string") {
+          if (typeof fieldDesc === "string" && fieldDesc !== "") {
             functionTokens += 2;
             functionTokens += count(fieldDesc);
           }
-          if (fieldEnum && Array.isArray(fieldEnum)) {
+          if (Array.isArray(fieldEnum)) {
             functionTokens -= 3;
             for (const e of fieldEnum) {
               functionTokens += 3;
@@ -184,8 +189,13 @@ function countChatMessageTokens(
   const TOOL_OUTPUT_EXTRA_TOKENS = 10;
   let tokens = BASE_TOKENS;
 
-  if (chatMessage.content) {
-    tokens += countTokens(chatMessage.content, modelName);
+  // 履歴由来のメッセージでは content が欠けている場合があるため型を正直にする
+  const content = chatMessage.content as MessageContent | undefined;
+  if (
+    content !== undefined &&
+    (typeof content !== "string" || content !== "")
+  ) {
+    tokens += countTokens(content, modelName);
   }
 
   if ("toolCalls" in chatMessage && chatMessage.toolCalls) {
@@ -196,10 +206,13 @@ function countChatMessageTokens(
   }
 
   if (chatMessage.role === "thinking") {
-    if (chatMessage.redactedThinking) {
+    if (
+      chatMessage.redactedThinking !== undefined &&
+      chatMessage.redactedThinking !== ""
+    ) {
       tokens += countTokens(chatMessage.redactedThinking, modelName);
     }
-    if (chatMessage.signature) {
+    if (chatMessage.signature !== undefined && chatMessage.signature !== "") {
       tokens += countTokens(chatMessage.signature, modelName);
     }
   }

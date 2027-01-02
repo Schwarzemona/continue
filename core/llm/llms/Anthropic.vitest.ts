@@ -63,8 +63,13 @@ function setupReadableStreamPolyfill() {
   // @ts-expect-error: ReadableStream.from is not typed
   const originalFrom = ReadableStream.from;
   // @ts-expect-error: ReadableStream.from is not typed
-  ReadableStream.from = (body) => {
-    if (body?.source) {
+  ReadableStream.from = (body: unknown) => {
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "source" in body &&
+      body.source !== undefined
+    ) {
       return body;
     }
     return originalFrom(body);
@@ -82,29 +87,37 @@ async function executeLlmMethod(
     );
   }
 
-  const result = await (llm as any)[methodToTest](...params);
-  if (result?.next) {
+  const result: unknown = await (llm as any)[methodToTest](...params);
+  if (
+    typeof result === "object" &&
+    result !== null &&
+    Symbol.asyncIterator in result &&
+    typeof result[Symbol.asyncIterator] === "function"
+  ) {
     // 生成器を最後まで消費してリクエストを検証させる
-    for await (const _ of result) {
+    for await (const _ of result as AsyncIterable<unknown>) {
       // noop
     }
   }
 }
 
-function assertFetchCall(mockFetch: any, expectedRequest: any) {
+function assertFetchCall(
+  mockFetch: any,
+  expectedRequest: LlmTestCase["expectedRequest"],
+) {
   expect(mockFetch).toHaveBeenCalledTimes(1);
   const [url, options] = mockFetch.mock.calls[0];
 
   expect(url.toString()).toBe(expectedRequest.url);
   expect(options.method).toBe(expectedRequest.method);
 
-  if (expectedRequest.headers) {
+  if (expectedRequest.headers !== undefined) {
     expect(options.headers).toEqual(
       expect.objectContaining(expectedRequest.headers),
     );
   }
 
-  if (expectedRequest.body) {
+  if (expectedRequest.body !== undefined) {
     const actualBody = JSON.parse(options.body as string);
     expect(actualBody).toEqual(expectedRequest.body);
   }

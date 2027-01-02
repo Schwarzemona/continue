@@ -7,9 +7,18 @@ import {
   modelSupportsNativeTools,
 } from "./toolSupport";
 
+// PROVIDER_TOOL_SUPPORT の添字アクセスは undefined になり得るため、既知 provider の関数を取り出す
+function getSupportsFn(provider: string): (model: string) => boolean {
+  const fn = PROVIDER_TOOL_SUPPORT[provider];
+  if (fn === undefined) {
+    throw new Error(`PROVIDER_TOOL_SUPPORT に ${provider} がありません`);
+  }
+  return fn;
+}
+
 describe("PROVIDER_TOOL_SUPPORT", () => {
   describe("anthropic", () => {
-    const supportsFn = PROVIDER_TOOL_SUPPORT["anthropic"];
+    const supportsFn = getSupportsFn("anthropic");
 
     it("should return true for Claude 3.5 models", () => {
       expect(supportsFn("claude-3-5-sonnet")).toBe(true);
@@ -28,7 +37,7 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
   });
 
   describe("openai", () => {
-    const supportsFn = PROVIDER_TOOL_SUPPORT["openai"];
+    const supportsFn = getSupportsFn("openai");
 
     it("should return true for GPT-4 models", () => {
       expect(supportsFn("gpt-4")).toBe(true);
@@ -56,7 +65,7 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
   });
 
   describe("gemini", () => {
-    const supportsFn = PROVIDER_TOOL_SUPPORT["gemini"];
+    const supportsFn = getSupportsFn("gemini");
 
     it("should return true for all Gemini models", () => {
       expect(supportsFn("gemini-pro")).toBe(true);
@@ -70,7 +79,7 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
   });
 
   describe("llama.cpp", () => {
-    const supportsFn = PROVIDER_TOOL_SUPPORT["llama.cpp"];
+    const supportsFn = getSupportsFn("llama.cpp");
 
     it("should return true for llama.cpp models", () => {
       expect(supportsFn("qwen2.5-coder")).toBe(true);

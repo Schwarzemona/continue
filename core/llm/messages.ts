@@ -11,7 +11,7 @@ export function messageIsEmpty(message: ChatMessage): boolean {
   }
   if (Array.isArray(message.content)) {
     return message.content.every(
-      (item) => item.type === "text" && item.text?.trim() === "",
+      (item) => item.type === "text" && item.text.trim() === "",
     );
   }
   return false;

@@ -21,7 +21,7 @@ const matchesGlobs = (
   filePath: string,
   globs: string | string[] | undefined,
 ): boolean => {
-  if (!globs) return true;
+  if (globs === undefined || globs === "") return true;
 
   // Handle single string glob
   if (typeof globs === "string") {
@@ -135,7 +135,11 @@ const isFileInDirectory = (
  * Checks if a rule is a root-level rule (.continue directory or no file path)
  */
 const isRootLevelRule = (rule: RuleWithSource): boolean => {
-  return !rule.sourceFile || rule.sourceFile.includes(".continue/"); // sourceFile path is absolute - hence we need to check for it in between
+  return (
+    rule.sourceFile === undefined ||
+    rule.sourceFile === "" ||
+    rule.sourceFile.includes(".continue/")
+  ); // sourceFile path is absolute - hence we need to check for it in between
 };
 
 /**
@@ -151,8 +155,8 @@ const isGlobalRule = (rule: RuleWithSource): boolean => {
   // Root-level rules with no globs or regex are implicitly global
   if (
     isRootLevelRule(rule) &&
-    !rule.globs &&
-    !rule.regex &&
+    (rule.globs === undefined || rule.globs === "") &&
+    (rule.regex === undefined || rule.regex === "") &&
     rule.alwaysApply !== false
   ) {
     return true;
@@ -170,9 +174,10 @@ const checkGlobsAndRegex = ({
   filePaths: string[];
   fileContents: Record<string, string>;
 }) => {
-  const matchingFiles = rule.globs
-    ? filePaths.filter((filePath) => matchesGlobs(filePath, rule.globs))
-    : filePaths;
+  const matchingFiles =
+    rule.globs !== undefined && rule.globs !== ""
+      ? filePaths.filter((filePath) => matchesGlobs(filePath, rule.globs))
+      : filePaths;
 
   // If no files match the globs, don't apply the rule
   if (matchingFiles.length === 0) {
@@ -180,7 +185,7 @@ const checkGlobsAndRegex = ({
   }
 
   // Now check for pattern matches in file contents if regex are specified
-  if (rule.regex) {
+  if (rule.regex !== undefined && rule.regex !== "") {
     // rule.regex はオブジェクトのプロパティのため、クロージャ内では narrow が
     // 保持されない。local const で非 null を確定させる。
     const ruleRegex = rule.regex;
@@ -213,7 +218,7 @@ export const shouldApplyRule = (
   rulePolicies: RulePolicies = {},
   fileContents: Record<string, string> = {},
 ): boolean => {
-  const policy = rulePolicies[rule.name || ""];
+  const policy = rulePolicies[rule.name ?? ""];
 
   // Never apply if policy is "off"
   if (policy === "off") {
@@ -236,7 +241,7 @@ export const shouldApplyRule = (
   const isRootRule = isRootLevelRule(rule);
 
   // For non-root rules, we need to check if any files are in the rule's directory
-  if (!isRootRule && rule.sourceFile) {
+  if (!isRootRule && rule.sourceFile !== undefined && rule.sourceFile !== "") {
     const ruleDirectory = getCleanUriPath(rule.sourceFile);
     const lastSlashIndex = ruleDirectory.lastIndexOf("/");
     const ruleDirPath =
@@ -292,7 +297,7 @@ export const getApplicableRules = (
   // Extract file paths from context items
   // filter の述語では uri の non-null が型へ残らないため、flatMap で絞り込む。
   const filePathsFromContextItems = contextItems.flatMap((item) =>
-    item.uri?.type === "file" && item.uri?.value ? [item.uri.value] : [],
+    item.uri?.type === "file" && item.uri.value !== "" ? [item.uri.value] : [],
   );
 
   // Combine file paths from both sources
@@ -303,7 +308,7 @@ export const getApplicableRules = (
 
   // Extract contents from context items with file URIs
   contextItems.forEach((item) => {
-    if (item.uri?.type === "file" && item.uri?.value) {
+    if (item.uri?.type === "file" && item.uri.value !== "") {
       fileContents[item.uri.value] = item.content;
     }
   });
@@ -315,7 +320,7 @@ export const getApplicableRules = (
       // Only extract content if we don't already have it from context items
       if (!fileContents[path]) {
         const blockContent = extractContentFromCodeBlock(messageContent, path);
-        if (blockContent) {
+        if (blockContent !== undefined && blockContent !== "") {
           fileContents[path] = blockContent;
         }
       }

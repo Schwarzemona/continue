@@ -34,7 +34,10 @@ class TestLLM extends BaseLLM {
     ) {
       yield NEXT_EDIT_COMPLETION;
     } else {
-      yield this.findResponse(prompt) || `PROMPT: ${prompt}`;
+      const response = this.findResponse(prompt);
+      yield response !== undefined && response !== ""
+        ? response
+        : `PROMPT: ${prompt}`;
     }
   }
 

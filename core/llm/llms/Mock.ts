@@ -35,13 +35,13 @@ class MockLLM extends BaseLLM {
     _signal: AbortSignal,
     _options: CompletionOptions,
   ): AsyncGenerator<ChatMessage> {
-    if (this.chatStreams) {
-      const chatStream =
-        this.chatStreams?.[
-          messages.filter((m) => m.role === "user" || m.role === "tool")
-            .length - 1
-        ];
-      if (chatStream) {
+    if (this.chatStreams !== undefined) {
+      const chatStreamIndex =
+        messages.filter((m) => m.role === "user" || m.role === "tool").length -
+        1;
+      // 範囲外インデックスでは undefined になる（型は要素型を返す）ため範囲で判定する
+      if (chatStreamIndex >= 0 && chatStreamIndex < this.chatStreams.length) {
+        const chatStream = this.chatStreams[chatStreamIndex];
         for (const message of chatStream) {
           switch (message) {
             case "REPEAT_LAST_MSG":
@@ -54,7 +54,7 @@ class MockLLM extends BaseLLM {
               yield {
                 role: "assistant",
                 content:
-                  messages.find((m) => m.role === "system")?.content || "",
+                  messages.find((m) => m.role === "system")?.content ?? "",
               };
               break;
             case "ERROR":

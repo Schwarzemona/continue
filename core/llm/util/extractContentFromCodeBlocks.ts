@@ -26,7 +26,7 @@ export function extractContentFromCodeBlock(
   );
 
   const match = content.match(regex);
-  if (match?.[1]) {
+  if (match?.[1] !== undefined && match[1] !== "") {
     return match[1];
   }
 

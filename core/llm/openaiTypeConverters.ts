@@ -56,6 +56,25 @@ export interface ReasoningDetailItem {
 /** SDK stream event types that carry `item_id` at runtime but not in the SDK type. */
 type WithItemId<T> = T & { item_id?: string };
 
+/**
+ * SDK 型では必須のネストした文字列フィールドを、API 応答で欠けていても
+ * 落ちないよう unknown 経由で取り出す。文字列でなければ undefined。
+ */
+/** 最初の undefined でも空文字でもない文字列を返す（truthiness の明示化）。 */
+function firstNonEmptyString(
+  ...values: (string | undefined)[]
+): string | undefined {
+  return values.find((value) => value !== undefined && value !== "");
+}
+
+function optionalStringField(obj: unknown, key: string): string | undefined {
+  if (typeof obj !== "object" || obj === null) {
+    return undefined;
+  }
+  const value = (obj as Record<string, unknown>)[key];
+  return typeof value === "string" ? value : undefined;
+}
+
 function appendReasoningFieldsIfSupported(
   msg: ChatCompletionAssistantMessageParam & {
     reasoning?: string;
@@ -70,9 +89,11 @@ function appendReasoningFieldsIfSupported(
     includeReasoningContentField?: boolean;
   },
 ) {
-  const includeReasoning = !!providerFlags?.includeReasoningField;
-  const includeReasoningDetails = !!providerFlags?.includeReasoningDetailsField;
-  const includeReasoningContent = !!providerFlags?.includeReasoningContentField;
+  const includeReasoning = providerFlags?.includeReasoningField === true;
+  const includeReasoningDetails =
+    providerFlags?.includeReasoningDetailsField === true;
+  const includeReasoningContent =
+    providerFlags?.includeReasoningContentField === true;
   if (!includeReasoning && !includeReasoningDetails && !includeReasoningContent)
     return;
 
@@ -91,7 +112,7 @@ function appendReasoningFieldsIfSupported(
 
   const reasoningDetailsValue =
     prevMessage.reasoning_details ??
-    (prevMessage.signature
+    (prevMessage.signature !== undefined && prevMessage.signature !== ""
       ? [{ signature: prevMessage.signature }]
       : undefined);
 
@@ -103,7 +124,10 @@ function appendReasoningFieldsIfSupported(
     options.model.includes("claude") &&
     !(
       Array.isArray(reasoningDetailsValue) &&
-      reasoningDetailsValue.some((d) => d?.signature)
+      reasoningDetailsValue.some(
+        (d: ReasoningDetailItem | null | undefined) =>
+          d?.signature !== undefined && d.signature !== "",
+      )
     )
   ) {
     console.warn(
@@ -112,8 +136,8 @@ function appendReasoningFieldsIfSupported(
     return;
   }
 
-  if (includeReasoningDetails && reasoningDetailsValue) {
-    msg.reasoning_details = reasoningDetailsValue || [];
+  if (includeReasoningDetails && reasoningDetailsValue !== undefined) {
+    msg.reasoning_details = reasoningDetailsValue;
   }
   if (includeReasoning) {
     msg.reasoning = stripImages(prevMessage.content);
@@ -158,7 +182,9 @@ export function toChatMessage(
       role: "assistant",
       content:
         typeof message.content === "string"
-          ? message.content || " " // LM Studio (and other providers) don't accept empty content
+          ? message.content !== ""
+            ? message.content
+            : " " // LM Studio (and other providers) don't accept empty content
           : message.content
               .filter((part) => part.type === "text")
               .map((part) => part),
@@ -173,7 +199,11 @@ export function toChatMessage(
         type: toolCall.type ?? "function",
         function: {
           name: toolCall.function?.name ?? "",
-          arguments: toolCall.function?.arguments || "{}",
+          arguments:
+            toolCall.function?.arguments !== undefined &&
+            toolCall.function.arguments !== ""
+              ? toolCall.function.arguments
+              : "{}",
         },
       }));
     }
@@ -186,7 +216,7 @@ export function toChatMessage(
   if (typeof message.content === "string") {
     return {
       role: "user",
-      content: message.content ?? " ", // LM Studio (and other providers) don't accept empty content
+      content: message.content,
     };
   }
 
@@ -241,9 +271,13 @@ export function toChatBody(
     tool_choice: options.toolChoice,
   };
 
-  if (options.tools?.length) {
+  if (options.tools !== undefined && options.tools.length > 0) {
     params.tools = options.tools
-      .filter((tool) => !tool.type || tool.type === "function")
+      // 型上 type は "function" 固定だが、設定由来で欠ける場合に備える
+      .filter((tool) => {
+        const type: unknown = tool.type;
+        return type === undefined || type === "function";
+      })
       .map((tool) => ({
         type: tool.type,
         function: {
@@ -296,30 +330,39 @@ export function toFimBody(
 
 export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
   const messages: ChatMessage[] = [];
-  const message = response.choices[0].message as ChatCompletionMessage & {
-    reasoning?: string;
-    reasoning_content?: string;
-    reasoning_details?: any[];
-  };
+  // API 応答のため choices が空の場合もある
+  const message = response.choices[0]?.message as
+    | (ChatCompletionMessage & {
+        reasoning?: string;
+        reasoning_content?: string;
+        reasoning_details?: ReasoningDetailItem[];
+      })
+    | undefined;
+
+  if (message === undefined) {
+    return messages;
+  }
 
   // Check for reasoning content first (similar to fromChatCompletionChunk)
-  if ((message as any).reasoning_content || (message as any).reasoning) {
-    const thinkingMessage: ChatMessage = {
+  const reasoningContent =
+    message.reasoning_content !== undefined && message.reasoning_content !== ""
+      ? message.reasoning_content
+      : message.reasoning !== undefined && message.reasoning !== ""
+        ? message.reasoning
+        : undefined;
+  if (reasoningContent !== undefined) {
+    const thinkingMessage: ThinkingChatMessage = {
       role: "thinking",
-      content:
-        (message as any).reasoning_content || (message as any).reasoning || "",
+      content: reasoningContent,
     };
 
     // Preserve reasoning_details if present
-    if ((message as any).reasoning_details) {
-      (thinkingMessage as any).reasoning_details = (
-        message as any
-      ).reasoning_details;
+    if (message.reasoning_details !== undefined) {
+      thinkingMessage.reasoning_details = message.reasoning_details;
       // Extract signature from reasoning_details if available
-      if ((message as any).reasoning_details[0]?.signature) {
-        (thinkingMessage as any).signature = (
-          message as any
-        ).reasoning_details[0].signature;
+      const signature = message.reasoning_details[0]?.signature;
+      if (signature !== undefined && signature !== "") {
+        thinkingMessage.signature = signature;
       }
     }
 
@@ -328,21 +371,23 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
 
   // Then add the assistant message
   const toolCall = message.tool_calls?.[0];
-  if (toolCall) {
+  if (toolCall !== undefined) {
     messages.push({
       role: "assistant",
       content: "",
       toolCalls: message.tool_calls
-        ?.filter(
-          (tc): tc is ChatCompletionMessageFunctionToolCall =>
-            !tc.type || tc.type === "function",
-        )
+        ?.filter((tc): tc is ChatCompletionMessageFunctionToolCall => {
+          // 型上 type は "function" 固定だが、API 応答では欠ける場合がある
+          const type: unknown = tc.type;
+          return type === undefined || type === "function";
+        })
         .map((tc) => ({
           id: tc.id,
           type: "function" as const,
           function: {
-            name: tc.function?.name,
-            arguments: tc.function?.arguments,
+            // SDK 型では function 必須だが、API 応答では欠ける場合がある
+            name: optionalStringField(tc.function, "name"),
+            arguments: optionalStringField(tc.function, "arguments"),
           },
         })),
     });
@@ -359,7 +404,7 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
 export function fromChatCompletionChunk(
   chunk: ChatCompletionChunk,
 ): ChatMessage | undefined {
-  const delta = chunk.choices?.[0]?.delta as
+  const delta = chunk.choices[0]?.delta as
     | (ChatCompletionChunk.Choice.Delta & {
         reasoning?: string;
         reasoning_content?: string;
@@ -369,20 +414,27 @@ export function fromChatCompletionChunk(
       })
     | undefined;
 
-  if (delta?.content) {
+  if (
+    delta?.content !== undefined &&
+    delta.content !== null &&
+    delta.content !== ""
+  ) {
     return {
       role: "assistant",
       content: delta.content,
     };
-  } else if (delta?.tool_calls) {
-    const toolCalls = delta?.tool_calls
-      .filter((tool_call) => !tool_call.type || tool_call.type === "function")
+  } else if (delta?.tool_calls !== undefined) {
+    const toolCalls = delta.tool_calls
+      .filter((tool_call) => {
+        const type: unknown = tool_call.type;
+        return type === undefined || type === "function";
+      })
       .map((tool_call) => ({
         id: tool_call.id,
         type: "function" as const,
         function: {
-          name: tool_call.function?.name,
-          arguments: tool_call.function?.arguments,
+          name: optionalStringField(tool_call.function, "name"),
+          arguments: optionalStringField(tool_call.function, "arguments"),
         },
       }));
 
@@ -394,15 +446,22 @@ export function fromChatCompletionChunk(
       };
     }
   } else if (
-    delta?.reasoning_content ||
-    delta?.reasoning ||
-    delta?.reasoning_details?.length
+    (delta?.reasoning_content !== undefined &&
+      delta.reasoning_content !== "") ||
+    (delta?.reasoning !== undefined && delta.reasoning !== "") ||
+    (delta?.reasoning_details !== undefined &&
+      delta.reasoning_details.length > 0)
   ) {
     const message: ThinkingChatMessage = {
       role: "thinking",
-      content: delta.reasoning_content || delta.reasoning || "",
-      signature: delta?.reasoning_details?.[0]?.signature,
-      reasoning_details: delta?.reasoning_details,
+      content:
+        delta.reasoning_content !== undefined && delta.reasoning_content !== ""
+          ? delta.reasoning_content
+          : delta.reasoning !== undefined && delta.reasoning !== ""
+            ? delta.reasoning
+            : "",
+      signature: delta.reasoning_details?.[0]?.signature,
+      reasoning_details: delta.reasoning_details,
     };
     return message;
   }
@@ -427,16 +486,21 @@ function handleFunctionCallArgsDelta(
   e: FunctionCallArgsDeltaEvent,
 ): ChatMessage | undefined {
   const item = e.item ?? {};
-  const name = item && typeof item.name === "string" ? item.name : undefined;
+  const name = typeof item.name === "string" ? item.name : undefined;
   const argDelta =
     typeof e.delta === "string" ? e.delta : (e.delta?.arguments ?? e.arguments);
   if (typeof argDelta === "string" && argDelta.length > 0) {
-    const call_id = item?.call_id || item?.id || "";
+    const call_id =
+      item.call_id !== undefined && item.call_id !== ""
+        ? item.call_id
+        : item.id !== undefined && item.id !== ""
+          ? item.id
+          : "";
     const toolCalls: ToolCallDelta[] = [
       {
         id: call_id,
         type: "function",
-        function: { name: name || "", arguments: argDelta },
+        function: { name: name ?? "", arguments: argDelta },
       },
     ];
     const assistant: AssistantChatMessage = {
@@ -456,16 +520,29 @@ function handleOutputItemAdded(
   if (item.type === "reasoning") {
     const details: any[] = [];
     if (item.id) details.push({ type: "reasoning_id", id: item.id });
-    if (item.encrypted_content) {
+    if (
+      item.encrypted_content !== undefined &&
+      item.encrypted_content !== null &&
+      item.encrypted_content !== ""
+    ) {
       details.push({
         type: "encrypted_content",
         encrypted_content: item.encrypted_content,
       });
     }
     if (Array.isArray(item.summary)) {
-      for (const part of item.summary) {
-        if (part?.type === "summary_text" && typeof part.text === "string") {
-          details.push({ type: "summary_text", text: part.text });
+      for (const part of item.summary as unknown[]) {
+        // API 応答のため summary の要素形は保証されない
+        if (
+          typeof part === "object" &&
+          part !== null &&
+          (part as { type?: unknown }).type === "summary_text" &&
+          typeof (part as { text?: unknown }).text === "string"
+        ) {
+          details.push({
+            type: "summary_text",
+            text: (part as { text: string }).text,
+          });
         }
       }
     }
@@ -511,7 +588,12 @@ function handleOutputItemDone(
   e: ResponseOutputItemDoneEvent,
 ): ChatMessage | undefined {
   const { item } = e;
-  if (item.type === "reasoning" && item.encrypted_content) {
+  if (
+    item.type === "reasoning" &&
+    item.encrypted_content !== undefined &&
+    item.encrypted_content !== null &&
+    item.encrypted_content !== ""
+  ) {
     return {
       role: "thinking",
       content: "",
@@ -650,7 +732,7 @@ function handleResponsesFinal(
     const result: ChatMessage[] = [];
     for (const raw of resp.output as any[]) {
       const item = raw;
-      if (!item || typeof item !== "object") continue;
+      if (typeof item !== "object" || item === null) continue;
       if (item.type === "reasoning") {
         const details: any[] = [];
         if (typeof item.id === "string") {
@@ -672,7 +754,7 @@ function handleResponsesFinal(
         }
         if (
           typeof item.encrypted_content === "string" &&
-          item.encrypted_content
+          item.encrypted_content !== ""
         ) {
           details.push({
             type: "encrypted_content",
@@ -695,7 +777,7 @@ function handleResponsesFinal(
         let text = "";
         if (Array.isArray(item.content)) {
           text = (item.content as Record<string, unknown>[])
-            .map((c) => (typeof c?.text === "string" ? c.text : ""))
+            .map((c) => (typeof c.text === "string" ? c.text : ""))
             .join("");
         } else if (typeof item.content === "string") {
           text = item.content;
@@ -718,18 +800,20 @@ function handleResponsesFinal(
             ? item.arguments
             : JSON.stringify(item.arguments ?? "");
         const call_id =
-          (item.call_id as string | undefined) ||
-          (item.id as string | undefined) ||
-          "";
-        const toolCalls: ToolCallDelta[] = name
-          ? [
-              {
-                id: call_id,
-                type: "function",
-                function: { name, arguments: args || "" },
-              },
-            ]
-          : [];
+          firstNonEmptyString(
+            item.call_id as string | undefined,
+            item.id as string | undefined,
+          ) ?? "";
+        const toolCalls: ToolCallDelta[] =
+          name !== undefined && name !== ""
+            ? [
+                {
+                  id: call_id,
+                  type: "function",
+                  function: { name, arguments: args },
+                },
+              ]
+            : [];
         const assistant: AssistantChatMessage = {
           role: "assistant",
           content: "",
@@ -757,10 +841,12 @@ function handleResponsesFinal(
 export function fromResponsesChunk(
   event: ResponseStreamEvent | OpenAIResponse,
 ): ChatMessage | ChatMessage[] | undefined {
-  if (typeof event === "object" && event !== null && "type" in event) {
-    return handleResponsesStreamEvent(event);
+  // 呼び出し側はパース済み JSON を渡すため、null 等の防御を残す
+  const rawEvent: unknown = event;
+  if (typeof rawEvent === "object" && rawEvent !== null && "type" in rawEvent) {
+    return handleResponsesStreamEvent(event as ResponseStreamEvent);
   }
-  return handleResponsesFinal(event);
+  return handleResponsesFinal(event as OpenAIResponse);
 }
 
 export function mergeReasoningDetails(
@@ -774,7 +860,7 @@ export function mergeReasoningDetails(
 
   for (const deltaItem of delta) {
     // Skip items without a type
-    if (!deltaItem.type) {
+    if (deltaItem.type === undefined || deltaItem.type === "") {
       continue;
     }
 
@@ -790,12 +876,16 @@ export function mergeReasoningDetails(
       // Merge with existing item of the same type
       const existingItem = result[existingIndex];
 
-      for (const [key, value] of Object.entries(deltaItem)) {
+      // reasoning_details は API 応答由来で null が混ざる場合がある
+      for (const [key, value] of Object.entries(deltaItem) as [
+        string,
+        string | null | undefined,
+      ][]) {
         if (value === null || value === undefined) continue;
 
         if (key === "text" || key === "signature" || key === "summary") {
           // Concatenate text and signature fields
-          existingItem[key] = (existingItem[key] || "") + value;
+          existingItem[key] = (existingItem[key] ?? "") + value;
         } else if (key !== "type") {
           // Don't overwrite type
           // Overwrite other fields
@@ -823,7 +913,7 @@ function toResponseInputContentList(
   for (const part of parts) {
     if (part.type === "text") {
       list.push({ type: "input_text", text: part.text });
-    } else if (part.type === "imageUrl") {
+    } else if ((part.type as string) === "imageUrl") {
       list.push({
         type: "input_image",
         image_url: part.imageUrl.url,
@@ -844,11 +934,16 @@ function emitFunctionCallsFromToolCalls(
     const tc = toolCalls[i];
     const fcId = fcIds[i];
 
-    const name = tc?.function?.name;
-    const args = tc?.function?.arguments;
-    const call_id = tc?.id;
+    const name = tc.function?.name;
+    const args = tc.function?.arguments;
+    const call_id = tc.id;
 
-    if (name && call_id) {
+    if (
+      name !== undefined &&
+      name !== "" &&
+      call_id !== undefined &&
+      call_id !== ""
+    ) {
       const functionCallItem: ResponseFunctionToolCall = {
         type: "function_call",
         name,
@@ -883,8 +978,13 @@ function convertThinkingMessageToReasoningItem(
       text?: string;
       encrypted_content?: string;
     };
-    if (d.type === "reasoning_id" && d.id) id = d.id;
-    else if (d.type === "encrypted_content" && d.encrypted_content)
+    if (d.type === "reasoning_id" && d.id !== undefined && d.id !== "")
+      id = d.id;
+    else if (
+      d.type === "encrypted_content" &&
+      d.encrypted_content !== undefined &&
+      d.encrypted_content !== ""
+    )
       encrypted = d.encrypted_content;
     else if (d.type === "summary_text" && typeof d.text === "string")
       summaryText += d.text;
@@ -893,18 +993,21 @@ function convertThinkingMessageToReasoningItem(
   }
 
   // Fallback to metadata if reasoning_details was incomplete
-  if (!id && typeof msg.metadata?.reasoningId === "string") {
+  if (
+    (id === undefined || id === "") &&
+    typeof msg.metadata?.reasoningId === "string"
+  ) {
     id = msg.metadata.reasoningId;
   }
   if (
-    !encrypted &&
+    (encrypted === undefined || encrypted === "") &&
     typeof msg.metadata?.encrypted_content === "string" &&
     msg.metadata.encrypted_content.length > 0
   ) {
     encrypted = msg.metadata.encrypted_content;
   }
 
-  if (!id) return undefined;
+  if (id === undefined || id === "") return undefined;
 
   const reasoningItem: ResponseReasoningItem = {
     id,
@@ -918,7 +1021,7 @@ function convertThinkingMessageToReasoningItem(
   if (reasoningText) {
     reasoningItem.content = [{ type: "reasoning_text", text: reasoningText }];
   }
-  if (encrypted) {
+  if (encrypted !== undefined && encrypted !== "") {
     reasoningItem.encrypted_content = encrypted;
   }
 
@@ -954,7 +1057,11 @@ function sanitizeResponsesInput(input: ResponseInput): ResponseInput {
     if (!isItemType<ResponseReasoningItem>(input[i], "reasoning")) continue;
     const reasoning = input[i] as ResponseReasoningItem;
 
-    if (!reasoning.encrypted_content) {
+    if (
+      reasoning.encrypted_content === undefined ||
+      reasoning.encrypted_content === null ||
+      reasoning.encrypted_content === ""
+    ) {
       // Can't pass reasoning without encrypted_content; strip id from
       // subsequent items so the API doesn't expect the missing reasoning
       skipIndices.add(i);
@@ -1007,7 +1114,9 @@ function sanitizeResponsesInput(input: ResponseInput): ResponseInput {
       return true;
 
     const callId = item.call_id;
-    return callId ? validCallIds.has(callId) : false;
+    return callId !== undefined && callId !== null && callId !== ""
+      ? validCallIds.has(callId)
+      : false;
   });
 }
 
@@ -1055,18 +1164,18 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
         const respId = msg.metadata?.responsesOutputItemId as
           string | undefined;
         const fcIds = allRespIds.filter((id) => id.startsWith("fc_"));
-        if (fcIds.length === 0 && respId?.startsWith("fc_")) {
+        if (fcIds.length === 0 && respId?.startsWith("fc_") === true) {
           fcIds.push(respId);
         }
         const msgId =
-          allRespIds.find((id) => id.startsWith("msg_")) ||
-          (respId?.startsWith("msg_") ? respId : undefined);
+          allRespIds.find((id) => id.startsWith("msg_")) ??
+          (respId?.startsWith("msg_") === true ? respId : undefined);
 
         if (Array.isArray(toolCalls) && toolCalls.length > 0) {
           emitFunctionCallsFromToolCalls(toolCalls, fcIds, input);
 
-          if (text?.trim()) {
-            if (msgId) {
+          if (text.trim() !== "") {
+            if (msgId !== undefined && msgId !== "") {
               const outputMessageItem: ResponseOutputMessage = {
                 id: msgId,
                 role: "assistant",
@@ -1085,7 +1194,7 @@ export function toResponsesInput(messages: ChatMessage[]): ResponseInput {
               pushMessage("assistant", text);
             }
           }
-        } else if (msgId) {
+        } else if (msgId !== undefined && msgId !== "") {
           const outputMessageItem: ResponseOutputMessage = {
             id: msgId,
             role: "assistant",

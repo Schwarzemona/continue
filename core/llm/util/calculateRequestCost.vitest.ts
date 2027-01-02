@@ -230,28 +230,34 @@ describe("calculateRequestCost", () => {
       expectedCost,
       description,
     }) => {
-      it(description || `${provider}/${model}`, () => {
-        const usage: Usage = {
-          promptTokens,
-          completionTokens,
-          promptTokensDetails:
-            cachedTokens || cacheWriteTokens
-              ? {
-                  cachedTokens,
-                  cacheWriteTokens,
-                }
-              : undefined,
-        };
+      it(
+        description !== undefined && description !== ""
+          ? description
+          : `${provider}/${model}`,
+        () => {
+          const usage: Usage = {
+            promptTokens,
+            completionTokens,
+            promptTokensDetails:
+              (cachedTokens !== undefined && cachedTokens !== 0) ||
+              (cacheWriteTokens !== undefined && cacheWriteTokens !== 0)
+                ? {
+                    cachedTokens,
+                    cacheWriteTokens,
+                  }
+                : undefined,
+          };
 
-        const result = calculateRequestCost(provider, model, usage);
+          const result = calculateRequestCost(provider, model, usage);
 
-        if (expectedCost === null) {
-          expect(result).toBeNull();
-        } else {
-          expect(result).not.toBeNull();
-          expect(result!.cost).toBeCloseTo(expectedCost, 6);
-        }
-      });
+          if (expectedCost === null) {
+            expect(result).toBeNull();
+          } else {
+            expect(result).not.toBeNull();
+            expect(result!.cost).toBeCloseTo(expectedCost, 6);
+          }
+        },
+      );
     },
   );
 });

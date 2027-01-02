@@ -48,7 +48,8 @@ class Anthropic extends BaseLLM {
     return {
       name: tool.function.name,
       description: tool.function.description,
-      input_schema: (tool.function.parameters as AnthropicTool.InputSchema) ?? {
+      input_schema: (tool.function.parameters as
+        AnthropicTool.InputSchema | undefined) ?? {
         // TODO unsafe tool.function.parameters casting
         type: "object",
       },
@@ -117,7 +118,7 @@ class Anthropic extends BaseLLM {
           }
         } else {
           const base64Data = extractBase64FromDataUrl(part.imageUrl.url);
-          if (base64Data) {
+          if (base64Data !== undefined && base64Data !== "") {
             parts.push({
               type: "image",
               source: {
@@ -143,7 +144,12 @@ class Anthropic extends BaseLLM {
   ): ToolUseBlockParam | undefined {
     const toolCallId = toolCall.id;
     const toolName = toolCall.function?.name;
-    if (toolCallId && toolName) {
+    if (
+      toolCallId !== undefined &&
+      toolCallId !== "" &&
+      toolName !== undefined &&
+      toolName !== ""
+    ) {
       return {
         type: "tool_use",
         id: toolCallId,
@@ -169,7 +175,10 @@ class Anthropic extends BaseLLM {
       case "user":
         return this.convertMessageContentToBlocks(message.content);
       case "thinking": {
-        if (message.redactedThinking) {
+        if (
+          message.redactedThinking !== undefined &&
+          message.redactedThinking !== ""
+        ) {
           return [
             {
               type: "redacted_thinking",
@@ -179,7 +188,7 @@ class Anthropic extends BaseLLM {
         }
         // Strip thinking that has no signature
         const signature = message.signature;
-        if (!signature) {
+        if (signature === undefined || signature === "") {
           return [];
         }
         if (typeof message.content === "string") {
@@ -296,13 +305,22 @@ class Anthropic extends BaseLLM {
 
     if (stream === false) {
       const json: any = await response.json();
-      const cost = json.usage
-        ? {
-            inputTokens: json.usage.input_tokens,
-            outputTokens: json.usage.output_tokens,
-            totalTokens: json.usage.input_tokens + json.usage.output_tokens,
-          }
-        : {};
+      // API 応答のため usage の有無・形は保証されない。unknown で検証する
+      const usage: unknown = json.usage;
+      const cost =
+        typeof usage === "object" &&
+        usage !== null &&
+        typeof (usage as { input_tokens?: unknown }).input_tokens ===
+          "number" &&
+        typeof (usage as { output_tokens?: unknown }).output_tokens === "number"
+          ? {
+              inputTokens: (usage as { input_tokens: number }).input_tokens,
+              outputTokens: (usage as { output_tokens: number }).output_tokens,
+              totalTokens:
+                (usage as { input_tokens: number }).input_tokens +
+                (usage as { output_tokens: number }).output_tokens,
+            }
+          : {};
       yield {
         role: "assistant",
         content: json.content[0].text,
@@ -343,8 +361,11 @@ class Anthropic extends BaseLLM {
         case "message_delta": {
           // Update usage information during streaming
           const deltaEvent = rawEvent as RawMessageDeltaEvent;
-          if (deltaEvent.usage) {
-            usage.completionTokens = deltaEvent.usage.output_tokens;
+          // SDK 型では usage 必須だが、実際のイベントでは欠ける場合がある
+          const deltaUsage = deltaEvent.usage as
+            RawMessageDeltaEvent["usage"] | undefined;
+          if (deltaUsage !== undefined) {
+            usage.completionTokens = deltaUsage.output_tokens;
           }
           break;
         }
@@ -385,7 +406,12 @@ class Anthropic extends BaseLLM {
               };
               break;
             case "input_json_delta":
-              if (!lastToolUseId || !lastToolUseName) {
+              if (
+                lastToolUseId === undefined ||
+                lastToolUseId === "" ||
+                lastToolUseName === undefined ||
+                lastToolUseName === ""
+              ) {
                 throw new Error("ツール使用が見つかりませんでした");
               }
               yield {
@@ -430,7 +456,7 @@ class Anthropic extends BaseLLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<ChatMessage> {
-    if (!this.apiKey || this.apiKey === "") {
+    if (this.apiKey === undefined || this.apiKey === "") {
       throw new Error(
         "リクエストを送信しませんでした。config.yaml に Anthropic モデルが設定されていますが、API キーが設定されていません。",
       );
@@ -439,13 +465,11 @@ class Anthropic extends BaseLLM {
     const systemMessage = stripImages(
       messages.find((m) => m.role === "system")?.content ?? "",
     );
-    const shouldCacheSystemMessage = !!(
-      this.cacheBehavior?.cacheSystemMessage && systemMessage
-    );
-    const shouldCachePrompt = !!(
-      this.cacheBehavior?.cacheConversation ||
-      this.completionOptions.promptCaching
-    );
+    const shouldCacheSystemMessage =
+      this.cacheBehavior?.cacheSystemMessage === true && systemMessage !== "";
+    const shouldCachePrompt =
+      this.cacheBehavior?.cacheConversation === true ||
+      this.completionOptions.promptCaching === true;
 
     const msgs = this.convertMessages(messages, shouldCachePrompt);
     const headers = getAnthropicHeaders(

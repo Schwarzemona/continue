@@ -1,5 +1,10 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { ChatMessage, CompletionOptions, CustomLLM } from "../../index.js";
+import type {
+  ChatMessage,
+  CompletionOptions,
+  CustomLLM,
+  LLMOptions,
+} from "../../index.js";
 import { renderChatMessage } from "../../util/messageContent.js";
 import { BaseLLM } from "../index.js";
 
@@ -22,8 +27,9 @@ class CustomLLMClass extends BaseLLM {
     fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
   ) => AsyncGenerator<ChatMessage | string>;
 
-  constructor(custom: CustomLLM) {
-    super(custom.options || { model: "custom" });
+  // ユーザー設定由来のため options が欠けている場合も受け付け、既定値で補う
+  constructor(custom: Omit<CustomLLM, "options"> & { options?: LLMOptions }) {
+    super(custom.options ?? { model: "custom" });
     this.customStreamCompletion = custom.streamCompletion;
     this.customStreamChat = custom.streamChat;
   }

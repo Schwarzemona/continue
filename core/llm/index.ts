@@ -82,8 +82,8 @@ export function isModelInstaller(
   provider: unknown,
 ): provider is ModelInstaller {
   return (
-    !!provider &&
     typeof provider === "object" &&
+    provider !== null &&
     "installModel" in provider &&
     typeof (provider as ModelInstaller).installModel === "function" &&
     "isInstallingModel" in provider &&
@@ -236,7 +236,9 @@ export abstract class BaseLLM implements ILLM {
       model: options.model || "gpt-4",
       maxTokens:
         options.completionOptions?.maxTokens ??
-        (llmInfo?.maxCompletionTokens
+        (llmInfo?.maxCompletionTokens !== undefined &&
+        llmInfo.maxCompletionTokens !== 0 &&
+        !Number.isNaN(llmInfo.maxCompletionTokens)
           ? Math.min(
               llmInfo.maxCompletionTokens,
               // Even if the model has a large maxTokens, we don't want to use that every time,
@@ -275,7 +277,11 @@ export abstract class BaseLLM implements ILLM {
     // watsonx deploymentId
     this.deploymentId = options.deploymentId;
 
-    if (this.apiBase && !this.apiBase.endsWith("/")) {
+    if (
+      this.apiBase !== undefined &&
+      this.apiBase !== "" &&
+      !this.apiBase.endsWith("/")
+    ) {
       this.apiBase = `${this.apiBase}/`;
     }
     this.accountId = options.accountId;
@@ -351,7 +357,10 @@ export abstract class BaseLLM implements ILLM {
   ): InteractionStatus {
     const promptTokens = this.countTokens(prompt);
     const generatedTokens = this.countTokens(completion);
-    const thinkingTokens = thinking ? this.countTokens(thinking) : 0;
+    const thinkingTokens =
+      thinking !== undefined && thinking !== ""
+        ? this.countTokens(thinking)
+        : 0;
 
     void DevDataSqliteDb.logTokensGenerated(
       model,
@@ -461,7 +470,10 @@ export abstract class BaseLLM implements ILLM {
               : input instanceof URL
                 ? input.href
                 : input.url,
-          method: fetchInit?.method || "GET",
+          method:
+            fetchInit?.method !== undefined && fetchInit.method !== ""
+              ? fetchInit.method
+              : "GET",
           model: this.model,
           provider: this.providerName,
         });
@@ -492,7 +504,7 @@ export abstract class BaseLLM implements ILLM {
   }
 
   private _formatChatMessages(messages: ChatMessage[]): string {
-    const msgsCopy = messages ? messages.map((msg) => ({ ...msg })) : [];
+    const msgsCopy = messages.map((msg) => ({ ...msg }));
     let formatted = "";
     for (const msg of msgsCopy) {
       formatted += this._formatChatMessage(msg);
@@ -502,9 +514,13 @@ export abstract class BaseLLM implements ILLM {
 
   private _formatChatMessage(msg: ChatMessage): string {
     let contentToShow = renderChatMessage(msg);
-    if (msg.role === "assistant" && msg.toolCalls?.length) {
+    if (
+      msg.role === "assistant" &&
+      msg.toolCalls !== undefined &&
+      msg.toolCalls.length > 0
+    ) {
       contentToShow += `\n${msg.toolCalls
-        ?.map(
+        .map(
           (toolCall) =>
             `${toolCall.function?.name}(${toolCall.function?.arguments})`,
         )
@@ -573,7 +589,10 @@ export abstract class BaseLLM implements ILLM {
           signal,
         );
         for await (const chunk of stream) {
-          if (!this.lastRequestId && typeof chunk.id === "string") {
+          if (
+            (this.lastRequestId === undefined || this.lastRequestId === "") &&
+            typeof chunk.id === "string"
+          ) {
             this.lastRequestId = chunk.id;
           }
           const result = fromChatCompletionChunk(chunk);
@@ -698,7 +717,11 @@ export abstract class BaseLLM implements ILLM {
             { ...toCompleteBody(prompt, completionOptions), stream: false },
             signal,
           );
-          this.lastRequestId = response.id ?? this.lastRequestId;
+          // API 応答のため id が欠ける場合がある
+          const responseId: unknown = response.id;
+          if (typeof responseId === "string") {
+            this.lastRequestId = responseId;
+          }
           completion = response.choices[0]?.text ?? "";
           yield completion;
         } else {
@@ -710,7 +733,10 @@ export abstract class BaseLLM implements ILLM {
             },
             signal,
           )) {
-            if (!this.lastRequestId && typeof chunk.id === "string") {
+            if (
+              (this.lastRequestId === undefined || this.lastRequestId === "") &&
+              typeof chunk.id === "string"
+            ) {
               this.lastRequestId = chunk.id;
             }
             const content = chunk.choices[0]?.text ?? "";
@@ -833,7 +859,10 @@ export abstract class BaseLLM implements ILLM {
           },
           signal,
         );
-        this.lastRequestId = result.id ?? this.lastRequestId;
+        const resultId: unknown = result.id;
+        if (typeof resultId === "string") {
+          this.lastRequestId = resultId;
+        }
         completion = result.choices[0].text;
       } else {
         completion = await this._complete(prompt, signal, completionOptions);
@@ -999,7 +1028,10 @@ export abstract class BaseLLM implements ILLM {
       signal,
     );
     for await (const chunk of stream) {
-      if (!this.lastRequestId && typeof chunk.id === "string") {
+      if (
+        (this.lastRequestId === undefined || this.lastRequestId === "") &&
+        typeof chunk.id === "string"
+      ) {
         this.lastRequestId = chunk.id;
       }
       const chatChunk = fromChatCompletionChunk(chunk);
@@ -1027,7 +1059,10 @@ export abstract class BaseLLM implements ILLM {
       { ...body, stream: false },
       signal,
     );
-    this.lastRequestId = response.id ?? this.lastRequestId;
+    const responseId: unknown = response.id;
+    if (typeof responseId === "string") {
+      this.lastRequestId = responseId;
+    }
     const messages = fromChatResponse(response);
     for (const msg of messages) {
       yield msg;
@@ -1073,7 +1108,12 @@ export abstract class BaseLLM implements ILLM {
 
     // Apply per-model tool overrides if configured
     let effectiveTools = options.tools;
-    if (this.toolOverrides?.length && options.tools?.length) {
+    if (
+      this.toolOverrides !== undefined &&
+      this.toolOverrides.length > 0 &&
+      options.tools !== undefined &&
+      options.tools.length > 0
+    ) {
       const { tools: overriddenTools, errors } = applyToolOverrides(
         options.tools,
         this.toolOverrides,
@@ -1103,7 +1143,7 @@ export abstract class BaseLLM implements ILLM {
     let messages = _messages;
 
     // If not precompiled, compile the chat messages
-    if (!messageOptions?.precompiled) {
+    if (messageOptions?.precompiled !== true) {
       const { compiledChatMessages } = compileChatMessages({
         modelName: completionOptions.model,
         msgs: _messages,
@@ -1150,7 +1190,8 @@ export abstract class BaseLLM implements ILLM {
     const thinking: string[] = [];
     const completion: string[] = [];
     let usage: Usage | undefined = undefined;
-    let citations: null | string[] = null;
+    // クロージャ内で代入されるため、制御フロー解析で null 固定と誤認されないよう参照で持つ
+    const citationsRef: { current: string[] | null } = { current: null };
 
     try {
       if (this.templateMessages) {
@@ -1200,7 +1241,7 @@ export abstract class BaseLLM implements ILLM {
         } else {
           iterable = useStream
             ? this.openAIAdapterStream(body, signal, (c) => {
-                citations ??= c;
+                citationsRef.current ??= c;
               })
             : this.openAIAdapterNonStream(body, signal);
         }
@@ -1232,8 +1273,8 @@ export abstract class BaseLLM implements ILLM {
         }
       }
 
-      if (citations) {
-        const cits = citations as string[];
+      if (citationsRef.current !== null) {
+        const cits = citationsRef.current;
         interaction?.logItem({
           kind: "message",
           message: {
@@ -1367,7 +1408,7 @@ export abstract class BaseLLM implements ILLM {
       });
 
       // Standard OpenAI format
-      if (results.data && Array.isArray(results.data)) {
+      if (Array.isArray(results.data)) {
         return results.data
           .sort((a, b) => a.index - b.index)
           .map((result) => result.relevance_score);

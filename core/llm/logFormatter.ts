@@ -76,7 +76,8 @@ function formatTimestamp(timestamp: number) {
  */
 export class LLMLogFormatter {
   // Current active interactions
-  private interactions: Record<string, InteractionData> = {};
+  // 未登録の interactionId では添字アクセスが undefined になるため型を正直にする
+  private interactions: Record<string, InteractionData | undefined> = {};
   private lastItem: LLMInteractionItem | null = null;
   // Item that started the current line; we use this to determine
   // if the next line needs a timestamp.
@@ -107,9 +108,9 @@ export class LLMLogFormatter {
       return interaction;
     }
 
-    const usedPrefixes = Object.values(this.interactions).map(
-      (existing) => existing.prefix,
-    );
+    const usedPrefixes = Object.values(this.interactions)
+      .filter((existing) => existing !== undefined)
+      .map((existing) => existing.prefix);
 
     // Select a prefix that is not currently in use, and is
     // also not the last retired prefix - but with the
@@ -117,7 +118,7 @@ export class LLMLogFormatter {
     // immediately - this isn't confusing.
     let i = 0;
     let prefix;
-    while (true) {
+    for (;;) {
       const candidate = i < LOG_PREFIXES.length ? LOG_PREFIXES[i] : `X`;
       if (
         !usedPrefixes.includes(candidate) &&
@@ -129,13 +130,14 @@ export class LLMLogFormatter {
       i++;
     }
 
-    this.interactions[item.interactionId] = {
+    const created: InteractionData = {
       prefix,
       startItem: item,
       lastItem: null,
     };
+    this.interactions[item.interactionId] = created;
 
-    return this.interactions[item.interactionId];
+    return created;
   }
 
   private formatTimestamp(
@@ -198,7 +200,7 @@ export class LLMLogFormatter {
       fragment = fragment.substring(startAt);
     }
 
-    if (!this.openLine || !this.openLine) {
+    if (!this.openLine) {
       const timestamp = this.formatTimestamp(interaction, item);
       this.output.write(`${interaction.prefix}${timestamp} ${marker}`);
       this.lastLineStartItem = item;
@@ -314,10 +316,13 @@ export class LLMLogFormatter {
           this.logToolcalls(item, message.toolCalls);
         }
         this.logMessageContent(item, message);
-        if (message.redactedThinking) {
+        if (
+          message.redactedThinking !== undefined &&
+          message.redactedThinking !== ""
+        ) {
           this.logLines(item, `Redacted Thinking: ${message.redactedThinking}`);
         }
-        if (message.signature) {
+        if (message.signature !== undefined && message.signature !== "") {
           this.logLines(item, `Signature: ${message.signature}`);
         }
         break;
@@ -363,7 +368,7 @@ export class LLMLogFormatter {
       case "startChat":
         this.logLines(item, "[Chat]");
         this.logOptions(item);
-        if (item.toolNames?.length) {
+        if (item.toolNames !== undefined && item.toolNames.length > 0) {
           this.logLines(item, `Tools: ${item.toolNames.join(", ")}`);
         }
         for (const message of item.messages) {

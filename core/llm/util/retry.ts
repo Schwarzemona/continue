@@ -59,7 +59,13 @@ function defaultShouldRetry(error: unknown, _attempt: number): boolean {
   }
 
   // AWS SDK specific errors (v3 - check for AWS error structure and retryable types)
-  const isAwsError = err.$fault || err.$metadata || (err.name && err.__type);
+  const isAwsError =
+    (typeof err.$fault === "string" && err.$fault !== "") ||
+    (typeof err.$metadata === "object" && err.$metadata !== null) ||
+    (typeof err.name === "string" &&
+      err.name !== "" &&
+      typeof err.__type === "string" &&
+      err.__type !== "");
   const awsRetryableErrors = [
     "ThrottlingException",
     "ServiceUnavailableException",
@@ -72,21 +78,27 @@ function defaultShouldRetry(error: unknown, _attempt: number): boolean {
 
   if (
     isAwsError &&
-    err.name &&
-    awsRetryableErrors.includes(err.name as string)
+    typeof err.name === "string" &&
+    awsRetryableErrors.includes(err.name)
   ) {
     return true;
   }
 
+  const errMessage = typeof err.message === "string" ? err.message : "";
+
   // Embedded rate limiting (e.g., Gemini/VertexAI return 429 in response body)
-  if (/"code"\s*:\s*429/.test((err.message as string) ?? "")) {
+  if (/"code"\s*:\s*429/.test(errMessage)) {
     return true;
   }
 
   // HTTP status codes
-  if (err.status || err.statusCode) {
-    const status = (err.status as number) || (err.statusCode as number);
-
+  const status =
+    typeof err.status === "number" && err.status !== 0
+      ? err.status
+      : typeof err.statusCode === "number"
+        ? err.statusCode
+        : undefined;
+  if (status !== undefined && status !== 0) {
     // Rate limiting
     if (status === 429) {
       return true;
@@ -106,14 +118,14 @@ function defaultShouldRetry(error: unknown, _attempt: number): boolean {
   // Timeout errors
   if (
     err.name === "TimeoutError" ||
-    (err.message as string)?.includes("timeout") ||
-    (err.message as string)?.includes("TIMEOUT")
+    errMessage.includes("timeout") ||
+    errMessage.includes("TIMEOUT")
   ) {
     return true;
   }
 
   // Overloaded / malformed stream errors (e.g. Anthropic 529, interrupted SSE)
-  const lowerMessage = ((err.message as string) ?? "").toLowerCase();
+  const lowerMessage = errMessage.toLowerCase();
   if (
     lowerMessage.includes("overloaded") ||
     lowerMessage.includes("malformed json")
@@ -134,10 +146,16 @@ function defaultShouldRetry(error: unknown, _attempt: number): boolean {
  * Default function called on each retry attempt
  */
 function defaultOnRetry(error: unknown, attempt: number, delay: number): void {
-  const msg =
+  const message =
     typeof error === "object" && error !== null
-      ? (error as { message?: string }).message || JSON.stringify(error)
-      : String(error);
+      ? (error as { message?: unknown }).message
+      : undefined;
+  const msg =
+    typeof message === "string" && message !== ""
+      ? message
+      : typeof error === "object" && error !== null
+        ? JSON.stringify(error)
+        : String(error);
   console.warn(
     `Retry attempt ${attempt} after ${delay}ms delay. Error: ${msg}`,
   );
@@ -235,15 +253,16 @@ export function withRetry(options: RetryOptions = {}) {
     ];
 
     // Get the original method
-    let originalMethod: (...args: unknown[]) => unknown;
-    if (descriptor?.value) {
+    let originalMethod: ((...args: unknown[]) => unknown) | undefined;
+    if (descriptor?.value !== undefined) {
       originalMethod = descriptor.value;
     } else {
-      // Get method from prototype
-      originalMethod = target[propertyName] as (...args: unknown[]) => unknown;
+      // Get method from prototype（存在しない場合は undefined になり得る）
+      originalMethod = target[propertyName] as
+        ((...args: unknown[]) => unknown) | undefined;
     }
 
-    if (!originalMethod || typeof originalMethod !== "function") {
+    if (typeof originalMethod !== "function") {
       throw new Error(`@withRetry can only be applied to methods`);
     }
 
@@ -403,13 +422,13 @@ async function* createRetryableAsyncGenerator<T>(
 
       try {
         // Create a new generator and continue iteration
-        const newGenerator = (await originalMethod.apply(
-          context,
-          args,
-        )) as AsyncGenerator<T>;
+        // 戻り値が async generator でない場合もあるため型を正直にする
+        const newGenerator = (await originalMethod.apply(context, args)) as
+          AsyncGenerator<T> | null | undefined;
 
         if (
-          newGenerator &&
+          newGenerator !== undefined &&
+          newGenerator !== null &&
           typeof newGenerator[Symbol.asyncIterator] === "function"
         ) {
           for await (const value of newGenerator) {

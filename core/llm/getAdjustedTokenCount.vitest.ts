@@ -40,7 +40,7 @@ describe("getAdjustedTokenCountFromModel", () => {
 
   it("should handle empty or undefined model names", () => {
     expect(getAdjustedTokenCountFromModel(100, "")).toBe(100);
-    expect(getAdjustedTokenCountFromModel(100, undefined as any)).toBe(100);
+    expect(getAdjustedTokenCountFromModel(100, undefined)).toBe(100);
   });
 
   it("should be case-insensitive", () => {

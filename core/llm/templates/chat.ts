@@ -23,7 +23,7 @@ function templateFactory(
       if (systemMsg) {
         prompt += systemMessage(systemMsg);
       }
-    } else if (emptySystemMessage) {
+    } else if (emptySystemMessage !== undefined && emptySystemMessage !== "") {
       prompt += emptySystemMessage;
     }
 

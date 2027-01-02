@@ -73,9 +73,22 @@ const jsonSchemaTypeToGeminiType = (
   }
 };
 
-function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
+// JSON Schema はツール定義由来の外部入力のため unknown で受け、
+// フィールドごとに型を検証してから使う
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function convertJsonSchemaToGeminiSchema(
+  jsonSchema: unknown,
+): GeminiObjectSchema {
+  if (!isRecord(jsonSchema)) {
+    throw new Error(
+      `関数宣言の type プロパティが無効です\n${JSON.stringify(jsonSchema, null, 2)}`,
+    );
+  }
   const jsonSchemaType = jsonSchema.type;
-  if (!jsonSchemaType || typeof jsonSchema.type !== "string") {
+  if (typeof jsonSchemaType !== "string" || jsonSchemaType === "") {
     throw new Error(
       `関数宣言の type プロパティが無効です\n${JSON.stringify(jsonSchema, null, 2)}`,
     );
@@ -85,11 +98,18 @@ function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
   };
 
   // if (jsonSchema.format) geminiSchema.format = jsonSchema.format;
-  if (jsonSchema.title) geminiSchema.title = jsonSchema.title;
-  if (jsonSchema.description) geminiSchema.description = jsonSchema.description;
+  if (typeof jsonSchema.title === "string" && jsonSchema.title !== "") {
+    geminiSchema.title = jsonSchema.title;
+  }
+  if (
+    typeof jsonSchema.description === "string" &&
+    jsonSchema.description !== ""
+  ) {
+    geminiSchema.description = jsonSchema.description;
+  }
 
   // Handle nullable
-  if (jsonSchemaType === "null" || jsonSchema.nullable) {
+  if (jsonSchemaType === "null" || jsonSchema.nullable === true) {
     geminiSchema.nullable = true;
   }
 
@@ -100,14 +120,14 @@ function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
 
   // Handle array constraints
   if (jsonSchemaType === "array") {
-    if (typeof jsonSchema.maxItems !== "undefined") {
+    if (typeof jsonSchema.maxItems === "number") {
       geminiSchema.maxItems = String(jsonSchema.maxItems);
     }
-    if (typeof jsonSchema.minItems !== "undefined") {
+    if (typeof jsonSchema.minItems === "number") {
       geminiSchema.minItems = String(jsonSchema.minItems);
     }
     // Handle array items
-    if (jsonSchema.items) {
+    if (isRecord(jsonSchema.items)) {
       geminiSchema.items = convertJsonSchemaToGeminiSchema(jsonSchema.items);
     }
   }
@@ -121,7 +141,7 @@ function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
   }
 
   // Handle properties for objects
-  if (jsonSchema.properties) {
+  if (isRecord(jsonSchema.properties)) {
     geminiSchema.properties = {};
     for (const [key, value] of Object.entries(jsonSchema.properties)) {
       geminiSchema.properties[key] = convertJsonSchemaToGeminiSchema(value);
@@ -130,7 +150,9 @@ function convertJsonSchemaToGeminiSchema(jsonSchema: any): GeminiObjectSchema {
 
   // Handle required properties
   if (Array.isArray(jsonSchema.required)) {
-    geminiSchema.required = jsonSchema.required;
+    geminiSchema.required = jsonSchema.required.filter(
+      (entry): entry is string => typeof entry === "string",
+    );
   }
 
   // Handle anyOf

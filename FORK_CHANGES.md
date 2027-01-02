@@ -329,6 +329,7 @@ core/llm/autodetect.vitest.ts
 core/llm/countTokens.ts
 core/llm/defaultSystemMessages.ts
 core/llm/fetchModels.ts
+core/llm/getAdjustedTokenCount.ts
 core/llm/index.ts
 core/llm/llm-pre-fetch.vitest.ts
 core/llm/llms/Anthropic.ts

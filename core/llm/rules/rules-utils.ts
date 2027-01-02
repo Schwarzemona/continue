@@ -3,7 +3,7 @@ import type { RuleMetadata } from "../..";
 import { getLastNPathParts } from "../../util/uri";
 
 export function getRuleDisplayName(rule: RuleMetadata): string {
-  if (rule.name) {
+  if (rule.name !== undefined && rule.name !== "") {
     return rule.name;
   }
   return getRuleSourceDisplayName(rule);
@@ -28,13 +28,13 @@ export function getRuleSourceDisplayName(rule: RuleMetadata): string {
     case "model-options-chat":
       return "ベースシステム会話メッセージ";
     case "agentFile":
-      if (rule.sourceFile) {
+      if (rule.sourceFile !== undefined && rule.sourceFile !== "") {
         return getLastNPathParts(rule.sourceFile, 2);
       }
       return "エージェントファイル";
 
     case "colocated-markdown":
-      if (rule.sourceFile) {
+      if (rule.sourceFile !== undefined && rule.sourceFile !== "") {
         return getLastNPathParts(rule.sourceFile, 2);
       }
       return "rules.md";

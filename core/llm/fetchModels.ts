@@ -54,7 +54,10 @@ async function fetchGeminiModels(
   apiKey?: string,
   apiBase?: string,
 ): Promise<FetchedModel[]> {
-  const base = apiBase || "https://generativelanguage.googleapis.com/v1/";
+  const base =
+    apiBase !== undefined && apiBase !== ""
+      ? apiBase
+      : "https://generativelanguage.googleapis.com/v1/";
   const url = new URL("models", base);
   url.searchParams.set("key", apiKey ?? "");
   const response = await fetch(url);
@@ -103,14 +106,15 @@ async function fetchProviderModelsViaListModels(
 
     const llm = llmFromProviderAndOptions(provider, {
       apiKey,
-      apiBase: apiBase || defaultApiBase,
+      apiBase:
+        apiBase !== undefined && apiBase !== "" ? apiBase : defaultApiBase,
       model: "",
     });
     const modelIds = await llm.listModels();
     return modelIds.map((id) => ({ name: id }));
   } catch (error) {
     throw new Error(
-      `${provider} のモデル取得に失敗しました: ${(error as Error)?.message ?? error}`,
+      `${provider} のモデル取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
   }

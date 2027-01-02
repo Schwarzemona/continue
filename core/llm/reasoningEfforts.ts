@@ -32,7 +32,7 @@ export function getSupportedReasoningEfforts(
 export function resolveReasoningEffort(
   options: LLMFullCompletionOptions,
 ): ReasoningEffort | undefined {
-  if (!options.reasoning) {
+  if (options.reasoning !== true) {
     return undefined;
   }
   return options.reasoningEffort ?? "medium";

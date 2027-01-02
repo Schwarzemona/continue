@@ -52,7 +52,7 @@ function testLLM(
     timeout?: number;
   },
 ) {
-  if (skip) {
+  if (skip === true) {
     return;
   }
 
@@ -109,7 +109,7 @@ function testLLM(
       timeout,
     );
 
-    if (testFim) {
+    if (testFim === true) {
       test(
         "FIM works",
         retryOnce(async () => {
@@ -129,7 +129,7 @@ function testLLM(
       );
     }
 
-    if (testToolCall) {
+    if (testToolCall === true) {
       test(
         "Tool Call works",
         retryOnce(async () => {

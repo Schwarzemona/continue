@@ -20,7 +20,7 @@ export async function* llmStreamChat(
   }
 
   // Stop TTS on new StreamChat
-  if (config.experimental?.readResponseTTS) {
+  if (config.experimental?.readResponseTTS === true) {
     void TTS.kill();
   }
 
@@ -39,13 +39,13 @@ export async function* llmStreamChat(
 
   // Log to return in case of error
   const errorPromptLog = {
-    modelTitle: model?.title ?? model?.model,
-    modelProvider: model?.underlyingProviderName ?? "unknown",
+    modelTitle: model.title ?? model.model,
+    modelProvider: model.underlyingProviderName,
     completion: "",
     prompt: "",
     completionOptions: {
       ...msg.data.completionOptions,
-      model: model?.model,
+      model: model.model,
     },
   };
 
@@ -53,7 +53,7 @@ export async function* llmStreamChat(
   if (legacySlashCommandData) {
     const { command, contextItems, historyIndex, input, selectedCode } =
       legacySlashCommandData;
-    const slashCommand = config.slashCommands?.find(
+    const slashCommand = config.slashCommands.find(
       (sc) => sc.name === command.name,
     );
     if (!slashCommand) {
@@ -94,12 +94,12 @@ export async function* llmStreamChat(
       abortController,
     });
     let next = await gen.next();
-    while (!next.done) {
+    while (next.done !== true) {
       if (abortController.signal.aborted) {
         next = await gen.return(errorPromptLog);
         break;
       }
-      if (next.value) {
+      if (next.value !== undefined && next.value !== "") {
         yield {
           role: "assistant",
           content: next.value,
@@ -107,7 +107,7 @@ export async function* llmStreamChat(
       }
       next = await gen.next();
     }
-    if (!next.done) {
+    if (next.done !== true) {
       throw new Error("ここには到達しないはずです");
     }
 
@@ -120,7 +120,7 @@ export async function* llmStreamChat(
     messageOptions,
   );
   let next = await gen.next();
-  while (!next.done) {
+  while (next.done !== true) {
     if (abortController.signal.aborted) {
       next = await gen.return(errorPromptLog);
       break;
@@ -131,11 +131,14 @@ export async function* llmStreamChat(
     yield chunk;
     next = await gen.next();
   }
-  if (config.experimental?.readResponseTTS && "completion" in next.value) {
-    void TTS.read(next.value?.completion);
+  if (
+    config.experimental?.readResponseTTS === true &&
+    "completion" in next.value
+  ) {
+    void TTS.read(next.value.completion);
   }
 
-  if (!next.done) {
+  if (next.done !== true) {
     throw new Error("ここには到達しないはずです");
   }
 

@@ -37,7 +37,7 @@ describe("BaseLLM", () => {
   describe("BaseLLM constructor", () => {
     it("should correctly initialize with given options", () => {
       const templatMessagesFunction = (messages: ChatMessage[]) => {
-        return messages[0] ? stripImages(messages[0].content) : "";
+        return messages.length > 0 ? stripImages(messages[0].content) : "";
       };
       const llmLogger = new LLMLogger();
       const options: LLMOptions = {
@@ -184,7 +184,10 @@ describe("BaseLLM", () => {
             model: llmInfo.model,
             apiKey: "test-api-key",
           });
-          if (llmInfo.contextLength) {
+          if (
+            llmInfo.contextLength !== undefined &&
+            llmInfo.contextLength !== 0
+          ) {
             expect(llm.contextLength).toEqual(llmInfo.contextLength);
           } else {
             expect(llm.contextLength).toEqual(DEFAULT_CONTEXT_LENGTH);

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Importing a bunch of tokenizers can be very resource intensive (MB-scale per tokenizer)
 // Using token counting APIs (e.g. for anthropic) can be complicated and unreliable in many environments
 // So for now we will just use super fast gpt-tokenizer and apply safety buffers
@@ -19,7 +20,7 @@ const MISTRAL_TOKEN_MULTIPLIER = 1.26;
  */
 export function getAdjustedTokenCountFromModel(
   baseTokens: number,
-  modelName: string,
+  modelName: string | undefined,
 ): number {
   let multiplier = 1;
   const lowerModelName = modelName?.toLowerCase() ?? "";

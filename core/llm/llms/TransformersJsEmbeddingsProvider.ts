@@ -71,7 +71,7 @@ export class TransformersJsEmbeddingsProvider extends BaseLLM {
 
     const extractor = await EmbeddingsPipeline.getInstance();
 
-    if (!extractor) {
+    if (extractor === null || extractor === undefined) {
       throw new Error(
         "TransformerJS 埋め込みパイプラインが初期化されていません",
       );

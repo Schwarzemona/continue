@@ -59,16 +59,28 @@ class Gemini extends BaseLLM {
   // 補完オプションを Gemini の generationConfig へ変換する
   private convertArgs(options: CompletionOptions): GeminiGenerationConfig {
     const finalOptions: GeminiGenerationConfig = {};
-    if (options.topK) {
+    if (
+      options.topK !== undefined &&
+      options.topK !== 0 &&
+      !Number.isNaN(options.topK)
+    ) {
       finalOptions.topK = options.topK;
     }
-    if (options.topP) {
+    if (
+      options.topP !== undefined &&
+      options.topP !== 0 &&
+      !Number.isNaN(options.topP)
+    ) {
       finalOptions.topP = options.topP;
     }
-    if (options.temperature !== undefined && options.temperature !== null) {
+    if (options.temperature !== undefined) {
       finalOptions.temperature = options.temperature;
     }
-    if (options.maxTokens) {
+    if (
+      options.maxTokens !== undefined &&
+      options.maxTokens !== 0 &&
+      !Number.isNaN(options.maxTokens)
+    ) {
       finalOptions.maxOutputTokens = options.maxTokens;
     }
     if (options.stop) {
@@ -127,9 +139,9 @@ class Gemini extends BaseLLM {
     }
 
     let data = "";
-    if (part.imageUrl?.url) {
+    if (part.imageUrl.url !== "") {
       const extracted = extractBase64FromDataUrl(part.imageUrl.url);
-      if (extracted) {
+      if (extracted !== undefined && extracted !== "") {
         data = extracted;
       } else {
         console.warn(
@@ -157,7 +169,12 @@ class Gemini extends BaseLLM {
     messages.forEach((msg) => {
       if (msg.role === "assistant" && msg.toolCalls) {
         msg.toolCalls.forEach((call) => {
-          if (call.id && call.function?.name) {
+          if (
+            call.id !== undefined &&
+            call.id !== "" &&
+            call.function?.name !== undefined &&
+            call.function.name !== ""
+          ) {
             toolCallIdToNameMap.set(call.id, call.function.name);
           }
         });
@@ -165,7 +182,8 @@ class Gemini extends BaseLLM {
     });
 
     // Extract system message for systemInstruction
-    let systemInstruction: any = undefined;
+    let systemInstruction: { parts: { text: string }[] } | undefined =
+      undefined;
     const systemMsg = messages.find((msg) => msg.role === "system");
     if (systemMsg) {
       let systemText = "";
@@ -177,9 +195,13 @@ class Gemini extends BaseLLM {
           .filter((part): part is TextMessagePart => part.type === "text")
           .map((part) => part.text)
           .join("\n");
-      } else if (systemMsg.content && typeof systemMsg.content === "object") {
-        const typedContent = systemMsg.content as TextMessagePart;
-        systemText = typedContent?.text || "";
+      } else {
+        // 型上は到達しないが、履歴由来で単一パートオブジェクトの場合に備える
+        const rawContent: unknown = systemMsg.content;
+        if (typeof rawContent === "object" && rawContent !== null) {
+          const text = (rawContent as { text?: unknown }).text;
+          systemText = typeof text === "string" ? text : "";
+        }
       }
 
       if (systemText) {
@@ -195,7 +217,7 @@ class Gemini extends BaseLLM {
         .map((msg) => {
           if (msg.role === "tool") {
             const functionName = toolCallIdToNameMap.get(msg.toolCallId);
-            if (!functionName) {
+            if (functionName === undefined || functionName === "") {
               console.warn(
                 "Sending tool call response for unidentified tool call",
               );
@@ -206,7 +228,10 @@ class Gemini extends BaseLLM {
                 {
                   functionResponse: {
                     id: includeToolIds ? msg.toolCallId : undefined,
-                    name: functionName || "unknown",
+                    name:
+                      functionName !== undefined && functionName !== ""
+                        ? functionName
+                        : "unknown",
                     response: {
                       output: msg.content, // "output" key is opinionated - not all functions will output objects
                     },
@@ -226,12 +251,15 @@ class Gemini extends BaseLLM {
                     ),
             };
 
-            if (msg.toolCalls?.length) {
+            if (msg.toolCalls !== undefined && msg.toolCalls.length > 0) {
               (msg.toolCalls as GeminiToolCallDelta[]).forEach(
                 (toolCall, index) => {
-                  if (toolCall.function?.name) {
+                  if (
+                    toolCall.function?.name !== undefined &&
+                    toolCall.function.name !== ""
+                  ) {
                     const signatureForCall =
-                      toolCall?.extra_content?.google?.thought_signature;
+                      toolCall.extra_content?.google?.thought_signature;
 
                     let thoughtSignature: string | undefined;
                     if (index === 0) {
@@ -249,7 +277,10 @@ class Gemini extends BaseLLM {
                         name: toolCall.function.name,
                         args: safeParseToolCallArgs(toolCall) as any,
                       },
-                      ...(thoughtSignature && { thoughtSignature }),
+                      ...(thoughtSignature !== undefined &&
+                      thoughtSignature !== ""
+                        ? { thoughtSignature }
+                        : {}),
                     });
                   }
                 },
@@ -271,17 +302,15 @@ class Gemini extends BaseLLM {
     };
 
     body.contents = mergeConsecutiveGeminiMessages(body.contents);
-    if (options) {
-      body.generationConfig = this.convertArgs(options);
-    }
+    body.generationConfig = this.convertArgs(options);
 
     // https://ai.google.dev/gemini-api/docs/api-versions
     if (!isV1API) {
-      if (systemInstruction) {
+      if (systemInstruction !== undefined) {
         body.systemInstruction = systemInstruction;
       }
       // Convert and add tools if present
-      if (options.tools?.length) {
+      if (options.tools !== undefined && options.tools.length > 0) {
         // Choosing to map all tools to the functionDeclarations of one tool
         // Rather than map each tool to its own tool + functionDeclaration
         // Same difference
@@ -341,8 +370,13 @@ class Gemini extends BaseLLM {
         }
 
         // In case of max tokens reached, gemini will sometimes return content with no parts, even though that doesn't match the API spec
-        const contentParts = data?.candidates?.[0]?.content?.parts;
-        if (contentParts) {
+        // API 応答のため candidates/content/parts が欠ける場合がある
+        const contentParts = (
+          data as {
+            candidates?: { content?: { parts?: GeminiChatContentPart[] } }[];
+          }
+        ).candidates?.[0]?.content?.parts;
+        if (contentParts !== undefined) {
           const textParts: MessagePart[] = [];
           const thinkingParts: MessagePart[] = [];
           const toolCalls: ToolCallDelta[] = [];
@@ -351,7 +385,7 @@ class Gemini extends BaseLLM {
           for (const contentPart of contentParts) {
             if ("text" in contentPart) {
               // thought: true のテキストは回答本文ではなく推論として扱う
-              if (contentPart.thought) {
+              if (contentPart.thought === true) {
                 thinkingParts.push({ type: "text", text: contentPart.text });
               } else {
                 textParts.push({ type: "text", text: contentPart.text });
@@ -368,13 +402,15 @@ class Gemini extends BaseLLM {
                       ? contentPart.functionCall.args
                       : JSON.stringify(contentPart.functionCall.args),
                 },
-                ...(thoughtSignature && {
-                  extra_content: {
-                    google: {
-                      thought_signature: thoughtSignature,
-                    },
-                  },
-                }),
+                ...(thoughtSignature !== undefined && thoughtSignature !== ""
+                  ? {
+                      extra_content: {
+                        google: {
+                          thought_signature: thoughtSignature,
+                        },
+                      },
+                    }
+                  : {}),
               });
             } else {
               // Note: function responses shouldn't be streamed, images not supported
@@ -425,7 +461,7 @@ class Gemini extends BaseLLM {
       this.apiBase,
     );
 
-    const isV1API = !!this.apiBase?.includes("/v1/");
+    const isV1API = this.apiBase?.includes("/v1/") === true;
 
     // Convert chat messages to contents
     const body = this.prepareBody(messages, options, isV1API, true);

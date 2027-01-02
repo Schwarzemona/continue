@@ -45,8 +45,8 @@ function isChatOnlyModel(model: string): boolean {
 }
 
 const formatMessageForO1OrGpt5 = (messages: ChatCompletionMessageParam[]) => {
-  return messages?.map((message) => {
-    if (message?.role === "system") {
+  return messages.map((message) => {
+    if (message.role === "system") {
       return {
         ...message,
         role: "developer" as const,
@@ -86,7 +86,11 @@ class OpenAI extends BaseLLM {
   }
 
   public isOSeriesOrGpt5PlusModel(model?: string): boolean {
-    return !!model && (!!/^o[0-9]+/.exec(model) || !!/gpt-[5-9]/.exec(model));
+    return (
+      model !== undefined &&
+      model !== "" &&
+      (/^o[0-9]+/.exec(model) !== null || /gpt-[5-9]/.exec(model) !== null)
+    );
   }
 
   protected supportsPrediction(model: string): boolean {
@@ -121,7 +125,7 @@ class OpenAI extends BaseLLM {
   protected getMaxStopWords(): number {
     // _getEndpoint と同じ契約。apiBase 未設定では URL を構築できないため、
     // `new URL(undefined)` の TypeError ではなく設定を求めるエラーを投げる。
-    if (!this.apiBase) {
+    if (this.apiBase === undefined || this.apiBase === "") {
       throw new Error(
         "API ベース URL が指定されていません。config.yaml の 'apiBase' オプションを設定してください",
       );
@@ -176,11 +180,21 @@ class OpenAI extends BaseLLM {
     }
 
     if (options.prediction && this.supportsPrediction(options.model)) {
-      if (finalOptions.presence_penalty) {
+      if (
+        finalOptions.presence_penalty !== undefined &&
+        finalOptions.presence_penalty !== null &&
+        finalOptions.presence_penalty !== 0 &&
+        !Number.isNaN(finalOptions.presence_penalty)
+      ) {
         // prediction doesn't support > 0
         finalOptions.presence_penalty = undefined;
       }
-      if (finalOptions.frequency_penalty) {
+      if (
+        finalOptions.frequency_penalty !== undefined &&
+        finalOptions.frequency_penalty !== null &&
+        finalOptions.frequency_penalty !== 0 &&
+        !Number.isNaN(finalOptions.frequency_penalty)
+      ) {
         // prediction doesn't support > 0
         finalOptions.frequency_penalty = undefined;
       }
@@ -216,9 +230,13 @@ class OpenAI extends BaseLLM {
     };
 
     // Tools support for Responses API (schema differs from Chat Completions)
-    if (options.tools?.length) {
+    if (options.tools !== undefined && options.tools.length > 0) {
       body.tools = options.tools
-        .filter((t) => !t.type || t.type === "function")
+        // 型上 type は "function" 固定だが、設定由来で欠ける場合に備える
+        .filter((t) => {
+          const type: unknown = t.type;
+          return type === undefined || type === "function";
+        })
         .map(
           (t) =>
             ({
@@ -251,7 +269,9 @@ class OpenAI extends BaseLLM {
   protected _getHeaders() {
     return {
       "Content-Type": "application/json",
-      ...(this.apiKey && { Authorization: `Bearer ${this.apiKey}` }),
+      ...(this.apiKey !== undefined && this.apiKey !== ""
+        ? { Authorization: `Bearer ${this.apiKey}` }
+        : {}),
       "api-key": this.apiKey ?? "", // For Azure
     };
   }
@@ -276,13 +296,13 @@ class OpenAI extends BaseLLM {
   protected _getEndpoint(
     endpoint: "chat/completions" | "completions" | "models" | "responses",
   ) {
-    if (!this.apiBase) {
+    if (this.apiBase === undefined || this.apiBase === "") {
       throw new Error(
         "API ベース URL が指定されていません。config.yaml の 'apiBase' オプションを設定してください",
       );
     }
 
-    if (this.apiType?.includes("azure")) {
+    if (this.apiType?.includes("azure") === true) {
       // Default is `azure-openai`, but previously was `azure`
       const isAzureOpenAI =
         this.apiType === "azure-openai" || this.apiType === "azure";
@@ -291,7 +311,10 @@ class OpenAI extends BaseLLM {
         ? `openai/deployments/${this.deployment}/${endpoint}`
         : endpoint;
 
-      const version = this.apiVersion ? `?api-version=${this.apiVersion}` : "";
+      const version =
+        this.apiVersion !== undefined && this.apiVersion !== ""
+          ? `?api-version=${this.apiVersion}`
+          : "";
       return new URL(`${path}${version}`, this.apiBase);
     }
 
@@ -333,11 +356,21 @@ class OpenAI extends BaseLLM {
     }
 
     if (body.prediction && this.supportsPrediction(body.model)) {
-      if (body.presence_penalty) {
+      if (
+        body.presence_penalty !== undefined &&
+        body.presence_penalty !== null &&
+        body.presence_penalty !== 0 &&
+        !Number.isNaN(body.presence_penalty)
+      ) {
         // prediction doesn't support > 0
         body.presence_penalty = undefined;
       }
-      if (body.frequency_penalty) {
+      if (
+        body.frequency_penalty !== undefined &&
+        body.frequency_penalty !== null &&
+        body.frequency_penalty !== 0 &&
+        !Number.isNaN(body.frequency_penalty)
+      ) {
         // prediction doesn't support > 0
         body.frequency_penalty = undefined;
       }
@@ -368,8 +401,25 @@ class OpenAI extends BaseLLM {
     });
 
     for await (const value of streamSse(response)) {
-      if (value.choices?.[0]?.text && value.finish_reason !== "eos") {
-        yield value.choices[0].text;
+      // SSE イベントは API 応答のため形が保証されない。unknown で検証する
+      const event: unknown = value;
+      const choices =
+        typeof event === "object" && event !== null
+          ? (event as { choices?: unknown }).choices
+          : undefined;
+      const firstChoice: unknown = Array.isArray(choices)
+        ? choices[0]
+        : undefined;
+      const text =
+        typeof firstChoice === "object" && firstChoice !== null
+          ? (firstChoice as { text?: unknown }).text
+          : undefined;
+      const finishReason =
+        typeof event === "object" && event !== null
+          ? (event as { finish_reason?: unknown }).finish_reason
+          : undefined;
+      if (typeof text === "string" && text !== "" && finishReason !== "eos") {
+        yield text;
       }
     }
   }
@@ -383,8 +433,8 @@ class OpenAI extends BaseLLM {
       !isChatOnlyModel(options.model) &&
       this.supportsCompletions() &&
       (NON_CHAT_MODELS.includes(options.model) ||
-        this.useLegacyCompletionsEndpoint ||
-        options.raw)
+        this.useLegacyCompletionsEndpoint === true ||
+        options.raw === true)
     ) {
       for await (const content of this._legacystreamComplete(
         renderChatMessage(messages[messages.length - 1]),
@@ -446,9 +496,9 @@ class OpenAI extends BaseLLM {
       const res = await this._responses(messages, signal, options);
       if (Array.isArray(res)) {
         for (const m of res) {
-          if (m) yield m;
+          yield m;
         }
-      } else if (res) {
+      } else {
         yield res;
       }
       return;
@@ -470,9 +520,9 @@ class OpenAI extends BaseLLM {
         const msg = fromResponsesChunk(evt);
         if (Array.isArray(msg)) {
           for (const m of msg) {
-            if (m) yield m;
+            yield m;
           }
-        } else if (msg) {
+        } else if (msg !== undefined) {
           yield msg;
         }
       } catch {
@@ -561,7 +611,7 @@ class OpenAI extends BaseLLM {
   }
 
   private _getEmbedEndpoint() {
-    if (!this.apiBase) {
+    if (this.apiBase === undefined || this.apiBase === "") {
       throw new Error(
         "API ベース URL が指定されていません。config.yaml の 'apiBase' オプションを設定してください",
       );
