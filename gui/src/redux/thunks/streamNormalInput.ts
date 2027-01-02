@@ -425,8 +425,7 @@ export const streamNormalInput = createAsyncThunk<
     const generatingCalls = originalToolCalls.filter(
       (tc) => tc.status === "generating",
     );
-    // core の tools 型は Omit の引数誤りで any[] になるため Tool[] として扱う
-    const allTools = state1.config.config.tools as unknown as Tool[];
+    const allTools: Tool[] = state1.config.config.tools;
     for (const { toolCallId } of generatingCalls) {
       dispatch(
         setToolGenerated({

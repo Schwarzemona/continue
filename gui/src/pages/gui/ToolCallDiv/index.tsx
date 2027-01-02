@@ -21,11 +21,8 @@ interface ToolCallDivProps {
 export const ToolCallDiv = memo(
   ({ toolCallStates, historyIndex }: ToolCallDivProps) => {
     const [open, setOpen] = useState(false);
-    // core の BrowserSerializedContinueConfig.tools は Omit の引数が
-    // 3つあり型解決に失敗して any[] になるため、Tool[] として扱う
     const availableTools = useAppSelector(
-      (state: RootState): Tool[] =>
-        state.config.config.tools as unknown as Tool[],
+      (state: RootState): Tool[] => state.config.config.tools,
     );
 
     if (toolCallStates.length === 0) return null;

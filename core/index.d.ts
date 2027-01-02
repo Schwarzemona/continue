@@ -1872,7 +1872,7 @@ export interface BrowserSerializedContinueConfig {
   ui?: ContinueUIConfig;
   experimental?: ExperimentalConfig;
   docs?: SiteIndexingConfig[];
-  tools: Omit<Tool, "preprocessArgs", "evaluateToolCallPolicy">[];
+  tools: Omit<Tool, "preprocessArgs" | "evaluateToolCallPolicy">[];
   mcpServerStatuses: MCPServerStatus[];
   rules: RuleWithSource[];
   tabAutocompleteOptions?: Partial<TabAutocompleteOptions>;

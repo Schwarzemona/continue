@@ -79,6 +79,9 @@ export class RootPathContextService {
   ): Promise<AutocompleteSnippetDeprecated[]> {
     const snippets: AutocompleteSnippetDeprecated[] = [];
     const language = getFullLanguageName(filepath);
+    if (language === undefined) {
+      return snippets;
+    }
 
     let query: Query | undefined;
     switch (node.type) {

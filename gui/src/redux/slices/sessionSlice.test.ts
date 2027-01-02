@@ -26,12 +26,14 @@ describe("sessionSlice streamUpdate", () => {
     mockUuidv4.mockImplementation(() => `mock-uuid-${++callCount}`);
 
     // Mock renderChatMessage to return content as is
-    mockRenderChatMessage.mockImplementation((message: ChatMessage) => {
-      if (typeof message.content === "string") {
-        return message.content;
-      }
-      return "";
-    });
+    mockRenderChatMessage.mockImplementation(
+      (message: ChatMessage | undefined) => {
+        if (message !== undefined && typeof message.content === "string") {
+          return message.content;
+        }
+        return "";
+      },
+    );
 
     // Mock addToolCallDeltaToState
     mockAddToolCallDeltaToState.mockImplementation((delta, _state) => {

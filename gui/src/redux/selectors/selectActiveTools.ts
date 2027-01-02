@@ -2,10 +2,6 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { Tool } from "core";
 
-// core の BrowserSerializedContinueConfig.tools は
-// Omit<Tool, "preprocessArgs", "evaluateToolCallPolicy"> と Omit の引数が
-// 3つあり型解決に失敗して any[] になる。直列化された Tool として扱う。
-type SerializedTool = Omit<Tool, "preprocessArgs" | "evaluateToolCallPolicy">;
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import { DEFAULT_TOOL_SETTING } from "../slices/uiSlice";
 import type { RootState } from "../store";
@@ -13,8 +9,7 @@ import type { RootState } from "../store";
 export const selectActiveTools = createSelector(
   [
     (store: RootState) => store.session.mode,
-    (store: RootState): SerializedTool[] =>
-      store.config.config.tools as unknown as SerializedTool[],
+    (store: RootState) => store.config.config.tools,
     (store: RootState) => store.ui.toolSettings,
     (store: RootState) => store.ui.toolGroupSettings,
   ],
