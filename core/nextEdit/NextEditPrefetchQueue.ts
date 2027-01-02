@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { RangeInFile } from "..";
+import type { Position, Range, RangeInFile } from "..";
 import { NextEditProvider } from "./NextEditProvider";
-import type { NextEditOutcome } from "./types";
+import type { NextEditChainContext, NextEditOutcome } from "./types";
 
 export interface ProcessedItem {
   location: RangeInFile;
@@ -59,7 +59,25 @@ export class PrefetchQueue {
   }
 
   // Process items from unprocessed queue
-  async process(ctx: any): Promise<void> {
+  // 呼び出し側（protocol 経由）の selectedCompletionInfo.range は型が
+  // DOM の Range になっており core の Range と食い違うため、unknown で
+  // 受けて形を検証してから渡す。
+  async process(
+    ctx: Omit<NextEditChainContext, "selectedCompletionInfo"> & {
+      selectedCompletionInfo?: { text: string; range: unknown };
+    },
+  ): Promise<void> {
+    const chainCtx: NextEditChainContext = {
+      ...ctx,
+      selectedCompletionInfo:
+        ctx.selectedCompletionInfo !== undefined &&
+        isRange(ctx.selectedCompletionInfo.range)
+          ? {
+              text: ctx.selectedCompletionInfo.text,
+              range: ctx.selectedCompletionInfo.range,
+            }
+          : undefined,
+    };
     while (
       this.unprocessedQueue.length > 0 &&
       this.processedQueue.length < this.prefetchLimit &&
@@ -76,7 +94,7 @@ export class PrefetchQueue {
       try {
         const outcome =
           await NextEditProvider.getInstance().provideInlineCompletionItemsWithChain(
-            ctx,
+            chainCtx,
             location,
             this.abortController.signal,
             this.usingFullFileDiff,
@@ -151,4 +169,26 @@ export class PrefetchQueue {
   setPreetchLimit(limit: number): void {
     this.prefetchLimit = limit;
   }
+}
+
+function isPosition(value: unknown): value is Position {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "line" in value &&
+    typeof value.line === "number" &&
+    "character" in value &&
+    typeof value.character === "number"
+  );
+}
+
+function isRange(value: unknown): value is Range {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "start" in value &&
+    isPosition(value.start) &&
+    "end" in value &&
+    isPosition(value.end)
+  );
 }

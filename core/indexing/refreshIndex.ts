@@ -176,7 +176,8 @@ async function getSavedItemsForTag(
     tag.branch,
     tag.artifactId,
   );
-  const rows = await stmt.all();
+  const rows =
+    await stmt.all<{ path: string; cacheKey: string; lastUpdated: number }[]>();
   return rows;
 }
 
@@ -408,12 +409,16 @@ async function getAddRemoveForTag(
 async function getTagsFromGlobalCache(
   cacheKey: string,
   artifactId: string,
-): Promise<IndexTag[]> {
+): Promise<{ dir: string; branch: string; artifactId: string }[]> {
   const db = await SqliteDb.get();
   const stmt = await db.prepare(
     "SELECT dir, branch, artifactId FROM global_cache WHERE cacheKey = ? AND artifactId = ?",
   );
-  const rows = await stmt.all(cacheKey, artifactId);
+  // 行のカラムは dir で、IndexTag の directory とは名前が違う。
+  // 以前は IndexTag[] と偽っていた（呼び出し側は件数しか見ていない）。
+  const rows = await stmt.all<
+    { dir: string; branch: string; artifactId: string }[]
+  >(cacheKey, artifactId);
   return rows;
 }
 
@@ -500,13 +505,30 @@ export async function getComputeDeleteAddRemove(
 
       // Update the global cache
       // 外側の `results`（この索引の update payload）と区別するため、global と名乗る。
-      const globalCacheResults: any = {
+      const globalCacheResults: RefreshIndexResults = {
         compute: [],
         del: [],
         addTag: [],
         removeTag: [],
       };
-      globalCacheResults[resultType] = items;
+      // IndexResultType.UpdateLastUpdated は RefreshIndexResults のキーでは
+      // ない（以前は any 経由で余分なプロパティが生えていた）。
+      switch (resultType) {
+        case IndexResultType.Compute:
+          globalCacheResults.compute = items;
+          break;
+        case IndexResultType.Delete:
+          globalCacheResults.del = items;
+          break;
+        case IndexResultType.AddTag:
+          globalCacheResults.addTag = items;
+          break;
+        case IndexResultType.RemoveTag:
+          globalCacheResults.removeTag = items;
+          break;
+        case IndexResultType.UpdateLastUpdated:
+          break;
+      }
       // global cache への反映のみ行い、進捗は上位へ伝播させない
       for await (const _ of globalCacheIndex.update(
         tag,

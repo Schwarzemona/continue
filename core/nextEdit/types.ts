@@ -34,6 +34,19 @@ export interface AutocompleteInput {
   injectDetails?: string;
 }
 
+export interface NextEditChainContext {
+  completionId: string;
+  manuallyPassFileContents?: string;
+  manuallyPassPrefix?: string;
+  selectedCompletionInfo?: {
+    text: string;
+    range: Range;
+  };
+  isUntitledFile: boolean;
+  recentlyVisitedRanges: AutocompleteCodeSnippet[];
+  recentlyEditedRanges: RecentlyEditedRange[];
+}
+
 export interface NextEditOutcome extends TabAutocompleteOptions {
   // Originally from Autocomplete.
   // accepted?: boolean;

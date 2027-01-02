@@ -197,7 +197,11 @@ export async function markdownPageToArticleWithChunks(
     const chunker = markdownChunker(page.content, maxChunkSize, 1);
     for await (const chunk of chunker) {
       const fullUrl = new URL(page.url);
-      fullUrl.hash = `#${cleanFragment(chunk.otherMetadata?.title)}`;
+      // otherMetadata は { [key: string]: any } 型のため unknown として絞る。
+      const metadataTitle: unknown = chunk.otherMetadata?.title;
+      fullUrl.hash = `#${cleanFragment(
+        typeof metadataTitle === "string" ? metadataTitle : undefined,
+      )}`;
 
       chunks.push({
         ...chunk,

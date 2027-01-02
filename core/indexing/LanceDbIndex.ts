@@ -37,6 +37,24 @@ interface LanceDbRow {
   [key: string]: unknown;
 }
 
+// lance_db_cache テーブルの行（vector は JSON 文字列で保存）。
+interface LanceDbCacheRow {
+  uuid: string;
+  cacheKey: string;
+  path: string;
+  artifact_id: string;
+  vector: string;
+  startLine: number;
+  endLine: number;
+  contents: string;
+}
+
+// LanceDB 検索結果のうち実際に使うフィールド。
+interface RetrievedLanceRow {
+  uuid: string;
+  _distance?: number;
+}
+
 interface ItemWithChunks {
   item: PathAndCacheKey;
   chunks: Chunk[];
@@ -108,7 +126,9 @@ export class LanceDbIndex implements CodebaseIndex {
         "lancedb_sqlite_artifact_id_column",
         async () => {
           try {
-            const pragma = await db.all("PRAGMA table_info(lance_db_cache)");
+            const pragma = await db.all<{ name: string }[]>(
+              "PRAGMA table_info(lance_db_cache)",
+            );
 
             // `pragma`（PRAGMA の結果行）を shadow しないよう、column と呼ぶ。
             const hasArtifactIdCol = pragma.some(
@@ -250,11 +270,21 @@ export class LanceDbIndex implements CodebaseIndex {
    * but this allows such existing indexes to function properly
    */
   private parseVector(vector: string): number[] {
+    const parse = (text: string): number[] => {
+      const parsed: unknown = JSON.parse(text);
+      if (
+        !Array.isArray(parsed) ||
+        !parsed.every((value) => typeof value === "number")
+      ) {
+        throw new Error(`ベクトルが数値配列ではありません: ${vector}`);
+      }
+      return parsed;
+    };
     try {
-      return JSON.parse(vector);
+      return parse(vector);
     } catch (_err) {
       try {
-        return JSON.parse(`[${vector}]`);
+        return parse(`[${vector}]`);
       } catch (err2) {
         throw new Error(`ベクトルの解析に失敗しました: ${vector}`, {
           cause: err2,
@@ -322,7 +352,7 @@ export class LanceDbIndex implements CodebaseIndex {
         cacheKey,
         this.artifactId,
       );
-      const cachedItems = await stmt.all();
+      const cachedItems = await stmt.all<LanceDbCacheRow[]>();
 
       const lanceRows: LanceDbRow[] = [];
       for (const item of cachedItems) {
@@ -418,11 +448,11 @@ export class LanceDbIndex implements CodebaseIndex {
     n: number,
     directory: string | undefined,
     vector: number[],
-    db: any,
-  ): Promise<LanceDbRow[]> {
+    db: LanceType.Connection,
+  ): Promise<RetrievedLanceRow[]> {
     const tableName = this.tableNameForTag(tag);
-    const tableNames: unknown = await db.tableNames();
-    if (!Array.isArray(tableNames) || !tableNames.includes(tableName)) {
+    const tableNames = await db.tableNames();
+    if (!tableNames.includes(tableName)) {
       console.warn("Table not found in LanceDB", tableName);
       return [];
     }
@@ -434,8 +464,20 @@ export class LanceDbIndex implements CodebaseIndex {
     } else {
       query = query.limit(n);
     }
+    // LanceDB の行は外部 DB 由来。uuid が文字列の行だけを採用する。
     const results = await query.execute();
-    return results.slice(0, n);
+    const rows: RetrievedLanceRow[] = [];
+    for (const result of results.slice(0, n)) {
+      if (typeof result.uuid !== "string") {
+        continue;
+      }
+      rows.push({
+        uuid: result.uuid,
+        _distance:
+          typeof result._distance === "number" ? result._distance : undefined,
+      });
+    }
+    return rows;
   }
 
   async retrieve(
@@ -469,7 +511,7 @@ export class LanceDbIndex implements CodebaseIndex {
 
     const db = await lance.connect(getLanceDbPath());
 
-    let allResults = [];
+    let allResults: RetrievedLanceRow[] = [];
     for (const tag of tags) {
       const results = await this._retrieveForTag(
         { ...tag, artifactId: this.artifactId },
@@ -482,11 +524,15 @@ export class LanceDbIndex implements CodebaseIndex {
     }
 
     allResults = allResults
-      .sort((a, b) => (a._distance as number) - (b._distance as number))
+      .sort(
+        (a, b) =>
+          (a._distance ?? Number.POSITIVE_INFINITY) -
+          (b._distance ?? Number.POSITIVE_INFINITY),
+      )
       .slice(0, n);
 
     const sqliteDb = await SqliteDb.get();
-    const data = await sqliteDb.all(
+    const data = await sqliteDb.all<LanceDbCacheRow[]>(
       `SELECT * FROM lance_db_cache WHERE uuid in (${allResults
         .map((r) => `'${r.uuid}'`)
         .join(",")})`,

@@ -13,9 +13,14 @@ export async function runLanceMigrations(table: Table) {
       "rename_baseurl_column_for_lance_docs",
       async () => {
         try {
-          const schema = await table.schema;
+          // vectordb の schema 型（apache-arrow 由来）はこの構成では解決
+          // できないため、unknown として受けて形を検証する。
+          const schema: unknown = await table.schema;
 
-          const fields: unknown = schema.fields;
+          const fields: unknown =
+            typeof schema === "object" && schema !== null && "fields" in schema
+              ? schema.fields
+              : undefined;
           if (
             Array.isArray(fields) &&
             fields.some(
@@ -45,7 +50,7 @@ export async function runSqliteMigrations(db: Database) {
       "sqlite_modify_docs_columns_and_copy_to_config",
       async () => {
         try {
-          const pragma = await db.all(
+          const pragma = await db.all<{ name: string }[]>(
             `PRAGMA table_info(${DocsService.sqlitebTableName});`,
           );
 
@@ -105,7 +110,7 @@ export async function runSqliteMigrations(db: Database) {
       "sqlite_delete_docs_with_no_embeddingsProviderId",
       async () => {
         try {
-          const pragma = await db.all(
+          const pragma = await db.all<{ name: string }[]>(
             `PRAGMA table_info(${DocsService.sqlitebTableName});`,
           );
           const hasEmbeddingsProviderColumn = pragma.some(

@@ -344,7 +344,7 @@ export default class DocsService {
   }
 
   // Get the appropriate embeddings provider
-  async getEmbeddingsProvider() {
+  async getEmbeddingsProvider(): Promise<{ provider: ILLM | undefined }> {
     // First check if there's a config selected embeddings provider
     if (this.config.selectedModelByRole.embed) {
       return {
@@ -627,7 +627,7 @@ export default class DocsService {
         });
 
         try {
-          const subpathEmbeddings =
+          const subpathEmbeddings: number[][] =
             article.chunks.length > 0
               ? await provider.embed(article.chunks.map((c) => c.content))
               : [];

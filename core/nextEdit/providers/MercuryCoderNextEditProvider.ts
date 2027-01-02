@@ -15,6 +15,15 @@ import {
 import type { ModelSpecificContext, Prompt, PromptMetadata } from "../types.js";
 import { BaseNextEditModelProvider } from "./BaseNextEditProvider.js";
 
+type MercuryCoderPromptContext = {
+  recentlyViewedCodeSnippets: { filepath: string; content: string }[];
+  currentFileContent: string;
+  editableRegionStartLine: number;
+  editableRegionEndLine: number;
+  editDiffHistory: string[];
+  currentFilePath: string;
+};
+
 export class MercuryCoderProvider extends BaseNextEditModelProvider {
   private readonly templateRenderer: PromptTemplateRenderer;
 
@@ -49,7 +58,7 @@ export class MercuryCoderProvider extends BaseNextEditModelProvider {
     );
   }
 
-  buildPromptContext(context: ModelSpecificContext): any {
+  buildPromptContext(context: ModelSpecificContext): MercuryCoderPromptContext {
     return {
       recentlyViewedCodeSnippets:
         context.snippetPayload.recentlyVisitedRangesSnippets.map((snip) => ({

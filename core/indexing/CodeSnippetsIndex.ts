@@ -32,6 +32,18 @@ import { tagToString } from "./utils";
 
 type SnippetChunk = ChunkWithoutID & { title: string; signature: string };
 
+// code_snippets テーブルの行。signature は後付けカラムで旧行では NULL。
+interface CodeSnippetRow {
+  id: number;
+  path: string;
+  cacheKey: string;
+  content: string;
+  title: string;
+  signature: string | null;
+  startLine: number;
+  endLine: number;
+}
+
 export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
   relativeExpectedTime = 1;
   static artifactId = "codeSnippets";
@@ -59,7 +71,9 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     )`);
 
     await migrate("add_signature_column", async () => {
-      const tableInfo = await db.all("PRAGMA table_info(code_snippets)");
+      const tableInfo = await db.all<{ name: string }[]>(
+        "PRAGMA table_info(code_snippets)",
+      );
       const signatureColumnExists = tableInfo.some(
         (column) => column.name === "signature",
       );
@@ -267,7 +281,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     for (let i = 0; i < results.del.length; i++) {
       const del = results.del[i];
 
-      const snippets = await db.all(
+      const snippets = await db.all<Pick<CodeSnippetRow, "id">[]>(
         "SELECT id FROM code_snippets WHERE path = ? AND cacheKey = ?",
         [del.path, del.cacheKey],
       );
@@ -325,7 +339,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     for (let i = 0; i < results.removeTag.length; i++) {
       const removeTag = results.removeTag[i];
 
-      const snippet: { id: string } | undefined = await db.get(
+      const snippet = await db.get<Pick<CodeSnippetRow, "id"> | undefined>(
         `SELECT id FROM code_snippets
             WHERE cacheKey = ? AND path = ?`,
         [removeTag.cacheKey, removeTag.path],
@@ -353,7 +367,13 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     workspaceDirs: string[],
   ): Promise<ContextItem> {
     const db = await SqliteDb.get();
-    const row = await db.get("SELECT * FROM code_snippets WHERE id = ?", [id]);
+    const row = await db.get<CodeSnippetRow | undefined>(
+      "SELECT * FROM code_snippets WHERE id = ?",
+      [id],
+    );
+    if (row === undefined) {
+      throw new Error(`code_snippets に id=${id} の行がありません`);
+    }
 
     const last2Parts = getLastNUriRelativePathParts(workspaceDirs, row.path, 2);
     const { relativePathOrBasename } = findUriInDirs(row.path, workspaceDirs);
@@ -372,7 +392,9 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     const db = await SqliteDb.get();
     await CodeSnippetsCodebaseIndex._createTables(db);
     try {
-      const rows = await db.all(
+      const rows = await db.all<
+        Pick<CodeSnippetRow, "id" | "path" | "title">[]
+      >(
         `SELECT cs.id, cs.path, cs.title
         FROM code_snippets cs
         JOIN code_snippets_tags cst ON cs.id = cst.snippetId
@@ -421,15 +443,18 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     LIMIT ? OFFSET ?
   `;
 
-    const rows = await db.all(query, [
-      ...likePatterns,
-      snippetBatchSize,
-      snippetOffset,
-    ]);
+    const rows = await db.all<Pick<CodeSnippetRow, "path" | "signature">[]>(
+      query,
+      [...likePatterns, snippetBatchSize, snippetOffset],
+    );
 
     const groupedByUri: Record<string, string[]> = {};
 
     for (const { path, signature } of rows) {
+      // signature カラム追加前の旧行は NULL。string[] の契約を守るため除く。
+      if (signature === null) {
+        continue;
+      }
       if (!Object.hasOwn(groupedByUri, path)) {
         groupedByUri[path] = [];
       }

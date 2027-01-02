@@ -487,7 +487,11 @@ export class CodebaseIndexer {
       progress: 0,
       desc: `索引作成に失敗しました: ${getErrorMessage(err)}`,
       status: "failed",
-      debugInfo: extractMinimalStackTraceInfo((err as any)?.stack),
+      debugInfo: extractMinimalStackTraceInfo(
+        typeof err === "object" && err !== null && "stack" in err
+          ? err.stack
+          : undefined,
+      ),
     };
   }
 
@@ -824,7 +828,9 @@ export class CodebaseIndexer {
     const updateToSend: IndexingProgressUpdate = {
       progress: 0,
       status: "failed",
-      desc: (e as any).message,
+      // e は unknown。Error 以外（文字列等）でも message が undefined に
+      // ならないよう getErrorMessage で文字列化する。
+      desc: getErrorMessage(e),
     };
 
     this.updateProgress(updateToSend);

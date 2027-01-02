@@ -359,7 +359,9 @@ export abstract class BaseNextEditModelProvider {
       elapsed: Date.now() - outcomeCtx.startTime,
       modelProvider: outcomeCtx.llm.underlyingProviderName,
       modelName: outcomeCtx.llm.model,
-      completionOptions: undefined as any,
+      // 型は Record<string, unknown>（必須）。以前は undefined を any 経由で
+      // 入れており、型と実値が食い違っていた。
+      completionOptions: {},
       completionId:
         outcomeCtx.completionId !== undefined && outcomeCtx.completionId !== ""
           ? outcomeCtx.completionId

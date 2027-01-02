@@ -2,7 +2,7 @@
 import * as fs from "fs";
 import { URL } from "node:url";
 
-import type { Handler, HTTPResponse, Page } from "puppeteer";
+import type { Browser, Handler, HTTPResponse, Page } from "puppeteer";
 
 // @ts-expect-error: puppeteer-chromium-resolver has no type declarations
 // @prettier-ignore
@@ -15,6 +15,44 @@ import {
   getContinueUtilsPath,
 } from "../../../util/paths";
 import type { PageData } from "./DocsCrawler";
+
+// puppeteer-chromium-resolver は型宣言がない。使う形だけをここで定義し、
+// 境界で unknown として受けて検証してから使う。
+interface PcrResult {
+  puppeteer: {
+    launch: (options: {
+      args: string[];
+      executablePath: string;
+    }) => Promise<Browser>;
+  };
+  executablePath: string;
+}
+
+function isPcrResult(value: unknown): value is PcrResult {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const { puppeteer, executablePath } = value as Record<string, unknown>;
+  return (
+    typeof executablePath === "string" &&
+    typeof puppeteer === "object" &&
+    puppeteer !== null &&
+    typeof (puppeteer as Record<string, unknown>).launch === "function"
+  );
+}
+
+async function runPcr(config: { downloadPath: string }): Promise<PcrResult> {
+  const pcr = PCR as unknown as (config: {
+    downloadPath: string;
+  }) => Promise<unknown>;
+  const result: unknown = await pcr(config);
+  if (!isPcrResult(result)) {
+    throw new Error(
+      "puppeteer-chromium-resolver の戻り値が想定した形ではありません",
+    );
+  }
+  return result;
+}
 
 export class ChromiumCrawler {
   private readonly LINK_GROUP_SIZE = 2;
@@ -44,7 +82,7 @@ export class ChromiumCrawler {
       `[${(this.constructor as { name: string }).name}] Crawling site: ${this.startUrl.toString()}`,
     );
 
-    const stats = await PCR(ChromiumInstaller.PCR_CONFIG);
+    const stats = await runPcr(ChromiumInstaller.PCR_CONFIG);
     const browser = await stats.puppeteer.launch({
       args: [
         "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36",
@@ -249,7 +287,7 @@ export class ChromiumInstaller {
 
   async install() {
     try {
-      await PCR(ChromiumInstaller.PCR_CONFIG);
+      await runPcr(ChromiumInstaller.PCR_CONFIG);
 
       ChromiumCrawler.setUseChromiumForDocsCrawling(true);
 
@@ -276,7 +314,7 @@ export class ChromiumInstaller {
 
     const actionMsg = "Install Chromium";
 
-    const res = await this.ide.showToast("warning", msg, actionMsg);
+    const res: unknown = await this.ide.showToast("warning", msg, actionMsg);
 
     return res === actionMsg;
   }

@@ -14,6 +14,18 @@ import {
 import type { ModelSpecificContext, Prompt, PromptMetadata } from "../types.js";
 import { BaseNextEditModelProvider } from "./BaseNextEditProvider.js";
 
+type InstinctPromptContext = {
+  contextSnippets: string;
+  currentFileContent: string;
+  windowStart: number;
+  windowEnd: number;
+  editableRegionStartLine: number;
+  editableRegionEndLine: number;
+  editDiffHistory: string[];
+  currentFilePath: string;
+  languageShorthand: string;
+};
+
 export class InstinctProvider extends BaseNextEditModelProvider {
   private readonly templateRenderer: PromptTemplateRenderer;
 
@@ -40,7 +52,7 @@ export class InstinctProvider extends BaseNextEditModelProvider {
     return message; // Instinct returns the completion directly.
   }
 
-  buildPromptContext(context: ModelSpecificContext): any {
+  buildPromptContext(context: ModelSpecificContext): InstinctPromptContext {
     // Calculate the window around the cursor position (25 lines above and below).
     const windowStart = Math.max(0, context.helper.pos.line - 25);
     const windowEnd = Math.min(

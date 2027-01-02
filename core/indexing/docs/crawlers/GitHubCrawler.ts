@@ -23,7 +23,19 @@ class GitHubCrawler {
         (this.constructor as { name: string }).name
       }] Crawling GitHub repo: ${this.startUrl.toString()}`,
     );
-    const [_, owner, repo] = this.startUrl.pathname.split("/");
+    const pathParts = this.startUrl.pathname.split("/");
+    const owner = pathParts.at(1);
+    const repo = pathParts.at(2);
+    if (
+      owner === undefined ||
+      owner === "" ||
+      repo === undefined ||
+      repo === ""
+    ) {
+      throw new Error(
+        `GitHub リポジトリ URL から owner/repo を取得できません: ${this.startUrl.toString()}`,
+      );
+    }
     const branch = await this.getGithubRepoDefaultBranch(owner, repo);
 
     const paths = await this.getGitHubRepoPaths(owner, repo, branch);
@@ -65,12 +77,15 @@ class GitHubCrawler {
       },
     );
 
+    // Octokit の tree 応答は外部 API 由来。path が文字列の blob だけに絞る。
     return tree.data.tree
       .filter(
-        (file: any) =>
-          file.type === "blob" && this.markdownRegex.test(file.path ?? ""),
+        (file): file is typeof file & { path: string } =>
+          file.type === "blob" &&
+          typeof file.path === "string" &&
+          this.markdownRegex.test(file.path),
       )
-      .map((file: any) => file.path);
+      .map((file) => file.path);
   }
 
   private async getGithubRepoFileContent(
@@ -85,7 +100,10 @@ class GitHubCrawler {
         path,
         headers: { Accept: "application/vnd.github.raw+json" },
       });
-      return response.data as unknown as string;
+      // raw 応答を期待するが、Accept が効かないとオブジェクトが返る。
+      // 文字列でなければ取得失敗として扱う（型だけ string と偽らない）。
+      const data: unknown = response.data;
+      return typeof data === "string" ? data : null;
     } catch (error) {
       console.debug("Error fetching file contents:", error);
       return null;

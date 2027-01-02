@@ -30,6 +30,7 @@ import { NextEditProviderFactory } from "./NextEditProviderFactory.js";
 import type { BaseNextEditModelProvider } from "./providers/BaseNextEditProvider.js";
 import type {
   ModelSpecificContext,
+  NextEditChainContext,
   NextEditOutcome,
   Prompt,
   PromptMetadata,
@@ -563,18 +564,7 @@ export class NextEditProvider {
    * You will see that calls to this method is made from NextEditPrefetchQueue.proecss(), which is wrapped in `if (!this.usingFullFileDiff)`.
    */
   public async provideInlineCompletionItemsWithChain(
-    ctx: {
-      completionId: string;
-      manuallyPassFileContents?: string;
-      manuallyPassPrefix?: string;
-      selectedCompletionInfo?: {
-        text: string;
-        range: Range;
-      };
-      isUntitledFile: boolean;
-      recentlyVisitedRanges: AutocompleteCodeSnippet[];
-      recentlyEditedRanges: RecentlyEditedRange[];
-    },
+    ctx: NextEditChainContext,
     nextEditLocation: RangeInFile,
     token: AbortSignal | undefined,
     usingFullFileDiff: boolean,
