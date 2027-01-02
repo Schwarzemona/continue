@@ -195,9 +195,9 @@ describe("GeminiApi", () => {
         messages: [{ role: "user", content: "Hello" }],
         stream: true,
       })) {
-        const delta = chunk.choices[0]?.delta as Record<string, unknown>;
-        if (delta) {
-          deltas.push(delta);
+        const deltaField: unknown = chunk.choices[0]?.delta;
+        if (typeof deltaField === "object" && deltaField !== null) {
+          deltas.push(deltaField as Record<string, unknown>);
         }
       }
       return deltas;

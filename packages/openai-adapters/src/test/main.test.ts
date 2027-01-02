@@ -25,14 +25,14 @@ function testConfig(_config: ModelConfig & { options?: TestConfigOptions }) {
   });
 
   if (
-    ["chat", "summarize", "edit", "apply"].some((role) =>
-      config.roles?.includes(role as any),
+    ["chat", "summarize", "edit", "apply"].some(
+      (role) => config.roles?.includes(role as any) === true,
     )
   ) {
     testChat(api, model, options);
   }
 
-  if (config.roles?.includes("embed")) {
+  if (config.roles?.includes("embed") === true) {
     testEmbed(api, model);
   }
 }
@@ -103,7 +103,7 @@ if (process.env.IGNORE_API_KEY_TESTS === "true") {
 } else {
   TESTS.forEach((config) => {
     // Skip tests that don't have API keys configured
-    if (!config.apiKey) {
+    if (config.apiKey === undefined || config.apiKey === "") {
       return;
     }
     describe(`${config.provider}/${config.model}`, () => {

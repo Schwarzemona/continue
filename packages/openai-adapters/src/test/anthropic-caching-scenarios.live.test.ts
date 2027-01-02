@@ -449,7 +449,7 @@ const signal = new AbortController().signal;
 
 // ─── Tests ──────────────────────────────────────────────────────────
 
-describe.skipIf(!API_KEY)(
+describe.skipIf(API_KEY === undefined || API_KEY === "")(
   "Anthropic Prompt Caching - Battle Test Scenarios",
   () => {
     // ── Scenario 1: Tool use round-trip ──────────────────────────

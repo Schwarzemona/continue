@@ -47,7 +47,7 @@ export function getAnthropicErrorMessage(response: ErrorResponse): string {
  * @returns true if the endpoint is an Azure-hosted Anthropic endpoint
  */
 export function isAzureAnthropicEndpoint(apiBase?: string): boolean {
-  if (!apiBase) {
+  if (apiBase === undefined || apiBase === "") {
     return false;
   }
 
@@ -80,7 +80,8 @@ export function getAnthropicHeaders(
   }
 
   const authHeaderName =
-    isAzure && apiBase?.toLowerCase().includes("cognitiveservices.azure.com")
+    isAzure &&
+    apiBase?.toLowerCase().includes("cognitiveservices.azure.com") === true
       ? "api-key"
       : "x-api-key";
 
@@ -123,7 +124,12 @@ export function addCacheControlToLastTwoUserMessages(messages: MessageParam[]) {
 export function openAiToolChoiceToAnthropicToolChoice(
   toolChoice: ChatCompletionToolChoiceOption | undefined,
 ): ToolChoice | undefined {
-  if (!toolChoice) {
+  const toolChoiceField: unknown = toolChoice;
+  if (
+    toolChoice === undefined ||
+    toolChoiceField === null ||
+    toolChoiceField === ""
+  ) {
     return undefined;
   }
   switch (toolChoice) {

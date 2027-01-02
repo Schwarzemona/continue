@@ -28,13 +28,14 @@ export class MockApi implements BaseLlmApi {
   ): Promise<ChatCompletion> {
     await new Promise((resolve) => setTimeout(resolve, 800));
     const lastMessage = body.messages[body.messages.length - 1].content;
-    const content = !lastMessage
-      ? MOCK_RESPONSE
-      : typeof lastMessage === "string"
-        ? lastMessage
-        : lastMessage[0].type === "text"
-          ? lastMessage[0].text
-          : MOCK_RESPONSE;
+    const content =
+      lastMessage === null || lastMessage === undefined || lastMessage === ""
+        ? MOCK_RESPONSE
+        : typeof lastMessage === "string"
+          ? lastMessage
+          : lastMessage[0].type === "text"
+            ? lastMessage[0].text
+            : MOCK_RESPONSE;
     return chatCompletion({
       content,
       model: body.model,
@@ -46,13 +47,14 @@ export class MockApi implements BaseLlmApi {
     _signal: AbortSignal,
   ): AsyncGenerator<ChatCompletionChunk, void, unknown> {
     const lastMessage = body.messages[body.messages.length - 1].content;
-    const content = !lastMessage
-      ? MOCK_RESPONSE
-      : typeof lastMessage === "string"
-        ? lastMessage
-        : lastMessage[0].type === "text"
-          ? lastMessage[0].text
-          : MOCK_RESPONSE;
+    const content =
+      lastMessage === null || lastMessage === undefined || lastMessage === ""
+        ? MOCK_RESPONSE
+        : typeof lastMessage === "string"
+          ? lastMessage
+          : lastMessage[0].type === "text"
+            ? lastMessage[0].text
+            : MOCK_RESPONSE;
     const chunks = content.split(" ");
     for (const chunk of chunks) {
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -127,7 +129,7 @@ export class MockApi implements BaseLlmApi {
     return {
       data: [
         {
-          embedding: new Array(1536).fill(0),
+          embedding: new Array<number>(1536).fill(0),
           index: 0,
           object: "embedding",
         },

@@ -392,7 +392,8 @@ export function testCompletion(api: BaseLlmApi, model: string) {
     );
     let completion = "";
     for await (const result of stream) {
-      completion += result.choices[0].text ?? "";
+      const textField: unknown = result.choices[0].text;
+      completion += typeof textField === "string" ? textField : "";
 
       expect(typeof result.choices[0].text).toBe("string");
       expect(result.choices.length).toBeGreaterThan(0);

@@ -47,7 +47,7 @@ const noCachingStrategy: CachingStrategy = (body) => body;
 // Strategy 2: System Messages Only
 const systemOnlyStrategy: CachingStrategy = (body) => {
   let availableCacheMessages = MAX_CACHING_MESSAGES;
-  if (body.system && Array.isArray(body.system)) {
+  if (body.system !== undefined && Array.isArray(body.system)) {
     return {
       ...body,
       system: body.system.map((item) => {
@@ -71,7 +71,7 @@ const systemAndToolsStrategy: CachingStrategy = (body) => {
   let availableCacheMessages = MAX_CACHING_MESSAGES;
 
   // Cache system messages
-  if (result.system && Array.isArray(result.system)) {
+  if (result.system !== undefined && Array.isArray(result.system)) {
     result.system = result.system.map((item) => {
       if (availableCacheMessages > 0) {
         availableCacheMessages -= 1;
@@ -114,7 +114,7 @@ const optimizedStrategy: CachingStrategy = (body) => {
   let availableCacheMessages = MAX_CACHING_MESSAGES;
 
   // Always cache system messages
-  if (result.system && Array.isArray(result.system)) {
+  if (result.system !== undefined && Array.isArray(result.system)) {
     result.system = result.system.map((item) => {
       if (availableCacheMessages > 0) {
         availableCacheMessages -= 1;
@@ -143,61 +143,55 @@ const optimizedStrategy: CachingStrategy = (body) => {
   }
 
   // Cache large messages (>500 tokens)
-  if (result.messages && Array.isArray(result.messages)) {
-    result.messages = result.messages.map((message): MessageParam => {
-      // System prompts travel in the top-level `system` field, and the SDK types
-      // their content as `TextBlockParam[]` only, so they stay untouched here.
-      if (message.role === "system") {
-        return message;
+  result.messages = result.messages.map((message): MessageParam => {
+    // System prompts travel in the top-level `system` field, and the SDK types
+    // their content as `TextBlockParam[]` only, so they stay untouched here.
+    if (message.role === "system") {
+      return message;
+    }
+
+    const content = message.content;
+
+    if (typeof content === "string") {
+      const tokens = estimateTokenCount(content);
+      if (tokens > 500 && availableCacheMessages > 0) {
+        availableCacheMessages -= 1;
+        return {
+          ...message,
+          content: [
+            {
+              type: "text",
+              text: content,
+              cache_control: { type: "ephemeral" as const },
+            },
+          ],
+        };
       }
+      return message;
+    }
 
-      const content = message.content;
-
-      if (typeof content === "string") {
-        const tokens = estimateTokenCount(content);
-        if (tokens > 500 && availableCacheMessages > 0) {
+    // Only add one cache control per message with array content
+    let addedCacheControl = false;
+    const updatedContent = content.map((item) => {
+      if (item.type === "text" && item.text) {
+        const tokens = estimateTokenCount(item.text);
+        if (tokens > 500 && availableCacheMessages > 0 && !addedCacheControl) {
           availableCacheMessages -= 1;
+          addedCacheControl = true;
           return {
-            ...message,
-            content: [
-              {
-                type: "text",
-                text: content,
-                cache_control: { type: "ephemeral" as const },
-              },
-            ],
+            ...item,
+            cache_control: { type: "ephemeral" as const },
           };
         }
-        return message;
       }
-
-      // Only add one cache control per message with array content
-      let addedCacheControl = false;
-      const updatedContent = content.map((item) => {
-        if (item.type === "text" && item.text) {
-          const tokens = estimateTokenCount(item.text);
-          if (
-            tokens > 500 &&
-            availableCacheMessages > 0 &&
-            !addedCacheControl
-          ) {
-            availableCacheMessages -= 1;
-            addedCacheControl = true;
-            return {
-              ...item,
-              cache_control: { type: "ephemeral" as const },
-            };
-          }
-        }
-        return item;
-      });
-
-      return {
-        ...message,
-        content: updatedContent,
-      };
+      return item;
     });
-  }
+
+    return {
+      ...message,
+      content: updatedContent,
+    };
+  });
 
   return result;
 };
