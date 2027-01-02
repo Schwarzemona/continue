@@ -91,7 +91,13 @@ export const exitEdit = createAsyncThunk<
     return;
   }
 
-  if (codeToEdit[0] && state.editModeState.applyState.numDiffs) {
+  const numDiffs = state.editModeState.applyState.numDiffs;
+  if (
+    codeToEdit.length > 0 &&
+    numDiffs !== undefined &&
+    numDiffs !== 0 &&
+    !Number.isNaN(numDiffs)
+  ) {
     extra.ideMessenger.post("rejectDiff", {
       filepath: codeToEdit[0].filepath,
     });
@@ -109,7 +115,10 @@ export const exitEdit = createAsyncThunk<
     dispatch(setPreviousModeEditorContent(undefined));
   }
 
-  if (openNewSession || state.editModeState.lastNonEditSessionWasEmpty) {
+  if (
+    openNewSession === true ||
+    state.editModeState.lastNonEditSessionWasEmpty
+  ) {
     dispatch(newSession());
   } else {
     await dispatch(loadLastSession());
@@ -132,7 +141,7 @@ export const enterEdit = createAsyncThunk<
       return;
     }
 
-    if (!state.editModeState.codeToEdit[0]) {
+    if (state.editModeState.codeToEdit.length === 0) {
       extra.ideMessenger.post("showToast", [
         "info",
         "Editモードを使用するにはファイルを開いてください",

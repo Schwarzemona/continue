@@ -48,12 +48,12 @@ function ThinkingBlockPeek({
   // 経過時間は startTime / endTime から派生する。
   const [prevInProgress, setPrevInProgress] = useState(inProgress);
   const [startTime, setStartTime] = useState<number | null>(() =>
-    inProgress ? Date.now() : null,
+    inProgress === true ? Date.now() : null,
   );
   const [endTime, setEndTime] = useState<number | null>(null);
   if (inProgress !== prevInProgress) {
     setPrevInProgress(inProgress);
-    if (inProgress) {
+    if (inProgress === true) {
       // render 中の調整は React 公式パターン。経過時刻の読み取りは effect へ
       // 移すと set-state-in-effect（error）を再発させるため render 側に残す。
       // eslint-disable-next-line @eslint-react/purity
@@ -65,7 +65,7 @@ function ThinkingBlockPeek({
     }
   }
   const elapsedTime =
-    !inProgress && startTime !== null && endTime !== null
+    inProgress !== true && startTime !== null && endTime !== null
       ? `${((endTime - startTime) / 1000).toFixed(1)}秒`
       : "";
 
@@ -79,8 +79,10 @@ function ThinkingBlockPeek({
 
   const duplicateRedactedThinkingBlock =
     prevItem?.message.role === "thinking" &&
-    redactedThinking &&
-    prevItem.message.redactedThinking;
+    redactedThinking !== undefined &&
+    redactedThinking !== "" &&
+    prevItem.message.redactedThinking !== undefined &&
+    prevItem.message.redactedThinking !== "";
 
   return duplicateRedactedThinkingBlock ? null : (
     <div
@@ -97,21 +99,23 @@ function ThinkingBlockPeek({
           setOpen(!open);
         }}
       >
-        {inProgress ? (
+        {inProgress === true ? (
           <ThinkingSpinner />
         ) : (
           <CloudIcon className="h-[1em] w-[1em] shrink-0" />
         )}
         <span>
-          {inProgress
-            ? redactedThinking
+          {inProgress === true
+            ? redactedThinking !== undefined && redactedThinking !== ""
               ? "検閲された推論中"
               : "推論中"
-            : redactedThinking
+            : redactedThinking !== undefined && redactedThinking !== ""
               ? "検閲された推論"
-              : `推論${
-                  elapsedTime ? elapsedTime : ""
-                }${tokens ? `(${tokens}トークン)` : ""}`}
+              : `推論${elapsedTime ? elapsedTime : ""}${
+                  tokens !== undefined && tokens !== 0 && !Number.isNaN(tokens)
+                    ? `(${tokens}トークン)`
+                    : ""
+                }`}
         </span>
         <ChevronRightIcon
           className={`h-3 w-3 transition-transform duration-200 ease-in-out ${
@@ -126,7 +130,7 @@ function ThinkingBlockPeek({
           id={`thinking-block-content-${index}`}
           className="thin-scrollbar max-h-[50vh] overflow-y-auto"
         >
-          {redactedThinking ? (
+          {redactedThinking !== undefined && redactedThinking !== "" ? (
             <div className="text-description pl-5 italic">
               安全上の理由により、思考内容は検閲されています。
             </div>

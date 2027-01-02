@@ -17,8 +17,10 @@ const LoaderSvg = styled.svg<{
   period?: number;
 }>`
   transform: rotate(-90deg);
-  width: ${(props) => props.width || "40px"};
-  height: ${(props) => props.height || "40px"};
+  width: ${(props) =>
+    props.width !== undefined && props.width !== "" ? props.width : "40px"};
+  height: ${(props) =>
+    props.height !== undefined && props.height !== "" ? props.height : "40px"};
   opacity: 50%;
 
   circle {
@@ -27,7 +29,14 @@ const LoaderSvg = styled.svg<{
     stroke-width: 2;
     stroke-dasharray: 100;
     stroke-dashoffset: 0;
-    animation: ${rotate} ${(props) => props.period || 6}s ease-out infinite;
+    animation: ${rotate}
+      ${(props) =>
+        props.period !== undefined &&
+        props.period !== 0 &&
+        !Number.isNaN(props.period)
+          ? props.period
+          : 6}s
+      ease-out infinite;
     stroke-linecap: round;
   }
 `;

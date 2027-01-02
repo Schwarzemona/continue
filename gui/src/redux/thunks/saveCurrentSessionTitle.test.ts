@@ -30,7 +30,10 @@ function createStore(options?: { savedWorkspaceDirectory?: string }) {
       contextItems: [],
     },
   ] as any;
-  if (options?.savedWorkspaceDirectory) {
+  if (
+    options?.savedWorkspaceDirectory !== undefined &&
+    options.savedWorkspaceDirectory !== ""
+  ) {
     state.session.allSessionMetadata = [
       {
         sessionId: SESSION_ID,

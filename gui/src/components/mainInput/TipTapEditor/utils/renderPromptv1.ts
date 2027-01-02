@@ -15,7 +15,7 @@ export async function getRenderedV1Prompt(
   userInput: string,
   selectedCode: RangeInFile[],
 ): Promise<string> {
-  if (!command.prompt) {
+  if (command.prompt === undefined || command.prompt === "") {
     return "";
   }
   const handleBarHelpers = SUPPORTED_PROMPT_CONTEXT_PROVIDERS.map(

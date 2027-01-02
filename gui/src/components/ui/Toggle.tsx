@@ -29,7 +29,7 @@ export function Toggle({
         />
         <div>
           <span>{title}</span>
-          {subtitle && (
+          {subtitle !== undefined && subtitle !== "" && (
             <p className="text-description my-1 font-normal">{subtitle}</p>
           )}
         </div>

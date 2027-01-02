@@ -26,6 +26,7 @@ function formatToolNames(toolNames: string[]): string {
 }
 
 function StartChatDetails({ item }: { item: LLMInteractionStartChat }) {
+  const toolNames = item.toolNames;
   return (
     <>
       <Expander label="プロンプト">
@@ -38,9 +39,9 @@ function StartChatDetails({ item }: { item: LLMInteractionStartChat }) {
           ))}
         </div>
       </Expander>
-      {item.toolNames?.length ? (
-        <Expander label={`ツール (${item.toolNames.length})`}>
-          <pre className="m-0">{formatToolNames(item.toolNames)}</pre>
+      {toolNames !== undefined && toolNames.length > 0 ? (
+        <Expander label={`ツール (${toolNames.length})`}>
+          <pre className="m-0">{formatToolNames(toolNames)}</pre>
         </Expander>
       ) : null}
       <Expander label="送信内容">
@@ -53,7 +54,7 @@ function StartChatDetails({ item }: { item: LLMInteractionStartChat }) {
             {JSON.stringify(item.requestBody, undefined, 2)}
           </pre>
         )}
-        {item.requestNote && (
+        {item.requestNote !== undefined && item.requestNote !== "" && (
           <p className="text-description m-1">{item.requestNote}</p>
         )}
       </Expander>

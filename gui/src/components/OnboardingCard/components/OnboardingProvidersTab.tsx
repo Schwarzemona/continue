@@ -13,7 +13,7 @@ interface OnboardingProvidersTabProps {
 export function OnboardingProvidersTab({
   isDialog,
 }: OnboardingProvidersTabProps) {
-  const formMethods = useForm();
+  const formMethods = useForm<Record<string, string | undefined>>();
   const { submitOnboarding } = useSubmitOnboarding(
     OnboardingModes.API_KEY,
     isDialog,
@@ -29,7 +29,7 @@ export function OnboardingProvidersTab({
     // Find the first provider with an API key entered
     for (const config of providerConfigs) {
       const apiKey = formMethods.watch(`${config?.provider}_apiKey`);
-      if (apiKey?.trim()) {
+      if (apiKey !== undefined && apiKey.trim() !== "") {
         submitOnboarding(config?.provider, apiKey);
         return;
       }
@@ -38,7 +38,7 @@ export function OnboardingProvidersTab({
 
   const hasAnyApiKey = providerConfigs.some((config) => {
     const apiKey = formMethods.watch(`${config?.provider}_apiKey`);
-    return apiKey?.trim();
+    return apiKey !== undefined && apiKey.trim() !== "";
   });
 
   return (

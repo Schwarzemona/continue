@@ -146,7 +146,9 @@ export class IdeMessenger implements IIdeMessenger {
       let settled = false;
 
       const handler = (event: MessageEvent) => {
-        const msg = event.data as { messageId?: string; data?: unknown };
+        // 外部メッセージのため、型上は必須でも欠落・形違いがあり得る
+        const msg = event.data as
+          { messageId?: string; data?: unknown } | null | undefined;
         if (msg?.messageId === messageId) {
           if (settled) {
             return;
@@ -179,7 +181,7 @@ export class IdeMessenger implements IIdeMessenger {
       window.addEventListener("message", handler);
       signal?.addEventListener("abort", handleAbort);
 
-      if (signal?.aborted) {
+      if (signal?.aborted === true) {
         handleAbort();
         return;
       }
@@ -206,16 +208,20 @@ export class IdeMessenger implements IIdeMessenger {
   > {
     const messageId = uuidv4();
 
-    if (cancelToken?.aborted) {
+    if (cancelToken?.aborted === true) {
       this.post("abort", undefined, messageId);
       return undefined;
     }
 
     const buffer: GeneratorYieldType<FromWebviewProtocol[T][1]>[] = [];
     let index = 0;
-    let done = false;
-    let aborted = false;
-    let error: string | null = null;
+    // handler / handleAbort の closure から更新されるため、オブジェクトに保持する
+    // （ローカル変数だと型の絞り込みが初期値のままになり、条件が到達不能扱いになる）
+    const state = {
+      done: false,
+      aborted: false,
+      error: null as string | null,
+    };
     let returnVal: GeneratorReturnType<FromWebviewProtocol[T][1]> | undefined =
       undefined;
     let notify: (() => void) | undefined;
@@ -227,21 +233,22 @@ export class IdeMessenger implements IIdeMessenger {
     };
 
     const handler = (event: MessageEvent) => {
-      const msg = event.data as Message<WebviewProtocolGeneratorMessage<T>>;
+      const msg = event.data as
+        Message<WebviewProtocolGeneratorMessage<T>> | null | undefined;
       if (msg?.messageId !== messageId) {
         return;
       }
 
       const responseData = msg.data;
       if ("error" in responseData) {
-        error = responseData.error;
+        state.error = responseData.error;
         cleanup();
         wake();
         return;
       }
 
       if (responseData.done) {
-        done = true;
+        state.done = true;
         returnVal = responseData.content;
         cleanup();
         wake();
@@ -253,10 +260,10 @@ export class IdeMessenger implements IIdeMessenger {
     };
 
     const handleAbort = () => {
-      if (aborted) {
+      if (state.aborted) {
         return;
       }
-      aborted = true;
+      state.aborted = true;
       this.post("abort", undefined, messageId);
       wake();
     };
@@ -271,7 +278,11 @@ export class IdeMessenger implements IIdeMessenger {
     this.post(messageType, data, messageId);
 
     try {
-      while (!done && !aborted && !error) {
+      while (
+        !state.done &&
+        !state.aborted &&
+        (state.error === null || state.error === "")
+      ) {
         if (buffer.length > index) {
           const chunks = buffer.slice(index);
           index = buffer.length;
@@ -288,8 +299,8 @@ export class IdeMessenger implements IIdeMessenger {
         yield chunks;
       }
 
-      if (error) {
-        throw new Error(error);
+      if (state.error !== null && state.error !== "") {
+        throw new Error(state.error);
       }
 
       return returnVal;
@@ -305,7 +316,7 @@ export class IdeMessenger implements IIdeMessenger {
     const gen = this.streamRequest("llm/streamChat", msg, cancelToken);
 
     let next = await gen.next();
-    while (!next.done) {
+    while (next.done !== true) {
       yield next.value;
       next = await gen.next();
     }

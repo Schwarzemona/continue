@@ -14,7 +14,7 @@ const OVERLOADED_RETRIES = 3;
 const OVERLOADED_DELAY_MS = 2000;
 
 function isOverloadedErrorMessage(message?: string): boolean {
-  if (!message) return false;
+  if (message === undefined || message === "") return false;
   const lower = message.toLowerCase();
   return lower.includes("overloaded") || lower.includes("529");
 }

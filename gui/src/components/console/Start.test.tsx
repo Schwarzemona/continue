@@ -21,7 +21,7 @@ const baseStart: LLMInteractionStartChat = {
 
 function preTexts(container: HTMLElement): string[] {
   return Array.from(container.querySelectorAll("pre")).map(
-    (pre) => pre.textContent ?? "",
+    (pre) => pre.textContent,
   );
 }
 

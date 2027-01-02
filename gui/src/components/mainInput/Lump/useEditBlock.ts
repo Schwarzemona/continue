@@ -10,11 +10,14 @@ export function useEditBlock() {
   const { selectedProfile } = useAuth();
 
   return (slug?: string, sourceFile?: string) => {
-    if (sourceFile) {
+    if (sourceFile !== undefined && sourceFile !== "") {
       ideMessenger.post("openFile", {
         path: sourceFile,
       });
-    } else if (selectedProfile?.uri) {
+    } else if (
+      selectedProfile?.uri !== undefined &&
+      selectedProfile.uri !== ""
+    ) {
       ideMessenger.post("openFile", {
         path: selectedProfile.uri,
       });
@@ -61,7 +64,7 @@ export function useOpenRule() {
     ) {
       ideMessenger.post("openUrl", DEFAULT_SYSTEM_MESSAGES_URL);
     } else {
-      editBlock(rule?.slug, rule?.sourceFile);
+      editBlock(rule.slug, rule.sourceFile);
     }
   };
 }

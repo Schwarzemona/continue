@@ -16,7 +16,7 @@ export function ConversationStarterCards() {
   const [showAll, setShowAll] = useState(false);
   const { isCommandBookmarked } = useBookmarkedSlashCommands();
   const slashCommands = useAppSelector(
-    (state) => state.config.config.slashCommands ?? [],
+    (state) => state.config.config.slashCommands,
   );
 
   const bookmarkedSlashCommands = slashCommands.filter((command) =>

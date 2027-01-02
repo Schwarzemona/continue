@@ -44,7 +44,9 @@ export function getIconFromDropdownItem(
 ) {
   const typeIcon =
     type === "contextProvider" ? AtSymbolIcon : ChatBubbleLeftIcon;
-  return id ? (NAMED_ICONS[id] ?? typeIcon) : typeIcon;
+  return id !== undefined && id !== ""
+    ? (NAMED_ICONS[id] ?? typeIcon)
+    : typeIcon;
 }
 
 /**
@@ -84,7 +86,7 @@ function DropdownIcon(props: { className?: string; item: ComboBoxItem }) {
     />
   );
 
-  if (!props.item.icon) {
+  if (props.item.icon === undefined || props.item.icon === "") {
     return fallbackIcon;
   }
 
@@ -157,9 +159,9 @@ export interface AtMentionDropdownHandle {
   onKeyDown: ({ event }: { event: KeyboardEvent }) => boolean;
 }
 
-interface AtMentionDropdownProps {
+export interface AtMentionDropdownProps {
   items: ComboBoxItem[];
-  command: (item: unknown) => void;
+  command: (item: ComboBoxItem & { itemType?: ComboBoxItemType }) => void;
 
   editor: Editor;
   enterSubmenu?: (editor: Editor, providerId: string) => void;
@@ -383,7 +385,7 @@ const AtMentionDropdown = (props: AtMentionDropdownProps) => {
       item.contextProvider?.type === "submenu"
     ) {
       setSubMenuTitle(item.description);
-      if (item.id) {
+      if (item.id !== undefined && item.id !== "") {
         props.enterSubmenu?.(props.editor, item.id);
       }
       return;
@@ -404,16 +406,14 @@ const AtMentionDropdown = (props: AtMentionDropdownProps) => {
       return;
     }
 
-    if (item) {
-      if (item.type === "file" && item.query) {
-        void isItemTooBig(item.type, item.query).then(
-          ([fileExceeds, fileSize]) => {
-            handleItemTooBig(fileExceeds, fileSize, item);
-          },
-        );
-      } else {
-        props.command({ ...item, itemType: item.type });
-      }
+    if (item.type === "file" && item.query !== undefined && item.query !== "") {
+      void isItemTooBig(item.type, item.query).then(
+        ([fileExceeds, fileSize]) => {
+          handleItemTooBig(fileExceeds, fileSize, item);
+        },
+      );
+    } else {
+      props.command({ ...item, itemType: item.type });
     }
   };
 
@@ -555,7 +555,9 @@ const AtMentionDropdown = (props: AtMentionDropdownProps) => {
         </span>
       ) : (
         <>
-          {subMenuTitle && <ItemDiv className="mb-2">{subMenuTitle}</ItemDiv>}
+          {subMenuTitle !== undefined && subMenuTitle !== "" && (
+            <ItemDiv className="mb-2">{subMenuTitle}</ItemDiv>
+          )}
           {loadingSubmenuItem && (
             <ItemDiv>
               <span className="flex w-full items-center justify-between">
@@ -620,7 +622,8 @@ const AtMentionDropdown = (props: AtMentionDropdownProps) => {
                         float: "right",
                         textAlign: "right",
                         opacity:
-                          subMenuTitle || item.type !== "contextProvider"
+                          (subMenuTitle !== undefined && subMenuTitle !== "") ||
+                          item.type !== "contextProvider"
                             ? 1
                             : isSelected
                               ? 1

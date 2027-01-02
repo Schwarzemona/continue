@@ -66,7 +66,10 @@ export function StepContainerPreToolbar({
   );
 
   const fileExistsInput = useMemo(
-    () => (relativeFilepathUri ? { filepath: relativeFilepathUri } : null),
+    () =>
+      relativeFilepathUri !== null && relativeFilepathUri !== ""
+        ? { filepath: relativeFilepathUri }
+        : null,
     [relativeFilepathUri],
   );
 
@@ -88,11 +91,13 @@ export function StepContainerPreToolbar({
   );
 
   const toolCallState = useAppSelector((state) =>
-    forceToolCallId ? selectToolCallById(state, forceToolCallId) : undefined,
+    forceToolCallId !== undefined && forceToolCallId !== ""
+      ? selectToolCallById(state, forceToolCallId)
+      : undefined,
   );
 
   const toolCallStatusIcon =
-    showToolCallStatusIcon &&
+    showToolCallStatusIcon === true &&
     (toolCallState?.status === "canceled" ||
       toolCallState?.status === "errored" ||
       toolCallState?.status === "done") ? (
@@ -122,7 +127,9 @@ export function StepContainerPreToolbar({
 
   const isNextCodeBlock = nextCodeBlockIndex === codeBlockIndex;
   const hasFileExtension =
-    relativeFilepath && /\.[0-9a-z]+$/i.test(relativeFilepath);
+    relativeFilepath !== undefined &&
+    relativeFilepath !== "" &&
+    /\.[0-9a-z]+$/i.test(relativeFilepath);
 
   const isStreaming = useAppSelector((store) => store.session.isStreaming);
 
@@ -147,7 +154,7 @@ export function StepContainerPreToolbar({
 
   useEffect(() => {
     const getRelativeFilepathUri = async () => {
-      if (relativeFilepath) {
+      if (relativeFilepath !== undefined && relativeFilepath !== "") {
         const resolvedUri = await inferResolvedUriFromRelativePath(
           relativeFilepath,
           ideMessenger.ide,
@@ -160,12 +167,12 @@ export function StepContainerPreToolbar({
 
   async function getFileUriToApplyTo() {
     // If we've already resolved a file URI (from clicking apply), use that
-    if (appliedFileUri) {
+    if (appliedFileUri !== undefined && appliedFileUri !== "") {
       return appliedFileUri;
     }
 
     // If we have the `relativeFilepathUri`, use that
-    if (relativeFilepathUri) {
+    if (relativeFilepathUri !== null && relativeFilepathUri !== "") {
       return relativeFilepathUri;
     }
 
@@ -180,7 +187,7 @@ export function StepContainerPreToolbar({
 
   async function onClickApply() {
     const fileUri = await getFileUriToApplyTo();
-    if (!fileUri) {
+    if (fileUri === undefined || fileUri === "") {
       void ideMessenger.ide.showToast(
         "error",
         "変更を適用するためのファイルパスを特定できませんでした",
@@ -205,7 +212,7 @@ export function StepContainerPreToolbar({
 
   async function handleDiffAction(action: "accept" | "reject") {
     const filepath = await getFileUriToApplyTo();
-    if (!filepath) {
+    if (filepath === undefined || filepath === "") {
       void ideMessenger.ide.showToast(
         "error",
         `変更の${action}に関するファイルパスを特定できませんでした`,
@@ -222,13 +229,13 @@ export function StepContainerPreToolbar({
   }
 
   async function onClickFilename() {
-    if (appliedFileUri) {
+    if (appliedFileUri !== undefined && appliedFileUri !== "") {
       ideMessenger.post("showFile", {
         filepath: appliedFileUri,
       });
     }
 
-    if (relativeFilepath) {
+    if (relativeFilepath !== undefined && relativeFilepath !== "") {
       const filepath = await inferResolvedUriFromRelativePath(
         relativeFilepath,
         ideMessenger.ide,
@@ -271,7 +278,11 @@ export function StepContainerPreToolbar({
       return null;
     }
 
-    if (fileExists || !relativeFilepath) {
+    if (
+      fileExists === true ||
+      relativeFilepath === undefined ||
+      relativeFilepath === ""
+    ) {
       return (
         <ApplyActions
           disableManualApply={disableManualApply}
@@ -300,7 +311,11 @@ export function StepContainerPreToolbar({
 
   // We wait until there is an extension in the filepath to avoid rendering
   // an incomplete filepath
-  if (relativeFilepath && !hasFileExtension) {
+  if (
+    relativeFilepath !== undefined &&
+    relativeFilepath !== "" &&
+    !hasFileExtension
+  ) {
     return children;
   }
 
@@ -321,12 +336,12 @@ export function StepContainerPreToolbar({
               isExpanded ? "rotate-0" : "-rotate-90"
             }`}
           />
-          {displayFilepath ? (
+          {displayFilepath !== undefined && displayFilepath !== "" ? (
             <FileInfo
               filepath={displayFilepath}
               range={range}
               onClick={
-                fileExists
+                fileExists === true
                   ? () => {
                       void onClickFilename();
                     }

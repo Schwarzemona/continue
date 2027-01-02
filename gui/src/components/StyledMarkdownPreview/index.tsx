@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ctxItemToRifWithContents } from "core/commands/util";
-import { memo, useMemo, useRef, type ReactNode } from "react";
-import Markdown, { type Components } from "react-markdown";
+import { memo, useMemo, useRef, type JSX, type ReactNode } from "react";
+import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import styled from "styled-components";
@@ -124,7 +124,12 @@ const StyledMarkdown = styled.div<{
     "Open Sans",
     "Helvetica Neue",
     sans-serif;
-  font-size: ${(props) => props.fontSize || getFontSize()}px;
+  font-size: ${(props) =>
+    props.fontSize !== undefined &&
+    props.fontSize !== 0 &&
+    !Number.isNaN(props.fontSize)
+      ? props.fontSize
+      : getFontSize()}px;
   padding-left: 8px;
   padding-right: 8px;
   color: ${vscForeground};
@@ -165,8 +170,36 @@ interface StyledMarkdownPreviewProps {
 
 const HLJS_LANGUAGE_CLASSNAME_PREFIX = "language-";
 
+// hast の hProperties 経由で渡される data-* は型保証がないため unknown で受けて検証する
+interface CodeBlockChildProps {
+  className?: unknown;
+  range?: unknown;
+  "data-relativefilepath"?: unknown;
+  "data-codeblockcontent"?: unknown;
+  "data-islastcodeblock"?: unknown;
+}
+
+type PreProps = JSX.IntrinsicElements["pre"] &
+  ExtraProps & { "data-codeblockindex"?: unknown };
+
+function stringOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function hasCodeBlockChildProps(
+  value: unknown,
+): value is { props: CodeBlockChildProps } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "props" in value &&
+    typeof value.props === "object" &&
+    value.props !== null
+  );
+}
+
 function getLanguageFromClassName(className: unknown): string | null {
-  if (!className || typeof className !== "string") {
+  if (typeof className !== "string" || className === "") {
     return null;
   }
 
@@ -316,27 +349,35 @@ const StyledMarkdownPreview = memo((props: StyledMarkdownPreviewProps) => {
           </ToolTip>
         );
       },
-      // `data-*` は HTML 要素の既定 props 型に含まれないため、任意 props を
-      // 許容する型で受け取る（hast から hProperties 経由で渡される値）。
-      pre: (preProps: any) => {
-        const codeBlockIndex = preProps["data-codeblockindex"];
+      // `data-*` は HTML 要素の既定 props 型に含まれないため unknown で受け、
+      // hast から hProperties 経由で渡される値を検証してから使う。
+      pre: (preProps: PreProps) => {
+        const rawCodeBlockIndex = preProps["data-codeblockindex"];
+        const codeBlockIndex =
+          typeof rawCodeBlockIndex === "number" ? rawCodeBlockIndex : 0;
 
-        const preChild = Array.isArray(preProps.children)
+        const preChild: unknown = Array.isArray(preProps.children)
           ? preProps.children[0]
           : preProps.children;
-        const preChildProps = preChild?.props ?? {};
-        const { className, range } = preChildProps;
+        const preChildProps: CodeBlockChildProps = hasCodeBlockChildProps(
+          preChild,
+        )
+          ? preChild.props
+          : {};
+        const range = stringOrUndefined(preChildProps.range);
+        const relativeFilePath = stringOrUndefined(
+          preChildProps["data-relativefilepath"],
+        );
+        const codeBlockContent =
+          stringOrUndefined(preChildProps["data-codeblockcontent"]) ?? "";
 
-        const relativeFilePath = preChildProps["data-relativefilepath"];
-        const codeBlockContent = preChildProps["data-codeblockcontent"];
-
-        if (!propsRef.current.isRenderingInStepContainer) {
+        if (propsRef.current.isRenderingInStepContainer !== true) {
           return <SyntaxHighlightedPre {...preProps} />;
         }
 
-        const language = getLanguageFromClassName(className);
+        const language = getLanguageFromClassName(preChildProps.className);
 
-        const isLastCodeblock = preChildProps["data-islastcodeblock"];
+        const isLastCodeblock = preChildProps["data-islastcodeblock"] === true;
 
         codeblockStreamIdsRef.current[codeBlockIndex] ??= uuidv4();
 
@@ -363,7 +404,7 @@ const StyledMarkdownPreview = memo((props: StyledMarkdownPreviewProps) => {
       code: ({ ...codeProps }) => {
         const content = getCodeChildrenContent(codeProps.children);
 
-        if (content) {
+        if (content !== undefined && content !== "") {
           const { symbols, rifs } = pastFileInfoRef.current;
 
           const matchedSymbolOrFile = matchCodeToSymbolOrFile(
@@ -380,7 +421,7 @@ const StyledMarkdownPreview = memo((props: StyledMarkdownPreviewProps) => {
             return <FilenameLink rif={matchedSymbolOrFile} />;
           }
         }
-        if (codeProps.className?.includes("language-mermaid")) {
+        if (codeProps.className?.includes("language-mermaid") === true) {
           // children の既定文字列化はオブジェクト混在時に [object Object] になるため、
           // 上の getCodeChildrenContent で取り出した文字列を使う
           const codeText = content ?? "";
@@ -410,7 +451,7 @@ const StyledMarkdownPreview = memo((props: StyledMarkdownPreviewProps) => {
     <StyledMarkdown
       fontSize={getFontSize()}
       whiteSpace={codeWrapState}
-      bgColor={props.useParentBackgroundColor ? "" : vscBackground}
+      bgColor={props.useParentBackgroundColor === true ? "" : vscBackground}
     >
       <MarkdownBody
         source={markdownSource}

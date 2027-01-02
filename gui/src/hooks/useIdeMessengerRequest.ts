@@ -24,7 +24,9 @@ export function useIdeMessengerRequest<T extends keyof FromWebviewProtocol>(
   const [isLoading, setIsLoading] = useState(false);
 
   const makeRequest = useCallback(async () => {
-    if (!data) {
+    // null が「リクエストしない」合図。falsy な入力も従来どおり送らない
+    const hasData = Boolean(data);
+    if (!hasData) {
       setResult(null);
       return;
     }

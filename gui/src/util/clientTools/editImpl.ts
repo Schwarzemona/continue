@@ -9,12 +9,18 @@ export const editToolImpl: ClientToolImpl = async (
   toolCallId,
   extras,
 ) => {
-  if (!args.filepath || !args.changes) {
+  const { filepath: filepathArg, changes } = args;
+  if (
+    typeof filepathArg !== "string" ||
+    filepathArg === "" ||
+    typeof changes !== "string" ||
+    changes === ""
+  ) {
     throw new Error(
       "`filepath` と `changes` 引数は、既存のファイルを編集するために必要です。",
     );
   }
-  let filepath = args.filepath as string;
+  let filepath = filepathArg;
   if (filepath.startsWith("./")) {
     filepath = filepath.slice(2);
   }
@@ -24,7 +30,7 @@ export const editToolImpl: ClientToolImpl = async (
     extras.ideMessenger.ide,
   );
 
-  if (!firstUriMatch) {
+  if (firstUriMatch === undefined || firstUriMatch === "") {
     const openFiles = await extras.ideMessenger.ide.getOpenFiles();
     for (const uri of openFiles) {
       if (uri.endsWith(filepath)) {
@@ -34,14 +40,14 @@ export const editToolImpl: ClientToolImpl = async (
     }
   }
 
-  if (!firstUriMatch) {
+  if (firstUriMatch === undefined || firstUriMatch === "") {
     throw new Error(`${filepath} が存在しません`);
   }
   const streamId = uuid();
   void extras.dispatch(
     applyForEditTool({
       streamId,
-      text: args.changes as string,
+      text: changes,
       toolCallId,
       filepath: firstUriMatch,
     }),

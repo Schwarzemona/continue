@@ -21,7 +21,7 @@ export const OptionDiv = styled.div<{
   min-width: 0px;
 
   ${({ isDisabled, isSelected }) =>
-    !isDisabled &&
+    isDisabled !== true &&
     `
     cursor: pointer;
 
@@ -30,7 +30,7 @@ export const OptionDiv = styled.div<{
     }
 
     ${
-      isSelected &&
+      isSelected === true &&
       `
       background: ${lightGray}22;
     `
@@ -38,7 +38,7 @@ export const OptionDiv = styled.div<{
   `}
 
   ${({ isDisabled }) =>
-    isDisabled &&
+    isDisabled === true &&
     `
     opacity: 0.5;
   `}
@@ -176,7 +176,7 @@ export function Option({
         >
           {children}
           <div className="ml-2 flex items-center">
-            {!errors?.length ? (
+            {(errors?.length ?? 0) === 0 ? (
               showConfigure ? (
                 <StyledCog6ToothIcon
                   $hovered={hovered}

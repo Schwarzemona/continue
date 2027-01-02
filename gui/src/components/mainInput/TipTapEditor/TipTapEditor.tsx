@@ -59,7 +59,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
 
   // Register the main editor with the provider
   useEffect(() => {
-    if (props.isMainInput && editor) {
+    if (props.isMainInput) {
       mainEditorContext.setMainEditor(editor);
       mainEditorContext.setInputId(props.inputId);
       mainEditorContext.onEnterRef.current = onEnter;
@@ -76,29 +76,33 @@ function TipTapEditorInner(props: TipTapEditorProps) {
   const [shouldHideToolbar, setShouldHideToolbar] = useState(true);
 
   useEffect(() => {
-    if (!editor) {
-      return;
-    }
     const placeholder = getPlaceholderText(props.placeholder, historyLength);
-    const placeholderExt = editor.extensionManager.extensions.find(
+    const placeholderExt: unknown = editor.extensionManager.extensions.find(
       (e) => e.name === "placeholder",
-    ) as unknown;
-    if (placeholderExt) {
-      (placeholderExt as any).options.placeholder = placeholder;
+    );
+    if (
+      typeof placeholderExt === "object" &&
+      placeholderExt !== null &&
+      "options" in placeholderExt &&
+      typeof placeholderExt.options === "object" &&
+      placeholderExt.options !== null &&
+      "placeholder" in placeholderExt.options
+    ) {
+      placeholderExt.options.placeholder = placeholder;
       editor.view.dispatch(editor.state.tr);
     }
   }, [editor, props.placeholder, historyLength]);
 
   useEffect(() => {
     if (props.isMainInput) {
-      editor?.commands.clearContent(true);
+      editor.commands.clearContent(true);
     }
   }, [editor, props.isMainInput]);
 
   // 編集中はツールバーを隠さない: effect で同期せず render 時に派生する
   const hideToolbar = shouldHideToolbar && !isInEdit;
 
-  const editorFocusedRef = useUpdatingRef(editor?.isFocused, [editor]);
+  const editorFocusedRef = useUpdatingRef(editor.isFocused, [editor]);
 
   useEffect(() => {
     if (props.isMainInput) {
@@ -107,23 +111,23 @@ function TipTapEditorInner(props: TipTapEditorProps) {
        * commands are redundant, especially the ones inside
        * useTimeout.
        */
-      editor?.commands.focus();
+      editor.commands.focus();
     }
   }, [props.isMainInput, editor]);
 
   // Re-focus main input after done generating
   useEffect(() => {
-    if (editor && !isStreaming && props.isMainInput && document.hasFocus()) {
+    if (!isStreaming && props.isMainInput && document.hasFocus()) {
       editor.commands.focus(undefined, { scrollIntoView: false });
     }
   }, [props.isMainInput, isStreaming, editor]);
 
   // Recovery mechanism: ensure historical inputs regain editability when streaming ends
   useEffect(() => {
-    if (!isStreaming && !props.isMainInput && editor) {
+    if (!isStreaming && !props.isMainInput) {
       // Small delay to ensure editor state has settled after streaming transition
       const timeoutId = setTimeout(() => {
-        if (editor && !editor.isDestroyed) {
+        if (!editor.isDestroyed) {
           // Force re-enable the editor
           editor.setOptions({ editable: true });
           // Trigger view update to refresh editor state
@@ -142,9 +146,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
 
   const insertCharacterWithWhitespace = useCallback(
     (char: string) => {
-      if (!editor) {
-        return;
-      }
       const text = editor.getText();
       if (!text.endsWith(char)) {
         if (text.length > 0 && !text.endsWith(" ")) {
@@ -180,7 +181,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
       const currentTarget = e.currentTarget;
       const relatedTarget = e.relatedTarget as Node | null;
 
-      if (relatedTarget && currentTarget?.contains(relatedTarget)) {
+      if (relatedTarget && currentTarget.contains(relatedTarget)) {
         return;
       }
       // Otherwise give e.g. listboxes a chance to cancel the hiding
@@ -207,7 +208,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         !props.isMainInput && hideToolbar ? "cursor-pointer" : "cursor-text"
       }
       onClick={() => {
-        editor?.commands.focus();
+        editor.commands.focus();
       }}
       onDragOver={(event) => {
         event.preventDefault();
@@ -242,9 +243,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         }
         const file = event.dataTransfer.files[0];
         void handleImageFile(ideMessenger, file).then((result) => {
-          if (!editor) {
-            return;
-          }
           if (result) {
             const [_, dataUrl] = result;
             const { schema } = editor.state;
@@ -275,9 +273,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
           onEnter={onEnter}
           onImageFileSelected={(file) => {
             void handleImageFile(ideMessenger, file).then((result) => {
-              if (!editor) {
-                return;
-              }
               if (result) {
                 const [_, dataUrl] = result;
                 const { schema } = editor.state;
@@ -295,8 +290,8 @@ function TipTapEditorInner(props: TipTapEditorProps) {
 
       {showDragOverMsg &&
         modelSupportsImages(
-          defaultModel?.provider || "",
-          defaultModel?.model || "",
+          defaultModel?.provider ?? "",
+          defaultModel?.model ?? "",
           defaultModel?.title,
           defaultModel?.capabilities,
         ) && (
@@ -327,10 +322,9 @@ const MemoInner = memo(
     prev.historyKey === next.historyKey &&
     prev.inputId === next.inputId &&
     toolbarOptionsEqual(prev.toolbarOptions, next.toolbarOptions) &&
-    (prev.availableContextProviders?.length || 0) ===
-      (next.availableContextProviders?.length || 0) &&
-    (prev.availableSlashCommands?.length || 0) ===
-      (next.availableSlashCommands?.length || 0),
+    prev.availableContextProviders.length ===
+      next.availableContextProviders.length &&
+    prev.availableSlashCommands.length === next.availableSlashCommands.length,
 );
 
 export function TipTapEditor(props: TipTapEditorProps) {

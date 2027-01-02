@@ -37,12 +37,16 @@ export const handleApplyStateUpdate = createAsyncThunk<
 
     // The apply lifecycle is over, so the serialized edit tool may release
     // its lock and the next queued edit tool call can read new contents
-    if (applyState.toolCallId && applyState.status === "closed") {
+    if (
+      applyState.toolCallId !== undefined &&
+      applyState.toolCallId !== "" &&
+      applyState.status === "closed"
+    ) {
       releaseEditToolLock(applyState.toolCallId);
     }
 
     // Handle apply status updates - use toolCallId from event payload
-    if (applyState.toolCallId) {
+    if (applyState.toolCallId !== undefined && applyState.toolCallId !== "") {
       const toolCallState = findToolCallById(
         getState().session.history,
         applyState.toolCallId,

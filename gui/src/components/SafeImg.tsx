@@ -32,7 +32,8 @@ const SafeImgInner: React.FC<SafeImg> = ({
 
   // キャッシュ未登録の画像のみ非同期で fetch する（非同期コールバック内の setState は許容）
   useEffect(() => {
-    if (localStorage.getItem(src)) {
+    const cached = localStorage.getItem(src);
+    if (cached !== null && cached !== "") {
       return;
     }
     const controller = new AbortController();
@@ -63,7 +64,7 @@ const SafeImgInner: React.FC<SafeImg> = ({
     <>
       {!hasError ? (
         <img
-          src={cachedSrc || src}
+          src={cachedSrc !== null && cachedSrc !== "" ? cachedSrc : src}
           height={height}
           width={width}
           className={className}

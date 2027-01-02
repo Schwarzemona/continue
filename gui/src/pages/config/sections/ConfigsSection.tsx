@@ -39,7 +39,7 @@ export function ConfigsSection() {
             const isSelected = profile.id === selectedProfile?.id;
             const errors = isSelected ? configError : profile.errors;
             const hasFatalErrors = errors?.some((error) => error.fatal);
-            const hasErrors = errors && errors.length > 0;
+            const hasErrors = errors !== undefined && errors.length > 0;
             return (
               <div key={profile.id}>
                 <div className="flex items-center justify-between gap-3">
@@ -50,7 +50,7 @@ export function ConfigsSection() {
                     <div className="flex flex-1 flex-col gap-2">
                       <h3
                         className={`my-2 font-medium ${
-                          hasFatalErrors
+                          hasFatalErrors === true
                             ? "text-error"
                             : hasErrors
                               ? "text-yellow-500"
@@ -64,7 +64,10 @@ export function ConfigsSection() {
                           {errors.map((error, errorIndex) => (
                             <div
                               onClick={(e) => {
-                                if (error.uri) {
+                                if (
+                                  error.uri !== undefined &&
+                                  error.uri !== ""
+                                ) {
                                   e.stopPropagation();
                                   ideMessenger.post("openFile", {
                                     path: error.uri,
@@ -79,7 +82,7 @@ export function ConfigsSection() {
                                 error.fatal
                                   ? "bg-error/10 text-error"
                                   : "bg-yellow-500/10 text-yellow-500"
-                              } rounded border border-solid border-transparent px-2 py-1 break-all ${error.uri ? `cursor-pointer ${error.fatal ? "hover:border-error" : "hover:border-yellow-500"}` : ""}`}
+                              } rounded border border-solid border-transparent px-2 py-1 break-all ${error.uri !== undefined && error.uri !== "" ? `cursor-pointer ${error.fatal ? "hover:border-error" : "hover:border-yellow-500"}` : ""}`}
                             >
                               {error.message.split("\n")[0]}
                             </div>

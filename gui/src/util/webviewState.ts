@@ -12,7 +12,7 @@ interface VsCodeWebviewStateApi {
   setState(state: unknown): void;
 }
 
-declare const vscode: VsCodeWebviewStateApi | undefined;
+declare const vscode: VsCodeWebviewStateApi | null | undefined;
 
 /** webview state 内で設定パネルの値を入れるキー */
 const CONFIG_PANEL_STATE_KEY = "configPanel";

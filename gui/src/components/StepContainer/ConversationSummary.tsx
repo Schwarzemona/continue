@@ -26,7 +26,11 @@ export default function ConversationSummary(props: ConversationSummaryProps) {
   const isLatestSummary = props.latestSummaryIndex === props.index;
   const deleteCompaction = useDeleteCompaction();
 
-  if (!props.item.conversationSummary && !isLoading) {
+  if (
+    (props.item.conversationSummary === undefined ||
+      props.item.conversationSummary === "") &&
+    !isLoading
+  ) {
     return null;
   }
 

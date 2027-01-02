@@ -28,7 +28,8 @@ export function getEditorEventHandlers(options: {
       return;
     }
 
-    if (!editorFocusedRef?.current || !isMetaEquivalentKeyPressed(e)) return;
+    if (editorFocusedRef.current !== true || !isMetaEquivalentKeyPressed(e))
+      return;
 
     await handleVSCMetaKeyIssues(e, editor);
   };

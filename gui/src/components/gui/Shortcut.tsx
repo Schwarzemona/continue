@@ -59,7 +59,7 @@ const capitalizeKey = (key: string) =>
   key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
 
 const isSingleCharNonModifier = (key: string) =>
-  key?.length === 1 && /^[a-zA-Z0-9]$/.test(key);
+  key.length === 1 && /^[a-zA-Z0-9]$/.test(key);
 
 const Shortcut: React.FC<ShortcutProps> = ({ children }) => {
   const platform = getPlatform();

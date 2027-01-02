@@ -35,7 +35,8 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const [selectedModel, setSelectedModel] = useState(
     selectedProvider.packages[0],
   );
-  const formMethods = useForm();
+  // 入力欄はすべて文字列（register に valueAsNumber 等はない）
+  const formMethods = useForm<Record<string, string | undefined>>();
   const ideMessenger = use(IdeMessengerContext);
 
   const [fetchedModelsList, setFetchedModelsList] = useState<ModelPackage[]>(
@@ -54,7 +55,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     setSelectedProvider(match);
     setFetchedModelsList([]);
     setSelectedModel(match.packages[0]);
-    if (!match.tags?.includes(ModelProviderTags.RequiresApiKey)) {
+    if (match.tags?.includes(ModelProviderTags.RequiresApiKey) !== true) {
       formMethods.setValue("apiKey", "");
     }
   };
@@ -62,7 +63,12 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const handleFetchModels = useCallback(async () => {
     const apiKey = formMethods.watch("apiKey");
     const apiBase = formMethods.watch("apiBase");
-    if (!apiKey && !apiBase) return;
+    if (
+      (apiKey === undefined || apiKey === "") &&
+      (apiBase === undefined || apiBase === "")
+    ) {
+      return;
+    }
 
     const providerAtFetchTime = selectedProvider.provider;
     setIsFetchingModels(true);
@@ -70,7 +76,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
       const models = await fetchProviderModels(
         ideMessenger,
         providerAtFetchTime,
-        apiKey,
+        apiKey ?? "",
         apiBase,
       );
       setFetchedModelsList((prev) =>
@@ -84,10 +90,10 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   }, [ideMessenger, selectedProvider, formMethods]);
 
   const popularProviderTitles = [
-    providers.openai?.title || "",
-    providers.anthropic?.title || "",
-    providers.gemini?.title || "",
-    providers["llama.cpp"]?.title || "",
+    providers.openai.title,
+    providers.anthropic?.title ?? "",
+    providers.gemini?.title ?? "",
+    providers["llama.cpp"]?.title ?? "",
   ];
 
   const allProviders = Object.entries(providers)
@@ -104,18 +110,24 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     .sort((a, b) => a.title.localeCompare(b.title));
 
   function isDisabled() {
-    if (selectedProvider.downloadUrl) {
+    if (
+      selectedProvider.downloadUrl !== undefined &&
+      selectedProvider.downloadUrl !== ""
+    ) {
       return false;
     }
 
     const required = selectedProvider.collectInputFor
-      ?.filter((input) => input.required)
+      ?.filter((input) => input.required === true)
       .map((input) => {
         const value = formMethods.watch(input.key);
         return value;
       });
 
-    return !required?.every((value) => value !== undefined && value.length > 0);
+    return (
+      required?.every((value) => value !== undefined && value.length > 0) !==
+      true
+    );
   }
 
   const requiresSkPrefix =
@@ -126,7 +138,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const apiBaseValue = formMethods.watch("apiBase");
   const apiKeyWarning =
     requiresSkPrefix &&
-    apiKeyValue &&
+    apiKeyValue !== undefined &&
     apiKeyValue.length > 0 &&
     !apiKeyValue.startsWith("sk-")
       ? "APIキーは通常 sk- で始まります"
@@ -170,7 +182,10 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   }
 
   function onClickDownloadProvider() {
-    if (selectedProvider.downloadUrl) {
+    if (
+      selectedProvider.downloadUrl !== undefined &&
+      selectedProvider.downloadUrl !== ""
+    ) {
       ideMessenger.post("openUrl", selectedProvider.downloadUrl);
     }
   }
@@ -209,55 +224,60 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
               </span>
             </div>
 
-            {selectedProvider.downloadUrl && (
-              <div>
-                <label className="mb-1 block font-medium">
-                  プロバイダーをインストール
-                </label>
-                <StyledActionButton onClick={onClickDownloadProvider}>
-                  <p className="underline">{selectedProvider.downloadUrl}</p>
-                  <ArrowTopRightOnSquareIcon width={24} height={24} />
-                </StyledActionButton>
-              </div>
-            )}
+            {selectedProvider.downloadUrl !== undefined &&
+              selectedProvider.downloadUrl !== "" && (
+                <div>
+                  <label className="mb-1 block font-medium">
+                    プロバイダーをインストール
+                  </label>
+                  <StyledActionButton onClick={onClickDownloadProvider}>
+                    <p className="underline">{selectedProvider.downloadUrl}</p>
+                    <ArrowTopRightOnSquareIcon width={24} height={24} />
+                  </StyledActionButton>
+                </div>
+              )}
 
-            {selectedProvider.apiKeyUrl && (
-              <div>
-                <>
-                  <label className="mb-1 block font-medium">API キー</label>
-                  <Input
-                    id="apiKey"
-                    className={
-                      apiKeyWarning ? "border-warning w-full" : "w-full"
-                    }
-                    type="password"
-                    placeholder={`${selectedProvider.title}のAPIキーを入力してください`}
-                    {...formMethods.register("apiKey")}
-                  />
-                  {apiKeyWarning && (
-                    <span className="text-warning mt-1 block">
-                      {apiKeyWarning}
+            {selectedProvider.apiKeyUrl !== undefined &&
+              selectedProvider.apiKeyUrl !== "" && (
+                <div>
+                  <>
+                    <label className="mb-1 block font-medium">API キー</label>
+                    <Input
+                      id="apiKey"
+                      className={
+                        apiKeyWarning ? "border-warning w-full" : "w-full"
+                      }
+                      type="password"
+                      placeholder={`${selectedProvider.title}のAPIキーを入力してください`}
+                      {...formMethods.register("apiKey")}
+                    />
+                    {apiKeyWarning && (
+                      <span className="text-warning mt-1 block">
+                        {apiKeyWarning}
+                      </span>
+                    )}
+                    <span className="text-description-muted mt-1 block">
+                      <a
+                        className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
+                        onClick={() => {
+                          if (
+                            selectedProvider.apiKeyUrl !== undefined &&
+                            selectedProvider.apiKeyUrl !== ""
+                          ) {
+                            ideMessenger.post(
+                              "openUrl",
+                              selectedProvider.apiKeyUrl,
+                            );
+                          }
+                        }}
+                      >
+                        ここをクリック
+                      </a>{" "}
+                      して{selectedProvider.title}のAPIキーを作成
                     </span>
-                  )}
-                  <span className="text-description-muted mt-1 block">
-                    <a
-                      className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
-                      onClick={() => {
-                        if (selectedProvider.apiKeyUrl) {
-                          ideMessenger.post(
-                            "openUrl",
-                            selectedProvider.apiKeyUrl,
-                          );
-                        }
-                      }}
-                    >
-                      ここをクリック
-                    </a>{" "}
-                    して{selectedProvider.title}のAPIキーを作成
-                  </span>
-                </>
-              </div>
-            )}
+                  </>
+                </div>
+              )}
 
             <div>
               <div className="flex items-center justify-between">
@@ -266,8 +286,8 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                   type="button"
                   title="入力したAPIキーを使用して利用可能なモデルを取得します"
                   className={`cursor-pointer border-none bg-transparent p-0 ${
-                    (apiKeyValue && apiKeyValue.length > 0) ||
-                    (apiBaseValue && apiBaseValue.length > 0)
+                    (apiKeyValue !== undefined && apiKeyValue.length > 0) ||
+                    (apiBaseValue !== undefined && apiBaseValue.length > 0)
                       ? `text-description-muted hover:text-foreground`
                       : "invisible"
                   }`}
@@ -355,7 +375,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                   !Object.values(completionParamsInputs).some(
                     (input) => input.key === field.key,
                   ) &&
-                  field.required &&
+                  field.required === true &&
                   field.key !== "apiKey",
               )
               .map((field) => (

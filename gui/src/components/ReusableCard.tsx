@@ -32,7 +32,7 @@ export function ReusableCard({
       className={`xs:px-4 xs:py-4 relative px-2 pt-0! pb-3 ${className}`}
       data-testid={testId}
     >
-      {showCloseButton && (
+      {showCloseButton === true && (
         <CloseButton onClick={onClose}>
           <XMarkIcon className="flex h-5 w-5 hover:brightness-125" />
         </CloseButton>

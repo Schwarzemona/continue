@@ -38,8 +38,7 @@ const isCancelToolCallShortcut = (event: KeyboardEvent) => {
 // Check if a tool call is a terminal command
 const isTerminalCommand = (toolCallState: ToolCallState) => {
   // LLM 応答由来のツール名 (string) を組み込みツール enum へ絞って比較する
-  const functionName = toolCallState.toolCall?.function
-    ?.name as BuiltInToolNames;
+  const functionName = toolCallState.toolCall.function.name as BuiltInToolNames;
   return functionName === BuiltInToolNames.RunTerminalCommand;
 };
 
@@ -53,7 +52,10 @@ export function LumpToolbar() {
   );
   const isInEdit = useAppSelector((state) => state.session.isInEdit);
   const pendingToolCalls = useAppSelector(selectPendingToolCalls);
-  const firstPendingToolCall = useAppSelector(selectFirstPendingToolCall);
+  // selector は実際には undefined を返し得るため、型を付け直して防御を残す
+  const firstPendingToolCall = useAppSelector(
+    (state): ToolCallState | undefined => selectFirstPendingToolCall(state),
+  );
   const editApplyState = useAppSelector(
     (state) => state.editModeState.applyState,
   );

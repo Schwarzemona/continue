@@ -17,7 +17,10 @@ describe("processEditorContent", () => {
     description,
     name: "Test Item",
     editing,
-    uri: fileUri ? { type: "file", value: fileUri } : undefined,
+    uri:
+      fileUri !== undefined && fileUri !== ""
+        ? { type: "file", value: fileUri }
+        : undefined,
   });
 
   test("processEditorContent should return empty arrays when content is empty", () => {

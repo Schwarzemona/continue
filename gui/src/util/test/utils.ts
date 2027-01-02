@@ -9,12 +9,12 @@ function logDomText() {
   const bodyText = document.body.innerHTML;
   const parser = new DOMParser();
   const doc = parser.parseFromString(bodyText, "text/html");
-  let cleaned = doc.body.textContent ?? "";
-  cleaned = cleaned?.replace(
+  let cleaned = doc.body.textContent;
+  cleaned = cleaned.replace(
     "No resultsAaModelsRulesDocsPromptsToolsMCPCreate your first agent",
     "",
   );
-  cleaned = cleaned?.replace(
+  cleaned = cleaned.replace(
     /[⌘Ctrl]+⏎ (?:No )?[Aa]ctive file⏎ Enter⏎(?:Get started with AI-powered coding by configuring your models|Configure your models|Models Add-On|Configure your own model providers to get started\.|Configure Models)/,
     "",
   );

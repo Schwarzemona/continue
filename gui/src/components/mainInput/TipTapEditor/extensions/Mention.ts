@@ -29,17 +29,21 @@ export const Mention = Node.create<MentionOptions>({
           const nodeAfter = editor.view.state.selection.$to.nodeAfter;
           const overrideSpace = nodeAfter?.text?.startsWith(" ");
 
-          if (overrideSpace) {
+          if (overrideSpace === true) {
             range.to += 1;
           }
 
+          const mentionProps: unknown = props;
           editor
             .chain()
             .focus()
             .insertContentAt(range, [
               {
                 type: this.name,
-                attrs: props,
+                attrs:
+                  typeof mentionProps === "object" && mentionProps !== null
+                    ? { ...mentionProps }
+                    : {},
               },
               {
                 type: "text",
@@ -81,7 +85,7 @@ export const Mention = Node.create<MentionOptions>({
         default: null,
         parseHTML: (element) => element.getAttribute("data-id"),
         renderHTML: (attributes) => {
-          if (!attributes.id) {
+          if (typeof attributes.id !== "string" || attributes.id === "") {
             return {};
           }
 
@@ -95,7 +99,7 @@ export const Mention = Node.create<MentionOptions>({
         default: null,
         parseHTML: (element) => element.getAttribute("data-label"),
         renderHTML: (attributes) => {
-          if (!attributes.label) {
+          if (typeof attributes.label !== "string" || attributes.label === "") {
             return {};
           }
 
@@ -123,7 +127,7 @@ export const Mention = Node.create<MentionOptions>({
         default: null,
         parseHTML: (element) => element.getAttribute("data-query"),
         renderHTML: (attributes) => {
-          if (!attributes.query) {
+          if (typeof attributes.query !== "string" || attributes.query === "") {
             return {};
           }
 
@@ -137,7 +141,10 @@ export const Mention = Node.create<MentionOptions>({
         default: null,
         parseHTML: (element) => element.getAttribute("data-itemType"),
         renderHTML: (attributes) => {
-          if (!attributes.itemType) {
+          if (
+            typeof attributes.itemType !== "string" ||
+            attributes.itemType === ""
+          ) {
             return {};
           }
 
@@ -193,7 +200,7 @@ export const Mention = Node.create<MentionOptions>({
             if (node.type.name === this.name) {
               isMention = true;
               tr.insertText(
-                this.options.suggestion.char || "",
+                this.options.suggestion.char ?? "",
                 pos,
                 pos + node.nodeSize,
               );

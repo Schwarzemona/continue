@@ -28,11 +28,12 @@ export function isTerminalCodeBlock(
   language: string | undefined | null,
   text: string,
 ) {
+  if (language !== undefined && language !== null && language !== "") {
+    return terminalLanguages.includes(language);
+  }
   return (
-    (language && terminalLanguages.includes(language)) ||
-    ((!language || language?.length === 0) &&
-      (text.trim().split("\n").length === 1 ||
-        commonTerminalCommands.some((c) => text.trim().startsWith(c))))
+    text.trim().split("\n").length === 1 ||
+    commonTerminalCommands.some((c) => text.trim().startsWith(c))
   );
 }
 
@@ -90,5 +91,7 @@ export function matchCodeToSymbolOrFile(
 export function isSymbolNotRif(
   item: SymbolWithRange | RangeInFileWithContents,
 ): item is SymbolWithRange {
-  return (item as SymbolWithRange).type !== undefined;
+  // RangeInFileWithContents には type がない。型上は SymbolWithRange.type 必須だが、
+  // 実行時に undefined の場合を従来どおり「シンボルではない」と判定するため unknown で受ける
+  return "type" in item && (item as { type?: unknown }).type !== undefined;
 }

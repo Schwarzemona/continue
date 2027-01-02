@@ -19,11 +19,13 @@ type HProperties = Record<string, unknown>;
  */
 export function annotateCodeNodes() {
   return (tree: MdastRoot) => {
-    const lastNode = tree.children[tree.children.length - 1];
+    // 空の tree では末尾要素が存在しない（添字アクセスの型は undefined を含まない）
+    const lastNode = tree.children[tree.children.length - 1] as
+      MdastRoot["children"][number] | undefined;
     const lastCodeNode = lastNode?.type === "code" ? lastNode : null;
 
     visit(tree, "code", (node) => {
-      if (!node.lang) {
+      if (node.lang === undefined || node.lang === null || node.lang === "") {
         node.lang = "";
       } else if (node.lang.includes(".")) {
         node.lang = node.lang.split(".").slice(-1)[0];
@@ -35,7 +37,7 @@ export function annotateCodeNodes() {
       data.hProperties["data-islastcodeblock"] = lastCodeNode === node;
       data.hProperties["data-codeblockcontent"] = node.value;
 
-      if (node.meta) {
+      if (node.meta !== undefined && node.meta !== null && node.meta !== "") {
         const meta = node.meta.split(" ");
         data.hProperties["data-relativefilepath"] = meta[0];
         data.hProperties.range = meta[1];

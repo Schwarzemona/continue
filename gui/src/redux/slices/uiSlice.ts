@@ -129,7 +129,7 @@ export const uiSlice = createSlice({
       // RuleWithSource.name は optional。未名称の rule には設定を保持できないため
       // 変更なしで終える。
       const ruleName = action.payload.name;
-      if (!ruleName) {
+      if (ruleName === undefined || ruleName === "") {
         return;
       }
       state.ruleSettings[ruleName] = DEFAULT_RULE_SETTING;

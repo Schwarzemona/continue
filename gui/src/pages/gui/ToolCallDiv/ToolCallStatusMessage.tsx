@@ -16,13 +16,19 @@ export function ToolCallStatusMessage({
 }: ToolCallStatusMessageProps) {
   if (!tool) return "ツールを使用";
 
-  const toolName = tool.displayTitle ?? tool.function.name;
+  const toolName = tool.displayTitle;
   const defaultToolDescription = `${toolName}ツール`;
-  const parsedArgs = toolCallState.parsedArgs ?? {};
+  // parsedArgs は LLM 応答由来で型が any のため、unknown として検証する
+  const rawParsedArgs: unknown = toolCallState.parsedArgs;
+  const parsedArgs: Record<string, unknown> =
+    typeof rawParsedArgs === "object" && rawParsedArgs !== null
+      ? (rawParsedArgs as Record<string, unknown>)
+      : {};
 
-  const futureMessage: string = tool.wouldLikeTo
-    ? Mustache.render(tool.wouldLikeTo, parsedArgs)
-    : `${defaultToolDescription}を使用`;
+  const futureMessage: string =
+    tool.wouldLikeTo !== undefined && tool.wouldLikeTo !== ""
+      ? Mustache.render(tool.wouldLikeTo, parsedArgs)
+      : `${defaultToolDescription}を使用`;
   // TODO go back and replace arg string values and tool names with <code> tags
   // to make them more readable
 
@@ -32,7 +38,7 @@ export function ToolCallStatusMessage({
     template: string | undefined,
     fallback: string,
   ): string {
-    if (!template) return fallback;
+    if (template === undefined || template === "") return fallback;
     for (const match of template.matchAll(PLACEHOLDER_PATTERN)) {
       const value = parsedArgs[match[1]];
       if (value === undefined || value === null) return fallback;
@@ -48,9 +54,10 @@ export function ToolCallStatusMessage({
       message = futureMessage;
       break;
     case "calling":
-      message = tool.isCurrently
-        ? Mustache.render(tool.isCurrently, parsedArgs)
-        : `${defaultToolDescription}を呼び出し中`;
+      message =
+        tool.isCurrently !== undefined && tool.isCurrently !== ""
+          ? Mustache.render(tool.isCurrently, parsedArgs)
+          : `${defaultToolDescription}を呼び出し中`;
       break;
     case "done":
       message = renderOrFallback(

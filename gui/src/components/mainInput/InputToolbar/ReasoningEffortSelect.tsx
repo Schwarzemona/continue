@@ -44,7 +44,7 @@ export function ReasoningEffortSelect() {
 
   const onSelect = (value: ReasoningEffort) => {
     dispatch(setReasoningEffort(value));
-    if (defaultModel?.title) {
+    if (defaultModel?.title !== undefined && defaultModel.title !== "") {
       dispatch(
         setReasoningEffortSetting({
           modelTitle: defaultModel.title,

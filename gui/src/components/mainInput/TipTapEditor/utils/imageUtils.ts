@@ -47,14 +47,14 @@ export async function handleImageFile(
     filesize < 10
   ) {
     // check dimensions
-    const _URL = window.URL || window.webkitURL;
+    const _URL = window.URL;
     const img = new window.Image();
     img.src = _URL.createObjectURL(file);
 
     return new Promise((resolve) => {
       img.onload = function () {
         const dataUrl = getDataUrlForFile(file, img);
-        if (!dataUrl) {
+        if (dataUrl === undefined || dataUrl === "") {
           return;
         }
 

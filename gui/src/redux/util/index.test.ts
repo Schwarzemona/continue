@@ -44,7 +44,11 @@ function createChatHistoryItem(
     content,
   };
 
-  if (role === "tool" && options?.toolCallId) {
+  if (
+    role === "tool" &&
+    options?.toolCallId !== undefined &&
+    options.toolCallId !== ""
+  ) {
     message.toolCallId = options.toolCallId;
   }
 

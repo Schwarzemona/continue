@@ -66,10 +66,10 @@ function InputToolbar(props: InputToolbarProps) {
     (store) => store.session.hasReasoningEnabled,
   );
   const isEnterDisabled =
-    props.disabled || (isInEdit && codeToEdit.length === 0);
+    props.disabled === true || (isInEdit && codeToEdit.length === 0);
 
   const supportsImages =
-    defaultModel &&
+    defaultModel !== null &&
     modelSupportsImages(
       defaultModel.provider,
       defaultModel.model,
@@ -86,7 +86,7 @@ function InputToolbar(props: InputToolbarProps) {
     <>
       <div
         onClick={props.onClick}
-        className={`find-widget-skip bg-vsc-input-background @container flex flex-row items-center justify-between gap-1 pt-1 select-none ${props.hidden ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-2 cursor-text opacity-100"}`}
+        className={`find-widget-skip bg-vsc-input-background @container flex flex-row items-center justify-between gap-1 pt-1 select-none ${props.hidden === true ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-2 cursor-text opacity-100"}`}
         style={{
           fontSize: smallFont,
         }}
@@ -105,8 +105,8 @@ function InputToolbar(props: InputToolbarProps) {
             </HoverItem>
           </ToolTip>
           <div className="text-description -mb-1 flex shrink-0 items-center transition-colors duration-200 @max-[460px]:hidden">
-            {props.toolbarOptions?.hideImageUpload ||
-              (supportsImages && (
+            {props.toolbarOptions?.hideImageUpload !== true &&
+              supportsImages && (
                 <>
                   <input
                     type="file"
@@ -114,7 +114,7 @@ function InputToolbar(props: InputToolbarProps) {
                     style={{ display: "none" }}
                     accept=".jpg,.jpeg,.png,.gif,.svg,.webp"
                     onChange={(e) => {
-                      const files = e.target?.files ?? [];
+                      const files = e.target.files ?? [];
                       for (const file of files) {
                         props.onImageFileSelected?.(file);
                       }
@@ -135,8 +135,8 @@ function InputToolbar(props: InputToolbarProps) {
                     </HoverItem>
                   </ToolTip>
                 </>
-              ))}
-            {props.toolbarOptions?.hideAddContext || (
+              )}
+            {props.toolbarOptions?.hideAddContext !== true && (
               <ToolTip place="top" content="コンテキストを添付">
                 <HoverItem onClick={props.onAddContextItem}>
                   <AtSymbolIcon className="text-info h-4 w-4 hover:brightness-125" />
@@ -146,12 +146,17 @@ function InputToolbar(props: InputToolbarProps) {
             {supportsReasoning && (
               <HoverItem
                 onClick={() => {
-                  dispatch(setHasReasoningEnabled(!hasReasoningEnabled));
-                  if (defaultModel?.title) {
+                  dispatch(
+                    setHasReasoningEnabled(hasReasoningEnabled !== true),
+                  );
+                  if (
+                    defaultModel?.title !== undefined &&
+                    defaultModel.title !== ""
+                  ) {
                     dispatch(
                       setReasoningSetting({
                         modelTitle: defaultModel.title,
-                        enabled: !hasReasoningEnabled,
+                        enabled: hasReasoningEnabled !== true,
                       }),
                     );
                   }
@@ -159,9 +164,11 @@ function InputToolbar(props: InputToolbarProps) {
               >
                 <ToolTip
                   place="top"
-                  content={hasReasoningEnabled ? "推論が有効" : "推論が無効"}
+                  content={
+                    hasReasoningEnabled === true ? "推論が有効" : "推論が無効"
+                  }
                 >
-                  {hasReasoningEnabled ? (
+                  {hasReasoningEnabled === true ? (
                     <LightBulbIconOutline className="text-warning h-4 w-4" />
                   ) : (
                     <LightBulbIconSolid className="h-4 w-4 hover:brightness-150" />
@@ -169,7 +176,7 @@ function InputToolbar(props: InputToolbarProps) {
                 </ToolTip>
               </HoverItem>
             )}
-            {hasReasoningEnabled && <ReasoningEffortSelect />}
+            {hasReasoningEnabled === true && <ReasoningEffortSelect />}
           </div>
         </div>
 
@@ -207,14 +214,14 @@ function InputToolbar(props: InputToolbarProps) {
             content={`送信(${enterToSend ? "⏎" : `${getMetaKeyLabel()} + ⏎`})`}
           >
             <Button
-              variant={props.isMainInput ? "primary" : "secondary"}
+              variant={props.isMainInput === true ? "primary" : "secondary"}
               data-testid="submit-input-button"
               onClick={() => {
                 if (props.onEnter) {
                   // Mod + Enter と同じく、アクティブファイルの設定どおりに送信する
                   props.onEnter({
                     useCodebase: false,
-                    noContext: !useActiveFile,
+                    noContext: useActiveFile !== true,
                   });
                 }
               }}

@@ -9,12 +9,12 @@ export async function getPromptV2ContextRequests(
   ideMessenger: IIdeMessenger,
   command: SlashCommandDescWithSource,
 ): Promise<GetContextRequest[]> {
-  if (!command.prompt) {
+  if (command.prompt === undefined || command.prompt === "") {
     return [];
   }
   const workspaceDirs = await ideMessenger.ide.getWorkspaceDirs();
   const visitedFiles = new Set<string>();
-  if (command.sourceFile) {
+  if (command.sourceFile !== undefined && command.sourceFile !== "") {
     visitedFiles.add(command.sourceFile);
   }
 
@@ -48,7 +48,7 @@ export async function getPromptV2ContextRequests(
         ideMessenger.ide,
         workspaceDirs,
       );
-      if (resolvedFileUri) {
+      if (resolvedFileUri !== undefined && resolvedFileUri !== "") {
         const contents = await ideMessenger.ide.readFile(resolvedFileUri);
         if (name.endsWith(".prompt")) {
           if (visitedFiles.has(resolvedFileUri)) {

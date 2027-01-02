@@ -77,10 +77,13 @@ export function renderMessage(message: ChatMessage, includeRole: boolean) {
               ))
             : ""}
           {renderMessageContent(message)}
-          {message.redactedThinking && (
-            <pre>Redacted Thinking: {message.redactedThinking}</pre>
+          {message.redactedThinking !== undefined &&
+            message.redactedThinking !== "" && (
+              <pre>Redacted Thinking: {message.redactedThinking}</pre>
+            )}
+          {message.signature !== undefined && message.signature !== "" && (
+            <pre>Signature: {message.signature}</pre>
           )}
-          {message.signature && <pre>Signature: {message.signature}</pre>}
         </>
       );
       break;

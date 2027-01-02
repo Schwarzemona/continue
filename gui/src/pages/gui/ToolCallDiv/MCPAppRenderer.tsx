@@ -98,7 +98,12 @@ export function McpAppRenderer({
 
   const html = toolCallState.mcpUiState?.content.text;
   const uiMeta = toolCallState.mcpUiState?.content._meta?.ui;
-  const toolInput = toolCallState.parsedArgs;
+  // parsedArgs は LLM 応答由来で型が any のため、unknown として検証する
+  const rawToolInput: unknown = toolCallState.parsedArgs;
+  const toolInput: Record<string, unknown> | undefined =
+    typeof rawToolInput === "object" && rawToolInput !== null
+      ? (rawToolInput as Record<string, unknown>)
+      : undefined;
   const toolResult = toolCallState.output;
 
   // Extract metadata from the MCP UI resource
@@ -166,10 +171,19 @@ export function McpAppRenderer({
       return Promise.resolve({});
     };
 
-    bridge.onmessage = (params: { role: string; content: any[] }) => {
+    bridge.onmessage = (params: { role: string; content: unknown[] }) => {
       const text = params.content
-        .filter((item: any) => item.type === "text" && item.text)
-        .map((item: any) => item.text)
+        .flatMap((item: unknown): string[] => {
+          if (typeof item !== "object" || item === null) {
+            return [];
+          }
+          const record = item as Record<string, unknown>;
+          return record.type === "text" &&
+            typeof record.text === "string" &&
+            record.text !== ""
+            ? [record.text]
+            : [];
+        })
         .join("\n");
 
       if (!text) {
@@ -199,7 +213,10 @@ export function McpAppRenderer({
       return Promise.resolve({});
     };
 
-    bridge.oncalltool = async (params: any) => {
+    bridge.oncalltool = async (params: {
+      name: string;
+      arguments?: unknown;
+    }) => {
       const output = await ideMessenger.request("tools/call", {
         toolCall: {
           function: {
@@ -249,7 +266,7 @@ export function McpAppRenderer({
             ? console.warn
             : console.log;
       logFn(
-        `[MCP App${params.logger ? ` - ${params.logger}` : ""}]`,
+        `[MCP App${params.logger !== undefined && params.logger !== "" ? ` - ${params.logger}` : ""}]`,
         params.data,
       );
 
@@ -287,7 +304,7 @@ export function McpAppRenderer({
 
       await bridge.connect(transport);
 
-      if (html) {
+      if (html !== undefined && html !== "") {
         await bridge.sendSandboxResourceReady({
           html,
           csp,
@@ -302,7 +319,7 @@ export function McpAppRenderer({
 
   useEffect(() => {
     const bridge = appBridgeRef.current;
-    if (!bridge || !isInitialized || !toolInput) return;
+    if (!bridge || !isInitialized || toolInput === undefined) return;
     try {
       void bridge.sendToolInput({ arguments: toolInput });
     } catch (err) {
@@ -327,7 +344,7 @@ export function McpAppRenderer({
     }
   }, [isInitialized, toolResult]);
 
-  if (!toolCallState.mcpUiState || !html) {
+  if (!toolCallState.mcpUiState || html === undefined || html === "") {
     return null;
   }
 

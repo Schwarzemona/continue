@@ -87,7 +87,7 @@ export default memo((props: StepContainerProps) => {
       <div
         className={`bg-background ${isBeforeLatestSummary ? "opacity-35" : ""}`}
       >
-        {uiConfig?.displayRawMarkdown ? (
+        {uiConfig?.displayRawMarkdown === true ? (
           <pre className="max-w-full wrap-break-word whitespace-pre-wrap">
             {renderChatMessage(props.item.message)}
           </pre>

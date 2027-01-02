@@ -15,11 +15,20 @@ interface FetchedModel {
 
 function modelParams(model: FetchedModel): Record<string, unknown> {
   const params: Record<string, unknown> = {};
-  if (model.contextLength) params.contextLength = model.contextLength;
-  if (model.maxTokens) {
+  if (
+    model.contextLength !== undefined &&
+    model.contextLength !== 0 &&
+    !Number.isNaN(model.contextLength)
+  )
+    params.contextLength = model.contextLength;
+  if (
+    model.maxTokens !== undefined &&
+    model.maxTokens !== 0 &&
+    !Number.isNaN(model.maxTokens)
+  ) {
     params.completionOptions = { maxTokens: model.maxTokens };
   }
-  if (model.supportsTools) {
+  if (model.supportsTools === true) {
     params.capabilities = { tools: true };
   }
   return params;
@@ -51,10 +60,15 @@ async function fetchModels(
     apiKey,
     apiBase,
   });
-  if (response.status === "error" || !response.content) {
+  if (response.status === "error") {
     return [];
   }
-  return response.content.sort((a, b) => a.name.localeCompare(b.name));
+  // 外部メッセージ由来のため、型上は必須でも欠落があり得る
+  const content = response.content as FetchedModel[] | null | undefined;
+  if (content == null) {
+    return [];
+  }
+  return content.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function fetchProviderModels(

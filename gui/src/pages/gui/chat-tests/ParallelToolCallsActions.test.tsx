@@ -68,7 +68,7 @@ describe("Parallel Tool Calls - Actions", () => {
         modelsByRole: {
           ...currentConfig.modelsByRole,
           chat: [
-            ...(currentConfig.modelsByRole.chat || []),
+            ...currentConfig.modelsByRole.chat,
             {
               model: "mock",
               provider: "mock",

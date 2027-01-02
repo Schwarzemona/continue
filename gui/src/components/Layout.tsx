@@ -131,7 +131,7 @@ const Layout = () => {
   useWebviewListener(
     "navigateTo",
     (data) => {
-      if (data.toggle && location.pathname === data.path) {
+      if (data.toggle === true && location.pathname === data.path) {
         void navigate("/");
       } else {
         void navigate(data.path);

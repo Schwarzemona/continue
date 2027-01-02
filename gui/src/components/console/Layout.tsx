@@ -1,19 +1,20 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useState } from "react";
-import useLLMLog from "../../hooks/useLLMLog";
+import useLLMLog, { type LLMLog } from "../../hooks/useLLMLog";
 import Details from "./Details";
 import List from "./List";
 import TotalUsage from "./TotalUsage";
 
 export default function Layout() {
-  const llmLog = useLLMLog();
+  const llmLog: LLMLog = useLLMLog();
 
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [showTotalUsage, setShowTotalUsage] = useState(false);
 
-  const interaction = selectedId
-    ? llmLog.interactions.get(selectedId)
-    : undefined;
+  const interaction =
+    selectedId !== undefined && selectedId !== ""
+      ? llmLog.interactions.get(selectedId)
+      : undefined;
 
   return llmLog.loading ? (
     <div>読み込み中……</div>
@@ -35,7 +36,7 @@ export default function Layout() {
               setSelectedId(interactionId);
             }}
           ></List>
-          {interaction && (
+          {interaction !== undefined && (
             <Details key="{selectedId}" interaction={interaction}></Details>
           )}
         </div>

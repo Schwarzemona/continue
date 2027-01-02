@@ -2,7 +2,7 @@
 import type { CostBreakdown } from "core/llm/util/calculateRequestCost";
 import { calculateRequestCost } from "core/llm/util/calculateRequestCost";
 import { useMemo } from "react";
-import type { LLMInteraction } from "./useLLMLog";
+import type { LLMInteraction, LLMResult } from "./useLLMLog";
 
 /**
  * Hook returning memoized information about single logged prompt/response
@@ -40,9 +40,10 @@ export default function useLLMSummary(interaction: LLMInteraction) {
       promptTokens,
       generatedTokens,
       thinkingTokens;
-    if (interaction.start != null && interaction.results.length > 0) {
+    if (interaction.results.length > 0) {
       const firstGroup = interaction.results[0];
-      const firstItem = firstGroup ? firstGroup[0] : undefined;
+      const firstItem = firstGroup[0] as
+        (typeof firstGroup)[number] | undefined;
       toFirstToken = firstItem
         ? firstItem.timestamp - interaction.start.timestamp
         : undefined;
@@ -58,8 +59,9 @@ export default function useLLMSummary(interaction: LLMInteraction) {
           ((totalTime - toFirstToken) / 1000);
       }
     } else {
-      const lastGroup = interaction.results[interaction.results.length - 1];
-      const lastItem = lastGroup ? lastGroup[lastGroup.length - 1] : undefined;
+      const lastGroup = interaction.results[interaction.results.length - 1] as
+        LLMResult[] | undefined;
+      const lastItem = lastGroup?.[lastGroup.length - 1];
       totalTime = lastItem
         ? lastItem.timestamp - interaction.start.timestamp
         : undefined;
@@ -68,8 +70,8 @@ export default function useLLMSummary(interaction: LLMInteraction) {
     let costBreakdown: CostBreakdown | null = null;
     if (
       interaction.end?.usage &&
-      interaction.start?.provider &&
-      interaction.start?.options?.model
+      interaction.start.provider !== "" &&
+      interaction.start.options.model !== ""
     ) {
       costBreakdown = calculateRequestCost(
         interaction.start.provider,

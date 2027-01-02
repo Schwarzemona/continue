@@ -41,7 +41,7 @@ export function SelectedAssistantButton({
               <ArrowPathIcon
                 className={cn(
                   `text-description mr-1.5 ${iconSize}`,
-                  configLoading && "animate-spin-slow",
+                  "animate-spin-slow",
                 )}
               />
               読み込み中

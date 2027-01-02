@@ -35,8 +35,8 @@ export const indexingSlice = createSlice({
       // This check is so that if all indexing is stopped for e.g. docs
       // The next time docs indexing starts the peek will show again
       const indexingThisType = Object.values(state.indexing.statuses).filter(
-        (status) =>
-          status.type === payload.type && status.status === "indexing",
+        // IndexingStatus["type"] は現状 "docs" のみのため type 比較は不要
+        (status) => status.status === "indexing",
       );
       if (indexingThisType.length === 0) {
         state.indexing.hiddenChatPeekTypes = {

@@ -32,7 +32,7 @@ export const handleVSCMetaKeyIssues = async (
       )
     : "";
 
-  const handlers: Record<string, () => Promise<void>> = {
+  const handlers: Record<string, (() => Promise<void>) | undefined> = {
     x: () => handleCutOperation(text, editor),
     c: () => handleCopyOperation(text),
     v: () => handlePasteOperation(editor),

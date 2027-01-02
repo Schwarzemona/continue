@@ -41,7 +41,7 @@ export function getPlaceholderText(
   placeholder: TipTapEditorProps["placeholder"],
   historyLength: number,
 ) {
-  if (placeholder) {
+  if (placeholder !== undefined && placeholder !== "") {
     return placeholder;
   }
 
@@ -64,21 +64,26 @@ export function hasValidEditorContent(json: JSONContent): boolean {
   );
 
   // Check for non-whitespace text content
-  const hasNonWhitespaceText = json.content?.some((c) =>
-    c.content?.some((child) => {
-      if (child.type === "text" && child.text) {
-        return child.text.trim().length > 0;
-      }
-      // Mentions and other non-text nodes are valid content
-      if (child.type === "mention") {
-        return true;
-      }
-      return false;
-    }),
+  const hasNonWhitespaceText = json.content?.some(
+    (c) =>
+      c.content?.some((child) => {
+        if (
+          child.type === "text" &&
+          child.text !== undefined &&
+          child.text !== ""
+        ) {
+          return child.text.trim().length > 0;
+        }
+        // Mentions and other non-text nodes are valid content
+        if (child.type === "mention") {
+          return true;
+        }
+        return false;
+      }) ?? false,
   );
 
   // Content is valid if it has either non-whitespace text or special blocks
-  return hasNonWhitespaceText || hasPromptOrCodeBlock || false;
+  return (hasNonWhitespaceText ?? false) || (hasPromptOrCodeBlock ?? false);
 }
 
 /**
@@ -162,7 +167,7 @@ export function useEditorConfig(options: {
     inDropdownRef.current = true;
   };
 
-  const editor: Editor | null = useEditor({
+  const editor = useEditor({
     extensions: [
       Document,
       History,
@@ -259,7 +264,7 @@ export function useEditorConfig(options: {
               if (enterToSendRef.current) {
                 onEnter({
                   useCodebase: false,
-                  noContext: !useActiveFile,
+                  noContext: useActiveFile !== true,
                 });
                 return true;
               }
@@ -280,7 +285,7 @@ export function useEditorConfig(options: {
 
               onEnter({
                 useCodebase: false,
-                noContext: !useActiveFile,
+                noContext: useActiveFile !== true,
               });
 
               return true;
@@ -316,9 +321,7 @@ export function useEditorConfig(options: {
                 return false;
               }
 
-              const previousInput = prevRef.current(
-                this.editor.state.toJSON().doc,
-              );
+              const previousInput = prevRef.current(this.editor.getJSON());
               if (previousInput) {
                 this.editor.commands.setContent(previousInput);
                 setTimeout(() => {
@@ -412,9 +415,6 @@ export function useEditorConfig(options: {
   });
 
   const onEnter = (modifiers: InputModifiers) => {
-    if (!editor) {
-      return;
-    }
     if (isStreamingRef.current || (codeToEdit.length === 0 && isInEdit)) {
       return;
     }

@@ -57,7 +57,7 @@ function IndexingProgress() {
   }, [paused, ideMessenger]);
 
   function onClickRetry() {
-    if (update.shouldClearIndexes) {
+    if (update.shouldClearIndexes === true) {
       dispatch(setShowDialog(true));
       dispatch(
         setDialogMessage(
@@ -92,7 +92,7 @@ function IndexingProgress() {
       case "loading":
       case "paused":
         if (update.progress < 1 && update.progress >= 0) {
-          setPaused((prev) => !prev);
+          setPaused((prev) => prev !== true);
         } else {
           ideMessenger.post("index/forceReIndex", undefined);
         }

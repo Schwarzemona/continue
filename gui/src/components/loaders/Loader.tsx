@@ -29,7 +29,13 @@ function Loader(props: { size?: string }) {
       {vscMediaUrl ? (
         <img src={`${vscMediaUrl}/play_button.png`} width="22px" />
       ) : (
-        <PlayIcon width={props.size || DEFAULT_SIZE} />
+        <PlayIcon
+          width={
+            props.size !== undefined && props.size !== ""
+              ? props.size
+              : DEFAULT_SIZE
+          }
+        />
       )}
     </FlashingDiv>
   );

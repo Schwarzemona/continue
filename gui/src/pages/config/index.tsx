@@ -16,7 +16,9 @@ function ConfigPage() {
   useNavigationListener();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const activeTab = searchParams.get("tab") || DEFAULT_CONFIG_TAB;
+  const tabParam = searchParams.get("tab");
+  const activeTab =
+    tabParam !== null && tabParam !== "" ? tabParam : DEFAULT_CONFIG_TAB;
 
   // パネル内では閉じるボタンを持たないため「戻る」タブは使わない
   const tabs = getAllTabs().filter((tab) => tab.id !== "back");

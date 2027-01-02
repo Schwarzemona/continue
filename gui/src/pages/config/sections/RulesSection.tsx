@@ -39,6 +39,7 @@ import { useBookmarkedSlashCommands } from "../../../hooks/useBookmarkedSlashCom
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import {
   DEFAULT_RULE_SETTING,
+  type RulePolicy,
   setDialogMessage,
   setShowDialog,
   toggleRuleSetting,
@@ -117,8 +118,8 @@ function PromptRow({
         {canEdit && (
           <PencilIcon
             className={`h-3 w-3 cursor-pointer text-gray-400 hover:brightness-125`}
-            onClick={canEdit ? handleEditClick : undefined}
-            aria-disabled={!canEdit}
+            onClick={handleEditClick}
+            aria-disabled={false}
           />
         )}
         <div
@@ -143,16 +144,19 @@ interface RuleCardProps {
 const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
   const dispatch = useAppDispatch();
   const ideMessenger = use(IdeMessengerContext);
-  const policy = useAppSelector((state) =>
-    rule.name
-      ? state.ui.ruleSettings[rule.name] || DEFAULT_RULE_SETTING
-      : undefined,
-  );
+  const policy = useAppSelector((state): RulePolicy | undefined => {
+    if (rule.name === undefined || rule.name === "") {
+      return undefined;
+    }
+    // Record の添字アクセスは未登録時に undefined を返す（型は含まない）
+    const setting = state.ui.ruleSettings[rule.name] as RulePolicy | undefined;
+    return setting ?? DEFAULT_RULE_SETTING;
+  });
 
   const isDisabled = policy === "off";
   const openRule = useOpenRule();
   const handleTogglePolicy = () => {
-    if (rule.name) {
+    if (rule.name !== undefined && rule.name !== "") {
       dispatch(toggleRuleSetting(rule.name));
     }
   };
@@ -177,7 +181,7 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
     // rule 参照は async クロージャ内で narrow が保持されないため、
     // local const で非 null を確定させる。
     const sourceFile = rule.sourceFile;
-    if (!sourceFile) {
+    if (sourceFile === undefined || sourceFile === "") {
       return;
     }
 
@@ -207,7 +211,8 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
   };
 
   const canDeleteRule =
-    rule.sourceFile &&
+    rule.sourceFile !== undefined &&
+    rule.sourceFile !== "" &&
     !["default-chat", "default-agent", "default-plan"].includes(rule.source);
 
   const smallFont = fontSize(0);
@@ -227,18 +232,20 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
             {title}
           </span>
           <div className="flex flex-row items-center gap-2">
-            {rule.name && policy && (
-              <div className="flex cursor-pointer flex-row items-center justify-end gap-1 px-2 py-0.5">
-                <Switch
-                  isToggled={policy === "on"}
-                  onToggle={() => {
-                    handleTogglePolicy();
-                  }}
-                  size={10}
-                  text=""
-                />
-              </div>
-            )}
+            {rule.name !== undefined &&
+              rule.name !== "" &&
+              policy !== undefined && (
+                <div className="flex cursor-pointer flex-row items-center justify-end gap-1 px-2 py-0.5">
+                  <Switch
+                    isToggled={policy === "on"}
+                    onToggle={() => {
+                      handleTogglePolicy();
+                    }}
+                    size={10}
+                    text=""
+                  />
+                </div>
+              )}
             <div className="flex flex-row items-start gap-1">
               <HeaderButtonWithToolTip onClick={onClickExpand} text="拡大">
                 <ArrowsPointingOutIcon className="h-3 w-3 text-gray-400" />
@@ -280,7 +287,7 @@ const RuleCard: React.FC<RuleCardProps> = ({ rule }) => {
         >
           {rule.rule}
         </span>
-        {rule.globs ? (
+        {rule.globs !== undefined && rule.globs !== "" ? (
           <div
             style={{
               fontSize: tinyFont,
@@ -309,7 +316,7 @@ function PromptsSubSection() {
   const ideMessenger = use(IdeMessengerContext);
 
   const slashCommands = useAppSelector(
-    (state) => state.config.config.slashCommands ?? [],
+    (state) => state.config.config.slashCommands,
   );
 
   const editBlock = useEditBlock();
@@ -328,21 +335,31 @@ function PromptsSubSection() {
     const promptsWithSlug: PromptCommandWithSlug[] =
       structuredClone(slashCommands);
     // get the slugs from rawYaml
-    if (selectedProfile?.rawYaml) {
+    if (
+      selectedProfile?.rawYaml !== undefined &&
+      selectedProfile.rawYaml !== ""
+    ) {
       const parsed = parseConfigYaml(selectedProfile.rawYaml);
       const parsedPrompts = parsed.prompts ?? [];
 
       let index = 0;
       for (const commandWithSlug of promptsWithSlug) {
         // skip for local prompt files
-        if (commandWithSlug.sourceFile) continue;
+        if (
+          commandWithSlug.sourceFile !== undefined &&
+          commandWithSlug.sourceFile !== ""
+        ) {
+          continue;
+        }
 
-        const yamlPrompt = parsedPrompts[index];
-        if (yamlPrompt) {
+        // 添字アクセスの型は undefined を含まないが、範囲外では undefined になる
+        const yamlPrompt = parsedPrompts[index] as
+          (typeof parsedPrompts)[number] | undefined;
+        if (yamlPrompt !== undefined) {
           if ("uses" in yamlPrompt) {
             commandWithSlug.slug = yamlPrompt.uses;
           } else {
-            commandWithSlug.slug = `${selectedProfile?.fullSlug.ownerSlug}/${selectedProfile?.fullSlug.packageSlug}`;
+            commandWithSlug.slug = `${selectedProfile.fullSlug.ownerSlug}/${selectedProfile.fullSlug.packageSlug}`;
           }
         }
         index = index + 1;
@@ -422,12 +439,19 @@ function addDefaultSystemMessage(
     },
   };
 
-  const currentMode = modeConfig[mode as keyof typeof modeConfig];
-  if (currentMode) {
-    const message = currentMode.customMessage || currentMode.defaultMessage;
-    const source = currentMode.customMessage
-      ? currentMode.customSource
-      : currentMode.defaultSource;
+  // mode は文字列のため、未知の値では undefined になる（型は含まない）
+  const currentMode = modeConfig[mode as keyof typeof modeConfig] as
+    (typeof modeConfig)[keyof typeof modeConfig] | undefined;
+  if (currentMode !== undefined) {
+    const customMessage = currentMode.customMessage;
+    const message =
+      customMessage !== undefined && customMessage !== ""
+        ? customMessage
+        : currentMode.defaultMessage;
+    const source =
+      customMessage !== undefined && customMessage !== ""
+        ? currentMode.customSource
+        : currentMode.defaultSource;
 
     rules.unshift({
       rule: message,
@@ -452,7 +476,8 @@ function RulesSubSection() {
 
   // 引数名 `mode` は会話モードの state `mode` を shadow するため、ruleScope と呼ぶ。
   const handleAddRule = (ruleScope?: string) => {
-    const currentMode = ruleScope || globalRulesMode;
+    const currentMode =
+      ruleScope !== undefined && ruleScope !== "" ? ruleScope : globalRulesMode;
     dispatch(setShowDialog(true));
     dispatch(
       setDialogMessage(
@@ -472,23 +497,27 @@ function RulesSubSection() {
     const rules = [...config.rules.map((rule) => ({ ...rule }))];
 
     // Use profile rawYaml to infer slugs
-    if (selectedProfile?.rawYaml) {
+    if (
+      selectedProfile?.rawYaml !== undefined &&
+      selectedProfile.rawYaml !== ""
+    ) {
       try {
         const parsed = parseConfigYaml(selectedProfile.rawYaml);
-        const parsedRules = parsed?.rules ?? [];
+        const parsedRules = parsed.rules ?? [];
         let index = 0;
         for (const rule of rules) {
           if (rule.source === "rules-block") {
             let slug: string | undefined = undefined;
-            const yamlRule = parsedRules[index];
-            if (yamlRule) {
+            const yamlRule = parsedRules[index] as
+              (typeof parsedRules)[number] | undefined;
+            if (yamlRule !== undefined) {
               if (typeof yamlRule !== "string" && "uses" in yamlRule) {
                 slug = yamlRule.uses;
               } else {
-                slug = `${selectedProfile?.fullSlug.ownerSlug}/${selectedProfile?.fullSlug.packageSlug}`;
+                slug = `${selectedProfile.fullSlug.ownerSlug}/${selectedProfile.fullSlug.packageSlug}`;
               }
             }
-            if (slug) {
+            if (slug !== undefined && slug !== "") {
               rule.slug = slug;
             }
 

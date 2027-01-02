@@ -27,7 +27,7 @@ function AddDocsDialog() {
 
   const docsIndexingStatuses: IndexingStatus[] = useMemo(() => {
     return Object.values(indexingStatuses).filter(
-      (status) => status.type === "docs" && status.status === "indexing",
+      (status) => status.status === "indexing",
     );
   }, [indexingStatuses]);
 

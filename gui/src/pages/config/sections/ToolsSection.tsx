@@ -13,7 +13,7 @@ import {
   StopCircleIcon,
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
-import type { MCPConnectionStatus, MCPServerStatus } from "core";
+import type { MCPConnectionStatus, MCPServerStatus, Tool } from "core";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import DOMPurify from "dompurify";
 import { use, useMemo, useState } from "react";
@@ -43,7 +43,8 @@ interface MCPServerStatusProps {
   duplicateDetection: Record<string, boolean>;
 }
 
-const ServerStatusTooltip: Record<MCPConnectionStatus, string> = {
+// 未知の status が来た場合のフォールバック（?? "Error"）を残すため Partial で受ける
+const ServerStatusTooltip: Partial<Record<MCPConnectionStatus, string>> = {
   connected: "アクティブ",
   connecting: "接続中",
   "not-connected": "非アクティブ",
@@ -52,7 +53,7 @@ const ServerStatusTooltip: Record<MCPConnectionStatus, string> = {
   error: "エラー",
 };
 
-const ServerStatusColor: Record<MCPConnectionStatus, string> = {
+const ServerStatusColor: Partial<Record<MCPConnectionStatus, string>> = {
   connected: "bg-success",
   connecting: "bg-warning",
   "not-connected": "bg-description-muted",
@@ -112,11 +113,12 @@ function ResourceRow({
                     className="bg-opacity-5 text-description rounded bg-gray-50 px-2 py-1"
                   >
                     <code>{item.name}</code>
-                    {item.description && (
-                      <div className="mt-1 text-gray-500">
-                        {item.description}
-                      </div>
-                    )}
+                    {item.description !== undefined &&
+                      item.description !== "" && (
+                        <div className="mt-1 text-gray-500">
+                          {item.description}
+                        </div>
+                      )}
                   </div>
                 );
               })}
@@ -207,7 +209,9 @@ function MCPServerPreview({
         mcpServerStatuses: config.mcpServerStatuses.map((s) =>
           s.id === server.id ? { ...s, status: "disabled" as const } : s,
         ),
-        tools: config.tools.filter((tool) => tool.group !== server.id),
+        tools: (config.tools as Tool[]).filter(
+          (tool) => tool.group !== server.id,
+        ),
       }),
     );
     await ideMessenger.request("mcp/setServerEnabled", {
@@ -215,6 +219,10 @@ function MCPServerPreview({
       enabled: false,
     });
   };
+
+  // 型上は必須だが、欠けた status が来ても描画が落ちないよう undefined を含めて受ける
+  const serverErrors = server.errors as string[] | undefined;
+  const serverInfos = server.infos as string[] | undefined;
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({
@@ -386,9 +394,9 @@ function MCPServerPreview({
       </div>
 
       {/* Error display below expandable section */}
-      {server.errors && server.errors.length > 0 && (
+      {serverErrors !== undefined && serverErrors.length > 0 && (
         <div className="mt-3 space-y-2">
-          {server.errors.map((error, errorIndex) => (
+          {serverErrors.map((error, errorIndex) => (
             <Alert
               // MCP サーバーのエラー文字列に一意 id はない（同一文が重複しうる）。
               // リストは整体更新のため index キーが安全（意図的）。
@@ -409,9 +417,9 @@ function MCPServerPreview({
         </div>
       )}
 
-      {server.infos && server.infos.length > 0 && (
+      {serverInfos !== undefined && serverInfos.length > 0 && (
         <div className="mt-3 space-y-2">
-          {server.infos.map((info, infoIndex) => (
+          {serverInfos.map((info, infoIndex) => (
             <Alert
               // MCP サーバーの info 文字列に一意 id はない（同一文が重複しうる）。
               // リストは整体更新のため index キーが安全（意図的）。
@@ -440,7 +448,9 @@ function MCPServerPreview({
 }
 
 export function ToolsSection() {
-  const availableTools = useAppSelector((state) => state.config.config.tools);
+  const availableTools = useAppSelector(
+    (state) => state.config.config.tools as Tool[],
+  );
 
   const mode = useAppSelector((store) => store.session.mode);
   const servers = useAppSelector(
@@ -448,16 +458,15 @@ export function ToolsSection() {
   );
   const { selectedProfile } = useAuth();
   const ideMessenger = use(IdeMessengerContext);
-  const disableMcp = false;
+  const disableMcp = false as boolean;
 
   const duplicateDetection = useMemo(() => {
     const counts: Record<string, number> = {};
     availableTools.forEach((tool) => {
-      if (counts[tool.function.name]) {
-        counts[tool.function.name] = counts[tool.function.name] + 1;
-      } else {
-        counts[tool.function.name] = 1;
-      }
+      const name = tool.function.name;
+      // Record の添字アクセスは未登録時に undefined を返す（型は含まない）
+      const current = counts[name] as number | undefined;
+      counts[name] = (current ?? 0) + 1;
     });
     return Object.fromEntries(
       Object.entries(counts).map(([k, v]) => [k, v > 1]),
@@ -465,21 +474,22 @@ export function ToolsSection() {
   }, [availableTools]);
 
   const mergedBlocks = useMemo(() => {
-    const parsed = selectedProfile?.rawYaml
-      ? parseConfigYaml(selectedProfile?.rawYaml ?? "")
-      : undefined;
+    const parsed =
+      selectedProfile?.rawYaml !== undefined && selectedProfile.rawYaml !== ""
+        ? parseConfigYaml(selectedProfile.rawYaml)
+        : undefined;
 
     // Create a map of YAML servers keyed by name for stable matching
     const yamlServersByName = new Map(
       parsed?.mcpServers
         ?.filter(
-          (server): server is NonNullable<typeof server> & { name: string } =>
-            server != null && "name" in server,
+          (server): server is typeof server & { name: string } =>
+            "name" in server,
         )
         .map((server) => [server.name, server]) ?? [],
     );
 
-    return (servers ?? []).map((doc: MCPServerStatus) => ({
+    return servers.map((doc: MCPServerStatus) => ({
       block: doc,
       blockFromYaml: yamlServersByName.get(doc.name),
     }));

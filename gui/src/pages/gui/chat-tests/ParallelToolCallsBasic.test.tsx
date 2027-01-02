@@ -66,7 +66,7 @@ describe("Parallel Tool Calls - Basic", () => {
         modelsByRole: {
           ...currentConfig.modelsByRole,
           chat: [
-            ...(currentConfig.modelsByRole.chat || []),
+            ...currentConfig.modelsByRole.chat,
             {
               model: "mock",
               provider: "mock",
@@ -98,7 +98,8 @@ describe("Parallel Tool Calls - Basic", () => {
     // Find assistant message with tool calls
     const assistantMessage = history.find(
       (item) =>
-        item.message.role === "assistant" && item.toolCallStates?.length,
+        item.message.role === "assistant" &&
+        (item.toolCallStates?.length ?? 0) > 0,
     );
 
     expect(assistantMessage).toBeDefined();

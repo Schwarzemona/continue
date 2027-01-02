@@ -23,12 +23,15 @@ function parseErrorMessage(fullErrMsg: string): string {
 
   const msg = fullErrMsg.split("\n\n").slice(1).join("\n\n");
   try {
-    const parsed = JSON.parse(msg);
-    if (parsed.error !== undefined && parsed.error !== null) {
-      return JSON.stringify(parsed.error);
-    }
-    if (parsed.message !== undefined && parsed.message !== null) {
-      return JSON.stringify(parsed.message);
+    const parsed: unknown = JSON.parse(msg);
+    if (typeof parsed === "object" && parsed !== null) {
+      const record = parsed as Record<string, unknown>;
+      if (record.error !== undefined && record.error !== null) {
+        return JSON.stringify(record.error);
+      }
+      if (record.message !== undefined && record.message !== null) {
+        return JSON.stringify(record.message);
+      }
     }
     return msg;
   } catch (_e) {
@@ -48,7 +51,10 @@ export function analyzeError(
     apiKey?: string;
   } | null,
 ): ErrorAnalysis {
-  const errorMessage = (error as { message?: string })?.message;
+  const errorMessage =
+    (typeof error === "object" && error !== null) || typeof error === "function"
+      ? (error as { message?: unknown }).message
+      : undefined;
   const parsedError = parseErrorMessage(
     typeof errorMessage === "string" ? errorMessage : "",
   );
@@ -72,7 +78,10 @@ export function analyzeError(
     );
     if (foundProvider) {
       providerName = foundProvider.title;
-      if (foundProvider.apiKeyUrl) {
+      if (
+        foundProvider.apiKeyUrl !== undefined &&
+        foundProvider.apiKeyUrl !== ""
+      ) {
         apiKeyUrl = foundProvider.apiKeyUrl;
       }
     }
@@ -83,13 +92,13 @@ export function analyzeError(
 
   // Attempt to get error message and status code from error
   if (
-    error &&
+    error !== null &&
     (error instanceof Error || typeof error === "object") &&
     "message" in error &&
     typeof error.message === "string"
   ) {
     message = error.message;
-    const parts = message?.split(" ") ?? [];
+    const parts = message.split(" ");
 
     // Handle single word case (like "404")
     if (parts.length === 1) {
@@ -146,8 +155,9 @@ export function analyzeError(
 
     // Check if the key contains "secrets." indicating failed secret templating
     if (
-      selectedModel?.apiKey &&
-      String(selectedModel.apiKey).includes("secrets.")
+      selectedModel?.apiKey !== undefined &&
+      selectedModel.apiKey !== "" &&
+      selectedModel.apiKey.includes("secrets.")
     ) {
       customErrorMessage =
         "API キーのシークレットが見つかりません。apiKey をシークレットに追加するか、設定に直接指定してください。";
@@ -179,7 +189,7 @@ export function analyzeError(
 
   // 接続エラー（サーバー未起動・到達不可等）
   if (
-    !customErrorMessage &&
+    (customErrorMessage === undefined || customErrorMessage === "") &&
     (errorText.includes("econnrefused") ||
       errorText.includes("connection error") ||
       errorText.includes("fetch failed") ||
@@ -193,7 +203,10 @@ export function analyzeError(
 
   // 402 Insufficient Balance
   if (statusCode === 402 || errorText.includes("insufficient balance")) {
-    const providerLabel = providerName || "ご利用のプロバイダー";
+    const providerLabel =
+      providerName !== undefined && providerName !== ""
+        ? providerName
+        : "ご利用のプロバイダー";
     customErrorMessage = `${providerLabel} のアカウントのクレジットが不足しているようです。このモデルを使い続けるには、アカウントにチャージしてください。`;
   }
 

@@ -37,7 +37,13 @@ export async function callClientTool(
   toolCallState: ToolCallState,
   extras: ClientToolExtras,
 ): Promise<ClientToolResult> {
-  const { toolCall, parsedArgs } = toolCallState;
+  const { toolCall } = toolCallState;
+  // parsedArgs は LLM 応答由来で型上 any のため、オブジェクトでなければ空として扱う
+  const rawParsedArgs: unknown = toolCallState.parsedArgs;
+  const parsedArgs: Record<string, unknown> =
+    typeof rawParsedArgs === "object" && rawParsedArgs !== null
+      ? (rawParsedArgs as Record<string, unknown>)
+      : {};
   try {
     let output: ClientToolOutput;
     // `function.name` は LLM 応答由来の文字列。case は組み込みツール名の enum で

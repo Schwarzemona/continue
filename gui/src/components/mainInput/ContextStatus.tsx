@@ -21,7 +21,8 @@ const ContextStatus = () => {
   const isPruned = useAppSelector((state) => state.session.isPruned);
 
   const isDifferentModelAndSameHistory = useMemo(() => {
-    if (!selectedChatModel) return false;
+    if (selectedChatModel === undefined || selectedChatModel === "")
+      return false;
     // only reset if history changes
     if (previousHistoryLengthRef.current !== history.length) {
       previousHistoryLengthRef.current = history.length;
@@ -38,7 +39,7 @@ const ContextStatus = () => {
   const isStale = isDifferentModelAndSameHistory;
   const displayPercent = isStale ? 0 : percent;
 
-  const barColorClass = isPruned ? "bg-error" : "bg-description";
+  const barColorClass = isPruned === true ? "bg-error" : "bg-description";
 
   // 使用率は前回送信時点の推定で、システムメッセージやツール定義も含む。
   // モードやツール設定を変えると、同じ履歴でも次回送信時に値が変わる。
@@ -66,12 +67,12 @@ const ContextStatus = () => {
         content={
           <div className="flex max-w-64 flex-col gap-0 text-left">
             <span className="inline-block">{tooltipTitle}</span>
-            {usageDetail && (
+            {usageDetail !== undefined && usageDetail !== "" && (
               <span className="text-description inline-block whitespace-normal">
                 {usageDetail}
               </span>
             )}
-            {isPruned && (
+            {isPruned === true && (
               <span className="inline-block">
                 {`最も古いメッセージが削除されています。`}
               </span>

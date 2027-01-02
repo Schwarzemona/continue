@@ -49,7 +49,8 @@ export const searchWithinContainer = (
             return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         } else if (node.nodeType === Node.TEXT_NODE) {
-          if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
+          if (node.nodeValue === null || node.nodeValue === "")
+            return NodeFilter.FILTER_REJECT;
           const nodeValue = options.caseSensitive
             ? node.nodeValue
             : node.nodeValue.toLowerCase();
@@ -102,16 +103,17 @@ export const searchWithinContainer = (
         textNode,
         overlayRectangle: {
           top,
-          left: highlightFullLine ? 2 : left,
-          width: highlightFullLine
-            ? searchContainer.clientWidth - 4
-            : rect.width, // equivalent of adding 2 px x padding
+          left: highlightFullLine === true ? 2 : left,
+          width:
+            highlightFullLine === true
+              ? searchContainer.clientWidth - 4
+              : rect.width, // equivalent of adding 2 px x padding
           height: rect.height,
         },
       };
       newMatches.push(newMatch);
 
-      if (highlightFullLine) {
+      if (highlightFullLine === true) {
         break; // Since highlighting full line no need for multiple overlays, will cause darker highlight
       }
     }

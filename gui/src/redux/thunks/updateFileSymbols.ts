@@ -13,28 +13,57 @@ export function getContextItemsFromHistory(
     (_, i) => i <= (priorToIndex ?? historyItems.length - 1),
   );
 
-  const pastNormalContextItems = pastHistoryItems.flatMap((item) => {
-    return (
-      // 外側の `item`（履歴アイテム）を shadow しないため、contextItem と呼ぶ。
-      item.contextItems?.filter(
-        (contextItem) =>
-          contextItem.uri?.type === "file" && contextItem.uri?.value,
-      ) ?? []
-    );
-  });
-  const pastToolbarContextItems: ContextItemWithId[] = pastHistoryItems
-    .filter(
-      (item) => item.editorState && Array.isArray(item.editorState.content),
-    )
-    .flatMap((item) => item.editorState.content)
-    .filter(
-      (content) =>
-        content?.type === CodeBlock.name &&
-        content?.attrs?.item?.uri?.value &&
-        content.attrs.item.uri?.type === "file",
-    )
-    .map((content) => content.attrs?.item)
-    .filter((item): item is NonNullable<typeof item> => !!item);
+  const pastNormalContextItems = pastHistoryItems.flatMap((item) =>
+    // 外側の `item`（履歴アイテム）を shadow しないため、contextItem と呼ぶ。
+    item.contextItems.filter(
+      (contextItem) =>
+        contextItem.uri?.type === "file" && contextItem.uri.value !== "",
+    ),
+  );
+  // editorState は core 型で any（TipTap の JSONContent 相当）のため、
+  // unknown として辿り、CodeBlock ノードの attrs.item だけを取り出す
+  const pastToolbarContextItems: ContextItemWithId[] = pastHistoryItems.flatMap(
+    (item) => {
+      const editorState: unknown = item.editorState;
+      if (typeof editorState !== "object" || editorState === null) {
+        return [];
+      }
+      const content: unknown = (editorState as Record<string, unknown>).content;
+      if (!Array.isArray(content)) {
+        return [];
+      }
+      return content.flatMap((node: unknown): ContextItemWithId[] => {
+        if (typeof node !== "object" || node === null) {
+          return [];
+        }
+        const nodeRecord = node as Record<string, unknown>;
+        if (nodeRecord.type !== CodeBlock.name) {
+          return [];
+        }
+        const attrs: unknown = nodeRecord.attrs;
+        if (typeof attrs !== "object" || attrs === null) {
+          return [];
+        }
+        const contextItem: unknown = (attrs as Record<string, unknown>).item;
+        if (typeof contextItem !== "object" || contextItem === null) {
+          return [];
+        }
+        const uri: unknown = (contextItem as Record<string, unknown>).uri;
+        if (typeof uri !== "object" || uri === null) {
+          return [];
+        }
+        const uriRecord = uri as Record<string, unknown>;
+        if (
+          uriRecord.type !== "file" ||
+          typeof uriRecord.value !== "string" ||
+          uriRecord.value === ""
+        ) {
+          return [];
+        }
+        return [contextItem as ContextItemWithId];
+      });
+    },
+  );
 
   // ツール出力の実体は assistant アイテムの toolCallStates[].output に保存される。
   // role "tool" の履歴アイテムは streamResponseAfterToolCall で contextItems なしに
@@ -48,7 +77,7 @@ export function getContextItemsFromHistory(
     )
     .filter(
       (contextItem) =>
-        contextItem.uri?.type === "file" && !!contextItem.uri?.value,
+        contextItem.uri?.type === "file" && contextItem.uri.value !== "",
     ) as unknown as ContextItemWithId[];
 
   return [
@@ -107,7 +136,9 @@ export const updateFileSymbolsFromHistory = createAsyncThunk<
 
     const uniqueUris = new Set(
       contextItems.flatMap((item) =>
-        item?.uri?.type === "file" && item?.uri?.value ? [item.uri.value] : [],
+        item.uri?.type === "file" && item.uri.value !== ""
+          ? [item.uri.value]
+          : [],
       ),
     );
 
@@ -164,12 +195,10 @@ export const updateFileSymbolsFromToolOutputs = createAsyncThunk<
       for (const toolCallState of state.session.history[i].toolCallStates ??
         []) {
         for (const outputItem of toolCallState.output ?? []) {
-          if (
-            outputItem?.uri?.type === "file" &&
-            outputItem?.uri?.value &&
-            !state.session.symbols[outputItem.uri.value]
-          ) {
-            uniqueUris.add(outputItem.uri.value);
+          if (outputItem.uri?.type === "file" && outputItem.uri.value !== "") {
+            if (!Object.hasOwn(state.session.symbols, outputItem.uri.value)) {
+              uniqueUris.add(outputItem.uri.value);
+            }
           }
         }
       }

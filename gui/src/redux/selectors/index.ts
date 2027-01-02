@@ -6,38 +6,39 @@ import type { RootState } from "../store";
 export const selectSlashCommandComboBoxInputs = createSelector(
   [(state: RootState) => state.config.config.slashCommands],
   (slashCommands) => {
-    return (
-      slashCommands?.map((cmd) => {
-        let content = cmd.prompt;
+    return slashCommands.map((cmd) => {
+      let content = cmd.prompt;
 
-        // For MCP prompts without content, show that it failed to load
-        if (cmd.source === "mcp-prompt" && !content) {
-          content = "[MCP Prompt - failed to load content during startup]";
-        }
+      // For MCP prompts without content, show that it failed to load
+      if (
+        cmd.source === "mcp-prompt" &&
+        (content === undefined || content === "")
+      ) {
+        content = "[MCP Prompt - failed to load content during startup]";
+      }
 
-        return {
-          title: cmd.name,
-          description: cmd.description,
-          type: "slashCommand",
-          content,
-          source: cmd.source,
-        } as ComboBoxItem;
-      }) || []
-    );
+      return {
+        title: cmd.name,
+        description: cmd.description,
+        type: "slashCommand",
+        content,
+        source: cmd.source,
+      } as ComboBoxItem;
+    });
   },
 );
 
 export const selectSlashCommands = createSelector(
   [(state: RootState) => state.config.config.slashCommands],
   (slashCommands) => {
-    return slashCommands || [];
+    return slashCommands;
   },
 );
 
 export const selectSubmenuContextProviders = createSelector(
   [(state: RootState) => state.config.config.contextProviders],
   (providers) => {
-    return providers?.filter((desc) => desc.type === "submenu") || [];
+    return providers.filter((desc) => desc.type === "submenu");
   },
 );
 

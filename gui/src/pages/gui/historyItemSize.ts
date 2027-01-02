@@ -11,17 +11,21 @@ export function estimateHistoryItemSize(
   item: ChatHistoryItemWithMessageId | undefined,
 ): number {
   if (!item) return 150;
-  if (item.conversationSummary) return 150;
+  if (item.conversationSummary !== undefined && item.conversationSummary !== "")
+    return 150;
   switch (item.message.role) {
     case "tool":
       // tool 内容は親 assistant の ToolCallDiv が描画するため高さは0
       return 0;
     case "assistant":
-      return item.message.content?.length || item.toolCallStates?.length
+      return item.message.content.length > 0 ||
+        (item.toolCallStates?.length ?? 0) > 0
         ? 150
         : 0;
     case "thinking":
-      return item.message.content?.length || item.message.redactedThinking
+      return item.message.content.length > 0 ||
+        (item.message.redactedThinking !== undefined &&
+          item.message.redactedThinking !== "")
         ? 150
         : 0;
     case "system":

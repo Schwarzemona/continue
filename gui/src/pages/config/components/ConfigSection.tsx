@@ -16,7 +16,9 @@ export function ConfigSection({
 }: ConfigSectionProps) {
   return (
     <div className={className}>
-      {title && <h3 className="mb-4 font-semibold">{title}</h3>}
+      {title !== undefined && title !== "" && (
+        <h3 className="mb-4 font-semibold">{title}</h3>
+      )}
       {children}
     </div>
   );

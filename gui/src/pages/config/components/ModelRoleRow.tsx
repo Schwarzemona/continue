@@ -35,7 +35,7 @@ export function ModelRoleRow({
       <div className="mb-2">
         <div className="flex items-center gap-2">
           <span className="font-medium">{displayName}</span>
-          {shortcut && shortcut}
+          {shortcut}
         </div>
         <p className="text-description mt-1">{description}</p>
       </div>

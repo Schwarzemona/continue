@@ -124,7 +124,10 @@ export function UserSetting(props: UserSettingProps) {
           </div>
         );
 
-      case "select":
+      case "select": {
+        const selectedLabel = props.options.find(
+          (opt) => opt.value === props.value,
+        )?.label;
         return (
           <Listbox
             value={props.value}
@@ -132,8 +135,9 @@ export function UserSetting(props: UserSettingProps) {
             disabled={disabled}
           >
             <ListboxButton className="border-command-border w-20 w-20! flex-none! justify-between rounded-md! px-2 py-1">
-              {props.options.find((opt) => opt.value === props.value)?.label ||
-                props.value}
+              {selectedLabel !== undefined && selectedLabel !== ""
+                ? selectedLabel
+                : props.value}
               <ChevronDownIcon className="h-3 w-3" />
             </ListboxButton>
             <ListboxOptions className="w-20! min-w-0!">
@@ -145,6 +149,7 @@ export function UserSetting(props: UserSettingProps) {
             </ListboxOptions>
           </Listbox>
         );
+      }
 
       case "input":
         if (props.onSubmit) {
@@ -158,8 +163,8 @@ export function UserSetting(props: UserSettingProps) {
               <div className="flex items-center gap-2">
                 <div
                   className={`border-command-border bg-vsc-input-background focus-within:border-border-focus focus-within:ring-border-focus flex w-full flex-row overflow-hidden rounded-md border border-solid focus-within:ring-1 ${
-                    props.isDirty
-                      ? !props.isValid
+                    props.isDirty === true
+                      ? props.isValid !== true
                         ? "outline outline-red-500"
                         : "outline outline-green-500"
                       : ""
@@ -176,7 +181,7 @@ export function UserSetting(props: UserSettingProps) {
                     className="text-vsc-foreground flex-1 border-none bg-inherit px-1.5 py-1 ring-0 outline-none focus:border-none focus:ring-0 focus:outline-none disabled:cursor-not-allowed"
                   />
                 </div>
-                {props.isDirty && (
+                {props.isDirty === true && (
                   <div className="flex flex-row items-center gap-1">
                     <ToolTip content="Save">
                       <div onClick={props.onSubmit} className="cursor-pointer">

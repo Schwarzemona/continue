@@ -30,14 +30,14 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
     >
       <span className="truncate-right flex items-center gap-x-1">
         {text}{" "}
-        {tooltip && (
+        {tooltip !== undefined && tooltip !== "" && (
           <ToolTip content={tooltip}>
             <InformationCircleIcon className="h-3 w-3" />
           </ToolTip>
         )}
       </span>
       <div className="flex flex-row items-center gap-1">
-        {isToggled && !!showIfToggled && showIfToggled}
+        {isToggled && Boolean(showIfToggled) && showIfToggled}
         <div
           className={`border-command-border bg-vsc-input-background relative flex items-center rounded-full border border-solid`}
           onClick={

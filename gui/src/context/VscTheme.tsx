@@ -61,7 +61,12 @@ function constructTheme(
 
   const tokenToForeground: Record<string, string> = {};
   rules.forEach(({ token, foreground }) => {
-    if (!foreground || !token) {
+    if (
+      foreground === undefined ||
+      foreground === "" ||
+      token === undefined ||
+      token === ""
+    ) {
       return;
     }
     tokenToForeground[token] = foreground;
@@ -150,6 +155,30 @@ function fallbackTheme() {
       };
 }
 
+function isFullColorTheme(
+  value: unknown,
+): value is NonNullable<typeof window.fullColorTheme> {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const rules = (value as Record<string, unknown>).rules;
+  if (rules === undefined) {
+    return true;
+  }
+  return (
+    Array.isArray(rules) &&
+    rules.every(
+      (rule: unknown) =>
+        typeof rule === "object" &&
+        rule !== null &&
+        ((rule as Record<string, unknown>).token === undefined ||
+          typeof (rule as Record<string, unknown>).token === "string") &&
+        ((rule as Record<string, unknown>).foreground === undefined ||
+          typeof (rule as Record<string, unknown>).foreground === "string"),
+    )
+  );
+}
+
 interface VscThemeContextType {
   theme: Record<string, string>;
 }
@@ -171,8 +200,11 @@ export const VscThemeProvider = ({
   );
 
   useWebviewListener("setTheme", (data) => {
-    window.fullColorTheme = data.theme;
-    setTheme(constructTheme(data.theme));
+    // theme はプロトコル上 any のため、形を検証してから使う
+    const rawTheme: unknown = data.theme;
+    const validTheme = isFullColorTheme(rawTheme) ? rawTheme : undefined;
+    window.fullColorTheme = validTheme;
+    setTheme(constructTheme(validTheme));
   });
 
   return <VscThemeContext value={{ theme }}>{children}</VscThemeContext>;

@@ -14,6 +14,27 @@ import { NodeViewWrapper } from "../../components/NodeViewWrapper";
 const backticksRegex = /`{3,}/gm;
 
 /**
+ * node.attrs は TipTap 側では any で、属性の既定値が "" のため、item が
+ * 欠けたノードでは文字列が入る。使うフィールドだけ検証してから扱う。
+ */
+function isContextItemWithId(value: unknown): value is ContextItemWithId {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const item = value as Record<string, unknown>;
+  const id = item.id;
+  return (
+    typeof item.content === "string" &&
+    typeof item.name === "string" &&
+    typeof item.description === "string" &&
+    typeof id === "object" &&
+    id !== null &&
+    typeof (id as Record<string, unknown>).providerTitle === "string" &&
+    typeof (id as Record<string, unknown>).itemId === "string"
+  );
+}
+
+/**
  * Component for displaying a code block in the TipTap editor
  */
 export const CodeBlockPreview = ({
@@ -21,13 +42,15 @@ export const CodeBlockPreview = ({
   deleteNode,
   selected,
 }: NodeViewProps) => {
-  const item: ContextItemWithId = node.attrs.item;
-  const inputId = node.attrs.inputId;
+  const item: unknown = node.attrs.item;
+  const inputId: unknown = node.attrs.inputId;
   const ideMessenger = use(IdeMessengerContext);
 
+  const validItem = isContextItemWithId(item) ? item : undefined;
+
   const content = useMemo(() => {
-    return dedent`${item.content}`;
-  }, [item.content]);
+    return validItem ? dedent`${validItem.content}` : "";
+  }, [validItem]);
 
   const fence = useMemo(() => {
     const backticks = content.match(backticksRegex);
@@ -37,12 +60,19 @@ export const CodeBlockPreview = ({
   const handleTitleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
 
-    if (item.id.providerTitle === "file" && item.uri?.value) {
+    if (!validItem) {
+      return;
+    }
+    if (
+      validItem.id.providerTitle === "file" &&
+      validItem.uri?.value !== undefined &&
+      validItem.uri.value !== ""
+    ) {
       ideMessenger.post("showFile", {
-        filepath: item.uri.value,
+        filepath: validItem.uri.value,
       });
-    } else if (item.id.providerTitle === "code") {
-      const rif = ctxItemToRifWithContents(item, true);
+    } else if (validItem.id.providerTitle === "code") {
+      const rif = ctxItemToRifWithContents(validItem, true);
       void ideMessenger.ide.showLines(
         rif.filepath,
         rif.range.start.line,
@@ -50,20 +80,24 @@ export const CodeBlockPreview = ({
       );
     } else {
       ideMessenger.post("showVirtualFile", {
-        content: item.content,
-        name: item.name,
+        content: validItem.content,
+        name: validItem.name,
       });
     }
   };
+
+  if (!validItem) {
+    return null;
+  }
 
   return (
     <NodeViewWrapper>
       <ExpandableToolbarPreview
         isSelected={selected}
-        title={item.name}
-        icon={<FileIcon height="16px" width="16px" filename={item.name} />}
-        inputId={inputId}
-        itemId={item.id.itemId}
+        title={validItem.name}
+        icon={<FileIcon height="16px" width="16px" filename={validItem.name} />}
+        inputId={typeof inputId === "string" ? inputId : undefined}
+        itemId={validItem.id.itemId}
         onDelete={() => {
           deleteNode();
         }}
@@ -72,7 +106,7 @@ export const CodeBlockPreview = ({
       >
         {!content ? null : (
           <StyledMarkdownPreview
-            source={`${fence}${getMarkdownLanguageTagForFile(item.name)} ${item.description}\n${content}\n${fence}`}
+            source={`${fence}${getMarkdownLanguageTagForFile(validItem.name)} ${validItem.description}\n${content}\n${fence}`}
           />
         )}
       </ExpandableToolbarPreview>

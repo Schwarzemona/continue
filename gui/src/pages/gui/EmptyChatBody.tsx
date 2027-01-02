@@ -7,7 +7,7 @@ export interface EmptyChatBodyProps {
 }
 
 export function EmptyChatBody({ showOnboardingCard }: EmptyChatBodyProps) {
-  if (showOnboardingCard) {
+  if (showOnboardingCard === true) {
     return (
       <div className="mx-2 mt-6">
         <OnboardingCard />

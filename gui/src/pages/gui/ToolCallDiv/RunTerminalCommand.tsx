@@ -20,7 +20,7 @@ export function RunTerminalCommand(props: RunTerminalCommandToolCallProps) {
     ? props.toolCallState.output?.[0] // Get first output item for errors
     : props.toolCallState.output?.find((item) => item.name === "端末");
 
-  const statusMessage = outputItem?.status || "";
+  const statusMessage = outputItem?.status ?? "";
   const isRunning = props.toolCallState.status === "calling";
 
   // Determine status type
@@ -30,7 +30,7 @@ export function RunTerminalCommand(props: RunTerminalCommandToolCallProps) {
     statusType = "running";
   } else if (isErrored || TERMINAL_FAILED_STATUS.test(statusMessage)) {
     statusType = "failed";
-  } else if (statusMessage?.includes(TERMINAL_BACKGROUND_STATUS)) {
+  } else if (statusMessage.includes(TERMINAL_BACKGROUND_STATUS)) {
     statusType = "background";
   }
 
@@ -38,7 +38,7 @@ export function RunTerminalCommand(props: RunTerminalCommandToolCallProps) {
   // output に書き戻されるため、端末出力として素の ID を表示する隙間ができる。
   // ID をそのまま content に持つ background 状態は空欄扱いにする（LLM 用本文は
   // resolvedOutput 経由で別途 ID を返しており、この表示はそれに影響しない）。
-  const rawContent = outputItem?.content || "";
+  const rawContent = outputItem?.content ?? "";
   const terminalContent =
     statusType === "background" &&
     props.toolCallId !== undefined &&

@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { PhrasingContent, Root as MdastRoot } from "mdast";
 import { visit } from "unist-util-visit";
 
 /*
@@ -22,30 +23,28 @@ import { visit } from "unist-util-visit";
   4. Do this for each table found, until no tables are found
 */
 export function remarkTables() {
-  return (tree: any) => {
+  return (tree: MdastRoot) => {
     visit(tree, "paragraph", (paragraphNode, index, parentOfParagraphNode) => {
       // Collect all child nodes into a buffer, preserving their types
-      const buffer: unknown[] = [];
-      paragraphNode.children.forEach((child: any) => {
-        buffer.push(child);
-      });
+      const buffer: PhrasingContent[] = [...paragraphNode.children];
 
       // Flatten buffer to a string for regex matching, but keep track of positions
       let bufferString = "";
       const positions: {
         start: number;
         end: number;
-        node: unknown;
+        node: PhrasingContent;
       }[] = [];
 
       // Recursive renderer for inline nodes -> markdown-ish text
-      function renderInline(node: any): string {
-        if (!node) return "";
-        if (Array.isArray(node.children)) {
-          return node.children.map(renderInline).join("");
+      function renderInline(node: unknown): string {
+        if (typeof node !== "object" || node === null) return "";
+        const record = node as Record<string, unknown>;
+        if (Array.isArray(record.children)) {
+          return record.children.map(renderInline).join("");
         }
-        if (typeof node.value === "string") {
-          return node.value;
+        if (typeof record.value === "string") {
+          return record.value;
         }
         return "";
       }
@@ -71,7 +70,7 @@ export function remarkTables() {
       }
 
       let match: RegExpExecArray | null;
-      const newNodes = [];
+      const newNodes: unknown[] = [];
       let failed = false;
 
       while ((match = tableRegex.exec(bufferString)) !== null) {
@@ -144,18 +143,18 @@ export function remarkTables() {
               beforeNodes.push(pos.node);
             } else if (pos.start >= tableEnd) {
               afterNodes.push(pos.node);
-            } else if ((pos.node as any).type === "text") {
+            } else if (pos.node.type === "text") {
               // Node is text and overlaps with table, may need splitting
-              const beforeText = (pos.node as any).value.slice(
+              const beforeText = pos.node.value.slice(
                 0,
                 Math.max(0, tableStart - pos.start),
               );
-              const afterText = (pos.node as any).value.slice(
+              const afterText = pos.node.value.slice(
                 Math.max(0, tableEnd - pos.start),
               );
-              if (beforeText)
+              if (beforeText !== "")
                 beforeNodes.push({ type: "text", value: beforeText });
-              if (afterText)
+              if (afterText !== "")
                 afterNodes.push({ type: "text", value: afterText });
             } else {
               // Node overlaps with table but isn't text (e.g., inlineCode, emphasis, etc.)
@@ -185,8 +184,17 @@ export function remarkTables() {
       }
 
       // Replace the original paragraph node with the new nodes
-      if (newNodes.length > 0) {
-        parentOfParagraphNode.children.splice(index, 1, ...newNodes);
+      if (
+        newNodes.length > 0 &&
+        parentOfParagraphNode !== undefined &&
+        index !== undefined
+      ) {
+        // 段落を phrasing/table 混在のノード列へ置換するため、mdast の子型では表現できない
+        (parentOfParagraphNode.children as unknown[]).splice(
+          index,
+          1,
+          ...newNodes,
+        );
       }
     });
   };

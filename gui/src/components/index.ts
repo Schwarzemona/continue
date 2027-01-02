@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import styled from "styled-components";
 import { varWithFallback } from "../styles/theme";
 
@@ -143,13 +144,16 @@ export const HeaderButton = styled.button<{
   hoverBackgroundColor?: string;
 }>`
   background-color: ${({ inverted, backgroundColor }) => {
-    return backgroundColor ?? (inverted ? vscForeground : "transparent");
+    return (
+      backgroundColor ?? (inverted === true ? vscForeground : "transparent")
+    );
   }};
-  color: ${({ inverted }) => (inverted ? vscBackground : vscForeground)};
+  color: ${({ inverted }) =>
+    inverted === true ? vscBackground : vscForeground};
 
   border: none;
   border-radius: ${defaultBorderRadius};
-  cursor: ${({ disabled }) => (disabled ? "default" : "pointer")};
+  cursor: ${({ disabled }) => (disabled === true ? "default" : "pointer")};
 
   &:focus {
     outline: none;

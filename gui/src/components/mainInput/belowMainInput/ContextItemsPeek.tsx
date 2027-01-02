@@ -36,7 +36,7 @@ export function openContextItem(
 ) {
   const { uri, name, content } = contextItem;
 
-  if (uri && uri?.type === "file") {
+  if (uri?.type === "file") {
     const isRangeInFile = name.includes(" (") && name.endsWith(")");
 
     if (isRangeInFile) {
@@ -63,10 +63,11 @@ export function ContextItemsPeekItem({
   function getContextItemIcon() {
     const dimensions = "18px";
 
-    if (contextItem.icon) {
-      const NamedIcon = contextItem.icon
-        ? NAMED_ICONS[contextItem.icon]
-        : undefined;
+    if (contextItem.icon !== undefined && contextItem.icon !== "") {
+      const NamedIcon =
+        contextItem.icon in NAMED_ICONS
+          ? NAMED_ICONS[contextItem.icon]
+          : undefined;
       return (
         <SafeImg
           className="mr-2 shrink-0 rounded-md p-1"
@@ -74,7 +75,7 @@ export function ContextItemsPeekItem({
           height={dimensions}
           width={dimensions}
           fallback={
-            NamedIcon ? (
+            NamedIcon !== undefined ? (
               <div
                 className="mr-2 shrink-0"
                 style={{
@@ -99,7 +100,7 @@ export function ContextItemsPeekItem({
         <div className="mr-2 shrink-0">
           <FileIcon
             filename={
-              contextItem.description.split(" ").shift()?.split("#").shift() ||
+              contextItem.description.split(" ").shift()?.split("#").shift() ??
               ""
             }
             height={dimensions}
@@ -139,7 +140,10 @@ export function ContextItemsPeekItem({
         onClick={
           isUrl
             ? (e) => {
-                if (contextItem.uri?.value) {
+                if (
+                  contextItem.uri?.value !== undefined &&
+                  contextItem.uri.value !== ""
+                ) {
                   e.stopPropagation();
                   ideMessenger.post("openUrl", contextItem.uri.value);
                 } else {
@@ -169,14 +173,14 @@ export function ContextItemsPeek({
   title,
 }: ContextItemsPeekProps) {
   const ctxItems = useMemo(() => {
-    return contextItems?.filter((ctxItem) => !ctxItem.hidden) ?? [];
+    return contextItems?.filter((ctxItem) => ctxItem.hidden !== true) ?? [];
   }, [contextItems]);
 
   const isGatheringContext = useAppSelector(selectIsGatheringContext);
 
   const indicateIsGathering = isCurrentContextPeek && isGatheringContext;
 
-  if ((!ctxItems || ctxItems.length === 0) && !indicateIsGathering) {
+  if (ctxItems.length === 0 && !indicateIsGathering) {
     return null;
   }
 

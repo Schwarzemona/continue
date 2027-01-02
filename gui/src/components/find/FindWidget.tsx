@@ -61,7 +61,7 @@ export const useFindWidget = (
   const [open, setOpen] = useState<boolean>(false);
   const openWidget = useCallback(() => {
     setOpen(true);
-    inputRef?.current?.select();
+    inputRef.current?.select();
   }, [inputRef]);
 
   // Search settings and results
@@ -78,7 +78,7 @@ export const useFindWidget = (
   const scrollToMatch = useCallback(
     (match: SearchMatch) => {
       setCurrentMatch(match);
-      searchRef?.current?.scrollTo({
+      searchRef.current?.scrollTo({
         top: match.overlayRectangle.top - searchRef.current.clientHeight / 2,
         left: match.overlayRectangle.left - searchRef.current.clientWidth / 2,
         behavior: "smooth",

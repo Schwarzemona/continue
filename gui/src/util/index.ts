@@ -62,13 +62,13 @@ export function fontSize(n: number): string {
 export function isWebEnvironment(): boolean {
   return (
     typeof window !== "undefined" &&
-    !window.navigator?.userAgent.includes("Electron")
+    !window.navigator.userAgent.includes("Electron")
   );
 }
 
 export function isPrerelease() {
   const extensionVersion = getLocalStorage("extensionVersion");
-  if (!extensionVersion) {
+  if (extensionVersion === undefined || extensionVersion === "") {
     console.warn(
       `Could not find extension version in local storage, assuming it's a prerelease`,
     );

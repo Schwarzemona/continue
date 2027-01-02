@@ -196,8 +196,11 @@ async function gatherContextItems({
       },
     );
     if (currentFileResponse.status === "success") {
-      const currentFile = currentFileResponse.content[0];
-      if (currentFile?.uri?.value) {
+      const currentFile = currentFileResponse.content.at(0);
+      if (
+        currentFile?.uri?.value !== undefined &&
+        currentFile.uri.value !== ""
+      ) {
         currentFile.id = {
           providerTitle: "file",
           itemId: currentFile.uri.value,
@@ -215,7 +218,7 @@ async function gatherContextItems({
           (i) =>
             (i.id.providerTitle === item.id.providerTitle &&
               i.id.itemId === item.id.itemId) ||
-            (i.uri &&
+            (i.uri !== undefined &&
               i.uri.type === item.uri?.type &&
               i.uri.value === item.uri.value),
         )

@@ -13,8 +13,8 @@ afterAll(() => {
 // Suppress uncaught ProseMirror errors in test environment
 window.addEventListener("error", (event) => {
   if (
-    event.error?.message?.includes("getClientRects") ||
-    event.error?.message?.includes("prosemirror")
+    event.error?.message?.includes("getClientRects") === true ||
+    event.error?.message?.includes("prosemirror") === true
   ) {
     event.preventDefault();
     return false;
@@ -23,8 +23,8 @@ window.addEventListener("error", (event) => {
 
 window.addEventListener("unhandledrejection", (event) => {
   if (
-    event.reason?.message?.includes("getClientRects") ||
-    event.reason?.message?.includes("prosemirror")
+    event.reason?.message?.includes("getClientRects") === true ||
+    event.reason?.message?.includes("prosemirror") === true
   ) {
     event.preventDefault();
     return false;

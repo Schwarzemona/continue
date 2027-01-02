@@ -9,6 +9,52 @@ import { EditFile } from "./EditFile";
 import { FindAndReplaceDisplay } from "./FindAndReplace";
 import { RunTerminalCommand } from "./RunTerminalCommand";
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function stringField(
+  record: Record<string, unknown>,
+  key: string,
+): string | undefined {
+  const value = record[key];
+  return typeof value === "string" ? value : undefined;
+}
+
+function booleanField(
+  record: Record<string, unknown>,
+  key: string,
+): boolean | undefined {
+  const value = record[key];
+  return typeof value === "boolean" ? value : undefined;
+}
+
+function editsField(
+  record: Record<string, unknown>,
+): EditOperation[] | undefined {
+  const value = record.edits;
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  return value.flatMap((entry: unknown): EditOperation[] => {
+    const edit = asRecord(entry);
+    const oldString = stringField(edit, "old_string");
+    const newString = stringField(edit, "new_string");
+    if (oldString === undefined || newString === undefined) {
+      return [];
+    }
+    return [
+      {
+        old_string: oldString,
+        new_string: newString,
+        replace_all: booleanField(edit, "replace_all"),
+      },
+    ];
+  });
+}
+
 // ツール種別ごとの表示分岐と、専用表示を持たないツールの網羅列挙を
 // 一箇所に並べており complexity は閾値を大きく超える。
 // 分割は別作業とし、閾値超過を明示して許容する。
@@ -20,26 +66,36 @@ function FunctionSpecificToolCallDiv({
   toolCallState: ToolCallState;
   historyIndex: number;
 }) {
-  const args = toolCallState.parsedArgs;
-  const processedArgs = toolCallState.processedArgs;
+  // parsedArgs / processedArgs は LLM 応答由来で any を含むため、
+  // unknown として受けて文字列フィールドだけを取り出す
+  const args = asRecord(toolCallState.parsedArgs);
+  const processedArgs = asRecord(toolCallState.processedArgs);
   const toolCall = toolCallState.toolCall;
+  const filepath =
+    stringField(processedArgs, "filepath") ??
+    stringField(args, "filepath") ??
+    "";
 
   // `function.name` は LLM 応答由来の文字列。case は組み込みツール名の enum で
   // 列挙しているため、比較を enum 同士へ絞る。想定外の名前は default で null を返す。
-  switch (toolCall.function?.name as BuiltInToolNames) {
+  switch (toolCall.function.name as BuiltInToolNames) {
     case BuiltInToolNames.CreateNewFile:
       return (
         <CreateFile
-          relativeFilepath={args?.filepath ?? ""}
-          fileContents={args?.contents ?? ""}
+          relativeFilepath={stringField(args, "filepath") ?? ""}
+          fileContents={stringField(args, "contents") ?? ""}
           historyIndex={historyIndex}
         />
       );
     case BuiltInToolNames.EditExistingFile:
       return (
         <EditFile
-          relativeFilePath={processedArgs?.filepath ?? args?.filepath ?? ""}
-          changes={processedArgs?.changes ?? args?.changes ?? ""}
+          relativeFilePath={filepath}
+          changes={
+            stringField(processedArgs, "changes") ??
+            stringField(args, "changes") ??
+            ""
+          }
           toolCallId={toolCall.id}
           historyIndex={historyIndex}
         />
@@ -47,17 +103,28 @@ function FunctionSpecificToolCallDiv({
     case BuiltInToolNames.SingleFindAndReplace: {
       const edits: EditOperation[] = [
         {
-          old_string: processedArgs?.old_string ?? args?.old_string ?? "",
-          new_string: processedArgs?.new_string ?? args?.new_string ?? "",
-          replace_all: processedArgs?.replace_all ?? args?.replace_all,
+          old_string:
+            stringField(processedArgs, "old_string") ??
+            stringField(args, "old_string") ??
+            "",
+          new_string:
+            stringField(processedArgs, "new_string") ??
+            stringField(args, "new_string") ??
+            "",
+          replace_all:
+            booleanField(processedArgs, "replace_all") ??
+            booleanField(args, "replace_all"),
         },
       ];
       return (
         <FindAndReplaceDisplay
-          editingFileContents={processedArgs?.editingFileContents}
-          fileUri={processedArgs?.fileUri ?? ""}
-          newFileContents={processedArgs?.newFileContents}
-          relativeFilePath={processedArgs?.filepath ?? args?.filepath ?? ""}
+          editingFileContents={stringField(
+            processedArgs,
+            "editingFileContents",
+          )}
+          fileUri={stringField(processedArgs, "fileUri") ?? ""}
+          newFileContents={stringField(processedArgs, "newFileContents")}
+          relativeFilePath={filepath}
           edits={edits}
           toolCallId={toolCall.id}
           historyIndex={historyIndex}
@@ -67,11 +134,14 @@ function FunctionSpecificToolCallDiv({
     case BuiltInToolNames.MultiEdit:
       return (
         <FindAndReplaceDisplay
-          editingFileContents={processedArgs?.editingFileContents}
-          relativeFilePath={processedArgs?.filepath ?? args?.filepath ?? ""}
-          fileUri={processedArgs?.fileUri ?? ""}
-          newFileContents={processedArgs?.newFileContents}
-          edits={processedArgs?.edits ?? args?.edits ?? []}
+          editingFileContents={stringField(
+            processedArgs,
+            "editingFileContents",
+          )}
+          relativeFilePath={filepath}
+          fileUri={stringField(processedArgs, "fileUri") ?? ""}
+          newFileContents={stringField(processedArgs, "newFileContents")}
+          edits={editsField(processedArgs) ?? editsField(args) ?? []}
           toolCallId={toolCall.id}
           historyIndex={historyIndex}
         />
@@ -79,7 +149,7 @@ function FunctionSpecificToolCallDiv({
     case BuiltInToolNames.RunTerminalCommand:
       return (
         <RunTerminalCommand
-          command={args?.command ?? ""}
+          command={stringField(args, "command") ?? ""}
           toolCallState={toolCallState}
           toolCallId={toolCall.id}
         />
@@ -87,7 +157,9 @@ function FunctionSpecificToolCallDiv({
     case BuiltInToolNames.AskQuestion:
       return <AskQuestion toolCallState={toolCallState} />;
     case BuiltInToolNames.WriteChecklist:
-      return <ChecklistDisplay checklist={args?.checklist ?? ""} />;
+      return (
+        <ChecklistDisplay checklist={stringField(args, "checklist") ?? ""} />
+      );
     // 専用の表示を持たないツールは汎用表示に任せる
     case BuiltInToolNames.CodebaseTool:
     case BuiltInToolNames.CountLines:

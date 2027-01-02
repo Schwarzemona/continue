@@ -15,8 +15,8 @@ export function PendingApplyStatesToolbar({
   const applyStatesByFilepath = pendingApplyStates.reduce<
     Record<string, ApplyState[]>
   >((acc, state) => {
-    const filepath = state.filepath || ""; // Use empty string as fallback
-    if (!acc[filepath]) {
+    const filepath = state.filepath ?? "";
+    if (!(filepath in acc)) {
       acc[filepath] = [];
     }
     acc[filepath].push(state);

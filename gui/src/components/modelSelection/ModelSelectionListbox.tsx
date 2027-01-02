@@ -109,12 +109,14 @@ function ModelSelectionListbox({
       <div className="relative mt-1 mb-2">
         <ListboxButton className="border-border bg-background text-foreground hover:bg-input relative m-0 grid h-full w-full cursor-pointer grid-cols-[1fr_auto] items-center rounded-lg border border-solid py-2 pr-10 pl-3 text-left focus:outline-none">
           <span className="flex items-center">
-            {window.vscMediaUrl && selectedProvider.icon && (
-              <img
-                src={`${window.vscMediaUrl}/logos/${selectedProvider.icon}`}
-                className="mr-3 h-4 w-4 object-contain object-center"
-              />
-            )}
+            {window.vscMediaUrl &&
+              selectedProvider.icon !== undefined &&
+              selectedProvider.icon !== "" && (
+                <img
+                  src={`${window.vscMediaUrl}/logos/${selectedProvider.icon}`}
+                  className="mr-3 h-4 w-4 object-contain object-center"
+                />
+              )}
             <span className="">{selectedProvider.title}</span>
           </span>
           <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
@@ -179,7 +181,8 @@ function ModelSelectionListbox({
                                   <CubeIcon className="mr-2 h-4 w-4" />
                                 ) : (
                                   window.vscMediaUrl &&
-                                  option.icon && (
+                                  option.icon !== undefined &&
+                                  option.icon !== "" && (
                                     <img
                                       src={`${window.vscMediaUrl}/logos/${option.icon}`}
                                       className="mr-2 h-4 w-4 object-contain object-center"
@@ -224,7 +227,8 @@ function ModelSelectionListbox({
                                   <CubeIcon className="mr-2 h-4 w-4" />
                                 ) : (
                                   window.vscMediaUrl &&
-                                  option.icon && (
+                                  option.icon !== undefined &&
+                                  option.icon !== "" && (
                                     <img
                                       src={`${window.vscMediaUrl}/logos/${option.icon}`}
                                       className="mr-2 h-4 w-4 object-contain object-center"

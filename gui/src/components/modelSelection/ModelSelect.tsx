@@ -42,9 +42,9 @@ interface Option {
 function modelSelectTitle(
   model: { title?: string; model?: string; class_name?: string } | null,
 ): string {
-  if (model?.title) return model.title;
+  if (model?.title !== undefined && model.title !== "") return model.title;
   if (model?.model !== undefined && model.model.trim() !== "") {
-    if (model?.class_name) {
+    if (model.class_name !== undefined && model.class_name !== "") {
       return `${model.class_name} - ${model.model}`;
     }
     return model.model;
@@ -88,14 +88,14 @@ function ModelOption({
       disabled={showMissingApiKeyMsg}
       value={option.value}
       onClick={handleOptionClick}
-      className={`group ${isSelected ? "bg-list-active text-list-active-foreground" : ""}`}
+      className={`group ${isSelected === true ? "bg-list-active text-list-active-foreground" : ""}`}
     >
       <div className="flex w-full items-center justify-between gap-5">
         <div className="flex items-center gap-2 py-0.5">
           <CubeIcon className="h-3 w-3 shrink-0" />
           <span className="line-clamp-1" style={{ fontSize: tinyFont }}>
             {option.title}
-            {option.isAutoDetected && (
+            {option.isAutoDetected === true && (
               <span className="text-description-muted ml-1.5 text-[10px] italic">
                 (自動検出)
               </span>
@@ -179,11 +179,10 @@ function ModelSelect() {
           return;
         }
 
-        const direction = event.shiftKey ? -1 : 1;
         const currentIndex = options.findIndex(
           (option) => option.value === selectedModel?.title,
         );
-        let nextIndex = (currentIndex + 1 * direction) % options.length;
+        let nextIndex = (currentIndex + 1) % options.length;
         if (nextIndex < 0) nextIndex = options.length - 1;
         const newModelTitle = options[nextIndex].value;
 
@@ -231,7 +230,7 @@ function ModelSelect() {
     toggleConfig("models");
   }
 
-  const hasNoModels = allModels?.length === 0;
+  const hasNoModels = allModels.length === 0;
 
   return (
     <Listbox

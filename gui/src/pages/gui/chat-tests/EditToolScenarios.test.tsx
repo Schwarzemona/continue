@@ -108,7 +108,7 @@ test(
         modelsByRole: {
           ...currentConfig.modelsByRole,
           chat: [
-            ...(currentConfig.modelsByRole.chat || []),
+            ...currentConfig.modelsByRole.chat,
             {
               model: "mock",
               provider: "mock",
@@ -252,7 +252,7 @@ test(
         modelsByRole: {
           ...currentConfig.modelsByRole,
           chat: [
-            ...(currentConfig.modelsByRole.chat || []),
+            ...currentConfig.modelsByRole.chat,
             {
               model: "mock",
               provider: "mock",

@@ -51,7 +51,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     <AuthContext
       value={{
         selectedProfile,
-        profiles: profiles ?? [],
+        profiles,
         refreshProfiles,
       }}
     >

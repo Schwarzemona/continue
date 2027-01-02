@@ -70,24 +70,26 @@ describe("FindAndReplaceDisplay", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockUseAppSelector.mockImplementation((selector: any) => {
-      const mockState = {
-        config: { config: mockConfig },
-        session: {
-          history: [],
-          codeBlockApplyStates: { states: [] },
-        },
-      };
+    mockUseAppSelector.mockImplementation(
+      (selector: (state: any) => unknown) => {
+        const mockState = {
+          config: { config: mockConfig },
+          session: {
+            history: [],
+            codeBlockApplyStates: { states: [] },
+          },
+        };
 
-      if (selector.toString().includes("selectApplyStateByToolCallId")) {
-        return undefined; // No apply state by default
-      }
-      if (selector.toString().includes("selectToolCallById")) {
-        return mockToolCallState;
-      }
+        if (selector.toString().includes("selectApplyStateByToolCallId")) {
+          return undefined; // No apply state by default
+        }
+        if (selector.toString().includes("selectToolCallById")) {
+          return mockToolCallState;
+        }
 
-      return selector(mockState);
-    });
+        return selector(mockState);
+      },
+    );
 
     mockExecuteFindAndReplace.mockImplementation(
       (content: string, oldStr: string, newStr: string) => {
@@ -155,24 +157,26 @@ describe("FindAndReplaceDisplay", () => {
     });
 
     it("should show content when tool call status is 'generated'", () => {
-      mockUseAppSelector.mockImplementation((selector: any) => {
-        const mockState = {
-          config: { config: mockConfig },
-          session: {
-            history: [],
-            codeBlockApplyStates: { states: [] },
-          },
-        };
+      mockUseAppSelector.mockImplementation(
+        (selector: (state: any) => unknown) => {
+          const mockState = {
+            config: { config: mockConfig },
+            session: {
+              history: [],
+              codeBlockApplyStates: { states: [] },
+            },
+          };
 
-        if (selector.toString().includes("selectToolCallById")) {
-          return { ...mockToolCallState, status: "generated" };
-        }
-        if (selector.toString().includes("selectApplyStateByToolCallId")) {
-          return undefined;
-        }
+          if (selector.toString().includes("selectToolCallById")) {
+            return { ...mockToolCallState, status: "generated" };
+          }
+          if (selector.toString().includes("selectApplyStateByToolCallId")) {
+            return undefined;
+          }
 
-        return selector(mockState);
-      });
+          return selector(mockState);
+        },
+      );
 
       render(<FindAndReplaceDisplay {...defaultProps} />);
 
@@ -265,24 +269,26 @@ describe("FindAndReplaceDisplay", () => {
     };
 
     beforeEach(() => {
-      mockUseAppSelector.mockImplementation((selector: any) => {
-        const mockState = {
-          config: { config: mockConfig },
-          session: {
-            history: [],
-            codeBlockApplyStates: { states: [mockApplyState] },
-          },
-        };
+      mockUseAppSelector.mockImplementation(
+        (selector: (state: any) => unknown) => {
+          const mockState = {
+            config: { config: mockConfig },
+            session: {
+              history: [],
+              codeBlockApplyStates: { states: [mockApplyState] },
+            },
+          };
 
-        if (selector.toString().includes("selectApplyStateByToolCallId")) {
-          return mockApplyState;
-        }
-        if (selector.toString().includes("selectToolCallById")) {
-          return mockToolCallState;
-        }
+          if (selector.toString().includes("selectApplyStateByToolCallId")) {
+            return mockApplyState;
+          }
+          if (selector.toString().includes("selectToolCallById")) {
+            return mockToolCallState;
+          }
 
-        return selector(mockState);
-      });
+          return selector(mockState);
+        },
+      );
     });
 
     it("should show apply actions when applyState exists", () => {

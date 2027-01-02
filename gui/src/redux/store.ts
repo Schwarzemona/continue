@@ -60,10 +60,13 @@ const saveSubsetFilters = [
 
 const migrations: MigrationManifest = {
   "0": (state) => {
-    const oldState = state as {
-      state?: { defaultModelTitle?: string; sessionId?: string };
-      _persist?: unknown;
-    };
+    // 永続化された旧 state は欠けている可能性がある
+    const oldState = state as
+      | {
+          state?: { defaultModelTitle?: string; sessionId?: string };
+          _persist?: unknown;
+        }
+      | undefined;
 
     return {
       config: {

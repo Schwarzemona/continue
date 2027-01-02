@@ -30,7 +30,7 @@ describe("ResultGroup", () => {
       </>,
     );
 
-    const text = container.textContent ?? "";
+    const text = container.textContent;
     expect(text.split("thinking").length - 1).toBe(1);
     expect(text).toContain("chunk-4");
   });
@@ -40,7 +40,7 @@ describe("ResultGroup", () => {
 
     const { container } = render(<ResultGroup group={group} />);
 
-    const text = container.textContent ?? "";
+    const text = container.textContent;
     expect(text.split("thinking").length - 1).toBe(1);
   });
 
@@ -55,7 +55,7 @@ describe("ResultGroup", () => {
       </>,
     );
 
-    const text = container.textContent ?? "";
+    const text = container.textContent;
     expect(text).toContain("thinking");
     expect(text).toContain("assistant");
   });

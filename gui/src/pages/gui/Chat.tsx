@@ -59,7 +59,8 @@ import { ToolCallDiv } from "./ToolCallDiv";
 // Helper function to find the index of the latest conversation summary
 function findLatestSummaryIndex(history: ChatHistoryItem[]): number {
   for (let i = history.length - 1; i >= 0; i--) {
-    if (history[i].conversationSummary) {
+    const summary = history[i].conversationSummary;
+    if (summary !== undefined && summary !== "") {
       return i;
     }
   }
@@ -335,7 +336,7 @@ export function Chat() {
     "newSession",
     () => {
       // unwrapResult(response) // errors if session creation failed
-      mainTextInputRef.current?.focus?.();
+      mainTextInputRef.current?.focus();
     },
     [mainTextInputRef],
   );
@@ -369,13 +370,11 @@ export function Chat() {
 
   const renderChatHistoryItem = useCallback(
     (item: ChatHistoryItemWithMessageId, index: number) => {
-      const {
-        message,
-        editorState,
-        contextItems,
-        appliedRules,
-        toolCallStates,
-      } = item;
+      const { message, contextItems, appliedRules, toolCallStates } = item;
+      // editorState は core 型で any。未設定時は message.content
+      // (string | MessagePart[]) がそのまま渡る既存挙動を保つ
+      const editorStateValue: unknown =
+        item.editorState ?? item.message.content;
 
       const isBeforeLatestSummary =
         latestSummaryIndex !== -1 && index < latestSummaryIndex;
@@ -398,7 +397,7 @@ export function Chat() {
                 }}
                 isLastUserInput={lastUser}
                 isMainInput={false}
-                editorState={editorState ?? item.message.content}
+                editorState={editorStateValue as JSONContent}
                 contextItems={contextItems}
                 appliedRules={appliedRules}
                 inputId={message.id}
@@ -467,7 +466,7 @@ export function Chat() {
 
       if (message.role === "thinking") {
         const thinkingContent = renderChatMessage(message);
-        if (!thinkingContent?.trim()) {
+        if (thinkingContent.trim() === "") {
           // 中身が空でも summary キャリアにはなり得る
           return (
             <ConversationSummary
@@ -607,17 +606,20 @@ export function Chat() {
         >
           <div className="flex flex-row items-center justify-between pr-2 pb-1 pl-0.5">
             <div className="xs:inline hidden">
-              {history.length === 0 && lastSessionId && !isInEdit && (
-                <NewSessionButton
-                  onClick={() => {
-                    void dispatch(loadLastSession());
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <ArrowLeftIcon className="h-3 w-3" />
-                  <span className="">最後のセッション</span>
-                </NewSessionButton>
-              )}
+              {history.length === 0 &&
+                lastSessionId !== undefined &&
+                lastSessionId !== "" &&
+                !isInEdit && (
+                  <NewSessionButton
+                    onClick={() => {
+                      void dispatch(loadLastSession());
+                    }}
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeftIcon className="h-3 w-3" />
+                    <span className="">最後のセッション</span>
+                  </NewSessionButton>
+                )}
             </div>
           </div>
           <FatalErrorIndicator />

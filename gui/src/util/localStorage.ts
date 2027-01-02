@@ -36,7 +36,9 @@ export function getLocalStorage<T extends keyof LocalStorageTypes>(
   }
 
   try {
-    return JSON.parse(value);
+    // 保存形式は setLocalStorage 側で型付けされており、ここでは検証しない
+    const parsed: unknown = JSON.parse(value);
+    return parsed as LocalStorageTypes[T];
   } catch (error) {
     console.error(
       `Error parsing ${key} from local storage. Value was ${value}\n\n`,
