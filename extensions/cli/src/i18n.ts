@@ -16,7 +16,7 @@ let cached: Lang | undefined;
 function readEnv(key: string): string | undefined {
   try {
     const env = (globalThis as any)?.process?.env;
-    if (!env || typeof env !== "object") {
+    if (env === null || typeof env !== "object") {
       return undefined;
     }
     const value = env[key];
@@ -47,7 +47,7 @@ export function detectLang(): Lang {
     return cached;
   }
 
-  const locale = Intl.DateTimeFormat().resolvedOptions().locale ?? "en";
+  const locale = Intl.DateTimeFormat().resolvedOptions().locale;
   cached = locale.toLowerCase().startsWith("ja") ? "ja" : "en";
   return cached;
 }

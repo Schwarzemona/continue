@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import node_machine_id from "node-machine-id";
 
 let _uniqueId: string | undefined;
@@ -7,8 +8,11 @@ let _uniqueId: string | undefined;
  * Uses CONTINUE_USER_ID env var if set, otherwise falls back to machine ID.
  */
 export function getUniqueId(): string {
-  if (!_uniqueId) {
-    if (process.env.CONTINUE_USER_ID) {
+  if (_uniqueId === undefined || _uniqueId === "") {
+    if (
+      process.env.CONTINUE_USER_ID !== undefined &&
+      process.env.CONTINUE_USER_ID !== ""
+    ) {
       _uniqueId = process.env.CONTINUE_USER_ID;
     } else {
       _uniqueId = node_machine_id.machineIdSync();

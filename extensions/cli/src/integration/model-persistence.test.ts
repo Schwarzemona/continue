@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -29,7 +30,7 @@ describe("Model Persistence Integration", () => {
     if (fs.existsSync(testDir)) {
       fs.rmSync(testDir, { recursive: true });
     }
-    if (originalContinueHome) {
+    if ((originalContinueHome ?? "") !== "") {
       process.env.CONTINUE_GLOBAL_DIR = originalContinueHome;
     } else {
       delete process.env.CONTINUE_GLOBAL_DIR;

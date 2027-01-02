@@ -49,7 +49,10 @@ function detectDefaultBranch(): string {
  * Includes both committed changes on the branch AND uncommitted changes.
  */
 export function computeDiffContext(baseBranch?: string): DiffContext {
-  const base = baseBranch || detectDefaultBranch();
+  const base =
+    baseBranch !== undefined && baseBranch !== ""
+      ? baseBranch
+      : detectDefaultBranch();
 
   // Get the merge-base to handle diverged branches
   let mergeBase: string;

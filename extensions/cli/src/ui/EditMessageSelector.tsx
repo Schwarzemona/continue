@@ -56,7 +56,7 @@ export function EditMessageSelector({
 
   // Initialize edit text when selection changes
   React.useEffect(() => {
-    if (!isEditing && userMessages[selectedIndex]) {
+    if (!isEditing && userMessages.at(selectedIndex) !== undefined) {
       const content =
         typeof userMessages[selectedIndex].item.message.content === "string"
           ? userMessages[selectedIndex].item.message.content
@@ -92,7 +92,10 @@ export function EditMessageSelector({
         // Expand all paste blocks before submission to restore original content
         textBuffer.expandAllPasteBlocks();
         const trimmedText = textBuffer.text.trim();
-        if (trimmedText && userMessages[selectedIndex]) {
+        if (
+          trimmedText !== "" &&
+          userMessages.at(selectedIndex) !== undefined
+        ) {
           onEdit(userMessages[selectedIndex].originalIndex, trimmedText);
         }
       } else if (key.return && key.shift) {

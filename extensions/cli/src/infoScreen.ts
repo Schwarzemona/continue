@@ -33,8 +33,8 @@ function getConfigInfo(): string[] {
       lines.push(
         `  ${chalk.gray(
           t(
-            `Using ${configState.config?.name}`,
-            `${configState.config?.name} を使用しています`,
+            `Using ${configState.config.name}`,
+            `${configState.config.name} を使用しています`,
           ),
         )}`,
       );
@@ -43,7 +43,7 @@ function getConfigInfo(): string[] {
         `  ${chalk.red(t("Config not found", "設定が見つかりません"))}`,
       );
     }
-    if (configState.configPath) {
+    if (configState.configPath !== undefined && configState.configPath !== "") {
       lines.push(
         `  ${t("Path:", "パス:")} ${chalk.blue(configState.configPath)}`,
       );
@@ -51,7 +51,7 @@ function getConfigInfo(): string[] {
 
     // Add current model info
     try {
-      const modelInfo = services.model?.getModelInfo();
+      const modelInfo = services.model.getModelInfo();
       if (modelInfo) {
         lines.push(`  ${t("Model:", "モデル:")} ${chalk.cyan(modelInfo.name)}`);
       } else {
@@ -114,13 +114,21 @@ function getUsageInfo(): string[] {
         `  ${t("Output Tokens:", "出力トークン:")} ${chalk.cyan(usage.completionTokens.toLocaleString())}`,
       );
 
-      if (usage.promptTokensDetails?.cachedTokens) {
+      if (
+        usage.promptTokensDetails?.cachedTokens !== undefined &&
+        usage.promptTokensDetails.cachedTokens !== 0 &&
+        !Number.isNaN(usage.promptTokensDetails.cachedTokens)
+      ) {
         lines.push(
           `  ${t("Cache Read Tokens:", "キャッシュ読み取りトークン:")} ${chalk.cyan(usage.promptTokensDetails.cachedTokens.toLocaleString())}`,
         );
       }
 
-      if (usage.promptTokensDetails?.cacheWriteTokens) {
+      if (
+        usage.promptTokensDetails?.cacheWriteTokens !== undefined &&
+        usage.promptTokensDetails.cacheWriteTokens !== 0 &&
+        !Number.isNaN(usage.promptTokensDetails.cacheWriteTokens)
+      ) {
         lines.push(
           `  ${t("Cache Write Tokens:", "キャッシュ書き込みトークン:")} ${chalk.cyan(usage.promptTokensDetails.cacheWriteTokens.toLocaleString())}`,
         );

@@ -61,7 +61,7 @@ export function toRuleWithSource(
 ): RuleWithSource[] {
   const converted: RuleWithSource[] = [];
   for (const rule of rules) {
-    if (!rule || typeof rule === "string" || !rule.name) {
+    if (rule === null || typeof rule === "string" || rule.name === "") {
       continue;
     }
     converted.push({
@@ -81,7 +81,10 @@ export function toRuleWithSource(
 
 /** core の `request_rule` が一覧・取得対象とするルールか。 */
 export function isRequestableRule(rule: RuleWithSource): boolean {
-  return rule.alwaysApply === false && !rule.globs;
+  return (
+    rule.alwaysApply === false &&
+    (rule.globs === undefined || rule.globs === "")
+  );
 }
 
 /** 現在の CLI 設定から core 形式のルール一覧を取得する。 */

@@ -71,5 +71,5 @@ export interface ServiceWithDependencies {
 export function hasDependencies(
   service: any,
 ): service is ServiceWithDependencies {
-  return !!service && typeof service.getDependencies === "function";
+  return Boolean(service) && typeof service.getDependencies === "function";
 }

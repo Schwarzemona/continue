@@ -28,15 +28,15 @@ export function convertLegacyModeFlags(
   readonly?: boolean,
   auto?: boolean,
 ): PermissionMode | undefined {
-  if (readonly && auto) {
+  if (readonly === true && auto === true) {
     throw new Error("Cannot use both --readonly and --auto flags together");
   }
 
-  if (readonly) {
+  if (readonly === true) {
     return "plan";
   }
 
-  if (auto) {
+  if (auto === true) {
     return "auto";
   }
 

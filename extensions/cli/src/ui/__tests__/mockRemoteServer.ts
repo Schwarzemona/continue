@@ -46,14 +46,20 @@ export class MockRemoteServer {
 
     // POST /message - Handle new messages
     this.app.post("/message", (req, res) => {
-      const { message } = req.body;
+      const { message }: { message?: unknown } = req.body;
 
-      if (!message && message !== "") {
+      if (
+        message === undefined ||
+        message === null ||
+        message === false ||
+        message === 0 ||
+        Number.isNaN(message)
+      ) {
         return res.status(400).json({ error: "Message field is required" });
       }
 
       // Add user message
-      if (message) {
+      if (typeof message === "string" && message !== "") {
         this.messages.push({
           role: "user",
           content: message,
@@ -126,7 +132,14 @@ export class MockRemoteServer {
         if (err) {
           reject(err);
         } else {
-          const actualPort = (this.server!.address() as any)?.port || port;
+          const address = this.server!.address();
+          const actualPort =
+            typeof address === "object" &&
+            address !== null &&
+            address.port !== 0 &&
+            !Number.isNaN(address.port)
+              ? address.port
+              : port;
           resolve(actualPort);
         }
       });

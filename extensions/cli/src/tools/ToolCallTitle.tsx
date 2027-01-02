@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Text } from "ink";
 import React from "react";
 
@@ -16,7 +17,7 @@ export function ToolCallTitle(props: { toolName: string; args?: any }) {
 
   const displayName = getToolDisplayName(toolName);
 
-  if (!args || Object.keys(args).length === 0) {
+  if (args === undefined || args === null || Object.keys(args).length === 0) {
     return <Text bold>{displayName}</Text>;
   }
 

@@ -81,17 +81,17 @@ export class MCPService
     });
 
     const connectionInit = Promise.all(connectionPromises ?? []);
-    if (isHeadless || hasAgentFile) {
+    if (isHeadless === true || hasAgentFile) {
       await connectionInit;
 
-      if (isHeadless) {
+      if (isHeadless === true) {
         // With headless or agent, throw error if any MCP server failed to connect
         const failedConnections = Array.from(this.connections.values()).filter(
           (c) => c.status === "error",
         );
         if (failedConnections.length > 0) {
           const errorMessages = failedConnections.map(
-            (c) => `${c.config?.name}: ${c.error}`,
+            (c) => `${c.config.name}: ${c.error}`,
           );
           throw new Error(
             t(
@@ -180,7 +180,7 @@ export class MCPService
     }
 
     const serverConfig = connection.config;
-    if (!serverConfig || "command" in serverConfig) {
+    if ("command" in serverConfig) {
       // For stdio connections, just execute normally (no token refresh possible)
       return operation();
     }
@@ -239,9 +239,18 @@ export class MCPService
   public async restartServer(serverName: string): Promise<void> {
     if (!this.assistant?.mcpServers) return;
 
-    const serverConfig = this.assistant.mcpServers.find(
-      (s, index) => s && (s.name || `server-${index}`) === serverName,
-    );
+    const serverConfig = this.assistant.mcpServers.find((s, index) => {
+      if (s == null) {
+        return false;
+      }
+      // 設定由来では name 欠落もありうるため、型を付け直して防御を残す
+      const named: { name?: string } = s;
+      const effectiveName =
+        named.name !== undefined && named.name !== ""
+          ? named.name
+          : `server-${index}`;
+      return effectiveName === serverName;
+    });
 
     if (!serverConfig) {
       throw new Error(
@@ -291,7 +300,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
 個人利用の場合は https://continue.dev/settings/secrets で hub に secret を設定するか、CLI の環境変数に渡してください。
 組織レベルの secret は MCP では Background Agents（https://docs.continue.dev/hub/agents/overview）でのみ使用できます。使用には secret の "Include in Env" を有効にする必要があります。`,
         );
-        if (this.isHeadless) {
+        if (this.isHeadless === true) {
           throw new Error(message);
         } else {
           connection.warnings.push(message);
@@ -422,7 +431,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
     } catch (error) {
       const errorMessage = getErrorString(error);
       logger.warn("Error shutting down MCP connection", {
-        name: connection.config?.name,
+        name: connection.config.name,
         error: errorMessage,
       });
     }
@@ -456,7 +465,12 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
       // SSE/HTTP: if type isn't explicit: try http and fall back to sse
       try {
         await this.withTokenRefresh(serverConfig.name, async () => {
-          if (serverConfig.apiKey && !this.apiKeyCache.get(serverConfig.name)) {
+          if (
+            serverConfig.apiKey != null &&
+            serverConfig.apiKey !== "" &&
+            (this.apiKeyCache.get(serverConfig.name) === undefined ||
+              this.apiKeyCache.get(serverConfig.name) === "")
+          ) {
             this.apiKeyCache.set(serverConfig.name, serverConfig.apiKey);
           }
           const apiKey = this.apiKeyCache.get(serverConfig.name);
@@ -481,7 +495,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
         });
       } catch (error: unknown) {
         // If token refresh didn't work and it's a 401, fall back to mcp-remote
-        if (isAuthError(error) && !this.isHeadless) {
+        if (isAuthError(error) && this.isHeadless !== true) {
           // Build mcp-remote args with Supabase-specific OAuth scopes if needed
           const mcpRemoteArgs = ["-y", "mcp-remote", serverConfig.url];
 

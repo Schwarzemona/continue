@@ -119,6 +119,11 @@ interface ServeOptions extends ExtendedCommandOptions {
   id?: string;
 }
 
+// 外部入力(リクエストボディ等)も含め、空でない文字列だけを「ある」とみなす
+function isPresentString(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
+
 /**
  * Decide whether to enqueue the initial prompt on server startup.
  * We only want to send it when starting a brand-new session; if any non-system
@@ -128,7 +133,7 @@ export function shouldQueueInitialPrompt(
   history: ChatHistoryItem[],
   prompt?: string | null,
 ): boolean {
-  if (!prompt) {
+  if (!isPresentString(prompt)) {
     return false;
   }
 
@@ -145,15 +150,18 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
   // Check if prompt should come from stdin instead of parameter
   let actualPrompt = prompt;
-  if (!prompt) {
+  if (!isPresentString(prompt)) {
     // Try to read from stdin (for piped input like: cat file | cn serve)
     const stdinInput = readStdinSync();
-    if (stdinInput) {
+    if (isPresentString(stdinInput)) {
       actualPrompt = stdinInput;
     }
   }
 
-  const timeoutSeconds = parseInt(options.timeout || "300", 10);
+  const timeoutSeconds = parseInt(
+    isPresentString(options.timeout) ? options.timeout : "300",
+    10,
+  );
   const timeoutMs = timeoutSeconds * 1000;
 
   // Resolve the listen configuration before any heavy initialization, so that an
@@ -259,7 +267,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
   console.log(
     chalk.dim(`  ${t("Model", "モデル")}: ${modelProvider}/${modelName}`),
   );
-  if (options.config) {
+  if (isPresentString(options.config)) {
     console.log(
       chalk.dim(`  ${t("Config file", "設定ファイル")}: ${options.config}`),
     );
@@ -283,7 +291,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
   const trimmedId = options.id?.trim();
   const session =
-    trimmedId && trimmedId.length > 0
+    trimmedId !== undefined && trimmedId.length > 0
       ? loadOrCreateSessionById(trimmedId, initialHistory)
       : createSession(initialHistory);
 
@@ -414,7 +422,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
     state.lastActivity = Date.now();
 
     const { message } = req.body;
-    if (!message) {
+    if (!isPresentString(message)) {
       return res.status(400).json({ error: "Message field is required" });
     }
 
@@ -450,7 +458,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
     // Permission requests are handled separately in unified format
 
     // Send the permission response to the toolPermissionManager
-    if (approved) {
+    if (approved === true) {
       toolPermissionManager.approveRequest(requestId);
     } else {
       toolPermissionManager.rejectRequest(requestId);
@@ -572,7 +580,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         void (async () => {
           // Update metadata one final time before exiting (with completion flag)
           try {
-            const history = services.chatHistory?.getHistory();
+            const history = services.chatHistory.getHistory();
             await updateAgentMetadata({ history, isComplete: true });
           } catch (err) {
             logger.debug(
@@ -666,7 +674,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         ),
       onRejected: ({ reason, detail }) =>
         logger.debug(
-          `STARTTLS upgrade refused: ${reason}${detail ? ` (${detail})` : ""}`,
+          `STARTTLS upgrade refused: ${reason}${isPresentString(detail) ? ` (${detail})` : ""}`,
         ),
       onEstablishedError: ({ code }) =>
         logger.debug(`STARTTLS connection error after handshake: ${code}`),
@@ -769,7 +777,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
           ),
         );
       }
-      if (network.apiKey) {
+      if (isPresentString(network.apiKey)) {
         console.log(
           chalk.dim(
             t(
@@ -941,19 +949,18 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
       // If initial prompt provided, queue it for processing
       const initialPrompt = prependPrompt(
-        agentFileState?.agentFile?.prompt,
+        agentFileState.agentFile?.prompt,
         actualPrompt,
       );
 
-      if (initialPrompt) {
-        const existingHistory =
-          (() => {
-            try {
-              return services.chatHistory.getHistory();
-            } catch {
-              return state.session.history;
-            }
-          })() ?? [];
+      if (isPresentString(initialPrompt)) {
+        const existingHistory = (() => {
+          try {
+            return services.chatHistory.getHistory();
+          } catch {
+            return state.session.history;
+          }
+        })();
 
         if (shouldQueueInitialPrompt(existingHistory, initialPrompt)) {
           logger.info(chalk.dim("\nProcessing initial prompt..."));
@@ -985,11 +992,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
           state.isProcessing = false;
           state.currentAbortController = null;
           state.lastActivity = Date.now();
-          if (
-            state.serverRunning &&
-            !state.isProcessing &&
-            messageQueue.getQueueLength() > 0
-          ) {
+          if (state.serverRunning && messageQueue.getQueueLength() > 0) {
             void processMessages(state, llmApi);
           }
         },
@@ -1084,7 +1087,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       // Add user message via ChatHistoryService (single source of truth)
       try {
         services.chatHistory.addUserMessage(userMessage);
-        if (promptHook.additionalContext) {
+        if (isPresentString(promptHook.additionalContext)) {
           services.chatHistory.addUserMessage(promptHook.additionalContext);
         }
       } catch {
@@ -1113,7 +1116,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
         // Update metadata after successful agent turn
         try {
-          const history = services.chatHistory?.getHistory();
+          const history = services.chatHistory.getHistory();
           await updateAgentMetadata({
             history,
             isComplete: checkAgentComplete(history),
@@ -1194,7 +1197,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         void (async () => {
           // Update metadata one final time before exiting (with completion flag)
           try {
-            const history = services.chatHistory?.getHistory();
+            const history = services.chatHistory.getHistory();
             await updateAgentMetadata({ history, isComplete: true });
           } catch (err) {
             logger.debug(
@@ -1238,7 +1241,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       void (async () => {
         // Update metadata one final time before exiting (with completion flag)
         try {
-          const history = services.chatHistory?.getHistory();
+          const history = services.chatHistory.getHistory();
           await updateAgentMetadata({ history, isComplete: true });
         } catch (err) {
           logger.debug("Failed to update metadata (non-critical)", err as any);

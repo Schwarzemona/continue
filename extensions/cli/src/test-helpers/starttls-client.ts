@@ -262,7 +262,11 @@ export function rawPlaintextRequest(options: {
     socket.on("error", (error) => {
       reject(error);
     });
-    if (options.timeoutMs) {
+    if (
+      options.timeoutMs !== undefined &&
+      options.timeoutMs !== 0 &&
+      !Number.isNaN(options.timeoutMs)
+    ) {
       setTimeout(() => {
         socket.destroy();
         resolve(data);

@@ -14,7 +14,7 @@ export function isHeadlessMode(): boolean {
 }
 
 export function isServe(): boolean {
-  return process.argv?.includes("serve") ?? false;
+  return process.argv.includes("serve");
 }
 
 /**

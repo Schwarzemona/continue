@@ -59,7 +59,7 @@ describe("processStreamingResponse with a compaction cutoff", () => {
 
   function sentMessages(api: BaseLlmApi): any[] {
     const call = vi.mocked(api.chatCompletionStream).mock.calls[0];
-    return (call?.[0] as any)?.messages ?? [];
+    return (call[0] as any)?.messages ?? [];
   }
 
   it("should send only the items after the cutoff plus the restored summary", async () => {
@@ -97,7 +97,9 @@ describe("processStreamingResponse with a compaction cutoff", () => {
     const llmApi = createLlmApi();
 
     await processStreamingResponse({
-      chatHistory: history.filter((item) => !item.conversationSummary),
+      chatHistory: history.filter(
+        (item) => (item.conversationSummary ?? "") === "",
+      ),
       model: mockModel,
       llmApi,
       abortController: new AbortController(),

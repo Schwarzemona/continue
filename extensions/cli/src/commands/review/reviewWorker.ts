@@ -199,7 +199,10 @@ export async function runReviewWorker(): Promise<void> {
           patch: "",
           agentOutput: "",
           duration: (Date.now() - startTime) / 1000,
-          error: e.message || String(e),
+          error:
+            typeof e.message === "string" && e.message !== ""
+              ? e.message
+              : String(e),
         };
 
         process.send?.({ type: "result", result });

@@ -42,9 +42,10 @@ export class ApiRequestError extends Error implements ApiError {
   response?: string;
 
   constructor(status: number, statusText: string, response?: string) {
-    const message = response
-      ? `API request failed: ${status} ${statusText} - ${response}`
-      : `API request failed: ${status} ${statusText}`;
+    const message =
+      response !== undefined && response !== ""
+        ? `API request failed: ${status} ${statusText} - ${response}`
+        : `API request failed: ${status} ${statusText}`;
     super(message);
     this.name = "ApiRequestError";
     this.status = status;
@@ -71,7 +72,7 @@ export async function makeAuthenticatedRequest<T = any>(
     },
   };
 
-  if (body) {
+  if (body !== undefined && body !== "") {
     requestOptions.body =
       typeof body === "string" ? body : JSON.stringify(body);
   }
@@ -94,7 +95,7 @@ export async function makeAuthenticatedRequest<T = any>(
 
     let data: T;
     const contentType = response.headers.get("content-type");
-    if (contentType?.includes("application/json")) {
+    if (contentType?.includes("application/json") === true) {
       data = await response.json();
     } else {
       data = (await response.text()) as T;

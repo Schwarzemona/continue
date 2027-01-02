@@ -31,9 +31,7 @@ export const subagentTool = async (): Promise<Tool> => {
       isRemote: false,
       modelName: undefined,
       ide: getCliIde(),
-      subagentModelNames: modelServiceState
-        ? getSubagentNames(modelServiceState)
-        : [],
+      subagentModelNames: getSubagentNames(modelServiceState),
     }).function.description,
 
     parameters: {
@@ -42,11 +40,9 @@ export const subagentTool = async (): Promise<Tool> => {
         ...SUBAGENT_TOOL_META.parameters.properties,
         subagent_name: {
           type: "string",
-          description: `このタスクに使用する専門化されたエージェントの種類。利用可能なエージェント: ${
-            modelServiceState
-              ? getSubagentNames(modelServiceState).join(", ")
-              : ""
-          }`,
+          description: `このタスクに使用する専門化されたエージェントの種類。利用可能なエージェント: ${getSubagentNames(
+            modelServiceState,
+          ).join(", ")}`,
         },
       },
     },
@@ -121,19 +117,20 @@ export const subagentTool = async (): Promise<Tool> => {
         prompt,
         parentSessionId,
         abortController: new AbortController(),
-        onOutputUpdate: context?.toolCallId
-          ? (output: string) => {
-              try {
-                chatHistoryService.addToolResult(
-                  context.toolCallId,
-                  output,
-                  "calling",
-                );
-              } catch {
-                // Ignore errors during streaming updates
+        onOutputUpdate:
+          context?.toolCallId !== undefined && context.toolCallId !== ""
+            ? (output: string) => {
+                try {
+                  chatHistoryService.addToolResult(
+                    context.toolCallId,
+                    output,
+                    "calling",
+                  );
+                } catch {
+                  // Ignore errors during streaming updates
+                }
               }
-            }
-          : undefined,
+            : undefined,
       });
 
       logger.debug(t("subagent result", "サブエージェント結果"), { result });

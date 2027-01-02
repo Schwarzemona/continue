@@ -23,22 +23,25 @@ export function constructSseTransport(
 
   const headers = {
     ...serverConfig.requestOptions?.headers,
-    ...(apiKey && {
-      Authorization: `Bearer ${apiKey}`,
-    }),
+    ...(apiKey !== undefined && apiKey !== ""
+      ? { Authorization: `Bearer ${apiKey}` }
+      : {}),
   };
 
   return new SSEClientTransport(new URL(serverConfig.url), {
     eventSourceInit: {
-      fetch: (input, init) =>
-        fetch(input, {
+      fetch: (input, init) => {
+        // SDK が init なしで呼ぶ可能性に備え、型を付け直して防御を残す
+        const requestInit: { headers?: HeadersInit } = init;
+        return fetch(input, {
           ...init,
           headers: {
-            ...init?.headers,
+            ...requestInit.headers,
             ...headers,
           },
           ...(sseAgent && { agent: sseAgent }),
-        }),
+        });
+      },
     },
     requestInit: {
       headers,
@@ -58,9 +61,9 @@ export function constructHttpTransport(
 
   const headers = {
     ...serverConfig.requestOptions?.headers,
-    ...(apiKey && {
-      Authorization: `Bearer ${apiKey}`,
-    }),
+    ...(apiKey !== undefined && apiKey !== ""
+      ? { Authorization: `Bearer ${apiKey}` }
+      : {}),
   };
 
   return new StreamableHTTPClientTransport(new URL(serverConfig.url), {
@@ -76,11 +79,9 @@ export function constructStdioTransport(
   connection: MCPConnectionInfo,
 ): StdioClientTransport {
   const env: Record<string, string> = serverConfig.env ?? {};
-  if (process.env) {
-    for (const [key, value] of Object.entries(process.env)) {
-      if (!(key in env) && !!value) {
-        env[key] = value;
-      }
+  for (const [key, value] of Object.entries(process.env)) {
+    if (!(key in env) && value !== undefined && value !== "") {
+      env[key] = value;
     }
   }
 

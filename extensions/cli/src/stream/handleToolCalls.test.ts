@@ -365,7 +365,8 @@ describe("handleToolCalls - duplicate tool_result prevention", () => {
     // (handleToolCalls adds this via createHistoryItem in fallback mode)
     const assistantItem = chatHistory.find(
       (item) =>
-        item.message.role === "assistant" && item.toolCallStates?.length,
+        item.message.role === "assistant" &&
+        (item.toolCallStates?.length ?? 0) > 0,
     );
 
     expect(assistantItem).toBeDefined();

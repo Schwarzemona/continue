@@ -195,13 +195,16 @@ export const ColoredDiff: React.FC<{ diffContent: string }> = ({
 
   for (let i = 0; i < truncatedLines.length; i++) {
     const line = truncatedLines[i];
-    const nextLine = truncatedLines[i + 1];
+    const nextLine = truncatedLines.at(i + 1);
 
     if (line.type === "add" || line.type === "del") {
       currentGroup.push(line);
 
       // If next line is different type or end of array, finalize the group
-      if (!nextLine || (nextLine.type !== "add" && nextLine.type !== "del")) {
+      if (
+        nextLine === undefined ||
+        (nextLine.type !== "add" && nextLine.type !== "del")
+      ) {
         groupedLines.push(...processGroup(currentGroup));
         currentGroup = [];
       }

@@ -21,7 +21,7 @@ export function validateAndResolveFilePath(args: any): {
   // 旧名 `file_path` は argAliases で `filepath` へ正規化されるが、直接呼び出し向けに吸収を残す
   const file_path = args?.filepath ?? args?.file_path;
 
-  if (!file_path) {
+  if (typeof file_path !== "string" || file_path === "") {
     throw new ContinueError(
       ContinueErrorReason.FindAndReplaceMissingFilepath,
       t("filepath is required", "filepath が必須です"),

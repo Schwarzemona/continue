@@ -51,7 +51,10 @@ export async function cleanupSmokeContext(
 
 // Override via SMOKE_MODEL env var. Falls back to claude-3-haiku which is
 // widely available and cheap.
-const SMOKE_MODEL = process.env.SMOKE_MODEL || "claude-3-haiku-20240307";
+const SMOKE_MODEL =
+  (process.env.SMOKE_MODEL ?? "") !== ""
+    ? process.env.SMOKE_MODEL
+    : "claude-3-haiku-20240307";
 
 /**
  * Writes a YAML config that points at the real Anthropic API.
@@ -81,7 +84,7 @@ models:
 
 // continue-proxy requires a 4-part model name (owner/package/provider/model).
 // Override via SMOKE_PROXY_MODEL env var.
-const SMOKE_PROXY_MODEL = process.env.SMOKE_PROXY_MODEL || "";
+const SMOKE_PROXY_MODEL = process.env.SMOKE_PROXY_MODEL ?? "";
 
 /**
  * Writes a YAML config that uses the Continue proxy (CONTINUE_API_KEY).
@@ -225,14 +228,14 @@ export async function pollUntilIdle(
       if (res.ok) {
         const state = await res.json();
 
-        if (state.isProcessing) {
+        if (state.isProcessing === true) {
           sawProcessing = true;
         }
 
         // Only return when we know the agent actually ran:
         // either we saw it processing and it stopped, or there's
         // already an assistant message in the history.
-        if (!state.isProcessing && sawProcessing) {
+        if (state.isProcessing !== true && sawProcessing) {
           return state;
         }
 
@@ -240,7 +243,7 @@ export async function pollUntilIdle(
         const hasAssistant = history.some(
           (item: any) => item.message?.role === "assistant",
         );
-        if (!state.isProcessing && hasAssistant) {
+        if (state.isProcessing !== true && hasAssistant === true) {
           return state;
         }
       }

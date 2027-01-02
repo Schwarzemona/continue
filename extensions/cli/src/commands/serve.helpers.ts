@@ -6,6 +6,11 @@ import { streamChatResponse } from "../stream/streamChatResponse.js";
 import type { StreamCallbacks } from "../stream/streamChatResponse.types.js";
 import { logger } from "../util/logger.js";
 
+// セッションJSON由来では content が null/undefined のこともあるため unknown で受ける
+function isEmptyMessageContent(content: unknown): boolean {
+  return content == null || content === "";
+}
+
 /**
  * Remove partial assistant message if the last message is an empty assistant message.
  * Used when a response is interrupted.
@@ -15,15 +20,18 @@ export function removePartialAssistantMessage(
 ): void {
   try {
     const svcHistory = services.chatHistory.getHistory();
-    const last = svcHistory[svcHistory.length - 1];
-    if (last?.message.role === "assistant" && !last.message.content) {
+    const last = svcHistory.at(-1);
+    if (
+      last?.message.role === "assistant" &&
+      isEmptyMessageContent(last.message.content)
+    ) {
       services.chatHistory.setHistory(svcHistory.slice(0, -1));
     }
   } catch {
-    const lastMessage = sessionHistory[sessionHistory.length - 1];
+    const lastMessage = sessionHistory.at(-1);
     if (
       lastMessage?.message.role === "assistant" &&
-      !lastMessage.message.content
+      isEmptyMessageContent(lastMessage.message.content)
     ) {
       sessionHistory.pop();
     }
@@ -135,15 +143,15 @@ export interface ServerState {
  * The agent is complete if the last message is from the assistant and has no tool calls.
  */
 export function checkAgentComplete(
-  history: { message: { role: string; tool_calls?: any[] } }[] | undefined,
+  history: { message?: { role: string; tool_calls?: any[] } }[] | undefined,
 ): boolean {
   if (!history || history.length === 0) {
     return false;
   }
-  const lastItem = history[history.length - 1];
-  if (lastItem?.message?.role !== "assistant") {
+  const lastMessage = history.at(-1)?.message;
+  if (lastMessage?.role !== "assistant") {
     return false;
   }
-  const toolCalls = (lastItem.message as any).tool_calls;
-  return !toolCalls || toolCalls.length === 0;
+  const toolCalls: unknown = lastMessage.tool_calls;
+  return !Array.isArray(toolCalls) || toolCalls.length === 0;
 }

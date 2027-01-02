@@ -52,7 +52,7 @@ describe("TUIChat - Tool Display Tests", () => {
 
     // UI should remain stable
     expect(frame).toBeDefined();
-    if (frame) {
+    if (frame !== undefined && frame !== "") {
       expect(frame.length).toBeGreaterThan(0);
     }
   });
@@ -73,7 +73,8 @@ describe("TUIChat - Tool Display Tests", () => {
     const hasSlashCommandIndicator = () => {
       const frame = lastFrame();
       return (
-        !!frame &&
+        frame !== undefined &&
+        frame !== "" &&
         (frame.includes("↑/↓ to navigate") ||
           frame.includes("/exit") ||
           frame.includes("◉ /") ||

@@ -76,7 +76,7 @@ export async function startTUIChat(
   }
 
   // Initialize services only if not already done (skipOnboarding means already initialized)
-  if (!skipOnboarding) {
+  if (skipOnboarding !== true) {
     await initializeServices({
       options: { config, org, rule, prompt },
       headless: false,

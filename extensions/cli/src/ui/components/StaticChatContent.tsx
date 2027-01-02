@@ -87,9 +87,17 @@ export const StaticChatContent: React.FC<StaticChatContentProps> = ({
         hideInitialSystemMessage &&
         index === 0 &&
         item.message.role === "system";
+      const contentValue: unknown = item.message.content;
+      const hasContent =
+        typeof contentValue === "string"
+          ? contentValue !== ""
+          : contentValue !== null &&
+            contentValue !== undefined &&
+            contentValue !== false &&
+            contentValue !== 0 &&
+            !Number.isNaN(contentValue);
       return (
-        !isInitialSystemPrompt &&
-        (item.message.role !== "system" || item.message.content)
+        !isInitialSystemPrompt && (item.message.role !== "system" || hasContent)
       );
     });
 

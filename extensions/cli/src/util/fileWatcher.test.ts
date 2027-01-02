@@ -164,7 +164,7 @@ describe("FileWatcher", () => {
 
     // If watchers are active and no EMFILE error occurred, the callback should be called
     if (
-      (watcher as any).isActive?.() &&
+      (watcher as any).isActive?.() === true &&
       (watcher as any).getLastErrorCode?.() === null
     ) {
       expect(callback).toHaveBeenCalled();

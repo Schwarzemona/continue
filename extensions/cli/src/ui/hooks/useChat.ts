@@ -95,7 +95,7 @@ export function useChat({
     }
 
     // Fork from an existing session if fork flag is used
-    if (fork) {
+    if (fork !== undefined && fork !== "") {
       const sessionToFork = loadSessionById(fork);
       if (sessionToFork) {
         return startNewSession(sessionToFork.history);
@@ -105,7 +105,7 @@ export function useChat({
     }
 
     // Load previous session if resume flag is used
-    if (resume) {
+    if (resume === true) {
       const savedSession = loadSession();
       if (savedSession) {
         return savedSession;
@@ -118,7 +118,7 @@ export function useChat({
 
   // Local view of history driven solely by ChatHistoryService
   const [chatHistory, setChatHistoryView] = useState<ChatHistoryItem[]>(() =>
-    services.chatHistory?.isReady()
+    services.chatHistory.isReady()
       ? services.chatHistory.getHistory()
       : currentSession.history,
   );
@@ -179,8 +179,8 @@ export function useChat({
     // If we're in remote mode, we're initialized (will be populated by polling)
     isRemoteMode ||
       Boolean(initialSession) ||
-      (resume && currentSession.history.length > 0) ||
-      (fork && currentSession.history.length > 0),
+      (resume === true && currentSession.history.length > 0) ||
+      (fork !== undefined && fork !== "" && currentSession.history.length > 0),
   );
 
   // Capture initial rules to prevent re-initialization when rules change
@@ -192,7 +192,10 @@ export function useChat({
     useState<ActiveQuizQuestion | null>(null);
   const [compactionIndex, setCompactionIndex] = useState<number | null>(() => {
     // When resuming or forking, check for compaction markers in the loaded history
-    if ((resume || fork) && currentSession.history.length > 0) {
+    if (
+      (resume === true || (fork !== undefined && fork !== "")) &&
+      currentSession.history.length > 0
+    ) {
       return findCompactionIndex(currentSession.history);
     }
     return null;
@@ -309,7 +312,13 @@ export function useChat({
 
   // Remote mode polling
   useEffect(() => {
-    if (!isRemoteMode || !remoteUrl || process.env.NODE_ENV === "test") return;
+    if (
+      !isRemoteMode ||
+      remoteUrl === undefined ||
+      remoteUrl === "" ||
+      process.env.NODE_ENV === "test"
+    )
+      return;
 
     return setupRemotePolling({
       remoteUrl,
@@ -348,7 +357,8 @@ export function useChat({
     // Only handle initial prompt after chat history is initialized
     // This prevents race conditions where the prompt runs before system message is loaded
     if (
-      (initialPrompt || (additionalPrompts && additionalPrompts.length > 0)) &&
+      ((initialPrompt !== undefined && initialPrompt !== "") ||
+        (additionalPrompts !== undefined && additionalPrompts.length > 0)) &&
       isChatHistoryInitialized
     ) {
       const processPrompts = async () => {
@@ -359,7 +369,7 @@ export function useChat({
           initialPrompt,
         );
 
-        if (finalMessage) {
+        if (finalMessage !== undefined && finalMessage !== "") {
           await handleUserMessage(finalMessage);
         }
       };
@@ -469,7 +479,7 @@ export function useChat({
     for (let i = chatHistory.length - 1; i >= 0; i--) {
       if (
         chatHistory[i].message.role === "user" ||
-        !!chatHistory[i].toolCallStates?.length
+        (chatHistory[i].toolCallStates?.length ?? 0) > 0
       ) {
         lastUserOrToolIndex = i;
         break;
@@ -506,7 +516,7 @@ export function useChat({
       return message;
     }
 
-    if (commandResult.compact) {
+    if (commandResult.compact === true) {
       await handleCompactCommand({
         chatHistory,
         model,
@@ -535,7 +545,7 @@ export function useChat({
       onClear,
     });
 
-    return newInput || null;
+    return newInput !== null && newInput !== "" ? newInput : null;
   };
 
   const convertMessageContentToString = (content: any): string => {
@@ -594,7 +604,7 @@ export function useChat({
     message = processedMessage;
 
     // In remote mode, send message to server instead of processing locally
-    if (isRemoteMode && remoteUrl) {
+    if (isRemoteMode && remoteUrl !== undefined && remoteUrl !== "") {
       const messageContentString = convertMessageContentToString(message);
 
       await handleRemoteMessage({
@@ -622,7 +632,8 @@ export function useChat({
       return;
     }
     const hookContextItem: ChatHistoryItem | undefined =
-      promptHook.additionalContext
+      promptHook.additionalContext !== undefined &&
+      promptHook.additionalContext !== ""
         ? {
             message: { role: "user", content: promptHook.additionalContext },
             contextItems: [],
@@ -696,7 +707,7 @@ export function useChat({
       // Format message with attached files and images
       logger.debug("Processing message with images", {
         hasImages: !!(imageMap && imageMap.size > 0),
-        imageCount: imageMap?.size || 0,
+        imageCount: imageMap?.size ?? 0,
       });
       const newUserMessage = await formatMessageWithFiles(
         message,
@@ -794,7 +805,7 @@ export function useChat({
 
   const handleInterrupt = () => {
     // In remote mode, send interrupt signal to server
-    if (isRemoteMode && remoteUrl) {
+    if (isRemoteMode && remoteUrl !== undefined && remoteUrl !== "") {
       // Send a message to interrupt the remote server
       fetch(`${remoteUrl}/message`, {
         method: "POST",
@@ -828,10 +839,10 @@ export function useChat({
 
       // Remove the last message if it's from assistant (partial response)
       setChatHistory((current) => {
-        const lastMessage = current[current.length - 1];
+        const lastMessage = current.at(-1);
         if (
           lastMessage?.message.role === "assistant" &&
-          !lastMessage.toolCallStates?.length
+          (lastMessage.toolCallStates?.length ?? 0) === 0
         ) {
           return current.slice(0, -1);
         }
@@ -908,7 +919,7 @@ export function useChat({
     setActivePermissionRequest(null);
 
     // Handle policy creation if requested
-    if (approved && createPolicy && currentRequest) {
+    if (approved && createPolicy === true && currentRequest !== null) {
       try {
         const { generatePolicyRule, addPolicyToYaml } =
           await import("../../permissions/policyWriter.js");
@@ -940,7 +951,11 @@ export function useChat({
       toolPermissionManager.rejectRequest(requestId);
 
       // If this is a "stop stream" rejection, abort the current request
-      if (stopStream && abortController && isWaitingForResponse) {
+      if (
+        stopStream === true &&
+        abortController !== null &&
+        isWaitingForResponse
+      ) {
         abortController.abort();
         setChatHistory((prev) => [
           ...prev,

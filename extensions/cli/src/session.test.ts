@@ -67,7 +67,7 @@ describe("SessionManager", () => {
 
     // Reset the singleton between tests
     const SessionManager = (globalThis as any).SessionManager;
-    if (SessionManager) {
+    if (SessionManager !== undefined && SessionManager !== null) {
       SessionManager.instance = null;
     }
 

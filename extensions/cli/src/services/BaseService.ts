@@ -30,7 +30,7 @@ export abstract class BaseService<TState> extends EventEmitter {
   async initialize(...args: any[]): Promise<TState> {
     logger.debug(`Initializing ${this.serviceName}`, {
       wasInitialized: this.isInitialized,
-      hadPreviousState: !!this.currentState,
+      hadPreviousState: this.currentState != null,
     });
     this.emit("initializing");
 
@@ -39,7 +39,7 @@ export abstract class BaseService<TState> extends EventEmitter {
       this.currentState = state;
       this.isInitialized = true;
       logger.debug(`${this.serviceName} initialized successfully`, {
-        stateKeys: state ? Object.keys(state) : [],
+        stateKeys: state != null ? Object.keys(state) : [],
         isNowInitialized: this.isInitialized,
       });
       this.emit("initialized", state);
@@ -112,5 +112,5 @@ export interface ServiceWithDependencies {
 export function hasDependencies(
   service: any,
 ): service is ServiceWithDependencies {
-  return !!service && typeof service.getDependencies === "function";
+  return service != null && typeof service.getDependencies === "function";
 }

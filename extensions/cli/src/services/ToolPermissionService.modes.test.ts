@@ -69,10 +69,10 @@ describe("ToolPermissionService - Mode Functionality", () => {
       const planState = service.initializeSync({ mode: "plan" });
 
       // Normal mode may have default policies but no mode-specific wildcard at the start
-      const normalFirstPolicy = normalState.permissions.policies[0];
+      const normalFirstPolicy = normalState.permissions.policies.at(0);
       expect(
         normalFirstPolicy?.tool !== "*" ||
-          normalFirstPolicy?.permission !== "exclude",
+          normalFirstPolicy.permission !== "exclude",
       ).toBe(true);
 
       // Plan mode should have write exclusions and read allowances

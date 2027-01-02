@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { render } from "ink-testing-library";
 import React from "react";
 
@@ -24,7 +25,7 @@ describe("TUIChat - Basic UI Tests", () => {
     const frame = lastFrame();
 
     expect(frame).toBeDefined();
-    if (frame) {
+    if (frame !== undefined && frame !== "") {
       expect(frame.length).toBeGreaterThan(0);
     }
   });
@@ -42,7 +43,7 @@ describe("TUIChat - Basic UI Tests", () => {
     const frame = lastFrame();
 
     expect(frame).toBeDefined();
-    if (frame) {
+    if (frame !== undefined && frame !== "") {
       // Should show the chat UI even while loading
       expect(frame).toContain("Ask anything");
     }
@@ -55,7 +56,7 @@ describe("TUIChat - Basic UI Tests", () => {
     const frame = lastFrame();
 
     expect(frame).toBeDefined();
-    if (frame) {
+    if (frame !== undefined && frame !== "") {
       expect(frame.length).toBeGreaterThan(0);
     }
   });

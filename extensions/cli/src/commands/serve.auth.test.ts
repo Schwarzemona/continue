@@ -75,7 +75,7 @@ function createGuardedApp(options: {
   // Mirrors the production handler: the message goes into the shared queue.
   app.post("/message", async (req, res) => {
     const { message } = (req.body ?? {}) as { message?: string };
-    if (!message) {
+    if (message === undefined || message === "") {
       res.status(400).json({ error: "Message field is required" });
       return;
     }
@@ -850,9 +850,10 @@ function postClosingConnection(
         JSON.stringify({ message: "x".repeat(opts.totalBytes) }),
         "utf8",
       );
-      const authLine = opts.apiKey
-        ? `authorization: Bearer ${opts.apiKey}\r\n`
-        : "";
+      const authLine =
+        opts.apiKey !== null && opts.apiKey !== ""
+          ? `authorization: Bearer ${opts.apiKey}\r\n`
+          : "";
       socket.write(
         `POST /message HTTP/1.1\r\nhost: x\r\nconnection: close\r\n` +
           `content-type: application/json\r\n${authLine}` +

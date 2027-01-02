@@ -33,7 +33,7 @@ export const QuizPrompt: React.FC<QuizPromptProps> = ({
   const [customInput, setCustomInput] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const hasOptions = options && options.length > 0;
+  const hasOptions = options !== undefined && options.length > 0;
 
   useInput((input, key) => {
     if (submitted) return;
@@ -41,7 +41,9 @@ export const QuizPrompt: React.FC<QuizPromptProps> = ({
     if (isCustomMode) {
       // submit the typed answer
       if (key.return) {
-        const answer = customInput.trim() || defaultAnswer || "";
+        const trimmedInput = customInput.trim();
+        const answer =
+          trimmedInput !== "" ? trimmedInput : (defaultAnswer ?? "");
         if (answer) {
           setSubmitted(true);
           onAnswer(requestId, answer, true);
@@ -70,9 +72,10 @@ export const QuizPrompt: React.FC<QuizPromptProps> = ({
 
     if (key.return) {
       // submit the selected option
-      if (hasOptions && options[selectedIndex]) {
+      const selectedOption = options?.at(selectedIndex);
+      if (hasOptions && selectedOption !== undefined && selectedOption !== "") {
         setSubmitted(true);
-        onAnswer(requestId, options[selectedIndex], false);
+        onAnswer(requestId, selectedOption, false);
       }
       return;
     }
@@ -146,7 +149,7 @@ export const QuizPrompt: React.FC<QuizPromptProps> = ({
             <Text>{customInput}</Text>
             <Text color="gray">▊</Text>
           </Box>
-          {defaultAnswer && !customInput && (
+          {(defaultAnswer ?? "") !== "" && customInput === "" && (
             <Box marginTop={1}>
               <Text color="gray" dimColor>
                 {t(

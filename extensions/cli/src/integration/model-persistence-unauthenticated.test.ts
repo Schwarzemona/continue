@@ -75,7 +75,7 @@ describe("Model Persistence (Hub auth removed)", () => {
     if (fs.existsSync(testDir)) {
       fs.rmSync(testDir, { recursive: true });
     }
-    if (originalContinueHome) {
+    if ((originalContinueHome ?? "") !== "") {
       process.env.CONTINUE_GLOBAL_DIR = originalContinueHome;
     } else {
       delete process.env.CONTINUE_GLOBAL_DIR;

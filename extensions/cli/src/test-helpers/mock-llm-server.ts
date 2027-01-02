@@ -74,8 +74,8 @@ export async function createMockLLMServer(
     req.on("end", () => {
       // Track the request
       const requestData = {
-        method: req.method || "",
-        url: req.url || "",
+        method: req.method ?? "",
+        url: req.url ?? "",
         body: body
           ? (() => {
               try {
@@ -93,9 +93,12 @@ export async function createMockLLMServer(
       if (req.method === "POST" && req.url === "/chat/completions") {
         const requestBody = requestData.body;
         // Find the last user message (there may be system messages before it)
-        const userMessages =
-          requestBody?.messages?.filter((m: any) => m.role === "user") || [];
-        const prompt = userMessages[userMessages.length - 1]?.content || "";
+        const userMessages: any[] = Array.isArray(requestBody?.messages)
+          ? requestBody.messages.filter((m: any) => m.role === "user")
+          : [];
+        const lastContent: unknown =
+          userMessages[userMessages.length - 1]?.content;
+        const prompt = typeof lastContent === "string" ? lastContent : "";
 
         const responseText =
           typeof response === "function" ? response(prompt) : response;
@@ -160,7 +163,7 @@ export async function createMockLLMServer(
   return new Promise((resolve, reject) => {
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
-      if (!address || typeof address === "string") {
+      if (address === null || typeof address === "string") {
         reject(new Error("Failed to get server address"));
         return;
       }
@@ -241,10 +244,10 @@ export async function setupMockLLMTest(
  * @param mockServer The mock server to clean up
  */
 export async function cleanupMockLLMServer(
-  mockServer: MockLLMServer,
+  mockServer: MockLLMServer | undefined,
 ): Promise<void> {
   return new Promise((resolve) => {
-    if (!mockServer?.server) {
+    if (mockServer?.server === undefined) {
       resolve();
       return;
     }
@@ -269,7 +272,7 @@ export async function cleanupMockLLMServer(
     // Try to close the server gracefully first
     if (mockServer.server.listening) {
       mockServer.server.close((err: any) => {
-        if (err && err.code !== "ERR_SERVER_NOT_RUNNING") {
+        if (Boolean(err) && err.code !== "ERR_SERVER_NOT_RUNNING") {
           console.error("Error closing mock server:", err);
         }
         resolveOnce();
@@ -278,7 +281,7 @@ export async function cleanupMockLLMServer(
       // Force close after a short timeout
       setTimeout(() => {
         if (mockServer.server.listening) {
-          mockServer.server.closeAllConnections?.();
+          mockServer.server.closeAllConnections();
           // Use unref to prevent keeping the process alive
           mockServer.server.unref();
         }

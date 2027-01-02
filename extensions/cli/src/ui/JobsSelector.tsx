@@ -65,9 +65,10 @@ export function JobsSelector({ onCancel }: JobsSelectorProps) {
     };
   }, []);
 
-  const selectedJob = selectedJobId
-    ? (getCliTerminalJob(selectedJobId) ?? null)
-    : null;
+  const selectedJob =
+    selectedJobId !== null && selectedJobId !== ""
+      ? (getCliTerminalJob(selectedJobId) ?? null)
+      : null;
 
   useInput((input, key) => {
     // Handle key input when viewing job details
@@ -108,7 +109,7 @@ export function JobsSelector({ onCancel }: JobsSelectorProps) {
     }
 
     // Select a job to view its details
-    if (key.return && jobs[selectedIndex]) {
+    if (key.return && jobs.at(selectedIndex) !== undefined) {
       setSelectedJobId(jobs[selectedIndex].id);
       setViewMode("detail");
       return;
@@ -174,7 +175,7 @@ export function JobsSelector({ onCancel }: JobsSelectorProps) {
           </Box>
         )}
 
-        {selectedJob.completionStatus && (
+        {(selectedJob.completionStatus ?? "") !== "" && (
           <Box flexDirection="row" gap={1}>
             <Text color="gray">{t("Completion:", "完了状態:")}</Text>
             <Text>{selectedJob.completionStatus}</Text>

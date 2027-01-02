@@ -73,11 +73,19 @@ export function getLlmApi(
     throw new Error("No models found in the configured assistant");
   }
 
-  const model = assistant.models?.find(
-    (candidateModel) =>
-      candidateModel?.roles?.includes("chat") ||
-      (candidateModel && candidateModel.roles === undefined),
-  );
+  const model = assistant.models.find((candidateModel) => {
+    // 設定由来のため要素がオブジェクトでない場合も防御する
+    const candidate: unknown = candidateModel;
+    if (typeof candidate !== "object" || candidate === null) {
+      return false;
+    }
+    const roles: unknown = "roles" in candidate ? candidate.roles : undefined;
+    return (
+      ((typeof roles === "string" || Array.isArray(roles)) &&
+        roles.includes("chat")) ||
+      roles === undefined
+    );
+  });
 
   if (!model) {
     throw new Error(

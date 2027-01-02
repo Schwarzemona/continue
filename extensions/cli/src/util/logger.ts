@@ -16,6 +16,11 @@ const { combine, timestamp, printf, errors } = winston.format;
 // Generate a unique session ID for this process
 const SESSION_ID = crypto.randomBytes(4).toString("hex");
 
+/** 外部入力の値について、従来の truthiness 判定をそのまま保つ */
+function hasTruthyValue(value: unknown): boolean {
+  return Boolean(value);
+}
+
 function formatMessage(message: unknown): string {
   if (typeof message === "string") {
     return message;
@@ -64,7 +69,7 @@ function createReplacer() {
         message: value.message,
         stack: value.stack,
       };
-      if (value.cause) {
+      if (hasTruthyValue(value.cause)) {
         errorObj.cause = value.cause;
       }
       return errorObj;
@@ -100,7 +105,7 @@ const logFormat = printf(
     }
 
     // Add stack trace for errors
-    if (stack) {
+    if (hasTruthyValue(stack)) {
       msg += `\n${formatMessage(stack)}`;
     }
 
@@ -146,10 +151,18 @@ export function configureHeadlessMode(headless: boolean) {
   // In TTY-less environments with headless mode, ensure output is line-buffered
   if (headless && isTTYlessEnvironment) {
     // Set encoding for consistent output
-    if (process.stdout.setDefaultEncoding) {
+    const stdoutSetEncoding: unknown = Reflect.get(
+      process.stdout,
+      "setDefaultEncoding",
+    );
+    if (typeof stdoutSetEncoding === "function") {
       process.stdout.setDefaultEncoding("utf8");
     }
-    if (process.stderr.setDefaultEncoding) {
+    const stderrSetEncoding: unknown = Reflect.get(
+      process.stderr,
+      "setDefaultEncoding",
+    );
+    if (typeof stderrSetEncoding === "function") {
       process.stderr.setDefaultEncoding("utf8");
     }
   }
@@ -169,7 +182,7 @@ export const logger = {
         error: error.message,
         stack: error.stack,
       });
-    } else if (error) {
+    } else if (hasTruthyValue(error)) {
       winstonLogger.error(message, { ...meta, error });
     } else {
       winstonLogger.error(message, meta);
@@ -179,7 +192,7 @@ export const logger = {
     if (isHeadlessMode) {
       if (error instanceof Error) {
         console.error(chalk.red(`${message}: ${error.message}`));
-      } else if (error) {
+      } else if (hasTruthyValue(error)) {
         console.error(chalk.red(`${message}: ${error}`));
       } else {
         console.error(chalk.red(message));

@@ -22,7 +22,9 @@ function formatPartialOutput(
 ): string {
   return contextItems
     .map((item) =>
-      item.status ? `${item.status}\n${item.content}` : item.content,
+      (item.status ?? "") !== ""
+        ? `${item.status}\n${item.content}`
+        : item.content,
     )
     .join("\n\n");
 }

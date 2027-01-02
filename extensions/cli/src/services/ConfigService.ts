@@ -110,7 +110,10 @@ export class ConfigService
     packageIdentifiers: PackageIdentifier[],
   ): void {
     const allModels = [...models];
-    if (agentFileState?.agentFile?.model) {
+    if (
+      agentFileState?.agentFile?.model != null &&
+      agentFileState.agentFile.model !== ""
+    ) {
       allModels.push(agentFileState.agentFile.model);
     }
 
@@ -192,7 +195,10 @@ export class ConfigService
     agentFileState: AgentFileServiceState | undefined,
     additional: AssistantUnrolled,
   ): void {
-    if (agentFileState?.agentFile?.prompt) {
+    if (
+      agentFileState?.agentFile?.prompt != null &&
+      agentFileState.agentFile.prompt !== ""
+    ) {
       (additional.prompts ??= []).push({
         name: `Agent prompt (${agentFileState.agentFile.name})`,
         prompt: agentFileState.agentFile.prompt,
@@ -228,7 +234,7 @@ export class ConfigService
       "チャットモデルが設定されていません。このビルドでは Hub のブロックを slug で解決できないため、CLI が読む設定ファイル (~/.continue/config.yaml または --config <パス>) にモデルを追加してください。~/.continue/models などのブロックディレクトリは CLI から読み込まれません。",
     );
 
-    if (isHeadless) {
+    if (isHeadless === true) {
       throw new Error(message);
     }
     logger.warn(message);
@@ -326,7 +332,10 @@ export class ConfigService
   async reload(
     init: Omit<ConfigServiceInit, "configPath">,
   ): Promise<ConfigServiceState> {
-    if (!this.currentState.configPath) {
+    if (
+      this.currentState.configPath === undefined ||
+      this.currentState.configPath === ""
+    ) {
       throw new Error(
         t(
           "No configuration path available for reload",

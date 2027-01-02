@@ -55,8 +55,8 @@ import { getDefaultCompletionOptions } from "./streamChatResponse.types.js";
 function resolveReasoningEffort(model: ModelConfig): CliReasoningEffort {
   try {
     const modelSvc = (services as { model?: ModelService }).model;
-    if (modelSvc?.isReady?.()) {
-      return modelSvc.getState().reasoningEffort ?? "medium";
+    if (modelSvc?.isReady() === true) {
+      return modelSvc.getState().reasoningEffort;
     }
   } catch {
     /* サービス未準備ならフォールバックへ */
@@ -113,7 +113,7 @@ function refreshChatHistoryFromService(
 ): ChatHistoryItem[] {
   const chatHistorySvc = services.chatHistory;
   if (
-    typeof chatHistorySvc?.isReady === "function" &&
+    typeof chatHistorySvc.isReady === "function" &&
     chatHistorySvc.isReady()
   ) {
     try {
@@ -158,12 +158,13 @@ function processChunk(options: ProcessChunkOptions): {
     isHeadless,
   } = options;
   // Safety check: ensure chunk has the expected structure
-  if (!chunk.choices?.[0]) {
+  const firstChoice: unknown = chunk.choices?.[0];
+  if (firstChoice === undefined || firstChoice === null) {
     return { aiResponse, aiReasoning, aiSignature, shouldContinue: true };
   }
 
   const choice = chunk.choices[0];
-  if (!choice.delta) {
+  if (choice.delta === undefined || choice.delta === null) {
     return { aiResponse, aiReasoning, aiSignature, shouldContinue: true };
   }
 
@@ -172,7 +173,7 @@ function processChunk(options: ProcessChunkOptions): {
   let updatedSignature = aiSignature;
 
   // Handle content streaming
-  if (choice.delta.content) {
+  if (typeof choice.delta.content === "string" && choice.delta.content !== "") {
     updatedResponse = processChunkContent(
       choice.delta.content,
       aiResponse,
@@ -184,20 +185,26 @@ function processChunk(options: ProcessChunkOptions): {
   // Handle reasoning content streaming (llama.cpp/Geminiのreasoning_contentチャネル、
   // またはResponses APIブリッジのdelta.reasoning.contentチャネル)
   // 推論文は可視contentと分離して蓄積し、履歴ではthinkingアイテムとして保存する
+  const reasoningContent: unknown = choice.delta.reasoning_content;
   const reasoningDelta =
-    choice.delta.reasoning_content || extractReasoningDeltaText(choice.delta);
-  if (reasoningDelta) {
+    typeof reasoningContent === "string" && reasoningContent !== ""
+      ? reasoningContent
+      : extractReasoningDeltaText(choice.delta);
+  if (reasoningDelta !== "") {
     updatedReasoning = aiReasoning + reasoningDelta;
     callbacks?.onReasoning?.(reasoningDelta);
   }
 
   // Anthropic等のsignatureチャネル。thinkingブロックの往復(signature検証)に必要
-  if (choice.delta.reasoning_signature) {
+  if (
+    typeof choice.delta.reasoning_signature === "string" &&
+    choice.delta.reasoning_signature !== ""
+  ) {
     updatedSignature = choice.delta.reasoning_signature;
   }
 
   // Handle tool calls
-  if (choice.delta.tool_calls) {
+  if (Array.isArray(choice.delta.tool_calls)) {
     for (const toolCallDelta of choice.delta.tool_calls) {
       processToolCallDelta(toolCallDelta, toolCallsMap, indexToIdMap);
     }
@@ -302,7 +309,7 @@ export async function processStreamingResponse(
     logger.debug("Creating chat completion stream", {
       model,
       messageCount: chatHistory.length,
-      toolCount: tools?.length || 0,
+      toolCount: tools?.length ?? 0,
     });
     const reasoningEffort = resolveReasoningEffort(model);
     return chatCompletionStreamWithBackoff(
@@ -342,14 +349,22 @@ export async function processStreamingResponse(
       logger.debug("Received chunk", { chunkCount, chunk });
 
       // Track token usage if available
-      if (chunk.usage) {
-        inputTokens = chunk.usage.prompt_tokens || 0;
-        outputTokens = chunk.usage.completion_tokens || 0;
+      if (typeof chunk.usage === "object" && chunk.usage !== null) {
+        inputTokens =
+          typeof chunk.usage.prompt_tokens === "number" &&
+          !Number.isNaN(chunk.usage.prompt_tokens)
+            ? chunk.usage.prompt_tokens
+            : 0;
+        outputTokens =
+          typeof chunk.usage.completion_tokens === "number" &&
+          !Number.isNaN(chunk.usage.completion_tokens)
+            ? chunk.usage.completion_tokens
+            : 0;
         fullUsage = chunk.usage; // Capture full usage including cache details
       }
 
       // Check if we should abort
-      if (abortController?.signal.aborted) {
+      if (abortController.signal.aborted) {
         logger.debug("Stream aborted");
         break;
       }
@@ -383,7 +398,7 @@ export async function processStreamingResponse(
     const totalDuration = responseEndTime - requestStartTime;
 
     // Enhance fullUsage with model and cost for saving to session
-    if (fullUsage) {
+    if (typeof fullUsage === "object" && fullUsage !== null) {
       fullUsage.model = model.model;
       fullUsage.cost_cents = Math.round(cost * 100); // Convert dollars to cents
     }
@@ -400,7 +415,7 @@ export async function processStreamingResponse(
       duration: totalDuration,
     });
   } catch (error: any) {
-    if (error.name === "AbortError" || abortController?.signal.aborted) {
+    if (error.name === "AbortError" || abortController.signal.aborted) {
       logger.debug("Stream aborted by user");
       return {
         content: aiResponse,
@@ -436,7 +451,7 @@ export async function processStreamingResponse(
       logger.error("Incomplete tool call", {
         id: tc.id,
         name: tc.name,
-        hasArguments: !!tc.arguments,
+        hasArguments: Boolean(tc.arguments),
         argumentsStr: tc.argumentsStr,
       });
       return false;
@@ -477,7 +492,7 @@ export async function streamChatResponse(
     callbacks,
     isCompacting,
   );
-  if (!isCompacting && !options?.suppressStopHook) {
+  if (!isCompacting && options?.suppressStopHook !== true) {
     await fireStop(getCliHookContext(), result);
   }
   return result;
@@ -502,7 +517,7 @@ async function streamChatResponseInner(
   let fullResponse = "";
   let finalResponse = "";
 
-  while (true) {
+  for (;;) {
     // If ChatHistoryService is available, refresh local chatHistory view
     chatHistory = refreshChatHistoryFromService(chatHistory, isCompacting);
     logger.debug("Starting conversation iteration");
@@ -551,7 +566,7 @@ async function streamChatResponseInner(
         systemMessage,
       });
 
-    if (abortController?.signal.aborted) {
+    if (abortController.signal.aborted) {
       return finalResponse || content || fullResponse;
     }
 

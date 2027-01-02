@@ -44,7 +44,7 @@ async function runReviewInWorker(
       env: {
         ...process.env,
         // Ensure the worker can find its config
-        NODE_OPTIONS: process.env.NODE_OPTIONS || "",
+        NODE_OPTIONS: process.env.NODE_OPTIONS ?? "",
       },
     });
 
@@ -138,7 +138,7 @@ async function runReviewInWorker(
  */
 function applyPatches(results: ReviewResult[]): void {
   const patchResults = results.filter(
-    (r) => r.status === "fail" && r.patch.trim(),
+    (r) => r.status === "fail" && r.patch.trim() !== "",
   );
 
   if (patchResults.length === 0) {
@@ -198,7 +198,7 @@ async function mountProgressUI(
   options: ReviewOptions,
 ): Promise<{ rerender: () => void; unmount: () => void }> {
   const useLiveUI =
-    process.stdout.isTTY && !options.patch && options.format !== "json";
+    process.stdout.isTTY && options.patch !== true && options.format !== "json";
 
   if (!useLiveUI) {
     return {
@@ -236,7 +236,7 @@ function outputResultsAndExit(
     checksFromHub,
   });
 
-  if (options.patch) {
+  if (options.patch === true) {
     const allPatches = results
       .filter((r) => r.patch.trim())
       .map((r) => r.patch)
@@ -249,7 +249,7 @@ function outputResultsAndExit(
 
   console.log(`\n${report}`);
 
-  if (options.fix) {
+  if (options.fix === true) {
     console.log(chalk.dim("\nApplying fixes..."));
     applyPatches(results);
   }
@@ -266,7 +266,7 @@ function outputResultsAndExit(
 export async function review(options: ReviewOptions = {}): Promise<void> {
   configureConsoleForHeadless(false);
 
-  if (options.verbose) {
+  if (options.verbose === true) {
     logger.setLevel("debug");
   }
 
@@ -352,11 +352,12 @@ export async function review(options: ReviewOptions = {}): Promise<void> {
         options,
       );
 
-      const status = workerResult.error
-        ? ("error" as const)
-        : workerResult.patch.trim()
-          ? ("fail" as const)
-          : ("pass" as const);
+      const status =
+        workerResult.error !== undefined && workerResult.error !== ""
+          ? ("error" as const)
+          : workerResult.patch.trim()
+            ? ("fail" as const)
+            : ("pass" as const);
 
       const duration = (Date.now() - startTime) / 1000;
 
@@ -389,16 +390,19 @@ export async function review(options: ReviewOptions = {}): Promise<void> {
         patch: "",
         output: "",
         duration,
-        error: e.message || String(e),
+        error:
+          typeof e.message === "string" && e.message !== ""
+            ? e.message
+            : String(e),
       };
     } finally {
-      if (worktreePath) {
+      if (worktreePath != null && worktreePath !== "") {
         await cleanupWorktree(worktreePath);
       }
     }
   };
 
-  if (options.failFast) {
+  if (options.failFast === true) {
     for (let i = 0; i < reviews.length; i++) {
       const result = await runSingleReview(reviews[i], i);
       results.push(result);

@@ -40,7 +40,7 @@ export function isFirstAssistantResponse(
   isFirstMessage: boolean,
   resume: boolean | undefined,
 ): boolean {
-  return isFirstMessage && !resume;
+  return isFirstMessage && resume !== true;
 }
 
 /** テスト用: 生成状態をリセットする */
@@ -93,8 +93,8 @@ export function buildSessionTitleMaterial(
 export interface GenerateAndApplySessionTitleOptions {
   history: ChatHistoryItem[];
   assistantResponse: string;
-  llmApi: BaseLlmApi;
-  model: ModelConfig;
+  llmApi: BaseLlmApi | undefined | null;
+  model: ModelConfig | undefined | null;
   /** テスト用に差し替え可能。既定は共有設定の参照 */
   isDisabled?: () => boolean;
   /** テスト用に差し替え可能。既定は ChatDescriber */
@@ -114,7 +114,13 @@ export async function generateAndApplySessionTitle(
   options: GenerateAndApplySessionTitleOptions,
 ): Promise<string | undefined> {
   const { history, assistantResponse, llmApi, model } = options;
-  if (!assistantResponse.trim() || !llmApi || !model) {
+  if (
+    assistantResponse.trim() === "" ||
+    llmApi === undefined ||
+    llmApi === null ||
+    model === undefined ||
+    model === null
+  ) {
     return undefined;
   }
   if ((options.isDisabled ?? isSessionTitleGenerationDisabled)()) {
@@ -148,7 +154,7 @@ export async function generateAndApplySessionTitle(
       ((api, mdl, text) =>
         ChatDescriber.describeWithBaseLlmApi(api, mdl, text));
     const generatedTitle = await describe(llmApi, model, material);
-    if (!generatedTitle) {
+    if (generatedTitle === undefined || generatedTitle === "") {
       state.failures += 1;
       return undefined;
     }

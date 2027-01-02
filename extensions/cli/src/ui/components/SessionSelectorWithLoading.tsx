@@ -22,7 +22,6 @@ export const SessionSelectorWithLoading: React.FC<
 
     const loadSessions = async () => {
       try {
-        if (!isMounted) return;
         setIsLoading(true);
         const sessionList = await listSessions();
         if (!isMounted) return;

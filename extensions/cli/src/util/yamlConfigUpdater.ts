@@ -52,11 +52,14 @@ function getAnthropicModels(apiKey: string): ModelConfig[] {
 }
 
 function isManagedAnthropicModel(model: any): boolean {
-  if (!model || typeof model !== "object") {
+  if (model === null || typeof model !== "object") {
     return false;
   }
   // Drop legacy slug-based blocks (e.g. `uses: anthropic/claude-sonnet-4-6`)...
-  if (typeof model.uses === "string" && model.uses.startsWith("anthropic/")) {
+  if (
+    typeof model.uses === "string" &&
+    model.uses.startsWith("anthropic/") === true
+  ) {
     return true;
   }
   // ...as well as the explicit Anthropic models we manage here.
@@ -74,7 +77,16 @@ export function hasChatModel(yamlContent: string): boolean {
   try {
     const config = parseDocument(yamlContent).toJS();
     return (config?.models ?? []).some(
-      (m: any) => m?.model && (!m.roles || m.roles.includes("chat")),
+      (m: any) =>
+        typeof m?.model === "string" &&
+        m.model !== "" &&
+        (m.roles === undefined ||
+          m.roles === null ||
+          m.roles === false ||
+          m.roles === 0 ||
+          m.roles === "" ||
+          (typeof m.roles === "number" && Number.isNaN(m.roles)) ||
+          m.roles.includes("chat") === true),
     );
   } catch {
     return false;
@@ -134,7 +146,8 @@ export function updateAnthropicModelInYaml(
     const doc = parseDocument(yamlContent);
 
     // If document is empty or has no content, create a new config
-    if (!doc.contents || doc.contents === null) {
+    const contents: unknown = doc.contents;
+    if (contents === undefined || contents === null) {
       const defaultConfig: ConfigStructure = {
         name: "Main Config",
         version: "1.0.0",
@@ -153,7 +166,7 @@ export function updateAnthropicModelInYaml(
     const config = doc.toJS();
 
     // Make sure models array exists
-    if (!config.models || !Array.isArray(config.models)) {
+    if (!Array.isArray(config.models)) {
       config.models = [];
     }
 

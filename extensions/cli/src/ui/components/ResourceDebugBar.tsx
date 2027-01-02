@@ -69,7 +69,11 @@ export function ResourceDebugBar({ visible }: ResourceDebugBarProps) {
 
   const memoryPercent =
     (resourceData.memory.rss / resourceData.system.totalMemory) * 100;
-  const cpuPercent = resourceData.cpu.percent || 0;
+  const cpuPercent =
+    resourceData.cpu.percent !== undefined &&
+    !Number.isNaN(resourceData.cpu.percent)
+      ? resourceData.cpu.percent
+      : 0;
   const heapPercent =
     (resourceData.memory.heapUsed / resourceData.memory.heapTotal) * 100;
 
@@ -111,12 +115,14 @@ export function ResourceDebugBar({ visible }: ResourceDebugBarProps) {
         LAG: {formatTime(resourceData.eventLoop.lag)}
       </Text>
 
-      {resourceData.fileDescriptors && (
-        <>
-          <Text color="gray"> | </Text>
-          <Text color="gray">FD: {resourceData.fileDescriptors}</Text>
-        </>
-      )}
+      {resourceData.fileDescriptors !== undefined &&
+        resourceData.fileDescriptors !== 0 &&
+        !Number.isNaN(resourceData.fileDescriptors) && (
+          <>
+            <Text color="gray"> | </Text>
+            <Text color="gray">FD: {resourceData.fileDescriptors}</Text>
+          </>
+        )}
 
       <Text color="gray"> | </Text>
       <Text color="gray">
@@ -127,7 +133,9 @@ export function ResourceDebugBar({ visible }: ResourceDebugBarProps) {
 }
 
 export function ResourceDebugDetails({ visible }: { visible: boolean }) {
-  const [summary, setSummary] = useState<any>(null);
+  const [summary, setSummary] = useState<ReturnType<
+    typeof services.resourceMonitoring.getResourceSummary
+  > | null>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -149,7 +157,7 @@ export function ResourceDebugDetails({ visible }: { visible: boolean }) {
     };
   }, [visible]);
 
-  if (!visible || !summary) {
+  if (!visible || summary === null) {
     return null;
   }
 
@@ -168,7 +176,15 @@ export function ResourceDebugDetails({ visible }: { visible: boolean }) {
       <Box marginTop={1}>
         <Text color="gray">Current: </Text>
         <Text>{formatBytes(summary.current.memory.rss)} mem, </Text>
-        <Text>{formatPercent(summary.current.cpu.percent || 0)} cpu</Text>
+        <Text>
+          {formatPercent(
+            summary.current.cpu.percent !== undefined &&
+              !Number.isNaN(summary.current.cpu.percent)
+              ? summary.current.cpu.percent
+              : 0,
+          )}{" "}
+          cpu
+        </Text>
       </Box>
 
       <Box>

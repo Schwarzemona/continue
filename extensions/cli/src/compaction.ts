@@ -82,7 +82,13 @@ function fitCompactionRequest(
   model: ModelConfig,
 ): ChatHistoryItem[] {
   const contextLimit = getModelContextLimit(model);
-  const maxTokens = model.defaultCompletionOptions?.maxTokens || 0;
+  const rawMaxTokens = model.defaultCompletionOptions?.maxTokens;
+  const maxTokens =
+    rawMaxTokens !== undefined &&
+    rawMaxTokens !== 0 &&
+    !Number.isNaN(rawMaxTokens)
+      ? rawMaxTokens
+      : 0;
   const reservedForOutput =
     maxTokens > 0
       ? maxTokens
@@ -158,7 +164,7 @@ export async function compactChatHistory(
       : undefined;
 
   const rangeItems: ChatHistoryItem[] = [];
-  if (previousSummary?.trim()) {
+  if (previousSummary !== undefined && previousSummary.trim() !== "") {
     rangeItems.push({
       message: {
         role: "user",
@@ -171,7 +177,16 @@ export async function compactChatHistory(
   rangeItems.push(
     ...chatHistory
       .slice(previousSummaryIndex + 1, cutoffIndex + 1)
-      .filter((item) => item.message?.role !== "system"),
+      .filter((item) => {
+        // 履歴はセッションJSON由来で message が欠ける場合がある
+        const message: unknown = item.message;
+        return !(
+          typeof message === "object" &&
+          message !== null &&
+          "role" in message &&
+          message.role === "system"
+        );
+      }),
   );
 
   const requestItems = fitCompactionRequest(
@@ -201,7 +216,7 @@ export async function compactChatHistory(
       tools: undefined,
       systemMessage: COMPACTION_SYSTEM_PROMPT,
     });
-    summary = result.content ?? "";
+    summary = result.content;
   } catch (error) {
     logger.error("Compaction failed", error);
     callbacks?.onError?.(error as Error);

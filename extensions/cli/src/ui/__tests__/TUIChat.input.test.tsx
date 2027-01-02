@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { renderInMode, testBothModes } from "./TUIChat.dualModeHelper.js";
 import { waitForNextRender } from "./TUIChat.testHelper.js";
 
@@ -8,11 +9,11 @@ describe("TUIChat - User Input Tests", () => {
     stdin.write("Testing 123");
     await waitForNextRender();
 
-    const frame = lastFrame();
+    const frame: string | undefined = lastFrame();
     // The input might be in a different format, let's be more flexible
-    expect(frame ? frame.toLowerCase() : "").toMatch(
-      /testing|123|ask anything/,
-    );
+    expect(
+      frame !== undefined && frame !== "" ? frame.toLowerCase() : "",
+    ).toMatch(/testing|123|ask anything/);
 
     // Mode-specific assertions
     if (mode === "remote") {

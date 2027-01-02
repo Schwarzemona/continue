@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ResourceMonitoringService } from "./ResourceMonitoringService.js";
@@ -37,10 +38,8 @@ describe("ResourceMonitoringService", () => {
   });
 
   afterEach(async () => {
-    if (service) {
-      service.stopMonitoring(); // Ensure monitoring is stopped
-      await service.cleanup();
-    }
+    service.stopMonitoring(); // Ensure monitoring is stopped
+    await service.cleanup();
   });
 
   it("should initialize without starting monitoring by default", () => {

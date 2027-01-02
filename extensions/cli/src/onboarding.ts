@@ -89,7 +89,10 @@ export async function runOnboardingFlow(
 
   if (isTestEnv) {
     // In test/CI environment, check for ANTHROPIC_API_KEY first
-    if (process.env.ANTHROPIC_API_KEY) {
+    if (
+      process.env.ANTHROPIC_API_KEY !== undefined &&
+      process.env.ANTHROPIC_API_KEY !== ""
+    ) {
       console.log(
         chalk.blue(
           t(

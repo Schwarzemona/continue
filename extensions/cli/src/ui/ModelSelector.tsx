@@ -57,8 +57,9 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
         setLoading(false);
       } catch (err: any) {
         setError(
-          err.message ||
-            t("Failed to load models", "モデルの読み込みに失敗しました"),
+          err instanceof Error && err.message !== ""
+            ? err.message
+            : t("Failed to load models", "モデルの読み込みに失敗しました"),
         );
         setLoading(false);
       }
@@ -79,7 +80,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
         "利用可能なモデルを読み込み中...",
       )}
       currentId={
-        currentModelIndex >= 0 && models[currentModelIndex]
+        currentModelIndex >= 0 && models.at(currentModelIndex) !== undefined
           ? models[currentModelIndex].id
           : null
       }

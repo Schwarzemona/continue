@@ -55,7 +55,7 @@ function renderJsonReport(
         patch: r.patch,
         output: r.output,
         duration: r.duration,
-        ...(r.error ? { error: r.error } : {}),
+        ...(r.error !== undefined && r.error !== "" ? { error: r.error } : {}),
       })),
       summary: {
         total: results.length,
@@ -89,7 +89,13 @@ function renderTextReport(
         ? `${chalk.red(`## ✗ ${result.name}`)} ${chalk.dim(durationStr)}`
         : `## ✗ ${result.name} ${durationStr}`;
       lines.push(header);
-      lines.push(`Error: ${result.error || "Unknown error"}`);
+      lines.push(
+        `Error: ${
+          result.error !== undefined && result.error !== ""
+            ? result.error
+            : "Unknown error"
+        }`,
+      );
     } else {
       const header = isTTY
         ? `${chalk.red(`## ✗ ${result.name}`)} ${chalk.dim(durationStr)}`

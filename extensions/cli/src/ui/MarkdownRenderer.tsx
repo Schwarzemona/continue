@@ -91,7 +91,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = React.memo(
       const parts: React.ReactNode[] = [];
 
       // Handle null/undefined text
-      if (!text) {
+      if (text === null || text === undefined || text === "") {
         return parts;
       }
 

@@ -38,7 +38,7 @@ export class SystemMessageService extends BaseService<SystemMessageServiceState>
     });
 
     logger.debug("SystemMessageService initialized", {
-      hasAdditionalRules: !!args.additionalRules?.length,
+      hasAdditionalRules: (args.additionalRules?.length ?? 0) > 0,
       format: args.format,
       headless: args.headless,
     });

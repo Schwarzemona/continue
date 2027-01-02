@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { useEffect, useState } from "react";
 
 import { getGitBranch, getGitRemoteUrl, isGitRepo } from "../../util/git.js";
@@ -19,7 +20,7 @@ export function getRepoInfo(remoteUrl?: string): {
 
   if (!url && isGit) {
     const gitUrl = getGitRemoteUrl();
-    if (gitUrl) {
+    if (gitUrl !== null && gitUrl !== "") {
       url = gitUrl;
     }
   }
@@ -60,7 +61,7 @@ export function getResponsiveRepoText(
 
   // Calculate the minimum space needed for different display options
   const branchSeparator = " ⊦";
-  const branchText = repoInfo.branchName || "";
+  const branchText = repoInfo.branchName ?? "";
   const repoText = repoInfo.repoName;
 
   // Priority order for display:
@@ -69,7 +70,11 @@ export function getResponsiveRepoText(
   // 3. repo only (fallback when branch doesn't fit)
   // 4. nothing if neither fit
 
-  if (repoInfo.isGitRepo && repoInfo.branchName) {
+  if (
+    repoInfo.isGitRepo &&
+    repoInfo.branchName !== null &&
+    repoInfo.branchName !== ""
+  ) {
     const fullText = `${repoText}${branchSeparator}${branchText}`;
     const branchOnlyText = branchText;
     const repoOnlyText = repoText;

@@ -467,7 +467,13 @@ export function createPairHandler(options: PairHandlerOptions): RequestHandler {
         (result.status === "invalid" ? "invalid" : result.status),
     });
 
-    if (result.status === "paired" && result.token && result.expiresAt) {
+    if (
+      result.status === "paired" &&
+      result.token !== undefined &&
+      result.token !== "" &&
+      result.expiresAt !== undefined &&
+      result.expiresAt !== ""
+    ) {
       res
         .status(200)
         .json({ token: result.token, expiresAt: result.expiresAt });
@@ -498,7 +504,7 @@ export function pairAttemptLogLine(info: {
   reason?: string;
 }): string {
   return `Pairing attempt ${info.ok ? "succeeded" : "rejected"} from ${info.source}${
-    info.reason ? ` (${info.reason})` : ""
+    info.reason !== undefined && info.reason !== "" ? ` (${info.reason})` : ""
   }`;
 }
 

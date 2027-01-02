@@ -59,12 +59,12 @@ function spawnServe(
   });
 
   const state: ServeProcess = { proc, output: "" };
-  proc.stdout?.setEncoding("utf8");
-  proc.stderr?.setEncoding("utf8");
-  proc.stdout?.on("data", (chunk: string) => {
+  proc.stdout.setEncoding("utf8");
+  proc.stderr.setEncoding("utf8");
+  proc.stdout.on("data", (chunk: string) => {
     state.output += chunk;
   });
-  proc.stderr?.on("data", (chunk: string) => {
+  proc.stderr.on("data", (chunk: string) => {
     state.output += chunk;
   });
 
@@ -187,7 +187,7 @@ test("cn serve enforces bearer authentication on every endpoint except /health",
     const queued = (afterSnapshot.session?.history ?? []).some(
       (item) =>
         item.message?.role === "user" &&
-        item.message?.content === "SENTINEL-unauthorized-message",
+        item.message.content === "SENTINEL-unauthorized-message",
     );
     expect(queued).toBe(false);
 
@@ -196,7 +196,7 @@ test("cn serve enforces bearer authentication on every endpoint except /health",
     expect(state.output).not.toContain(TEST_API_KEY);
     const bearerTokens = Array.from(
       state.output.toLowerCase().matchAll(/bearer\s+(\S+)/g),
-    ).map((match) => match[1] ?? "");
+    ).map((match) => match[1]);
     expect(bearerTokens.every((token) => token.startsWith("<"))).toBe(true);
 
     // The on-disk log stays free of the key as well.

@@ -2,6 +2,7 @@
 import React from "react";
 
 import type { ChatHistoryItem } from "../../../../../core/index.js";
+import type { ConfigServiceState } from "../../services/types.js";
 import { ConfigSelector } from "../ConfigSelector.js";
 import type { NavigationScreen } from "../context/NavigationContext.js";
 import { DiffViewer } from "../DiffViewer.js";
@@ -20,7 +21,7 @@ import { SessionSelectorWithLoading } from "./SessionSelectorWithLoading.js";
 
 interface ScreenContentProps {
   isScreenActive: (screen: NavigationScreen) => boolean;
-  services: any;
+  services: { config?: ConfigServiceState };
   handleConfigSelect: (config: ConfigOption) => Promise<void>;
   handleModelSelect: (model: ModelOption) => Promise<void>;
   handleSessionSelect: (sessionId: string) => Promise<void>;
@@ -133,7 +134,7 @@ export const ScreenContent: React.FC<ScreenContentProps> = ({
   if (isScreenActive("diff")) {
     return (
       <DiffViewer
-        diffContent={diffContent || ""}
+        diffContent={diffContent ?? ""}
         onClose={closeCurrentScreen}
       />
     );
@@ -168,7 +169,7 @@ export const ScreenContent: React.FC<ScreenContentProps> = ({
         isCompacting={isCompacting}
         inputMode={inputMode}
         handleInterrupt={handleInterrupt}
-        assistant={services.config?.config || undefined}
+        assistant={services.config?.config ?? undefined}
         wasInterrupted={wasInterrupted}
         handleFileAttached={handleFileAttached}
         isInputDisabled={isInputDisabled}

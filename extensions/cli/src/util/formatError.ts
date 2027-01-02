@@ -1,5 +1,12 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
+ * 外部入力のエラー値について、従来の truthiness 判定をそのまま保つ
+ */
+function hasTruthyValue(value: unknown): boolean {
+  return Boolean(value);
+}
+
+/**
  * Safely formats an error object into a readable string
  */
 export function formatError(error: any): string {
@@ -11,33 +18,33 @@ export function formatError(error: any): string {
     return error;
   }
 
-  if (error && typeof error === "object") {
+  if (error !== null && typeof error === "object") {
     // Try to extract common error properties
-    if (error.message) {
+    if (hasTruthyValue(error.message)) {
       return error.message;
     }
-    if (error.error) {
+    if (hasTruthyValue(error.error)) {
       return formatError(error.error);
     }
-    if (error.details) {
+    if (hasTruthyValue(error.details)) {
       return formatError(error.details);
     }
-    if (error.description) {
+    if (hasTruthyValue(error.description)) {
       return error.description;
     }
 
     // For API errors, try to extract meaningful info
-    if (error.status && error.error?.message) {
+    if (hasTruthyValue(error.status) && hasTruthyValue(error.error?.message)) {
       return `HTTP ${error.status}: ${error.error.message}`;
     }
 
     // For network errors
-    if (error.code && error.syscall) {
+    if (hasTruthyValue(error.code) && hasTruthyValue(error.syscall)) {
       return `Network error: ${error.code} in ${error.syscall}`;
     }
 
     // For errors with an errors array
-    if (error.errors && Array.isArray(error.errors)) {
+    if (Array.isArray(error.errors)) {
       return error.errors.join(", ");
     }
 

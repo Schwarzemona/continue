@@ -63,7 +63,7 @@ afterEach(async () => {
 
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
-    if (dir) {
+    if (dir !== undefined && dir !== "") {
       await removeTlsFixtures(dir);
     }
   }
@@ -164,7 +164,7 @@ async function startPairingServer(
 
   const portOf = (server: http.Server): number => {
     const address = server.address();
-    if (!address || typeof address === "string") {
+    if (address === null || typeof address === "string") {
       throw new Error("expected a TCP address");
     }
     return address.port;
@@ -174,8 +174,8 @@ async function startPairingServer(
     httpPort: portOf(plainServer),
     httpsPort: portOf(secureServer),
     close: async () => {
-      plainServer.closeAllConnections?.();
-      secureServer.closeAllConnections?.();
+      plainServer.closeAllConnections();
+      secureServer.closeAllConnections();
       await Promise.all([
         new Promise<void>((resolve) => {
           plainServer.close(() => {
@@ -227,10 +227,10 @@ function secureRequest(
         ca,
         servername: "localhost",
         headers: {
-          ...(request.token
+          ...(request.token !== undefined && request.token !== ""
             ? { Authorization: `Bearer ${request.token}` }
             : {}),
-          ...(payload
+          ...(payload !== undefined && payload !== ""
             ? {
                 "content-type": "application/json",
                 "content-length": String(Buffer.byteLength(payload, "utf8")),
@@ -277,12 +277,13 @@ function plainRequest(
         port,
         method: request.method,
         path: request.path,
-        headers: payload
-          ? {
-              "content-type": "application/json",
-              "content-length": String(Buffer.byteLength(payload, "utf8")),
-            }
-          : {},
+        headers:
+          payload !== undefined && payload !== ""
+            ? {
+                "content-type": "application/json",
+                "content-length": String(Buffer.byteLength(payload, "utf8")),
+              }
+            : {},
       },
       (res) => {
         let body = "";

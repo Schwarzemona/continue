@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatHistoryItem } from "core";
 
 import { findLastSafeSplitPoint } from "./messageSplitting.js";
@@ -26,7 +27,10 @@ function splitChatHistoryItem(
   terminalWidth: number,
 ): ChatHistoryItem[] {
   // Don't split non-text messages or messages with tool calls
-  if (item.toolCallStates?.length || typeof item.message.content !== "string") {
+  if (
+    (item.toolCallStates?.length ?? 0) > 0 ||
+    typeof item.message.content !== "string"
+  ) {
     return [item];
   }
 

@@ -87,7 +87,7 @@ export function isContextLengthError(err: unknown): boolean {
   if (!(err instanceof Error)) {
     return false;
   }
-  const errorMessage = err.message?.toLowerCase() || "";
+  const errorMessage = err.message.toLowerCase();
 
   if (errorMessage.includes("invalid_request_error")) {
     if (errorMessage.includes("context")) {
@@ -129,7 +129,12 @@ function isRetryableError(err: any): boolean {
   }
 
   // HTTP status codes that are retryable
-  if (err.status && isRetryableHttpStatus(err.status)) {
+  if (
+    typeof err.status === "number" &&
+    err.status !== 0 &&
+    !Number.isNaN(err.status) &&
+    isRetryableHttpStatus(err.status)
+  ) {
     return true;
   }
 
@@ -140,7 +145,11 @@ function isRetryableError(err: any): boolean {
 
   // Check for connection issues by message content
   const errorMessage = err.message?.toLowerCase();
-  if (errorMessage && isConnectionError(errorMessage)) {
+  if (
+    typeof errorMessage === "string" &&
+    errorMessage !== "" &&
+    isConnectionError(errorMessage)
+  ) {
     return true;
   }
 
@@ -289,7 +298,10 @@ export async function* withExponentialBackoff<T>(
       // Iterate through the generator and yield each value
       for await (const chunk of generator) {
         // Check abort signal during iteration
-        if (abortSignal.aborted) {
+        // aborted は反復中に変わり得るため、絞り込み済みの型ではなく
+        // boolean として読み直す
+        const aborted: unknown = abortSignal.aborted;
+        if (aborted === true) {
           throw new Error("Request aborted");
         }
 

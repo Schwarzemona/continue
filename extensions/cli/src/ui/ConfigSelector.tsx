@@ -65,8 +65,12 @@ const ConfigSelector: React.FC<ConfigSelectorProps> = ({
         setLoading(false);
       } catch (err: any) {
         setError(
-          err.message ||
-            t("Failed to load configurations", "設定の読み込みに失敗しました"),
+          err instanceof Error && err.message !== ""
+            ? err.message
+            : t(
+                "Failed to load configurations",
+                "設定の読み込みに失敗しました",
+              ),
         );
         setLoading(false);
       }

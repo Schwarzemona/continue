@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { Subprocess } from "execa";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
@@ -14,11 +15,11 @@ import {
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
-describe.skipIf(!ANTHROPIC_API_KEY)(
+describe.skipIf((ANTHROPIC_API_KEY ?? "") === "")(
   "Smoke: Serve mode → real Anthropic API",
   () => {
     let ctx: SmokeTestContext;
-    let proc: Subprocess;
+    let proc: Subprocess | undefined;
     const port = 18321; // high port to avoid collisions
     const baseUrl = `http://127.0.0.1:${port}`;
 
@@ -28,7 +29,7 @@ describe.skipIf(!ANTHROPIC_API_KEY)(
     });
 
     afterEach(async () => {
-      if (proc) {
+      if (proc !== undefined) {
         await shutdownServe(proc, baseUrl);
       }
       await cleanupSmokeContext(ctx);

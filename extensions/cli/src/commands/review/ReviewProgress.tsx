@@ -78,7 +78,7 @@ export const ReviewProgress: React.FC<ReviewProgressProps> = ({
     <Box flexDirection="column" paddingTop={1} paddingBottom={1}>
       <Box gap={1}>
         <Text bold>cn review</Text>
-        {baseBranch ? (
+        {baseBranch !== undefined && baseBranch !== "" ? (
           <>
             <Text dimColor>─</Text>
             <Text>
@@ -113,7 +113,7 @@ export const ReviewProgress: React.FC<ReviewProgressProps> = ({
 
         <Text dimColor>{"─".repeat(COL_NAME + COL_STATUS + 6)}</Text>
 
-        {loading && checks.length === 0 ? (
+        {loading === true && checks.length === 0 ? (
           <Box>
             <LoadingAnimation color="cyan" />
             <Text dimColor>{" Loading reviews…"}</Text>

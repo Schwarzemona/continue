@@ -98,7 +98,7 @@ function encodeUtcTime(date: Date): Buffer {
   return encodeDer(derTag.utcTime, Buffer.from(text, "ascii"));
 }
 
-const KEY_USAGE_BITS: Record<string, number> = {
+const KEY_USAGE_BITS: Record<string, number | undefined> = {
   digitalSignature: 0,
   contentCommitment: 1,
   keyEncipherment: 2,

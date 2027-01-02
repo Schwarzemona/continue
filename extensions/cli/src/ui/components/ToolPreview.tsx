@@ -12,7 +12,7 @@ import { ChecklistDisplay } from "./ChecklistDisplay.js";
 interface ToolPreviewProps {
   toolCallPreview?: ToolCallPreview[];
   toolName: string;
-  toolArgs: any;
+  toolArgs: unknown;
 }
 
 /**
@@ -53,7 +53,10 @@ export const ToolPreview: React.FC<ToolPreviewProps> = ({
     `Will call ${getToolDisplayName(toolName)}`,
     `${getToolDisplayName(toolName)} を実行する予定です`,
   );
-  const argCount = Object.keys(toolArgs || {}).length;
+  const argCount =
+    typeof toolArgs === "object" && toolArgs !== null
+      ? Object.keys(toolArgs).length
+      : 0;
   if (argCount > 0) {
     message += t(
       ` with ${argCount} argument${argCount === 1 ? "" : "s"}`,

@@ -82,14 +82,16 @@ describe("TUIChat - Stream Stopping on Tool Rejection", () => {
     // This test validates the key behavior - when onResponse is called with approved=false,
     // it should lead to the streamChatResponse function stopping and returning early
 
-    const mockStreamingFunction = vi.fn().mockImplementation((approved) => {
-      if (!approved) {
-        // Simulate early return when tool is rejected
-        return "Partial content before rejection";
-      }
-      // If approved, would continue with full processing
-      return "Full content with tool results";
-    });
+    const mockStreamingFunction = vi
+      .fn()
+      .mockImplementation((approved: boolean) => {
+        if (!approved) {
+          // Simulate early return when tool is rejected
+          return "Partial content before rejection";
+        }
+        // If approved, would continue with full processing
+        return "Full content with tool results";
+      });
 
     // Test rejection path
     const rejectedResult = mockStreamingFunction(false);

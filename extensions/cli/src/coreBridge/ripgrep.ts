@@ -54,7 +54,12 @@ export async function runRipgrep(
   proc.stdout.on("data", (data: Buffer) => {
     const chunk = data.toString();
     output += chunk;
-    if (killAfterLines && !killed) {
+    if (
+      killAfterLines !== undefined &&
+      killAfterLines !== 0 &&
+      !Number.isNaN(killAfterLines) &&
+      !killed
+    ) {
       lineCount += (chunk.match(/\r?\n/g) ?? []).length;
       if (lineCount >= killAfterLines) {
         killed = true;

@@ -141,9 +141,13 @@ describe("TUIChat - Message Edit Feature", () => {
       stdin.write("\u001b"); // Close
 
       // Wait for selector to close (poll instead of fixed timeout)
-      await waitForCondition(
-        () => !(lastFrame()?.includes("No user messages to edit") ?? true),
-      );
+      await waitForCondition(() => {
+        const currentFrame: string | undefined = lastFrame();
+        return (
+          currentFrame !== undefined &&
+          !currentFrame.includes("No user messages to edit")
+        );
+      });
 
       frame = lastFrame();
 

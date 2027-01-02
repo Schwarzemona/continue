@@ -73,14 +73,14 @@ export async function loadConfiguration(
   const config = await loadFromSource(
     configSource,
     accessToken,
-    organizationId ?? null,
+    organizationId,
     apiClient,
     allInjectBlocks,
   );
 
   // Step 3: Save config URI for session continuity
   const uri = getUriFromSource(configSource);
-  if (uri) {
+  if (uri !== null && uri !== "") {
     updateConfigUri(uri);
   }
 
@@ -99,7 +99,7 @@ function determineConfigSource(
   _isHeadless: boolean | undefined,
 ): ConfigSource {
   // Priority 1: CLI --config flag
-  if (cliConfigPath) {
+  if (cliConfigPath !== undefined && cliConfigPath !== "") {
     return { type: "cli-flag", path: cliConfigPath };
   }
 
@@ -238,7 +238,7 @@ async function loadFromSavedUri(
   injectBlocks: PackageIdentifier[],
 ): Promise<AssistantUnrolled> {
   const filePath = uriToPath(uri);
-  if (filePath) {
+  if (filePath !== null && filePath !== "") {
     return loadConfigYaml(
       filePath,
       accessToken,
@@ -249,7 +249,7 @@ async function loadFromSavedUri(
   }
 
   const slug = uriToSlug(uri);
-  if (slug) {
+  if (slug !== null && slug !== "") {
     return loadAssistantSlug(
       slug,
       accessToken,
@@ -283,11 +283,8 @@ async function loadUserAssistantWithFallback(
     }
 
     const errors = result.errors;
-    if (errors?.some((e: any) => e.fatal)) {
-      throw new Error(
-        errors.map((e: any) => e.message).join("\n") ??
-          "Failed to load assistant.",
-      );
+    if (errors?.some((e: any) => e.fatal === true) === true) {
+      throw new Error(errors.map((e: any) => e.message).join("\n"));
     }
     let apiConfig = result.config as AssistantUnrolled;
     if (injectBlocks.length > 0) {
@@ -388,12 +385,12 @@ export async function unrollPackageIdentifiersAsConfigYaml(
     },
   );
   if (unrollResult.errors) {
-    const fatalError = unrollResult.errors?.find((e) => e.fatal);
+    const fatalError = unrollResult.errors.find((e) => e.fatal);
     if (fatalError) {
       throw new Error(`Failed to load config: ${fatalError.message}`);
     }
   }
-  if (!unrollResult?.config) {
+  if (!unrollResult.config) {
     throw new Error(`Failed to load config`);
   }
 
@@ -429,12 +426,13 @@ async function unrollAssistantWithConfig(
     throw new Error(
       `Failed to load config:\n${errorDetails?.map((d) => formatError(d)).join("\n") ?? "unknown error"}`,
     );
-  } else if (errorDetails?.length) {
+  } else if (errorDetails !== undefined && errorDetails.length > 0) {
+    const firstError = errorDetails.at(0);
     const warnings =
       errorDetails.length > 1
         ? errorDetails.map((d) => `\n- ${formatError(d)}`).join("")
-        : errorDetails[0]
-          ? formatError(errorDetails[0])
+        : firstError !== undefined
+          ? formatError(firstError)
           : "";
     console.warn(chalk.dim(`Warning: ${warnings}`));
   }
@@ -478,7 +476,12 @@ async function loadAssistantSlug(
     );
   }
   // Unroll locally if not logged in
-  if (!(apiClient as any).configuration.accessToken) {
+  const configuredAccessToken: unknown = (apiClient as any).configuration
+    .accessToken;
+  if (
+    typeof configuredAccessToken !== "string" ||
+    configuredAccessToken === ""
+  ) {
     return unrollAssistantWithConfig(
       {
         uriType: "slug",
@@ -500,11 +503,8 @@ async function loadAssistantSlug(
 
   const result = resp.configResult;
   const errors = result.errors;
-  if (errors?.some((e: any) => e.fatal)) {
-    throw new Error(
-      errors.map((e: any) => e.message).join("\n") ??
-        "Failed to load assistant.",
-    );
+  if (errors?.some((e: any) => e.fatal === true) === true) {
+    throw new Error(errors.map((e: any) => e.message).join("\n"));
   }
   let apiConfig = result.config as AssistantUnrolled;
   if (injectBlocks.length > 0) {

@@ -89,10 +89,13 @@ export class ToolPermissionService
     }
 
     const policies: ToolPermissionPolicy[] = [];
-    const servers = Array.from(mcpServiceState?.connections?.values() ?? []);
+    const servers = Array.from(mcpServiceState?.connections.values() ?? []);
     for (const mcpServer of parsedTools.mcpServers) {
-      const server = servers?.find(
-        (s) => s.config?.sourceSlug && s.config.sourceSlug === mcpServer,
+      const server = servers.find(
+        (s) =>
+          s.config.sourceSlug !== undefined &&
+          s.config.sourceSlug !== "" &&
+          s.config.sourceSlug === mcpServer,
       );
       if (!server) {
         logger.warn("No connected MCP server found ");
@@ -100,7 +103,12 @@ export class ToolPermissionService
       }
 
       const specificTools = parsedTools.tools.filter(
-        (t) => t.mcpServer && t.toolName && t.mcpServer === mcpServer,
+        (t) =>
+          t.mcpServer !== undefined &&
+          t.mcpServer !== "" &&
+          t.toolName !== undefined &&
+          t.toolName !== "" &&
+          t.mcpServer === mcpServer,
       );
 
       // In the `tools` key of an agent is comma separated strings like
@@ -137,9 +145,13 @@ export class ToolPermissionService
 
     // If mcp servers or specific built-in tools are specified
     // then we only inclue listed built-in tools and exclude all others
-    const hasMcp = !!parsedTools.mcpServers?.length;
+    const hasMcp = parsedTools.mcpServers.length > 0;
     const specificBuiltIns = parsedTools.tools
-      .filter((t) => !t.mcpServer && t.toolName !== undefined)
+      .filter(
+        (t) =>
+          (t.mcpServer === undefined || t.mcpServer === "") &&
+          t.toolName !== undefined,
+      )
       .map((t) => t.toolName ?? "");
     if (specificBuiltIns.length || (hasMcp && !parsedTools.allBuiltIn)) {
       const allowed: ToolPermissionPolicy[] = specificBuiltIns.map((tool) => ({
@@ -334,7 +346,11 @@ export class ToolPermissionService
     } else {
       // Fallback to existing behavior if no original policies stored
       const existingPolicies = this.currentState.permissions.policies;
-      const previousModePolicyCount = this.currentState.modePolicyCount || 0;
+      const previousModePolicyCount =
+        this.currentState.modePolicyCount !== undefined &&
+        !Number.isNaN(this.currentState.modePolicyCount)
+          ? this.currentState.modePolicyCount
+          : 0;
       const nonModePolicies =
         existingPolicies.length > previousModePolicyCount
           ? existingPolicies.slice(previousModePolicyCount)

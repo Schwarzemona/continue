@@ -28,13 +28,13 @@ describe("Permission Policy Reload Workflow", () => {
     const mockActiveRequest = {
       toolName: "Edit",
       toolArgs: { file_path: "test.txt" },
-    };
+    } as { toolName: string; toolArgs: { file_path: string } } | null;
 
-    const approved = true;
-    const createPolicy = true;
+    const approved = true as boolean;
+    const createPolicy = true as boolean;
 
     // Simulate the policy creation flow from useChat
-    if (approved && createPolicy && mockActiveRequest) {
+    if (approved && createPolicy && mockActiveRequest !== null) {
       try {
         const {
           generatePolicyRule: importedGeneratePolicyRule,
@@ -137,15 +137,15 @@ describe("Permission Policy Reload Workflow", () => {
     const mockActiveRequest = {
       toolName: "Edit",
       toolArgs: { file_path: "test.txt" },
-    };
+    } as { toolName: string; toolArgs: { file_path: string } } | null;
 
     // BEFORE: User has to approve tool permission
     // Simulate user choosing "Continue + don't ask again"
-    const approved = true;
-    const createPolicy = true;
+    const approved = true as boolean;
+    const createPolicy = true as boolean;
 
     // The workflow should complete successfully
-    if (approved && createPolicy && mockActiveRequest) {
+    if (approved && createPolicy && mockActiveRequest !== null) {
       const {
         generatePolicyRule: importedGeneratePolicyRule,
         addPolicyToYaml: importedAddPolicyToYaml,

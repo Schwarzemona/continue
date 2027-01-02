@@ -65,8 +65,8 @@ describe("processStreamingResponse - content preservation", () => {
                 id,
                 type: "function",
                 function: {
-                  name: name || undefined,
-                  arguments: args || undefined,
+                  name: (name ?? "") !== "" ? name : undefined,
+                  arguments: (args ?? "") !== "" ? args : undefined,
                 },
               },
             ],
@@ -90,8 +90,8 @@ describe("processStreamingResponse - content preservation", () => {
       function: {},
     };
 
-    if (id) toolCall.id = id;
-    if (name) toolCall.function.name = name;
+    if ((id ?? "") !== "") toolCall.id = id;
+    if ((name ?? "") !== "") toolCall.function.name = name;
     if (args !== undefined) toolCall.function.arguments = args;
 
     return {

@@ -33,10 +33,12 @@ export function loadPermissionsYaml(): PermissionsYamlConfig | null {
     }
 
     const content = fs.readFileSync(PERMISSIONS_YAML_PATH, "utf-8");
-    const parsed = YAML.parse(content) as PermissionsYamlConfig;
+    // YAML の中身は外部入力なので unknown で受け、構造を確かめてから型を付ける
+    const parsedUnknown: unknown = YAML.parse(content);
 
     // Validate the structure
-    if (parsed && typeof parsed === "object") {
+    if (typeof parsedUnknown === "object" && parsedUnknown !== null) {
+      const parsed = parsedUnknown as PermissionsYamlConfig;
       const validKeys = ["allow", "ask", "exclude"];
       const hasValidStructure = Object.keys(parsed).every(
         (key) =>
@@ -47,9 +49,9 @@ export function loadPermissionsYaml(): PermissionsYamlConfig | null {
 
       if (hasValidStructure) {
         logger.debug("Loaded permissions from YAML", {
-          allow: parsed.allow?.length || 0,
-          ask: parsed.ask?.length || 0,
-          exclude: parsed.exclude?.length || 0,
+          allow: parsed.allow?.length ?? 0,
+          ask: parsed.ask?.length ?? 0,
+          exclude: parsed.exclude?.length ?? 0,
         });
         return parsed;
       }

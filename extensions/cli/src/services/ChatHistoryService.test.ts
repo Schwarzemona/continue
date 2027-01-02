@@ -10,7 +10,7 @@ vi.mock("../session.js", () => ({
   loadSession: vi.fn(),
   createSession: vi.fn((history) => ({
     sessionId: "test-session-id",
-    history: history || [],
+    history: history ?? [],
     title: "Test Session",
     workspaceDirectory: "/test",
   })),

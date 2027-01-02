@@ -35,7 +35,12 @@ export interface ExtendedSessionMetadata extends BaseSessionMetadata {
  */
 function getSessionDir(): string {
   // For tests, use the test directory if we're in test mode
-  if (process.env.CONTINUE_CLI_TEST && process.env.HOME) {
+  if (
+    process.env.CONTINUE_CLI_TEST !== undefined &&
+    process.env.CONTINUE_CLI_TEST !== "" &&
+    process.env.HOME !== undefined &&
+    process.env.HOME !== ""
+  ) {
     const sessionDir = path.join(process.env.HOME, ".continue", "sessions");
 
     // Create directory if it doesn't exist
@@ -48,7 +53,10 @@ function getSessionDir(): string {
 
   // Use CONTINUE_GLOBAL_DIR if set (for testing)
   const continueHome =
-    process.env.CONTINUE_GLOBAL_DIR || path.join(os.homedir(), ".continue");
+    process.env.CONTINUE_GLOBAL_DIR !== undefined &&
+    process.env.CONTINUE_GLOBAL_DIR !== ""
+      ? process.env.CONTINUE_GLOBAL_DIR
+      : path.join(os.homedir(), ".continue");
   const sessionDir = path.join(continueHome, "sessions");
 
   // Create directory if it doesn't exist
@@ -70,7 +78,7 @@ export function getSessionFilePath(): string {
 
 // Singleton for current session management
 class SessionManager {
-  private static instance: SessionManager;
+  private static instance: SessionManager | undefined;
   private currentSession: Session | null = null;
   private sessionUsage: SessionUsage = {
     totalCost: 0,
@@ -85,18 +93,18 @@ class SessionManager {
   private constructor() {}
 
   static getInstance(): SessionManager {
-    if (!SessionManager.instance) {
-      SessionManager.instance = new SessionManager();
-    }
+    SessionManager.instance ??= new SessionManager();
     return SessionManager.instance;
   }
 
   getCurrentSession(): Session {
     if (!this.currentSession) {
       // Use test session ID for testing consistency
-      const sessionId = process.env.CONTINUE_CLI_TEST_SESSION_ID
-        ? process.env.CONTINUE_CLI_TEST_SESSION_ID
-        : uuidv4();
+      const sessionId =
+        process.env.CONTINUE_CLI_TEST_SESSION_ID !== undefined &&
+        process.env.CONTINUE_CLI_TEST_SESSION_ID !== ""
+          ? process.env.CONTINUE_CLI_TEST_SESSION_ID
+          : uuidv4();
 
       this.currentSession = {
         sessionId,
@@ -156,18 +164,36 @@ class SessionManager {
     this.sessionUsage.completionTokens += usage.completionTokens;
 
     // Accumulate cache tokens if present
-    if (usage.promptTokensDetails?.cachedTokens) {
+    if (
+      usage.promptTokensDetails?.cachedTokens !== undefined &&
+      usage.promptTokensDetails.cachedTokens !== 0 &&
+      !Number.isNaN(usage.promptTokensDetails.cachedTokens)
+    ) {
       this.sessionUsage.promptTokensDetails ??= {};
+      const currentCachedTokens =
+        this.sessionUsage.promptTokensDetails.cachedTokens;
       this.sessionUsage.promptTokensDetails.cachedTokens =
-        (this.sessionUsage.promptTokensDetails.cachedTokens || 0) +
-        usage.promptTokensDetails.cachedTokens;
+        (currentCachedTokens !== undefined &&
+        currentCachedTokens !== 0 &&
+        !Number.isNaN(currentCachedTokens)
+          ? currentCachedTokens
+          : 0) + usage.promptTokensDetails.cachedTokens;
     }
 
-    if (usage.promptTokensDetails?.cacheWriteTokens) {
+    if (
+      usage.promptTokensDetails?.cacheWriteTokens !== undefined &&
+      usage.promptTokensDetails.cacheWriteTokens !== 0 &&
+      !Number.isNaN(usage.promptTokensDetails.cacheWriteTokens)
+    ) {
       this.sessionUsage.promptTokensDetails ??= {};
+      const currentCacheWriteTokens =
+        this.sessionUsage.promptTokensDetails.cacheWriteTokens;
       this.sessionUsage.promptTokensDetails.cacheWriteTokens =
-        (this.sessionUsage.promptTokensDetails.cacheWriteTokens || 0) +
-        usage.promptTokensDetails.cacheWriteTokens;
+        (currentCacheWriteTokens !== undefined &&
+        currentCacheWriteTokens !== 0 &&
+        !Number.isNaN(currentCacheWriteTokens)
+          ? currentCacheWriteTokens
+          : 0) + usage.promptTokensDetails.cacheWriteTokens;
     }
 
     // Update session and persist
@@ -261,11 +287,14 @@ export function getCompleteStateSnapshot(
  * Check if a session has meaningful content for saving
  */
 function hasSessionContent(session: Session): boolean {
-  if (!session.history || session.history.length === 0) {
+  // セッションはJSONファイル由来で history が欠ける場合がある
+  const rawHistory: unknown = session.history;
+  if (!Array.isArray(rawHistory) || rawHistory.length === 0) {
     return false;
   }
+  const history = rawHistory as ChatHistoryItem[];
 
-  const nonSystemMessages = session.history.filter(
+  const nonSystemMessages = history.filter(
     (item) => item.message.role !== "system",
   );
 
@@ -404,7 +433,11 @@ function getSessionMetadataWithPreview(
 
     // Find the first user message for preview
     let firstUserMessage: string | undefined;
-    for (const item of sessionData.history || []) {
+    const rawHistory: unknown = sessionData.history;
+    const history = Array.isArray(rawHistory)
+      ? (rawHistory as ChatHistoryItem[])
+      : [];
+    for (const item of history) {
       if (item.message.role === "user") {
         const content = item.message.content;
         // Handle both string and array content types

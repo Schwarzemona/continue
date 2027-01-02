@@ -125,9 +125,14 @@ const FileSearchUI: React.FC<FileSearchUIProps> = ({
     }
   });
 
-  if (fileIndexServiceState?.error) {
+  const fileIndexError = fileIndexServiceState?.error;
+  if (
+    fileIndexError !== null &&
+    fileIndexError !== undefined &&
+    fileIndexError !== ""
+  ) {
     // Special handling for directory too large error
-    if (fileIndexServiceState.error === "directory-too-large") {
+    if (fileIndexError === "directory-too-large") {
       return (
         <FileSearchContainer>
           <Text color="gray" dimColor>
@@ -141,13 +146,13 @@ const FileSearchUI: React.FC<FileSearchUIProps> = ({
     return (
       <FileSearchContainer>
         <Text color="red">
-          {INDEXING_ERROR} {fileIndexServiceState.error}
+          {INDEXING_ERROR} {fileIndexError}
         </Text>
       </FileSearchContainer>
     );
   }
 
-  if (files.length === 0 && !fileIndexServiceState?.isIndexing) {
+  if (files.length === 0 && fileIndexServiceState?.isIndexing !== true) {
     // Only show "No matching files found" if:
     // 1. There are files in the index (so it's not a system issue)
     // 2. There's actually a search filter (not just "@")

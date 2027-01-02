@@ -185,7 +185,7 @@ describe("CONTINUE_USE_BEDROCK environment variable", () => {
   });
 
   afterEach(() => {
-    if (originalEnv) {
+    if (originalEnv !== undefined && originalEnv !== "") {
       process.env.CONTINUE_USE_BEDROCK = originalEnv;
     } else {
       delete process.env.CONTINUE_USE_BEDROCK;

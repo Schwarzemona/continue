@@ -69,10 +69,10 @@ export function calculateDiffStats(diffContent: string): DiffStats {
  * @returns The last assistant message content, or undefined if none found
  */
 export function extractSummary(
-  history: ChatHistoryItem[],
+  history: ChatHistoryItem[] | undefined | null,
   maxLength: number = 500,
 ): string | undefined {
-  if (!history || history.length === 0) {
+  if (history === undefined || history === null || history.length === 0) {
     return undefined;
   }
 
@@ -125,7 +125,7 @@ export function getAgentIdFromArgs(): string | undefined {
  */
 export async function postAgentMetadata(
   agentId: string,
-  metadata: Record<string, any>,
+  metadata: Record<string, any> | undefined | null,
 ): Promise<void> {
   const endpoint = `agents/${agentId}/metadata`;
   const fullUrl = new URL(endpoint, env.apiBase).toString();
@@ -135,7 +135,11 @@ export async function postAgentMetadata(
     return;
   }
 
-  if (!metadata || Object.keys(metadata).length === 0) {
+  if (
+    metadata === undefined ||
+    metadata === null ||
+    Object.keys(metadata).length === 0
+  ) {
     logger.debug("Empty metadata object, skipping metadata update");
     return;
   }

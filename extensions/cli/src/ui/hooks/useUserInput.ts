@@ -1,16 +1,23 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { useInput } from "ink";
+
 import type { PermissionMode } from "../../permissions/types.js";
 import {
   checkClipboardForImage,
   getClipboardImage,
 } from "../../util/clipboard.js";
+import type { InputHistory } from "../../util/inputHistory.js";
 import { logger } from "../../util/logger.js";
 import type { TextBuffer } from "../TextBuffer.js";
+
+// Infer the Key type from useInput's callback parameters
+type UseInputHandler = Parameters<typeof useInput>[0];
+type Key = Parameters<UseInputHandler>[1];
 
 // Helper function to handle control keys
 interface ControlKeysOptions {
   input: string;
-  key: any;
+  key: Key;
   exit: () => void;
   showSlashCommands: boolean;
   showFileSearch: boolean;
@@ -102,13 +109,13 @@ export function handleControlKeys(options: ControlKeysOptions): boolean {
 // Helper to update text buffer state
 interface TextBufferStateOptions {
   handled: boolean;
-  textBuffer: any;
+  textBuffer: TextBuffer;
   setInputText: (text: string) => void;
   setCursorPosition: (pos: number) => void;
   updateSlashCommandState: (text: string, cursor: number) => void;
   updateFileSearchState: (text: string, cursor: number) => void;
   updateShellModeState: (text: string) => void;
-  inputHistory: any;
+  inputHistory: InputHistory;
 }
 
 export function updateTextBufferState(options: TextBufferStateOptions) {

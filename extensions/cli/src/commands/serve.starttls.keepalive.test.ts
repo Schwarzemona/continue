@@ -59,7 +59,7 @@ async function makeTempDir(): Promise<string> {
 afterEach(async () => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
-    if (dir) {
+    if (dir !== undefined && dir !== "") {
       await removeTlsFixtures(dir);
     }
   }
@@ -142,7 +142,7 @@ async function startServer(options: FixtureOptions): Promise<Fixture> {
   });
 
   const address = plainServer.address();
-  if (!address || typeof address === "string") {
+  if (address === null || typeof address === "string") {
     throw new Error("expected a TCP address");
   }
 

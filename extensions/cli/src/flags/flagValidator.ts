@@ -48,7 +48,7 @@ export interface ValidationResult {
 function validateFormatFlag(options: ValidationOptions): ValidationError[] {
   const errors: ValidationError[] = [];
 
-  if (options.format && !options.print) {
+  if ((options.format ?? "") !== "" && options.print !== true) {
     errors.push({
       code: "FORMAT_REQUIRES_PRINT",
       message: t(
@@ -67,7 +67,7 @@ function validateFormatFlag(options: ValidationOptions): ValidationError[] {
 function validateSilentFlag(options: ValidationOptions): ValidationError[] {
   const errors: ValidationError[] = [];
 
-  if (options.silent && !options.print) {
+  if (options.silent === true && options.print !== true) {
     errors.push({
       code: "SILENT_REQUIRES_PRINT",
       message: t(
@@ -86,7 +86,7 @@ function validateSilentFlag(options: ValidationOptions): ValidationError[] {
 function validateFormatValue(options: ValidationOptions): ValidationError[] {
   const errors: ValidationError[] = [];
 
-  if (options.format && options.format !== "json") {
+  if ((options.format ?? "") !== "" && options.format !== "json") {
     errors.push({
       code: "INVALID_FORMAT_VALUE",
       message: t(
@@ -106,7 +106,7 @@ function validateFormatValue(options: ValidationOptions): ValidationError[] {
 function validateModeFlags(options: ValidationOptions): ValidationError[] {
   const errors: ValidationError[] = [];
 
-  if (options.readonly && options.auto) {
+  if (options.readonly === true && options.auto === true) {
     errors.push({
       code: "CONFLICTING_MODE_FLAGS",
       message: t(
@@ -125,7 +125,7 @@ function validateModeFlags(options: ValidationOptions): ValidationError[] {
 function validateSessionFlags(options: ValidationOptions): ValidationError[] {
   const errors: ValidationError[] = [];
 
-  if (options.resume && options.fork) {
+  if (options.resume === true && (options.fork ?? "") !== "") {
     errors.push({
       code: "CONFLICTING_SESSION_FLAGS",
       message: t(
@@ -135,7 +135,7 @@ function validateSessionFlags(options: ValidationOptions): ValidationError[] {
     });
   }
 
-  if (options.fork !== undefined && !options.fork?.trim()) {
+  if (options.fork?.trim() === "") {
     errors.push({
       code: "FORK_REQUIRES_SESSION_ID",
       message: t(
@@ -156,7 +156,7 @@ function validateConfigPath(options: ValidationOptions): ValidationError[] {
 
   // Note: We don't check file existence here since the config loader handles that
   // and provides better error messages. This is just for basic validation.
-  if (options.config && typeof options.config !== "string") {
+  if ((options.config ?? "") !== "" && typeof options.config !== "string") {
     errors.push({
       code: "INVALID_CONFIG_PATH",
       message: t(
@@ -178,7 +178,7 @@ function validatePermissionFlags(
   const errors: ValidationError[] = [];
 
   // Check for empty permission arrays (likely user error)
-  if (options.allow?.some((tool) => !tool.trim())) {
+  if (options.allow?.some((tool) => tool.trim() === "") === true) {
     errors.push({
       code: "EMPTY_ALLOW_TOOL",
       message: t(
@@ -188,7 +188,7 @@ function validatePermissionFlags(
     });
   }
 
-  if (options.ask?.some((tool) => !tool.trim())) {
+  if (options.ask?.some((tool) => tool.trim() === "") === true) {
     errors.push({
       code: "EMPTY_ASK_TOOL",
       message: t(
@@ -198,7 +198,7 @@ function validatePermissionFlags(
     });
   }
 
-  if (options.exclude?.some((tool) => !tool.trim())) {
+  if (options.exclude?.some((tool) => tool.trim() === "") === true) {
     errors.push({
       code: "EMPTY_EXCLUDE_TOOL",
       message: t(

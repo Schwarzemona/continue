@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Text } from "ink";
 import { common, createLowlight } from "lowlight";
 import React from "react";
@@ -35,7 +36,7 @@ export const defaultTheme: SyntaxHighlighterTheme = {
 };
 
 // Map highlight.js token types to theme colors
-const tokenColorMap: Record<string, keyof SyntaxHighlighterTheme> = {
+const tokenColorMap: Partial<Record<string, keyof SyntaxHighlighterTheme>> = {
   keyword: "keyword",
   string: "string",
   comment: "comment",
@@ -100,8 +101,8 @@ export function highlightCode(
       parentColor: string = theme.default,
     ): React.ReactNode {
       if (node.type === "text") {
-        const text = node.value;
-        if (text) {
+        const text: unknown = node.value;
+        if (typeof text === "string" && text !== "") {
           return React.createElement(
             Text,
             {
@@ -115,27 +116,36 @@ export function highlightCode(
       }
 
       if (node.type === "element") {
-        const className = node.properties?.className || [];
+        const className: unknown = node.properties?.className;
+        const classNames: unknown[] = Array.isArray(className) ? className : [];
 
         // Extract token type from class names
         let tokenType = "";
-        for (const cls of className) {
-          if (tokenColorMap[cls]) {
+        for (const cls of classNames) {
+          if (typeof cls === "string" && tokenColorMap[cls] !== undefined) {
             tokenType = cls;
             break;
           }
         }
 
         // Get color from theme
-        const colorKey = tokenColorMap[tokenType] || "default";
+        const colorKey = tokenColorMap[tokenType] ?? "default";
         const color = theme[colorKey];
 
-        if (node.children && node.children.length > 0) {
+        if (Array.isArray(node.children) && node.children.length > 0) {
           // Process child nodes with this color
           const children: React.ReactNode[] = [];
           for (let i = 0; i < node.children.length; i++) {
             const child = processNode(node.children[i], color);
-            if (!child) continue;
+            if (
+              child === null ||
+              child === undefined ||
+              child === false ||
+              child === "" ||
+              child === 0 ||
+              Number.isNaN(child)
+            )
+              continue;
 
             if (Array.isArray(child)) {
               children.push(...child);
@@ -166,10 +176,10 @@ export function highlightCode(
     // Helper function to extract text content from a node
     function getTextContent(node: any): string {
       if (node.type === "text") {
-        return node.value || "";
+        return typeof node.value === "string" ? node.value : "";
       }
 
-      if (node.type === "element" && node.children) {
+      if (node.type === "element" && Array.isArray(node.children)) {
         return node.children.map(getTextContent).join("");
       }
 
@@ -177,16 +187,22 @@ export function highlightCode(
     }
 
     // Process all child nodes
-    if (result.children) {
-      for (let i = 0; i < result.children.length; i++) {
-        const element = processNode(result.children[i]);
-        if (!element) continue;
+    for (let i = 0; i < result.children.length; i++) {
+      const element = processNode(result.children[i]);
+      if (
+        element === null ||
+        element === undefined ||
+        element === false ||
+        element === "" ||
+        element === 0 ||
+        Number.isNaN(element)
+      )
+        continue;
 
-        if (Array.isArray(element)) {
-          elements.push(...element);
-        } else {
-          elements.push(element);
-        }
+      if (Array.isArray(element)) {
+        elements.push(...element);
+      } else {
+        elements.push(element);
       }
     }
 

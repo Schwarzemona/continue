@@ -33,13 +33,27 @@ function parseOwnerRepo(
   const httpsMatch = /github\.com\/([^/]+)\/([^/.]+?)(?:\.git)?$/.exec(
     remoteUrl,
   );
-  if (httpsMatch?.[1] && httpsMatch[2]) {
-    return { owner: httpsMatch[1], repo: httpsMatch[2] };
+  const httpsOwner = httpsMatch?.[1];
+  const httpsRepo = httpsMatch?.[2];
+  if (
+    httpsOwner !== undefined &&
+    httpsOwner !== "" &&
+    httpsRepo !== undefined &&
+    httpsRepo !== ""
+  ) {
+    return { owner: httpsOwner, repo: httpsRepo };
   }
   // SSH: git@github.com:owner/repo.git
   const sshMatch = /github\.com:([^/]+)\/([^/.]+?)(?:\.git)?$/.exec(remoteUrl);
-  if (sshMatch?.[1] && sshMatch[2]) {
-    return { owner: sshMatch[1], repo: sshMatch[2] };
+  const sshOwner = sshMatch?.[1];
+  const sshRepo = sshMatch?.[2];
+  if (
+    sshOwner !== undefined &&
+    sshOwner !== "" &&
+    sshRepo !== undefined &&
+    sshRepo !== ""
+  ) {
+    return { owner: sshOwner, repo: sshRepo };
   }
   return null;
 }
@@ -49,12 +63,12 @@ function parseOwnerRepo(
  */
 async function detectPrUrl(): Promise<string | null> {
   const branch = getGitBranch();
-  if (!branch) {
+  if (branch === null || branch === "") {
     return null;
   }
 
   const remoteUrl = getGitRemoteUrl();
-  if (!remoteUrl) {
+  if (remoteUrl === null || remoteUrl === "") {
     return null;
   }
 
@@ -69,7 +83,8 @@ async function detectPrUrl(): Promise<string | null> {
       {
         headers: {
           Accept: "application/vnd.github.v3+json",
-          ...(process.env.GITHUB_TOKEN
+          ...(process.env.GITHUB_TOKEN !== undefined &&
+          process.env.GITHUB_TOKEN !== ""
             ? { Authorization: `token ${process.env.GITHUB_TOKEN}` }
             : {}),
         },
@@ -82,8 +97,9 @@ async function detectPrUrl(): Promise<string | null> {
     }
 
     const prs = (await response.json()) as { html_url: string }[];
-    if (prs.length > 0 && prs[0]) {
-      return prs[0].html_url;
+    const firstPr = prs.at(0);
+    if (firstPr != null) {
+      return firstPr.html_url;
     }
   } catch (err) {
     logger.debug(`Failed to detect PR URL: ${formatError(err)}`);
@@ -96,13 +112,13 @@ async function detectPrUrl(): Promise<string | null> {
  * Resolve the PR URL from the argument or auto-detect from git.
  */
 async function resolvePrUrl(prUrlArg: string | undefined): Promise<string> {
-  if (prUrlArg) {
+  if (prUrlArg !== undefined && prUrlArg !== "") {
     return prUrlArg;
   }
 
   console.log(chalk.dim("Auto-detecting PR from current branch..."));
   const detected = await detectPrUrl();
-  if (!detected) {
+  if (detected === null || detected === "") {
     console.error(
       chalk.red(
         "Could not detect a PR for the current branch. Please provide a PR URL.",
@@ -165,11 +181,11 @@ async function listChecks(prUrl: string): Promise<void> {
     console.log(`${icon}  ${chalk.bold(check.name)}`);
     console.log(`   ${chalk.dim(check.description)}`);
 
-    if (check.commitMessage) {
+    if (check.commitMessage !== null && check.commitMessage !== "") {
       console.log(`   Commit: ${check.commitMessage}`);
     }
 
-    if (check.suggestionStatus) {
+    if (check.suggestionStatus !== null && check.suggestionStatus !== "") {
       const statusColor =
         check.suggestionStatus === "pending"
           ? chalk.yellow
@@ -179,7 +195,7 @@ async function listChecks(prUrl: string): Promise<void> {
       console.log(`   Suggestion: ${statusColor(check.suggestionStatus)}`);
     }
 
-    if (check.commitMessage) {
+    if (check.commitMessage !== null && check.commitMessage !== "") {
       await printCheckDiff(check);
     }
 
@@ -215,7 +231,10 @@ async function acceptChecks(prUrl: string): Promise<void> {
   const { checks: checkStatuses } = response.data;
 
   const pending = checkStatuses.filter(
-    (c) => c.suggestionStatus === "pending" && c.commitMessage,
+    (c) =>
+      c.suggestionStatus === "pending" &&
+      c.commitMessage !== null &&
+      c.commitMessage !== "",
   );
 
   if (pending.length === 0) {
@@ -250,7 +269,10 @@ async function rejectChecks(prUrl: string): Promise<void> {
   const { checks: checkStatuses } = response.data;
 
   const pending = checkStatuses.filter(
-    (c) => c.suggestionStatus === "pending" && c.commitMessage,
+    (c) =>
+      c.suggestionStatus === "pending" &&
+      c.commitMessage !== null &&
+      c.commitMessage !== "",
   );
 
   if (pending.length === 0) {
@@ -295,7 +317,7 @@ export async function checks(
     if (actionOrUrl === "accept" || actionOrUrl === "reject") {
       action = actionOrUrl;
       // prUrlArg already has the right value from Commander
-    } else if (actionOrUrl) {
+    } else if (actionOrUrl != null && actionOrUrl !== "") {
       // First arg is a PR URL, not an action
       rawPrUrl = actionOrUrl;
     }

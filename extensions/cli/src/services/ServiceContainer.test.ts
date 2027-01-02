@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { ServiceContainer } from "./ServiceContainer.js";
@@ -12,7 +13,7 @@ describe("ServiceContainer", () => {
 
   afterEach(() => {
     // Clean up listeners to prevent memory leaks
-    container?.removeAllListeners();
+    container.removeAllListeners();
   });
 
   describe("Dependency Cascade Reloading", () => {

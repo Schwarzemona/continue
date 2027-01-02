@@ -51,12 +51,12 @@ export async function handleToolCalls(
   } = options;
   const chatHistorySvc = services.chatHistory;
   const useService =
-    typeof chatHistorySvc?.isReady === "function" && chatHistorySvc.isReady();
+    typeof chatHistorySvc.isReady === "function" && chatHistorySvc.isReady();
   if (toolCalls.length === 0) {
-    if (content || reasoning) {
+    if (content !== "" || (reasoning !== undefined && reasoning !== "")) {
       // 推論文は後続assistantメッセージのreasoning_contentとしてマージされるため、
       // assistantアイテムの直前にthinkingアイテムとして保存する(coreの慣習と同じ)
-      if (reasoning) {
+      if (reasoning !== undefined && reasoning !== "") {
         if (useService) {
           chatHistorySvc.addThinkingMessage(reasoning, reasoningSignature);
         } else {
@@ -64,7 +64,9 @@ export async function handleToolCalls(
             createHistoryItem({
               role: "thinking",
               content: reasoning,
-              ...(reasoningSignature && { signature: reasoningSignature }),
+              ...((reasoningSignature ?? "") !== ""
+                ? { signature: reasoningSignature }
+                : {}),
             }),
           );
         }
@@ -79,7 +81,7 @@ export async function handleToolCalls(
             role: "assistant",
             content,
           };
-          if (usage) {
+          if (typeof usage === "object" && usage !== null) {
             message.usage = usage;
           }
           chatHistory.push(createHistoryItem(message));
@@ -121,7 +123,7 @@ export async function handleToolCalls(
 
   if (useService) {
     // 推論文があればassistantアイテムの直前にthinkingアイテムを保存
-    if (reasoning) {
+    if (reasoning !== undefined && reasoning !== "") {
       chatHistorySvc.addThinkingMessage(reasoning, reasoningSignature);
     }
     // Important: pass ChatCompletion-style toolCalls, not internal ToolCall[]
@@ -132,18 +134,21 @@ export async function handleToolCalls(
     );
   } else {
     // Fallback only when service is unavailable
-    if (reasoning) {
+    if (reasoning !== undefined && reasoning !== "") {
       chatHistory.push(
         createHistoryItem({
           role: "thinking",
           content: reasoning,
-          ...(reasoningSignature && { signature: reasoningSignature }),
+          ...((reasoningSignature ?? "") !== ""
+            ? { signature: reasoningSignature }
+            : {}),
         }),
       );
     }
-    const messageWithUsage = usage
-      ? { ...assistantMessage, usage }
-      : assistantMessage;
+    const messageWithUsage =
+      typeof usage === "object" && usage !== null
+        ? { ...assistantMessage, usage }
+        : assistantMessage;
     chatHistory.push(createHistoryItem(messageWithUsage, [], toolCallStates));
   }
 
@@ -164,7 +169,9 @@ export async function handleToolCalls(
     } else {
       // Fallback only when service is unavailable: update local tool state
       const lastAssistantIndex = chatHistory.findLastIndex(
-        (item) => item.message.role === "assistant" && item.toolCallStates,
+        (item) =>
+          item.message.role === "assistant" &&
+          item.toolCallStates !== undefined,
       );
       if (
         lastAssistantIndex >= 0 &&

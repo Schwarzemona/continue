@@ -89,10 +89,12 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
       isRemoteMode,
     });
 
-    if (session) {
+    if (typeof session === "object" && session !== null) {
       return {
-        history: session.history || [],
-        compactionIndex: this.findCompactionIndex(session.history || []),
+        history: Array.isArray(session.history) ? session.history : [],
+        compactionIndex: this.findCompactionIndex(
+          Array.isArray(session.history) ? session.history : [],
+        ),
         sessionId: session.sessionId,
         isRemoteMode,
       };
@@ -147,7 +149,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
       message.toolCalls = toolCalls;
     }
 
-    if (usage) {
+    if (typeof usage === "object" && usage !== null) {
       message.usage = usage;
     }
 
@@ -171,7 +173,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
 
       // parsedArgs: prefer object, else parse the string if possible
       let parsedArgs: any = {};
-      if (tc && typeof tc.arguments === "object" && tc.arguments !== null) {
+      if (typeof tc.arguments === "object" && tc.arguments !== null) {
         parsedArgs = tc.arguments;
       } else if (typeof rawArgStr === "string") {
         try {
@@ -202,7 +204,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
 
     logger.debug("Added assistant message", {
       contentLength: content.length,
-      toolCallCount: toolCalls?.length || 0,
+      toolCallCount: toolCalls?.length ?? 0,
       newHistoryLength: newHistory.length,
     });
 
@@ -219,7 +221,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
     const newMessage = createHistoryItem({
       role: "thinking",
       content,
-      ...(signature && { signature }),
+      ...(signature !== undefined && signature !== "" ? { signature } : {}),
     });
 
     const newHistory = [...this.currentState.history, newMessage];
@@ -227,7 +229,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
 
     logger.debug("Added thinking message", {
       contentLength: content.length,
-      hasSignature: !!signature,
+      hasSignature: signature !== undefined && signature !== "",
       newHistoryLength: newHistory.length,
     });
 
@@ -281,9 +283,9 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
     }>,
   ): void {
     const newHistory = [...this.currentState.history];
-    const message = newHistory[messageIndex];
+    const message = newHistory.at(messageIndex);
 
-    if (!message?.toolCallStates) {
+    if (message?.toolCallStates === undefined) {
       logger.warn("No tool call states found at message index", {
         messageIndex,
         toolCallId,

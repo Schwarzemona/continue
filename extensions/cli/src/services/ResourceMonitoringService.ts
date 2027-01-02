@@ -33,6 +33,11 @@ export interface ResourceUsage {
   fileDescriptors?: number;
 }
 
+// percent 未計算(undefined)と NaN はどちらも 0 として扱う(従来の `|| 0` と等価)
+function percentOrZero(percent: number | undefined): number {
+  return percent !== undefined && !Number.isNaN(percent) ? percent : 0;
+}
+
 export interface ResourceMonitoringState {
   isMonitoring: boolean;
   resourceHistory: ResourceUsage[];
@@ -167,11 +172,11 @@ class ResourceMonitoringService {
         current,
         peak: {
           memory: current.memory.rss,
-          cpu: current.cpu.percent || 0,
+          cpu: percentOrZero(current.cpu.percent),
         },
         average: {
           memory: current.memory.rss,
-          cpu: current.cpu.percent || 0,
+          cpu: percentOrZero(current.cpu.percent),
         },
       };
     }
@@ -180,21 +185,23 @@ class ResourceMonitoringService {
       ...this.resourceHistory.map((r) => r.memory.rss),
     );
     const peakCpu = Math.max(
-      ...this.resourceHistory.map((r) => r.cpu.percent || 0),
+      ...this.resourceHistory.map((r) => percentOrZero(r.cpu.percent)),
     );
 
     const avgMemory =
       this.resourceHistory.reduce((sum, r) => sum + r.memory.rss, 0) /
       this.resourceHistory.length;
     const avgCpu =
-      this.resourceHistory.reduce((sum, r) => sum + (r.cpu.percent || 0), 0) /
-      this.resourceHistory.length;
+      this.resourceHistory.reduce(
+        (sum, r) => sum + percentOrZero(r.cpu.percent),
+        0,
+      ) / this.resourceHistory.length;
 
     return {
       current,
       peak: {
         memory: Math.max(peakMemory, current.memory.rss),
-        cpu: Math.max(peakCpu, current.cpu.percent || 0),
+        cpu: Math.max(peakCpu, percentOrZero(current.cpu.percent)),
       },
       average: {
         memory: avgMemory,
@@ -236,7 +243,7 @@ class ResourceMonitoringService {
 
   private checkResourceThresholds(usage: ResourceUsage): void {
     const memoryUsageMB = usage.memory.rss / 1024 / 1024;
-    const cpuPercent = usage.cpu.percent || 0;
+    const cpuPercent = percentOrZero(usage.cpu.percent);
 
     // Memory threshold: 500MB
     if (memoryUsageMB > 500) {

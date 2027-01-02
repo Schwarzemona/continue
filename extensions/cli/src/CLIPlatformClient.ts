@@ -41,7 +41,7 @@ export class CLIPlatformClient implements PlatformClient {
 
   private findSecretInProcessEnv(fqsn: FQSN): SecretResult | undefined {
     const secretValue = process.env[fqsn.secretName];
-    if (secretValue) {
+    if (secretValue !== undefined && secretValue !== "") {
       return {
         found: true,
         fqsn,
@@ -72,7 +72,7 @@ export class CLIPlatformClient implements PlatformClient {
 
     for (const envPath of envPaths) {
       const secretValue = this.findSecretInEnvFile(envPath, fqsn.secretName);
-      if (secretValue) {
+      if (secretValue !== undefined && secretValue !== "") {
         return {
           found: true,
           fqsn,
@@ -101,7 +101,7 @@ export class CLIPlatformClient implements PlatformClient {
     // This allows users to override any secret with a local environment variable
     for (let i = 0; i < fqsns.length; i++) {
       const secretFromEnv = this.findSecretInLocalEnvFiles(fqsns[i]);
-      if (secretFromEnv?.found) {
+      if (secretFromEnv?.found === true) {
         results[i] = secretFromEnv;
       }
     }
@@ -123,7 +123,7 @@ export class CLIPlatformClient implements PlatformClient {
 
         // Merge API results - keep all found results (with or without value)
         for (let j = 0; j < apiResults.length; j++) {
-          if (apiResults[j]?.found) {
+          if (apiResults[j]?.found === true) {
             results[unresolvedIndices[j]] = apiResults[j];
           }
         }

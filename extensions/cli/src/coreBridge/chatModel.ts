@@ -26,7 +26,7 @@ import { getModelContextLimit } from "../util/tokenizer.js";
 export function toReadTokenLimitModel(model: ModelConfig): ReadTokenLimitModel {
   const slug = (model as { model?: string }).model;
   const title =
-    slug && slug.length > 0
+    (slug ?? "") !== ""
       ? slug
       : ((model as { name?: string }).name ?? "unknown");
   return { title, contextLength: getModelContextLimit(model) };

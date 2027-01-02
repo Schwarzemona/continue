@@ -84,11 +84,11 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
       let stdout = "";
       let stderr = "";
 
-      gitAiProcess.stdout?.on("data", (data: Buffer) => {
+      gitAiProcess.stdout.on("data", (data: Buffer) => {
         stdout += data.toString();
       });
 
-      gitAiProcess.stderr?.on("data", (data: Buffer) => {
+      gitAiProcess.stderr.on("data", (data: Buffer) => {
         stderr += data.toString();
       });
 
@@ -108,8 +108,8 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
       });
 
       // Write JSON to stdin and close
-      gitAiProcess.stdin?.write(hookInputJson);
-      gitAiProcess.stdin?.end();
+      gitAiProcess.stdin.write(hookInputJson);
+      gitAiProcess.stdin.end();
     });
   }
 
@@ -127,10 +127,10 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
       }
 
       const filePath = this.extractFilePathFromToolCall(toolCall);
-      if (filePath) {
+      if (filePath !== null && filePath !== "") {
         if (hookEventName === "PreToolUse") {
           await this.beforeFileEdit(filePath);
-        } else if (hookEventName === "PostToolUse") {
+        } else {
           await this.afterFileEdit(filePath);
         }
       }
@@ -160,7 +160,7 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
 
       // Get current model from ModelService via serviceContainer
       const modelState = serviceContainer.getSync<ModelServiceState>("model");
-      const modelName = modelState?.value?.model?.model;
+      const modelName = modelState.value?.model?.model;
 
       const hookInput: GitAiHookInput = {
         session_id: session.sessionId,
@@ -173,7 +173,7 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
       };
 
       // Only include model if it's available
-      if (modelName) {
+      if (modelName !== undefined && modelName !== "") {
         hookInput.model = modelName;
       }
 
@@ -202,7 +202,7 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
 
       // Get current model from ModelService via serviceContainer
       const modelState = serviceContainer.getSync<ModelServiceState>("model");
-      const modelName = modelState?.value?.model?.model;
+      const modelName = modelState.value?.model?.model;
 
       const hookInput: GitAiHookInput = {
         session_id: session.sessionId,
@@ -215,7 +215,7 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
       };
 
       // Only include model if it's available
-      if (modelName) {
+      if (modelName !== undefined && modelName !== "") {
         hookInput.model = modelName;
       }
 
@@ -239,14 +239,22 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
     const args = preprocessed.args;
 
     // Extract file path based on tool type
-    if (toolCall.name === "Edit" && args.resolvedPath) {
-      return args.resolvedPath;
-    } else if (
-      toolCall.name === "MultiEdit" &&
-      (args.filepath ?? args.file_path)
+    if (
+      toolCall.name === "Edit" &&
+      typeof args.resolvedPath === "string" &&
+      args.resolvedPath !== ""
     ) {
-      return args.filepath ?? args.file_path;
-    } else if (toolCall.name === "Write" && args.filepath) {
+      return args.resolvedPath;
+    } else if (toolCall.name === "MultiEdit") {
+      const multiEditPath = args.filepath ?? args.file_path;
+      if (typeof multiEditPath === "string" && multiEditPath !== "") {
+        return multiEditPath;
+      }
+    } else if (
+      toolCall.name === "Write" &&
+      typeof args.filepath === "string" &&
+      args.filepath !== ""
+    ) {
       return args.filepath;
     }
 

@@ -31,7 +31,11 @@ vi.mock("../util/tokenizer.js", () => ({
 }));
 
 vi.mock("../util/formatError.js", () => ({
-  formatError: vi.fn((error) => error.message || String(error)),
+  formatError: vi.fn((error) =>
+    typeof error.message === "string" && error.message !== ""
+      ? error.message
+      : String(error),
+  ),
 }));
 
 vi.mock("../util/logger.js", () => ({
@@ -347,7 +351,7 @@ describe("handleAutoCompaction", () => {
   it("should handle missing model gracefully", async () => {
     const result = await handleAutoCompaction(
       mockChatHistory,
-      null as any,
+      null,
       mockLlmApi,
       {},
     );

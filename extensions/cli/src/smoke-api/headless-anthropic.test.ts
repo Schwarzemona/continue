@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
 import {
@@ -10,7 +11,7 @@ import {
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
-describe.skipIf(!ANTHROPIC_API_KEY)(
+describe.skipIf((ANTHROPIC_API_KEY ?? "") === "")(
   "Smoke: Headless → real Anthropic API",
   () => {
     let ctx: SmokeTestContext;

@@ -54,13 +54,12 @@ function findEnvironmentFile(): EnvironmentConfig | null {
  */
 export async function runEnvironmentInstall(): Promise<void> {
   const environmentConfig = findEnvironmentFile();
+  const installScript = environmentConfig?.install;
 
-  if (!environmentConfig?.install) {
+  if (installScript === undefined || installScript === "") {
     logger.debug("No install script found in environment.json, skipping...");
     return;
   }
-
-  const installScript = environmentConfig.install;
   logger.debug(
     chalk.blue(
       `\nRunning environment install script: ${chalk.dim(installScript)}`,
@@ -92,7 +91,8 @@ export async function runEnvironmentInstall(): Promise<void> {
 export async function runEnvironmentInstallSafe(): Promise<void> {
   const environmentConfig = findEnvironmentFile();
 
-  if (!environmentConfig?.install) {
+  const installScript = environmentConfig?.install;
+  if (installScript === undefined || installScript === "") {
     logger.debug("No environment install script to run");
     return;
   }

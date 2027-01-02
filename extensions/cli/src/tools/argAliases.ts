@@ -15,7 +15,10 @@
  */
 
 /** toolName -> { 正式名: [レガシー名, ...] } */
-export const LEGACY_ARG_ALIASES: Record<string, Record<string, string[]>> = {
+export const LEGACY_ARG_ALIASES: Record<
+  string,
+  Record<string, string[]> | undefined
+> = {
   Write: { contents: ["content"] },
   Edit: { filepath: ["file_path"] },
   MultiEdit: { filepath: ["file_path"] },
@@ -37,7 +40,7 @@ export function normalizeLegacyToolArgs(
   }
 
   const aliases = LEGACY_ARG_ALIASES[toolName];
-  if (!aliases) {
+  if (aliases === undefined) {
     return args;
   }
 

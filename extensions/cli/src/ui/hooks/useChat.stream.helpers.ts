@@ -1,16 +1,32 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem, ToolCallState, ToolStatus } from "core/index.js";
 import { ALL_BUILT_IN_TOOLS } from "src/tools/allBuiltIns.js";
 import { logger } from "src/util/logger.js";
 
 import { services } from "../../services/index.js";
 import { generateAndApplySessionTitle } from "../../sessionTitle.js";
+import type { StreamCallbacks } from "../../stream/streamChatResponse.types.js";
 
 interface CreateStreamCallbacksOptions {
   setChatHistory: React.Dispatch<React.SetStateAction<ChatHistoryItem[]>>;
   setActivePermissionRequest: React.Dispatch<React.SetStateAction<any>>;
-  llmApi?: any;
-  model?: any;
+  llmApi?: BaseLlmApi;
+  model?: ModelConfig;
+}
+
+// テスト等でサービスが未初期化・差し替えられている場合に備え、
+// 型が保証する形を unknown 経由で検証してから ready 判定する
+function isChatHistoryServiceReady(): boolean {
+  const svc: unknown = services.chatHistory;
+  return (
+    typeof svc === "object" &&
+    svc !== null &&
+    "isReady" in svc &&
+    typeof svc.isReady === "function" &&
+    svc.isReady() === true
+  );
 }
 
 /**
@@ -18,62 +34,75 @@ interface CreateStreamCallbacksOptions {
  */
 export function createStreamCallbacks(
   options: CreateStreamCallbacksOptions,
-): any {
+): Omit<Required<StreamCallbacks>, "onReasoning"> {
   const { setChatHistory, setActivePermissionRequest, llmApi, model } = options;
+
+  const handleContentComplete = async (content: string): Promise<void> => {
+    // Do not add assistant messages via service; handleToolCalls is the single writer
+    // For environments where the service isn't ready (unit tests), update local state only
+    try {
+      const useService = isChatHistoryServiceReady();
+      if (!useService && content !== "") {
+        setChatHistory((prev) => [
+          ...prev,
+          {
+            contextItems: [],
+            message: {
+              role: "assistant",
+              content,
+              isStreaming: false,
+            },
+          },
+        ]);
+      }
+    } catch (error) {
+      logger.error("Failed to update chat history", { error });
+    }
+    // Generate session title after first assistant response.
+    // 競合・重複・無効化設定の扱いは sessionTitle 側に集約している
+    if (content !== "" && llmApi !== undefined && model !== undefined) {
+      let history: ChatHistoryItem[] = [];
+      try {
+        const svc = services.chatHistory;
+        if (isChatHistoryServiceReady()) {
+          history = svc.getHistory();
+        }
+      } catch {
+        /* noop */
+      }
+      await generateAndApplySessionTitle({
+        history,
+        assistantResponse: content,
+        llmApi,
+        model,
+      });
+    }
+  };
 
   return {
     onContent: (_: string) => {},
 
-    onContentComplete: async (content: string) => {
-      // Do not add assistant messages via service; handleToolCalls is the single writer
-      // For environments where the service isn't ready (unit tests), update local state only
-      try {
-        const svc = services.chatHistory;
-        const useService = typeof svc?.isReady === "function" && svc.isReady();
-        if (!useService && content) {
-          setChatHistory((prev) => [
-            ...prev,
-            {
-              contextItems: [],
-              message: {
-                role: "assistant",
-                content,
-                isStreaming: false,
-              },
-            },
-          ]);
-        }
-      } catch (error) {
-        logger.error("Failed to update chat history", { error });
-      }
-      // Generate session title after first assistant response.
-      // 競合・重複・無効化設定の扱いは sessionTitle 側に集約している
-      if (content && llmApi && model) {
-        let history: ChatHistoryItem[] = [];
-        try {
-          const svc = services.chatHistory;
-          if (typeof svc?.isReady === "function" && svc.isReady()) {
-            history = svc.getHistory();
-          }
-        } catch {
-          /* noop */
-        }
-        await generateAndApplySessionTitle({
-          history,
-          assistantResponse: content,
-          llmApi,
-          model,
-        });
-      }
+    onContentComplete: (content: string) => {
+      void handleContentComplete(content);
     },
 
     onToolStart: (toolName: string, toolArgs?: any) => {
       // TODO service should always be ready, get rid of this code. If it's not ready throw error
 
       // When ChatHistoryService is ready, let handleToolCalls add entries
-      const svc = services.chatHistory;
-      const useService = typeof svc?.isReady === "function" && svc.isReady();
-      if (useService) return;
+      if (isChatHistoryServiceReady()) return;
+
+      // 従来の `toolArgs || {}` と等価に、falsy な引数は空オブジェクトにする
+      const toolArgsJson = JSON.stringify(
+        toolArgs === undefined ||
+          toolArgs === null ||
+          toolArgs === false ||
+          toolArgs === "" ||
+          toolArgs === 0 ||
+          Number.isNaN(toolArgs)
+          ? {}
+          : toolArgs,
+      );
 
       // Fallback (service not ready): create a local assistant message representing the tool call
       setChatHistory((prev) => {
@@ -87,7 +116,7 @@ export function createStreamCallbacks(
             type: "function",
             function: {
               name: toolName,
-              arguments: JSON.stringify(toolArgs || {}),
+              arguments: toolArgsJson,
             },
           },
           status: "calling",
@@ -104,7 +133,7 @@ export function createStreamCallbacks(
                 type: "function",
                 function: {
                   name: toolName,
-                  arguments: JSON.stringify(toolArgs || {}),
+                  arguments: toolArgsJson,
                 },
               },
             ],
@@ -119,9 +148,7 @@ export function createStreamCallbacks(
 
     onToolResult: (result: string, toolName: string, status: ToolStatus) => {
       // When service is ready, it updates tool results; avoid duplicate local updates
-      const svc = services.chatHistory;
-      const useService = typeof svc?.isReady === "function" && svc.isReady();
-      if (useService) return;
+      if (isChatHistoryServiceReady()) return;
 
       // Fallback (service not ready): update local UI-only state
       setChatHistory((prev) => {
@@ -156,14 +183,12 @@ export function createStreamCallbacks(
 
     onToolError: (error: string, toolName?: string) => {
       // When service is ready, handleToolCalls adds error entries; avoid duplicate local updates
-      const svc = services.chatHistory;
-      const useService = typeof svc?.isReady === "function" && svc.isReady();
-      if (useService) return;
+      if (isChatHistoryServiceReady()) return;
 
       setChatHistory((prev) => {
         const newHistory = [...prev];
 
-        if (toolName) {
+        if (toolName !== undefined && toolName !== "") {
           for (let i = newHistory.length - 1; i >= 0; i--) {
             const item = newHistory[i];
             if (item.toolCallStates) {
@@ -223,7 +248,7 @@ export function createStreamCallbacks(
     onSystemMessage: (message: string) => {
       try {
         const svc = services.chatHistory;
-        if (typeof svc?.isReady === "function" && svc.isReady()) {
+        if (isChatHistoryServiceReady()) {
           svc.addSystemMessage(message);
           return;
         }
@@ -247,10 +272,10 @@ export function createStreamCallbacks(
 
 interface ExecuteStreamingOptions {
   chatHistory: ChatHistoryItem[];
-  model: any;
-  llmApi: any;
+  model: ModelConfig | undefined;
+  llmApi: BaseLlmApi | undefined;
   controller: AbortController;
-  streamCallbacks: any;
+  streamCallbacks: StreamCallbacks;
 }
 
 /**
@@ -266,7 +291,7 @@ export async function executeStreaming({
   const { streamChatResponse } =
     await import("../../stream/streamChatResponse.js");
 
-  if (model && llmApi) {
+  if (model !== undefined && llmApi !== undefined) {
     // 圧縮済みの履歴選択(cutoff 以降 + 復元された要約)は streamChatResponse 側で適用する
     await streamChatResponse(
       chatHistory,

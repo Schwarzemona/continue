@@ -29,14 +29,16 @@ function formatMessageContentForDisplay(content: MessageContent): string {
   let imageCounter = 0;
 
   for (const part of content) {
-    if (part.type === "text") {
-      displayText += part.text;
-    } else if (part.type === "imageUrl") {
-      imageCounter++;
-      displayText += `[Image #${imageCounter}]`;
-    } else {
+    // 永続化データ由来で型に無い part 種別が来ても落とさないよう unknown で見る
+    const partType: unknown = part.type;
+    if (partType !== "text" && partType !== "imageUrl") {
       // Handle any other part types by converting to JSON
       displayText += JSON.stringify(part);
+    } else if (part.type === "text") {
+      displayText += part.text;
+    } else {
+      imageCounter++;
+      displayText += `[Image #${imageCounter}]`;
     }
   }
 
@@ -52,6 +54,17 @@ interface MemoizedMessageProps {
 export const MemoizedMessage = memo<MemoizedMessageProps>(
   ({ item, index, hideBullet = false }) => {
     const { message, toolCallStates, conversationSummary } = item;
+    // content は型上 string | MessagePart[] だが、永続化データの null 等でも
+    // 従来の truthiness と同じ判定になるよう unknown 経由で明示する
+    const contentValue: unknown = message.content;
+    const hasMessageContent =
+      typeof contentValue === "string"
+        ? contentValue !== ""
+        : contentValue !== null &&
+          contentValue !== undefined &&
+          contentValue !== false &&
+          contentValue !== 0 &&
+          !Number.isNaN(contentValue);
     const isUser = message.role === "user";
     const isSystem = message.role === "system";
     const isAssistant = message.role === "assistant";
@@ -69,7 +82,7 @@ export const MemoizedMessage = memo<MemoizedMessageProps>(
     }
 
     // Handle conversation summary (compaction)
-    if (conversationSummary) {
+    if ((conversationSummary ?? "") !== "") {
       return (
         <Box
           key={index}
@@ -88,7 +101,7 @@ export const MemoizedMessage = memo<MemoizedMessageProps>(
       return (
         <Box key={index} flexDirection="column">
           {/* Render assistant message content if any */}
-          {message.content && (
+          {hasMessageContent && (
             <Box marginBottom={1}>
               <Text color="white">{hideBullet ? " " : "●"}</Text>
               <Text> </Text>
@@ -167,7 +180,8 @@ export const MemoizedMessage = memo<MemoizedMessageProps>(
     }
 
     // Handle regular messages
-    const isStreaming = isAssistant && !message.content && !toolCallStates;
+    const isStreaming =
+      isAssistant && !hasMessageContent && (toolCallStates ?? null) === null;
 
     return (
       <Box key={index} marginBottom={1}>

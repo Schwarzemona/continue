@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { renderInMode, testBothModes } from "./TUIChat.dualModeHelper.js";
 import { waitForCondition } from "./TUIChat.testHelper.js";
 
@@ -175,7 +176,7 @@ describe("TUIChat - Slash Commands Tests", () => {
 
       stdin.write("/title Test Session");
 
-      let frameBeforeEnter = lastFrame();
+      let frameBeforeEnter: string = lastFrame() ?? "";
       await waitForCondition(() => {
         frameBeforeEnter = lastFrame() ?? "";
         return (

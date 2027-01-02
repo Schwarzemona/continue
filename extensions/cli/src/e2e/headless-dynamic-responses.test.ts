@@ -17,12 +17,12 @@ import {
 
 describe("E2E: Headless Mode with Dynamic Responses", () => {
   let context: any;
-  let mockServer: MockLLMServer;
+  let mockServer: MockLLMServer | undefined;
   let extraServers: MockLLMServer[] = [];
 
   beforeEach(async () => {
     context = undefined;
-    mockServer = undefined as any;
+    mockServer = undefined;
     extraServers = [];
   });
 
@@ -36,13 +36,13 @@ describe("E2E: Headless Mode with Dynamic Responses", () => {
     }
 
     // Clean up main server
-    if (mockServer) {
+    if (mockServer !== undefined) {
       await cleanupMockLLMServer(mockServer);
-      mockServer = undefined as any;
+      mockServer = undefined;
     }
 
     // Clean up context last
-    if (context) {
+    if (context !== undefined && context !== null) {
       await cleanupTestContext(context);
       context = undefined;
     }

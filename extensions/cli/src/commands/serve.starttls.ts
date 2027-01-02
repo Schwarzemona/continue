@@ -385,7 +385,7 @@ export function attachStartTlsUpgrade(
       reject("handshake-timeout");
       tlsSocket.destroy();
     }, handshakeTimeoutMs);
-    handshakeTimer.unref?.();
+    handshakeTimer.unref();
 
     upgradedSockets.add(tlsSocket);
     tlsSocket.once("close", () => {

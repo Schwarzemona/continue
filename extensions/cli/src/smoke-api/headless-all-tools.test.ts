@@ -15,7 +15,7 @@ import {
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
-describe.skipIf(!ANTHROPIC_API_KEY)(
+describe.skipIf((ANTHROPIC_API_KEY ?? "") === "")(
   "Smoke: Headless → all tools round-trip",
   () => {
     let ctx: SmokeTestContext;

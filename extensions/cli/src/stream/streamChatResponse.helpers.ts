@@ -127,23 +127,23 @@ export async function checkToolPermissionApproval(
 ): Promise<{ approved: boolean; denialReason?: "user" | "policy" }> {
   const permissionCheck = checkToolPermission(toolCall, permissions);
 
-  if (permissionCheck.permission === "allow") {
-    return { approved: true };
-  } else if (permissionCheck.permission === "ask") {
-    if (isHeadless) {
-      // "ask" tools are excluded in headless so can only get here by policy evaluation
-      return { approved: false, denialReason: "policy" };
+  switch (permissionCheck.permission) {
+    case "allow":
+      return { approved: true };
+    case "ask": {
+      if (isHeadless === true) {
+        // "ask" tools are excluded in headless so can only get here by policy evaluation
+        return { approved: false, denialReason: "policy" };
+      }
+      const userApproved = await requestUserPermission(toolCall, callbacks);
+      return userApproved
+        ? { approved: true }
+        : { approved: false, denialReason: "user" };
     }
-    const userApproved = await requestUserPermission(toolCall, callbacks);
-    return userApproved
-      ? { approved: true }
-      : { approved: false, denialReason: "user" };
-  } else if (permissionCheck.permission === "exclude") {
-    // Tool blocked by security policy
-    return { approved: false, denialReason: "policy" };
+    case "exclude":
+      // Tool blocked by security policy
+      return { approved: false, denialReason: "policy" };
   }
-
-  return { approved: false, denialReason: "policy" };
 }
 
 // Helper function to track first token time
@@ -151,10 +151,13 @@ export function trackFirstTokenTime(
   firstTokenTime: number | null,
   chunk: any,
 ): number | null {
+  const delta: unknown = chunk.choices?.[0]?.delta;
   if (
     firstTokenTime === null &&
-    chunk.choices?.[0]?.delta &&
-    (chunk.choices[0].delta.content || chunk.choices[0].delta.tool_calls)
+    delta !== undefined &&
+    delta !== null &&
+    (Boolean(chunk.choices[0].delta.content) ||
+      Boolean(chunk.choices[0].delta.tool_calls))
   ) {
     return Date.now();
   }
@@ -172,7 +175,7 @@ export function processChunkContent(
 
   if (callbacks?.onContent) {
     callbacks.onContent(content);
-  } else if (!isHeadless) {
+  } else if (isHeadless !== true) {
     process.stdout.write(content);
   }
 
@@ -206,9 +209,13 @@ export function processToolCallDelta(
   let toolCallId: string | undefined;
 
   // If we have an ID, use it and map the index
-  if (toolCallDelta.id) {
+  if (typeof toolCallDelta.id === "string" && toolCallDelta.id !== "") {
     toolCallId = toolCallDelta.id;
-    if (toolCallDelta.index !== undefined && toolCallId) {
+    if (
+      toolCallDelta.index !== undefined &&
+      toolCallId !== undefined &&
+      toolCallId !== ""
+    ) {
       indexToIdMap.set(toolCallDelta.index, toolCallId);
     }
   } else if (toolCallDelta.index !== undefined) {
@@ -216,7 +223,7 @@ export function processToolCallDelta(
     toolCallId = indexToIdMap.get(toolCallDelta.index);
   }
 
-  if (!toolCallId) {
+  if (toolCallId === undefined || toolCallId === "") {
     logger.warn("Tool call delta without ID or valid index mapping", {
       toolCallDelta,
     });
@@ -241,12 +248,18 @@ export function processToolCallDelta(
   }
 
   // Update name
-  if (toolCallDelta.function?.name) {
+  if (
+    typeof toolCallDelta.function?.name === "string" &&
+    toolCallDelta.function.name !== ""
+  ) {
     toolCall.name = toolCallDelta.function.name;
   }
 
   // Accumulate arguments
-  if (toolCallDelta.function?.arguments) {
+  if (
+    typeof toolCallDelta.function?.arguments === "string" &&
+    toolCallDelta.function.arguments !== ""
+  ) {
     toolCall.argumentsStr += toolCallDelta.function.arguments;
 
     // Try to parse when we might have complete JSON
@@ -259,7 +272,10 @@ export function processToolCallDelta(
   }
 
   // Capture extra_content
-  if (toolCallDelta.extra_content) {
+  if (
+    toolCallDelta.extra_content !== undefined &&
+    toolCallDelta.extra_content !== null
+  ) {
     toolCall.extra_content = toolCallDelta.extra_content;
   }
 }
@@ -299,18 +315,20 @@ export function calculateStreamCost(options: {
   let cost: number;
   let usage: Usage;
 
-  if (fullUsage) {
+  if (typeof fullUsage === "object" && fullUsage !== null) {
     // Transform API usage format to Usage interface
     usage = {
       promptTokens: fullUsage.prompt_tokens,
       completionTokens: fullUsage.completion_tokens,
-      promptTokensDetails: fullUsage.prompt_tokens_details
-        ? {
-            cachedTokens: fullUsage.prompt_tokens_details.cache_read_tokens,
-            cacheWriteTokens:
-              fullUsage.prompt_tokens_details.cache_write_tokens,
-          }
-        : undefined,
+      promptTokensDetails:
+        typeof fullUsage.prompt_tokens_details === "object" &&
+        fullUsage.prompt_tokens_details !== null
+          ? {
+              cachedTokens: fullUsage.prompt_tokens_details.cache_read_tokens,
+              cacheWriteTokens:
+                fullUsage.prompt_tokens_details.cache_write_tokens,
+            }
+          : undefined,
     };
 
     // Detect provider and calculate cost

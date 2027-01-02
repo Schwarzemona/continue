@@ -9,7 +9,12 @@ import { t } from "../i18n.js";
 export function isValidAnthropicApiKey(
   apiKey: string | null | undefined,
 ): boolean {
-  if (!apiKey || typeof apiKey !== "string") {
+  if (
+    apiKey === undefined ||
+    apiKey === null ||
+    apiKey === "" ||
+    typeof apiKey !== "string"
+  ) {
     return false;
   }
 
@@ -25,7 +30,12 @@ export function isValidAnthropicApiKey(
 export function getApiKeyValidationError(
   apiKey: string | null | undefined,
 ): string {
-  if (!apiKey || typeof apiKey !== "string") {
+  if (
+    apiKey === undefined ||
+    apiKey === null ||
+    apiKey === "" ||
+    typeof apiKey !== "string"
+  ) {
     return t("API key is required", "APIキーが必須です");
   }
 

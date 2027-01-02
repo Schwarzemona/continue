@@ -22,8 +22,18 @@ export class FileWatcher {
   constructor(options: FileWatcherOptions = {}) {
     this.options = {
       ignore: [...FILE_IGNORE_PATTERNS, ...(options.ignore ?? [])],
-      debounceMs: options.debounceMs || 1000,
-      maxDepth: options.maxDepth || 10,
+      debounceMs:
+        options.debounceMs !== undefined &&
+        options.debounceMs !== 0 &&
+        !Number.isNaN(options.debounceMs)
+          ? options.debounceMs
+          : 1000,
+      maxDepth:
+        options.maxDepth !== undefined &&
+        options.maxDepth !== 0 &&
+        !Number.isNaN(options.maxDepth)
+          ? options.maxDepth
+          : 10,
     };
   }
 
@@ -83,7 +93,7 @@ export class FileWatcher {
     dirPath: string,
     depth: number,
   ): void => {
-    if (!filename) return;
+    if (filename === null || filename === "") return;
 
     const fullPath = path.join(dirPath, filename);
 
@@ -123,14 +133,20 @@ export class FileWatcher {
       );
 
       watcher.on("error", (error: any) => {
-        this.lastErrorCode = error?.code || null;
+        this.lastErrorCode =
+          typeof error?.code === "string" && error.code !== ""
+            ? error.code
+            : null;
         console.error(`File watcher error for ${dirPath}:`, error);
       });
 
       this.watchers.push(watcher);
     } catch (error: any) {
       // Gracefully handle environments that restrict fs.watch (e.g., low descriptor limits)
-      this.lastErrorCode = error?.code || null;
+      this.lastErrorCode =
+        typeof error?.code === "string" && error.code !== ""
+          ? error.code
+          : null;
       console.error(`Failed to create watcher for ${dirPath}:`, error);
     }
   }

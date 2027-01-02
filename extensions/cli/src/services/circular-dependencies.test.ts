@@ -40,7 +40,7 @@ describe("Service Circular Dependencies", () => {
 
     // Detect circular dependencies using topological sort
     const detectCircularDependencies = (
-      dependencies: Record<string, string[]>,
+      dependencies: Partial<Record<string, string[]>>,
     ): string[] => {
       const visited = new Set<string>();
       const recStack = new Set<string>();
@@ -61,7 +61,7 @@ describe("Service Circular Dependencies", () => {
         visited.add(node);
         recStack.add(node);
 
-        const deps = dependencies[node] || [];
+        const deps = dependencies[node] ?? [];
         for (const dep of deps) {
           if (hasCycle(dep, [...path, node])) {
             return true;

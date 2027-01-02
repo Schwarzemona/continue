@@ -19,7 +19,11 @@ interface IntroMessageProps {
 // Helper function to extract rule names
 const extractRuleNames = (rules: any[] = []): string[] => {
   return rules.map((rule: any) =>
-    typeof rule === "string" ? rule : rule?.name || "Unknown",
+    typeof rule === "string"
+      ? rule
+      : typeof rule?.name === "string" && rule.name !== ""
+        ? rule.name
+        : "Unknown",
   );
 };
 
@@ -96,7 +100,7 @@ const IntroMessage: React.FC<IntroMessageProps> = ({
       {showTip && <TipsDisplay />}
 
       {/* Organization name */}
-      {organizationName && (
+      {(organizationName ?? "") !== "" && (
         <Text color="blue">
           <Text bold>{t("Org:", "組織:")}</Text>{" "}
           <Text color="white">{organizationName}</Text>

@@ -27,7 +27,11 @@ export function matchesToolPattern(
   if (terminalCommandMatch) {
     // Check if this is a terminal tool. `Bash` remains accepted for existing configs.
     const isTerminalTool = toolName === "Terminal" || toolName === "Bash";
-    if (isTerminalTool && toolArguments?.command) {
+    if (
+      isTerminalTool &&
+      typeof toolArguments?.command === "string" &&
+      toolArguments.command !== ""
+    ) {
       const commandPattern = terminalCommandMatch[1];
       const command = toolArguments.command;
 

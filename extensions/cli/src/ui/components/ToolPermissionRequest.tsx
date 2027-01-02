@@ -35,11 +35,12 @@ export const ToolPermissionRequest: React.FC<ToolPermissionRequestProps> = ({
     return null; // Component will be replaced by updated message
   }
 
-  const formatArgs = (args: any) => {
-    if (!args || Object.keys(args).length === 0) return "";
+  const formatArgs = (args: unknown) => {
+    if (typeof args !== "object" || args === null) return "";
 
-    const firstKey = Object.keys(args)[0];
-    const firstValue = args[firstKey];
+    const firstEntry = Object.entries(args).at(0);
+    if (firstEntry === undefined) return "";
+    const firstValue: unknown = firstEntry[1];
 
     if (typeof firstValue === "string" && firstValue.length > 50) {
       return `${firstValue.substring(0, 50)}...`;

@@ -17,13 +17,25 @@ import { SERVICE_NAMES } from "./services/types.js";
 
 const baseSystemMessage = `assistantはContinue CLIである。`;
 
+/** YAML frontmatter 由来の値が従来の truthiness で「無し」になるか */
+function isAbsentYamlValue(value: unknown): boolean {
+  return (
+    value === undefined ||
+    value === null ||
+    value === false ||
+    value === 0 ||
+    value === "" ||
+    (typeof value === "number" && Number.isNaN(value))
+  );
+}
+
 function isAlwaysApplyRule(rule: RuleObject): boolean {
   return (
     rule.alwaysApply === true ||
     (rule.alwaysApply === undefined &&
-      !rule.globs &&
-      !rule.regex &&
-      !rule.invokable)
+      isAbsentYamlValue(rule.globs) &&
+      isAbsentYamlValue(rule.regex) &&
+      rule.invokable !== true)
   );
 }
 
@@ -35,13 +47,21 @@ async function getConfigYamlRules(): Promise<string[]> {
     // Extract only rules that should always be applied to the system message.
     const rules = configState.config.rules;
     return rules
-      .filter(
-        (rule) => typeof rule === "string" || (rule && isAlwaysApplyRule(rule)),
-      )
+      .filter((rule) => {
+        if (typeof rule === "string") {
+          return true;
+        }
+        if (rule === null) {
+          return false;
+        }
+        // 設定由来のためオブジェクトでない値が混ざる場合も防御する
+        const candidate: unknown = rule;
+        return typeof candidate === "object" && isAlwaysApplyRule(rule);
+      })
       .map((rule) => {
         return typeof rule === "string" ? rule : rule?.rule;
       })
-      .filter((rule): rule is string => !!rule);
+      .filter((rule): rule is string => rule !== undefined && rule !== "");
   }
 
   return [];
@@ -106,7 +126,11 @@ async function getApplicableRuleTexts(
   );
   const fileContents: Record<string, string> = {};
   for (const item of chatHistory) {
-    for (const contextItem of item.contextItems ?? []) {
+    const rawContextItems: unknown = item.contextItems;
+    const contextItems = Array.isArray(rawContextItems)
+      ? (rawContextItems as ChatHistoryItem["contextItems"])
+      : [];
+    for (const contextItem of contextItems) {
       if (contextItem.uri?.type === "file" && contextItem.uri.value) {
         if (!filePaths.includes(contextItem.uri.value)) {
           filePaths.push(contextItem.uri.value);
@@ -121,7 +145,9 @@ async function getApplicableRuleTexts(
 
   // regex 判定用に、contextItems に無いパスはディスクから読む。
   for (const filePath of filePaths) {
-    if (fileContents[filePath] !== undefined) {
+    // Record の添字アクセスは未登録キーで undefined になる
+    const existingContent: unknown = fileContents[filePath];
+    if (existingContent !== undefined) {
       continue;
     }
     try {
@@ -143,7 +169,11 @@ async function getApplicableRuleTexts(
   const seen = new Set<string>();
   const texts: string[] = [];
   for (const ruleObject of ruleObjects) {
-    if (ruleObject.invokable || (!ruleObject.globs && !ruleObject.regex)) {
+    if (
+      ruleObject.invokable === true ||
+      (isAbsentYamlValue(ruleObject.globs) &&
+        isAbsentYamlValue(ruleObject.regex))
+    ) {
       continue;
     }
     if (seen.has(ruleObject.rule) || alreadyIncluded.has(ruleObject.rule)) {
@@ -215,11 +245,15 @@ export function loadMarkdownRulesWithMetadata(): RuleObject[] {
         const isAlwaysApply =
           frontmatter.alwaysApply === true ||
           (frontmatter.alwaysApply === undefined &&
-            !frontmatter.globs &&
-            !frontmatter.regex &&
-            !frontmatter.invokable);
+            isAbsentYamlValue(frontmatter.globs) &&
+            isAbsentYamlValue(frontmatter.regex) &&
+            frontmatter.invokable !== true);
 
-        const ruleName = frontmatter.name || getRuleNameFromPath(String(file));
+        const rawRuleName: unknown = frontmatter.name;
+        const ruleName =
+          typeof rawRuleName === "string" && rawRuleName !== ""
+            ? rawRuleName
+            : getRuleNameFromPath(String(file));
         rules.push({
           name: ruleName,
           rule: markdown,
@@ -296,7 +330,7 @@ export async function constructSystemMessage(
   // Deduplicate against already-loaded rules
   const existingRulesSet = new Set(processedRules);
   for (const rule of markdownRules) {
-    if (!rule.alwaysApply) continue;
+    if (rule.alwaysApply !== true) continue;
     if (!existingRulesSet.has(rule.rule)) {
       processedRules.push(rule.rule);
       existingRulesSet.add(rule.rule);
@@ -324,7 +358,7 @@ export async function constructSystemMessage(
   }
 
   // In headless mode, add instructions to be concise and only provide final answers
-  if (headless) {
+  if (headless === true) {
     systemMessage += `
 <context name="即時モード">assistantは即時モード(Headless Mode)である。userの質問への最終回答のみを提供する。明確に要求されない限り、説明・推論・追加のコメントは含めない。直接的かつ簡潔に回答する。</context>`;
   }

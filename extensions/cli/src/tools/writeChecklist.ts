@@ -22,7 +22,7 @@ export const writeChecklistTool: Tool = {
   parameters: coreWriteChecklistTool.function.parameters,
   readonly: coreWriteChecklistTool.readonly,
   isBuiltIn: true,
-  preprocess: async (args: { checklist: string }) => {
+  preprocess: async (args: { checklist?: string }) => {
     return {
       preview: [
         {
@@ -33,7 +33,7 @@ export const writeChecklistTool: Tool = {
       args,
     };
   },
-  run: async (args: { checklist: string }): Promise<string> => {
+  run: async (args: { checklist?: string }): Promise<string> => {
     const items = await writeChecklistImpl(
       { checklist: args.checklist ?? "" },
       createCoreToolExtras({

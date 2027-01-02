@@ -21,11 +21,32 @@ interface ServiceDebuggerProps {
     apiClient?: ApiClientServiceState;
   };
   loading: boolean;
-  error: any;
+  error: unknown;
   allReady: boolean;
   servicesLoading: boolean;
-  servicesError: any;
+  servicesError: unknown;
 }
+
+// 各サービス状態は共通の形を持たないため、デバッグ表示で読むフィールドだけを
+// optional として並べた弱い型で受ける。error はどの状態型にも無いが、
+// 将来の状態形に備えた防御として unknown で保持する。
+interface ServiceDebugState {
+  error?: unknown;
+  authConfig?: { email?: string } | null;
+  config?: ConfigServiceState["config"];
+  model?: ModelServiceState["model"];
+  mcpService?: MCPServiceState["mcpService"];
+  tools?: MCPServiceState["tools"];
+  apiClient?: ApiClientServiceState["apiClient"];
+}
+
+const hasErrorValue = (error: unknown): boolean =>
+  error !== undefined &&
+  error !== null &&
+  error !== "" &&
+  error !== false &&
+  error !== 0 &&
+  !Number.isNaN(error);
 
 const ServiceDebugger: React.FC<ServiceDebuggerProps> = ({
   services,
@@ -35,28 +56,41 @@ const ServiceDebugger: React.FC<ServiceDebuggerProps> = ({
   servicesLoading,
   servicesError,
 }) => {
-  const getServiceStatus = (serviceName: string, service: any) => {
-    if (!service) return "❌ Not loaded";
-    if (service.error) return `❌ Error: ${service.error}`;
+  const getServiceStatus = (
+    serviceName: string,
+    service: ServiceDebugState | undefined,
+  ) => {
+    if (service === undefined) return "❌ Not loaded";
+    if (hasErrorValue(service.error))
+      return `❌ Error: ${String(service.error)}`;
     return "✅ Ready";
   };
 
-  const getServiceDetails = (serviceName: string, service: any) => {
+  const getServiceDetails = (
+    serviceName: string,
+    service: ServiceDebugState | undefined,
+  ) => {
     switch (serviceName) {
       case "auth":
-        return service?.authConfig
-          ? `User: ${service.authConfig.email || "unknown"}`
+        return service?.authConfig !== undefined && service.authConfig !== null
+          ? `User: ${(service.authConfig.email ?? "") !== "" ? service.authConfig.email : "unknown"}`
           : "No auth config";
       case "config":
-        return service?.config ? `Config: ${service.config.name}` : "No config";
+        return service?.config !== undefined && service.config !== null
+          ? `Config: ${service.config.name}`
+          : "No config";
       case "model":
-        return service?.model ? `Model: ${service.model.name}` : "No model";
+        return service?.model !== undefined && service.model !== null
+          ? `Model: ${service.model.name}`
+          : "No model";
       case "mcp":
-        return service?.mcpService
-          ? `Tools: ${service.mcpService.getTools()?.length || 0}`
+        return service?.mcpService !== undefined && service.mcpService !== null
+          ? `Tools: ${service.tools?.length ?? 0}`
           : "No MCP service";
       case "apiClient":
-        return service?.apiClient ? "API client ready" : "No API client";
+        return service?.apiClient !== undefined && service.apiClient !== null
+          ? "API client ready"
+          : "No API client";
       default:
         return "";
     }
@@ -74,9 +108,9 @@ const ServiceDebugger: React.FC<ServiceDebuggerProps> = ({
       <Text>All Ready: {allReady ? "✅ Yes" : "❌ No"}</Text>
       <Text>Services Loading: {servicesLoading ? "🟡 Yes" : "✅ No"}</Text>
 
-      {error && <Text color="red">Error: {String(error)}</Text>}
+      {hasErrorValue(error) && <Text color="red">Error: {String(error)}</Text>}
 
-      {servicesError && (
+      {hasErrorValue(servicesError) && (
         <Text color="red">Services Error: {String(servicesError)}</Text>
       )}
 

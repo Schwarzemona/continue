@@ -30,6 +30,10 @@ import {
 import { SlashCommandUI } from "./SlashCommandUI.js";
 import { TextBuffer } from "./TextBuffer.js";
 
+// Infer the Key type from useInput's callback parameters
+type UseInputHandler = Parameters<typeof useInput>[0];
+type Key = Parameters<UseInputHandler>[1];
+
 // Small presentational helpers to reduce cyclomatic complexity in UserInput
 const InterruptedBanner: React.FC<{ wasInterrupted: boolean }> = ({
   wasInterrupted,
@@ -465,7 +469,7 @@ const UserInput: React.FC<UserInputProps> = ({
     }
   };
 
-  const handleSlashCommandNavigation = (key: any): boolean => {
+  const handleSlashCommandNavigation = (key: Key): boolean => {
     const filteredCommands = getFilteredCommands();
 
     if (key.upArrow) {
@@ -513,7 +517,7 @@ const UserInput: React.FC<UserInputProps> = ({
     return false;
   };
 
-  const handleFileSearchNavigation = (key: any): boolean => {
+  const handleFileSearchNavigation = (key: Key): boolean => {
     if (key.upArrow) {
       setSelectedFileIndex((prev) =>
         prev > 0 ? prev - 1 : Math.max(0, Math.min(currentFiles.length - 1, 9)),
@@ -538,7 +542,7 @@ const UserInput: React.FC<UserInputProps> = ({
     return false;
   };
 
-  const handleHistoryNavigation = (key: any): boolean => {
+  const handleHistoryNavigation = (key: Key): boolean => {
     if (!showSlashCommands && !showFileSearch) {
       if (key.upArrow) {
         const historyEntry = inputHistory.navigateUp(inputText);
@@ -565,7 +569,7 @@ const UserInput: React.FC<UserInputProps> = ({
     return false;
   };
 
-  const handleEnterKey = (key: any): boolean => {
+  const handleEnterKey = (key: Key): boolean => {
     if (key.return && !key.shift) {
       // Check for backslash continuation
       const beforeCursor = textBuffer.text.slice(0, cursorPosition);
@@ -618,7 +622,7 @@ const UserInput: React.FC<UserInputProps> = ({
     return false;
   };
 
-  const handleNewLine = (input: string, key: any): boolean => {
+  const handleNewLine = (input: string, key: Key): boolean => {
     if (input === "\r" || input === "\\\r") {
       const handled = textBuffer.handleInput("\n", key);
       if (handled) {
@@ -634,7 +638,7 @@ const UserInput: React.FC<UserInputProps> = ({
     return false;
   };
 
-  const handleEscapeKey = (key: any): boolean => {
+  const handleEscapeKey = (key: Key): boolean => {
     if (!key.escape) return false;
 
     escapeEvents.emit("user-escape");
@@ -801,11 +805,12 @@ const UserInput: React.FC<UserInputProps> = ({
           "Ask anything, / for slash commands, ! for shell mode",
           "何でも質問してください。/ でスラッシュコマンド、! でシェルモード",
         )
-      : placeholder ||
-        t(
-          "Ask anything, @ for context, / for slash commands, ! for shell mode",
-          "何でも質問してください。@ でコンテキスト、/ でスラッシュコマンド、! でシェルモード",
-        );
+      : placeholder !== undefined && placeholder !== ""
+        ? placeholder
+        : t(
+            "Ask anything, @ for context, / for slash commands, ! for shell mode",
+            "何でも質問してください。@ でコンテキスト、/ でスラッシュコマンド、! でシェルモード",
+          );
     if (inputText.length === 0) {
       return (
         <>

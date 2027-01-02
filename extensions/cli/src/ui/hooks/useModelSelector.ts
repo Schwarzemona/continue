@@ -51,7 +51,7 @@ export function useModelSelector({
 
       // Persist the model choice using the actual model name
       // and update the auth service state to reflect the change
-      if (modelInfo?.name) {
+      if (modelInfo !== null && modelInfo.name !== "") {
         const updatedAuthConfig = updateModelName(modelInfo.name);
 
         // Update the AUTH service state in the container with the new config

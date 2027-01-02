@@ -35,7 +35,7 @@ const getServerStatusDisplay = (conn: MCPConnectionInfo) => {
     icon = "🔴";
     color = "red";
   } else if (conn.status === "connected") {
-    if (conn.warnings && conn.warnings.length > 0) {
+    if (conn.warnings.length > 0) {
       icon = "🟡";
       color = "yellow";
       statusLabel = t("connected (with warnings)", "接続済み(警告あり)");
@@ -138,7 +138,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
 
   // Server detail items
   const getServerDetailItems = (): MCPMenuItem[] => {
-    if (!selectedServer) return [];
+    if ((selectedServer ?? "") === "") return [];
 
     const serverInfo = connections.find(
       (conn) => conn.config.name === selectedServer,
@@ -163,7 +163,8 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
     return items;
   };
   const getServerInfoDisplay = () => {
-    if (menuState !== "server-detail" || !selectedServer) return null;
+    if (menuState !== "server-detail" || (selectedServer ?? "") === "")
+      return null;
 
     const serverInfo = connections.find(
       (conn) => conn.config.name === selectedServer,
@@ -173,7 +174,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
     return (
       <Box flexDirection="column">
         {/* Add error if server has error status */}
-        {serverInfo.status === "error" && serverInfo.error && (
+        {serverInfo.status === "error" && (serverInfo.error ?? "") !== "" && (
           <Box flexDirection="column" marginBottom={1}>
             <Text color="red" bold>
               {t("🚫 Error:", "🚫 エラー:")}
@@ -263,8 +264,8 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
       }
 
       if (key.return) {
-        const selectedItem = items[selectedIndex];
-        if (!selectedItem) return;
+        const selectedItem = items.at(selectedIndex);
+        if (selectedItem === undefined) return;
 
         setIsLoading(true);
         setMessage(null);
@@ -316,7 +317,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
     try {
       switch (action) {
         case "restart":
-          if (!selectedServer) {
+          if (selectedServer === null || selectedServer === "") {
             return;
           }
           await mcpService?.restartServer(selectedServer);
@@ -328,7 +329,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
           );
           break;
         case "stop":
-          if (!selectedServer) {
+          if (selectedServer === null || selectedServer === "") {
             return;
           }
           await mcpService?.stopServer(selectedServer);
@@ -354,7 +355,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
     return (
       <Box flexDirection="column" marginBottom={1}>
         <Text bold color="blue">
-          {menuState === "server-detail" && selectedServer
+          {menuState === "server-detail" && (selectedServer ?? "") !== ""
             ? t(`Server: ${selectedServer}`, `サーバー: ${selectedServer}`)
             : t("MCP Servers", "MCPサーバー")}
         </Text>
@@ -364,7 +365,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
           </Text>
         )}
         {menuState === "server-detail" &&
-          selectedServer &&
+          (selectedServer ?? "") !== "" &&
           (() => {
             const serverInfo = connections.find(
               (conn) => conn.config.name === selectedServer,
@@ -406,7 +407,7 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
     <Box {...defaultBoxStyles("blue", { minHeight: 10 })}>
       {renderHeader()}
 
-      {message && (
+      {message !== null && message !== "" && (
         <Box marginBottom={1}>
           <Text
             color={message.startsWith(t("Error:", "エラー:")) ? "red" : "green"}

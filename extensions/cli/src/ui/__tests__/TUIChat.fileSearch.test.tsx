@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { renderInMode, testSingleMode } from "./TUIChat.dualModeHelper.js";
 import { waitForCondition } from "./TUIChat.testHelper.js";
 
@@ -14,7 +15,7 @@ describe("TUIChat - @ File Search Tests", () => {
     // Wait longer for file search to initialize and display files
     await new Promise((resolve) => setTimeout(resolve, 400));
 
-    const frame = lastFrame()!;
+    const frame: string = lastFrame();
 
     // Should show @ character in input or show file search UI
     const hasAtSymbol = frame.includes("@") || frame.includes("◉ @");
@@ -34,7 +35,7 @@ describe("TUIChat - @ File Search Tests", () => {
       // Type @ followed by text to filter files
       stdin.write("@READ");
 
-      let frame = lastFrame();
+      let frame: string | undefined = lastFrame();
 
       await waitForCondition(() => {
         frame = lastFrame();
@@ -88,7 +89,7 @@ describe("TUIChat - @ File Search Tests", () => {
       // Wait for potential async operations
       await new Promise((resolve) => setTimeout(resolve, 200));
 
-      const frame = lastFrame()!;
+      const frame: string = lastFrame();
 
       // Should not crash and show something
       expect(frame).toBeDefined();

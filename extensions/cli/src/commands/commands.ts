@@ -202,9 +202,9 @@ export async function getAllSlashCommands(
 
   // Get assistant prompt commands
   const assistantCommands: SlashCommand[] =
-    assistant?.prompts?.map((prompt) => ({
-      name: prompt?.name || "",
-      description: prompt?.description || "",
+    assistant.prompts?.map((prompt) => ({
+      name: prompt?.name ?? "",
+      description: prompt?.description ?? "",
       category: "assistant" as const,
     })) ?? [];
 
@@ -223,9 +223,9 @@ export function getAssistantSlashCommands(
   assistant: AssistantConfig,
 ): SlashCommand[] {
   return (
-    assistant?.prompts?.map((prompt) => ({
-      name: prompt?.name || "",
-      description: prompt?.description || "",
+    assistant.prompts?.map((prompt) => ({
+      name: prompt?.name ?? "",
+      description: prompt?.description ?? "",
       category: "assistant" as const,
     })) ?? []
   );
@@ -237,14 +237,14 @@ export function getAssistantSlashCommands(
 export function getInvokableRuleSlashCommands(
   assistant: AssistantConfig,
 ): SlashCommand[] {
-  if (!assistant?.rules) {
+  if (!assistant.rules) {
     return [];
   }
 
   return assistant.rules
     .filter((rule) => {
       // Handle both string rules and rule objects
-      if (!rule || typeof rule === "string") {
+      if (rule == null || typeof rule === "string") {
         return false;
       }
       // Only include rules with invokable: true
@@ -254,8 +254,9 @@ export function getInvokableRuleSlashCommands(
       // TypeScript now knows rule is an object with invokable: true
       const ruleObj = rule as any;
       return {
-        name: ruleObj.name || "",
-        description: ruleObj.description || "",
+        name: typeof ruleObj.name === "string" ? ruleObj.name : "",
+        description:
+          typeof ruleObj.description === "string" ? ruleObj.description : "",
         category: "assistant" as const,
       };
     });

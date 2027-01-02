@@ -2,16 +2,39 @@
 import { logger } from "../../util/logger.js";
 import type { MessagePart } from "core/index.js";
 
+interface SharpPipeline {
+  resize: (
+    width: number,
+    height: number,
+    options: { fit: string; withoutEnlargement: boolean },
+  ) => SharpPipeline;
+  jpeg: (options: { quality: number; progressive: boolean }) => SharpPipeline;
+  toBuffer: () => Promise<Buffer>;
+}
+
+type SharpFactory = (input: Buffer) => SharpPipeline;
+
 /**
  * Dynamically import Sharp without using eval
  */
-async function loadSharp(): Promise<any> {
+async function loadSharp(): Promise<SharpFactory | null> {
   try {
     // Use Function constructor to avoid bundler issues with dynamic imports
     // eslint-disable-next-line @typescript-eslint/no-implied-eval -- optional native dependency is intentionally resolved at runtime
     const importSharp = new Function('return import("sharp")');
-    const sharpModule = await importSharp().catch(() => null);
-    return sharpModule ? sharpModule.default || sharpModule : null;
+    const sharpModule: unknown = await importSharp().catch(() => null);
+    const candidate: unknown =
+      typeof sharpModule === "object" &&
+      sharpModule !== null &&
+      "default" in sharpModule &&
+      sharpModule.default !== null &&
+      sharpModule.default !== undefined &&
+      sharpModule.default !== false &&
+      sharpModule.default !== "" &&
+      sharpModule.default !== 0
+        ? sharpModule.default
+        : sharpModule;
+    return typeof candidate === "function" ? (candidate as SharpFactory) : null;
   } catch {
     return null;
   }
@@ -28,7 +51,7 @@ async function processImageWithSharp(
   try {
     // Try to load Sharp - it's an optional dependency
     const sharp = await loadSharp();
-    if (!sharp) {
+    if (sharp === null) {
       logger.debug("Sharp not available, using original image buffer");
       return { buffer: imageBuffer, isJpeg: false };
     }

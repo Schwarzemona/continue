@@ -140,7 +140,12 @@ export class CliIde extends FileSystemIde {
       }
       seen.add(line);
       allResults.push(line);
-      if (maxResults && allResults.length === maxResults) {
+      if (
+        maxResults !== undefined &&
+        maxResults !== 0 &&
+        !Number.isNaN(maxResults) &&
+        allResults.length === maxResults
+      ) {
         break;
       }
     }
@@ -162,7 +167,11 @@ export class CliIde extends FileSystemIde {
     ]);
 
     const results = raw.split(/\r?\n/).filter((line) => line.length > 0);
-    return maxResults ? results.slice(0, maxResults) : results;
+    return maxResults !== undefined &&
+      maxResults !== 0 &&
+      !Number.isNaN(maxResults)
+      ? results.slice(0, maxResults)
+      : results;
   }
 }
 

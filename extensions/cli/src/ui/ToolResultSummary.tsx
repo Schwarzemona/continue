@@ -32,9 +32,10 @@ const ToolResultSummary: React.FC<ToolResultSummaryProps> = ({
 
   const lines = content.split("\n").length;
   const chars = content.length;
-  const displayName = toolName
-    ? getToolDisplayName(toolName)
-    : t("Tool", "ツール");
+  const displayName =
+    toolName !== undefined && toolName !== ""
+      ? getToolDisplayName(toolName)
+      : t("Tool", "ツール");
 
   // Handle Checklist specially with styled display
   if (toolName === "Checklist") {

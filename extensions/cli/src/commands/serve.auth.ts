@@ -282,7 +282,9 @@ export function bearerAuthHeaders(
   env: Record<string, string | undefined> = process.env,
 ): Record<string, string> {
   const apiKey = readServeApiKey(env);
-  return apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+  return apiKey !== null && apiKey !== ""
+    ? { Authorization: `Bearer ${apiKey}` }
+    : {};
 }
 
 /**
@@ -361,7 +363,7 @@ export function resolveServeNetwork(
     );
   }
 
-  if (!apiKey && !pairingEnabled) {
+  if ((apiKey === null || apiKey === "") && !pairingEnabled) {
     warnings.push(
       t(
         `Authentication is DISABLED because ${API_KEY_ENV_VAR} is not set. Anyone able to reach ${formatListenUrl(schemeOf(isSecure), host, port)} can send messages and approve tools.`,
@@ -480,7 +482,7 @@ export function extractBearerToken(header: unknown): string | null {
     return null;
   }
 
-  return match[1] ?? null;
+  return match.at(1) ?? null;
 }
 
 export interface FailureTracker {

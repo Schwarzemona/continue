@@ -10,17 +10,23 @@ import { getToolName, isFunctionTool } from "../util/chatCompletionTools.js";
  */
 export function applyChatCompletionToolOverrides(
   tools: ChatCompletionTool[],
-  overrides: Record<string, ToolOverrideConfig> | undefined,
+  overrides: Record<string, ToolOverrideConfig | undefined> | undefined,
 ): ChatCompletionTool[] {
   if (!overrides) {
     return tools;
   }
 
   return tools
-    .filter((tool) => !overrides[getToolName(tool)]?.disabled)
+    .filter((tool) => {
+      const override: ToolOverrideConfig | undefined =
+        overrides[getToolName(tool)];
+      return override?.disabled !== true;
+    })
     .map((tool) => {
-      const override = overrides[getToolName(tool)];
-      if (!override?.description) {
+      const override: ToolOverrideConfig | undefined =
+        overrides[getToolName(tool)];
+      const description = override?.description;
+      if ((description ?? "") === "") {
         return tool;
       }
 
@@ -29,7 +35,7 @@ export function applyChatCompletionToolOverrides(
           ...tool,
           function: {
             ...tool.function,
-            description: override.description,
+            description,
           },
         };
       }
@@ -38,7 +44,7 @@ export function applyChatCompletionToolOverrides(
         ...tool,
         custom: {
           ...tool.custom,
-          description: override.description,
+          description,
         },
       };
     });

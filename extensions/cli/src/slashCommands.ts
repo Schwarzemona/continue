@@ -208,9 +208,10 @@ function handleReasoning(args: string[]): SlashCommandResult {
   const provider = modelSvc
     ? (modelSvc.getState().model?.provider ?? null)
     : null;
-  const supported = provider
-    ? getSupportedReasoningEfforts({ underlyingProviderName: provider })
-    : [];
+  const supported =
+    provider !== null && provider !== ""
+      ? getSupportedReasoningEfforts({ underlyingProviderName: provider })
+      : [];
   const options: CliReasoningEffort[] = supported.length
     ? ["none", ...supported]
     : CLI_REASONING_EFFORTS;
@@ -270,7 +271,12 @@ function handleReasoning(args: string[]): SlashCommandResult {
 
   modelSvc.setReasoningEffort(arg as CliReasoningEffort);
   const notes: string[] = [];
-  if (provider && supported.length && !supported.includes(arg)) {
+  if (
+    provider !== null &&
+    provider !== "" &&
+    supported.length > 0 &&
+    !supported.includes(arg)
+  ) {
     notes.push(
       chalk.yellow(
         t(
@@ -454,7 +460,7 @@ async function handleHooks(args: string[]): Promise<SlashCommandResult> {
                 ? handler.url
                 : handler.prompt;
           lines.push(
-            `  ${chalk.cyan(eventName)}${group.matcher ? ` [${group.matcher}]` : ""} ${handler.type}: ${detail}`,
+            `  ${chalk.cyan(eventName)}${group.matcher !== undefined && group.matcher !== "" ? ` [${group.matcher}]` : ""} ${handler.type}: ${detail}`,
           );
         }
       }
@@ -466,7 +472,7 @@ async function handleHooks(args: string[]): Promise<SlashCommandResult> {
   return { exit: false, output: lines.join("\n") };
 }
 
-const commandHandlers: Record<string, CommandHandler> = {
+const commandHandlers: Record<string, CommandHandler | undefined> = {
   help: handleHelp,
   clear: () => {
     return {
@@ -515,8 +521,10 @@ export async function handleSlashCommands(
 
   const [command, ...args] = input.slice(1).split(" ");
 
-  const handler = commandHandlers[command];
-  if (handler) {
+  const handler = Object.hasOwn(commandHandlers, command)
+    ? commandHandlers[command]
+    : undefined;
+  if (handler !== undefined) {
     return handler(args, assistant);
   }
 
@@ -532,13 +540,14 @@ export async function handleSlashCommands(
   // Check for invokable rules
   const invokableRule = assistant.rules?.find((rule) => {
     // Handle both string rules and rule objects
-    if (!rule || typeof rule === "string") {
+    const candidate: unknown = rule;
+    if (typeof candidate !== "object" || candidate === null) {
       return false;
     }
-    const ruleObj = rule as any;
+    const ruleObj = candidate as any;
     return ruleObj.invokable === true && ruleObj.name === command;
   });
-  if (invokableRule) {
+  if (invokableRule !== undefined) {
     const ruleObj = invokableRule as any;
     const newInput = `${ruleObj.rule} ${args.join(" ")}`;
     return { newInput };

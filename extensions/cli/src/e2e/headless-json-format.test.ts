@@ -12,14 +12,14 @@ import {
 
 describe("E2E: Headless Mode with JSON Format", () => {
   let context: any;
-  let mockServer: MockLLMServer;
+  let mockServer: MockLLMServer | undefined;
 
   beforeEach(async () => {
     context = await createTestContext();
   });
 
   afterEach(async () => {
-    if (mockServer) {
+    if (mockServer !== undefined) {
       await cleanupMockLLMServer(mockServer);
     }
     await cleanupTestContext(context);

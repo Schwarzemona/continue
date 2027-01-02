@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { platform } from "os";
 import { normalize, resolve } from "path";
 
@@ -104,7 +105,7 @@ describe("uriUtils", () => {
       const uri = "file:///home/user/my%20documents/file%20with%20spaces.txt";
       const result = uriToPath(uri);
       // Note: This test may fail on Windows if the URI lacks a drive letter
-      if (result) {
+      if ((result ?? "") !== "") {
         expect(result).toContain("my documents");
         expect(result).toContain("file with spaces.txt");
       }
@@ -114,7 +115,7 @@ describe("uriUtils", () => {
       const uri = "file:///home/user/%E6%96%87%E6%A1%A3/%E6%96%87%E4%BB%B6.txt";
       const result = uriToPath(uri);
       // Note: This test may fail on Windows if the URI lacks a drive letter
-      if (result) {
+      if ((result ?? "") !== "") {
         expect(result).toContain("文档");
         expect(result).toContain("文件.txt");
       }

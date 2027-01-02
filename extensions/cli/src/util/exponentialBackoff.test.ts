@@ -6,7 +6,7 @@ import type { ExponentialBackoffOptions } from "./exponentialBackoff.js";
 // Since the functions are not exported, we need to recreate them for testing
 function isRetryableError(error: any): boolean {
   // Handle null/undefined
-  if (!error) {
+  if (error === null || error === undefined) {
     return false;
   }
 
@@ -22,7 +22,14 @@ function isRetryableError(error: any): boolean {
   }
 
   // HTTP status codes that are retryable
-  if (error.status) {
+  if (
+    error.status !== undefined &&
+    error.status !== null &&
+    error.status !== false &&
+    error.status !== 0 &&
+    error.status !== "" &&
+    !(typeof error.status === "number" && Number.isNaN(error.status))
+  ) {
     const status = error.status;
     // 429 (Too Many Requests), 502 (Bad Gateway), 503 (Service Unavailable), 504 (Gateway Timeout)
     return status === 429 || status === 502 || status === 503 || status === 504;
@@ -35,17 +42,17 @@ function isRetryableError(error: any): boolean {
 
   // Anthropic specific errors
   const lower = error.message?.toLowerCase();
-  if (lower?.includes("overloaded")) {
+  if (lower?.includes("overloaded") === true) {
     return true;
   }
 
   // Check for premature close errors by message content
   if (
-    lower?.includes("premature close") ||
-    lower?.includes("premature end") ||
-    lower?.includes("connection reset") ||
-    lower?.includes("socket hang up") ||
-    lower?.includes("aborted")
+    lower?.includes("premature close") === true ||
+    lower?.includes("premature end") === true ||
+    lower?.includes("connection reset") === true ||
+    lower?.includes("socket hang up") === true ||
+    lower?.includes("aborted") === true
   ) {
     return true;
   }

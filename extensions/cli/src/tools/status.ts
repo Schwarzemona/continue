@@ -54,7 +54,7 @@ export const statusTool: Tool = {
     try {
       // Get agent ID from --id flag
       const agentId = getAgentIdFromArgs();
-      if (!agentId) {
+      if ((agentId ?? "") === "") {
         const errorMessage = t(
           "Agent ID is required. Please use the --id flag with cn serve.",
           "エージェントIDが必要です。cn serve に --id フラグを付けて指定してください。",

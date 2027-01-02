@@ -27,7 +27,7 @@ export class FileIndexService extends BaseService<FileIndexServiceState> {
 
   // Helper to check if a file should be included based on FILE_PATTERNS
   private shouldIncludeFile(filePath: string): boolean {
-    const fileName = filePath.split("/").pop()?.toLowerCase() || "";
+    const fileName = filePath.split("/").pop()?.toLowerCase() ?? "";
     const ext = fileName.split(".").pop();
 
     // Check if file matches any of the original FILE_PATTERNS
@@ -74,7 +74,7 @@ export class FileIndexService extends BaseService<FileIndexServiceState> {
     ];
 
     // Check extension match
-    if (ext && supportedExtensions.includes(ext)) {
+    if (ext !== undefined && ext !== "" && supportedExtensions.includes(ext)) {
       return true;
     }
 
@@ -240,8 +240,10 @@ export class FileIndexService extends BaseService<FileIndexServiceState> {
       // Show files sorted alphabetically when no filter
       return [...files]
         .sort((a, b) => {
-          const aFileName = a.path.split("/").pop() || a.path;
-          const bFileName = b.path.split("/").pop() || b.path;
+          const aPop = a.path.split("/").pop();
+          const bPop = b.path.split("/").pop();
+          const aFileName = aPop !== undefined && aPop !== "" ? aPop : a.path;
+          const bFileName = bPop !== undefined && bPop !== "" ? bPop : b.path;
           return aFileName.localeCompare(bFileName);
         })
         .slice(0, limit);

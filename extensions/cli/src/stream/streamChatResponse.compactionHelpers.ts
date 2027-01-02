@@ -60,7 +60,7 @@ export async function handlePreApiCompaction(
     logger.debug("Pre-API compaction occurred, updating chat history");
     const chatHistorySvc = services.chatHistory;
     if (
-      typeof chatHistorySvc?.isReady === "function" &&
+      typeof chatHistorySvc.isReady === "function" &&
       chatHistorySvc.isReady()
     ) {
       chatHistorySvc.setHistory(preCompactHistory);
@@ -96,7 +96,7 @@ export async function handleNormalAutoCompaction(
 
   const chatHistorySvc = services.chatHistory;
   if (
-    typeof chatHistorySvc?.isReady === "function" &&
+    typeof chatHistorySvc.isReady === "function" &&
     chatHistorySvc.isReady()
   ) {
     chatHistory = chatHistorySvc.getHistory();
@@ -116,7 +116,7 @@ export async function handleNormalAutoCompaction(
 
   if (wasCompacted) {
     // Use the service to update history if available, otherwise use local copy
-    if (chatHistorySvc && typeof chatHistorySvc.setHistory === "function") {
+    if (typeof chatHistorySvc.setHistory === "function") {
       chatHistorySvc.setHistory(updatedChatHistory);
       return {
         chatHistory: chatHistorySvc.getHistory(),

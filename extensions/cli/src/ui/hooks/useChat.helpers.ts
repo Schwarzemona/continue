@@ -28,7 +28,7 @@ export async function initChatHistory(
   resume?: boolean,
   _additionalRules?: string[],
 ): Promise<ChatHistoryItem[]> {
-  if (resume) {
+  if (resume === true) {
     const savedSession = loadSession();
     if (savedSession) {
       return savedSession.history;
@@ -74,44 +74,50 @@ export function processSlashCommandResult({
   onShowExportSelector,
   onClear,
 }: ProcessSlashCommandResultOptions): string | null {
-  if (result.exit) {
+  if (result.exit === true) {
     setPendingSessionEndReason("prompt_input_exit");
     void import("../../util/exit.js").then(({ gracefulExit }) =>
       gracefulExit(0),
     );
   }
 
-  if (result.openMcpSelector) {
+  if (result.openMcpSelector === true) {
     onShowMCPSelector?.();
     return null;
   }
 
-  if (result.openConfigSelector) {
+  if (result.openConfigSelector === true) {
     onShowConfigSelector();
     return null;
   }
 
-  if (result.openModelSelector && onShowModelSelector) {
+  if (result.openModelSelector === true && onShowModelSelector !== undefined) {
     onShowModelSelector();
     return null;
   }
 
-  if (result.openSessionSelector && onShowSessionSelector) {
+  if (
+    result.openSessionSelector === true &&
+    onShowSessionSelector !== undefined
+  ) {
     onShowSessionSelector();
     return null;
   }
 
-  if (result.openJobsSelector && onShowJobsSelector) {
+  if (result.openJobsSelector === true && onShowJobsSelector !== undefined) {
     onShowJobsSelector();
     return null;
   }
 
-  if (result.openExportSelector && onShowExportSelector) {
+  if (
+    result.openExportSelector === true &&
+    onShowExportSelector !== undefined
+  ) {
     onShowExportSelector();
     return null;
   }
 
-  if (result.clear) {
+  if (result.clear === true) {
     const systemMessage = chatHistory.find(
       (item) => item.message.role === "system",
     );
@@ -129,7 +135,7 @@ export function processSlashCommandResult({
       onClear();
     }
 
-    if (result.output) {
+    if (result.output !== undefined && result.output !== "") {
       setChatHistory([
         {
           message: {
@@ -143,7 +149,7 @@ export function processSlashCommandResult({
     return null;
   }
 
-  if (result.diffContent) {
+  if (result.diffContent !== undefined && result.diffContent !== "") {
     setChatHistory((prev) => [
       ...prev,
       {
@@ -155,13 +161,13 @@ export function processSlashCommandResult({
       },
     ]);
     return null;
-  } else if (result.output) {
+  } else if (result.output !== undefined && result.output !== "") {
     setChatHistory((prev) => [
       ...prev,
       {
         message: {
           role: "system",
-          content: result.output || "",
+          content: result.output ?? "",
         },
         contextItems: [],
       },
@@ -169,7 +175,9 @@ export function processSlashCommandResult({
     return null;
   }
 
-  return result.newInput || null;
+  return result.newInput !== undefined && result.newInput !== ""
+    ? result.newInput
+    : null;
 }
 
 /**
@@ -246,6 +254,16 @@ interface HandleSpecialCommandsOptions {
   onShowStatusMessage?: (message: string) => void;
 }
 
+// リモート応答 JSON から diff 文字列だけを取り出す(型が保証しない外部入力)
+function extractDiffContent(data: unknown): string {
+  return typeof data === "object" &&
+    data !== null &&
+    "diff" in data &&
+    typeof data.diff === "string"
+    ? data.diff
+    : "";
+}
+
 /**
  * Handle /diff command in remote mode
  */
@@ -261,8 +279,8 @@ async function handleRemoteDiffCommand(
       throw new Error(`Failed to fetch diff: ${response.statusText}`);
     }
 
-    const responseData = await response.json();
-    const diffContent = responseData.diff || "";
+    const responseData: unknown = await response.json();
+    const diffContent = extractDiffContent(responseData);
 
     if (onShowDiff) {
       onShowDiff(diffContent);
@@ -290,10 +308,10 @@ async function handleRemoteApplyCommand(
       throw new Error(`Failed to fetch diff: ${response.statusText}`);
     }
 
-    const responseData = await response.json();
-    const diffContent = responseData.diff || "";
+    const responseData: unknown = await response.json();
+    const diffContent = extractDiffContent(responseData);
 
-    if (!diffContent || diffContent.trim() === "") {
+    if (diffContent.trim() === "") {
       if (onShowStatusMessage) {
         onShowStatusMessage("No changes to apply");
       }
@@ -348,7 +366,12 @@ export async function handleSpecialCommands({
   }
 
   // Handle /exit command in remote mode
-  if (isRemoteMode && remoteUrl && trimmedMessage === "/exit") {
+  if (
+    isRemoteMode &&
+    remoteUrl !== undefined &&
+    remoteUrl !== "" &&
+    trimmedMessage === "/exit"
+  ) {
     const { handleRemoteExit } = await import("./useChat.remote.helpers.js");
     await handleRemoteExit(remoteUrl, exit);
     return true;
@@ -357,7 +380,8 @@ export async function handleSpecialCommands({
   // Handle /diff command in remote mode - show overlay instead of adding to history
   if (
     isRemoteMode &&
-    remoteUrl &&
+    remoteUrl !== undefined &&
+    remoteUrl !== "" &&
     (trimmedMessage === "/diff" || trimmedMessage.startsWith("/diff "))
   ) {
     await handleRemoteDiffCommand(remoteUrl, onShowDiff);
@@ -367,7 +391,8 @@ export async function handleSpecialCommands({
   // Handle /apply command in remote mode - show temporary status message
   if (
     isRemoteMode &&
-    remoteUrl &&
+    remoteUrl !== undefined &&
+    remoteUrl !== "" &&
     (trimmedMessage === "/apply" || trimmedMessage.startsWith("/apply "))
   ) {
     await handleRemoteApplyCommand(remoteUrl, onShowStatusMessage);

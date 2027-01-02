@@ -26,7 +26,7 @@ export function getCliHookContext(): HookContext {
 
   let permissionMode: string | undefined;
   try {
-    permissionMode = services.toolPermissions?.isReady()
+    permissionMode = services.toolPermissions.isReady()
       ? services.toolPermissions.getState().currentMode
       : undefined;
   } catch {
@@ -50,7 +50,7 @@ export async function fireCliSessionStart(
     return;
   }
   const ctx = getCliHookContext();
-  if (ctx.sessionId && sessionStartedForId === ctx.sessionId) {
+  if ((ctx.sessionId ?? "") !== "" && sessionStartedForId === ctx.sessionId) {
     return;
   }
   sessionStartedForId = ctx.sessionId;
@@ -64,7 +64,7 @@ export function setPendingSessionEndReason(reason: SessionEndReason): void {
 export async function fireCliSessionEnd(
   reason?: SessionEndReason,
 ): Promise<void> {
-  if (!sessionStartedForId) {
+  if ((sessionStartedForId ?? "") === "") {
     return;
   }
   sessionStartedForId = undefined;

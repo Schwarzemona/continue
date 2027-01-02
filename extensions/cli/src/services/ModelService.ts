@@ -35,6 +35,15 @@ function isSameModel(
   return getModelDisplayName(left) === getModelDisplayName(right);
 }
 
+// models 要素は null を含みうる(config-yaml の assistantUnrolledSchema)。
+// roles 未指定のモデルは chat 扱いという従来判定をそのまま型ガード化する。
+function isChatModel(model: ModelConfig | null): model is ModelConfig {
+  return (
+    model !== null &&
+    (model.roles === undefined || model.roles.includes("chat"))
+  );
+}
+
 /**
  * Service for managing LLM and model state
  * Depends on auth config and assistant config
@@ -73,35 +82,33 @@ export class ModelService
     agentFileServiceState: AgentFileServiceState | undefined,
   ): Promise<ModelServiceState> {
     logger.debug("ModelService.doInitialize called", {
-      hasAssistant: !!assistant,
-      hasAuthConfig: !!authConfig,
-      assistantModelsCount: assistant?.models?.length || 0,
+      assistantModelsCount: assistant.models?.length ?? 0,
     });
 
     this.assistant = assistant;
     this.authConfig = authConfig;
-    this.availableModels = (assistant.models?.filter(
-      (model) =>
-        model && (model.roles?.includes("chat") || model.roles === undefined),
-    ) ?? []) as ModelConfig[];
+    this.availableModels = assistant.models?.filter(isChatModel) ?? [];
 
     let preferredModelName: string | null | undefined = null;
     let modelSource = "default";
 
     // Priority = agentFile -> last selected model
-    if (agentFileServiceState?.agentFileModel?.name) {
-      preferredModelName = agentFileServiceState.agentFileModel?.name;
+    if (
+      agentFileServiceState?.agentFileModel?.name !== undefined &&
+      agentFileServiceState.agentFileModel.name !== ""
+    ) {
+      preferredModelName = agentFileServiceState.agentFileModel.name;
       modelSource = "agentFile";
     } else {
       const persistedName = getModelName(authConfig);
-      if (persistedName) {
+      if (persistedName != null && persistedName !== "") {
         preferredModelName = persistedName;
         modelSource = "persisted";
       }
     }
 
     // Try to use the preferred model (agent file or persisted)
-    if (preferredModelName) {
+    if (preferredModelName != null && preferredModelName !== "") {
       // During initialization, we need to check against availableModels directly
       const modelIndex = this.availableModels.findIndex((model) => {
         return (
@@ -127,7 +134,7 @@ export class ModelService
       logger.debug(`Using ${modelSource} model during initialization`, {
         modelIndex,
         provider: selectedModel.provider,
-        name: (selectedModel as any).name || "unnamed",
+        name: selectedModel.name !== "" ? selectedModel.name : "unnamed",
         modelSource,
       });
 
@@ -219,10 +226,7 @@ export class ModelService
     }
 
     // Filter for chat models
-    const chatModels = (assistant.models.filter(
-      (model) =>
-        model && (model.roles?.includes("chat") || model.roles === undefined),
-    ) ?? []) as ModelConfig[];
+    const chatModels = assistant.models.filter(isChatModel);
 
     return chatModels.map((model, index) => ({
       provider: model.provider,
@@ -239,14 +243,12 @@ export class ModelService
     // This is needed during initialization when state isn't set yet
     const stateValues = this.getState();
     const assistant = stateValues.assistant ?? this.assistant;
-    const authConfig = stateValues.authConfig ?? this.authConfig;
+    const authConfig = this.authConfig;
 
     // Debug logging to understand the state
     logger.debug("switchModel: Checking state", {
-      hasStateAssistant: !!stateValues.assistant,
-      hasStateAuthConfig: !!stateValues.authConfig,
-      hasInstanceAssistant: !!this.assistant,
-      hasInstanceAuthConfig: !!this.authConfig,
+      hasStateAssistant: stateValues.assistant !== null,
+      hasInstanceAssistant: this.assistant !== null,
       isInitialized: this.isReady(),
       isReady: this.isReady(),
       modelIndex,
@@ -254,14 +256,11 @@ export class ModelService
 
     if (!assistant) {
       logger.error("switchModel: Missing assistant data", {
-        assistant: !!assistant,
-        authConfig: !!authConfig,
         stateKeys: Object.keys(stateValues),
         currentState: {
-          hasLlmApi: !!stateValues.llmApi,
-          hasModel: !!stateValues.model,
-          hasAssistant: !!stateValues.assistant,
-          hasAuthConfig: !!stateValues.authConfig,
+          hasLlmApi: stateValues.llmApi !== null,
+          hasModel: stateValues.model !== null,
+          hasAssistant: stateValues.assistant !== null,
         },
       });
       throw new Error(
@@ -273,10 +272,7 @@ export class ModelService
     }
 
     // Get available models from assistant in state
-    const availableModels = (assistant.models?.filter(
-      (model) =>
-        model && (model.roles?.includes("chat") || model.roles === undefined),
-    ) ?? []) as ModelConfig[];
+    const availableModels = assistant.models?.filter(isChatModel) ?? [];
 
     if (modelIndex < 0 || modelIndex >= availableModels.length) {
       throw new Error(
@@ -291,7 +287,7 @@ export class ModelService
     logger.debug("Switching to model", {
       modelIndex,
       provider: selectedModel.provider,
-      name: (selectedModel as any).name || "unnamed",
+      name: selectedModel.name !== "" ? selectedModel.name : "unnamed",
     });
 
     try {
@@ -319,7 +315,7 @@ export class ModelService
 
       logger.debug("Model switched successfully", {
         modelProvider: selectedModel.provider,
-        modelName: (selectedModel as any).name || "unnamed",
+        modelName: selectedModel.name !== "" ? selectedModel.name : "unnamed",
       });
 
       return this.getState();
@@ -340,10 +336,7 @@ export class ModelService
     }
 
     // Get available models from state
-    const availableModels = (state.assistant.models?.filter(
-      (model) =>
-        model && (model.roles?.includes("chat") || model.roles === undefined),
-    ) ?? []) as ModelConfig[];
+    const availableModels = state.assistant.models?.filter(isChatModel) ?? [];
 
     return availableModels.findIndex((model) =>
       isSameModel(model, state.model),
@@ -360,16 +353,13 @@ export class ModelService
     }
 
     // Get available models from state
-    const availableModels = (state.assistant.models?.filter(
-      (model) =>
-        model && (model.roles?.includes("chat") || model.roles === undefined),
-    ) ?? []) as ModelConfig[];
+    const availableModels = state.assistant.models?.filter(isChatModel) ?? [];
 
     return availableModels.findIndex((model) => {
-      const name = (model as any).name || (model as any).model;
+      const name = model.name !== "" ? model.name : model.model;
       const nameMatches = name === modelName;
 
-      if (provider) {
+      if (provider !== undefined && provider !== "") {
         return nameMatches && model.provider === provider;
       }
 
@@ -382,16 +372,20 @@ export class ModelService
       return [];
     }
     const subagentModels = modelState.assistant.models
-      ?.filter((model) => !!model)
-      .filter((model) => !!model.name) // filter out models without a name
-      .filter((model) => model.roles?.includes("subagent")) // filter with role subagent
-      .filter((model) => !!model.chatOptions?.baseSystemMessage); // filter those with a system message
+      ?.filter((model) => model !== null)
+      .filter((model) => model.name !== "") // filter out models without a name
+      .filter((model) => model.roles?.includes("subagent") === true) // filter with role subagent
+      .filter(
+        (model) =>
+          model.chatOptions?.baseSystemMessage !== undefined &&
+          model.chatOptions.baseSystemMessage !== "",
+      ); // filter those with a system message
 
     if (!subagentModels) {
       return [];
     }
     const assistant = modelState.assistant;
-    return subagentModels?.map((model) => ({
+    return subagentModels.map((model) => ({
       llmApi: createLlmApi(
         model,
         modelState.authConfig,

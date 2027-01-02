@@ -136,8 +136,8 @@ function cacheKey(
     .map((model) =>
       [
         model.provider,
-        model.model ?? "",
-        model.name ?? "",
+        model.model,
+        model.name,
         model.apiBase ?? "",
         (model.roles ?? []).join(","),
         JSON.stringify(model.requestOptions ?? null),

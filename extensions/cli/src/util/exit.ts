@@ -60,7 +60,7 @@ function collectSummary(
   }
   try {
     const summary = extractSummary(history);
-    if (summary) {
+    if (summary !== undefined && summary !== "") {
       metadata.summary = summary;
     }
   } catch (err) {
@@ -82,12 +82,16 @@ function collectSessionUsage(metadata: Record<string, any>): void {
         totalCost: parseFloat(usage.totalCost.toFixed(6)),
         promptTokens: usage.promptTokens,
         completionTokens: usage.completionTokens,
-        ...(usage.promptTokensDetails?.cachedTokens && {
-          cachedTokens: usage.promptTokensDetails.cachedTokens,
-        }),
-        ...(usage.promptTokensDetails?.cacheWriteTokens && {
-          cacheWriteTokens: usage.promptTokensDetails.cacheWriteTokens,
-        }),
+        ...(usage.promptTokensDetails?.cachedTokens !== undefined &&
+          usage.promptTokensDetails.cachedTokens !== 0 &&
+          !Number.isNaN(usage.promptTokensDetails.cachedTokens) && {
+            cachedTokens: usage.promptTokensDetails.cachedTokens,
+          }),
+        ...(usage.promptTokensDetails?.cacheWriteTokens !== undefined &&
+          usage.promptTokensDetails.cacheWriteTokens !== 0 &&
+          !Number.isNaN(usage.promptTokensDetails.cacheWriteTokens) && {
+            cacheWriteTokens: usage.promptTokensDetails.cacheWriteTokens,
+          }),
       };
     }
   } catch (err) {
@@ -112,7 +116,7 @@ export async function updateAgentMetadata(
 
   try {
     const agentId = getAgentIdFromArgs();
-    if (!agentId) {
+    if (agentId === undefined || agentId === "") {
       logger.debug("No agent ID found, skipping metadata update");
       return;
     }
@@ -163,13 +167,21 @@ function displaySessionUsage(): void {
       `  Output Tokens:     ${usage.completionTokens.toLocaleString()}`,
     );
 
-    if (usage.promptTokensDetails?.cachedTokens) {
+    if (
+      usage.promptTokensDetails?.cachedTokens !== undefined &&
+      usage.promptTokensDetails.cachedTokens !== 0 &&
+      !Number.isNaN(usage.promptTokensDetails.cachedTokens)
+    ) {
       logger.info(
         `  Cache Read Tokens: ${usage.promptTokensDetails.cachedTokens.toLocaleString()}`,
       );
     }
 
-    if (usage.promptTokensDetails?.cacheWriteTokens) {
+    if (
+      usage.promptTokensDetails?.cacheWriteTokens !== undefined &&
+      usage.promptTokensDetails.cacheWriteTokens !== 0 &&
+      !Number.isNaN(usage.promptTokensDetails.cacheWriteTokens)
+    ) {
       logger.info(
         `  Cache Write Tokens: ${usage.promptTokensDetails.cacheWriteTokens.toLocaleString()}`,
       );

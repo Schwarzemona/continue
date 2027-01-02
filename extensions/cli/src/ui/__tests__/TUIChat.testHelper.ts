@@ -368,14 +368,14 @@ export async function waitForServerState(
   const startTime = Date.now();
 
   while (Date.now() - startTime < timeout) {
-    const state = (server as any).state || {};
+    const state = (server as any).state ?? {};
     if (predicate(state)) {
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 
-  const finalState = (server as any).state || {};
+  const finalState = (server as any).state ?? {};
   throw new Error(
     `Timeout waiting for server state: ${JSON.stringify(finalState)}`,
   );
@@ -437,7 +437,8 @@ export async function waitForNextRender(): Promise<void> {
  * Helper to check if UI shows remote mode indicators
  */
 export function expectRemoteMode(frame: string | undefined) {
-  if (!frame) throw new Error("Frame is undefined");
+  if (frame === undefined || frame === "")
+    throw new Error("Frame is undefined");
 
   // Should show cyan color and remote indicator
   expect(frame).toContain("◉");
@@ -448,7 +449,8 @@ export function expectRemoteMode(frame: string | undefined) {
  * Helper to check if UI shows normal mode indicators
  */
 export function expectNormalMode(frame: string | undefined) {
-  if (!frame) throw new Error("Frame is undefined");
+  if (frame === undefined || frame === "")
+    throw new Error("Frame is undefined");
 
   // Should show normal indicator
   expect(frame).toContain("●");

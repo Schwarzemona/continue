@@ -58,19 +58,20 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
   const commandOptions = initOptions.options ?? {};
 
   // Configure beta tools based on command options
-  if (commandOptions.betaSubagentTool) {
+  if (commandOptions.betaSubagentTool === true) {
     setBetaSubagentToolEnabled(true);
   }
   // Handle onboarding for TUI mode (headless: false) unless explicitly skipped
-  if (!initOptions.headless && !initOptions.skipOnboarding) {
+  if (initOptions.headless !== true && initOptions.skipOnboarding !== true) {
     await initializeWithOnboarding(null, commandOptions.config);
   }
 
   // Handle ANTHROPIC_API_KEY in headless mode when no config path is provided
   if (
-    initOptions.headless &&
-    !commandOptions.config &&
-    process.env.ANTHROPIC_API_KEY
+    initOptions.headless === true &&
+    (commandOptions.config == null || commandOptions.config === "") &&
+    process.env.ANTHROPIC_API_KEY !== undefined &&
+    process.env.ANTHROPIC_API_KEY !== ""
   ) {
     const { createOrUpdateConfig } = await import("../onboarding.js");
     const { env } = await import("../env.js");
@@ -193,10 +194,9 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
       // IMPORTANT: Always prefer explicit --config flag over saved state
       const currentState = configService.getState();
       const configPath =
-        commandOptions.config ||
-        (currentState.configPath === undefined
-          ? undefined
-          : currentState.configPath);
+        commandOptions.config != null && commandOptions.config !== ""
+          ? commandOptions.config
+          : currentState.configPath;
 
       return configService.initialize({
         authConfig: authState.authConfig,
@@ -249,7 +249,7 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
       }
       return mcpService.initialize(
         configState.config,
-        !!initOptions.options?.agent,
+        initOptions.options?.agent != null && initOptions.options.agent !== "",
         initOptions.headless,
       );
     },

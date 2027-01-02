@@ -108,7 +108,7 @@ async function exportSessionToCurrentDirectory(
 
 // Custom hook to manage services
 function useTUIChatServices(remoteUrl?: string) {
-  const isRemoteMode = useMemo(() => !!remoteUrl, [remoteUrl]);
+  const isRemoteMode = useMemo(() => (remoteUrl ?? "") !== "", [remoteUrl]);
 
   const { services, allReady: allServicesReady } = useServices<{
     auth: AuthServiceState;
@@ -443,8 +443,17 @@ const TUIChat: React.FC<TUIChatProps> = ({
       <Box flexDirection="column" flexShrink={0}>
         {/* Status */}
         <ActionStatus
-          visible={isWaitingForResponse && !!responseStartTime}
-          startTime={responseStartTime || 0}
+          visible={
+            isWaitingForResponse &&
+            responseStartTime !== null &&
+            responseStartTime !== 0 &&
+            !Number.isNaN(responseStartTime)
+          }
+          startTime={
+            responseStartTime !== null && !Number.isNaN(responseStartTime)
+              ? responseStartTime
+              : 0
+          }
           message=""
           showSpinner={true}
           additionalHint={
@@ -456,8 +465,17 @@ const TUIChat: React.FC<TUIChatProps> = ({
 
         {/* Compaction Status */}
         <ActionStatus
-          visible={isCompacting && !!compactionStartTime}
-          startTime={compactionStartTime || 0}
+          visible={
+            isCompacting &&
+            compactionStartTime !== null &&
+            compactionStartTime !== 0 &&
+            !Number.isNaN(compactionStartTime)
+          }
+          startTime={
+            compactionStartTime !== null && !Number.isNaN(compactionStartTime)
+              ? compactionStartTime
+              : 0
+          }
           message={t("Compacting history", "履歴を圧縮中")}
           showSpinner={true}
           loadingColor="grey"
@@ -513,7 +531,7 @@ const TUIChat: React.FC<TUIChatProps> = ({
 
         {/* Bottom status bar */}
         <BottomStatusBar
-          currentMode={services?.toolPermissions?.currentMode ?? "normal"}
+          currentMode={services.toolPermissions?.currentMode ?? "normal"}
           remoteUrl={remoteUrl}
           isRemoteMode={isRemoteMode}
           services={services}

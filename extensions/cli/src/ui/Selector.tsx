@@ -49,7 +49,7 @@ export function Selector<T extends SelectorOption>({
 
   // Handle input for loading and error states
   useInput((input, key) => {
-    if (loading || error) {
+    if (loading || (error ?? "") !== "") {
       if (key.escape || (key.ctrl && input === "c")) {
         onCancel();
         return;
@@ -58,7 +58,7 @@ export function Selector<T extends SelectorOption>({
   });
 
   useInput((input, key) => {
-    if (loading || error) return; // Skip normal input handling during loading/error
+    if (loading || (error ?? "") !== "") return; // Skip normal input handling during loading/error
 
     if (key.escape || (key.ctrl && input === "c")) {
       onCancel();
@@ -66,8 +66,8 @@ export function Selector<T extends SelectorOption>({
     }
 
     if (key.return) {
-      const selectedOption = options[selectedIndex];
-      if (selectedOption) {
+      const selectedOption = options.at(selectedIndex);
+      if (selectedOption !== undefined) {
         onSelect(selectedOption);
       }
       return;
@@ -121,7 +121,7 @@ export function Selector<T extends SelectorOption>({
     );
   }
 
-  if (error) {
+  if ((error ?? "") !== "") {
     return (
       <Box {...defaultBoxStyles("blue")}>
         <Text color="red" bold>
@@ -147,7 +147,7 @@ export function Selector<T extends SelectorOption>({
       >
         {isSelected ? "➤ " : "  "}
         {option.name}
-        {option.displaySuffix || ""}
+        {option.displaySuffix ?? ""}
       </Text>
       {isCurrent && (
         <Text bold color="green">

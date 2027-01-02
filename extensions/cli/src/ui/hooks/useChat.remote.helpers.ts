@@ -51,17 +51,17 @@ export function setupRemotePolling({
   responseStartTime,
   setResponseStartTime,
 }: SetupRemotePollingOptions): () => void {
-  let pollInterval: NodeJS.Timeout | null = null;
   let isPolling = false;
-  let isMounted = true;
+  const mountState: { isMounted: boolean } = { isMounted: true };
+  const isStillMounted = (): boolean => mountState.isMounted;
 
   const pollServerState = async () => {
-    if (!isMounted || isPolling) return;
+    if (!mountState.isMounted || isPolling) return;
     isPolling = true;
 
     try {
       const state = await pollRemoteServerState(remoteUrl);
-      if (state && isMounted) {
+      if (state !== null && isStillMounted()) {
         updateStateFromRemote({
           state,
           setIsWaitingForResponse,
@@ -78,13 +78,11 @@ export function setupRemotePolling({
   void pollServerState();
 
   // Set up interval for continuous polling
-  pollInterval = setInterval(() => void pollServerState(), 500);
+  const pollInterval = setInterval(() => void pollServerState(), 500);
 
   return () => {
-    isMounted = false;
-    if (pollInterval !== null) {
-      clearInterval(pollInterval);
-    }
+    mountState.isMounted = false;
+    clearInterval(pollInterval);
   };
 }
 
@@ -105,8 +103,16 @@ function updateStateFromRemote({
   setResponseStartTime,
 }: UpdateStateFromRemoteOptions): void {
   // Update chat history from server - now using session.history directly
-  if (state.session?.history) {
-    const newHistory = state.session.history;
+  // リモート応答 JSON は型が保証しないため、session/history の形を unknown で検証する
+  const sessionValue: unknown = state.session;
+  const historyValue: unknown =
+    typeof sessionValue === "object" &&
+    sessionValue !== null &&
+    "history" in sessionValue
+      ? sessionValue.history
+      : undefined;
+  if (Array.isArray(historyValue)) {
+    const newHistory = historyValue as ChatHistoryItem[];
     // Let ChatHistoryService own the history and emit updates to UI
     if (!services.chatHistory.isRemoteMode()) {
       services.chatHistory.setRemoteMode(true);
@@ -124,9 +130,19 @@ function updateStateFromRemote({
 
   // Update processing state
   setIsWaitingForResponse(state.isProcessing || false);
-  if (state.isProcessing && !responseStartTime) {
+  if (
+    state.isProcessing &&
+    (responseStartTime === null ||
+      responseStartTime === 0 ||
+      Number.isNaN(responseStartTime))
+  ) {
     setResponseStartTime(Date.now());
-  } else if (!state.isProcessing && responseStartTime) {
+  } else if (
+    !state.isProcessing &&
+    responseStartTime !== null &&
+    responseStartTime !== 0 &&
+    !Number.isNaN(responseStartTime)
+  ) {
     setResponseStartTime(null);
   }
 }
@@ -201,11 +217,17 @@ export async function handleRemoteMessage({
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const errorData: unknown = await response.json();
+      const errorMessage =
+        typeof errorData === "object" &&
+        errorData !== null &&
+        "error" in errorData &&
+        typeof errorData.error === "string" &&
+        errorData.error !== ""
+          ? errorData.error
+          : "Failed to send message";
       try {
-        services.chatHistory.addSystemMessage(
-          `Error: ${error.error || "Failed to send message"}`,
-        );
+        services.chatHistory.addSystemMessage(`Error: ${errorMessage}`);
       } catch {
         /* noop */
       }
@@ -223,6 +245,16 @@ export async function handleRemoteMessage({
   }
 }
 
+// リモート応答 JSON から diff 文字列だけを取り出す(型が保証しない外部入力)
+function extractDiffContent(data: unknown): string {
+  return typeof data === "object" &&
+    data !== null &&
+    "diff" in data &&
+    typeof data.diff === "string"
+    ? data.diff
+    : "";
+}
+
 /**
  * Handle /diff command in remote mode
  */
@@ -235,10 +267,10 @@ export async function handleRemoteDiff(remoteUrl: string): Promise<void> {
       throw new Error(`Failed to fetch diff: ${response.statusText}`);
     }
 
-    const responseData = await response.json();
-    const diffContent = responseData.diff || "";
+    const responseData: unknown = await response.json();
+    const diffContent = extractDiffContent(responseData);
 
-    if (!diffContent || diffContent.trim() === "") {
+    if (diffContent.trim() === "") {
       try {
         services.chatHistory.addSystemMessage("No changes to display");
       } catch {
@@ -276,10 +308,10 @@ export async function handleRemoteApply(remoteUrl: string): Promise<void> {
       throw new Error(`Failed to fetch diff: ${response.statusText}`);
     }
 
-    const responseData = await response.json();
-    const diffContent = responseData.diff || "";
+    const responseData: unknown = await response.json();
+    const diffContent = extractDiffContent(responseData);
 
-    if (!diffContent || diffContent.trim() === "") {
+    if (diffContent.trim() === "") {
       try {
         services.chatHistory.addSystemMessage("No changes to apply");
       } catch {

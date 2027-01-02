@@ -17,7 +17,7 @@ export async function initializeContinueSDK(
   assistantSlug: string,
   organizationId?: string,
 ): Promise<ContinueClient> {
-  if (!apiKey) {
+  if (apiKey === undefined || apiKey === "") {
     console.error(chalk.red("Error: No API key provided for Continue SDK"));
     throw new Error("No API key provided for Continue SDK");
   }

@@ -106,7 +106,7 @@ export function shouldShowExitMessage(): boolean {
 
 // Helper to report unhandled errors to the API when running in serve mode
 async function reportUnhandledErrorToApi(error: Error): Promise<void> {
-  if (!agentId) {
+  if (agentId === undefined || agentId === "") {
     // Not running in serve mode with an agent ID, skip API reporting
     return;
   }
@@ -241,14 +241,14 @@ addCommonOptions(program)
   )
   .action(async (prompt, options) => {
     // Handle piped input - detect it early and decide on mode
-    let stdinInput = null;
+    let stdinInput: string | null = null;
 
-    if (!options.print) {
+    if (options.print !== true) {
       // Check if there's piped input available
       stdinInput = readStdinSync();
-      if (stdinInput) {
+      if (stdinInput !== null && stdinInput !== "") {
         // Use piped input as the initial prompt
-        if (prompt) {
+        if (typeof prompt === "string" && prompt !== "") {
           // Combine stdin and prompt argument
           prompt = `${stdinInput}\n\n${prompt}`;
         } else {
@@ -288,12 +288,12 @@ addCommonOptions(program)
       handleValidationErrors(validation.errors);
     }
 
-    if (options.verbose) {
+    if (options.verbose === true) {
       logger.setLevel("debug");
       const logPath = logger.getLogPath();
       const sessionId = logger.getSessionId();
       // In headless mode, suppress these verbose logs
-      if (!isHeadless) {
+      if (isHeadless !== true) {
         console.log(
           t(
             `Verbose logging enabled (session: ${sessionId})`,
@@ -312,10 +312,10 @@ addCommonOptions(program)
     }
 
     // Handle piped input for headless mode (only if we haven't already read it)
-    if (options.print && !stdinInput) {
+    if (options.print === true && (stdinInput === null || stdinInput === "")) {
       const headlessStdinInput = readStdinSync();
-      if (headlessStdinInput) {
-        if (prompt) {
+      if (headlessStdinInput !== null && headlessStdinInput !== "") {
+        if (typeof prompt === "string" && prompt !== "") {
           // Combine stdin and prompt argument - stdin comes first in XML block
           prompt = `<stdin>\n${headlessStdinInput}\n</stdin>\n\n${prompt}`;
         } else {
@@ -327,7 +327,12 @@ addCommonOptions(program)
 
     // In headless mode, ensure we have a prompt unless using --agent flag or --resume flag
     // Agent files can provide their own prompts, and resume can work without new input
-    if (options.print && !prompt && !options.agent && !options.resume) {
+    if (
+      options.print === true &&
+      !(typeof prompt === "string" && prompt !== "") &&
+      !(typeof options.agent === "string" && options.agent !== "") &&
+      options.resume !== true
+    ) {
       safeStderr(
         t(
           "Error: A prompt is required when using the -p/--print flag, unless --prompt, --agent, or --resume is provided.\n\n",
@@ -362,7 +367,7 @@ program
   .option("--json", t("Output in JSON format", "JSON形式で出力する"))
   .action(async (options) => {
     await listSessionsCommand({
-      format: options.json ? "json" : undefined,
+      format: options.json === true ? "json" : undefined,
     });
   });
 
@@ -445,7 +450,7 @@ program
     // Merge parent options with subcommand options
     const mergedOptions = mergeParentOptions(program, options);
 
-    if (mergedOptions.verbose) {
+    if (mergedOptions.verbose === true) {
       logger.setLevel("debug");
       logger.debug("Verbose logging enabled");
     }

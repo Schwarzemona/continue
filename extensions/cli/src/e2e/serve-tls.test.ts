@@ -70,12 +70,12 @@ function spawnServe(
   });
 
   const state: ServeProcess = { proc, output: "" };
-  proc.stdout?.setEncoding("utf8");
-  proc.stderr?.setEncoding("utf8");
-  proc.stdout?.on("data", (chunk: string) => {
+  proc.stdout.setEncoding("utf8");
+  proc.stderr.setEncoding("utf8");
+  proc.stdout.on("data", (chunk: string) => {
     state.output += chunk;
   });
-  proc.stderr?.on("data", (chunk: string) => {
+  proc.stderr.on("data", (chunk: string) => {
     state.output += chunk;
   });
 
@@ -150,7 +150,7 @@ function tlsRequest(
     req.on("error", (error) => {
       reject(error);
     });
-    if (requestOptions.body) {
+    if ((requestOptions.body ?? "") !== "") {
       req.write(requestOptions.body);
     }
     req.end();

@@ -51,7 +51,7 @@ async function makeTempDir(): Promise<string> {
 afterEach(async () => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
-    if (dir) {
+    if (dir !== undefined && dir !== "") {
       await removeTlsFixtures(dir);
     }
   }
@@ -129,7 +129,7 @@ async function startStartTlsServer(
   });
 
   const address = plainServer.address();
-  if (!address || typeof address === "string") {
+  if (address === null || typeof address === "string") {
     throw new Error("expected a TCP address");
   }
 
@@ -139,8 +139,8 @@ async function startStartTlsServer(
     rejections,
     close: async () => {
       handle.close();
-      plainServer.closeAllConnections?.();
-      tlsSideServer.closeAllConnections?.();
+      plainServer.closeAllConnections();
+      tlsSideServer.closeAllConnections();
       await new Promise<void>((resolve) => {
         plainServer.close(() => {
           tlsSideServer.close(() => {
@@ -336,7 +336,8 @@ describe("STARTTLS upgrade", () => {
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     // One TLS session for both requests: the socket is still the upgraded one.
-    expect(first.headers.connection ?? "keep-alive").not.toBe("close");
+    const firstHeaders: Partial<Record<string, string>> = first.headers;
+    expect(firstHeaders.connection ?? "keep-alive").not.toBe("close");
 
     connection.close();
     await server.close();
@@ -479,8 +480,9 @@ describe("STARTTLS upgrade", () => {
     });
 
     const before = await upgradeConnection(server.port, [fixtures.caCertPem]);
-    const beforeFingerprint =
-      before.tlsSocket.getPeerCertificate(true).fingerprint256 ?? "";
+    const beforeCert: { fingerprint256?: string } =
+      before.tlsSocket.getPeerCertificate(true);
+    const beforeFingerprint = beforeCert.fingerprint256 ?? "";
     before.close();
 
     // Swap the options the way the certificate watcher does, then reconnect.
@@ -490,8 +492,9 @@ describe("STARTTLS upgrade", () => {
     };
 
     const after = await upgradeConnection(server.port, [replacement.caCertPem]);
-    const afterFingerprint =
-      after.tlsSocket.getPeerCertificate(true).fingerprint256 ?? "";
+    const afterCert: { fingerprint256?: string } =
+      after.tlsSocket.getPeerCertificate(true);
+    const afterFingerprint = afterCert.fingerprint256 ?? "";
     after.close();
 
     expect(beforeFingerprint).not.toBe("");

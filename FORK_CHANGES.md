@@ -559,6 +559,7 @@ extensions/cli/src/__mocks__/services/ServiceContainerContext.ts
 extensions/cli/src/__mocks__/systemMessage.ts
 extensions/cli/src/__tests__/CtrlCProcessHandling.test.ts
 extensions/cli/src/asciiArt.ts
+extensions/cli/src/auth/uriUtils.test.ts
 extensions/cli/src/CLIPlatformClient.test.ts
 extensions/cli/src/CLIPlatformClient.ts
 extensions/cli/src/commands/BaseCommandOptions.ts
@@ -588,6 +589,7 @@ extensions/cli/src/e2e/headless-anthropic-api-key.test.ts
 extensions/cli/src/e2e/headless-dynamic-responses.test.ts
 extensions/cli/src/e2e/headless-json-format.test.ts
 extensions/cli/src/e2e/headless-permission-error.test.ts
+extensions/cli/src/e2e/headless-silent-flag.test.ts
 extensions/cli/src/e2e/headless-tool-calls.test.ts
 extensions/cli/src/e2e/local-config-switching.test.tsx
 extensions/cli/src/e2e/resume-flag.test.ts
@@ -604,6 +606,7 @@ extensions/cli/src/infoScreen.ts
 extensions/cli/src/integration/model-persistence-e2e.test.ts
 extensions/cli/src/integration/model-persistence-unauthenticated.test.ts
 extensions/cli/src/integration/model-persistence-user-flow.test.ts
+extensions/cli/src/integration/model-persistence.test.ts
 extensions/cli/src/integration/rule-duplication.test.ts
 extensions/cli/src/logging.ts
 extensions/cli/src/messageConversion.test.ts
@@ -651,7 +654,9 @@ extensions/cli/src/services/ModelService.test.ts
 extensions/cli/src/services/ModelService.ts
 extensions/cli/src/services/ModelService.workflow-priority.test.ts
 extensions/cli/src/services/QuizService.ts
+extensions/cli/src/services/ResourceMonitoringService.test.ts
 extensions/cli/src/services/ResourceMonitoringService.ts
+extensions/cli/src/services/ServiceContainer.test.ts
 extensions/cli/src/services/ServiceContainer.ts
 extensions/cli/src/services/ServiceContainerContext.tsx
 extensions/cli/src/services/StorageSyncService.test.ts
@@ -672,6 +677,9 @@ extensions/cli/src/slashCommands.info.test.ts
 extensions/cli/src/slashCommands.test.ts
 extensions/cli/src/slashCommands.ts
 extensions/cli/src/smoke-api/headless-all-tools.test.ts
+extensions/cli/src/smoke-api/headless-anthropic.test.ts
+extensions/cli/src/smoke-api/headless-continue-proxy.test.ts
+extensions/cli/src/smoke-api/serve-anthropic.test.ts
 extensions/cli/src/smoke-api/smoke-api-helpers.ts
 extensions/cli/src/stream/handleToolCalls.test.ts
 extensions/cli/src/stream/handleToolCalls.ts
@@ -725,6 +733,7 @@ extensions/cli/src/tools/skills.ts
 extensions/cli/src/tools/status.ts
 extensions/cli/src/tools/subagent.test.ts
 extensions/cli/src/tools/subagent.ts
+extensions/cli/src/tools/ToolCallTitle.tsx
 extensions/cli/src/tools/toolsConfig.ts
 extensions/cli/src/tools/writeChecklist.ts
 extensions/cli/src/tools/writeFile.ts
@@ -732,11 +741,15 @@ extensions/cli/src/ui/__tests__/BottomStatusBarCtrlC.test.tsx
 extensions/cli/src/ui/__tests__/CtrlC.test.tsx
 extensions/cli/src/ui/__tests__/CtrlCInputClearing.test.tsx
 extensions/cli/src/ui/__tests__/mockRemoteServer.ts
+extensions/cli/src/ui/__tests__/TUIChat.basic.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.compactionCancellation.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.dualModeHelper.tsx
 extensions/cli/src/ui/__tests__/TUIChat.editMessage.test.tsx
+extensions/cli/src/ui/__tests__/TUIChat.fileSearch.test.tsx
+extensions/cli/src/ui/__tests__/TUIChat.input.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.interruption.minimal.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.permissionPolicyReload.test.tsx
+extensions/cli/src/ui/__tests__/TUIChat.slashCommands.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.streamStopping.test.tsx
 extensions/cli/src/ui/__tests__/TUIChat.testHelper.ts
 extensions/cli/src/ui/__tests__/TUIChat.toolDisplay.test.tsx
@@ -778,9 +791,11 @@ extensions/cli/src/ui/hooks/useChat.stream.helpers.ts
 extensions/cli/src/ui/hooks/useChat.ts
 extensions/cli/src/ui/hooks/useChat.types.ts
 extensions/cli/src/ui/hooks/useClipboardMonitor.ts
+extensions/cli/src/ui/hooks/useConfigSelector.ts
 extensions/cli/src/ui/hooks/useContextPercentage.ts
 extensions/cli/src/ui/hooks/useModelSelector.ts
 extensions/cli/src/ui/hooks/useTerminalSize.ts
+extensions/cli/src/ui/hooks/useTUIChatHooks.ts
 extensions/cli/src/ui/hooks/useUserInput.ts
 extensions/cli/src/ui/ImagePaste.test.ts
 extensions/cli/src/ui/index.ts
@@ -799,6 +814,7 @@ extensions/cli/src/ui/SessionPreview.tsx
 extensions/cli/src/ui/SessionSelector.tsx
 extensions/cli/src/ui/SlashCommandUI.tsx
 extensions/cli/src/ui/styles.ts
+extensions/cli/src/ui/SyntaxHighlighter.ts
 extensions/cli/src/ui/TextBuffer.test.ts
 extensions/cli/src/ui/TextBuffer.ts
 extensions/cli/src/ui/Timer.tsx
@@ -808,6 +824,7 @@ extensions/cli/src/ui/ToolResultSummary.tsx
 extensions/cli/src/ui/TUIChat.tsx
 extensions/cli/src/ui/UserInput.keyboard.test.ts
 extensions/cli/src/ui/UserInput.tsx
+extensions/cli/src/ui/utils/historySplitting.ts
 extensions/cli/src/util/apiClient.ts
 extensions/cli/src/util/apiKeyValidation.ts
 extensions/cli/src/util/cli.ts
@@ -818,6 +835,8 @@ extensions/cli/src/util/exponentialBackoff.ts
 extensions/cli/src/util/fileWatcher.test.ts
 extensions/cli/src/util/fileWatcher.ts
 extensions/cli/src/util/formatError.ts
+extensions/cli/src/util/git.test.ts
+extensions/cli/src/util/git.ts
 extensions/cli/src/util/inputHistory.ts
 extensions/cli/src/util/isInHomeDirectory.test.ts
 extensions/cli/src/util/loadMarkdownSkills.test.ts
@@ -826,12 +845,16 @@ extensions/cli/src/util/logger.ts
 extensions/cli/src/util/metadata.test.ts
 extensions/cli/src/util/metadata.ts
 extensions/cli/src/util/prompt.test.ts
+extensions/cli/src/util/prompt.ts
+extensions/cli/src/util/promptProcessor.test.ts
+extensions/cli/src/util/promptProcessor.ts
 extensions/cli/src/util/stdin.ts
 extensions/cli/src/util/tokenizer.contextValidation.test.ts
 extensions/cli/src/util/tokenizer.test.ts
 extensions/cli/src/util/tokenizer.ts
 extensions/cli/src/util/truncateOutput.test.ts
 extensions/cli/src/util/truncateOutput.ts
+extensions/cli/src/util/uniqueId.ts
 extensions/cli/src/util/withExponentialBackoff.test.ts
 extensions/cli/src/util/yamlConfigUpdater.test.ts
 extensions/cli/src/util/yamlConfigUpdater.ts

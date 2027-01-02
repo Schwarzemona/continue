@@ -49,7 +49,7 @@ function formatTimestamp(date: Date): string {
 }
 
 function formatMessage(message: string | undefined): string {
-  if (!message) return t("(no messages)", "(メッセージなし)");
+  if ((message ?? "") === "") return t("(no messages)", "(メッセージなし)");
   // Ensure we're working with a string, handle edge cases from persisted data
   const messageStr = typeof message === "string" ? message : String(message);
   return messageStr.split("\n")[0];
@@ -67,8 +67,8 @@ export function SessionSelector({
 
   // Load the selected session for preview
   useEffect(() => {
-    const selectedSession = sessions[selectedIndex];
-    if (selectedSession && !selectedSession.isRemote) {
+    const selectedSession = sessions.at(selectedIndex);
+    if (selectedSession !== undefined && selectedSession.isRemote !== true) {
       const session = loadSessionById(selectedSession.sessionId);
       setPreviewSession(session);
     } else {
@@ -120,8 +120,9 @@ export function SessionSelector({
     } else if (key.downArrow || input === "j") {
       setSelectedIndex((prev) => (prev < sessions.length - 1 ? prev + 1 : 0));
     } else if (key.return) {
-      if (sessions[selectedIndex]) {
-        onSelect(sessions[selectedIndex].sessionId);
+      const selected = sessions.at(selectedIndex);
+      if (selected !== undefined) {
+        onSelect(selected.sessionId);
       }
     } else if (key.escape || (key.ctrl && input === "d")) {
       onExit();
@@ -201,7 +202,7 @@ export function SessionSelector({
               <Box marginLeft={2}>
                 <Text color="gray">
                   {formatTimestamp(new Date(session.dateCreated))}
-                  {session.isRemote
+                  {session.isRemote === true
                     ? t(" (remote)", " (リモート)")
                     : t(" (local)", " (ローカル)")}
                 </Text>
@@ -242,7 +243,7 @@ export function SessionSelector({
                 {t("Preview", "プレビュー")}
               </Text>
               <Text color="gray">
-                {sessions[selectedIndex]?.isRemote
+                {sessions.at(selectedIndex)?.isRemote === true
                   ? t(
                       "(remote session preview not available)",
                       "(リモートセッションのプレビューは利用できません)",

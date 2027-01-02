@@ -164,6 +164,18 @@ export default defineConfig(
       // 2027-01-01 実測は全11configで3件（ここでは0件）で、全件是正済み。
       "@typescript-eslint/consistent-type-exports": "error",
 
+      // 条件式は boolean だけを受け付ける。文字列の空判定や数値の 0 判定を
+      // truthiness に任せると、空文字・0・NaN・nullish の区別が読み手に
+      // 伝わらず、型が嘘をついている箇所も隠れる。既定（全て厳格）のまま
+      // 明示書き換えで是正した。
+      // 2027-01-02 実測はここで688件（本番595件 / テスト93件）で、全件是正済み。
+      "@typescript-eslint/strict-boolean-expressions": "error",
+      // 型の上で到達不能な条件は、意図した防御なのか型の嘘なのかを
+      // 判別できない。外部入力の防御は unknown 化＋検証や型の付け直しで
+      // 保持し、型が保証するものだけを除去した。
+      // 2027-01-02 実測はここで194件（本番144件 / テスト50件）で、全件是正済み。
+      "@typescript-eslint/no-unnecessary-condition": "error",
+
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」を示す慣習として認める。
       "@typescript-eslint/no-unused-vars": [

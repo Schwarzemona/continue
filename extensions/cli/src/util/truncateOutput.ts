@@ -11,7 +11,7 @@ export function parseEnvNumber(
   envVar: string | undefined,
   defaultValue: number,
 ): number {
-  if (!envVar) {
+  if (envVar === undefined || envVar === "") {
     return defaultValue;
   }
   const parsed = parseInt(envVar, 10);
@@ -110,7 +110,8 @@ export function truncateOutputFromEnd(
     : truncatedContent;
 
   const actualCharsRemoved = output.length - cleanContent.length;
-  const contextStr = context ? ` of ${context}` : "";
+  const contextStr =
+    context !== undefined && context !== "" ? ` of ${context}` : "";
   const suffix = `\n\n(${actualCharsRemoved} characters${contextStr} truncated)`;
 
   return {
@@ -143,7 +144,8 @@ export function truncateLinesByCount(
 
   const preservedLines = lines.slice(0, maxLines);
   const linesTruncated = lines.length - maxLines;
-  const contextStr = context ? ` of ${context}` : "";
+  const contextStr =
+    context !== undefined && context !== "" ? ` of ${context}` : "";
 
   return {
     output: `${preservedLines.join(

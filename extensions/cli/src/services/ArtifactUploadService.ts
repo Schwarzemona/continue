@@ -195,7 +195,9 @@ export class ArtifactUploadService extends BaseService<ArtifactUploadServiceStat
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         const errorMsg =
-          errorData.error || `${response.status} ${response.statusText}`;
+          typeof errorData.error === "string" && errorData.error !== ""
+            ? errorData.error
+            : `${response.status} ${response.statusText}`;
         logger.warn(`Failed to get presigned upload URL: ${errorMsg}`);
         return null;
       }

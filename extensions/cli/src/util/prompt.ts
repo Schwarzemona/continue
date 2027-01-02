@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as readline from "readline";
 
 /**
@@ -39,7 +40,7 @@ export async function questionWithChoices(
   defaultChoice?: string,
   limitMessage?: string,
 ): Promise<string> {
-  while (true) {
+  for (;;) {
     const answer = await question(prompt);
 
     // Handle default choice
@@ -53,7 +54,7 @@ export async function questionWithChoices(
     }
 
     // Show limit message if provided
-    if (limitMessage) {
+    if (limitMessage !== undefined && limitMessage !== "") {
       console.log(limitMessage);
     }
   }

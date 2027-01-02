@@ -88,7 +88,7 @@ export async function initializeChatHistory(
   let session: Session | null;
 
   // Fork from an existing session if --fork flag is used
-  if (options.fork) {
+  if (options.fork !== undefined && options.fork !== "") {
     const { loadSessionById, startNewSession } = await import("../session.js");
     const sessionToFork = loadSessionById(options.fork);
     if (sessionToFork) {
@@ -101,7 +101,7 @@ export async function initializeChatHistory(
   }
 
   // Load previous session if --resume flag is used
-  if (options.resume) {
+  if (options.resume === true) {
     session = loadSession();
     if (session) {
       logger.info(chalk.yellow("Resuming previous session..."));
@@ -175,11 +175,11 @@ function processAndOutputResponse(
   silent?: boolean,
   format?: "json",
 ): void {
-  if (isHeadless && finalResponse?.trim()) {
+  if (isHeadless && finalResponse.trim() !== "") {
     let processedResponse = finalResponse;
 
     // Strip think tags if --silent flag is enabled
-    if (silent) {
+    if (silent === true) {
       processedResponse = stripThinkTags(processedResponse);
     }
 
@@ -311,7 +311,10 @@ async function processMessage(options: ProcessMessageOptions): Promise<void> {
 
   // Add user message to history AFTER potential compaction
   services.chatHistory.addUserMessage(userInput);
-  if (promptHook.additionalContext) {
+  if (
+    promptHook.additionalContext !== undefined &&
+    promptHook.additionalContext !== ""
+  ) {
     services.chatHistory.addUserMessage(promptHook.additionalContext);
   }
 
@@ -325,7 +328,7 @@ async function processMessage(options: ProcessMessageOptions): Promise<void> {
     const finalResponse = await getStreamingResponse(model, llmApi);
 
     // Generate session title after first assistant response
-    if (firstAssistantResponse && finalResponse?.trim()) {
+    if (firstAssistantResponse && finalResponse.trim() !== "") {
       await handleTitleGeneration(finalResponse, llmApi, model);
     }
 
@@ -393,7 +396,10 @@ async function runHeadlessMode(
 
   // Initialize service-driven history (resume if requested)
   const chatHistory = await initializeChatHistory(options);
-  if (options.resume || options.fork) {
+  if (
+    options.resume === true ||
+    (options.fork !== undefined && options.fork !== "")
+  ) {
     services.chatHistory.setHistory(chatHistory);
   }
 
@@ -404,10 +410,7 @@ async function runHeadlessMode(
     SERVICE_NAMES.AGENT_FILE,
   );
 
-  const initialPrompt = prependPrompt(
-    agentFileState?.agentFile?.prompt,
-    prompt,
-  );
+  const initialPrompt = prependPrompt(agentFileState.agentFile?.prompt, prompt);
   const initialUserInput = await processAndCombinePrompts(
     options.prompt,
     initialPrompt,
@@ -417,9 +420,12 @@ async function runHeadlessMode(
   // This prevents the CLI from hanging in TTY-less environments when question() is called
   // We check AFTER processing all prompts (including agent files) to ensure we have real content
   // EXCEPTION: Allow empty prompts when resuming/forking since they may just want to view history
-  if (!initialUserInput?.trim()) {
+  if (initialUserInput == null || initialUserInput.trim() === "") {
     // If resuming or forking, allow empty prompt - just exit successfully after showing history
-    if (options.resume || options.fork) {
+    if (
+      options.resume === true ||
+      (options.fork !== undefined && options.fork !== "")
+    ) {
       // For resume/fork with no new input, we've already loaded the history above
       // Just exit successfully (the history was already loaded into chatHistory)
       await gracefulExit(0);
@@ -435,9 +441,9 @@ async function runHeadlessMode(
   }
 
   let isFirstMessage = true;
-  while (true) {
+  for (;;) {
     // When in headless mode, don't ask for user input
-    if (!isFirstMessage && initialUserInput && options.headless) {
+    if (!isFirstMessage && initialUserInput && options.headless === true) {
       break;
     }
 
@@ -480,7 +486,7 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
 
   try {
     // Critical routing: Explicit separation of headless and interactive modes
-    if (options.headless) {
+    if (options.headless === true) {
       // Headless path - no Ink, no TUI, works in TTY-less environments
       logger.debug("Running in headless mode (TTY-less compatible)");
       await runHeadlessMode(prompt, options);
@@ -489,59 +495,54 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
 
     // Interactive path - requires TTY for Ink rendering
     // If not in headless mode, use unified initialization with TUI
-    if (!options.headless) {
-      // Process flags for TUI mode
-      const { permissionOverrides } = processCommandFlags(options);
-      // Initialize services with onboarding handled internally
-      await initializeServices({
-        options,
-        headless: false,
-        toolPermissionOverrides: permissionOverrides,
-      });
+    // Process flags for TUI mode
+    const { permissionOverrides } = processCommandFlags(options);
+    // Initialize services with onboarding handled internally
+    await initializeServices({
+      options,
+      headless: false,
+      toolPermissionOverrides: permissionOverrides,
+    });
 
-      const agentFileState = await serviceContainer.get<AgentFileServiceState>(
-        SERVICE_NAMES.AGENT_FILE,
-      );
+    const agentFileState = await serviceContainer.get<AgentFileServiceState>(
+      SERVICE_NAMES.AGENT_FILE,
+    );
 
-      const initialPrompt = prependPrompt(
-        agentFileState?.agentFile?.prompt,
-        prompt,
-      );
+    const initialPrompt = prependPrompt(
+      agentFileState.agentFile?.prompt,
+      prompt,
+    );
 
-      // Start TUI with skipOnboarding since we already handled it
-      const tuiOptions: any = {
-        initialPrompt,
-        resume: options.resume,
-        fork: options.fork,
-        config: options.config,
-        org: options.org,
-        rule: options.rule,
-        prompt: options.prompt,
-        toolPermissionOverrides: permissionOverrides,
-        skipOnboarding: true,
-      };
+    // Start TUI with skipOnboarding since we already handled it
+    const tuiOptions: any = {
+      initialPrompt,
+      resume: options.resume,
+      fork: options.fork,
+      config: options.config,
+      org: options.org,
+      rule: options.rule,
+      prompt: options.prompt,
+      toolPermissionOverrides: permissionOverrides,
+      skipOnboarding: true,
+    };
 
-      // If we detected piped input, create a custom stdin for TUI
-      if ((options as any).hasPipedInput) {
-        const fs = await import("fs");
-        const { ReadStream } = await import("tty");
-        const ttyFd = fs.openSync("/dev/tty", "r");
-        const customStdin = new ReadStream(ttyFd);
-        tuiOptions.customStdin = customStdin;
-        logger.debug("Created custom TTY stdin for TUI mode");
-      }
-
-      await startTUIChat(tuiOptions);
-      return;
+    // If we detected piped input, create a custom stdin for TUI
+    if ((options as any).hasPipedInput === true) {
+      const fs = await import("fs");
+      const { ReadStream } = await import("tty");
+      const ttyFd = fs.openSync("/dev/tty", "r");
+      const customStdin = new ReadStream(ttyFd);
+      tuiOptions.customStdin = customStdin;
+      logger.debug("Created custom TTY stdin for TUI mode");
     }
 
-    // Run headless mode
-    await runHeadlessMode(prompt, options);
+    await startTUIChat(tuiOptions);
+    return;
   } catch (error: any) {
     const err = error instanceof Error ? error : new Error(String(error));
 
     // In headless mode, output error as JSON to stdout
-    if (options.headless) {
+    if (options.headless === true) {
       const errorOutput = {
         status: "error",
         message: err.message || String(err),

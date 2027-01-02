@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -83,7 +84,7 @@ describe("git utilities - GitHub Actions detection", () => {
     it("should return null when not in a git repo or when git command fails", () => {
       // Since we can't easily mock git commands in this test environment,
       // we just test that the function returns either a string or null
-      const result = getGitBranch();
+      const result: unknown = getGitBranch();
       expect(typeof result === "string" || result === null).toBe(true);
     });
   });

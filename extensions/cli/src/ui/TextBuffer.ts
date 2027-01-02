@@ -590,7 +590,11 @@ export class TextBuffer {
     text: string;
     cursorPosition: number;
   } {
-    if (this._text.length === 0 && placeholder) {
+    if (
+      this._text.length === 0 &&
+      placeholder !== undefined &&
+      placeholder !== ""
+    ) {
       return { text: placeholder, cursorPosition: 0 };
     }
 

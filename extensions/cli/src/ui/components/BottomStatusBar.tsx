@@ -53,7 +53,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
       <Box marginLeft={2} flexDirection="row" alignItems="center">
         {currentMode === "normal" && (
           <React.Fragment>
-            {hasImageInClipboard ? (
+            {hasImageInClipboard === true ? (
               <Text key="image-paste-hint" color="cyan" wrap="truncate-start">
                 {t(
                   "Press Ctrl+V to paste image",
@@ -80,7 +80,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
             <ContextPercentageDisplay percentage={contextPercentage} />
           </React.Fragment>
         )}
-        {isVerboseMode && totalCost !== undefined && totalCost > 0 && (
+        {isVerboseMode === true && totalCost !== undefined && totalCost > 0 && (
           <React.Fragment>
             <Text key="cost-separator" color="dim">
               {" "}

@@ -123,7 +123,7 @@ export async function getAllAvailableTools(
   // Add agent-specific tools if agent ID is present
   // (these require --id to function and will confuse the agent if unavailable)
   const agentId = getAgentIdFromArgs();
-  if (agentId) {
+  if ((agentId ?? "") !== "") {
     tools.push(reportFailureTool);
   }
 
@@ -157,7 +157,10 @@ export async function getAllAvailableTools(
 
 export function getToolDisplayName(toolName: string): string {
   const tool = ALL_BUILT_IN_TOOLS.find((t) => t.name === toolName);
-  return tool?.displayName || toolName;
+  const displayName = tool?.displayName;
+  return displayName !== undefined && displayName !== ""
+    ? displayName
+    : toolName;
 }
 
 export function extractToolCalls(
@@ -171,7 +174,7 @@ export function extractToolCalls(
   for (const match of matches) {
     try {
       const toolCallJson = JSON.parse(match[1]);
-      if (toolCallJson.name && toolCallJson.arguments) {
+      if (Boolean(toolCallJson.name) && Boolean(toolCallJson.arguments)) {
         toolCalls.push({
           name: toolCallJson.name,
           arguments: toolCallJson.arguments,
@@ -218,8 +221,10 @@ export function convertMcpToolToContinueTool(mcpTool: MCPTool): Tool {
     readonly: undefined, // MCP tools don't have readonly property
     isBuiltIn: false,
     run: async (args: any) => {
-      const result = await services.mcp?.runTool(mcpTool.name, args);
-      return JSON.stringify(result?.content) ?? "";
+      const result = await services.mcp.runTool(mcpTool.name, args);
+      // content が undefined だと JSON.stringify は undefined を返す
+      const serialized: unknown = JSON.stringify(result.content);
+      return typeof serialized === "string" ? serialized : "";
     },
   };
 }
@@ -276,7 +281,7 @@ export async function executeToolCall(
     result,
     toolCall.id,
   );
-  if (post.additionalContext) {
+  if ((post.additionalContext ?? "") !== "") {
     result = `${result}\n\n${post.additionalContext}`;
   }
 
@@ -285,7 +290,7 @@ export async function executeToolCall(
 
   logger.debug("Tool execution completed", {
     toolName: toolCall.name,
-    resultLength: result?.length || 0,
+    resultLength: result.length,
   });
 
   return result;

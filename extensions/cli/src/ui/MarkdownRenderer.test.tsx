@@ -8,7 +8,7 @@ describe("MarkdownRenderer", () => {
   // Helper function to simulate calling the component function directly
   function renderMarkdown(content: string) {
     // Handle React.memo wrapped component by casting to any to access .type
-    const ComponentType = (MarkdownRenderer as any).type || MarkdownRenderer;
+    const ComponentType = (MarkdownRenderer as any).type ?? MarkdownRenderer;
     const component = ComponentType({ content });
     return component.props.children;
   }

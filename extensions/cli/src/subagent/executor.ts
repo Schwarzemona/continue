@@ -37,13 +37,15 @@ async function buildAgentSystemMessage(
   agent: ModelServiceState,
   agentServices: any,
 ): Promise<string> {
-  const baseMessage = agentServices.systemMessage
-    ? await agentServices.systemMessage.getSystemMessage(
-        agentServices.toolPermissions.getState().currentMode,
-      )
-    : "";
+  const baseMessage =
+    agentServices.systemMessage !== undefined &&
+    agentServices.systemMessage !== null
+      ? await agentServices.systemMessage.getSystemMessage(
+          agentServices.toolPermissions.getState().currentMode,
+        )
+      : "";
 
-  const agentPrompt = agent.model?.chatOptions?.baseSystemMessage || "";
+  const agentPrompt = agent.model?.chatOptions?.baseSystemMessage ?? "";
 
   // Combine base system message with agent-specific prompt
   if (agentPrompt) {
@@ -95,22 +97,20 @@ export async function executeSubAgent(
 
     // Store original system message function
     const originalGetSystemMessage =
-      services.systemMessage?.getSystemMessage.bind(services.systemMessage);
+      services.systemMessage.getSystemMessage.bind(services.systemMessage);
 
     // Store original ChatHistoryService ready state
     const chatHistorySvc = services.chatHistory;
     const originalIsReady =
-      chatHistorySvc && typeof chatHistorySvc.isReady === "function"
+      typeof chatHistorySvc.isReady === "function"
         ? chatHistorySvc.isReady.bind(chatHistorySvc)
         : undefined;
 
     // Override system message for this execution
-    if (services.systemMessage) {
-      services.systemMessage.getSystemMessage = async () => systemMessage;
-    }
+    services.systemMessage.getSystemMessage = async () => systemMessage;
 
     // Temporarily disable ChatHistoryService to prevent it from interfering with child session
-    if (chatHistorySvc && originalIsReady) {
+    if (originalIsReady !== undefined) {
       chatHistorySvc.isReady = () => false;
     }
 
@@ -168,12 +168,12 @@ export async function executeSubAgent(
       // The last message (mostly) contains the important output to be submitted back to the main agent
       const lastMessage = chatHistory.at(-1);
       const response =
-        typeof lastMessage?.message?.content === "string"
+        typeof lastMessage?.message.content === "string"
           ? lastMessage.message.content
           : "";
 
       logger.debug("Subagent execution completed", {
-        agent: model?.name,
+        agent: model.name,
         responseLength: response.length,
       });
 
@@ -182,17 +182,13 @@ export async function executeSubAgent(
         response,
       };
     } finally {
-      if (escapeHandler) {
-        escapeEvents.removeListener("user-escape", escapeHandler);
-      }
+      escapeEvents.removeListener("user-escape", escapeHandler);
 
       // Restore original system message function
-      if (services.systemMessage && originalGetSystemMessage) {
-        services.systemMessage.getSystemMessage = originalGetSystemMessage;
-      }
+      services.systemMessage.getSystemMessage = originalGetSystemMessage;
 
       // Restore original ChatHistoryService ready state
-      if (chatHistorySvc && originalIsReady) {
+      if (originalIsReady !== undefined) {
         chatHistorySvc.isReady = originalIsReady;
       }
 

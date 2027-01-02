@@ -72,7 +72,7 @@ export class StorageSyncService {
   ): Promise<boolean> {
     const { storageOption, accessToken, ...rest } = options;
 
-    if (!storageOption) {
+    if (storageOption == null || storageOption === "") {
       return false;
     }
 
@@ -84,7 +84,7 @@ export class StorageSyncService {
       return false;
     }
 
-    if (!accessToken) {
+    if (accessToken == null || accessToken === "") {
       logger.warn(
         "Storage sync requested but no Continue API key is available; skipping uploads.",
       );
@@ -156,7 +156,12 @@ export class StorageSyncService {
     const storageId = this.options?.storageId;
     const accessToken = this.options?.accessToken;
 
-    if (!storageId || !accessToken) {
+    if (
+      storageId == null ||
+      storageId === "" ||
+      accessToken === undefined ||
+      accessToken === ""
+    ) {
       return;
     }
 
@@ -246,7 +251,12 @@ export class StorageSyncService {
 
       const body = (await response.json()) as StoragePresignResponse;
 
-      if (!body.session?.putUrl || !body.diff?.putUrl) {
+      if (
+        body.session?.putUrl == null ||
+        body.session.putUrl === "" ||
+        body.diff?.putUrl == null ||
+        body.diff.putUrl === ""
+      ) {
         logger.warn(
           "Storage sync presign response missing required URLs. Storage uploads disabled for this session.",
         );
@@ -331,7 +341,7 @@ export class StorageSyncService {
 
     // Check if the presigned URL includes server-side encryption in signed headers
     const signedHeaders = parsedUrl.searchParams.get("X-Amz-SignedHeaders");
-    if (signedHeaders?.includes("x-amz-server-side-encryption")) {
+    if (signedHeaders?.includes("x-amz-server-side-encryption") === true) {
       headers["x-amz-server-side-encryption"] = "AES256";
     }
 

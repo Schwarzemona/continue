@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { processRule } from "../hubLoader.js";
@@ -295,7 +296,7 @@ describe("prependPrompt", () => {
       ] as const;
 
       testCases.forEach(([prepend, original]) => {
-        const result = prependPrompt(prepend, original);
+        const result: unknown = prependPrompt(prepend, original);
         expect(typeof result === "string" || result === undefined).toBe(true);
       });
     });

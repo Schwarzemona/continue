@@ -44,20 +44,24 @@ function countContentTokens(
 ): number {
   if (typeof content === "string") {
     const count = encode(content).length;
-    return getAdjustedTokenCountFromModel(count, model.model ?? "");
+    return getAdjustedTokenCountFromModel(count, model.model);
   }
 
   if (Array.isArray(content)) {
     let tokenCount = 0;
     for (const part of content) {
-      if (part.type === "text" && part.text) {
+      if (
+        part.type === "text" &&
+        typeof part.text === "string" &&
+        part.text !== ""
+      ) {
         tokenCount += encode(part.text).length;
       }
       if (part.type === "imageUrl") {
         tokenCount += 1024; // Rough estimate for image tokens
       }
     }
-    return getAdjustedTokenCountFromModel(tokenCount, model.model ?? "");
+    return getAdjustedTokenCountFromModel(tokenCount, model.model);
   }
 
   return 0;
@@ -91,7 +95,7 @@ function countToolOutputTokens(
 
   let tokenCount = 0;
   for (const item of output) {
-    if (item.content) {
+    if (item.content !== undefined && item.content !== "") {
       tokenCount += encode(item.content).length;
     }
     // Note: item.name is not sent to the model, only used for internal tracking
@@ -148,7 +152,10 @@ export function countChatHistoryItemTokens(
     if (historyItem.toolCallStates) {
       for (const toolState of historyItem.toolCallStates) {
         // Count tokens in tool call function (name + arguments)
-        tokenCount += countToolCallFunctionTokens(toolState.toolCall?.function);
+        // 履歴はセッションJSON由来で toolCall が欠ける場合がある
+        const toolCall = toolState.toolCall as
+          typeof toolState.toolCall | undefined;
+        tokenCount += countToolCallFunctionTokens(toolCall?.function);
         // Count tokens in tool outputs (can be very large - thousands of tokens)
         tokenCount += countToolOutputTokens(toolState.output);
       }
@@ -223,17 +230,17 @@ function countParameterFieldTokens(
   const fieldDesc = fields.description;
   const fieldEnum = fields.enum;
 
-  if (fieldType && typeof fieldType === "string") {
+  if (typeof fieldType === "string" && fieldType !== "") {
     tokens += 2; // Structure overhead for type
     tokens += encode(fieldType).length;
   }
 
-  if (fieldDesc && typeof fieldDesc === "string") {
+  if (typeof fieldDesc === "string" && fieldDesc !== "") {
     tokens += 2; // Structure overhead for description
     tokens += encode(fieldDesc).length;
   }
 
-  if (fieldEnum && Array.isArray(fieldEnum) && fieldEnum.length > 0) {
+  if (Array.isArray(fieldEnum) && fieldEnum.length > 0) {
     tokens -= 3;
     for (const e of fieldEnum) {
       tokens += 3;
@@ -253,7 +260,10 @@ function countSingleToolTokens(tool: ChatCompletionTool): number {
   const toolFunction = getToolFunction(tool);
   let tokens = encode(toolFunction.name).length;
 
-  if (toolFunction.description) {
+  if (
+    toolFunction.description !== undefined &&
+    toolFunction.description !== ""
+  ) {
     tokens += encode(toolFunction.description).length;
   }
 
@@ -280,8 +290,10 @@ function countSingleToolTokens(tool: ChatCompletionTool): number {
  * @param tools Array of ChatCompletionTool objects
  * @returns Estimated token count for all tool definitions
  */
-export function countToolDefinitionTokens(tools: ChatCompletionTool[]): number {
-  if (!tools || tools.length === 0) {
+export function countToolDefinitionTokens(
+  tools: ChatCompletionTool[] | undefined | null,
+): number {
+  if (tools === undefined || tools === null || tools.length === 0) {
     return 0;
   }
 
@@ -318,7 +330,7 @@ export function countTotalInputTokens(params: TotalInputTokenParams): number {
   let totalTokens = countChatHistoryTokens(chatHistory, params.model);
 
   // Add system message tokens if provided and not already in history
-  if (systemMessage) {
+  if (systemMessage !== undefined && systemMessage !== "") {
     const hasSystemInHistory = chatHistory.some(
       (item) => item.message.role === "system",
     );
@@ -369,7 +381,13 @@ export function validateContextLength(params: ValidateContextLengthParams): {
     model,
   });
   const contextLimit = getModelContextLimit(model);
-  const maxTokens = model.defaultCompletionOptions?.maxTokens || 0;
+  const rawMaxTokens = model.defaultCompletionOptions?.maxTokens;
+  const maxTokens =
+    rawMaxTokens !== undefined &&
+    rawMaxTokens !== 0 &&
+    !Number.isNaN(rawMaxTokens)
+      ? rawMaxTokens
+      : 0;
 
   // If maxTokens is not set, use 35% default reservation for output
   const reservedForOutput =

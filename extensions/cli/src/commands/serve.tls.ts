@@ -97,11 +97,14 @@ export function resolveServeTlsPaths(
     readConfiguredPath(flags.tlsKey) ??
     readConfiguredPath(env[TLS_KEY_ENV_VAR]);
 
-  if (!certPath && !keyPath) {
+  if (
+    (certPath === undefined || certPath === "") &&
+    (keyPath === undefined || keyPath === "")
+  ) {
     return null;
   }
 
-  if (!certPath) {
+  if (certPath === undefined || certPath === "") {
     throw new ServeConfigurationError(
       t(
         `Refusing to start: a TLS private key was given but no certificate. ` +
@@ -114,7 +117,7 @@ export function resolveServeTlsPaths(
     );
   }
 
-  if (!keyPath) {
+  if (keyPath === undefined || keyPath === "") {
     throw new ServeConfigurationError(
       t(
         `Refusing to start: a TLS certificate was given but no private key. ` +
@@ -415,7 +418,11 @@ export function startCertificateReloadWatcher(
         directory,
         { persistent: false },
         (_event, filename) => {
-          if (filename && !matchesWatchedFile(directory, filename)) {
+          if (
+            filename !== null &&
+            filename !== "" &&
+            !matchesWatchedFile(directory, filename)
+          ) {
             return;
           }
           scheduleReload();

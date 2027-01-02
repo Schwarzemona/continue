@@ -4,11 +4,12 @@
 
 // Extract the formatArgs function for testing
 // This mirrors the implementation in both ToolPermissionRequest.tsx and ToolPermissionSelector.tsx
-function formatArgs(args: any): string {
-  if (!args || Object.keys(args).length === 0) return "";
+function formatArgs(args: unknown): string {
+  if (typeof args !== "object" || args === null) return "";
 
-  const firstKey = Object.keys(args)[0];
-  const firstValue = args[firstKey];
+  const firstEntry = Object.entries(args).at(0);
+  if (firstEntry === undefined) return "";
+  const firstValue: unknown = firstEntry[1];
 
   if (typeof firstValue === "string" && firstValue.length > 60) {
     return `${firstValue.substring(0, 60)}...`;

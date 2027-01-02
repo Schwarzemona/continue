@@ -109,15 +109,22 @@ export function useServices<T extends Record<string, any>>(
     for (const serviceName of serviceNames) {
       const result = container.getSync(serviceName as string);
 
-      if (result.state === "loading") {
-        hasLoading = true;
-      } else if (result.state === "error") {
-        hasError = result.error;
-      } else if (result.state === "idle") {
-        // Auto-load idle services
-        container.load(serviceName as string).catch(() => {});
-      } else if (result.state === "ready" && result.value !== null) {
-        collectedServices[serviceName] = result.value as T[keyof T];
+      switch (result.state) {
+        case "loading":
+          hasLoading = true;
+          break;
+        case "error":
+          hasError = result.error;
+          break;
+        case "idle":
+          // Auto-load idle services
+          container.load(serviceName as string).catch(() => {});
+          break;
+        case "ready":
+          if (result.value !== null) {
+            collectedServices[serviceName] = result.value as T[keyof T];
+          }
+          break;
       }
     }
 

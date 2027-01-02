@@ -111,8 +111,7 @@ export async function ensureCodebaseIndex(
   params: EnsureCodebaseIndexParams,
 ): Promise<void> {
   const workspaceDirs = await params.ide.getWorkspaceDirs();
-  const embedId =
-    params.embed.embeddingId ?? `${params.embed.title}::${params.embed.model}`;
+  const embedId = params.embed.embeddingId;
   const key = `${workspaceDirs.join(",")}::${embedId}`;
   let ensured = ensuredIndexes.get(key);
   if (!ensured) {

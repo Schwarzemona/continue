@@ -34,7 +34,9 @@ const ActionStatus: React.FC<ActionStatusProps> = ({
       <Text color="dim">(</Text>
       <Timer startTime={startTime} />
       <Text color="dim">{t("esc to interrupt", "esc で中断")}</Text>
-      {additionalHint && <Text color="dim">• {additionalHint}</Text>}
+      {(additionalHint ?? "") !== "" && (
+        <Text color="dim">• {additionalHint}</Text>
+      )}
       <Text color="dim">)</Text>
     </Box>
   );

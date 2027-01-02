@@ -20,8 +20,11 @@ function formatMessageContent(content: any): string {
     return content;
   } else if (Array.isArray(content)) {
     // For array content, find the first text part
-    const textPart = content.find((part: any) => part.type === "text");
-    return textPart && "text" in textPart
+    const textPart: unknown = content.find((part: any) => part.type === "text");
+    return typeof textPart === "object" &&
+      textPart !== null &&
+      "text" in textPart &&
+      typeof textPart.text === "string"
       ? textPart.text
       : t("(multimodal message)", "(マルチモーダルメッセージ)");
   }

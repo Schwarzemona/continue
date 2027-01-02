@@ -69,7 +69,7 @@ function handleCompactionSuccess(
 
   if (callbacks?.onSystemMessage) {
     callbacks.onSystemMessage(successMessage);
-  } else if (callbacks?.setChatHistory && callbacks?.setCompactionIndex) {
+  } else if (callbacks?.setChatHistory && callbacks.setCompactionIndex) {
     // 履歴は保持され、cutoff 項目に要約が添付される(会話は削除されない)
     callbacks.setChatHistory(result.history);
     callbacks.setCompactionIndex(result.compactionIndex);
@@ -132,7 +132,8 @@ function handleCompactionError(
  */
 export async function handleAutoCompaction(
   chatHistory: ChatHistoryItem[],
-  model: ModelConfig,
+  // 呼び出し側でモデル未選択のまま渡ることがあるため null / undefined を許容する
+  model: ModelConfig | null | undefined,
   llmApi: BaseLlmApi,
   options: AutoCompactionOptions = {},
 ): Promise<AutoCompactionOutcome> {
@@ -150,7 +151,8 @@ export async function handleAutoCompaction(
   }
 
   if (
-    !model ||
+    model === null ||
+    model === undefined ||
     !shouldAutoCompact({ chatHistory, model, systemMessage, tools })
   ) {
     return unchanged(chatHistory);
@@ -192,7 +194,7 @@ export async function handleAutoCompaction(
       wasCompacted: true,
     };
   } catch (error: any) {
-    if (abortController?.signal.aborted) {
+    if (abortController?.signal.aborted === true) {
       logger.info("Auto-compaction cancelled by user");
       return unchanged(chatHistory);
     }

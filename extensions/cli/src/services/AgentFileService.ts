@@ -61,7 +61,10 @@ export class AgentFileService
 
       const parts = agentPath.split("/");
       const looksLikeHubSlug =
-        parts.length === 2 && parts[0] && parts[1] && !parts.includes(".");
+        parts.length === 2 &&
+        parts[0] !== "" &&
+        parts[1] !== "" &&
+        !parts.includes(".");
 
       if (looksLikeHubSlug) {
         try {
@@ -110,7 +113,7 @@ export class AgentFileService
     authServiceState: AuthServiceState,
     apiClientState: ApiClientServiceState,
   ): Promise<AgentFileServiceState> {
-    if (!agentFilePath) {
+    if (agentFilePath == null || agentFilePath === "") {
       return {
         ...EMPTY_AGENT_FILE_STATE,
       };
@@ -125,7 +128,7 @@ export class AgentFileService
         slug: agentFilePath,
       });
 
-      if (agentFile.model) {
+      if (agentFile.model != null && agentFile.model !== "") {
         if (!apiClientState.apiClient) {
           throw new Error(
             t(
@@ -140,13 +143,13 @@ export class AgentFileService
         });
       }
 
-      if (agentFile.rules) {
+      if (agentFile.rules != null && agentFile.rules !== "") {
         this.setState({
           parsedRules: parseAgentFileRules(agentFile.rules),
         });
       }
 
-      if (agentFile.tools) {
+      if (agentFile.tools != null && agentFile.tools !== "") {
         this.setState({
           parsedTools: parseAgentFileTools(agentFile.tools),
         });

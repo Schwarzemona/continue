@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { exec, execSync } from "child_process";
 import { promisify } from "util";
 
@@ -79,12 +80,16 @@ export function getGitHubActionsRepoUrl(): string | null {
 
   // GITHUB_REPOSITORY is in format "owner/repo"
   const githubRepository = process.env.GITHUB_REPOSITORY;
-  if (!githubRepository) {
+  if (githubRepository === undefined || githubRepository === "") {
     return null;
   }
 
   // GITHUB_SERVER_URL defaults to https://github.com but can be different for GitHub Enterprise
-  const serverUrl = process.env.GITHUB_SERVER_URL || "https://github.com";
+  const serverUrl =
+    process.env.GITHUB_SERVER_URL !== undefined &&
+    process.env.GITHUB_SERVER_URL !== ""
+      ? process.env.GITHUB_SERVER_URL
+      : "https://github.com";
 
   return `${serverUrl}/${githubRepository}`;
 }
@@ -100,7 +105,7 @@ export function getGitHubActionsRepoUrl(): string | null {
 export function getRepoUrl(): string {
   // First, check if we're in GitHub Actions and can get repo URL from env vars
   const githubActionsUrl = getGitHubActionsRepoUrl();
-  if (githubActionsUrl) {
+  if (githubActionsUrl !== null && githubActionsUrl !== "") {
     return githubActionsUrl;
   }
 
@@ -111,7 +116,8 @@ export function getRepoUrl(): string {
 
   // Try to get the remote URL from git
   const remoteUrl = getGitRemoteUrl();
-  const url = remoteUrl || process.cwd();
+  const url =
+    remoteUrl !== null && remoteUrl !== "" ? remoteUrl : process.cwd();
   return url.endsWith(".git") ? url.slice(0, -4) : url;
 }
 
@@ -149,7 +155,11 @@ export async function getGitDiffSnapshot(): Promise<GitDiffSnapshot> {
     return { diff: stdout, repoFound: true };
   } catch (error) {
     if (isExecError(error)) {
-      if (error.code === 1 && error.stdout) {
+      if (
+        error.code === 1 &&
+        error.stdout !== undefined &&
+        error.stdout !== ""
+      ) {
         return { diff: error.stdout, repoFound: true };
       }
 

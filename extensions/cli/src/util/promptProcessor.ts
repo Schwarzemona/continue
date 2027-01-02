@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { processRule } from "../hubLoader.js";
 
 import { logger } from "./logger.js";
@@ -32,7 +33,7 @@ export async function processAndCombinePrompts(
   }
 
   const combinedPrompts = processedPrompts.join("\n\n");
-  return initialPrompt
+  return initialPrompt !== undefined && initialPrompt !== ""
     ? `${combinedPrompts}\n\n${initialPrompt}`
     : combinedPrompts;
 }

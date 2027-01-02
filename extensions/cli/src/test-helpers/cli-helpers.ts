@@ -118,8 +118,8 @@ export async function runCLI(
     }
 
     return {
-      stdout: error.stdout || "",
-      stderr: error.stderr || "",
+      stdout: typeof error.stdout === "string" ? error.stdout : "",
+      stderr: typeof error.stderr === "string" ? error.stderr : "",
       exitCode: error.exitCode ?? 1,
       error,
     };
@@ -265,22 +265,22 @@ export async function withInteractiveInput(
   let stdout = "";
   let stderr = "";
 
-  proc.stdout?.on("data", (data) => {
+  proc.stdout.on("data", (data) => {
     stdout += data;
   });
 
-  proc.stderr?.on("data", (data) => {
+  proc.stderr.on("data", (data) => {
     stderr += data;
   });
 
   // Send inputs sequentially
   for (const input of inputs) {
     await new Promise((resolve) => setTimeout(resolve, 100)); // Small delay
-    proc.stdin?.write(`${input}\n`);
+    proc.stdin.write(`${input}\n`);
   }
 
   // End input
-  proc.stdin?.end();
+  proc.stdin.end();
 
   try {
     const result = await proc;

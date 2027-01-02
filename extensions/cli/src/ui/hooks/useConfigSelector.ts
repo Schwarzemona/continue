@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { exec } from "child_process";
 import * as path from "path";
 
@@ -80,9 +81,15 @@ export function useConfigSelector({
 
       let targetConfigPath: string | undefined;
 
-      if (config.type === "local") {
+      // "create" は前段で処理済みだが、型に無い値が来ても落とさないよう unknown で見る
+      const configType: unknown = config.type;
+      if (configType === "local") {
         targetConfigPath = CONFIG_PATH;
-      } else if (config.type === "assistant" && config.slug) {
+      } else if (
+        configType === "assistant" &&
+        config.slug !== undefined &&
+        config.slug !== ""
+      ) {
         targetConfigPath = config.slug;
       }
 
