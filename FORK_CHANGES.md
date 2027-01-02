@@ -2212,6 +2212,7 @@ packages/fetch/eslint.config.mjs
 packages/fetch/src/fetch-agent.test.ts
 packages/llm-info/eslint.config.mjs
 packages/openai-adapters/eslint.config.mjs
+packages/openai-adapters/src/apis/AnthropicNonStream.vitest.ts
 packages/openai-adapters/src/apis/Gemini.vitest.ts
 packages/openai-adapters/src/apis/LlamaCpp.test.ts
 packages/openai-adapters/src/apis/LlamaCpp.ts

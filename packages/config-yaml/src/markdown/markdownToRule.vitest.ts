@@ -1,8 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // File name: markdownToRule.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
+import { vi } from "vitest";
 import type { PackageIdentifier } from "../browser.js";
-import { getRuleName, markdownToRule } from "./markdownToRule.js";
+import {
+  getRuleName,
+  markdownToRule,
+  parseMarkdownRule,
+} from "./markdownToRule.js";
 
 describe("markdownToRule", () => {
   // Use a mock PackageIdentifier for testing
@@ -420,5 +425,65 @@ describe("getRuleName", () => {
 
     const result = getRuleName(frontmatter, id);
     expect(result).toBe("rules/my-rule.md"); // Empty string is falsy, so falls back to path logic
+  });
+});
+
+describe("frontmatter validation", () => {
+  const mockId: PackageIdentifier = {
+    uriType: "file",
+    fileUri: "file:///path/to/file",
+  };
+
+  it("drops fields with wrong types and warns", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const content = `---
+name: Test
+alwaysApply: "false"
+invokable: yes-please
+regex: 123
+description: 456
+globs: 789
+---
+Rule body`;
+    const result = markdownToRule(content, mockId, "/path/to/");
+    expect(result.name).toBe("Test");
+    expect(result.alwaysApply).toBeUndefined();
+    expect(result.invokable).toBeUndefined();
+    expect(result.regex).toBeUndefined();
+    expect(result.description).toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("keeps correctly typed fields", () => {
+    const content = `---
+name: Test
+alwaysApply: true
+invokable: false
+regex: "foo.*"
+description: desc
+globs:
+  - "**/*.ts"
+---
+Rule body`;
+    const result = markdownToRule(content, mockId, "/path/to/");
+    expect(result.alwaysApply).toBe(true);
+    expect(result.invokable).toBe(false);
+    expect(result.regex).toBe("foo.*");
+    expect(result.description).toBe("desc");
+  });
+
+  it("keeps unknown fields for agent files and treats null as unset", () => {
+    const content = `---
+name: Agent
+model: some-model
+tools: built_in
+globs:
+---
+Prompt body`;
+    const { frontmatter } = parseMarkdownRule(content);
+    expect(frontmatter.name).toBe("Agent");
+    expect((frontmatter as Record<string, unknown>).model).toBe("some-model");
+    expect(frontmatter.globs).toBeUndefined();
   });
 });

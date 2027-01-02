@@ -645,24 +645,38 @@ export class GeminiApi implements BaseLlmApi {
       },
     );
 
-    const data: unknown = await response.json();
+    const data: unknown = await response.json().catch(() => undefined);
     const dataRecord: Record<string, unknown> = isRecord(data) ? data : {};
-    const batchField: unknown = dataRecord.batchEmbedContents;
-    if (!Array.isArray(batchField)) {
+    // 実APIの応答形は { embeddings: [{ values: [...] }], usageMetadata: {...} }。
+    // エラー時は { error: { code, message, status } } が返る
+    if (!response.ok || dataRecord.error !== undefined) {
+      const errorField: unknown = dataRecord.error;
+      const errorMessage =
+        isRecord(errorField) && typeof errorField.message === "string"
+          ? errorField.message
+          : `HTTP ${response.status}`;
       throw new Error(
-        "Gemini の埋め込み応答に batchEmbedContents 配列がありません",
+        `Gemini の埋め込みリクエストが失敗しました: ${errorMessage}`,
       );
     }
-    const batchEmbedContents: unknown[] = batchField;
+    const embeddingsField: unknown = dataRecord.embeddings;
+    if (!Array.isArray(embeddingsField)) {
+      throw new Error("Gemini の埋め込み応答に embeddings 配列がありません");
+    }
+    const embeddings: unknown[] = embeddingsField;
+    const usageField: unknown = dataRecord.usageMetadata;
+    const usageMetadata: Record<string, unknown> = isRecord(usageField)
+      ? usageField
+      : {};
     return embedding({
       model: body.model,
       usage: {
-        total_tokens: numberOrZero(dataRecord.total_tokens),
-        prompt_tokens: numberOrZero(dataRecord.prompt_tokens),
+        total_tokens: numberOrZero(usageMetadata.totalTokenCount),
+        prompt_tokens: numberOrZero(usageMetadata.promptTokenCount),
       },
-      data: batchEmbedContents.map((batchEmbedding) =>
-        isRecord(batchEmbedding) && Array.isArray(batchEmbedding.values)
-          ? batchEmbedding.values.filter(
+      data: embeddings.map((embeddingItem) =>
+        isRecord(embeddingItem) && Array.isArray(embeddingItem.values)
+          ? embeddingItem.values.filter(
               (value): value is number => typeof value === "number",
             )
           : [],
