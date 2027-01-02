@@ -408,7 +408,22 @@ export class AnthropicApi implements BaseLlmApi {
       return EMPTY_CHAT_COMPLETION;
     }
 
-    const completion: unknown = await response.json();
+    const completion: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      // エラー応答を空content・usage 0の正常完了として返さない。
+      // Anthropicのエラー形は { type: "error", error: { type, message } }
+      const errorRecord: Record<string, unknown> = isRecord(completion)
+        ? completion
+        : {};
+      const errorField: unknown = errorRecord.error;
+      const errorMessage =
+        isRecord(errorField) && typeof errorField.message === "string"
+          ? errorField.message
+          : `HTTP ${response.status}`;
+      throw new Error(
+        `Anthropic のリクエストが失敗しました (HTTP ${response.status}): ${errorMessage}`,
+      );
+    }
     const completionRecord: Record<string, unknown> = isRecord(completion)
       ? completion
       : {};

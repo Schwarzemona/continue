@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
+import z from "zod";
 import type { PackageIdentifier } from "../browser.js";
 import { packageIdentifierToDisplayName } from "../browser.js";
 import type { RuleObject } from "../schemas/index.js";
@@ -11,6 +12,45 @@ export interface RuleFrontmatter {
   description?: RuleObject["description"];
   alwaysApply?: RuleObject["alwaysApply"];
   invokable?: RuleObject["invokable"];
+}
+
+// rule frontmatter の既知フィールドの型。agent file 側（agentFiles.ts）が
+// 同じパーサを使うため、未知フィールドは落とさず保持し、既知フィールド
+// だけを検証する。型違いのフィールドは落として警告し、下流へ流さない
+// name は含めない。rule 側は getRuleName が型違いをフォールバックし、
+// agent file 側は zod 検証で「無効なフロントマター」として弾くため、
+// ここで落とすと agent file のエラーメッセージが変わってしまう
+const ruleFrontmatterFieldSchemas = {
+  globs: z.union([z.string(), z.array(z.string())]),
+  regex: z.union([z.string(), z.array(z.string())]),
+  description: z.string(),
+  alwaysApply: z.boolean(),
+  invokable: z.boolean(),
+} as const;
+
+function validateRuleFrontmatter(
+  parsed: Record<string, unknown>,
+): RuleFrontmatter {
+  const frontmatter: Record<string, unknown> = { ...parsed };
+  for (const [field, schema] of Object.entries(ruleFrontmatterFieldSchemas)) {
+    const value: unknown = frontmatter[field];
+    // 未指定・null（YAMLで `globs:` とだけ書いた場合等）は従来どおり
+    // 未指定として扱い、警告しない
+    if (value === undefined || value === null) {
+      delete frontmatter[field];
+      continue;
+    }
+    const result = schema.safeParse(value);
+    if (!result.success) {
+      console.warn(
+        `frontmatter の ${field} の型が不正なため無視します: ${result.error.issues
+          .map((issue) => issue.message)
+          .join(", ")}`,
+      );
+      delete frontmatter[field];
+    }
+  }
+  return frontmatter;
 }
 
 /**
@@ -39,11 +79,10 @@ export function parseMarkdownRule(content: string): {
       // Parse YAML frontmatter
       const parsed: unknown = YAML.parse(frontmatterStr);
       // 空・スカラー等の frontmatter は空として扱う。オブジェクトの
-      // 場合も各フィールドの型は未検証で、agent file 側は zod で検証し、
-      // rule 側はそのまま使う（型に反する値では従来どおり下流で失敗しうる）
+      // 場合は既知フィールドの型を検証し、型違いは落とす
       const frontmatter: RuleFrontmatter =
         typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
-          ? parsed
+          ? validateRuleFrontmatter(parsed as Record<string, unknown>)
           : {};
       return { frontmatter, markdown: markdownContent.trim() };
     } catch (e) {
