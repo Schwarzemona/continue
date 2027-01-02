@@ -4,9 +4,7 @@ import { ALL_BUILT_IN_TOOLS } from "src/tools/allBuiltIns.js";
 import { logger } from "src/util/logger.js";
 
 import { services } from "../../services/index.js";
-import { getCurrentSession, updateSessionTitle } from "../../session.js";
-
-import { generateSessionTitle } from "./useChat.helpers.js";
+import { generateAndApplySessionTitle } from "../../sessionTitle.js";
 
 interface CreateStreamCallbacksOptions {
   setChatHistory: React.Dispatch<React.SetStateAction<ChatHistoryItem[]>>;
@@ -48,19 +46,24 @@ export function createStreamCallbacks(
       } catch (error) {
         logger.error("Failed to update chat history", { error });
       }
-      // Generate session title after first assistant response
+      // Generate session title after first assistant response.
+      // 競合・重複・無効化設定の扱いは sessionTitle 側に集約している
       if (content && llmApi && model) {
-        const currentSession = getCurrentSession();
-        const generatedTitle = await generateSessionTitle(
-          content,
+        let history: ChatHistoryItem[] = [];
+        try {
+          const svc = services.chatHistory;
+          if (typeof svc?.isReady === "function" && svc.isReady()) {
+            history = svc.getHistory();
+          }
+        } catch {
+          /* noop */
+        }
+        await generateAndApplySessionTitle({
+          history,
+          assistantResponse: content,
           llmApi,
           model,
-          currentSession.title,
-        );
-
-        if (generatedTitle) {
-          updateSessionTitle(generatedTitle);
-        }
+        });
       }
     },
 

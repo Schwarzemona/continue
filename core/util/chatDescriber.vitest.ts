@@ -71,4 +71,54 @@ describe("ChatDescriber", () => {
       ).rejects.toThrow();
     });
   });
+  describe("describeWithBaseLlmApi method", () => {
+    const modelConfig = { model: "test-model" };
+
+    it("returns the title from a non-streaming completion", async () => {
+      const llmApi = {
+        chatCompletionNonStream: vi.fn(async () => ({
+          choices: [{ message: { content: '"生成タイトル"' } }],
+        })),
+      };
+      const result = await ChatDescriber.describeWithBaseLlmApi(
+        llmApi as never,
+        modelConfig,
+        "user: 質問\nassistant: 回答",
+      );
+      expect(result).toBe("生成タイトル");
+      const body = llmApi.chatCompletionNonStream.mock.calls[0][0] as {
+        model: string;
+        stream: boolean;
+        messages: { content: string }[];
+      };
+      expect(body.model).toBe("test-model");
+      expect(body.stream).toBe(false);
+      expect(body.messages[0].content).toContain("user: 質問");
+    });
+
+    it("returns undefined when the API call fails", async () => {
+      const llmApi = {
+        chatCompletionNonStream: vi.fn(async () => {
+          throw new Error("boom");
+        }),
+      };
+      const result = await ChatDescriber.describeWithBaseLlmApi(
+        llmApi as never,
+        modelConfig,
+        "message",
+      );
+      expect(result).toBeUndefined();
+    });
+
+    it("returns undefined for empty material without calling the API", async () => {
+      const llmApi = { chatCompletionNonStream: vi.fn() };
+      const result = await ChatDescriber.describeWithBaseLlmApi(
+        llmApi as never,
+        modelConfig,
+        "   ",
+      );
+      expect(result).toBeUndefined();
+      expect(llmApi.chatCompletionNonStream).not.toHaveBeenCalled();
+    });
+  });
 });

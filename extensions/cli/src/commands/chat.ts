@@ -4,7 +4,6 @@ import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import chalk from "chalk";
 import type { ChatHistoryItem, Session } from "core";
 import { fireUserPromptSubmit } from "core/hooks/index.js";
-import { ChatDescriber } from "core/util/chatDescriber.js";
 
 import { compactChatHistory } from "../compaction.js";
 import { getCliHookContext } from "../hooks/cliHooks.js";
@@ -19,11 +18,11 @@ import type {
   ModelServiceState,
 } from "../services/types.js";
 import { SERVICE_NAMES } from "../services/types.js";
+import { loadSession, updateSessionHistory } from "../session.js";
 import {
-  loadSession,
-  updateSessionHistory,
-  updateSessionTitle,
-} from "../session.js";
+  generateAndApplySessionTitle,
+  isFirstAssistantResponse,
+} from "../sessionTitle.js";
 import { streamChatResponse } from "../stream/streamChatResponse.js";
 import { startTUIChat } from "../ui/index.js";
 import { gracefulExit } from "../util/exit.js";
@@ -252,30 +251,22 @@ async function handleAutoCompaction(
 }
 
 /**
- * Helper to generate and update session title after first assistant response
+ * Helper to generate and update session title after first assistant response.
+ * 競合・重複・無効化設定の扱いは sessionTitle 側に集約している。
+ * テストから呼べるよう export する。
  */
-async function handleTitleGeneration(
+export async function handleTitleGeneration(
   assistantResponse: string,
   llmApi: BaseLlmApi,
   model: ModelConfig,
+  history: ChatHistoryItem[] = services.chatHistory.getHistory(),
 ): Promise<void> {
-  try {
-    if (!assistantResponse) return;
-
-    const generatedTitle = await ChatDescriber.describeWithBaseLlmApi(
-      llmApi,
-      model,
-      assistantResponse,
-    );
-
-    if (generatedTitle) {
-      updateSessionTitle(generatedTitle);
-      logger.debug("Generated session title:", generatedTitle);
-    }
-  } catch (error) {
-    // Don't fail the response if title generation fails
-    logger.debug("Session title generation failed:", error);
-  }
+  await generateAndApplySessionTitle({
+    history,
+    assistantResponse,
+    llmApi,
+    model,
+  });
 }
 
 interface ProcessMessageOptions {
@@ -456,6 +447,12 @@ async function runHeadlessMode(
         ? initialUserInput
         : await question(`\n${chalk.bold.green("You:")} `);
 
+    // タイトル生成の判定は isFirstMessage を落とす前に掴む
+    // （落とした後だと常に false になり生成されなかった）
+    const firstAssistantResponse = isFirstAssistantResponse(
+      isFirstMessage,
+      options.resume,
+    );
     isFirstMessage = false;
 
     await processMessage({
@@ -466,7 +463,7 @@ async function runHeadlessMode(
       isHeadless: true,
       format: options.format,
       silent: options.silent,
-      firstAssistantResponse: isFirstMessage && !options.resume, // Only generate title for new conversations
+      firstAssistantResponse, // Only generate title for new conversations
     });
   }
 

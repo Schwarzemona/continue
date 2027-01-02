@@ -2101,6 +2101,8 @@ extensions/cli/src/hooks/cliHooks.ts
 extensions/cli/src/i18n.test.ts
 extensions/cli/src/i18n.ts
 extensions/cli/src/services/ModelService.modelName.test.ts
+extensions/cli/src/sessionTitle.test.ts
+extensions/cli/src/sessionTitle.ts
 extensions/cli/src/shared-options.test.ts
 extensions/cli/src/silence-dotenv.ts
 extensions/cli/src/stream/streamChatResponse.compactedView.test.ts
