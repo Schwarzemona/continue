@@ -11,6 +11,7 @@ import type {
   FetchFunction,
 } from "../../index.js";
 import { fetchFavicon } from "../../util/fetchFavicon";
+import { asFetchResponse } from "../unknownValue.js";
 
 class URLContextProvider extends BaseContextProvider {
   static description: ContextProviderDescription = {
@@ -36,10 +37,10 @@ export async function getUrlContextItems(
 ): Promise<ContextItem[]> {
   const url = new URL(query);
   const icon = await fetchFavicon(url);
-  const resp = await fetchFn(url);
+  const resp = asFetchResponse(await fetchFn(url));
 
   // Check if the response is not OK
-  if (resp.ok !== true) {
+  if (!resp.ok) {
     throw new Error(
       `HTTPエラーが発生しました: ${resp.status} ${resp.statusText}`,
     );
@@ -49,8 +50,13 @@ export async function getUrlContextItems(
 
   const dom = new JSDOM(html);
   const reader = new Readability(dom.window.document);
-  const article = reader.parse();
-  const content = article?.content ?? "";
+  const article: unknown = reader.parse();
+  const articleRecord =
+    typeof article === "object" && article !== null
+      ? (article as Record<string, unknown>)
+      : undefined;
+  const content =
+    typeof articleRecord?.content === "string" ? articleRecord.content : "";
   const markdown = NodeHtmlMarkdown.translate(
     content,
     {},
@@ -59,10 +65,8 @@ export async function getUrlContextItems(
   );
 
   const title =
-    article?.title !== undefined &&
-    article.title !== null &&
-    article.title !== ""
-      ? article.title
+    typeof articleRecord?.title === "string" && articleRecord.title !== ""
+      ? articleRecord.title
       : url.pathname;
 
   return [

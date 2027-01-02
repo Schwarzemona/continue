@@ -8,8 +8,33 @@ import type {
 } from "../../index.js";
 import { getErrorMessage } from "../../util/errors";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, numberValue, stringValue } from "../unknownValue.js";
 
-class PostgresContextProvider extends BaseContextProvider {
+type PostgresOptions = {
+  host?: string;
+  port?: number;
+  user?: string;
+  password?: string;
+  database?: string;
+  schema?: string;
+  sampleRows?: number;
+};
+
+class PostgresContextProvider extends BaseContextProvider<PostgresOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      host: stringValue(record.host),
+      port: numberValue(record.port),
+      user: stringValue(record.user),
+      password: stringValue(record.password),
+      database: stringValue(record.database),
+      schema: stringValue(record.schema),
+      sampleRows: numberValue(record.sampleRows),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "postgres",
     displayTitle: "PostgreSQL",
@@ -37,15 +62,13 @@ class PostgresContextProvider extends BaseContextProvider {
     query: (sql: string) => Promise<{ rows: Record<string, unknown>[] }>;
   }): Promise<string[]> {
     const schema = this.options.schema ?? "public";
-    let tablesInfoQuery = `
+    const tablesInfoQuery = `
 SELECT table_schema, table_name
-FROM information_schema.tables`;
-    if (schema !== null) {
-      tablesInfoQuery += ` WHERE table_schema = '${schema as string}'`;
-    }
+FROM information_schema.tables WHERE table_schema = '${schema}'`;
     const { rows: tablesInfo } = await pool.query(tablesInfoQuery);
     return tablesInfo.map(
-      (tableInfo: any) => `${tableInfo.table_schema}.${tableInfo.table_name}`,
+      (tableInfo) =>
+        `${stringValue(tableInfo.table_schema) ?? ""}.${stringValue(tableInfo.table_name) ?? ""}`,
     );
   }
 
@@ -87,7 +110,7 @@ WHERE table_schema = '${tableName.split(".")[0]}'
         const { rows: sampleRowResults } = await pool.query(`
 SELECT *
 FROM ${tableName}
-LIMIT ${sampleRows as number}`);
+LIMIT ${sampleRows}`);
 
         // Create prompt from the table schema and sample rows
         let prompt = `Postgres schema for database ${this.options.database} table ${tableName}:\n`;

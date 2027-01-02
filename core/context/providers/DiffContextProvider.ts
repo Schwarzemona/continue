@@ -5,8 +5,13 @@ import type {
   ContextProviderExtras,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, booleanValue } from "../unknownValue.js";
 
-class DiffContextProvider extends BaseContextProvider {
+type DiffOptions = {
+  includeUnstaged?: boolean;
+};
+
+class DiffContextProvider extends BaseContextProvider<DiffOptions> {
   static description: ContextProviderDescription = {
     title: "diff",
     displayTitle: "Git Diff",
@@ -14,11 +19,19 @@ class DiffContextProvider extends BaseContextProvider {
     type: "normal",
   };
 
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      includeUnstaged: booleanValue(record.includeUnstaged),
+    });
+  }
+
   async getContextItems(
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    const includeUnstaged = this.options?.includeUnstaged ?? true;
+    const includeUnstaged = this.options.includeUnstaged ?? true;
     const diffs = await extras.ide.getDiff(includeUnstaged); // TODO use diff cache (currently cache always includes unstaged)
     return [
       {

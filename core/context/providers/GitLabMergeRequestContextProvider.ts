@@ -8,6 +8,7 @@ import type {
   ContextProviderExtras,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, booleanValue, stringValue } from "../unknownValue.js";
 
 interface RemoteBranchInfo {
   branch: string | null;
@@ -71,7 +72,23 @@ const getSubprocess = async (extras: ContextProviderExtras) => {
     extras.ide.subprocess(command, workingDir).then(trimFirstElement);
 };
 
-class GitLabMergeRequestContextProvider extends BaseContextProvider {
+type GitLabOptions = {
+  domain?: string;
+  token?: string;
+  filterComments?: boolean;
+};
+
+class GitLabMergeRequestContextProvider extends BaseContextProvider<GitLabOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      domain: stringValue(record.domain),
+      token: stringValue(record.token),
+      filterComments: booleanValue(record.filterComments),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "gitlab-mr",
     displayTitle: "GitLab マージリクエスト",
@@ -89,12 +106,12 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
     const domain = this.options.domain ?? "gitlab.com";
     const token = this.options.token;
 
-    if (typeof token !== "string" || token === "") {
+    if (token === undefined || token === "") {
       throw new Error("GitLab プライベートトークンが必要です！");
     }
 
     return Axios.create({
-      baseURL: `https://${domain ?? "gitlab.com"}/api/v4`,
+      baseURL: `https://${domain}/api/v4`,
       headers: {
         "PRIVATE-TOKEN": token,
       },

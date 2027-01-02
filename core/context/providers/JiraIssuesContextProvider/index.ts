@@ -5,13 +5,53 @@ import type {
   ContextProviderExtras,
   ContextSubmenuItem,
   LoadSubmenuItemsArgs,
+  RequestOptions,
 } from "../../../index.js";
 import { getErrorMessage } from "../../../util/errors";
 import { BaseContextProvider } from "../../index.js";
+import {
+  asRecord,
+  isRecord,
+  numberValue,
+  stringValue,
+} from "../../unknownValue.js";
 
 import { JiraClient } from "./JiraClient.js";
 
-class JiraIssuesContextProvider extends BaseContextProvider {
+type JiraOptions = {
+  domain?: string;
+  email?: string;
+  token?: string;
+  issueQuery?: string;
+  apiVersion?: string;
+  requestOptions?: RequestOptions;
+  maxResults?: string;
+};
+
+class JiraIssuesContextProvider extends BaseContextProvider<JiraOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    const maxResultsNumber = numberValue(record.maxResults);
+    super({
+      ...record,
+      domain: stringValue(record.domain),
+      email: stringValue(record.email),
+      token: stringValue(record.token),
+      issueQuery: stringValue(record.issueQuery),
+      apiVersion:
+        stringValue(record.apiVersion) ??
+        (numberValue(record.apiVersion) !== undefined
+          ? String(numberValue(record.apiVersion))
+          : undefined),
+      requestOptions: isRecord(record.requestOptions)
+        ? (record.requestOptions as RequestOptions)
+        : undefined,
+      maxResults:
+        stringValue(record.maxResults) ??
+        (maxResultsNumber !== undefined ? String(maxResultsNumber) : undefined),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "jira",
     displayTitle: "Jira Issues",
@@ -25,9 +65,9 @@ class JiraIssuesContextProvider extends BaseContextProvider {
 
   private getApi() {
     return new JiraClient({
-      domain: this.options.domain,
-      username: this.options.email,
-      password: this.options.token,
+      domain: this.options.domain ?? "",
+      username: this.options.email ?? "",
+      password: this.options.token ?? "",
       issueQuery: this.options.issueQuery,
       apiVersion: this.options.apiVersion,
       requestOptions: this.options.requestOptions,

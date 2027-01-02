@@ -8,6 +8,13 @@ import type {
   LoadSubmenuItemsArgs,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import {
+  asFetchResponse,
+  asRecord,
+  isRecord,
+  numberValue,
+  stringValue,
+} from "../unknownValue.js";
 
 //Define helper interfaces for Discord responses
 export interface DiscordChannel {
@@ -30,7 +37,57 @@ interface DiscordMessage {
   timestamp: string;
 }
 
-class DiscordContextProvider extends BaseContextProvider {
+type DiscordOptions = {
+  discordKey?: string;
+  guildId?: string;
+};
+
+function parseDiscordMessage(value: unknown): DiscordMessage | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const id = stringValue(value.id);
+  const content = stringValue(value.content);
+  const timestamp = stringValue(value.timestamp);
+  if (id === undefined || content === undefined || timestamp === undefined) {
+    return undefined;
+  }
+  const author = isRecord(value.author)
+    ? {
+        id: stringValue(value.author.id) ?? "",
+        username: stringValue(value.author.username) ?? "",
+      }
+    : undefined;
+  return { id, content, timestamp, author };
+}
+
+function parseDiscordChannel(value: unknown): DiscordChannel | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const id = stringValue(value.id);
+  if (id === undefined) {
+    return undefined;
+  }
+  return {
+    id,
+    name: stringValue(value.name),
+    icon: stringValue(value.icon),
+    topic: stringValue(value.topic),
+    type: numberValue(value.type),
+    guild_id: stringValue(value.guild_id),
+  };
+}
+
+class DiscordContextProvider extends BaseContextProvider<DiscordOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      discordKey: stringValue(record.discordKey),
+      guildId: stringValue(record.guildId),
+    });
+  }
   static description: ContextProviderDescription = {
     title: "discord",
     displayTitle: "Discord",
@@ -55,36 +112,52 @@ class DiscordContextProvider extends BaseContextProvider {
   ): Promise<DiscordMessage[]> {
     const url = this.getUrl(`/channels/${channelId}/messages`);
     // Fetch messages from the specified channel using the provided fetch function
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bot ${this.options.discordKey}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const response = asFetchResponse(
+      await fetch(url, {
+        headers: {
+          Authorization: `Bot ${this.options.discordKey ?? ""}`,
+          "Content-Type": "application/json",
+        },
+      }),
+    );
 
-    if (response.ok !== true) {
+    if (!response.ok) {
       throw new Error(`メッセージの取得に失敗しました: ${response.statusText}`);
     }
 
-    return response.json();
+    const json: unknown = await response.json();
+    if (!Array.isArray(json)) {
+      throw new Error("Discord API の応答がメッセージ一覧ではありません");
+    }
+    return json
+      .map(parseDiscordMessage)
+      .filter((message) => message !== undefined);
   }
 
   async fetchChannels(fetch: FetchFunction): Promise<DiscordChannel[]> {
-    const url = this.getUrl(`/guilds/${this.options.guildId}/channels`);
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bot ${this.options.discordKey}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const url = this.getUrl(`/guilds/${this.options.guildId ?? ""}/channels`);
+    const response = asFetchResponse(
+      await fetch(url, {
+        headers: {
+          Authorization: `Bot ${this.options.discordKey ?? ""}`,
+          "Content-Type": "application/json",
+        },
+      }),
+    );
 
-    if (response.ok !== true) {
+    if (!response.ok) {
       throw new Error(`チャンネルの取得に失敗しました: ${response.statusText}`);
     }
 
-    const channels = await response.json();
+    const json: unknown = await response.json();
+    if (!Array.isArray(json)) {
+      throw new Error("Discord API の応答がチャンネル一覧ではありません");
+    }
     // Filter channels to only include text channels (type 0)
-    return channels.filter((channel: DiscordChannel) => channel.type === 0);
+    return json
+      .map(parseDiscordChannel)
+      .filter((channel) => channel !== undefined)
+      .filter((channel) => channel.type === 0);
   }
 
   async getContextItems(
@@ -98,7 +171,11 @@ class DiscordContextProvider extends BaseContextProvider {
       (channel) => channel.id === query || channel.name === query,
     );
 
-    const channelId = selectedChannel ? selectedChannel.id : channels[0].id;
+    const channelId: string | undefined =
+      selectedChannel?.id ?? channels.at(0)?.id;
+    if (channelId === undefined) {
+      throw new Error("Discord のテキストチャンネルが見つかりません");
+    }
 
     const parts = [
       "# Discord チャンネルのメッセージ",

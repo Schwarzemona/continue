@@ -7,8 +7,45 @@ import type {
   LoadSubmenuItemsArgs,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, isRecord, stringValue } from "../unknownValue.js";
 
-class GitHubIssuesContextProvider extends BaseContextProvider {
+type GitHubRepoOption = {
+  owner: string;
+  repo: string;
+  type?: string;
+};
+
+type GitHubOptions = {
+  githubToken?: string;
+  domain?: string;
+  repos?: GitHubRepoOption[];
+};
+
+function parseRepos(value: unknown): GitHubRepoOption[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  return value.filter(isRecord).flatMap((repo) => {
+    const owner = stringValue(repo.owner);
+    const repoName = stringValue(repo.repo);
+    if (owner === undefined || repoName === undefined) {
+      return [];
+    }
+    return [{ owner, repo: repoName, type: stringValue(repo.type) }];
+  });
+}
+
+class GitHubIssuesContextProvider extends BaseContextProvider<GitHubOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      githubToken: stringValue(record.githubToken),
+      domain: stringValue(record.domain),
+      repos: parseRepos(record.repos),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "issue",
     displayTitle: "GitHub Issues",
@@ -28,9 +65,9 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
     const { Octokit } = await import("@octokit/rest");
 
     const octokit = new Octokit({
-      auth: this.options?.githubToken,
+      auth: this.options.githubToken,
       baseUrl:
-        typeof this.options?.domain === "string" && this.options.domain !== ""
+        this.options.domain !== undefined && this.options.domain !== ""
           ? `https://${this.options.domain}/api/v3`
           : undefined,
       request: {
@@ -38,7 +75,18 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
       },
     });
 
-    const { owner, repo, issue_number } = JSON.parse(issueId);
+    const parsedIssueId: unknown = JSON.parse(issueId);
+    if (
+      !isRecord(parsedIssueId) ||
+      typeof parsedIssueId.owner !== "string" ||
+      typeof parsedIssueId.repo !== "string" ||
+      typeof parsedIssueId.issue_number !== "number"
+    ) {
+      throw new Error("GitHub Issue ID の形式が不正です");
+    }
+    const owner = parsedIssueId.owner;
+    const repo = parsedIssueId.repo;
+    const issue_number = parsedIssueId.issue_number;
 
     const issue = await octokit.issues.get({
       owner,
@@ -77,24 +125,22 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
     const { Octokit } = await import("@octokit/rest");
 
     const octokit = new Octokit({
-      auth: this.options?.githubToken,
+      auth: this.options.githubToken,
       request: {
         fetch: args.fetch,
       },
     });
 
-    const allIssues = [];
+    const allIssues: ContextSubmenuItem[] = [];
 
     // `options.repos` が未設定のとき、optional chaining の結果 (undefined) を
     // for...of へ渡すと TypeError になる。未設定は「サブメニューなし」と扱う。
-    for (const repo of this.options?.repos ?? []) {
+    for (const repo of this.options.repos ?? []) {
       const issues = await octokit.issues.listForRepo({
         owner: repo.owner,
         repo: repo.repo,
         state:
-          typeof repo.type === "string" && repo.type !== ""
-            ? repo.type
-            : "open",
+          repo.type === "closed" || repo.type === "all" ? repo.type : "open",
       });
       allIssues.push(
         ...issues.data.map((issue) => ({

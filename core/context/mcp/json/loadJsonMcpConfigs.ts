@@ -1,8 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
   ConfigValidationError,
-  McpJsonConfig,
-  McpServersJsonConfigRecord,
   RequestOptions,
 } from "@continuedev/config-yaml";
 import {
@@ -24,13 +22,36 @@ import { deduplicateArray } from "../../../util";
 import { getGlobalFolderWithName } from "../../../util/paths";
 import { localPathToUri } from "../../../util/pathToUri";
 import { getUriPathBasename, joinPathsToUri } from "../../../util/uri";
+import { isRecord } from "../../unknownValue.js";
 
 /**
- * Zod 4 loses the value type of `z.record(valueSchema)` inference for the
- * `projects` field, so the project entries are typed explicitly here.
+ * @continuedev/config-yaml の McpJsonConfig は zod record 推論の影響で
+ * eslint 側では error 型になるため、スキーマ検証済みの値を unknown 経由で
+ * 受け、スキーマの形をここで写して型を付け直す。
+ * 実検証は config-yaml のスキーマが済ませている。
  */
-interface ClaudeCodeProjectJsonConfig {
-  mcpServers?: McpServersJsonConfigRecord;
+type McpJsonConfigLike = {
+  type?: string;
+  url?: string;
+  headers?: Record<string, string>;
+  command?: string;
+  args?: string[];
+  env?: Record<string, string>;
+  envFile?: string;
+};
+
+function entriesToValidConfigs(
+  servers: unknown,
+  uri: string,
+): { name: string; mcpJson: McpJsonConfigLike; uri: string }[] {
+  if (!isRecord(servers)) {
+    return [];
+  }
+  return Object.entries(servers).map(([name, mcpJson]) => ({
+    name,
+    mcpJson: mcpJson as McpJsonConfigLike,
+    uri,
+  }));
 }
 
 /**
@@ -102,64 +123,48 @@ export async function loadJsonMcpConfigs(
 
   const validJsonConfigs: {
     name: string;
-    mcpJson: McpJsonConfig;
+    mcpJson: McpJsonConfigLike;
     uri: string;
   }[] = [];
   for (const { content, uri } of jsonFiles) {
     try {
-      const json = JSONC.parse(content);
+      const json: unknown = JSONC.parse(content);
       // Try parsing as a file with mcpServers and multiple servers (claude code/desktop-esque format)
       const claudeCodeFileParsed =
         claudeCodeLikeConfigFileSchema.safeParse(json);
       if (claudeCodeFileParsed.success) {
-        // zod の record 推論で any になるため、検証済みスキーマの型を付け直す
-        const topLevelServers = claudeCodeFileParsed.data.mcpServers as
-          McpServersJsonConfigRecord | undefined;
-        if (topLevelServers !== undefined) {
-          validJsonConfigs.push(
-            ...Object.entries(topLevelServers).map(([name, mcpJson]) => ({
-              name,
-              mcpJson,
-              uri,
-            })),
-          );
-        }
-        const projectServers = Object.values(
-          claudeCodeFileParsed.data.projects as Record<
-            string,
-            ClaudeCodeProjectJsonConfig
-          >,
-        ).map((project) => project.mcpServers);
-        for (const mcpServers of projectServers) {
-          if (mcpServers) {
-            validJsonConfigs.push(
-              ...Object.entries(mcpServers).map(([name, mcpJson]) => ({
-                name,
-                mcpJson,
-                uri,
-              })),
-            );
+        const parsedData: unknown = claudeCodeFileParsed.data;
+        const dataRecord = isRecord(parsedData) ? parsedData : {};
+        validJsonConfigs.push(
+          ...entriesToValidConfigs(dataRecord.mcpServers, uri),
+        );
+        if (isRecord(dataRecord.projects)) {
+          for (const project of Object.values(dataRecord.projects)) {
+            if (isRecord(project)) {
+              validJsonConfigs.push(
+                ...entriesToValidConfigs(project.mcpServers, uri),
+              );
+            }
           }
         }
       } else {
         const claudeDesktopFileParsed =
           claudeDesktopLikeConfigFileSchema.safeParse(json);
         if (claudeDesktopFileParsed.success) {
+          const desktopData: unknown = claudeDesktopFileParsed.data;
           validJsonConfigs.push(
-            ...Object.entries(claudeDesktopFileParsed.data.mcpServers).map(
-              ([name, mcpJson]) => ({
-                name,
-                mcpJson,
-                uri,
-              }),
+            ...entriesToValidConfigs(
+              isRecord(desktopData) ? desktopData.mcpServers : undefined,
+              uri,
             ),
           );
         } else {
           // Try parsing as single JSON file
           const singleConfigParsed = mcpServersJsonSchema.safeParse(json);
           if (singleConfigParsed.success) {
+            const singleData: unknown = singleConfigParsed.data;
             validJsonConfigs.push({
-              mcpJson: singleConfigParsed.data,
+              mcpJson: singleData as McpJsonConfigLike,
               name: getUriPathBasename(uri).replace(".json", ""),
               uri,
             });
@@ -187,17 +192,24 @@ export async function loadJsonMcpConfigs(
 
   // Two levels of conversion for now.
   const yamlConfigs = deduplicatedJsonConfigs.map((c) => {
-    const { warnings, yamlConfig } = convertJsonMcpConfigToYamlMcpConfig(
+    // 戻り値の型が eslint 側で解決できないため unknown を経由して付け直す
+    const converted: unknown = convertJsonMcpConfigToYamlMcpConfig(
       c.name,
-      c.mcpJson,
+      c.mcpJson as Parameters<typeof convertJsonMcpConfigToYamlMcpConfig>[1],
     );
-    return {
-      warnings,
-      yamlConfig: {
-        ...yamlConfig,
-        sourceFile: c.uri,
-      },
+    const convertedRecord = isRecord(converted) ? converted : {};
+    const warnings = Array.isArray(convertedRecord.warnings)
+      ? convertedRecord.warnings.filter(
+          (warning): warning is string => typeof warning === "string",
+        )
+      : [];
+    const yamlConfig = {
+      ...(isRecord(convertedRecord.yamlConfig)
+        ? convertedRecord.yamlConfig
+        : {}),
+      sourceFile: c.uri,
     };
+    return { warnings, yamlConfig };
   });
 
   const mcpServers = yamlConfigs.map((c) => {
@@ -209,7 +221,9 @@ export async function loadJsonMcpConfigs(
       })),
     );
     return convertYamlMcpConfigToInternalMcpOptions(
-      c.yamlConfig,
+      c.yamlConfig as Parameters<
+        typeof convertYamlMcpConfigToInternalMcpOptions
+      >[0],
       globalRequestOptions,
     );
   });

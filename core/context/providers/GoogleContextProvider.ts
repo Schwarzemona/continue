@@ -5,8 +5,18 @@ import type {
   ContextProviderExtras,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import {
+  asFetchResponse,
+  asRecord,
+  isRecord,
+  stringValue,
+} from "../unknownValue.js";
 
-class GoogleContextProvider extends BaseContextProvider {
+type GoogleOptions = {
+  serperApiKey?: string;
+};
+
+class GoogleContextProvider extends BaseContextProvider<GoogleOptions> {
   static description: ContextProviderDescription = {
     title: "google",
     displayTitle: "Google",
@@ -14,11 +24,15 @@ class GoogleContextProvider extends BaseContextProvider {
     type: "query",
   };
 
-  private readonly _serperApiKey: string;
+  private readonly _serperApiKey: string | undefined;
 
-  constructor(options: { serperApiKey: string }) {
-    super(options);
-    this._serperApiKey = options.serperApiKey;
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      serperApiKey: stringValue(record.serperApiKey),
+    });
+    this._serperApiKey = this.options.serperApiKey;
   }
 
   get deprecationMessage() {
@@ -33,37 +47,43 @@ class GoogleContextProvider extends BaseContextProvider {
 
     const payload = JSON.stringify({ q: query });
     const headers = {
-      "X-API-KEY": this._serperApiKey,
+      "X-API-KEY": this._serperApiKey ?? "",
       "Content-Type": "application/json",
     };
 
-    const response = await extras.fetch(url, {
-      method: "POST",
-      headers,
-      body: payload,
-    });
+    const response = asFetchResponse(
+      await extras.fetch(url, {
+        method: "POST",
+        headers,
+        body: payload,
+      }),
+    );
 
-    if (response.ok !== true) {
+    if (!response.ok) {
       throw new Error(
         `Google 検索結果の取得に失敗しました: ${response.statusText}`,
       );
     }
     const results = await response.text();
     try {
-      const parsed = JSON.parse(results);
+      const parsed: unknown = JSON.parse(results);
+      if (!isRecord(parsed)) {
+        throw new Error("検索結果がオブジェクトではありません");
+      }
       let content = `Google 検索: ${query}\n\n`;
       const answerBox: unknown = parsed.answerBox;
 
-      if (typeof answerBox === "object" && answerBox !== null) {
-        const { title, answer } = answerBox as {
-          title?: unknown;
-          answer?: unknown;
-        };
-        content += `Answer Box (${String(title)}): ${String(answer)}\n\n`;
+      if (isRecord(answerBox)) {
+        content += `Answer Box (${String(answerBox.title)}): ${String(answerBox.answer)}\n\n`;
       }
 
+      if (!Array.isArray(parsed.organic)) {
+        throw new Error("検索結果に organic がありません");
+      }
       for (const result of parsed.organic) {
-        content += `${result.title}\n${result.link}\n${result.snippet}\n\n`;
+        if (isRecord(result)) {
+          content += `${stringValue(result.title) ?? ""}\n${stringValue(result.link) ?? ""}\n${stringValue(result.snippet) ?? ""}\n\n`;
+        }
       }
 
       return [

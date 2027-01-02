@@ -1434,6 +1434,7 @@ core/config/markdown/loadMarkdownSkills.vitest.ts
 core/config/profile/loadRules.vitest.ts
 core/config/sharedConfig.vitest.ts
 core/context/providers/WebContextProvider.vitest.ts
+core/context/unknownValue.ts
 core/data/devdataSqlite.vitest.ts
 core/edit/streamDiffLines.vitest.ts
 core/eslint.config.mjs
@@ -1527,6 +1528,7 @@ core/tools/implementations/spawnSubagent.ts
 core/tools/implementations/spawnSubagent.vitest.ts
 core/tools/implementations/writeChecklist.ts
 core/tools/implementations/writeChecklist.vitest.ts
+core/util/chatDescriber.vitest.ts
 core/util/compactionCutoff.ts
 core/util/compactionCutoff.vitest.ts
 core/util/conversationCompaction.vitest.ts
@@ -2292,7 +2294,7 @@ core/tag-qry/ (16)
 core/test/ (4)
 core/tools/definitions/ (3)
 core/tools/implementations/ (6)
-core/util/ (4)
+core/util/ (5)
 core/vendor/modules/
 core/vendor/modules/@xenova/transformers/ (2)
 core/vendor/modules/@xenova/transformers/src/ (7)

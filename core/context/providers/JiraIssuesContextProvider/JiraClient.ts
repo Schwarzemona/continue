@@ -3,6 +3,37 @@
 import adf2md from "adf-to-md";
 
 import type { RequestOptions } from "../../../";
+import { isRecord, stringValue } from "../../unknownValue.js";
+
+/**
+ * adf-to-md は型宣言がなく、validate() は検証のみで戻り値を持たない。
+ * Markdown 化は convert() が { result } を返す（従来 validate().result と
+ * 書かれており、ADF 形式の説明・コメントで例外になる潜在バグだった）。
+ */
+const adfConverter: unknown = adf2md;
+
+function convertAdfToMarkdown(adf: unknown): string {
+  if (!isRecord(adfConverter) || typeof adfConverter.convert !== "function") {
+    throw new Error("adf-to-md の convert() が見つかりません");
+  }
+  const converted: unknown = Reflect.apply(adfConverter.convert, adfConverter, [
+    adf,
+  ]);
+  if (!isRecord(converted) || typeof converted.result !== "string") {
+    throw new Error("adf-to-md の変換結果が想定した形ではありません");
+  }
+  return converted.result;
+}
+
+function adfOrStringToMarkdown(value: unknown): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (isRecord(value)) {
+    return convertAdfToMarkdown(value);
+  }
+  return "";
+}
 
 interface JiraClientOptions {
   domain: string;
@@ -68,8 +99,6 @@ export class JiraClient {
     issueId: string,
     customFetch: (url: string | URL, init?: RequestInit) => Promise<Response>,
   ): Promise<Issue> {
-    const result = {} as Issue;
-
     const response = await customFetch(
       new URL(
         `${this.baseUrl}/issue/${issueId}?fields=description,comment,summary`,
@@ -83,40 +112,35 @@ export class JiraClient {
       },
     );
 
-    const issue = await response.json();
-
-    result.key = issue.key;
-    result.summary = issue.fields.summary;
-
-    if (typeof issue.fields.description === "string") {
-      result.description = issue.fields.description;
-    } else if (
-      typeof issue.fields.description === "object" &&
-      issue.fields.description !== null
-    ) {
-      result.description = adf2md.validate(issue.fields.description).result;
-    } else {
-      result.description = "";
+    const issue: unknown = await response.json();
+    if (!isRecord(issue) || !isRecord(issue.fields)) {
+      throw new Error("Jira API の応答が想定した形ではありません");
     }
+    const fields = issue.fields;
 
-    result.comments =
-      issue.fields.comment?.comments?.map(
-        (comment: Record<string, unknown>) => {
-          const body =
-            typeof comment.body === "string"
-              ? comment.body
-              : adf2md.validate(comment.body).result;
-
-          return {
-            body,
-            author: comment.author,
-            created: comment.created,
-            updated: comment.updated,
-          };
+    const commentField = isRecord(fields.comment) ? fields.comment : undefined;
+    const rawComments = Array.isArray(commentField?.comments)
+      ? commentField.comments
+      : [];
+    const comments: Comment[] = rawComments.filter(isRecord).map((comment) => {
+      const author = isRecord(comment.author) ? comment.author : {};
+      return {
+        body: adfOrStringToMarkdown(comment.body),
+        author: {
+          emailAddress: stringValue(author.emailAddress) ?? "",
+          displayName: stringValue(author.displayName) ?? "",
         },
-      ) ?? [];
+        created: stringValue(comment.created) ?? "",
+        updated: stringValue(comment.updated) ?? "",
+      };
+    });
 
-    return result;
+    return {
+      key: stringValue(issue.key) ?? "",
+      summary: stringValue(fields.summary) ?? "",
+      description: adfOrStringToMarkdown(fields.description),
+      comments,
+    };
   }
 
   async listIssues(
@@ -148,14 +172,19 @@ export class JiraClient {
       return Promise.resolve([]);
     }
 
-    const data = await response.json();
-
-    return (
-      data.issues?.map((issue: Record<string, unknown>) => ({
-        id: issue.id,
-        key: issue.key,
-        summary: (issue as any).fields.summary,
-      })) ?? []
-    );
+    const data: unknown = await response.json();
+    if (!isRecord(data) || !Array.isArray(data.issues)) {
+      return [];
+    }
+    return data.issues.filter(isRecord).map((issue) => {
+      const fields = isRecord(issue.fields) ? issue.fields : {};
+      return {
+        id:
+          stringValue(issue.id) ??
+          (typeof issue.id === "number" ? String(issue.id) : ""),
+        key: stringValue(issue.key) ?? "",
+        summary: stringValue(fields.summary) ?? "",
+      };
+    });
   }
 }

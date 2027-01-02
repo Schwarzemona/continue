@@ -9,8 +9,29 @@ import type {
   ContextProviderExtras,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import {
+  asFetchResponse,
+  asRecord,
+  isRecord,
+  numberValue,
+  stringValue,
+} from "../unknownValue.js";
 
-class GreptileContextProvider extends BaseContextProvider {
+type GreptileOptions = {
+  GreptileToken?: string;
+  GithubToken?: string;
+};
+
+class GreptileContextProvider extends BaseContextProvider<GreptileOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      GreptileToken: stringValue(record.GreptileToken),
+      GithubToken: stringValue(record.GithubToken),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "greptile",
     displayTitle: "Greptile",
@@ -77,14 +98,13 @@ class GreptileContextProvider extends BaseContextProvider {
     };
 
     try {
-      const response = await extras.fetch(
-        "https://api.greptile.com/v2/query",
-        options,
+      const response = asFetchResponse(
+        await extras.fetch("https://api.greptile.com/v2/query", options),
       );
       const rawText = await response.text();
 
       // Check for HTTP errors
-      if (response.ok !== true) {
+      if (!response.ok) {
         throw new Error(
           `HTTP エラーが発生しました！ステータス: ${response.status}`,
         );
@@ -92,13 +112,18 @@ class GreptileContextProvider extends BaseContextProvider {
 
       // Parse the response as JSON
       try {
-        const json = JSON.parse(rawText);
-        return json.sources.map((source: any) => ({
-          description: source.filepath,
-          content: `ファイル: ${source.filepath}\n行: ${source.linestart}-${source.lineend}\n\n${source.summary}`,
-          name:
-            (source.filepath?.split("/").pop() ?? "").split("\\").pop() ?? "",
-        }));
+        const json: unknown = JSON.parse(rawText);
+        if (!isRecord(json) || !Array.isArray(json.sources)) {
+          throw new Error("Greptile の応答に sources がありません");
+        }
+        return json.sources.filter(isRecord).map((source) => {
+          const filepath = stringValue(source.filepath) ?? "";
+          return {
+            description: filepath,
+            content: `ファイル: ${filepath}\n行: ${numberValue(source.linestart) ?? ""}-${numberValue(source.lineend) ?? ""}\n\n${stringValue(source.summary) ?? ""}`,
+            name: (filepath.split("/").pop() ?? "").split("\\").pop() ?? "",
+          };
+        });
       } catch (jsonError) {
         throw new Error(
           `Greptile のレスポンスの解析に失敗しました:\n${rawText}`,
@@ -115,15 +140,15 @@ class GreptileContextProvider extends BaseContextProvider {
   }
 
   private getGreptileToken(): string | undefined {
-    const token: unknown = this.options.GreptileToken;
-    return typeof token === "string" && token !== ""
+    const token = this.options.GreptileToken;
+    return token !== undefined && token !== ""
       ? token
       : process.env.GREPTILE_AUTH_TOKEN;
   }
 
   private getGithubToken(): string | undefined {
-    const token: unknown = this.options.GithubToken;
-    return typeof token === "string" && token !== ""
+    const token = this.options.GithubToken;
+    return token !== undefined && token !== ""
       ? token
       : process.env.GITHUB_TOKEN;
   }

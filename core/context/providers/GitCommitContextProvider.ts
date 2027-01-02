@@ -19,11 +19,11 @@ const runGitCommand = (args: string[], cwd: string): Promise<string> => {
     let stdout = "";
     let stderr = "";
 
-    gitProcess.stdout.on("data", (data) => {
+    gitProcess.stdout.on("data", (data: Buffer) => {
       stdout += data.toString();
     });
 
-    gitProcess.stderr.on("data", (data) => {
+    gitProcess.stderr.on("data", (data: Buffer) => {
       stderr += data.toString();
     });
 
@@ -37,7 +37,16 @@ const runGitCommand = (args: string[], cwd: string): Promise<string> => {
   });
 };
 
-class GitCommitContextProvider extends BaseContextProvider {
+type GitCommitOptions = {
+  Depth?: number;
+  LastXCommitsDepth?: number;
+};
+
+/**
+ * Depth 系は「数値でなければエラー」という従来の検証を保つため、
+ * コンストラクタでは絞り込まず、非数値は使用箇所で unknown として弾く。
+ */
+class GitCommitContextProvider extends BaseContextProvider<GitCommitOptions> {
   static description: ContextProviderDescription = {
     title: "commit",
     displayTitle: "コミット",
@@ -53,7 +62,7 @@ class GitCommitContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    const lastXCommitsDepth = this.options?.LastXCommitsDepth ?? 10;
+    const lastXCommitsDepth: unknown = this.options.LastXCommitsDepth ?? 10;
     if (typeof lastXCommitsDepth !== "number") {
       throw new Error("LastXCommitsDepth は数値である必要があります");
     }
@@ -104,8 +113,8 @@ class GitCommitContextProvider extends BaseContextProvider {
   async loadSubmenuItems(
     args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
-    const depth = this.options?.Depth ?? 50;
-    const lastXCommitsDepth = this.options?.LastXCommitsDepth ?? 10;
+    const depth: unknown = this.options.Depth ?? 50;
+    const lastXCommitsDepth: unknown = this.options.LastXCommitsDepth ?? 10;
 
     if (typeof depth !== "number") {
       throw new Error("Depth は数値である必要があります");

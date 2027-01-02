@@ -7,6 +7,12 @@ import type {
   ContinueConfig,
   FetchFunction,
 } from "../..";
+import {
+  asFetchResponse,
+  asRecord,
+  isRecord,
+  stringValue,
+} from "../unknownValue.js";
 
 /** 自前で用意した検索サーバーが返す1件の検索結果 */
 interface WebSearchResult {
@@ -32,21 +38,31 @@ export const fetchSearchResults = async (
   queryParam: string = DEFAULT_WEB_SEARCH_QUERY_PARAM,
 ): Promise<ContextItem[]> => {
   const param = queryParam.trim() || DEFAULT_WEB_SEARCH_QUERY_PARAM;
-  const resp = await fetchFn(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+  const resp = asFetchResponse(
+    await fetchFn(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ [param]: query }),
+    }),
+  );
 
-    body: JSON.stringify({ [param]: query }),
-  });
-
-  if (resp.ok !== true) {
+  if (!resp.ok) {
     const text = await resp.text();
     throw new Error(`ウェブのコンテキスト取得に失敗しました: ${text}`);
   }
 
-  const results = (await resp.json()) as WebSearchResult[];
+  const json: unknown = await resp.json();
+  if (!Array.isArray(json)) {
+    throw new Error("ウェブ検索サーバーの応答が配列ではありません");
+  }
+  const results: WebSearchResult[] = json.filter(isRecord).map((result) => ({
+    title: stringValue(result.title) ?? "",
+    url: stringValue(result.url) ?? "",
+    desc: stringValue(result.desc) ?? "",
+    content: stringValue(result.content) ?? "",
+  }));
   return results.map((result) => ({
     name: result.title,
     description: result.desc,
@@ -64,7 +80,10 @@ function getWebProviderOptions(
   const provider = config.contextProviders.find(
     (p) => p.description.title === "web",
   );
-  return (provider as any)?.options;
+  const candidate: unknown = provider;
+  return isRecord(candidate) && isRecord(candidate.options)
+    ? candidate.options
+    : undefined;
 }
 
 function nonEmptyString(value: unknown): string | undefined {
@@ -99,7 +118,21 @@ export function getWebSearchQueryParam(config: ContinueConfig): string {
   );
 }
 
-export default class WebContextProvider extends BaseContextProvider {
+type WebOptions = {
+  url?: string;
+  queryParam?: string;
+};
+
+export default class WebContextProvider extends BaseContextProvider<WebOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      url: stringValue(record.url),
+      queryParam: stringValue(record.queryParam),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "web",
     displayTitle: "ウェブ",

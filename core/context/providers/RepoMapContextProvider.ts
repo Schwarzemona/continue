@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { BaseContextProvider } from "..";
+import { asRecord, booleanValue } from "../unknownValue";
 import type {
   ContextItem,
   ContextProviderDescription,
@@ -20,13 +21,25 @@ const ENTIRE_PROJECT_ITEM: ContextSubmenuItem = {
   description: "コードベース全体を検索",
 };
 
-class RepoMapContextProvider extends BaseContextProvider {
+type RepoMapOptions = {
+  includeSignatures?: boolean;
+};
+
+class RepoMapContextProvider extends BaseContextProvider<RepoMapOptions> {
   static description: ContextProviderDescription = {
     title: "repo-map",
     displayTitle: "リポジトリマップ",
     description: "フォルダを選択",
     type: "submenu",
   };
+
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      includeSignatures: booleanValue(record.includeSignatures),
+    });
+  }
 
   async getContextItems(
     query: string,
@@ -43,7 +56,7 @@ class RepoMapContextProvider extends BaseContextProvider {
           includeSignatures:
             extras.config.disableIndexing === true
               ? false
-              : (this.options?.includeSignatures ?? true),
+              : (this.options.includeSignatures ?? true),
         }),
       },
     ];

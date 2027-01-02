@@ -8,13 +8,46 @@ import type {
 } from "../../index.js";
 import { getErrorMessage } from "../../util/errors";
 import { BaseContextProvider } from "../index.js";
+import {
+  asFetchResponse,
+  asRecord,
+  isRecord,
+  stringRecordValue,
+  stringValue,
+} from "../unknownValue.js";
 
 // options は設定由来の any のため、文字列として使える値だけを取り出す
 function optionString(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-class HttpContextProvider extends BaseContextProvider {
+type HttpOptions = {
+  title?: string;
+  displayTitle?: string;
+  name?: string;
+  description?: string;
+  renderInlineAs?: string;
+  url?: string;
+  headers?: Record<string, string>;
+  options?: unknown;
+};
+
+class HttpContextProvider extends BaseContextProvider<HttpOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      title: stringValue(record.title),
+      displayTitle: stringValue(record.displayTitle),
+      name: stringValue(record.name),
+      description: stringValue(record.description),
+      renderInlineAs: stringValue(record.renderInlineAs),
+      url: stringValue(record.url),
+      headers: stringRecordValue(record.headers),
+      options: record.options,
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "http",
     displayTitle: "HTTP",
@@ -60,40 +93,49 @@ class HttpContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
+    if (this.options.url === undefined || this.options.url === "") {
+      throw new Error("HTTP コンテキストプロバイダーの url が未設定です");
+    }
     const parsedUrl = new URL(this.options.url);
-    const response = await extras.fetch(parsedUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(typeof this.options.headers === "object" &&
-        this.options.headers !== null
-          ? this.options.headers
-          : {}),
-      },
-      body: JSON.stringify({
-        query: query || "",
-        fullInput: extras.fullInput,
-        options: this.options.options,
-        workspacePath: await this.getWorkspacePath(extras.ide, parsedUrl),
+    const response = asFetchResponse(
+      await extras.fetch(parsedUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(this.options.headers ?? {}),
+        },
+        body: JSON.stringify({
+          query: query || "",
+          fullInput: extras.fullInput,
+          options: this.options.options,
+          workspacePath: await this.getWorkspacePath(extras.ide, parsedUrl),
+        }),
       }),
-    });
+    );
 
-    const json = await response.json();
+    const json: unknown = await response.json();
 
     try {
-      const createContextItem = (item: any) => ({
-        description: item.description ?? "HTTP コンテキスト項目",
-        content: item.content ?? "",
-        name: item.name ?? this.options.title ?? "HTTP",
-        // uri が null / 未設定のときはそのまま残す（従来の `item.uri && {...}` と同じ）
-        uri:
-          typeof item.uri === "object" && item.uri !== null
+      const createContextItem = (item: unknown): ContextItem => {
+        const record = isRecord(item) ? item : {};
+        const uri: unknown = record.uri;
+        return {
+          description:
+            stringValue(record.description) ?? "HTTP コンテキスト項目",
+          content: stringValue(record.content) ?? "",
+          name: stringValue(record.name) ?? this.options.title ?? "HTTP",
+          // uri が null のときはそのまま残す（従来の挙動。型上は
+          // ContextItemUri | undefined だが、null を保持する既存テストがある）
+          uri: isRecord(uri)
             ? {
-                type: item.uri.type,
-                value: item.uri.value,
+                type:
+                  uri.type === "url" || uri.type === "file" ? uri.type : "url",
+                // value 欠損時は従来どおり undefined を残す
+                value: stringValue(uri.value) as string,
               }
-            : item.uri,
-      });
+            : (uri as ContextItem["uri"]),
+        };
+      };
 
       return Array.isArray(json)
         ? json.map(createContextItem)

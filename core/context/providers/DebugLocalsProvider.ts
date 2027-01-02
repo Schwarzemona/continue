@@ -7,8 +7,13 @@ import type {
   LoadSubmenuItemsArgs,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, numberValue } from "../unknownValue.js";
 
-class DebugLocalsProvider extends BaseContextProvider {
+type DebugLocalsOptions = {
+  stackDepth?: number;
+};
+
+class DebugLocalsProvider extends BaseContextProvider<DebugLocalsOptions> {
   static description: ContextProviderDescription = {
     title: "debugger",
     displayTitle: "デバッガー",
@@ -16,6 +21,14 @@ class DebugLocalsProvider extends BaseContextProvider {
     type: "submenu",
     renderInlineAs: "",
   };
+
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      stackDepth: numberValue(record.stackDepth),
+    });
+  }
 
   async getContextItems(
     query: string,
@@ -29,9 +42,7 @@ class DebugLocalsProvider extends BaseContextProvider {
     );
     const callStacksSources = await extras.ide.getTopLevelCallStackSources(
       threadIndex,
-      typeof this.options?.stackDepth === "number" &&
-        this.options.stackDepth !== 0 &&
-        !Number.isNaN(this.options.stackDepth)
+      this.options.stackDepth !== undefined && this.options.stackDepth !== 0
         ? this.options.stackDepth
         : 3,
     );

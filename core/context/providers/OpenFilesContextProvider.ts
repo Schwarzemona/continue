@@ -7,8 +7,13 @@ import type {
 import { isSecurityConcern } from "../../indexing/ignore.js";
 import { getUriDescription } from "../../util/uri.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, booleanValue } from "../unknownValue.js";
 
-class OpenFilesContextProvider extends BaseContextProvider {
+type OpenFilesOptions = {
+  onlyPinned?: boolean;
+};
+
+class OpenFilesContextProvider extends BaseContextProvider<OpenFilesOptions> {
   static description: ContextProviderDescription = {
     title: "open",
     displayTitle: "開いているファイル",
@@ -17,13 +22,21 @@ class OpenFilesContextProvider extends BaseContextProvider {
     renderInlineAs: "",
   };
 
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      onlyPinned: booleanValue(record.onlyPinned),
+    });
+  }
+
   async getContextItems(
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const ide = extras.ide;
     const openFiles =
-      this.options?.onlyPinned === true
+      this.options.onlyPinned === true
         ? await ide.getPinnedFiles()
         : await ide.getOpenFiles();
     const workspaceDirs = await extras.ide.getWorkspaceDirs();

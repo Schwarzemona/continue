@@ -12,9 +12,13 @@ import {
   getUriPathBasename,
 } from "../../util/uri.js";
 import { BaseContextProvider } from "../index.js";
-import { retrieveContextItemsFromEmbeddings } from "../retrieval/retrieval.js";
+import {
+  parseRetrievalProviderOptions,
+  retrieveContextItemsFromEmbeddings,
+  type RetrievalProviderOptions,
+} from "../retrieval/retrieval.js";
 
-class FolderContextProvider extends BaseContextProvider {
+class FolderContextProvider extends BaseContextProvider<RetrievalProviderOptions> {
   static description: ContextProviderDescription = {
     title: "folder",
     displayTitle: "フォルダ",
@@ -22,6 +26,10 @@ class FolderContextProvider extends BaseContextProvider {
     type: "submenu",
     dependsOnIndexing: ["embeddings", "chunk"],
   };
+
+  constructor(options?: unknown) {
+    super(parseRetrievalProviderOptions(options));
+  }
 
   async getContextItems(
     query: string,

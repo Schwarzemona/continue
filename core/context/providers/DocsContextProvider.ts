@@ -11,10 +11,23 @@ import type {
 } from "../..";
 import DocsService from "../../indexing/docs/DocsService";
 import { getErrorMessage } from "../../util/errors";
+import {
+  asRecord,
+  booleanValue,
+  numberValue,
+  stringValue,
+} from "../unknownValue";
 
 import { INSTRUCTIONS_BASE_ITEM } from "./utils";
 
-class DocsContextProvider extends BaseContextProvider {
+type DocsOptions = {
+  githubToken?: string;
+  nFinal?: number;
+  nRetrieve?: number;
+  useReranking?: boolean;
+};
+
+class DocsContextProvider extends BaseContextProvider<DocsOptions> {
   static nRetrieve = 30;
   static nFinal = 15;
   static description: ContextProviderDescription = {
@@ -28,10 +41,19 @@ class DocsContextProvider extends BaseContextProvider {
     renderInlineAs: "",
   };
 
-  constructor(options: any) {
-    super(options);
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      githubToken: stringValue(record.githubToken),
+      nFinal: numberValue(record.nFinal),
+      nRetrieve: numberValue(record.nRetrieve),
+      useReranking: booleanValue(record.useReranking),
+    });
     const docsService = DocsService.getSingleton();
-    docsService?.setGithubToken(this.options?.githubToken);
+    if (this.options.githubToken !== undefined) {
+      docsService?.setGithubToken(this.options.githubToken);
+    }
   }
 
   private async _rerankChunks(
@@ -55,7 +77,7 @@ class DocsContextProvider extends BaseContextProvider {
 
       chunksCopy = chunksCopy.splice(
         0,
-        this.options?.nFinal ?? DocsContextProvider.nFinal,
+        this.options.nFinal ?? DocsContextProvider.nFinal,
       );
     } catch (e) {
       void ide.showToast(
@@ -65,7 +87,7 @@ class DocsContextProvider extends BaseContextProvider {
 
       chunksCopy = chunksCopy.splice(
         0,
-        this.options?.nFinal ?? DocsContextProvider.nFinal,
+        this.options.nFinal ?? DocsContextProvider.nFinal,
       );
     }
 
@@ -85,8 +107,8 @@ class DocsContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    const nRetrieve = this.options?.nRetrieve ?? DocsContextProvider.nRetrieve;
-    const useReranking = this.options?.useReranking ?? true;
+    const nRetrieve = this.options.nRetrieve ?? DocsContextProvider.nRetrieve;
+    const useReranking = this.options.useReranking ?? true;
 
     // Get docs service
     const docsService = DocsService.getSingleton();
@@ -110,7 +132,7 @@ class DocsContextProvider extends BaseContextProvider {
     const favicon = await docsService.getFavicon(query);
 
     // Rerank if there's a reranker
-    if (useReranking === true && extras.reranker !== null) {
+    if (useReranking && extras.reranker !== null) {
       chunks = await this._rerankChunks(
         chunks,
         extras.reranker,

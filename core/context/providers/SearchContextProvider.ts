@@ -6,9 +6,14 @@ import type {
 } from "../../index.js";
 import { formatGrepSearchResults } from "../../util/grepSearch.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, numberValue } from "../unknownValue.js";
 
 const DEFAULT_MAX_SEARCH_CONTEXT_RESULTS = 200;
-class SearchContextProvider extends BaseContextProvider {
+type SearchOptions = {
+  maxResults?: number;
+};
+
+class SearchContextProvider extends BaseContextProvider<SearchOptions> {
   static description: ContextProviderDescription = {
     title: "search",
     displayTitle: "検索",
@@ -17,13 +22,21 @@ class SearchContextProvider extends BaseContextProvider {
     renderInlineAs: "",
   };
 
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      maxResults: numberValue(record.maxResults),
+    });
+  }
+
   async getContextItems(
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const results = await extras.ide.getSearchResults(
       query,
-      this.options?.maxResults ?? DEFAULT_MAX_SEARCH_CONTEXT_RESULTS,
+      this.options.maxResults ?? DEFAULT_MAX_SEARCH_CONTEXT_RESULTS,
     );
     // Note, search context provider will not truncate result chars, but will limit number of results
     const { formatted } = formatGrepSearchResults(results);

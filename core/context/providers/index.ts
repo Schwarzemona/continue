@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { BaseContextProvider } from "../";
+import type { ContextProviderClass } from "../";
 import type { ContextProviderName } from "../../";
 
 import ClipboardContextProvider from "./ClipboardContextProvider";
@@ -41,7 +41,7 @@ import WebContextProvider from "./WebContextProvider";
  *
  * See this issue for details: https://github.com/continuedev/continue/issues/1365
  */
-export const Providers: (typeof BaseContextProvider)[] = [
+export const Providers: ContextProviderClass[] = [
   FileContextProvider,
   DiffContextProvider,
   FileTreeContextProvider,
@@ -76,7 +76,7 @@ export const Providers: (typeof BaseContextProvider)[] = [
 
 export function contextProviderClassFromName(
   name: ContextProviderName,
-): typeof BaseContextProvider | undefined {
+): ContextProviderClass | undefined {
   const provider = Providers.find((cls) => cls.description.title === name);
 
   return provider;

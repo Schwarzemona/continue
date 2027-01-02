@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { BranchAndDir, ContextItem, ContextProviderExtras } from "../../";
 import { INSTRUCTIONS_BASE_ITEM } from "../providers/utils";
+import { asRecord, booleanValue, numberValue } from "../unknownValue.js";
 
 import type { RetrievalPipelineOptions } from "./pipelines/BaseRetrievalPipeline";
 import NoRerankerRetrievalPipeline from "./pipelines/NoRerankerRetrievalPipeline";
@@ -14,10 +15,23 @@ const DEFAULT_N_FINAL = 25;
  * 設定由来の options は `Record<string, unknown>` であり欠損もあり得るため、
  * すべての項目を optional として受け取る。
  */
-interface RetrievalProviderOptions {
+export type RetrievalProviderOptions = {
   nFinal?: number;
   nRetrieve?: number;
   useReranking?: boolean;
+};
+
+/** 設定 params 由来の options から検索調整パラメータだけを型検証して取り出す。 */
+export function parseRetrievalProviderOptions(
+  options: unknown,
+): Record<string, unknown> {
+  const record = asRecord(options);
+  return {
+    ...record,
+    nFinal: numberValue(record.nFinal),
+    nRetrieve: numberValue(record.nRetrieve),
+    useReranking: booleanValue(record.useReranking),
+  };
 }
 
 export async function retrieveContextItemsFromEmbeddings(

@@ -5,9 +5,13 @@ import type {
   ContextProviderDescription,
   ContextProviderExtras,
 } from "../../";
-import { retrieveContextItemsFromEmbeddings } from "../retrieval/retrieval";
+import {
+  parseRetrievalProviderOptions,
+  retrieveContextItemsFromEmbeddings,
+  type RetrievalProviderOptions,
+} from "../retrieval/retrieval";
 
-class CodebaseContextProvider extends BaseContextProvider {
+class CodebaseContextProvider extends BaseContextProvider<RetrievalProviderOptions> {
   static description: ContextProviderDescription = {
     title: "codebase",
     displayTitle: "コードベース",
@@ -16,6 +20,10 @@ class CodebaseContextProvider extends BaseContextProvider {
     renderInlineAs: "",
     dependsOnIndexing: ["embeddings", "chunk"],
   };
+
+  constructor(options?: unknown) {
+    super(parseRetrievalProviderOptions(options));
+  }
 
   async getContextItems(
     query: string,

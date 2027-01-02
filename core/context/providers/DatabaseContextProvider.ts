@@ -9,8 +9,80 @@ import type {
   LoadSubmenuItemsArgs,
 } from "../../index.js";
 import { BaseContextProvider } from "../index.js";
+import { asRecord, isRecord, stringValue } from "../unknownValue.js";
 
-class DatabaseContextProvider extends BaseContextProvider {
+type DatabaseConnection = {
+  name: string;
+  connection_type: string;
+  connection: Record<string, unknown> & { database?: string };
+};
+
+type DatabaseOptions = {
+  connections?: DatabaseConnection[];
+};
+
+function parseConnections(value: unknown): DatabaseConnection[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  return value.filter(isRecord).flatMap((connection) => {
+    const name = stringValue(connection.name);
+    const connectionType = stringValue(connection.connection_type);
+    if (
+      name === undefined ||
+      connectionType === undefined ||
+      !isRecord(connection.connection)
+    ) {
+      return [];
+    }
+    return [
+      {
+        name,
+        connection_type: connectionType,
+        connection: {
+          ...connection.connection,
+          database: stringValue(connection.connection.database),
+        },
+      },
+    ];
+  });
+}
+
+interface DatabaseAdapter {
+  getAllTablesAndSchemas: (
+    database: string | undefined,
+  ) => Promise<Record<string, unknown>>;
+}
+
+/** dbinfoz は any を返すため、使うメソッドの存在を検証して型を付け直す。 */
+function asDatabaseAdapter(value: unknown): DatabaseAdapter {
+  if (isRecord(value) && typeof value.getAllTablesAndSchemas === "function") {
+    return value as unknown as DatabaseAdapter;
+  }
+  throw new Error("データベースアダプターの形が想定と異なります");
+}
+
+async function getTablesAndSchemas(
+  connection: DatabaseConnection,
+): Promise<Record<string, unknown>> {
+  const adapter = asDatabaseAdapter(
+    getDatabaseAdapter(connection.connection_type, connection.connection),
+  );
+  const result: unknown = await adapter.getAllTablesAndSchemas(
+    connection.connection.database,
+  );
+  return isRecord(result) ? result : {};
+}
+
+class DatabaseContextProvider extends BaseContextProvider<DatabaseOptions> {
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      connections: parseConnections(record.connections),
+    });
+  }
+
   static description: ContextProviderDescription = {
     title: "database",
     displayTitle: "データベース",
@@ -29,23 +101,13 @@ class DatabaseContextProvider extends BaseContextProvider {
   ): Promise<ContextItem[]> {
     const contextItems: ContextItem[] = [];
 
-    const connections = this.options?.connections;
-
-    if (connections === null) {
-      return contextItems;
-    }
+    const connections = this.options.connections ?? [];
 
     const [connectionName, table] = query.split(".");
 
     for (const connection of connections) {
       if (connection.name === connectionName) {
-        const adapter = getDatabaseAdapter(
-          connection.connection_type,
-          connection.connection,
-        );
-        const tablesAndSchemas = await adapter.getAllTablesAndSchemas(
-          connection.connection.database,
-        );
+        const tablesAndSchemas = await getTablesAndSchemas(connection);
 
         if (table === "all") {
           let prompt = `${connection.connection_type} の全テーブルのスキーマは `;
@@ -86,20 +148,10 @@ class DatabaseContextProvider extends BaseContextProvider {
     _args: LoadSubmenuItemsArgs,
   ): Promise<ContextSubmenuItem[]> {
     const contextItems: ContextSubmenuItem[] = [];
-    const connections = this.options?.connections;
-
-    if (connections === null) {
-      return contextItems;
-    }
+    const connections = this.options.connections ?? [];
 
     for (const connection of connections) {
-      const adapter = getDatabaseAdapter(
-        connection.connection_type,
-        connection.connection,
-      );
-      const tablesAndSchemas = await adapter.getAllTablesAndSchemas(
-        connection.connection.database,
-      );
+      const tablesAndSchemas = await getTablesAndSchemas(connection);
       const tables = Object.keys(tablesAndSchemas);
 
       const contextItem = {

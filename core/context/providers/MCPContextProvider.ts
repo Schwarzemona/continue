@@ -8,14 +8,28 @@ import type {
   LoadSubmenuItemsArgs,
 } from "../../";
 import { MCPManagerSingleton } from "../mcp/MCPManagerSingleton";
+import { asRecord, isRecord, stringValue } from "../unknownValue.js";
 
-interface MCPContextProviderOptions {
-  mcpId: string;
-  serverName: string;
-  submenuItems: ContextSubmenuItem[];
+type MCPContextProviderOptions = {
+  mcpId?: string;
+  serverName?: string;
+  submenuItems?: ContextSubmenuItem[];
+};
+
+function parseSubmenuItems(value: unknown): ContextSubmenuItem[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter(isRecord).map((item) => ({
+    id: stringValue(item.id) ?? "",
+    title: stringValue(item.title) ?? "",
+    description: stringValue(item.description) ?? "",
+    icon: stringValue(item.icon),
+    metadata: item.metadata,
+  }));
 }
 
-class MCPContextProvider extends BaseContextProvider {
+class MCPContextProvider extends BaseContextProvider<MCPContextProviderOptions> {
   static description: ContextProviderDescription = {
     title: "mcp",
     displayTitle: "MCP",
@@ -25,10 +39,9 @@ class MCPContextProvider extends BaseContextProvider {
   };
   override get description(): ContextProviderDescription {
     return {
-      title: `${MCPContextProvider.description.title}-${this.options.mcpId}`,
+      title: `${MCPContextProvider.description.title}-${this.options.mcpId ?? ""}`,
       displayTitle:
-        typeof this.options.serverName === "string" &&
-        this.options.serverName !== ""
+        this.options.serverName !== undefined && this.options.serverName !== ""
           ? `${this.options.serverName} のリソース`
           : "MCP",
       renderInlineAs: "",
@@ -45,11 +58,25 @@ class MCPContextProvider extends BaseContextProvider {
     mcpId: string;
     uri: string;
   } {
-    return JSON.parse(mcpResourceId);
+    const parsed: unknown = JSON.parse(mcpResourceId);
+    if (
+      !isRecord(parsed) ||
+      typeof parsed.mcpId !== "string" ||
+      typeof parsed.uri !== "string"
+    ) {
+      throw new Error("MCP リソース ID の形式が不正です");
+    }
+    return { mcpId: parsed.mcpId, uri: parsed.uri };
   }
 
-  constructor(options: any) {
-    super(options as Record<string, unknown>);
+  constructor(options?: unknown) {
+    const record = asRecord(options);
+    super({
+      ...record,
+      mcpId: stringValue(record.mcpId),
+      serverName: stringValue(record.serverName),
+      submenuItems: parseSubmenuItems(record.submenuItems),
+    });
   }
 
   /**
@@ -104,15 +131,13 @@ class MCPContextProvider extends BaseContextProvider {
 
   loadSubmenuItems(_args: LoadSubmenuItemsArgs): Promise<ContextSubmenuItem[]> {
     return Promise.resolve(
-      (this.options as unknown as MCPContextProviderOptions).submenuItems.map(
-        (item) => ({
-          ...item,
-          id: JSON.stringify({
-            mcpId: (this.options as unknown as MCPContextProviderOptions).mcpId,
-            uri: item.id,
-          }),
+      (this.options.submenuItems ?? []).map((item) => ({
+        ...item,
+        id: JSON.stringify({
+          mcpId: this.options.mcpId,
+          uri: item.id,
         }),
-      ),
+      })),
     );
   }
 }
