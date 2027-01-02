@@ -174,6 +174,16 @@ export default defineConfig(
       // unknown 化＋検証や型の付け直しで保持し、型が保証するものだけ除去した。
       // 2027-01-02 実測は core 306 件（本番 284 件 / テスト 22 件）で、全件是正済み。
       "@typescript-eslint/no-unnecessary-condition": "error",
+      // any 値の代入・メンバーアクセス・呼び出し・引数・戻り値を禁止し、
+      // 外部境界では unknown 化＋型ガードで検証させる。
+      // any 許容ファイルでも unsafe は on にして型付け・絞り込みで解消した。
+      // テストは mock 前提のため下のテスト上書きで off にする。
+      // 2027-01-02 実測は core 本番 951 件 / テスト 721 件で、本番は全件是正済み。
+      "@typescript-eslint/no-unsafe-assignment": "error",
+      "@typescript-eslint/no-unsafe-member-access": "error",
+      "@typescript-eslint/no-unsafe-call": "error",
+      "@typescript-eslint/no-unsafe-argument": "error",
+      "@typescript-eslint/no-unsafe-return": "error",
 
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」（デバッグ計測、interface 契約のプレースホルダ、
@@ -250,6 +260,13 @@ export default defineConfig(
       "@typescript-eslint/dot-notation": "off",
       // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
       "@typescript-eslint/no-explicit-any": "off",
+      // テストは mock や any 前提の書き方が多いため、no-unsafe 系は off にする
+      // （2027-01-02 実測でテスト 721 件。本番は on のまま）。
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
       // テストのアサーション連鎖（expect(...).toBe...()）は void を返すため、
       // no-confusing-void-expression と衝突する。
       "@typescript-eslint/no-confusing-void-expression": "off",

@@ -518,11 +518,10 @@ export abstract class BaseLLM implements ILLM {
     const raw = options.raw ?? false;
     options.log = undefined;
 
-    // mergeJson の戻り値は any のため、境界で CompletionOptions として受ける
-    const completionOptions = mergeJson(
+    const completionOptions: CompletionOptions = mergeJson(
       this.completionOptions,
       options,
-    ) as CompletionOptions;
+    );
 
     return { completionOptions, logEnabled: log, raw };
   }

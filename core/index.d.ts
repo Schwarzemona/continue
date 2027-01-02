@@ -10,6 +10,7 @@ import { TextResourceContents } from "@modelcontextprotocol/sdk/types.js";
 import { Node as SyntaxNode } from "web-tree-sitter";
 import { CodebaseIndexer } from "./indexing/CodebaseIndexer";
 import { LLMConfigurationStatuses } from "./llm/constants";
+import type { OnboardingModes } from "./protocol/core";
 
 declare global {
   interface Window {
@@ -135,8 +136,8 @@ export interface ILLM
 
   compileChatMessages(
     messages: ChatMessage[],
-    options: LLMFullCompletionOpeions,
-  ): CompiledChatMessagesReport;
+    options: LLMFullCompletionOptions,
+  ): CompiledMessagesResult;
 
   embed(chunks: string[], task?: "chunk" | "query"): Promise<number[][]>;
 

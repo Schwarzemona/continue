@@ -168,12 +168,7 @@ function loadSerializedConfig(
       const remoteConfigJson = resolveSerializedConfig(
         getConfigJsonPathForRemote(ideSettings.remoteConfigServerUrl),
       );
-      config = mergeJson(
-        config,
-        remoteConfigJson,
-        "merge",
-        configMergeKeys,
-      ) as SerializedContinueConfig;
+      config = mergeJson(config, remoteConfigJson, "merge", configMergeKeys);
     } catch (e) {
       console.warn("Error loading remote config: ", e);
     }
@@ -185,7 +180,7 @@ function loadSerializedConfig(
       workspaceConfig,
       workspaceConfig.mergeBehavior,
       configMergeKeys,
-    ) as SerializedContinueConfig;
+    );
   }
 
   if (os.platform() === "linux" && !isSupportedLanceDbCpuTargetForLinux(ide)) {

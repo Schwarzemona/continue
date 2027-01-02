@@ -33,6 +33,7 @@ import type {
   MessageOption,
   ModelDescription,
   PromptLog,
+  Range,
   RangeInFile,
   RangeInFileWithNextEditInfo,
   SerializedContinueConfig,
