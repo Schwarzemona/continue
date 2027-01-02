@@ -23,7 +23,13 @@ app.use((req, res, _next) => {
   });
 
   proxy.on("response", (response) => {
-    res.status(response.statusCode || 500);
+    res.status(
+      response.statusCode === undefined ||
+        response.statusCode === 0 ||
+        Number.isNaN(response.statusCode)
+        ? 500
+        : response.statusCode,
+    );
     for (let i = 1; i < response.rawHeaders.length; i += 2) {
       if (
         response.rawHeaders[i - 1].toLowerCase() ===

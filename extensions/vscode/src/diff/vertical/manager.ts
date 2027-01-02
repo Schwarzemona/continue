@@ -141,7 +141,7 @@ export class VerticalDiffManager {
     accept: boolean,
     skipStatusUpdate?: boolean,
   ) {
-    if (!fileUri) {
+    if (fileUri === undefined || fileUri === "") {
       const activeEditor = vscode.window.activeTextEditor;
       if (!activeEditor) {
         return;
@@ -174,7 +174,7 @@ export class VerticalDiffManager {
     fileUri?: string,
     index?: number,
   ) {
-    if (!fileUri) {
+    if (fileUri === undefined || fileUri === "") {
       const activeEditor = vscode.window.activeTextEditor;
       if (!activeEditor) {
         return;
@@ -278,13 +278,11 @@ export class VerticalDiffManager {
       );
     }
 
-    if (editor.selection) {
-      // Unselect the range
-      editor.selection = new vscode.Selection(
-        editor.selection.active,
-        editor.selection.active,
-      );
-    }
+    // Unselect the range（editor.selection は VSCode API 上つねに存在する）
+    editor.selection = new vscode.Selection(
+      editor.selection.active,
+      editor.selection.active,
+    );
 
     vscode.commands.executeCommand(
       "setContext",
@@ -425,7 +423,7 @@ export class VerticalDiffManager {
     const existingHandler = this.getHandlerForFile(fileUri);
 
     if (existingHandler) {
-      if (quickEdit) {
+      if (quickEdit !== undefined && quickEdit !== "") {
         // Previous diff was a quickEdit
         // Check if user has highlighted a range
         const rangeBool =
@@ -472,7 +470,8 @@ export class VerticalDiffManager {
         input,
         toolCallId,
         onStatusUpdate: (status, numDiffs, fileContent) =>
-          streamId &&
+          streamId !== undefined &&
+          streamId !== "" &&
           void this.webviewProtocol.request("updateApplyState", {
             streamId,
             status,
@@ -521,9 +520,10 @@ export class VerticalDiffManager {
     );
 
     let overridePrompt: ChatMessage[] | undefined;
-    if (isApply && llm.promptTemplates?.apply) {
+    const applyTemplate = llm.promptTemplates?.apply;
+    if (isApply && applyTemplate !== undefined && applyTemplate !== "") {
       const filepath = getLastNPathParts(fileUri, 1);
-      const rendered = llm.renderPromptTemplate(llm.promptTemplates.apply, [], {
+      const rendered = llm.renderPromptTemplate(applyTemplate, [], {
         original_code: rangeContent,
         new_code: newCode ?? "",
         filepath,
@@ -534,13 +534,11 @@ export class VerticalDiffManager {
           : rendered;
     }
 
-    if (editor.selection) {
-      // Unselect the range
-      editor.selection = new vscode.Selection(
-        editor.selection.active,
-        editor.selection.active,
-      );
-    }
+    // Unselect the range（editor.selection は VSCode API 上つねに存在する）
+    editor.selection = new vscode.Selection(
+      editor.selection.active,
+      editor.selection.active,
+    );
 
     void vscode.commands.executeCommand(
       "setContext",

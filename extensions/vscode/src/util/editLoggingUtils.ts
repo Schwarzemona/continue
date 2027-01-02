@@ -92,7 +92,7 @@ export const handleTextDocumentChange = async (
 
   // Ensure that logging will only happen in the open-source continue repo
   const workspaceDirUri = getWorkspaceDirUri(event);
-  if (!workspaceDirUri) return;
+  if (workspaceDirUri === false || workspaceDirUri === "") return;
 
   // Get the pre-edit content from our cache BEFORE updating it
   const fileContentsBefore = getPreEditContent(event.document);
@@ -115,15 +115,10 @@ export const handleTextDocumentChange = async (
   // Update the cache with the new content AFTER capturing the edit
   updateDocumentContentCache(event.document);
 
-  let recentlyEditedRanges: RecentlyEditedRange[] = [];
-  let recentlyVisitedRanges: AutocompleteCodeSnippet[] = [];
-
-  if (completionProvider) {
-    recentlyEditedRanges =
-      await completionProvider.recentlyEditedTracker.getRecentlyEditedRanges();
-    recentlyVisitedRanges =
-      completionProvider.recentlyVisitedRanges.getSnippets();
-  }
+  const recentlyEditedRanges: RecentlyEditedRange[] =
+    await completionProvider.recentlyEditedTracker.getRecentlyEditedRanges();
+  const recentlyVisitedRanges: AutocompleteCodeSnippet[] =
+    completionProvider.recentlyVisitedRanges.getSnippets();
 
   return {
     actions: editActions,

@@ -56,6 +56,30 @@ const MAX_CACHE_SIZE = 500;
 const gotoCache = new Map<string, RangeInFile[]>();
 const signatureHelpCache = new Map<string, vscode.SignatureHelp>();
 
+// goto 系 provider の戻り値は他拡張由来で型が保証されないため、unknown で受けて検証する。
+// Location（uri / range）と LocationLink（targetUri / targetRange）の両方を受ける。
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isPositionLike(value: unknown): value is Range["start"] {
+  return (
+    isRecord(value) &&
+    typeof value.line === "number" &&
+    typeof value.character === "number"
+  );
+}
+
+function isRangeLike(value: unknown): value is Range {
+  return (
+    isRecord(value) && isPositionLike(value.start) && isPositionLike(value.end)
+  );
+}
+
+function uriToString(value: unknown): string | undefined {
+  return value instanceof vscode.Uri ? value.toString() : undefined;
+}
+
 export async function executeGotoProvider(
   input: GotoInput,
 ): Promise<RangeInFile[]> {
@@ -66,22 +90,43 @@ export async function executeGotoProvider(
   }
 
   try {
-    const definitions = await vscode.commands.executeCommand<
-      vscode.Location[] | vscode.LocationLink[]
-    >(input.name, input.uri, new vscode.Position(input.line, input.character));
+    const definitions: unknown = await vscode.commands.executeCommand(
+      input.name,
+      input.uri,
+      new vscode.Position(input.line, input.character),
+    );
 
-    const results = definitions
-      .filter((d: any) => (d.targetUri || d.uri) && (d.targetRange || d.range))
-      .map((d: any) => ({
-        filepath: (d.targetUri || d.uri).toString(),
-        range: d.targetRange || d.range,
-      }));
+    if (!Array.isArray(definitions)) {
+      // 配列以外（undefined 等）が返った場合は従来どおり例外として扱い、
+      // catch で警告して空配列を返す。
+      throw new TypeError(
+        `${input.name} の戻り値が配列ではありません: ${typeof definitions}`,
+      );
+    }
+
+    const results: RangeInFile[] = [];
+    for (const definition of definitions) {
+      if (!isRecord(definition)) {
+        continue;
+      }
+      const filepath =
+        uriToString(definition.targetUri) ?? uriToString(definition.uri);
+      const range = isRangeLike(definition.targetRange)
+        ? definition.targetRange
+        : isRangeLike(definition.range)
+          ? definition.range
+          : undefined;
+      if (filepath === undefined || range === undefined) {
+        continue;
+      }
+      results.push({ filepath, range });
+    }
 
     // Add to cache
     if (gotoCache.size >= MAX_CACHE_SIZE) {
       // Remove the oldest item from the cache
       const oldestKey = gotoCache.keys().next().value;
-      if (oldestKey) {
+      if (oldestKey !== undefined && oldestKey !== "") {
         gotoCache.delete(oldestKey);
       }
     }
@@ -107,7 +152,7 @@ function findChildren(
 ): SyntaxNode[] {
   let matchingNodes: SyntaxNode[] = [];
 
-  if (firstN && firstN <= 0) {
+  if (firstN !== undefined && firstN !== 0 && firstN <= 0) {
     return [];
   }
 
@@ -122,7 +167,9 @@ function findChildren(
       findChildren(
         child,
         predicate,
-        firstN ? firstN - matchingNodes.length : undefined,
+        firstN !== undefined && firstN !== 0 && !Number.isNaN(firstN)
+          ? firstN - matchingNodes.length
+          : undefined,
       ),
     );
   }
@@ -169,21 +216,23 @@ async function crawlTypes(
   identifierNodes.forEach((node) => searchedLabels.add(node.text));
 
   // Use LSP to get the definitions of those types
-  const definitions = [];
+  const definitions: (RangeInFileWithContents | undefined)[] = [];
 
   for (const node of identifierNodes) {
-    const [typeDef] = await executeGotoProvider({
-      uri: vscode.Uri.parse(rif.filepath),
-      // TODO: tree-sitter is zero-indexed, but there seems to be an off-by-one
-      // error at least with the .ts parser sometimes
-      line:
-        rif.range.start.line +
-        Math.min(node.startPosition.row, astLineCount - 1),
-      character: rif.range.start.character + node.startPosition.column,
-      name: "vscode.executeDefinitionProvider",
-    });
+    const typeDef = (
+      await executeGotoProvider({
+        uri: vscode.Uri.parse(rif.filepath),
+        // TODO: tree-sitter is zero-indexed, but there seems to be an off-by-one
+        // error at least with the .ts parser sometimes
+        line:
+          rif.range.start.line +
+          Math.min(node.startPosition.row, astLineCount - 1),
+        character: rif.range.start.character + node.startPosition.column,
+        name: "vscode.executeDefinitionProvider",
+      })
+    ).at(0);
 
-    if (!typeDef) {
+    if (typeDef === undefined) {
       definitions.push(undefined);
       continue;
     }
@@ -237,13 +286,15 @@ export async function getDefinitionsForNode(
   switch (node.type) {
     case "call_expression": {
       // function call -> function definition
-      const [funDef] = await executeGotoProvider({
-        uri,
-        line: node.startPosition.row,
-        character: node.startPosition.column,
-        name: "vscode.executeDefinitionProvider",
-      });
-      if (!funDef) {
+      const funDef = (
+        await executeGotoProvider({
+          uri,
+          line: node.startPosition.row,
+          character: node.startPosition.column,
+          name: "vscode.executeDefinitionProvider",
+        })
+      ).at(0);
+      if (funDef === undefined) {
         return [];
       }
 
@@ -254,20 +305,20 @@ export async function getDefinitionsForNode(
         let truncated = false;
         const funRootAst = await getAst(funDef.filepath, funcText);
         if (funRootAst) {
-          const [funNode] = findChildren(
-            funRootAst?.rootNode,
+          const funNode = findChildren(
+            funRootAst.rootNode,
             // 外側の引数 `node` を shadow しないため、candidate と呼ぶ。
             (candidate) =>
               FUNCTION_DECLARATION_NODE_TYPEs.includes(candidate.type),
             1,
-          );
-          if (funNode) {
-            const [statementBlockNode] = findChildren(
+          ).at(0);
+          if (funNode !== undefined) {
+            const statementBlockNode = findChildren(
               funNode,
               (candidate) => FUNCTION_BLOCK_NODE_TYPES.includes(candidate.type),
               1,
-            );
-            if (statementBlockNode) {
+            ).at(0);
+            if (statementBlockNode !== undefined) {
               funcText = funRootAst.rootNode.text
                 .slice(0, statementBlockNode.startIndex)
                 .trim();
@@ -304,13 +355,15 @@ export async function getDefinitionsForNode(
       const classNameNode = node.children.find(
         (child) => child.type === "identifier",
       );
-      const [classDef] = await executeGotoProvider({
-        uri,
-        line: (classNameNode ?? node).endPosition.row,
-        character: (classNameNode ?? node).endPosition.column,
-        name: "vscode.executeDefinitionProvider",
-      });
-      if (!classDef) {
+      const classDef = (
+        await executeGotoProvider({
+          uri,
+          line: (classNameNode ?? node).endPosition.row,
+          character: (classNameNode ?? node).endPosition.column,
+          name: "vscode.executeDefinitionProvider",
+        })
+      ).at(0);
+      if (classDef === undefined) {
         break;
       }
       const contents = await ide.readRangeInFile(
@@ -321,7 +374,7 @@ export async function getDefinitionsForNode(
       ranges.push({
         ...classDef,
         contents: `${
-          classNameNode?.text
+          classNameNode !== undefined && classNameNode.text !== ""
             ? `${lang.singleLineComment} ${classNameNode.text}:\n`
             : ""
         }${contents.trim()}`,
@@ -382,9 +435,6 @@ export const getDefinitionsFromLsp: GetLspDefinitionsFunction = async (
     }
 
     const treePath = await getTreePathAtCursor(ast, cursorIndex);
-    if (!treePath) {
-      return [];
-    }
 
     const results: RangeInFileWithContents[] = [];
     for (const node of treePath.reverse()) {
@@ -428,7 +478,7 @@ export async function executeSignatureHelpProvider(
     if (signatureHelpCache.size >= MAX_CACHE_SIZE) {
       // Remove the oldest item from the cache
       const oldestKey = signatureHelpCache.keys().next().value;
-      if (oldestKey) {
+      if (oldestKey !== undefined && oldestKey !== "") {
         signatureHelpCache.delete(oldestKey);
       }
     }
@@ -501,7 +551,7 @@ export async function executeSymbolProvider(
             kind: symbol.kind,
           });
 
-          if (symbol.children && symbol.children.length > 0) {
+          if (symbol.children.length > 0) {
             result.push(...collectSymbols(symbol.children, uri));
           }
         }
@@ -516,7 +566,7 @@ export async function executeSymbolProvider(
     if (symbolCache.size >= MAX_SYMBOL_CACHE_SIZE) {
       // Remove the oldest item from the cache
       const oldestKey = symbolCache.keys().next().value;
-      if (oldestKey) {
+      if (oldestKey !== undefined && oldestKey !== "") {
         symbolCache.delete(oldestKey);
       }
     }

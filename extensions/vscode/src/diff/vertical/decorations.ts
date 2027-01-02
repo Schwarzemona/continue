@@ -63,7 +63,8 @@ export class AddedLineDecorationManager {
   }
 
   addLines(startIndex: number, numLines: number) {
-    const lastRange = this.ranges[this.ranges.length - 1];
+    // 空配列では undefined になるため at() で取得する。
+    const lastRange = this.ranges.at(-1);
     if (lastRange?.end.line === startIndex - 1) {
       this.ranges[this.ranges.length - 1] = lastRange.with(
         undefined,

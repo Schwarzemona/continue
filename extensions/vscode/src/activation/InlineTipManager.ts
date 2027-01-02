@@ -27,10 +27,12 @@ const SVG_CONFIG = {
     );
   },
   get fontFamily() {
-    return (
-      vscode.workspace.getConfiguration("editor").get<string>("fontFamily") ||
-      "helvetica"
-    );
+    const fontFamily = vscode.workspace
+      .getConfiguration("editor")
+      .get<string>("fontFamily");
+    return fontFamily !== undefined && fontFamily !== ""
+      ? fontFamily
+      : "helvetica";
   },
   get paddingX() {
     return Math.ceil(this.getEstimatedTextWidth(" "));
@@ -73,7 +75,7 @@ const SVG_CONFIG = {
 } as const;
 
 export class InlineTipManager {
-  private static instance: InlineTipManager;
+  private static instance: InlineTipManager | undefined;
 
   private readonly excludedURIPrefixes = ["output:", "vscode://inline-chat"];
   private readonly hideCommand = "continue.hideInlineTip";
@@ -87,9 +89,7 @@ export class InlineTipManager {
     this.createEmptyFileTooltipDecoration();
 
   public static getInstance(): InlineTipManager {
-    if (!InlineTipManager.instance) {
-      InlineTipManager.instance = new InlineTipManager();
-    }
+    InlineTipManager.instance ??= new InlineTipManager();
     return InlineTipManager.instance;
   }
 
@@ -172,9 +172,10 @@ export class InlineTipManager {
         uri.toString().startsWith(prefix),
       ) && uri.scheme !== "comment";
 
-    const isEnabled = !!vscode.workspace
-      .getConfiguration(EXTENSION_NAME)
-      .get<boolean>(ContinueSettingKey.SHOW_INLINE_TIP);
+    const isEnabled =
+      vscode.workspace
+        .getConfiguration(EXTENSION_NAME)
+        .get<boolean>(ContinueSettingKey.SHOW_INLINE_TIP) === true;
 
     return isAllowedUri && isEnabled;
   }

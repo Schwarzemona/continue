@@ -26,6 +26,122 @@ const asyncExec = util.promisify(exec);
 const NO_FS_PROVIDER_ERROR = "ENOPRO";
 const UNSUPPORTED_SCHEMES = new Set<string>();
 
+// DebugSession.customRequest は any を返すため、デバッグアダプタの
+// 応答は unknown で受けて必要なフィールドだけを型付きで取り出す。
+interface DebugSource {
+  name?: string;
+  path?: string;
+  sourceReference?: number;
+  // adapterData など、アダプタ固有のフィールドは source リクエストで
+  // そのまま返す必要があるため保持する。
+  [key: string]: unknown;
+}
+
+interface DebugSourceContainer {
+  source?: DebugSource;
+  line?: number;
+  column?: number;
+  endLine?: number;
+  endColumn?: number;
+}
+
+interface DebugStackFrame extends DebugSourceContainer {
+  id?: number;
+}
+
+interface DebugScope extends DebugSourceContainer {
+  variablesReference?: number;
+}
+
+interface DebugVariable {
+  name?: string;
+  type?: string;
+  value?: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  return typeof value === "number" ? value : undefined;
+}
+
+function parseDebugSource(value: unknown): DebugSource | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const source: DebugSource = { ...value };
+  if (typeof value.name !== "string") {
+    delete source.name;
+  }
+  if (typeof value.path !== "string") {
+    delete source.path;
+  }
+  if (typeof value.sourceReference !== "number") {
+    delete source.sourceReference;
+  }
+  return source;
+}
+
+function parseDebugSourceContainer(
+  value: Record<string, unknown>,
+): DebugSourceContainer {
+  const container: DebugSourceContainer = {};
+  const source = parseDebugSource(value.source);
+  if (source !== undefined) {
+    container.source = source;
+  }
+  const line = optionalNumber(value.line);
+  if (line !== undefined) {
+    container.line = line;
+  }
+  const column = optionalNumber(value.column);
+  if (column !== undefined) {
+    container.column = column;
+  }
+  const endLine = optionalNumber(value.endLine);
+  if (endLine !== undefined) {
+    container.endLine = endLine;
+  }
+  const endColumn = optionalNumber(value.endColumn);
+  if (endColumn !== undefined) {
+    container.endColumn = endColumn;
+  }
+  return container;
+}
+
+function parseDebugStackFrames(response: unknown): DebugStackFrame[] {
+  if (!isRecord(response) || !Array.isArray(response.stackFrames)) {
+    return [];
+  }
+  return response.stackFrames.flatMap((frame: unknown) =>
+    isRecord(frame)
+      ? [{ ...parseDebugSourceContainer(frame), id: optionalNumber(frame.id) }]
+      : [],
+  );
+}
+
+function parseDebugScopes(response: unknown): DebugScope[] {
+  if (!isRecord(response) || !Array.isArray(response.scopes)) {
+    return [];
+  }
+  return response.scopes.flatMap((scope: unknown) =>
+    isRecord(scope)
+      ? [
+          {
+            ...parseDebugSourceContainer(scope),
+            variablesReference: optionalNumber(scope.variablesReference),
+          },
+        ]
+      : [],
+  );
+}
+
 export class VsCodeIdeUtils {
   visibleMessages = new Set<string>();
 
@@ -219,10 +335,11 @@ export class VsCodeIdeUtils {
         ignoreMissingProviders &&
         //see https://github.com/microsoft/vscode/blob/c9c54f9e775e5f57d97bef796797b5bc670c8150/src/vs/workbench/api/common/extHostFileSystemConsumer.ts#L230
         (error?.name === NO_FS_PROVIDER_ERROR ||
-          error?.message?.includes(NO_FS_PROVIDER_ERROR))
+          error?.message.includes(NO_FS_PROVIDER_ERROR) === true)
       ) {
         UNSUPPORTED_SCHEMES.add(scheme);
-        console.log(`Ignoring missing provider error:`, error?.message);
+        // 上の条件が真になるのは error がある場合だけのため、ここでは非 nullish。
+        console.log(`Ignoring missing provider error:`, error.message);
         return null;
       }
       throw err;
@@ -354,7 +471,7 @@ export class VsCodeIdeUtils {
     // Sometimes the above won't successfully separate by command, so we attempt manually
     const lines = terminalContents.split("\n");
     const lastLine = lines.pop()?.trim();
-    if (lastLine) {
+    if (lastLine !== undefined && lastLine !== "") {
       let i = lines.length - 1;
       while (i >= 0 && !lines[i].trim().startsWith(lastLine)) {
         i--;
@@ -365,15 +482,20 @@ export class VsCodeIdeUtils {
     return terminalContents;
   }
 
-  private async _getThreads(session: vscode.DebugSession) {
-    const threadsResponse = await session.customRequest("threads");
-    const threads = threadsResponse.threads.filter((thread: { id: number }) =>
-      threadStopped.get(thread.id),
+  private async _getThreads(session: vscode.DebugSession): Promise<Thread[]> {
+    const threadsResponse: unknown = await session.customRequest("threads");
+    if (!isRecord(threadsResponse) || !Array.isArray(threadsResponse.threads)) {
+      return [];
+    }
+    const threads = threadsResponse.threads.flatMap(
+      (thread: unknown): Thread[] =>
+        isRecord(thread) && typeof thread.id === "number"
+          ? [{ id: thread.id, name: optionalString(thread.name) ?? "" }]
+          : [],
     );
-    threads.sort((a: { id: number }, b: { id: number }) => a.id - b.id);
-    threadsResponse.threads = threads;
-
-    return threadsResponse;
+    return threads
+      .filter((thread) => threadStopped.get(thread.id) === true)
+      .sort((a, b) => a.id - b.id);
   }
 
   async getAvailableThreads(): Promise<Thread[]> {
@@ -382,8 +504,7 @@ export class VsCodeIdeUtils {
       return [];
     }
 
-    const threadsResponse = await this._getThreads(session);
-    return threadsResponse.threads;
+    return this._getThreads(session);
   }
 
   async getDebugLocals(threadIndex = 0): Promise<string> {
@@ -396,29 +517,49 @@ export class VsCodeIdeUtils {
       return "";
     }
 
-    const variablesResponse = await session
-      .customRequest("stackTrace", {
-        threadId: threadIndex,
-        startFrame: 0,
-      })
-      .then((traceResponse) =>
-        session.customRequest("scopes", {
-          frameId: traceResponse.stackFrames[0].id,
-        }),
-      )
-      .then((scopesResponse) =>
-        session.customRequest("variables", {
-          variablesReference: scopesResponse.scopes[0].variablesReference,
-        }),
-      );
+    const traceResponse: unknown = await session.customRequest("stackTrace", {
+      threadId: threadIndex,
+      startFrame: 0,
+    });
+    const frameId = parseDebugStackFrames(traceResponse)[0]?.id;
+    if (frameId === undefined) {
+      return "";
+    }
 
-    const variableContext = variablesResponse.variables
-      .filter((variable: { type?: string }) => variable.type !== "global")
+    const scopesResponse: unknown = await session.customRequest("scopes", {
+      frameId,
+    });
+    const variablesReference =
+      parseDebugScopes(scopesResponse)[0]?.variablesReference;
+    if (variablesReference === undefined) {
+      return "";
+    }
+
+    const variablesResponse: unknown = await session.customRequest(
+      "variables",
+      {
+        variablesReference,
+      },
+    );
+    const variables: DebugVariable[] =
+      isRecord(variablesResponse) && Array.isArray(variablesResponse.variables)
+        ? variablesResponse.variables.flatMap((variable: unknown) =>
+            isRecord(variable)
+              ? [
+                  {
+                    name: optionalString(variable.name),
+                    type: optionalString(variable.type),
+                    value: optionalString(variable.value),
+                  },
+                ]
+              : [],
+          )
+        : [];
+
+    const variableContext = variables
+      .filter((variable) => variable.type !== "global")
       .reduce(
-        (
-          acc: string,
-          variable: { name?: string; type?: string; value?: string },
-        ) =>
+        (acc, variable) =>
           `${acc}\nname: ${variable.name}, type: ${variable.type}, ` +
           `value: ${variable.value}`,
         "",
@@ -436,69 +577,82 @@ export class VsCodeIdeUtils {
       return [];
     }
 
-    const sourcesPromises = await session
-      .customRequest("stackTrace", {
-        threadId: threadIndex,
-        startFrame: 0,
-      })
-      .then((traceResponse) =>
-        traceResponse.stackFrames
-          .slice(0, stackDepth)
-          .map(async (stackFrame: Record<string, unknown>) => {
-            const scopeResponse = await session.customRequest("scopes", {
-              frameId: stackFrame.id,
-            });
+    const traceResponse: unknown = await session.customRequest("stackTrace", {
+      threadId: threadIndex,
+      startFrame: 0,
+    });
+    const stackFrames = parseDebugStackFrames(traceResponse);
 
-            const scope = scopeResponse.scopes[0];
+    return Promise.all(
+      stackFrames.slice(0, stackDepth).map(async (stackFrame) => {
+        if (stackFrame.id === undefined) {
+          return this.retrieveSource(stackFrame);
+        }
+        const scopesResponse: unknown = await session.customRequest("scopes", {
+          frameId: stackFrame.id,
+        });
 
-            return this.retrieveSource(
-              scope.source && !_.isEmpty(scope.source) ? scope : stackFrame,
-            );
-          }),
-      );
+        const scopes = parseDebugScopes(scopesResponse);
+        const scope = scopes.length > 0 ? scopes[0] : undefined;
 
-    return Promise.all(sourcesPromises);
+        return this.retrieveSource(
+          scope?.source !== undefined && !_.isEmpty(scope.source)
+            ? scope
+            : stackFrame,
+        );
+      }),
+    );
   }
 
   private async retrieveSource(
-    sourceContainer: Record<string, unknown>,
+    sourceContainer: DebugSourceContainer,
   ): Promise<string> {
-    const source = sourceContainer.source as
-      { sourceReference?: number; path?: string } | undefined;
-    if (!source) {
+    const source = sourceContainer.source;
+    if (source === undefined) {
       return "";
     }
 
     const sourceRef = source.sourceReference;
-    if (sourceRef && sourceRef > 0) {
+    if (sourceRef !== undefined && sourceRef > 0) {
       // according to the spec, source might be ony available in a debug session
       // not yet able to test this branch
-      const sourceResponse =
-        await vscode.debug.activeDebugSession?.customRequest("source", {
-          source,
-          sourceReference: sourceRef,
-        });
-      return sourceResponse.content;
-    } else if (sourceContainer.line && sourceContainer.endLine) {
+      const session = vscode.debug.activeDebugSession;
+      if (!session) {
+        return "";
+      }
+      const sourceResponse: unknown = await session.customRequest("source", {
+        source,
+        sourceReference: sourceRef,
+      });
+      return isRecord(sourceResponse)
+        ? (optionalString(sourceResponse.content) ?? "")
+        : "";
+    }
+    const { line, endLine } = sourceContainer;
+    // line / endLine は 1 始まりのため、0 や NaN は従来どおり
+    // 「位置情報なし」として扱う。
+    if (
+      line !== undefined &&
+      line !== 0 &&
+      !Number.isNaN(line) &&
+      endLine !== undefined &&
+      endLine !== 0 &&
+      !Number.isNaN(endLine)
+    ) {
       return this.readRangeInFile(
         vscode.Uri.parse(source.path ?? ""),
         new vscode.Range(
-          (sourceContainer.line as number) - 1, // The line number from scope response starts from 1
-          sourceContainer.column as number,
-          (sourceContainer.endLine as number) - 1,
-          sourceContainer.endColumn as number,
+          line - 1, // The line number from scope response starts from 1
+          sourceContainer.column ?? 0,
+          endLine - 1,
+          sourceContainer.endColumn ?? 0,
         ),
       );
-    } else if (sourceContainer.line) {
+    } else if (line !== undefined && line !== 0 && !Number.isNaN(line)) {
       // fall back to 5 line of context
       return this.readRangeInFile(
         vscode.Uri.parse(source.path ?? ""),
-        new vscode.Range(
-          Math.max(0, (sourceContainer.line as number) - 3),
-          0,
-          (sourceContainer.line as number) + 2,
-          0,
-        ),
+        new vscode.Range(Math.max(0, line - 3), 0, line + 2, 0),
       );
     }
     return "unavailable";
@@ -559,7 +713,7 @@ export class VsCodeIdeUtils {
       forDirectory.toString(),
       workspaceDirs,
     );
-    if (foundInDir) {
+    if (foundInDir !== null && foundInDir !== "") {
       // Check if the repository is already cached
       const cachedRepo = this.repoCache.get(foundInDir);
       if (cachedRepo) {
@@ -570,7 +724,10 @@ export class VsCodeIdeUtils {
     let repo = await this._getRepo(forDirectory);
 
     let i = 0;
-    while (!repo?.state?.HEAD?.name) {
+    while (
+      repo?.state.HEAD?.name === undefined ||
+      repo.state.HEAD.name === ""
+    ) {
       if (this._repoWasNone) {
         return undefined;
       }
@@ -584,7 +741,7 @@ export class VsCodeIdeUtils {
       repo = await this._getRepo(forDirectory);
     }
 
-    if (foundInDir) {
+    if (foundInDir !== null && foundInDir !== "") {
       // Cache the repository for the parent directory
       this.repoCache.set(foundInDir, repo);
     }
@@ -599,18 +756,19 @@ export class VsCodeIdeUtils {
 
   async getBranch(forDirectory: vscode.Uri) {
     const repo = await this.getRepo(forDirectory);
-    if (repo?.state?.HEAD?.name === undefined) {
+    const branchName = repo?.state.HEAD?.name;
+    if (branchName === undefined) {
       try {
         const { stdout } = await asyncExec("git rev-parse --abbrev-ref HEAD", {
           cwd: forDirectory.fsPath,
         });
-        return stdout?.trim() || "NONE";
+        return stdout.trim() || "NONE";
       } catch (_e) {
         return "NONE";
       }
     }
 
-    return repo?.state?.HEAD?.name || "NONE";
+    return branchName || "NONE";
   }
 
   private splitDiff(diffString: string): string[] {

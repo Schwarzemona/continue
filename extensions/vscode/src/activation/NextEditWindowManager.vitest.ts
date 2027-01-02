@@ -332,13 +332,14 @@ describe("NextEditWindowManager", () => {
 
       // Make executeCommand take random time and track completions
       executeCommand.mockImplementation((cmd, key, value) => {
-        const operationId = `${value ? "reserve" : "free"}-${Date.now()}-${Math.random()}`;
+        const operationId = `${value === true ? "reserve" : "free"}-${Date.now()}-${Math.random()}`;
         return new Promise((resolve) => {
           setTimeout(() => {
             completedOperations.push(operationId);
             // Immediately update state to ensure next operation proceeds
             // This simulates fast state changes
-            manager["keyReservationState"] = value ? "reserved" : "free";
+            manager["keyReservationState"] =
+              value === true ? "reserved" : "free";
             resolve(undefined);
           }, Math.random() * 50);
         });

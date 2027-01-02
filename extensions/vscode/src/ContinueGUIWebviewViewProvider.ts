@@ -122,7 +122,7 @@ export class ContinueGUIWebviewViewProvider
         e.affectsConfiguration("workbench.preferredHighContrastLightColorTheme")
       ) {
         // Send new theme to GUI to update embedded Monaco themes
-        void this.webviewProtocol?.request("setTheme", { theme: getTheme() });
+        void this.webviewProtocol.request("setTheme", { theme: getTheme() });
       }
     });
 
@@ -176,7 +176,7 @@ export class ContinueGUIWebviewViewProvider
             ? `<script>window.edits = ${JSON.stringify(edits)}</script>`
             : ""
         }
-        ${page ? `<script>window.location.pathname = "${page}"</script>` : ""}
+        ${page !== undefined && page !== "" ? `<script>window.location.pathname = "${page}"</script>` : ""}
       </body>
     </html>`;
   }

@@ -26,7 +26,9 @@ export class Battery implements Disposable {
   }
 
   private async update() {
-    const [battery] = await this.batteryStatsPromise;
+    const batteries = await this.batteryStatsPromise;
+    // バッテリーがない環境では空配列になり得るため at() で取得する。
+    const battery = batteries.at(0);
     const level = battery?.percent ?? 100;
     const isACConnected = !battery || battery.acConnected || level === 100;
 

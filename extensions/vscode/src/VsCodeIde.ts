@@ -158,7 +158,12 @@ class VsCodeIde implements IDE {
   }
 
   showToast: IDE["showToast"] = async (...params) => {
-    const [type, message, ...otherParams] = params;
+    const [type, message] = params;
+    // IDE 契約上 otherParams は any[] だが、実際の選択肢は文字列だけが渡される。
+    // 文字列以外は VS Code のメッセージ項目として扱えないため落とす。
+    const otherParams = params
+      .slice(2)
+      .filter((param: unknown): param is string => typeof param === "string");
     const { showErrorMessage, showWarningMessage, showInformationMessage } =
       vscode.window;
 
@@ -182,8 +187,8 @@ class VsCodeIde implements IDE {
     if (!remotes) {
       return undefined;
     }
-    const remote = remotes?.find((r) => r.name === "origin") ?? remotes?.[0];
-    if (!remote) {
+    const remote = remotes.find((r) => r.name === "origin") ?? remotes.at(0);
+    if (remote === undefined) {
       return undefined;
     }
     const ownerAndRepo = remote.fetchUrl
@@ -214,7 +219,10 @@ class VsCodeIde implements IDE {
       ideType: "vscode",
       name: vscode.env.appName,
       version: vscode.version,
-      remoteName: vscode.env.remoteName || "local",
+      remoteName:
+        vscode.env.remoteName !== undefined && vscode.env.remoteName !== ""
+          ? vscode.env.remoteName
+          : "local",
       extensionVersion: getExtensionVersion(),
       isPrerelease: isExtensionPrerelease(),
     });
@@ -360,17 +368,17 @@ class VsCodeIde implements IDE {
     options: TerminalOptions = { reuseTerminal: true },
   ): Promise<void> {
     let terminal: vscode.Terminal | undefined;
-    if (vscode.window.terminals.length && options.reuseTerminal) {
-      if (options.terminalName) {
+    if (vscode.window.terminals.length && options.reuseTerminal === true) {
+      if (options.terminalName !== undefined && options.terminalName !== "") {
         terminal = vscode.window.terminals.find(
-          (t) => t?.name === options.terminalName,
+          (t) => t.name === options.terminalName,
         );
       } else {
         terminal = vscode.window.activeTerminal ?? vscode.window.terminals[0];
       }
     }
 
-    terminal ??= vscode.window.createTerminal(options?.terminalName);
+    terminal ??= vscode.window.createTerminal(options.terminalName);
     terminal.show();
     terminal.sendText(command, false);
     return Promise.resolve();
@@ -485,7 +493,11 @@ class VsCodeIde implements IDE {
         `dirpath は存在するディレクトリである必要があります: ${relativeDir}`,
       );
     }
-    const arch = process.env.npm_config_arch || process.arch;
+    const arch =
+      process.env.npm_config_arch !== undefined &&
+      process.env.npm_config_arch !== ""
+        ? process.env.npm_config_arch
+        : process.arch;
     const binaryName = process.platform === "win32" ? "rg.exe" : "rg";
     const ripGrepUri = vscode.Uri.joinPath(
       getExtensionUri(),
@@ -505,10 +517,15 @@ class VsCodeIde implements IDE {
     let killed = false;
     let lineCount = 0;
 
-    p.stdout.on("data", (data) => {
+    p.stdout.on("data", (data: Buffer) => {
       const chunk = data.toString();
       output += chunk;
-      if (killAfterLines && !killed) {
+      if (
+        killAfterLines !== undefined &&
+        killAfterLines !== 0 &&
+        !Number.isNaN(killAfterLines) &&
+        !killed
+      ) {
         lineCount += (chunk.match(/\r?\n/g) ?? []).length;
         if (lineCount >= killAfterLines) {
           killed = true;
@@ -517,7 +534,7 @@ class VsCodeIde implements IDE {
       }
     });
 
-    p.stderr.on("data", (data) => {
+    p.stderr.on("data", (data: Buffer) => {
       stderr += data.toString();
     });
 
@@ -554,8 +571,8 @@ class VsCodeIde implements IDE {
   ): Promise<string[]> {
     // 検索経路の除外は Continue のセキュリティ既定だけ。索引専用の ADDITIONAL_INDEXING_IGNORE_* は効かない。
 
-    if (vscode.env.remoteName) {
-      if (dirUri) {
+    if (vscode.env.remoteName !== undefined && vscode.env.remoteName !== "") {
+      if (dirUri !== undefined && dirUri !== "") {
         throw new Error(
           "リモートワークスペースでの glob 検索では dirpath はサポートされていません",
         );
@@ -582,7 +599,10 @@ class VsCodeIde implements IDE {
       return results.map((result) => vscode.workspace.asRelativePath(result));
     }
     const results: string[] = [];
-    const searchDirs = dirUri ? [dirUri] : await this.getWorkspaceDirs();
+    const searchDirs =
+      dirUri !== undefined && dirUri !== ""
+        ? [dirUri]
+        : await this.getWorkspaceDirs();
     for (const dir of searchDirs) {
       const dirResults = await this.runRipgrepQuery(dir, [
         "--files",
@@ -591,14 +611,22 @@ class VsCodeIde implements IDE {
         // 検索経路の除外は Continue のセキュリティ既定 glob のみ。
         // .gitignore 尊重と隠しファイルスキップは ripgrep の既定に委ねる。
         ...defaultSearchIgnoreGlobs.flatMap((glob) => ["--glob", glob]),
-        ...(maxResults ? ["--max-count", String(maxResults)] : []),
+        ...(maxResults !== undefined &&
+        maxResults !== 0 &&
+        !Number.isNaN(maxResults)
+          ? ["--max-count", String(maxResults)]
+          : []),
       ]);
 
       results.push(dirResults);
     }
 
     const allResults = results.join("\n").split("\n");
-    if (maxResults) {
+    if (
+      maxResults !== undefined &&
+      maxResults !== 0 &&
+      !Number.isNaN(maxResults)
+    ) {
       // In the case of multiple workspaces, maxResults will be applied to each workspace
       // And then the combined results will also be truncated
       return allResults.slice(0, maxResults);
@@ -611,14 +639,17 @@ class VsCodeIde implements IDE {
     maxResults?: number,
     dirUri?: string,
   ): Promise<string> {
-    if (vscode.env.remoteName) {
+    if (vscode.env.remoteName !== undefined && vscode.env.remoteName !== "") {
       throw new Error(
         "このワークスペースはリモートであるため、Ripgrep はサポートされていません",
       );
     }
     const results: string[] = [];
 
-    const searchDirs = dirUri ? [dirUri] : await this.getWorkspaceDirs();
+    const searchDirs =
+      dirUri !== undefined && dirUri !== ""
+        ? [dirUri]
+        : await this.getWorkspaceDirs();
 
     // A pure-literal query matches identically as regex or fixed-string, so use
     // ripgrep's faster literal matcher (option D).
@@ -665,7 +696,12 @@ class VsCodeIde implements IDE {
       seen.add(line);
       allResults.push(line);
 
-      if (maxResults && allResults.length === maxResults) {
+      if (
+        maxResults !== undefined &&
+        maxResults !== 0 &&
+        !Number.isNaN(maxResults) &&
+        allResults.length === maxResults
+      ) {
         break;
       }
     }
@@ -674,9 +710,10 @@ class VsCodeIde implements IDE {
   }
 
   getProblems(fileUri?: string): Promise<Problem[]> {
-    const uri = fileUri
-      ? vscode.Uri.parse(fileUri)
-      : vscode.window.activeTextEditor?.document.uri;
+    const uri =
+      fileUri !== undefined && fileUri !== ""
+        ? vscode.Uri.parse(fileUri)
+        : vscode.window.activeTextEditor?.document.uri;
     if (!uri) {
       return Promise.resolve([]);
     }

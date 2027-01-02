@@ -37,7 +37,10 @@ export function getRangeInFileWithContents(
       };
     }
 
-    if ((selection.isEmpty && !allowEmpty) || isEmptyFile(editor.document)) {
+    if (
+      (selection.isEmpty && allowEmpty !== true) ||
+      isEmptyFile(editor.document)
+    ) {
       return null;
     }
 
@@ -178,7 +181,7 @@ export function addCodeToContextFromRange(
     },
   };
 
-  void webviewProtocol?.request("highlightedCode", {
+  void webviewProtocol.request("highlightedCode", {
     rangeInFileWithContents,
     prompt,
     // Assume `true` since range selection is currently only used for quick actions/fixes

@@ -113,7 +113,7 @@ interface HandlerRegistration {
  * Case n: Other cases that I didn't catch.
  */
 export class SelectionChangeManager {
-  private static instance: SelectionChangeManager;
+  private static instance: SelectionChangeManager | undefined;
   private listeners: HandlerRegistration[] = [];
   private ide: VsCodeIde | null = null;
   private usingFullFileDiff = true;
@@ -139,9 +139,7 @@ export class SelectionChangeManager {
   }
 
   public static getInstance() {
-    if (!SelectionChangeManager.instance) {
-      SelectionChangeManager.instance = new SelectionChangeManager();
-    }
+    SelectionChangeManager.instance ??= new SelectionChangeManager();
     return SelectionChangeManager.instance;
   }
 

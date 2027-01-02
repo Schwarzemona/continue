@@ -59,10 +59,12 @@ const SVG_CONFIG = {
     );
   },
   get fontFamily() {
-    return (
-      vscode.workspace.getConfiguration("editor").get<string>("fontFamily") ||
-      "helvetica"
-    );
+    const fontFamily = vscode.workspace
+      .getConfiguration("editor")
+      .get<string>("fontFamily");
+    return fontFamily !== undefined && fontFamily !== ""
+      ? fontFamily
+      : "helvetica";
   },
   get paddingX() {
     return Math.ceil(this.getEstimatedTextWidth(" "));
@@ -490,7 +492,9 @@ export class NextEditWindowManager {
     }
 
     if (this.disposables.length > 0) {
-      this.disposables.forEach((d) => d.dispose());
+      this.disposables.forEach((d) => {
+        d.dispose();
+      });
       this.disposables = [];
     }
   }
@@ -602,7 +606,9 @@ export class NextEditWindowManager {
     }
 
     // Dispose all other disposables.
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
     this.disposables = [];
   }
 
@@ -660,7 +666,10 @@ export class NextEditWindowManager {
           this.activeEditor &&
           !vscode.window.visibleTextEditors.includes(this.activeEditor)
         ) {
-          if (this.mostRecentCompletionId) {
+          if (
+            this.mostRecentCompletionId !== null &&
+            this.mostRecentCompletionId !== ""
+          ) {
             this.loggingService.cancelRejectionTimeout(
               this.mostRecentCompletionId,
             );
@@ -676,7 +685,11 @@ export class NextEditWindowManager {
         // If the selection changed in our active editor, hide the tooltip.
         if (this.activeEditor && e.textEditor === this.activeEditor) {
           // If the cursor moved because of something other than accepting next edit, stop logging it.
-          if (!this.accepted && this.mostRecentCompletionId) {
+          if (
+            !this.accepted &&
+            this.mostRecentCompletionId !== null &&
+            this.mostRecentCompletionId !== ""
+          ) {
             this.loggingService.cancelRejectionTimeout(
               this.mostRecentCompletionId,
             );
@@ -693,9 +706,10 @@ export class NextEditWindowManager {
         uri.toString().startsWith(prefix),
       ) && uri.scheme !== "comment";
 
-    const isEnabled = !!vscode.workspace
-      .getConfiguration(EXTENSION_NAME)
-      .get<boolean>(ContinueSettingKey.SHOW_INLINE_TIP);
+    const isEnabled =
+      vscode.workspace
+        .getConfiguration(EXTENSION_NAME)
+        .get<boolean>(ContinueSettingKey.SHOW_INLINE_TIP) === true;
 
     return isAllowedUri && isEnabled;
   }
@@ -940,7 +954,11 @@ export class NextEditWindowManager {
     ]);
 
     // Clear the timeout while SVG is on the editor.
-    if (this.currentDecoration && this.mostRecentCompletionId)
+    // currentDecoration は直前で代入済みのため、条件は completionId の有無だけを見る。
+    if (
+      this.mostRecentCompletionId !== null &&
+      this.mostRecentCompletionId !== ""
+    )
       this.loggingService.cancelRejectionTimeoutButKeepCompletionId(
         this.mostRecentCompletionId,
       );
@@ -990,14 +1008,31 @@ export class NextEditWindowManager {
       // VS Code has internal methods to measure text, but they're not all exposed
       // in the public API. You might need to use reflection or known properties.
 
-      // Example accessing through reflection (this is pseudocode)
-      const editorInstance = activeEditor as any;
-      if (editorInstance._modelData?.viewModel) {
-        const viewModel = editorInstance._modelData.viewModel;
-        return Promise.resolve(
-          viewModel.getLineWidth(0) /
-            activeEditor.document.lineAt(0).text.length,
-        );
+      // 公開 API にない内部構造のため unknown で受け、形を検証してから使う。
+      const modelData: unknown = Reflect.get(activeEditor, "_modelData");
+      if (
+        typeof modelData === "object" &&
+        modelData !== null &&
+        "viewModel" in modelData
+      ) {
+        const viewModel: unknown = modelData.viewModel;
+        if (
+          typeof viewModel === "object" &&
+          viewModel !== null &&
+          "getLineWidth" in viewModel &&
+          typeof viewModel.getLineWidth === "function"
+        ) {
+          const lineWidth: unknown = Reflect.apply(
+            viewModel.getLineWidth,
+            viewModel,
+            [0],
+          );
+          if (typeof lineWidth === "number") {
+            return Promise.resolve(
+              lineWidth / activeEditor.document.lineAt(0).text.length,
+            );
+          }
+        }
       }
     }
 

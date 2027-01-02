@@ -45,7 +45,7 @@ function registerQuickActionsProvider(
     quickActionsCodeLensDisposable.dispose();
   }
 
-  if (quickActionsEnabledStatus()) {
+  if (quickActionsEnabledStatus() === true) {
     const quickActionsConfig = getQuickActionsConfig(config);
 
     quickActionsCodeLensDisposable = registerCodeLensProvider(

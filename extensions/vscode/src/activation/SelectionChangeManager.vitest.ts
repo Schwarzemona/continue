@@ -207,12 +207,12 @@ describe("SelectionChangeManager", () => {
     privateManager.eventQueue = [];
     privateManager.lastEventTime = 0;
     privateManager.isProcessingEvent = false;
-    if (privateManager.processingTimeout) {
+    if (privateManager.processingTimeout != null) {
       clearTimeout(privateManager.processingTimeout);
       privateManager.processingTimeout = null;
     }
     privateManager.isTypingSession = false;
-    if (privateManager.typingTimer) {
+    if (privateManager.typingTimer != null) {
       clearTimeout(privateManager.typingTimer);
       privateManager.typingTimer = null;
     }

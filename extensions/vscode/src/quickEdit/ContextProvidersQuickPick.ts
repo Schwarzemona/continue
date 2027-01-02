@@ -7,10 +7,6 @@ import { window } from "vscode";
 export function getContextProviderItems({
   contextProviders,
 }: ContinueConfig): Promise<QuickPickItem[]> {
-  if (!contextProviders) {
-    return Promise.resolve([]);
-  }
-
   const quickPickItems = contextProviders
     .filter((provider) => provider.description.type === "normal")
     .map((provider) => {
@@ -32,7 +28,7 @@ export async function getContextProvidersString(
     await Promise.all(
       selectedProviders?.map((selectedProvider) => {
         // 外側の `provider`（find の結果）を shadow しないため、candidate と呼ぶ。
-        const provider = config.contextProviders?.find(
+        const provider = config.contextProviders.find(
           (candidate) =>
             candidate.description.displayTitle === selectedProvider.label,
         );
@@ -51,7 +47,8 @@ export async function getContextProvidersString(
           llm: config.selectedModelByRole.chat,
           fullInput: "",
           selectedCode: [],
-          fetch: (url, init) =>
+          // FetchFunction の init は any のため、受け側の型で受け直す。
+          fetch: (url, init: Parameters<typeof fetchwithRequestOptions>[1]) =>
             fetchwithRequestOptions(url, init, config.requestOptions),
           isInAgentMode: false,
         });

@@ -29,10 +29,12 @@ const SVG_CONFIG = {
   },
 
   getFontFamily(): string {
-    return (
-      vscode.workspace.getConfiguration("editor").get<string>("fontFamily") ||
-      "helvetica"
-    );
+    const fontFamily = vscode.workspace
+      .getConfiguration("editor")
+      .get<string>("fontFamily");
+    return fontFamily !== undefined && fontFamily !== ""
+      ? fontFamily
+      : "helvetica";
   },
 
   getPaddingX(): number {
@@ -119,7 +121,7 @@ export class JumpManager {
   public dispose() {
     // Dispose current decoration.
     this._disposables.forEach((d) => {
-      if (d) d.dispose();
+      d.dispose();
     });
     this._disposables = [];
   }

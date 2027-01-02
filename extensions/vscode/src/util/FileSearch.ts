@@ -10,6 +10,20 @@ interface FileMiniSearchResult {
   id: string;
 }
 
+// MiniSearch.getDefault は any を返すため、unknown で受けて形を検証する。
+const defaultTokenize: unknown = MiniSearch.getDefault("tokenize");
+
+function tokenizeWithDefault(text: string): string[] {
+  if (typeof defaultTokenize !== "function") {
+    return [];
+  }
+  const result: unknown = Reflect.apply(defaultTokenize, undefined, [text]);
+  if (!Array.isArray(result)) {
+    return [];
+  }
+  return result.filter((token): token is string => typeof token === "string");
+}
+
 /*
   id = file URI
 */
@@ -23,7 +37,7 @@ export class FileSearch {
     storeFields: ["relativePath", "id"],
     tokenize: (text) =>
       deduplicateArray(
-        MiniSearch.getDefault("tokenize")(text).concat(
+        tokenizeWithDefault(text).concat(
           splitCamelCaseAndNonAlphaNumeric(text),
         ),
         (a, b) => a === b,

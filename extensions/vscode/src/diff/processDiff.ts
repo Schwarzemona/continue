@@ -17,11 +17,11 @@ export async function processDiff(
   toolCallId?: string,
 ) {
   let newOrCurrentUri = newFileUri;
-  if (!newOrCurrentUri) {
+  if (newOrCurrentUri === undefined || newOrCurrentUri === "") {
     const currentFile = await ide.getCurrentFile();
     newOrCurrentUri = currentFile?.path;
   }
-  if (!newOrCurrentUri) {
+  if (newOrCurrentUri === undefined || newOrCurrentUri === "") {
     console.warn(
       `No file provided or current file open while attempting to resolve diff`,
     );
@@ -31,13 +31,13 @@ export async function processDiff(
   await ide.openFile(newOrCurrentUri);
 
   // If streamId is not provided, try to get it from the VerticalDiffManager
-  if (!streamId) {
+  if (streamId === undefined || streamId === "") {
     streamId = verticalDiffManager.getStreamIdForFile(newOrCurrentUri);
   }
   // Restore toolCallId the same way, before clearing (clear deletes the handler).
   // Without it the post-save "closed" update cannot release the serialized
   // edit-tool lock, so the agent turn would hang.
-  if (!toolCallId) {
+  if (toolCallId === undefined || toolCallId === "") {
     toolCallId = verticalDiffManager.getToolCallIdForFile(newOrCurrentUri);
   }
 
@@ -55,7 +55,7 @@ export async function processDiff(
     core.invoke("cancelApply", undefined);
   }
 
-  if (streamId) {
+  if (streamId !== undefined && streamId !== "") {
     // Capture file content before save to detect autoformatting
     const preSaveContent = await ide.readFile(newOrCurrentUri);
 

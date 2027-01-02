@@ -108,7 +108,7 @@ export class QuickActionsCodeLensProvider implements vscode.CodeLensProvider {
 
     const symbols = [...topLevelSymbols, ...childrenSymbols];
 
-    const filteredSmybols = symbols?.filter(
+    const filteredSmybols = symbols.filter(
       (symbol) =>
         this.quickActionSymbolKinds.includes(symbol.kind) &&
         !symbol.range.isSingleLine,

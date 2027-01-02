@@ -17,7 +17,6 @@ export class RecentlyVisitedRangesService {
   private readonly numSurroundingLines = 20;
   private readonly maxRecentFiles = 3;
   private readonly maxSnippetsPerFile = 3;
-  private readonly isEnabled = true;
 
   constructor(private readonly ide: IDE) {
     this.cache = new LRUCache<
@@ -79,10 +78,6 @@ export class RecentlyVisitedRangesService {
    * @returns Array of code snippets from recently visited files
    */
   public getSnippets(): AutocompleteCodeSnippet[] {
-    if (!this.isEnabled) {
-      return [];
-    }
-
     const currentFilepath =
       vscode.window.activeTextEditor?.document.uri.toString();
     let allSnippets: (AutocompleteCodeSnippet & { timestamp: number })[] = [];
@@ -98,7 +93,8 @@ export class RecentlyVisitedRangesService {
     return allSnippets
       .filter(
         (s) =>
-          !currentFilepath ||
+          currentFilepath === undefined ||
+          currentFilepath === "" ||
           (s.filepath !== currentFilepath &&
             // Exclude Continue's own output as it makes it super-hard for users to test the autocomplete feature
             // while looking at the prompts in the Continue's output

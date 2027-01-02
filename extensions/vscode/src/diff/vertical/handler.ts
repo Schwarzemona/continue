@@ -151,7 +151,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
     // When driven by processDiff, the caller saves the file first and emits a
     // single "closed" update afterwards, so suppress the premature one here to
     // avoid releasing the edit tool lock / advancing the turn before saving.
-    if (!skipStatusUpdate) {
+    if (skipStatusUpdate !== true) {
       this.options.onStatusUpdate(
         "closed",
         this.editorToVerticalDiffCodeLens.get(this.fileUri)?.length ?? 0,
@@ -165,7 +165,9 @@ export class VerticalDiffHandler implements vscode.Disposable {
   }
 
   dispose() {
-    this.disposables.forEach((disposable) => disposable.dispose());
+    this.disposables.forEach((disposable) => {
+      disposable.dispose();
+    });
   }
 
   async queueDiffLine(diffLine: DiffLine | undefined) {
@@ -198,7 +200,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
   }
 
   async run(diffLineGenerator: AsyncGenerator<DiffLine>) {
-    const diffLines = [];
+    const diffLines: DiffLine[] = [];
 
     try {
       // As an indicator of loading
@@ -281,7 +283,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
     // Shift the codelens objects
     this.shiftCodeLensObjects(startLine, offset);
 
-    if (!skipStatusUpdate) {
+    if (skipStatusUpdate !== true) {
       const numDiffs =
         this.editorToVerticalDiffCodeLens.get(this.fileUri)?.length ?? 0;
 
@@ -408,7 +410,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
       } else if (diff.type === "new") {
         this.addedLineDecorations.addLine(this.startLine + index);
         numGreen++;
-      } else if (diff.type === "same" && (numRed > 0 || numGreen > 0)) {
+      } else if (numRed > 0 || numGreen > 0) {
         codeLensBlocks.push({
           numRed,
           numGreen,
@@ -549,7 +551,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
   }
 
   private updateIndexLineDecorations() {
-    if (this.options.instant) {
+    if (this.options.instant === true) {
       // We don't show progress on instant apply
       return;
     }
@@ -658,7 +660,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
         if (op.line !== undefined) {
           lines[lineNum] = op.line;
         }
-      } else if (op.type === "added") {
+      } else {
         // Delete the added lines
         const startLine = op.range.start.line;
         const endLine = op.range.end.line;
