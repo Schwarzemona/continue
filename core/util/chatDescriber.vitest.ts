@@ -1,4 +1,3 @@
-// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // File name: chatDescriber.vitest.ts
 // © 2026 Schwarzemona All rights reserved.
 import type { LLMFullCompletionOptions } from "..";
@@ -76,7 +75,7 @@ describe("ChatDescriber", () => {
 
     it("returns the title from a non-streaming completion", async () => {
       const llmApi = {
-        chatCompletionNonStream: vi.fn(async () => ({
+        chatCompletionNonStream: vi.fn(async (_body: unknown) => ({
           choices: [{ message: { content: '"生成タイトル"' } }],
         })),
       };
@@ -86,11 +85,14 @@ describe("ChatDescriber", () => {
         "user: 質問\nassistant: 回答",
       );
       expect(result).toBe("生成タイトル");
-      const body = llmApi.chatCompletionNonStream.mock.calls[0][0] as {
-        model: string;
-        stream: boolean;
-        messages: { content: string }[];
-      };
+      const body = llmApi.chatCompletionNonStream.mock.calls[0]?.[0] as
+        | {
+            model: string;
+            stream: boolean;
+            messages: { content: string }[];
+          }
+        | undefined;
+      if (!body) throw new Error("chatCompletionNonStream was not called");
       expect(body.model).toBe("test-model");
       expect(body.stream).toBe(false);
       expect(body.messages[0].content).toContain("user: 質問");
