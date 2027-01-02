@@ -485,7 +485,7 @@ function getSessionMetadataWithPreview(
       sessionId: sessionData.sessionId,
       title: sessionData.title || DEFAULT_SESSION_TITLE,
       dateCreated: stats.birthtime.toISOString(),
-      workspaceDirectory: sessionData.workspaceDirectory || "",
+      workspaceDirectory: sessionData.workspaceDirectory,
       firstUserMessage,
     };
   } catch (error) {

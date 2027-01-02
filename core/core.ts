@@ -35,7 +35,6 @@ import { getSymbolsForManyFiles } from "./util/treeSitter";
 import { TTS } from "./util/tts";
 
 import type {
-  CompiledMessagesResult,
   CompleteOnboardingPayload,
   ContextItemId,
   ContextItemWithId,
@@ -612,13 +611,10 @@ export class Core {
         throw new Error("チャットモデルが選択されていません");
       }
 
-      // ILLM.compileChatMessages の戻り値型は index.d.ts で未定義型
-      // （CompiledChatMessagesReport）を指しており error 型になるため、
-      // プロトコルの戻り値型（CompiledMessagesResult）へ境界で付け直す。
       return model.compileChatMessages(
         messages,
         options,
-      ) as unknown as CompiledMessagesResult;
+      );
     });
 
     // Provide messenger to utils so they can interact with GUI + state
@@ -1373,9 +1369,7 @@ export class Core {
   }
 
   private handleCompleteOnboarding(msg: Message<CompleteOnboardingPayload>) {
-    // CompleteOnboardingPayload.mode は index.d.ts で未定義の OnboardingModes を
-    // 指しており error 型になるため、protocol/core の enum へ境界で付け直す。
-    const mode = msg.data.mode as unknown as OnboardingModes;
+    const mode = msg.data.mode;
     const { provider, apiKey } = msg.data;
 
     let editConfigYamlCallback: (config: ConfigYaml) => ConfigYaml;

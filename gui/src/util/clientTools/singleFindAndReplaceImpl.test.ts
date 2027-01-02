@@ -120,7 +120,7 @@ describe("singleFindAndReplaceImpl", () => {
 
   describe("file resolution", () => {
     it("should throw error if file does not exist", async () => {
-      mockResolveRelativePathInDir.mockResolvedValue(null);
+      mockResolveRelativePathInDir.mockResolvedValue(undefined);
 
       const args = {
         filepath: "nonexistent.txt",

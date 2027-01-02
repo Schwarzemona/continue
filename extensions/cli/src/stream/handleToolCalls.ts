@@ -127,7 +127,7 @@ export async function handleToolCalls(
   // Create assistant message with tool calls
   const assistantMessage = {
     role: "assistant" as const,
-    content: content || "",
+    content,
     toolCalls: toolCalls.map((tc) => ({
       id: tc.id,
       type: "function" as const,
@@ -146,7 +146,7 @@ export async function handleToolCalls(
     }
     // Important: pass ChatCompletion-style toolCalls, not internal ToolCall[]
     chatHistorySvc.addAssistantMessage(
-      assistantMessage.content || "",
+      assistantMessage.content,
       assistantMessage.toolCalls,
       usage,
     );
@@ -178,7 +178,7 @@ export async function handleToolCalls(
   // Add any preprocessing errors to the toolCallStates on the assistant message
   // (NOT as separate history items, which would cause duplicate tool_result messages)
   errorChatEntries.forEach((errorEntry) => {
-    const errorContent = stripImages(errorEntry.content) || "";
+    const errorContent = stripImages(errorEntry.content);
     if (useService) {
       chatHistorySvc.addToolResult(
         errorEntry.tool_call_id,

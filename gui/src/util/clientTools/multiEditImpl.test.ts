@@ -61,7 +61,7 @@ describe("multiEditImpl GUI specific", () => {
     });
 
     it("should throw if file does not exist in workspace", async () => {
-      mockResolveRelativePathInDir.mockResolvedValue(null);
+      mockResolveRelativePathInDir.mockResolvedValue(undefined);
 
       await expect(
         multiEditImpl(

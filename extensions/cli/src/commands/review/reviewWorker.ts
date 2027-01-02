@@ -183,7 +183,7 @@ export async function runReviewWorker(): Promise<void> {
           { suppressStopHook: true },
         );
 
-        agentOutput = response || "";
+        agentOutput = response;
 
         // Capture the diff of changes the agent made
         const patch = captureWorktreeDiff(config.worktreePath);

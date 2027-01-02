@@ -146,7 +146,7 @@ function updateStateFromRemote({
   }
 
   // Update processing state
-  setIsWaitingForResponse(state.isProcessing || false);
+  setIsWaitingForResponse(state.isProcessing);
   if (
     state.isProcessing &&
     (responseStartTime === null ||

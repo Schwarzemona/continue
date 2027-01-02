@@ -533,7 +533,7 @@ async function loadAssistantSlug(
         uriType: "slug",
         fullSlug: { ownerSlug, packageSlug, versionSlug: "latest" },
       },
-      accessToken ?? null,
+      accessToken,
       organizationId,
       apiClient,
       injectBlocks,
