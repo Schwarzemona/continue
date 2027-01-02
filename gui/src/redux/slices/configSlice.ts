@@ -45,7 +45,9 @@ export const EMPTY_CONFIG: BrowserSerializedContinueConfig = {
 export const INITIAL_CONFIG_SLICE: ConfigState = {
   configError: undefined,
   config: EMPTY_CONFIG,
-  loading: false,
+  // 初期ロード完了までは読み込み中として扱う。false だと初回描画で
+  // 「モデル未選択」と誤判定され、APIキー入力欄が一瞬出てしまう。
+  loading: true,
 };
 
 export const configSlice = createSlice({

@@ -2207,6 +2207,7 @@ packages/continue-sdk/typescript/eslint.config.mjs
 packages/continue-sdk/typescript/scripts/postbuild.mjs
 packages/continue-sdk/typescript/vitest.config.ts
 packages/fetch/eslint.config.mjs
+packages/fetch/src/fetch-agent.test.ts
 packages/llm-info/eslint.config.mjs
 packages/openai-adapters/eslint.config.mjs
 packages/openai-adapters/src/apis/Gemini.vitest.ts

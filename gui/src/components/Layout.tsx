@@ -52,6 +52,10 @@ const Layout = () => {
   const dialogMessage = useAppSelector((state) => state.ui.dialogMessage);
 
   const showDialog = useAppSelector((state) => state.ui.showDialog);
+  const configLoading = useAppSelector((state) => state.config.loading);
+  const hasSelectedChatModel = useAppSelector(
+    (state) => !!state.config.config.selectedModelByRole.chat,
+  );
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
   const isHome =
     location.pathname === ROUTES.HOME ||
@@ -183,13 +187,21 @@ const Layout = () => {
   );
 
   useEffect(() => {
-    if (isNewUserOnboarding() && isHome) {
+    // 設定読み込み完了後に、モデル未選択の場合だけ自動で開く。
+    // ローカル設定でモデルが選ばれている初回起動で、APIキー入力欄を
+    // 出してしまうのを防ぐ。
+    if (
+      isNewUserOnboarding() &&
+      isHome &&
+      !configLoading &&
+      !hasSelectedChatModel
+    ) {
       onboardingCard.open();
     }
     // onboardingCard は useOnboardingCard が毎 render で再生成するオブジェクトで、
-    // deps 追加は毎 render 再実行と activeTab リセットを招く。意図は isHome の変化のみに反応すること。
+    // deps 追加は毎 render 再実行と activeTab リセットを招く。
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [isHome]);
+  }, [isHome, configLoading, hasSelectedChatModel]);
 
   return (
     <LocalStorageProvider>
