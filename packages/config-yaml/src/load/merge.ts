@@ -45,7 +45,14 @@ export function mergeUnrolledAssistants(
     ];
     const deduplicated: typeof allOfType = [];
     for (const block of allOfType) {
-      if (block && !duplicationDetector.isDuplicated(block, blockType)) {
+      // 型に反する undefined 要素も従来どおり除くため unknown で判定する
+      const candidate: unknown = block;
+      if (
+        candidate !== null &&
+        candidate !== undefined &&
+        candidate !== "" &&
+        !duplicationDetector.isDuplicated(block, blockType)
+      ) {
         deduplicated.push(block);
       }
     }

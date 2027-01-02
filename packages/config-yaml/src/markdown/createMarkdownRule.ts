@@ -55,17 +55,17 @@ export function createRuleMarkdown(
     frontmatter.name = trimmedName;
   }
 
-  if (options.globs) {
+  if (options.globs !== undefined && options.globs !== "") {
     frontmatter.globs =
       typeof options.globs === "string" ? options.globs.trim() : options.globs;
   }
 
-  if (options.regex) {
+  if (options.regex !== undefined && options.regex !== "") {
     frontmatter.regex =
       typeof options.regex === "string" ? options.regex.trim() : options.regex;
   }
 
-  if (options.description) {
+  if (options.description !== undefined && options.description !== "") {
     frontmatter.description = options.description.trim();
   }
 

@@ -37,7 +37,14 @@ export function parseMarkdownRule(content: string): {
 
     try {
       // Parse YAML frontmatter
-      const frontmatter = YAML.parse(frontmatterStr) || {}; // Handle empty frontmatter
+      const parsed: unknown = YAML.parse(frontmatterStr);
+      // 空・スカラー等の frontmatter は空として扱う。オブジェクトの
+      // 場合も各フィールドの型は未検証で、agent file 側は zod で検証し、
+      // rule 側はそのまま使う（型に反する値では従来どおり下流で失敗しうる）
+      const frontmatter: RuleFrontmatter =
+        typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+          ? parsed
+          : {};
       return { frontmatter, markdown: markdownContent.trim() };
     } catch (e) {
       // Error parsing frontmatter, treat as markdown only
@@ -54,7 +61,9 @@ export function getRuleName(
   frontmatter: RuleFrontmatter,
   id: PackageIdentifier,
 ): string {
-  if (frontmatter.name) {
+  // YAML 由来のため name は型に反して null 等になりうる。その場合は従来どおり
+  // ファイル名由来へフォールバックする
+  if (typeof frontmatter.name === "string" && frontmatter.name !== "") {
     return frontmatter.name;
   }
 
@@ -88,13 +97,18 @@ function getGlobPattern(globs: RuleFrontmatter["globs"], relativeDir?: string) {
     }
     return relativeDir.concat("**/", glob);
   };
-  if (!globs) {
+  // YAML で `globs:` とだけ書くと null になるため、従来どおり未指定として扱う
+  const rawGlobs: unknown = globs;
+  if (rawGlobs === undefined || rawGlobs === null || rawGlobs === "") {
     return relativeDir.concat("**/*");
   }
   if (Array.isArray(globs)) {
     return globs.map(prependDirAndApplyGlobstar);
   }
-  return prependDirAndApplyGlobstar(globs);
+  if (typeof globs === "string") {
+    return prependDirAndApplyGlobstar(globs);
+  }
+  return relativeDir.concat("**/*");
 }
 
 export function markdownToRule(

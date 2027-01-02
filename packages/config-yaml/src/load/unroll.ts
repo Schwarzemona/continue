@@ -38,7 +38,7 @@ import { getBlockType } from "./getBlockType.js";
 
 export function parseConfigYaml(configYaml: string): ConfigYaml {
   try {
-    const parsed = YAML.parse(configYaml);
+    const parsed: unknown = YAML.parse(configYaml);
     const result = configYamlSchema.safeParse(parsed);
     if (result.success) {
       return result.data;
@@ -71,7 +71,7 @@ export function parseConfigYaml(configYaml: string): ConfigYaml {
 
 export function parseAssistantUnrolled(configYaml: string): AssistantUnrolled {
   try {
-    const parsed = YAML.parse(configYaml);
+    const parsed: unknown = YAML.parse(configYaml);
     const result = assistantUnrolledSchema.parse(parsed);
     return result;
   } catch (e) {
@@ -86,7 +86,7 @@ export function parseAssistantUnrolled(configYaml: string): AssistantUnrolled {
 
 export function parseBlock(configYaml: string): Block {
   try {
-    const parsed = YAML.parse(configYaml);
+    const parsed: unknown = YAML.parse(configYaml);
     const result = blockSchema.parse(parsed);
     return result;
   } catch (e) {
@@ -121,14 +121,17 @@ export function fillTemplateVariables(
     return "";
   }
 
-  return templatedYaml.replace(TEMPLATE_VAR_REGEX, (match, variableName) => {
-    // Inject data
-    if (variableName in data) {
-      return data[variableName];
-    }
-    // If variable doesn't exist, return the original expression
-    return match;
-  });
+  return templatedYaml.replace(
+    TEMPLATE_VAR_REGEX,
+    (match: string, variableName: string) => {
+      // Inject data
+      if (variableName in data) {
+        return data[variableName];
+      }
+      // If variable doesn't exist, return the original expression
+      return match;
+    },
+  );
 }
 
 export interface TemplateData {
@@ -324,7 +327,7 @@ export async function unrollAssistantFromContent(
       config: parsed,
       errors: [],
       configLoadInterrupted: false,
-      configName: parsed?.name || undefined,
+      configName: parsed.name !== "" ? parsed.name : undefined,
     };
   }
 
@@ -342,7 +345,7 @@ export async function unrollAssistantFromContent(
     config: renderedConfig,
     errors,
     configLoadInterrupted,
-    configName: renderedConfig?.name || undefined,
+    configName: renderedConfig.name !== "" ? renderedConfig.name : undefined,
   };
 }
 
@@ -369,7 +372,9 @@ function isPackageAllowed(
   }
 
   if (
-    blocklistedBlocks?.some((block) => packageSlugsEqual(block, packageSlug))
+    blocklistedBlocks?.some((block) =>
+      packageSlugsEqual(block, packageSlug),
+    ) === true
   ) {
     return false;
   }
@@ -513,7 +518,11 @@ export async function unrollBlocks(
                 registry,
               );
               const block = blockConfigYaml.rules?.[0];
-              return { index, rule: block || null, error: null };
+              return {
+                index,
+                rule: block !== undefined && block !== "" ? block : null,
+                error: null,
+              };
             } catch (err) {
               console.error(
                 `Failed to unroll block ${rule.uses}: ${(err as Error).message}`,
@@ -610,7 +619,8 @@ export async function unrollBlocks(
         for (const result of injectedResults) {
           if (result.error) {
             injectedErrors.push(result.error);
-          } else if (result.blockType && result.resolvedBlock) {
+          } else if (result.blockType !== undefined) {
+            // error がない分岐では resolvedBlock が必ず存在する（上の生成箇所参照）
             injectedBlocks.push({
               blockType: result.blockType,
               resolvedBlock: result.resolvedBlock,
@@ -739,7 +749,9 @@ export async function resolveBlock(
   // Retrieve block raw yaml
   const rawYaml = await registry.getContent(id);
 
-  if (rawYaml === undefined) {
+  // Registry 実装が型に反して undefined を返す場合の防御
+  const rawYamlValue: unknown = rawYaml;
+  if (rawYamlValue === undefined) {
     throw new Error(
       `ブロック ${packageIdentifierToShorthandSlug(id)} が見つかりませんでした`,
     );
@@ -831,16 +843,21 @@ function inputsToFQSNs(
 ): Record<string, string> {
   const renderedInputs: Record<string, string> = {};
   for (const [key, value] of Object.entries(inputs)) {
-    // Skip undefined, null, or non-string values
-    if (value === undefined || value === null || typeof value !== "string") {
+    // YAML 由来の inputs は型に反して null や数値等が入りうるため unknown で検証する
+    const rawValue: unknown = value;
+    if (
+      rawValue === undefined ||
+      rawValue === null ||
+      typeof rawValue !== "string"
+    ) {
       console.warn(
-        `Skipping input "${key}" with invalid value type: ${typeof value}. Expected string.`,
+        `Skipping input "${key}" with invalid value type: ${typeof rawValue}. Expected string.`,
       );
       continue;
     }
 
-    renderedInputs[key] = renderTemplateData(value, {
-      secrets: extractFQSNMap(value, [blockIdentifier]),
+    renderedInputs[key] = renderTemplateData(rawValue, {
+      secrets: extractFQSNMap(rawValue, [blockIdentifier]),
     });
   }
   return renderedInputs;

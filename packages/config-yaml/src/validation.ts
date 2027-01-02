@@ -44,7 +44,11 @@ export function validateConfigYaml(
     }
 
     // request headers to the llm api should not contain unicode characters
-    if (model.apiKey && containsUnicode(model.apiKey)) {
+    if (
+      model.apiKey !== undefined &&
+      model.apiKey !== "" &&
+      containsUnicode(model.apiKey)
+    ) {
       errors.push({
         fatal: true,
         message: `Model "${model.name}" has an API key containing unicode characters. API keys should only contain ASCII characters.`,
@@ -65,7 +69,14 @@ export function validateConfigYaml(
     const effectiveContextLength =
       model.contextLength ?? model.defaultCompletionOptions?.contextLength;
     const effectiveMaxTokens = model.defaultCompletionOptions?.maxTokens;
-    if (effectiveContextLength && effectiveMaxTokens) {
+    if (
+      effectiveContextLength !== undefined &&
+      effectiveContextLength !== 0 &&
+      !Number.isNaN(effectiveContextLength) &&
+      effectiveMaxTokens !== undefined &&
+      effectiveMaxTokens !== 0 &&
+      !Number.isNaN(effectiveMaxTokens)
+    ) {
       const difference = effectiveContextLength - effectiveMaxTokens;
 
       if (difference < 1000) {
@@ -76,7 +87,7 @@ export function validateConfigYaml(
       }
     }
 
-    if (model.roles?.includes("autocomplete")) {
+    if (model.roles?.includes("autocomplete") === true) {
       const modelName = model.model.toLocaleLowerCase();
       const nonAutocompleteModels = [
         // "gpt",

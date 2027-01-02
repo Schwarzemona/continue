@@ -80,7 +80,7 @@ export function packageIdentifierToShorthandSlug(
 export function getUnrenderedSecretLocation(
   value: string | undefined,
 ): SecretLocation | undefined {
-  if (!value) return undefined;
+  if (value === undefined || value === "") return undefined;
 
   const templateVars = getTemplateVariables(value);
   if (templateVars.length === 1) {

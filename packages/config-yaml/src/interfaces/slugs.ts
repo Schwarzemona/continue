@@ -4,17 +4,16 @@ type ProcessWithEnv = {
 };
 
 function getProcessEnv(): Record<string, string | undefined> | undefined {
-  if (
-    typeof process !== "undefined" &&
-    process &&
-    typeof process === "object"
-  ) {
-    return (process as ProcessWithEnv).env;
+  // process が型に反して null 等の場合にも落ちないよう unknown で受ける
+  const maybeProcess: unknown =
+    typeof process !== "undefined" ? process : undefined;
+  if (typeof maybeProcess === "object" && maybeProcess !== null) {
+    return (maybeProcess as ProcessWithEnv).env;
   }
 
   if (typeof globalThis !== "undefined") {
-    const maybeProcess = (globalThis as { process?: ProcessWithEnv }).process;
-    return maybeProcess?.env;
+    const globalProcess = (globalThis as { process?: ProcessWithEnv }).process;
+    return globalProcess?.env;
   }
 
   return undefined;
@@ -24,12 +23,12 @@ function getHomeDirectory(): string | undefined {
   const env = getProcessEnv();
 
   const fromHome = env?.HOME?.trim();
-  if (fromHome) {
+  if (fromHome !== undefined && fromHome !== "") {
     return fromHome;
   }
 
   const fromUserProfile = env?.USERPROFILE?.trim();
-  if (fromUserProfile) {
+  if (fromUserProfile !== undefined && fromUserProfile !== "") {
     return fromUserProfile;
   }
 
@@ -38,7 +37,7 @@ function getHomeDirectory(): string | undefined {
 
 function expandLeadingTilde(identifier: string): string {
   const homeDirectory = getHomeDirectory();
-  if (!homeDirectory) {
+  if (homeDirectory === undefined || homeDirectory === "") {
     return identifier;
   }
 
