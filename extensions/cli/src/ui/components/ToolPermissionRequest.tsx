@@ -6,7 +6,7 @@ import { t } from "../../i18n.js";
 
 interface ToolPermissionRequestProps {
   toolName: string;
-  toolArgs: any;
+  toolArgs: unknown;
   requestId: string;
   onResponse: (requestId: string, approved: boolean) => void;
 }

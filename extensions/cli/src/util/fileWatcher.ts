@@ -1,8 +1,16 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { isRecord } from "core/context/unknownValue.js";
 import * as fs from "fs";
 import * as path from "path";
 
 import { FILE_IGNORE_PATTERNS } from "./filePatterns.js";
+
+/** fs 由来のエラー値から code 文字列だけを取り出す。 */
+function extractErrorCode(error: unknown): string | null {
+  return isRecord(error) && typeof error.code === "string" && error.code !== ""
+    ? error.code
+    : null;
+}
 
 interface FileWatcherOptions {
   ignore?: string[];
@@ -132,21 +140,15 @@ export class FileWatcher {
         },
       );
 
-      watcher.on("error", (error: any) => {
-        this.lastErrorCode =
-          typeof error?.code === "string" && error.code !== ""
-            ? error.code
-            : null;
+      watcher.on("error", (error: unknown) => {
+        this.lastErrorCode = extractErrorCode(error);
         console.error(`File watcher error for ${dirPath}:`, error);
       });
 
       this.watchers.push(watcher);
-    } catch (error: any) {
+    } catch (error) {
       // Gracefully handle environments that restrict fs.watch (e.g., low descriptor limits)
-      this.lastErrorCode =
-        typeof error?.code === "string" && error.code !== ""
-          ? error.code
-          : null;
+      this.lastErrorCode = extractErrorCode(error);
       console.error(`Failed to create watcher for ${dirPath}:`, error);
     }
   }

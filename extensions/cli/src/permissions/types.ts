@@ -11,7 +11,7 @@ export interface ToolPermissionPolicy {
   /** The permission to apply */
   permission: PermissionPolicy;
   /** Optional argument matching patterns. If not specified, applies to all calls to this tool */
-  argumentMatches?: Record<string, any>;
+  argumentMatches?: Record<string, unknown>;
 }
 
 export interface ToolPermissions {
@@ -21,7 +21,7 @@ export interface ToolPermissions {
 
 export interface ToolCallRequest {
   name: string;
-  arguments: Record<string, any>;
+  arguments: Record<string, unknown>;
   preview?: ToolCallPreview[];
 }
 

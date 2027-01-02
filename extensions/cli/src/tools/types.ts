@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ToolPolicy } from "@continuedev/terminal-security";
 
 // JSON Schema compatible parameter definition
@@ -28,7 +29,7 @@ export interface ToolCallPreview {
 
 export interface PreprocessToolCallResult {
   preview?: ToolCallPreview[];
-  args: Record<string, any>;
+  args: Record<string, unknown>;
   context?: { toolCallId: string };
 }
 
@@ -46,8 +47,10 @@ export interface Tool {
   displayName: string;
   description: string;
   parameters: ToolParametersSchema;
-  preprocess?: (args: any) => Promise<PreprocessToolCallResult>;
-  run: (args: any, context?: ToolRunContext) => Promise<string>;
+  // 引数はモデル生成の JSON 由来で形が保証されないため unknown で受ける。
+  // 実装側は具体的な引数型を宣言してよいようメソッド記法（双変）にする。
+  preprocess?(args: Record<string, unknown>): Promise<PreprocessToolCallResult>;
+  run(args: Record<string, unknown>, context?: ToolRunContext): Promise<string>;
   readonly?: boolean; // Indicates if the tool is readonly
   isBuiltIn: boolean;
   evaluateToolCallPolicy?: (
@@ -59,7 +62,7 @@ export interface Tool {
 export interface ToolCall {
   id: string;
   name: string;
-  arguments: any;
+  arguments: Record<string, unknown>;
   argumentsStr: string;
   startNotified: boolean;
   extra_content?: Record<string, unknown>;

@@ -8,12 +8,13 @@ import { moveFileImpl } from "core/tools/implementations/moveFile.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildMoveFileTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreMoveFile,
-    impl: moveFileImpl,
+    coreTool: asCoreTool(coreMoveFile),
+    impl: asCoreToolImpl(moveFileImpl),
     name: "MoveFile",
     preview: (args) => `移動予定: ${String(args.from)} → ${String(args.to)}`,
     ide,

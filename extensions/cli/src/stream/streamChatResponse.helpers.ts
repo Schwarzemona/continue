@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 // Helper functions extracted from streamChatResponse.ts to reduce file size
 
+import type { ModelConfig } from "@continuedev/config-yaml";
 import type { ChatHistoryItem, ToolStatus, Usage } from "core/index.js";
 import { calculateRequestCost } from "core/llm/util/calculateRequestCost.js";
 import type { ChatCompletionToolMessageParam } from "openai/resources/chat/completions.mjs";
@@ -25,7 +26,44 @@ import { normalizeLegacyToolArgs } from "../tools/argAliases.js";
 import type { PreprocessedToolCall, ToolCall } from "../tools/types.js";
 import { logger } from "../util/logger.js";
 
-import type { StreamCallbacks } from "./streamChatResponse.types.js";
+import type {
+  StreamCallbacks,
+  StreamUsage,
+} from "./streamChatResponse.types.js";
+
+/** 外部入力（ストリームチャンク等）を unknown で受けて絞り込むためのガード */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function numberOrUndefined(value: unknown): number | undefined {
+  return typeof value === "number" && !Number.isNaN(value) ? value : undefined;
+}
+
+/**
+ * チャンクの usage を検証して StreamUsage へ寄せる。
+ * 既知フィールドは数値でないものを落とし、未知フィールドはそのまま保持する。
+ */
+export function parseStreamUsage(value: unknown): StreamUsage | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const details = value.prompt_tokens_details;
+  return {
+    ...value,
+    prompt_tokens: numberOrUndefined(value.prompt_tokens),
+    completion_tokens: numberOrUndefined(value.completion_tokens),
+    prompt_tokens_details: isRecord(details)
+      ? {
+          ...details,
+          cache_read_tokens: numberOrUndefined(details.cache_read_tokens),
+          cache_write_tokens: numberOrUndefined(details.cache_write_tokens),
+        }
+      : details === null
+        ? null
+        : undefined,
+  };
+}
 
 export interface ToolResultWithStatus extends ChatCompletionToolMessageParam {
   status: ToolStatus;
@@ -56,7 +94,7 @@ export function handlePermissionDenied(
 
   logger.info("Tool call denied", {
     name: toolCall.name,
-    arguments: toolCall.arguments,
+    arguments: toolCall.arguments as unknown,
     reason,
   });
 
@@ -81,7 +119,9 @@ export async function requestUserPermission(
 
   const toolCallRequest: ToolCallRequest = {
     name: toolCall.name,
-    arguments: toolCall.preprocessResult?.args ?? toolCall.arguments,
+    arguments:
+      toolCall.preprocessResult?.args ??
+      (isRecord(toolCall.arguments) ? toolCall.arguments : {}),
     preview: toolCall.preprocessResult?.preview,
   };
 
@@ -149,15 +189,17 @@ export async function checkToolPermissionApproval(
 // Helper function to track first token time
 export function trackFirstTokenTime(
   firstTokenTime: number | null,
-  chunk: any,
+  chunk: unknown,
 ): number | null {
-  const delta: unknown = chunk.choices?.[0]?.delta;
+  if (firstTokenTime !== null || !isRecord(chunk)) {
+    return firstTokenTime;
+  }
+  const choices: unknown = chunk.choices;
+  const firstChoice: unknown = Array.isArray(choices) ? choices[0] : undefined;
+  const delta: unknown = isRecord(firstChoice) ? firstChoice.delta : undefined;
   if (
-    firstTokenTime === null &&
-    delta !== undefined &&
-    delta !== null &&
-    (Boolean(chunk.choices[0].delta.content) ||
-      Boolean(chunk.choices[0].delta.tool_calls))
+    isRecord(delta) &&
+    (Boolean(delta.content) || Boolean(delta.tool_calls))
   ) {
     return Date.now();
   }
@@ -186,41 +228,46 @@ export function processChunkContent(
  * Responses APIブリッジ(openai-adapters)が送出する `delta.reasoning.content` 形式の
  * 推論テキストを取り出す。llama.cpp/Geminiの `reasoning_content` とは別のチャネル。
  */
-export function extractReasoningDeltaText(delta: any): string {
-  const parts = delta?.reasoning?.content;
+export function extractReasoningDeltaText(delta: unknown): string {
+  const reasoning: unknown = isRecord(delta) ? delta.reasoning : undefined;
+  const parts: unknown = isRecord(reasoning) ? reasoning.content : undefined;
   if (!Array.isArray(parts)) {
     return "";
   }
   return parts
     .filter(
-      (part: any) =>
-        part?.type === "reasoning_text" && typeof part.text === "string",
+      (part): part is Record<string, unknown> =>
+        isRecord(part) &&
+        part.type === "reasoning_text" &&
+        typeof part.text === "string",
     )
-    .map((part: any) => part.text)
+    .map((part) => (typeof part.text === "string" ? part.text : ""))
     .join("");
 }
 
 // Helper function to handle tool call delta
 export function processToolCallDelta(
-  toolCallDelta: any,
+  toolCallDelta: unknown,
   toolCallsMap: Map<string, ToolCall>,
   indexToIdMap: Map<number, string>,
 ): void {
+  if (!isRecord(toolCallDelta)) {
+    logger.warn("Tool call delta is not an object", { toolCallDelta });
+    return;
+  }
+  const deltaId: unknown = toolCallDelta.id;
+  const deltaIndex: unknown = toolCallDelta.index;
   let toolCallId: string | undefined;
 
   // If we have an ID, use it and map the index
-  if (typeof toolCallDelta.id === "string" && toolCallDelta.id !== "") {
-    toolCallId = toolCallDelta.id;
-    if (
-      toolCallDelta.index !== undefined &&
-      toolCallId !== undefined &&
-      toolCallId !== ""
-    ) {
-      indexToIdMap.set(toolCallDelta.index, toolCallId);
+  if (typeof deltaId === "string" && deltaId !== "") {
+    toolCallId = deltaId;
+    if (typeof deltaIndex === "number") {
+      indexToIdMap.set(deltaIndex, toolCallId);
     }
-  } else if (toolCallDelta.index !== undefined) {
+  } else if (typeof deltaIndex === "number") {
     // No ID, but we have an index - look up the ID from our map
-    toolCallId = indexToIdMap.get(toolCallDelta.index);
+    toolCallId = indexToIdMap.get(deltaIndex);
   }
 
   if (toolCallId === undefined || toolCallId === "") {
@@ -247,35 +294,37 @@ export function processToolCallDelta(
     return;
   }
 
-  // Update name
-  if (
-    typeof toolCallDelta.function?.name === "string" &&
-    toolCallDelta.function.name !== ""
-  ) {
-    toolCall.name = toolCallDelta.function.name;
-  }
+  const functionDelta: unknown = toolCallDelta.function;
+  if (isRecord(functionDelta)) {
+    // Update name
+    if (typeof functionDelta.name === "string" && functionDelta.name !== "") {
+      toolCall.name = functionDelta.name;
+    }
 
-  // Accumulate arguments
-  if (
-    typeof toolCallDelta.function?.arguments === "string" &&
-    toolCallDelta.function.arguments !== ""
-  ) {
-    toolCall.argumentsStr += toolCallDelta.function.arguments;
+    // Accumulate arguments
+    if (
+      typeof functionDelta.arguments === "string" &&
+      functionDelta.arguments !== ""
+    ) {
+      toolCall.argumentsStr += functionDelta.arguments;
 
-    // Try to parse when we might have complete JSON
-    try {
-      toolCall.arguments = JSON.parse(toolCall.argumentsStr);
-      toolCall.startNotified = true;
-    } catch {
-      // JSON not complete yet, continue
+      // Try to parse when we might have complete JSON
+      try {
+        const parsed: unknown = JSON.parse(toolCall.argumentsStr);
+        // 引数はオブジェクト形式が前提。配列・文字列等の JSON は
+        // arguments へ入れず、未完成として扱い続ける。
+        if (isRecord(parsed)) {
+          toolCall.arguments = parsed;
+          toolCall.startNotified = true;
+        }
+      } catch {
+        // JSON not complete yet, continue
+      }
     }
   }
 
   // Capture extra_content
-  if (
-    toolCallDelta.extra_content !== undefined &&
-    toolCallDelta.extra_content !== null
-  ) {
+  if (isRecord(toolCallDelta.extra_content)) {
     toolCall.extra_content = toolCallDelta.extra_content;
   }
 }
@@ -306,8 +355,8 @@ function calculateFallbackCost(
 export function calculateStreamCost(options: {
   inputTokens: number;
   outputTokens: number;
-  model: any;
-  fullUsage?: any;
+  model: ModelConfig;
+  fullUsage?: StreamUsage | null;
 }): number {
   const { inputTokens, outputTokens, model, fullUsage } = options;
 
@@ -315,13 +364,15 @@ export function calculateStreamCost(options: {
   let cost: number;
   let usage: Usage;
 
-  if (typeof fullUsage === "object" && fullUsage !== null) {
+  if (fullUsage !== undefined && fullUsage !== null) {
     // Transform API usage format to Usage interface
+    const promptTokens = fullUsage.prompt_tokens ?? inputTokens;
+    const completionTokens = fullUsage.completion_tokens ?? outputTokens;
     usage = {
-      promptTokens: fullUsage.prompt_tokens,
-      completionTokens: fullUsage.completion_tokens,
+      promptTokens,
+      completionTokens,
       promptTokensDetails:
-        typeof fullUsage.prompt_tokens_details === "object" &&
+        fullUsage.prompt_tokens_details !== undefined &&
         fullUsage.prompt_tokens_details !== null
           ? {
               cachedTokens: fullUsage.prompt_tokens_details.cache_read_tokens,
@@ -338,10 +389,7 @@ export function calculateStreamCost(options: {
     // Use fallback for unknown models
     cost =
       costBreakdown?.cost ??
-      calculateFallbackCost(
-        fullUsage.prompt_tokens,
-        fullUsage.completion_tokens,
-      );
+      calculateFallbackCost(promptTokens, completionTokens);
   } else {
     // Fallback when fullUsage not available
     usage = {
@@ -386,9 +434,10 @@ export async function preprocessStreamedToolCalls(
 
       // 旧引数名（`content` / `file_path` / `dirpath` / `skill_name`）は
       // レガシーエイリアスとして正式名へ正規化してから必須検査・preprocess へ渡す
+      const rawArgs: unknown = toolCall.arguments;
       toolCall.arguments = normalizeLegacyToolArgs(
         toolCall.name,
-        toolCall.arguments,
+        isRecord(rawArgs) ? rawArgs : null,
       );
 
       validateToolCallArgsPresent(toolCall, tool);
@@ -401,7 +450,7 @@ export async function preprocessStreamedToolCalls(
       if (tool.preprocess) {
         logger.debug("Preprocessing tool call args", {
           name: toolCall.name,
-          arguments: toolCall.arguments,
+          arguments: toolCall.arguments as unknown,
         });
         const preprocessed = await tool.preprocess(toolCall.arguments);
         preprocessedCall.preprocessResult = preprocessed;
@@ -474,7 +523,7 @@ export async function executeStreamedToolCalls(
     try {
       logger.debug("Checking tool permissions", {
         name: call.name,
-        arguments: call.arguments,
+        arguments: call.arguments as unknown,
       });
 
       // Notify tool start before permission check to display in UI fallbacks
@@ -536,7 +585,7 @@ export async function executeStreamedToolCalls(
           try {
             logger.debug("Executing tool", {
               name: call.name,
-              arguments: call.arguments,
+              arguments: call.arguments as unknown,
             });
 
             const toolResult = await executeToolCall(call, {

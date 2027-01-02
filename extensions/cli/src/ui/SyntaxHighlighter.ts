@@ -96,12 +96,20 @@ export function highlightCode(
 
     let keyCounter = 0;
 
+    // hast ノードは lowlight の戻り値だが、形を unknown で検証してから読む
+    function nodeField(node: unknown, field: string): unknown {
+      return typeof node === "object" && node !== null && field in node
+        ? (node as Record<string, unknown>)[field]
+        : undefined;
+    }
+
     function processNode(
-      node: any,
+      node: unknown,
       parentColor: string = theme.default,
     ): React.ReactNode {
-      if (node.type === "text") {
-        const text: unknown = node.value;
+      const nodeType: unknown = nodeField(node, "type");
+      if (nodeType === "text") {
+        const text: unknown = nodeField(node, "value");
         if (typeof text === "string" && text !== "") {
           return React.createElement(
             Text,
@@ -115,8 +123,9 @@ export function highlightCode(
         return null;
       }
 
-      if (node.type === "element") {
-        const className: unknown = node.properties?.className;
+      if (nodeType === "element") {
+        const properties: unknown = nodeField(node, "properties");
+        const className: unknown = nodeField(properties, "className");
         const classNames: unknown[] = Array.isArray(className) ? className : [];
 
         // Extract token type from class names
@@ -132,11 +141,12 @@ export function highlightCode(
         const colorKey = tokenColorMap[tokenType] ?? "default";
         const color = theme[colorKey];
 
-        if (Array.isArray(node.children) && node.children.length > 0) {
+        const nodeChildren: unknown = nodeField(node, "children");
+        if (Array.isArray(nodeChildren) && nodeChildren.length > 0) {
           // Process child nodes with this color
           const children: React.ReactNode[] = [];
-          for (let i = 0; i < node.children.length; i++) {
-            const child = processNode(node.children[i], color);
+          for (let i = 0; i < nodeChildren.length; i++) {
+            const child = processNode(nodeChildren[i], color);
             if (
               child === null ||
               child === undefined ||
@@ -148,7 +158,7 @@ export function highlightCode(
               continue;
 
             if (Array.isArray(child)) {
-              children.push(...child);
+              children.push(...(child as React.ReactNode[]));
             } else {
               children.push(child);
             }
@@ -174,13 +184,16 @@ export function highlightCode(
     }
 
     // Helper function to extract text content from a node
-    function getTextContent(node: any): string {
-      if (node.type === "text") {
-        return typeof node.value === "string" ? node.value : "";
+    function getTextContent(node: unknown): string {
+      const nodeType: unknown = nodeField(node, "type");
+      if (nodeType === "text") {
+        const value: unknown = nodeField(node, "value");
+        return typeof value === "string" ? value : "";
       }
 
-      if (node.type === "element" && Array.isArray(node.children)) {
-        return node.children.map(getTextContent).join("");
+      const nodeChildren: unknown = nodeField(node, "children");
+      if (nodeType === "element" && Array.isArray(nodeChildren)) {
+        return nodeChildren.map(getTextContent).join("");
       }
 
       return "";
@@ -200,7 +213,7 @@ export function highlightCode(
         continue;
 
       if (Array.isArray(element)) {
-        elements.push(...element);
+        elements.push(...(element as React.ReactNode[]));
       } else {
         elements.push(element);
       }

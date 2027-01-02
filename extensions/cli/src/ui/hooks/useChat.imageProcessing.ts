@@ -21,7 +21,9 @@ async function loadSharp(): Promise<SharpFactory | null> {
   try {
     // Use Function constructor to avoid bundler issues with dynamic imports
     // eslint-disable-next-line @typescript-eslint/no-implied-eval -- optional native dependency is intentionally resolved at runtime
-    const importSharp = new Function('return import("sharp")');
+    const importSharp = new Function(
+      'return import("sharp")',
+    ) as () => Promise<unknown>;
     const sharpModule: unknown = await importSharp().catch(() => null);
     const candidate: unknown =
       typeof sharpModule === "object" &&

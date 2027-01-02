@@ -17,7 +17,7 @@ import type {
 export function matchesToolPattern(
   toolName: string,
   pattern: string,
-  toolArguments?: Record<string, any>,
+  toolArguments?: Record<string, unknown>,
 ): boolean {
   if (pattern === "*") return true;
   if (pattern === toolName) return true;
@@ -65,12 +65,35 @@ export function matchesToolPattern(
 }
 
 /**
+ * 引数値を glob 照合用の文字列へ変換する。従来の `String(value ?? "")` と
+ * 同じ結果になるよう、配列はカンマ連結（要素も再帰変換）、
+ * オブジェクトは "[object Object]"、null / undefined は空文字とする。
+ */
+function stringifyArgValue(value: unknown): string {
+  if (value === null || value === undefined) {
+    return "";
+  }
+  if (Array.isArray(value)) {
+    return value.map(stringifyArgValue).join(",");
+  }
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+  ) {
+    return String(value);
+  }
+  return "[object Object]";
+}
+
+/**
  * Checks if tool call arguments match the specified patterns.
  * Supports glob patterns with * and ? wildcards.
  */
 export function matchesArguments(
-  args: Record<string, any>,
-  patterns?: Record<string, any>,
+  args: Record<string, unknown>,
+  patterns?: Record<string, unknown>,
 ): boolean {
   if (!patterns) return true;
 
@@ -85,7 +108,7 @@ export function matchesArguments(
       (pattern.includes("*") || pattern.includes("?"))
     ) {
       // Convert argValue to string for pattern matching
-      const stringValue = String(argValue ?? "");
+      const stringValue = stringifyArgValue(argValue);
 
       // Escape all regex metacharacters except * and ?
       const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&");

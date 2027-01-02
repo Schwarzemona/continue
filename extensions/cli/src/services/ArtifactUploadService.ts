@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { isRecord } from "core/context/unknownValue.js";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -193,23 +194,30 @@ export class ArtifactUploadService extends BaseService<ArtifactUploadServiceStat
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
+        const errorData: unknown = await response.json().catch(() => ({}));
         const errorMsg =
-          typeof errorData.error === "string" && errorData.error !== ""
+          isRecord(errorData) &&
+          typeof errorData.error === "string" &&
+          errorData.error !== ""
             ? errorData.error
             : `${response.status} ${response.statusText}`;
         logger.warn(`Failed to get presigned upload URL: ${errorMsg}`);
         return null;
       }
 
-      const data = (await response.json()) as ArtifactPresignedUrlResponse;
+      const data: unknown = await response.json();
 
-      if (!data.url) {
+      if (!isRecord(data) || typeof data.url !== "string" || data.url === "") {
         logger.warn("Presigned URL response missing required 'url' field");
         return null;
       }
 
-      return data;
+      // url 以外は使っていないため、欠けていてもアップロードは続ける
+      return {
+        url: data.url,
+        key: typeof data.key === "string" ? data.key : "",
+        expiresIn: typeof data.expiresIn === "number" ? data.expiresIn : 0,
+      };
     } catch (error) {
       logger.warn(
         `Error requesting presigned upload URL: ${formatError(error)}`,

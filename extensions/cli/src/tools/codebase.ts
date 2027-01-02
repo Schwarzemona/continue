@@ -37,6 +37,11 @@ import {
   type CoreToolImpl,
 } from "../coreBridge/toolExtras.js";
 
+import {
+  asCoreTool,
+  asCoreToolImpl,
+  coreToolParameters,
+} from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export interface CodebaseToolDeps {
@@ -84,8 +89,10 @@ function failureMessage(stage: string, error: unknown): string {
 
 async function loadCoreCodebaseImpl(): Promise<CoreToolImpl> {
   const { codebaseToolImpl } =
-    await import("core/tools/implementations/codebaseTool.js");
-  return codebaseToolImpl as CoreToolImpl;
+    (await import("core/tools/implementations/codebaseTool.js")) as {
+      codebaseToolImpl: unknown;
+    };
+  return asCoreToolImpl(codebaseToolImpl);
 }
 
 export function buildCodebaseTool(deps: CodebaseToolDeps = {}): Tool {
@@ -98,9 +105,9 @@ export function buildCodebaseTool(deps: CodebaseToolDeps = {}): Tool {
     name: "Codebase",
     displayName: "Codebase",
     description:
-      coreCodebaseTool.function.description ??
+      asCoreTool(coreCodebaseTool).function.description ??
       "自然言語で概念・実装箇所・設計意図を探す検索です。",
-    parameters: coreCodebaseTool.function.parameters,
+    parameters: coreToolParameters(asCoreTool(coreCodebaseTool)),
     readonly: true,
     isBuiltIn: true,
     preprocess: async (args: Record<string, unknown>) => {
@@ -160,7 +167,7 @@ export function buildCodebaseTool(deps: CodebaseToolDeps = {}): Tool {
         impl,
         { query },
         {
-          tool: coreCodebaseTool,
+          tool: asCoreTool(coreCodebaseTool),
           toolCallId: context?.toolCallId,
           ide,
           embedModel: embed,

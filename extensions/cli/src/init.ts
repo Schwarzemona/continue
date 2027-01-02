@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Early initialization that must happen before ANY other imports
  * This file intercepts console and stdout/stderr to prevent dependency logging
@@ -40,15 +41,16 @@ let isHeadlessModeConfigured = false;
 // Override console methods if in headless mode
 if (isHeadlessMode) {
   // Override ALL console methods to no-ops
+  const consoleRecord = console as unknown as Record<string, unknown>;
   Object.keys(originalConsole).forEach((method) => {
-    (console as any)[method] = () => {};
+    consoleRecord[method] = () => {};
   });
 
   // Override stdout/stderr to block everything by default
   process.stdout.write = function (
-    chunk: any,
-    encoding?: any,
-    callback?: any,
+    _chunk: string | Uint8Array,
+    encoding?: BufferEncoding | ((error?: Error | null) => void),
+    callback?: (error?: Error | null) => void,
   ): boolean {
     // Always return true to indicate success, but don't actually write
     if (typeof encoding === "function") {
@@ -62,9 +64,9 @@ if (isHeadlessMode) {
   };
 
   process.stderr.write = function (
-    chunk: any,
-    encoding?: any,
-    callback?: any,
+    _chunk: string | Uint8Array,
+    encoding?: BufferEncoding | ((error?: Error | null) => void),
+    callback?: (error?: Error | null) => void,
   ): boolean {
     // Always return true to indicate success, but don't actually write
     if (typeof encoding === "function") {

@@ -86,7 +86,7 @@ export const statusTool: Tool = {
               "Failed to update completion metadata (non-critical)",
               "完了メタデータの更新に失敗しました（致命的ではありません）",
             ),
-            metadataErr as any,
+            metadataErr,
           );
         }
       }

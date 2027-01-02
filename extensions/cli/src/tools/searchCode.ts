@@ -12,6 +12,7 @@ import { grepSearchImpl } from "core/tools/implementations/grepSearch.js";
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import { runRipgrep } from "../coreBridge/ripgrep.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function checkIfRipgrepIsInstalled(): Promise<boolean> {
@@ -21,8 +22,8 @@ export function checkIfRipgrepIsInstalled(): Promise<boolean> {
 }
 
 export const searchCodeTool: Tool = createCoreBackedTool({
-  coreTool: coreGrepSearchTool,
-  impl: grepSearchImpl,
+  coreTool: asCoreTool(coreGrepSearchTool),
+  impl: asCoreToolImpl(grepSearchImpl),
   name: "Search",
   preview: (args) => {
     const query = typeof args.query === "string" ? args.query : "";

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Configures the logger based on the application mode (headless or interactive)
  * When in headless mode, console.info is suppressed to avoid verbose output
@@ -13,7 +14,10 @@ export function configureLogger(isHeadless: boolean): void {
     };
 
     // Add a method to restore original behavior if needed
-    (console as any).restoreInfo = function () {
+    const consoleWithRestore = console as Console & {
+      restoreInfo?: () => void;
+    };
+    consoleWithRestore.restoreInfo = function () {
       console.info = originalConsoleInfo;
     };
   }

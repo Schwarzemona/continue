@@ -77,7 +77,7 @@ export const reportFailureTool: Tool = {
         // Non-critical: log but don't fail the failure report
         logger.debug(
           "Failed to update completion metadata (non-critical)",
-          metadataErr as any,
+          metadataErr,
         );
       }
 

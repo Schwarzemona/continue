@@ -1,5 +1,13 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { ChatHistoryItem, ToolStatus } from "core/index.js";
+import { isRecord } from "core/context/unknownValue.js";
+import type {
+  AssistantChatMessage,
+  ChatHistoryItem,
+  ChatMessage,
+  ContextItem,
+  ToolStatus,
+  Usage,
+} from "core/index.js";
 import {
   findLatestSummaryIndex,
   getLlmHistory,
@@ -7,9 +15,44 @@ import {
 import { createHistoryItem } from "core/util/messageConversion.js";
 
 import { loadSessionById, updateSessionHistory } from "../session.js";
+import { formatError, stringifyJson } from "../util/formatError.js";
 import { logger } from "../util/logger.js";
 
 import { BaseService } from "./BaseService.js";
+
+/**
+ * core の createHistoryItem のラッパー。core/dist の .d.ts が ../index.js を
+ * 解決できず戻り値が error 型になるため、ここで型を付け直す。
+ * contextItems は id なしの ContextItem も受け付ける既存挙動を保つ。
+ */
+function createCliHistoryItem(
+  message: ChatMessage,
+  contextItems: ContextItem[] = [],
+  toolCallStates?: ChatHistoryItem["toolCallStates"],
+): ChatHistoryItem {
+  return createHistoryItem(
+    message,
+    contextItems,
+    toolCallStates,
+  ) as ChatHistoryItem;
+}
+
+/**
+ * addAssistantMessage が受け付ける tool call の形。
+ * ChatCompletion 形式（function.name / function.arguments）と、
+ * 内部形式（name / arguments オブジェクト）の両方を受ける既存挙動を表す。
+ */
+export interface AssistantToolCallInput {
+  id: string;
+  type?: string;
+  name?: string;
+  arguments?: unknown;
+  function?: {
+    name?: string;
+    arguments?: unknown;
+  };
+  extra_content?: unknown;
+}
 
 /**
  * State managed by the ChatHistoryService
@@ -80,22 +123,37 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
    * If no session is provided, we delay session creation until content is added
    */
   async doInitialize(
-    session?: any,
+    session?: unknown,
     isRemoteMode = false,
   ): Promise<ChatHistoryState> {
+    // セッションは JSON 由来のため、形を検証してから使う
+    const sessionRecord = isRecord(session) ? session : undefined;
+    // history の要素までは検証せず、配列であることだけを確認して寄せる
+    const history: ChatHistoryItem[] =
+      sessionRecord !== undefined && Array.isArray(sessionRecord.history)
+        ? (sessionRecord.history as ChatHistoryItem[])
+        : [];
+    const sessionId =
+      sessionRecord !== undefined && typeof sessionRecord.sessionId === "string"
+        ? sessionRecord.sessionId
+        : undefined;
+
     logger.debug("Initializing ChatHistoryService", {
-      sessionId: session?.sessionId,
-      historyLength: session?.history?.length,
+      sessionId,
+      historyLength:
+        sessionRecord !== undefined && Array.isArray(sessionRecord.history)
+          ? sessionRecord.history.length
+          : undefined,
       isRemoteMode,
     });
 
-    if (typeof session === "object" && session !== null) {
+    if (sessionRecord !== undefined) {
       return {
-        history: Array.isArray(session.history) ? session.history : [],
-        compactionIndex: this.findCompactionIndex(
-          Array.isArray(session.history) ? session.history : [],
-        ),
-        sessionId: session.sessionId,
+        history,
+        compactionIndex: this.findCompactionIndex(history),
+        // sessionId が文字列でないセッションは従来そのまま入っていたが、
+        // 状態の型（string）に合わせて空文字へ寄せる
+        sessionId: sessionId ?? "",
         isRemoteMode,
       };
     }
@@ -111,8 +169,11 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
   /**
    * Add a user message to the history
    */
-  addUserMessage(content: string, contextItems: any[] = []): ChatHistoryItem {
-    const newMessage = createHistoryItem(
+  addUserMessage(
+    content: string,
+    contextItems: ContextItem[] = [],
+  ): ChatHistoryItem {
+    const newMessage = createCliHistoryItem(
       {
         role: "user",
         content,
@@ -137,25 +198,30 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
    */
   addAssistantMessage(
     content: string,
-    toolCalls?: any[],
-    usage?: any,
+    toolCalls?: AssistantToolCallInput[],
+    usage?: unknown,
   ): ChatHistoryItem {
-    const message: any = {
+    const message: AssistantChatMessage = {
       role: "assistant",
       content,
     };
 
-    if (toolCalls && toolCalls.length > 0) {
-      message.toolCalls = toolCalls;
+    if (toolCalls !== undefined && toolCalls.length > 0) {
+      // 入力は ChatCompletion 形式としてそのまま保存する既存挙動を保つ
+      message.toolCalls = toolCalls as NonNullable<
+        AssistantChatMessage["toolCalls"]
+      >;
     }
 
     if (typeof usage === "object" && usage !== null) {
-      message.usage = usage;
+      // usage は API の生形式（snake_case）で保存する既存挙動。
+      // core の Usage 型とは形が違うため境界で寄せる
+      message.usage = usage as Usage;
     }
 
     const toolCallStates = toolCalls?.map((tc) => {
       const id = tc.id;
-      const name = tc.function?.name ?? tc.name;
+      const name = tc.function?.name ?? tc.name ?? "";
       // Prefer explicit string arguments; otherwise stringify object arguments
       let rawArgStr: string;
       if (typeof tc.arguments === "string") {
@@ -163,21 +229,26 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
       } else if (typeof tc.function?.arguments === "string") {
         rawArgStr = tc.function.arguments;
       } else if (tc.arguments === undefined) {
+        // 非文字列 arguments は従来 String() で "[object Object]" になっていたため、
+        // オブジェクトは JSON として読める形にする
         rawArgStr =
           tc.function?.arguments === undefined
             ? "{}"
-            : String(tc.function.arguments);
+            : formatError(tc.function.arguments);
       } else {
-        rawArgStr = JSON.stringify(tc.arguments);
+        // JSON.stringify が undefined を返す値（関数等）は空オブジェクト扱いにする
+        const stringified = stringifyJson(tc.arguments);
+        rawArgStr = stringified ?? "{}";
       }
 
       // parsedArgs: prefer object, else parse the string if possible
-      let parsedArgs: any = {};
+      let parsedArgs: unknown;
       if (typeof tc.arguments === "object" && tc.arguments !== null) {
         parsedArgs = tc.arguments;
-      } else if (typeof rawArgStr === "string") {
+      } else {
         try {
-          parsedArgs = JSON.parse(rawArgStr);
+          const parsed: unknown = JSON.parse(rawArgStr);
+          parsedArgs = parsed;
         } catch {
           parsedArgs = {};
         }
@@ -193,12 +264,12 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
             arguments: rawArgStr,
           },
         },
-        status: "generated",
+        status: "generated" as const,
         parsedArgs,
       };
     });
 
-    const newMessage = createHistoryItem(message, [], toolCallStates);
+    const newMessage = createCliHistoryItem(message, [], toolCallStates);
     const newHistory = [...this.currentState.history, newMessage];
     this.setHistoryInternal(newHistory);
 
@@ -218,7 +289,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
    * Anthropic等は signature を持つため、一緒に保持して往復させる。
    */
   addThinkingMessage(content: string, signature?: string): ChatHistoryItem {
-    const newMessage = createHistoryItem({
+    const newMessage = createCliHistoryItem({
       role: "thinking",
       content,
       ...(signature !== undefined && signature !== "" ? { signature } : {}),
@@ -240,7 +311,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
    * Add a system message to the history
    */
   addSystemMessage(content: string): ChatHistoryItem {
-    const newMessage = createHistoryItem({
+    const newMessage = createCliHistoryItem({
       role: "system",
       content,
     });
@@ -279,7 +350,7 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
     toolCallId: string,
     updates: Partial<{
       status: ToolStatus;
-      output: any[];
+      output: ContextItem[];
     }>,
   ): void {
     const newHistory = [...this.currentState.history];
@@ -444,7 +515,8 @@ export class ChatHistoryService extends BaseService<ChatHistoryState> {
    * 最新要約より後ろだけを採用し、要約は先頭の user メッセージとして復元する
    */
   getHistoryForLLM(): ChatHistoryItem[] {
-    return getLlmHistory(this.currentState.history);
+    // core/dist の .d.ts が ../index.js を解決できず戻り値が error 型になるため寄せる
+    return getLlmHistory(this.currentState.history) as ChatHistoryItem[];
   }
 
   /**

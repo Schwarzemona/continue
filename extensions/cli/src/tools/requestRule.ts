@@ -14,7 +14,7 @@
  * 公開しない（`requestRuleTool()` が `undefined` を返す）。
  */
 import type { RuleObject } from "@continuedev/config-yaml";
-import type { RuleWithSource } from "core/index.js";
+import type { RuleWithSource, Tool as CoreTool } from "core/index.js";
 import { requestRuleTool as getCoreRequestRuleTool } from "core/tools/definitions/requestRule.js";
 import { requestRuleImpl } from "core/tools/implementations/requestRule.js";
 
@@ -29,6 +29,7 @@ import { SERVICE_NAMES } from "../services/types.js";
 import { loadMarkdownRulesWithMetadata } from "../systemMessage.js";
 import { logger } from "../util/logger.js";
 
+import { asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool, ToolParametersSchema } from "./types.js";
 
 const REQUEST_RULE_PARAMETERS: ToolParametersSchema = {
@@ -104,11 +105,16 @@ export function getCliRules(): RuleWithSource[] {
 export async function buildRequestRuleTool(
   rules: RuleWithSource[],
 ): Promise<Tool> {
-  const coreRequestRuleTool = await getCoreRequestRuleTool({ rules });
+  // core 実装は params.rules しか参照しないため、必要分だけ渡す
+  // （core/dist の .d.ts が error 型になる境界は coreBoundary.ts 参照）
+  const getTool = getCoreRequestRuleTool as (params: {
+    rules: RuleWithSource[];
+  }) => Promise<CoreTool>;
+  const coreRequestRuleTool = await getTool({ rules });
 
   return {
     ...REQUEST_RULE_TOOL_META,
-    description: coreRequestRuleTool.function.description,
+    description: coreRequestRuleTool.function.description ?? "",
 
     preprocess: async (args: Record<string, unknown>) => {
       const name = typeof args.name === "string" ? args.name : "";
@@ -132,7 +138,7 @@ export async function buildRequestRuleTool(
         args,
         context,
       });
-      const items = await requestRuleImpl(
+      const items = await asCoreToolImpl(requestRuleImpl)(
         { name },
         createCoreToolExtras({
           tool: coreRequestRuleTool,

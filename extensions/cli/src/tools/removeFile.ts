@@ -9,12 +9,13 @@ import { removeFileImpl } from "core/tools/implementations/removeFile.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildRemoveFileTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreRemoveFile,
-    impl: removeFileImpl,
+    coreTool: asCoreTool(coreRemoveFile),
+    impl: asCoreToolImpl(removeFileImpl),
     name: "RemoveFile",
     preview: (args) => `削除予定: ${String(args.filepath)}`,
     ide,

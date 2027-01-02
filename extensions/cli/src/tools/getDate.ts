@@ -8,12 +8,13 @@ import { getDateImpl } from "core/tools/implementations/getDate.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildGetDateTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreGetDate,
-    impl: getDateImpl,
+    coreTool: asCoreTool(coreGetDate),
+    impl: asCoreToolImpl(getDateImpl),
     name: "GetDate",
     preview: () => "現在の日時を取得予定",
     ide,

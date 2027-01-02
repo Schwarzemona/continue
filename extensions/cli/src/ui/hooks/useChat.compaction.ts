@@ -1,4 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem, Session } from "core/index.js";
 
 import { compactChatHistory } from "../../compaction.js";
@@ -9,8 +11,8 @@ import { logger } from "../../util/logger.js";
 
 interface HandleCompactCommandOptions {
   chatHistory: ChatHistoryItem[];
-  model: any;
-  llmApi: any;
+  model: ModelConfig | undefined;
+  llmApi: BaseLlmApi | undefined;
   setChatHistory: React.Dispatch<React.SetStateAction<ChatHistoryItem[]>>;
   setCompactionIndex: React.Dispatch<React.SetStateAction<number | null>>;
   currentSession: Session;
@@ -44,6 +46,9 @@ export async function handleCompactCommand({
   setCompactionStartTime(Date.now());
 
   try {
+    if (model === undefined || llmApi === undefined) {
+      throw new Error("No model selected for compaction");
+    }
     // 履歴は保持したまま cutoff 項目へ要約を添付する(gui と同じ方式)
     const result = await compactChatHistory(chatHistory, model, llmApi, {
       abortController: compactionController,
@@ -114,8 +119,8 @@ export async function handleCompactCommand({
 
 interface HandleAutoCompactionOptions {
   chatHistory: ChatHistoryItem[];
-  model: any;
-  llmApi: any;
+  model: ModelConfig | null | undefined;
+  llmApi: BaseLlmApi | undefined;
   compactionIndex: number | null;
   setChatHistory: React.Dispatch<React.SetStateAction<ChatHistoryItem[]>>;
   setCompactionIndex: React.Dispatch<React.SetStateAction<number | null>>;
@@ -137,6 +142,12 @@ export async function handleAutoCompaction({
   currentChatHistory: ChatHistoryItem[];
   currentCompactionIndex: number | null;
 }> {
+  if (llmApi === undefined) {
+    return {
+      currentChatHistory: chatHistory,
+      currentCompactionIndex: compactionIndex,
+    };
+  }
   // Delegate to core handleAutoCompaction which decides whether compaction is needed
   const result = await coreHandleAutoCompaction(chatHistory, model, llmApi, {
     isHeadless: false,

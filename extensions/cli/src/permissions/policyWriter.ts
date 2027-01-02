@@ -16,16 +16,23 @@ import {
  * For most tools, returns the display name (e.g., "Read", "Write")
  * For Terminal tool, generates command-specific patterns like "Terminal(ls*)"
  */
-export function generatePolicyRule(toolName: string, toolArgs: any): string {
+export function generatePolicyRule(
+  toolName: string,
+  toolArgs: unknown,
+): string {
   const normalizedName = toolName;
 
   // For Terminal tool, create command-specific policies
+  const commandArg =
+    typeof toolArgs === "object" && toolArgs !== null
+      ? (toolArgs as Record<string, unknown>).command
+      : undefined;
   if (
     normalizedName === "Terminal" &&
-    typeof toolArgs?.command === "string" &&
-    toolArgs.command !== ""
+    typeof commandArg === "string" &&
+    commandArg !== ""
   ) {
-    const command: string = toolArgs.command.trim();
+    const command: string = commandArg.trim();
     // Extract the first command (before pipes, &&, ||, etc.)
     const firstCommand = command.split(/[;&|]|&&|\|\|/)[0]?.trim();
     if (firstCommand !== "") {

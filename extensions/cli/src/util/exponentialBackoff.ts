@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { BaseLlmApi } from "@continuedev/openai-adapters";
+import { isRecord } from "core/context/unknownValue.js";
 import type { ChatCompletionCreateParamsStreaming } from "openai/resources.mjs";
 
 const RESPONSES_MODEL_REGEX = /^(?:gpt-5|gpt-5-codex|o[0-9])/i;
@@ -36,7 +37,7 @@ const DEFAULT_OPTIONS: Required<ExponentialBackoffOptions> = {
 /**
  * Checks if the error is a network-related error
  */
-function isNetworkError(err: any): boolean {
+function isNetworkError(err: unknown): boolean {
   const networkCodes = [
     "ECONNRESET",
     "ENOTFOUND",
@@ -44,7 +45,12 @@ function isNetworkError(err: any): boolean {
     "EPIPE",
     "ECONNREFUSED",
   ];
-  return networkCodes.includes(err.code);
+  // null 等の非オブジェクトが throw されても判定自体で例外にしない
+  return (
+    isRecord(err) &&
+    typeof err.code === "string" &&
+    networkCodes.includes(err.code)
+  );
 }
 
 /**
@@ -58,8 +64,11 @@ function isRetryableHttpStatus(status: number): boolean {
 /**
  * Checks if the error type indicates a server issue
  */
-function isServerError(err: any): boolean {
-  return err.type === "server_error" || err.type === "rate_limit_exceeded";
+function isServerError(err: unknown): boolean {
+  return (
+    isRecord(err) &&
+    (err.type === "server_error" || err.type === "rate_limit_exceeded")
+  );
 }
 
 /**
@@ -117,7 +126,7 @@ export function isContextLengthError(err: unknown): boolean {
 /**
  * Determines if an error is retryable based on the error type and status code
  */
-function isRetryableError(err: any): boolean {
+function isRetryableError(err: unknown): boolean {
   // Context length errors are never retryable - they need user intervention
   if (isContextLengthError(err)) {
     return false;
@@ -129,11 +138,12 @@ function isRetryableError(err: any): boolean {
   }
 
   // HTTP status codes that are retryable
+  const status: unknown = isRecord(err) ? err.status : undefined;
   if (
-    typeof err.status === "number" &&
-    err.status !== 0 &&
-    !Number.isNaN(err.status) &&
-    isRetryableHttpStatus(err.status)
+    typeof status === "number" &&
+    status !== 0 &&
+    !Number.isNaN(status) &&
+    isRetryableHttpStatus(status)
   ) {
     return true;
   }
@@ -144,7 +154,10 @@ function isRetryableError(err: any): boolean {
   }
 
   // Check for connection issues by message content
-  const errorMessage = err.message?.toLowerCase();
+  // message が文字列でないエラー値では従来例外になっていたため、文字列だけを見る
+  const rawMessage: unknown = isRecord(err) ? err.message : undefined;
+  const errorMessage =
+    typeof rawMessage === "string" ? rawMessage.toLowerCase() : undefined;
   if (
     typeof errorMessage === "string" &&
     errorMessage !== "" &&
@@ -189,7 +202,7 @@ export async function chatCompletionStreamWithBackoff(
   options: ExponentialBackoffOptions = {},
 ): Promise<AsyncGenerator<any>> {
   const opts = { ...DEFAULT_OPTIONS, ...options };
-  let lastError: any;
+  let lastError: unknown;
 
   for (let attempt = 0; attempt <= opts.maxRetries; attempt++) {
     try {
@@ -206,7 +219,7 @@ export async function chatCompletionStreamWithBackoff(
       }
 
       return llmApi.chatCompletionStream(params, abortSignal);
-    } catch (err: any) {
+    } catch (err) {
       lastError = err;
 
       // Don't retry if the request was aborted
@@ -222,11 +235,12 @@ export async function chatCompletionStreamWithBackoff(
       // Only retry if the error is retryable
       if (!isRetryableError(err)) {
         // Log full error details for non-retryable errors
+        const errRecord = isRecord(err) ? err : {};
         logger.error("Non-retryable LLM API error", err, {
-          status: err.status,
-          statusText: err.statusText,
-          message: err.message,
-          error: err.error,
+          status: errRecord.status,
+          statusText: errRecord.statusText,
+          message: errRecord.message,
+          error: errRecord.error,
           model: params.model,
         });
         throw err;
@@ -239,7 +253,7 @@ export async function chatCompletionStreamWithBackoff(
         warn(
           `Retrying LLM API call (attempt ${attempt + 1 - opts.hiddenRetries}/${
             opts.maxRetries + 1 - opts.hiddenRetries
-          }) after ${delay}ms delay. Error: ${err.message}`,
+          }) after ${delay}ms delay. Error: ${formatError(err)}`,
         );
       }
 
@@ -250,9 +264,9 @@ export async function chatCompletionStreamWithBackoff(
 
   // If we get here, all retries failed
   error(
-    `LLM API call failed after ${opts.maxRetries + 1} attempts. Last error: ${
-      lastError.message
-    }`,
+    `LLM API call failed after ${opts.maxRetries + 1} attempts. Last error: ${formatError(
+      lastError,
+    )}`,
   );
   throw lastError;
 }
@@ -269,7 +283,7 @@ export async function* withExponentialBackoff<T>(
   options: ExponentialBackoffOptions = {},
 ): AsyncGenerator<T> {
   const opts = { ...DEFAULT_OPTIONS, ...options };
-  let lastError: any;
+  let lastError: unknown;
 
   for (let attempt = 0; attempt <= opts.maxRetries; attempt++) {
     // Create a new AbortController for this retry attempt
@@ -315,7 +329,7 @@ export async function* withExponentialBackoff<T>(
 
       // If we successfully completed the generator, we're done
       return;
-    } catch (err: any) {
+    } catch (err) {
       lastError = err;
 
       // Clean up the abort listener
@@ -339,7 +353,11 @@ export async function* withExponentialBackoff<T>(
       }
 
       const delay = calculateDelay(attempt, opts);
-      logger.debug("Retry attempt", { attempt, delay, error: err.message });
+      logger.debug("Retry attempt", {
+        attempt,
+        delay,
+        error: formatError(err),
+      });
 
       // Only log retry attempts after the first opts.hiddenRetries attempts
       if (attempt >= opts.hiddenRetries) {
@@ -358,9 +376,9 @@ export async function* withExponentialBackoff<T>(
 
   // If we get here, all retries failed
   error(
-    `Failed after ${opts.maxRetries + 1} attempts. Last error: ${
-      lastError.message
-    }`,
+    `Failed after ${opts.maxRetries + 1} attempts. Last error: ${formatError(
+      lastError,
+    )}`,
   );
   throw lastError;
 }

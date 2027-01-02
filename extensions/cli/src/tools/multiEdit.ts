@@ -6,6 +6,7 @@ import { executeMultiFindAndReplace } from "core/edit/searchAndReplace/performRe
 import { multiEditTool as coreMultiEditTool } from "core/tools/definitions/multiEdit.js";
 import { ContinueError, ContinueErrorReason } from "core/util/errors.js";
 
+import { asCoreTool } from "./coreBoundary.js";
 import { validateAndResolveFilePath } from "./edit.js";
 import type { Tool } from "./types.js";
 import { generateDiff } from "./writeFile.js";
@@ -26,7 +27,7 @@ export const multiEditTool: Tool = {
   displayName: "MultiEdit",
   readonly: false,
   isBuiltIn: true,
-  description: coreMultiEditTool.function.description,
+  description: asCoreTool(coreMultiEditTool).function.description ?? "",
   parameters: {
     type: "object",
     required: ["filepath", "edits"],

@@ -11,13 +11,14 @@ import { getCliIde } from "../coreBridge/cliIde.js";
 import { resolveExistingLocalPath } from "../coreBridge/paths.js";
 import { runCoreToolImpl } from "../coreBridge/toolExtras.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import { formatToolArgument } from "./formatters.js";
 import type { Tool } from "./types.js";
 
 export const listFilesTool: Tool = {
   name: "List",
   displayName: "List",
-  description: coreLsTool.function.description,
+  description: asCoreTool(coreLsTool).function.description ?? "",
   parameters: {
     type: "object",
     required: ["dirpath"],
@@ -38,7 +39,12 @@ export const listFilesTool: Tool = {
   isBuiltIn: true,
   preprocess: async (args) => {
     // 旧名 `dirPath` は argAliases で `dirpath` へ正規化されるが、直接呼び出し向けに吸収を残す
-    const dirPath = args.dirpath ?? args.dirPath;
+    const dirPath =
+      typeof args.dirpath === "string"
+        ? args.dirpath
+        : typeof args.dirPath === "string"
+          ? args.dirPath
+          : "";
     const target = await resolveExistingLocalPath(getCliIde(), dirPath);
     if (!target) {
       throw new ContinueError(
@@ -61,8 +67,8 @@ export const listFilesTool: Tool = {
     recursive?: boolean;
   }): Promise<string> =>
     runCoreToolImpl(
-      lsToolImpl,
+      asCoreToolImpl(lsToolImpl),
       { dirpath: args.dirpath, recursive: args.recursive ?? false },
-      { tool: coreLsTool, ide: getCliIde() },
+      { tool: asCoreTool(coreLsTool), ide: getCliIde() },
     ),
 };

@@ -5,6 +5,21 @@ import type { ChatCompletionCreateParamsStreaming } from "openai/resources.mjs";
 
 import type { ToolCallPreview } from "../tools/types.js";
 
+/** LLM API の usage オブジェクト（snake_case の生形式）。未知フィールドは保持する */
+export interface StreamUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  prompt_tokens_details?: {
+    cache_read_tokens?: number;
+    cache_write_tokens?: number;
+    [key: string]: unknown;
+  } | null;
+  /** セッション保存用に後付けするモデル名とコスト */
+  model?: string;
+  cost_cents?: number;
+  [key: string]: unknown;
+}
+
 export interface StreamCallbacks {
   onContent?: (content: string) => void;
   /** llama.cpp等のreasoning_contentチャネル(推論文)のライブ配信 */

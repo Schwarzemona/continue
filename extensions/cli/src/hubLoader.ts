@@ -9,6 +9,7 @@
 import type { AgentFile, ModelConfig } from "@continuedev/config-yaml";
 import { parseAgentFile } from "@continuedev/config-yaml";
 
+import { formatError } from "./util/formatError.js";
 import { logger } from "./util/logger.js";
 
 /**
@@ -64,7 +65,7 @@ export async function loadPackageFromHub<T>(
 export const loadRuleFromHub = (slug: string) =>
   loadPackageFromHub(slug, ruleProcessor);
 
-export const loadMcpFromHub = (_slug: string): Promise<any> =>
+export const loadMcpFromHub = (_slug: string): Promise<unknown> =>
   Promise.reject(new Error("Hub package loading has been removed."));
 
 export const loadModelFromHub = (_slug: string): Promise<ModelConfig> =>
@@ -96,9 +97,9 @@ export async function processRule(ruleSpec: string): Promise<string> {
         throw new Error(`Rule file not found: ${ruleSpec}`);
       }
       return fs.readFileSync(absolutePath, "utf-8");
-    } catch (error: any) {
+    } catch (error) {
       throw new Error(
-        `Failed to read rule file "${ruleSpec}": ${error.message}`,
+        `Failed to read rule file "${ruleSpec}": ${formatError(error)}`,
         { cause: error },
       );
     }
@@ -136,9 +137,9 @@ export async function loadPackagesFromHub<T>(
     try {
       const content = await loadPackageFromHub(slug, processor);
       results.push(content);
-    } catch (error: any) {
+    } catch (error) {
       logger.warn(
-        `Failed to load ${processor.type} "${slug}": ${error.message}`,
+        `Failed to load ${processor.type} "${slug}": ${formatError(error)}`,
       );
     }
   }

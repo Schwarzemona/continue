@@ -42,6 +42,33 @@ export type ConfigSource =
   | { type: "no-config" };
 
 /**
+ * configResult.errors は SDK 型では string[] だが、実際は
+ * { fatal, message } 形式で返る場合がある。どちらでも fatal だけを拾う。
+ */
+function throwIfFatalConfigErrors(errors: unknown): void {
+  if (!Array.isArray(errors)) {
+    return;
+  }
+  let hasFatal = false;
+  const messages: string[] = [];
+  for (const entryValue of errors) {
+    const entry: unknown = entryValue;
+    if (typeof entry === "object" && entry !== null) {
+      if ("fatal" in entry && entry.fatal === true) {
+        hasFatal = true;
+      }
+      const message: unknown = "message" in entry ? entry.message : undefined;
+      messages.push(typeof message === "string" ? message : String(message));
+    } else {
+      messages.push(String(entry));
+    }
+  }
+  if (hasFatal) {
+    throw new Error(messages.join("\n"));
+  }
+}
+
+/**
  * Streamlined configuration loader that implements the specification
  * with clear precedence and fallback logic in a single testable function.
  */
@@ -174,8 +201,18 @@ async function loadFromSource(
           organizationId,
           apiClient,
         );
-      default:
-        throw new Error(`Unknown config source type: ${(source as any).type}`);
+      default: {
+        const unknownSource: unknown = source;
+        const sourceType: unknown =
+          typeof unknownSource === "object" &&
+          unknownSource !== null &&
+          "type" in unknownSource
+            ? unknownSource.type
+            : undefined;
+        throw new Error(
+          `Unknown config source type: ${typeof sourceType === "string" ? sourceType : String(sourceType)}`,
+        );
+      }
     }
   } catch (error) {
     // If we're trying user assistants and it fails, fall back to default agent
@@ -282,10 +319,7 @@ async function loadUserAssistantWithFallback(
       throw new Error(result.errors?.join("\n") ?? "Failed to load assistant.");
     }
 
-    const errors = result.errors;
-    if (errors?.some((e: any) => e.fatal === true) === true) {
-      throw new Error(errors.map((e: any) => e.message).join("\n"));
-    }
+    throwIfFatalConfigErrors(result.errors);
     let apiConfig = result.config as AssistantUnrolled;
     if (injectBlocks.length > 0) {
       const injectedConfig = await unrollPackageIdentifiersAsConfigYaml(
@@ -476,8 +510,20 @@ async function loadAssistantSlug(
     );
   }
   // Unroll locally if not logged in
-  const configuredAccessToken: unknown = (apiClient as any).configuration
-    .accessToken;
+  // DefaultApiInterface には configuration が無いため、実体を unknown で検証する
+  const apiClientValue: unknown = apiClient;
+  const configuration: unknown =
+    typeof apiClientValue === "object" &&
+    apiClientValue !== null &&
+    "configuration" in apiClientValue
+      ? apiClientValue.configuration
+      : undefined;
+  const configuredAccessToken: unknown =
+    typeof configuration === "object" &&
+    configuration !== null &&
+    "accessToken" in configuration
+      ? configuration.accessToken
+      : undefined;
   if (
     typeof configuredAccessToken !== "string" ||
     configuredAccessToken === ""
@@ -502,10 +548,7 @@ async function loadAssistantSlug(
   });
 
   const result = resp.configResult;
-  const errors = result.errors;
-  if (errors?.some((e: any) => e.fatal === true) === true) {
-    throw new Error(errors.map((e: any) => e.message).join("\n"));
-  }
+  throwIfFatalConfigErrors(result.errors);
   let apiConfig = result.config as AssistantUnrolled;
   if (injectBlocks.length > 0) {
     const injectedConfig = await unrollPackageIdentifiersAsConfigYaml(

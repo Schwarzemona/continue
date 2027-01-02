@@ -1,5 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { ChatHistoryItem } from "core/index.js";
+import type { ChatHistoryItem, ChatMessage, Usage } from "core/index.js";
 import { stripImages } from "core/util/messageContent.js";
 import { createHistoryItem } from "core/util/messageConversion.js";
 import { checkToolPermission } from "src/permissions/permissionChecker.js";
@@ -21,7 +21,22 @@ import {
   executeStreamedToolCalls,
   preprocessStreamedToolCalls,
 } from "./streamChatResponse.helpers.js";
-import type { StreamCallbacks } from "./streamChatResponse.types.js";
+import type {
+  StreamCallbacks,
+  StreamUsage,
+} from "./streamChatResponse.types.js";
+
+/**
+ * core の createHistoryItem のラッパー。core/dist の .d.ts が ../index.js を
+ * 解決できず戻り値が error 型になるため、ここで型を付け直す。
+ */
+function createCliHistoryItem(
+  message: ChatMessage,
+  toolCallStates?: ChatHistoryItem["toolCallStates"],
+): ChatHistoryItem {
+  const item: unknown = createHistoryItem(message, [], toolCallStates);
+  return item as ChatHistoryItem;
+}
 
 interface HandleToolCallsOptions {
   toolCalls: ToolCall[];
@@ -33,7 +48,7 @@ interface HandleToolCallsOptions {
   reasoningSignature?: string;
   callbacks: StreamCallbacks | undefined;
   isHeadless: boolean;
-  usage?: any;
+  usage?: StreamUsage | null;
 }
 
 export async function handleToolCalls(
@@ -61,7 +76,7 @@ export async function handleToolCalls(
           chatHistorySvc.addThinkingMessage(reasoning, reasoningSignature);
         } else {
           chatHistory.push(
-            createHistoryItem({
+            createCliHistoryItem({
               role: "thinking",
               content: reasoning,
               ...((reasoningSignature ?? "") !== ""
@@ -77,14 +92,16 @@ export async function handleToolCalls(
           chatHistorySvc.addAssistantMessage(content, undefined, usage);
         } else {
           // Fallback only when service is unavailable
-          const message: any = {
+          // usage は API の生形式（snake_case）で保存する既存挙動。
+          // core の AssistantChatMessage.usage（Usage 型）とは形が違うため境界で寄せる
+          const message: ChatMessage = {
             role: "assistant",
             content,
+            ...(usage !== undefined && usage !== null
+              ? { usage: usage as unknown as Usage }
+              : {}),
           };
-          if (typeof usage === "object" && usage !== null) {
-            message.usage = usage;
-          }
-          chatHistory.push(createHistoryItem(message));
+          chatHistory.push(createCliHistoryItem(message));
         }
       }
     }
@@ -92,19 +109,20 @@ export async function handleToolCalls(
   }
 
   // Create tool call states for the ChatHistoryItem
-  const toolCallStates = toolCalls.map((tc) => ({
-    toolCallId: tc.id,
-    toolCall: {
-      id: tc.id,
-      type: "function" as const,
-      function: {
-        name: tc.name,
-        arguments: JSON.stringify(tc.arguments),
+  const toolCallStates: NonNullable<ChatHistoryItem["toolCallStates"]> =
+    toolCalls.map((tc) => ({
+      toolCallId: tc.id,
+      toolCall: {
+        id: tc.id,
+        type: "function" as const,
+        function: {
+          name: tc.name,
+          arguments: JSON.stringify(tc.arguments),
+        },
       },
-    },
-    status: "generated",
-    parsedArgs: tc.arguments,
-  }));
+      status: "generated",
+      parsedArgs: tc.arguments,
+    }));
 
   // Create assistant message with tool calls
   const assistantMessage = {
@@ -136,7 +154,7 @@ export async function handleToolCalls(
     // Fallback only when service is unavailable
     if (reasoning !== undefined && reasoning !== "") {
       chatHistory.push(
-        createHistoryItem({
+        createCliHistoryItem({
           role: "thinking",
           content: reasoning,
           ...((reasoningSignature ?? "") !== ""
@@ -145,11 +163,12 @@ export async function handleToolCalls(
         }),
       );
     }
-    const messageWithUsage =
-      typeof usage === "object" && usage !== null
-        ? { ...assistantMessage, usage }
-        : assistantMessage;
-    chatHistory.push(createHistoryItem(messageWithUsage, [], toolCallStates));
+    // usage の生形式と toolCalls の extra_content は core の ChatMessage 型に
+    // 無いため、保存形を変えずに境界で型を寄せる
+    const messageWithUsage = (usage !== undefined && usage !== null
+      ? { ...assistantMessage, usage }
+      : assistantMessage) as unknown as ChatMessage;
+    chatHistory.push(createCliHistoryItem(messageWithUsage, toolCallStates));
   }
 
   // First preprocess the tool calls

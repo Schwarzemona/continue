@@ -33,6 +33,11 @@ import {
   truncateOutputFromEnd,
 } from "../util/truncateOutput.js";
 
+import {
+  asCoreTool,
+  asCoreToolImpl,
+  coreToolParameters,
+} from "./coreBoundary.js";
 import { formatToolArgument } from "./formatters.js";
 import type { Tool, ToolRunContext } from "./types.js";
 
@@ -121,14 +126,15 @@ export async function throwIfContentExceedsReadLimits(
 export const readFileTool: Tool = {
   name: "Read",
   displayName: "Read",
-  description: coreReadFileTool.function.description,
-  parameters: coreReadFileTool.function.parameters,
+  description: asCoreTool(coreReadFileTool).function.description ?? "",
+  parameters: coreToolParameters(asCoreTool(coreReadFileTool)),
   readonly: true,
   isBuiltIn: true,
   preprocess: async (args) => {
-    const target = await resolveExistingLocalPath(getCliIde(), args.filepath);
+    const filepath = typeof args.filepath === "string" ? args.filepath : "";
+    const target = await resolveExistingLocalPath(getCliIde(), filepath);
     if (!target) {
-      throwPathNotFound(args.filepath);
+      throwPathNotFound(filepath);
     }
     throwIfFileIsSecurityConcern(target.displayPath);
 
@@ -149,10 +155,10 @@ export const readFileTool: Tool = {
     args: { filepath: string },
     context?: ToolRunContext,
   ): Promise<string> => {
-    const items = await readFileImpl(
+    const items = await asCoreToolImpl(readFileImpl)(
       { filepath: args.filepath },
       createCoreToolExtras({
-        tool: coreReadFileTool,
+        tool: asCoreTool(coreReadFileTool),
         toolCallId: context?.toolCallId,
         ide: getCliIde(),
       }),

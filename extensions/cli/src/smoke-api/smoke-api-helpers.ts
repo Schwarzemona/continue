@@ -214,11 +214,40 @@ export function waitForPattern(
  * to become true (or for an assistant message to appear), then wait for
  * isProcessing to become false.
  */
+export interface ServeStateResponse {
+  isProcessing?: boolean;
+  session?: { history?: unknown[] } | null;
+  [key: string]: unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseServeState(value: unknown): ServeStateResponse | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const session: unknown = value.session;
+  const history: unknown = isRecord(session) ? session.history : undefined;
+  return {
+    ...value,
+    isProcessing:
+      typeof value.isProcessing === "boolean" ? value.isProcessing : undefined,
+    session: isRecord(session)
+      ? {
+          ...session,
+          history: Array.isArray(history) ? history : undefined,
+        }
+      : null,
+  };
+}
+
 export async function pollUntilIdle(
   baseUrl: string,
   timeout = 60000,
   interval = 1000,
-): Promise<any> {
+): Promise<ServeStateResponse> {
   const deadline = Date.now() + timeout;
   let sawProcessing = false;
 
@@ -226,7 +255,10 @@ export async function pollUntilIdle(
     try {
       const res = await fetch(`${baseUrl}/state`);
       if (res.ok) {
-        const state = await res.json();
+        const state = parseServeState(await res.json());
+        if (state === null) {
+          throw new Error("Unexpected /state response shape");
+        }
 
         if (state.isProcessing === true) {
           sawProcessing = true;
@@ -240,10 +272,11 @@ export async function pollUntilIdle(
         }
 
         const history = state.session?.history ?? [];
-        const hasAssistant = history.some(
-          (item: any) => item.message?.role === "assistant",
-        );
-        if (state.isProcessing !== true && hasAssistant === true) {
+        const hasAssistant = history.some((item) => {
+          const message: unknown = isRecord(item) ? item.message : undefined;
+          return isRecord(message) && message.role === "assistant";
+        });
+        if (state.isProcessing !== true && hasAssistant) {
           return state;
         }
       }

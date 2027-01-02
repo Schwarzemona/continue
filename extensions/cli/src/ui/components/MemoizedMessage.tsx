@@ -114,7 +114,7 @@ export const MemoizedMessage = memo<MemoizedMessageProps>(
           {/* Render tool calls */}
           {toolCallStates.map((toolState) => {
             const toolName = toolState.toolCall.function.name;
-            const toolArgs = toolState.parsedArgs;
+            const toolArgs: unknown = toolState.parsedArgs;
             const isCompleted = toolState.status === "done";
             const isErrored =
               toolState.status === "errored" || toolState.status === "canceled";

@@ -165,19 +165,29 @@ export function getToolDisplayName(toolName: string): string {
 
 export function extractToolCalls(
   response: string,
-): { name: string; arguments: Record<string, any> }[] {
+): { name: string; arguments: Record<string, unknown> }[] {
   const toolCallRegex = /<tool>([\s\S]*?)<\/tool>/g;
   const matches = [...response.matchAll(toolCallRegex)];
 
-  const toolCalls = [];
+  const toolCalls: { name: string; arguments: Record<string, unknown> }[] = [];
 
   for (const match of matches) {
     try {
-      const toolCallJson = JSON.parse(match[1]);
-      if (Boolean(toolCallJson.name) && Boolean(toolCallJson.arguments)) {
+      const parsed: unknown = JSON.parse(match[1]);
+      if (typeof parsed !== "object" || parsed === null) {
+        continue;
+      }
+      const { name, arguments: args } = parsed as Record<string, unknown>;
+      if (
+        typeof name === "string" &&
+        name !== "" &&
+        typeof args === "object" &&
+        args !== null &&
+        !Array.isArray(args)
+      ) {
         toolCalls.push({
-          name: toolCallJson.name,
-          arguments: toolCallJson.arguments,
+          name,
+          arguments: args as Record<string, unknown>,
         });
       }
     } catch {
@@ -220,7 +230,7 @@ export function convertMcpToolToContinueTool(mcpTool: MCPTool): Tool {
     },
     readonly: undefined, // MCP tools don't have readonly property
     isBuiltIn: false,
-    run: async (args: any) => {
+    run: async (args: Record<string, unknown>) => {
       const result = await services.mcp.runTool(mcpTool.name, args);
       // content が undefined だと JSON.stringify は undefined を返す
       const serialized: unknown = JSON.stringify(result.content);

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { describe, it, expect, beforeEach } from "vitest";
 
 import { ModelService } from "./ModelService.js";
@@ -50,10 +51,7 @@ describe("ModelService - Direct Testing", () => {
     };
 
     // Initialize with null authConfig - valid for non-proxy models
-    const initialState = await modelService.initialize(
-      mockAssistant as any,
-      null as any,
-    );
+    const initialState = await modelService.initialize(mockAssistant, null);
 
     // Verify initialization succeeded with null authConfig
     expect(initialState.assistant).toBe(mockAssistant);
@@ -103,8 +101,8 @@ describe("ModelService - Direct Testing", () => {
 
     // Initialize the service (note: initialize calls doInitialize and sets the state)
     const initialState = await modelService.initialize(
-      mockAssistant as any,
-      mockAuthConfig as any,
+      mockAssistant,
+      mockAuthConfig,
     );
 
     // Verify we have models and the first one is selected
@@ -140,7 +138,7 @@ describe("ModelService - Direct Testing", () => {
       token: "test-token",
     };
 
-    await modelService.initialize(mockAssistant as any, mockAuthConfig as any);
+    await modelService.initialize(mockAssistant, mockAuthConfig);
 
     // Try to switch to invalid index
     try {
@@ -179,7 +177,7 @@ describe("ModelService - Direct Testing", () => {
     };
 
     // Initialize the service properly through initialize method (which sets isInitialized)
-    await modelService.initialize(mockAssistant as any, mockAuthConfig as any);
+    await modelService.initialize(mockAssistant, mockAuthConfig);
 
     // Verify initialization
     expect(modelService.isReady()).toBe(true);

@@ -14,6 +14,7 @@ import type { PermissionMode } from "./permissions/types.js";
 import { serviceContainer } from "./services/ServiceContainer.js";
 import type { ConfigServiceState } from "./services/types.js";
 import { SERVICE_NAMES } from "./services/types.js";
+import { formatError } from "./util/formatError.js";
 
 const baseSystemMessage = `assistantはContinue CLIである。`;
 
@@ -314,9 +315,9 @@ export async function constructSystemMessage(
       try {
         const processedRule = await processRule(ruleSpec);
         processedRules.push(processedRule);
-      } catch (error: any) {
+      } catch (error) {
         console.warn(
-          `Warning: Failed to process rule "${ruleSpec}": ${error.message}`,
+          `Warning: Failed to process rule "${ruleSpec}": ${formatError(error)}`,
         );
       }
     }

@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ModelConfig } from "@continuedev/config-yaml";
+import { isRecord } from "core/context/unknownValue.js";
 import type { ChatHistoryItem } from "core/index.js";
 import { getAdjustedTokenCountFromModel } from "core/llm/getAdjustedTokenCount.js";
 import { encode } from "gpt-tokenizer";
@@ -39,7 +40,7 @@ export function getModelMaxTokens(model: ModelConfig): number {
  * Count tokens in message content (string or multimodal array)
  */
 function countContentTokens(
-  content: string | any[],
+  content: string | unknown[],
   model: ModelConfig,
 ): number {
   if (typeof content === "string") {
@@ -50,6 +51,9 @@ function countContentTokens(
   if (Array.isArray(content)) {
     let tokenCount = 0;
     for (const part of content) {
+      if (!isRecord(part)) {
+        continue;
+      }
       if (
         part.type === "text" &&
         typeof part.text === "string" &&

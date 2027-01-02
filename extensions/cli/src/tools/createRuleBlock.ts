@@ -13,12 +13,13 @@ import { createRuleBlockImpl } from "core/tools/implementations/createRuleBlock.
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildCreateRuleBlockTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreCreateRuleBlock,
-    impl: createRuleBlockImpl,
+    coreTool: asCoreTool(coreCreateRuleBlock),
+    impl: asCoreToolImpl(createRuleBlockImpl),
     name: "CreateRuleBlock",
     preview: (args) =>
       `ルール作成予定: ${typeof args.name === "string" ? args.name : ""}`,

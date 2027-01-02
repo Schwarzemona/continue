@@ -12,11 +12,12 @@ import { getTerminalOutputImpl } from "core/tools/implementations/getTerminalOut
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export const checkBackgroundJobTool: Tool = createCoreBackedTool({
-  coreTool: getTerminalOutputTool,
-  impl: getTerminalOutputImpl,
+  coreTool: asCoreTool(getTerminalOutputTool),
+  impl: asCoreToolImpl(getTerminalOutputImpl),
   name: "CheckBackgroundJob",
   preview: (args) =>
     typeof args.toolCallId === "string" && args.toolCallId

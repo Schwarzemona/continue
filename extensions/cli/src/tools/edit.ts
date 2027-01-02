@@ -10,16 +10,21 @@ import { ContinueError, ContinueErrorReason } from "core/util/errors.js";
 
 import { t } from "../i18n.js";
 
+import { asCoreTool } from "./coreBoundary.js";
 import type { EditOperation } from "./multiEdit.js";
 import type { Tool } from "./types.js";
 import { generateDiff } from "./writeFile.js";
 
-export function validateAndResolveFilePath(args: any): {
+export function validateAndResolveFilePath(args: unknown): {
   originalPath: string;
   resolvedPath: string;
 } {
+  const record: Record<string, unknown> =
+    typeof args === "object" && args !== null
+      ? (args as Record<string, unknown>)
+      : {};
   // 旧名 `file_path` は argAliases で `filepath` へ正規化されるが、直接呼び出し向けに吸収を残す
-  const file_path = args?.filepath ?? args?.file_path;
+  const file_path = record.filepath ?? record.file_path;
 
   if (typeof file_path !== "string" || file_path === "") {
     throw new ContinueError(
@@ -59,7 +64,8 @@ export const editTool: Tool = {
   displayName: "Edit",
   readonly: false,
   isBuiltIn: true,
-  description: coreSingleFindAndReplaceTool.function.description,
+  description:
+    asCoreTool(coreSingleFindAndReplaceTool).function.description ?? "",
   parameters: {
     type: "object",
     required: ["filepath", "old_string", "new_string"],
@@ -87,14 +93,12 @@ export const editTool: Tool = {
     },
   },
   preprocess: async (args) => {
-    const { old_string, new_string, replace_all } = args as EditArgs;
-
     const { resolvedPath } = validateAndResolveFilePath(args);
 
     const { oldString, newString, replaceAll } = validateSingleEdit(
-      old_string,
-      new_string,
-      replace_all,
+      args.old_string,
+      args.new_string,
+      args.replace_all,
     );
 
     const oldContent = fs.readFileSync(resolvedPath, "utf-8");

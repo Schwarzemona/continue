@@ -52,7 +52,7 @@ describe("Read/Write/List の core 基準化", () => {
         contents: "x",
       });
 
-      expect(path.isAbsolute(result.args.filepath)).toBe(true);
+      expect(path.isAbsolute(String(result.args.filepath))).toBe(true);
     });
   });
 

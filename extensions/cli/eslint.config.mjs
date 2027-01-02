@@ -175,6 +175,17 @@ export default defineConfig(
       // 保持し、型が保証するものだけを除去した。
       // 2027-01-02 実測はここで194件（本番144件 / テスト50件）で、全件是正済み。
       "@typescript-eslint/no-unnecessary-condition": "error",
+      // any 値の代入・メンバーアクセス・呼び出し・引数・return は、型検査を
+      // 素通りして実行時エラーの温床になる。any の発生源は型付け・unknown 化＋
+      // 型ガードで潰し、境界でのみ理由コメント付きで型付け直す。
+      // 2027-01-02 実測はここで本番741件（assignment 262 / member-access 347 /
+      // call 42 / argument 60 / return 30）で、全件是正済み。
+      // テストはモック前提のため下のテストブロックで off にする。
+      "@typescript-eslint/no-unsafe-assignment": "error",
+      "@typescript-eslint/no-unsafe-member-access": "error",
+      "@typescript-eslint/no-unsafe-call": "error",
+      "@typescript-eslint/no-unsafe-argument": "error",
+      "@typescript-eslint/no-unsafe-return": "error",
 
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」を示す慣習として認める。
@@ -276,6 +287,7 @@ export default defineConfig(
       "src/**/__mocks__/**",
       "src/e2e/**",
       "src/test-helpers/**",
+      "vitest.setup.ts",
     ],
     plugins: {
       "@typescript-eslint": tseslint.plugin,
@@ -287,6 +299,14 @@ export default defineConfig(
       "@typescript-eslint/dot-notation": "off",
       // テスト mock は任意の型でスタブを生成するため any が許容される（プロジェクト規約）。
       "@typescript-eslint/no-explicit-any": "off",
+      // テストはモックや any 前提の書き方が多いため、no-unsafe 系は off にする
+      // （strict-boolean-expressions / no-unnecessary-condition はテストでも on）。
+      // 2027-01-02 実測はテストで1,696件。
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
       // テストは vi.fn() などの mock メソッドを expect に渡して呼び出しを検証する。
       // この参照は this 束縛の実行時危険を伴わないため、unbound-method は off にする。
       "@typescript-eslint/unbound-method": "off",

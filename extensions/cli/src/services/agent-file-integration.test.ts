@@ -356,10 +356,7 @@ describe("Agent file Integration Tests", () => {
         apiClientState,
       );
 
-      await modelService.initialize(
-        mockAssistant as any,
-        mockAuthConfig as any,
-      );
+      await modelService.initialize(mockAssistant, mockAuthConfig);
 
       // Verify that available models include all original models
       // (we removed the filtering logic)
@@ -385,10 +382,7 @@ describe("Agent file Integration Tests", () => {
         apiClientState,
       );
 
-      await modelService.initialize(
-        mockAssistant as any,
-        mockAuthConfig as any,
-      );
+      await modelService.initialize(mockAssistant, mockAuthConfig);
 
       const availableModels = modelService.getAvailableChatModels();
       expect(availableModels).toHaveLength(2);
@@ -423,10 +417,7 @@ describe("Agent file Integration Tests", () => {
       expect(agentFileState.agentFile).toBeNull();
 
       // Model service should work normally
-      await modelService.initialize(
-        mockAssistant as any,
-        mockAuthConfig as any,
-      );
+      await modelService.initialize(mockAssistant, mockAuthConfig);
       expect(mockGetLlmApi).toHaveBeenCalled();
     });
 

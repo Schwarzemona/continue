@@ -8,6 +8,7 @@ import type {
 } from "core/index.js";
 import { getLastNPathParts } from "core/util/uri.js";
 import { bearerAuthHeaders } from "src/commands/serve.auth.js";
+import { formatError } from "src/util/formatError.js";
 import { logger } from "src/util/logger.js";
 import { v4 as uuidv4 } from "uuid";
 
@@ -285,10 +286,10 @@ async function handleRemoteDiffCommand(
     if (onShowDiff) {
       onShowDiff(diffContent);
     }
-  } catch (error: any) {
+  } catch (error) {
     logger.error("Failed to fetch diff from remote server:", error);
     if (onShowDiff) {
-      onShowDiff(`Error: Failed to fetch diff - ${error.message}`);
+      onShowDiff(`Error: Failed to fetch diff - ${formatError(error)}`);
     }
   }
 }
@@ -332,15 +333,15 @@ async function handleRemoteApplyCommand(
           "✓ Successfully applied diff to local working tree",
         );
       }
-    } catch (gitError: any) {
+    } catch (gitError) {
       if (onShowStatusMessage) {
-        onShowStatusMessage(`✗ Failed to apply diff: ${gitError.message}`);
+        onShowStatusMessage(`✗ Failed to apply diff: ${formatError(gitError)}`);
       }
     }
-  } catch (error: any) {
+  } catch (error) {
     logger.error("Failed to fetch diff from remote server:", error);
     if (onShowStatusMessage) {
-      onShowStatusMessage(`✗ Failed to fetch diff: ${error.message}`);
+      onShowStatusMessage(`✗ Failed to fetch diff: ${formatError(error)}`);
     }
   }
 }

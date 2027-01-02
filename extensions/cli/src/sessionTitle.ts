@@ -54,7 +54,14 @@ export function resetSessionTitleGenerationState(): void {
  */
 export function isSessionTitleGenerationDisabled(): boolean {
   try {
-    return new GlobalContext().getSharedConfig().disableSessionTitles === true;
+    // core/dist の型宣言経由では sharedConfig の形が解決できないため unknown で検証する
+    const sharedConfig: unknown = new GlobalContext().getSharedConfig();
+    return (
+      typeof sharedConfig === "object" &&
+      sharedConfig !== null &&
+      "disableSessionTitles" in sharedConfig &&
+      sharedConfig.disableSessionTitles === true
+    );
   } catch {
     return false;
   }

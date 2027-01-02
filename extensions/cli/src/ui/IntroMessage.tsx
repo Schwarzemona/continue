@@ -17,14 +17,17 @@ interface IntroMessageProps {
 }
 
 // Helper function to extract rule names
-const extractRuleNames = (rules: any[] = []): string[] => {
-  return rules.map((rule: any) =>
-    typeof rule === "string"
-      ? rule
-      : typeof rule?.name === "string" && rule.name !== ""
+const extractRuleNames = (rules: readonly unknown[] = []): string[] => {
+  return rules.map((rule) => {
+    if (typeof rule === "string") {
+      return rule;
+    }
+    const name: unknown =
+      typeof rule === "object" && rule !== null && "name" in rule
         ? rule.name
-        : "Unknown",
-  );
+        : undefined;
+    return typeof name === "string" && name !== "" ? name : "Unknown";
+  });
 };
 
 const IntroMessage: React.FC<IntroMessageProps> = ({
@@ -81,11 +84,21 @@ const IntroMessage: React.FC<IntroMessageProps> = ({
         <Text bold color="blue">
           {t("MCP Servers:", "MCPサーバー:")}
         </Text>
-        {config?.mcpServers?.map((server: any, index: number) => (
-          <Text key={index}>
-            - <Text color="white">{server?.name}</Text>
-          </Text>
-        ))}
+        {config?.mcpServers?.map((server, index) => {
+          const serverValue: unknown = server;
+          const name: unknown =
+            typeof serverValue === "object" &&
+            serverValue !== null &&
+            "name" in serverValue
+              ? serverValue.name
+              : undefined;
+          return (
+            <Text key={index}>
+              -{" "}
+              <Text color="white">{typeof name === "string" ? name : ""}</Text>
+            </Text>
+          );
+        })}
         <Text> </Text>
       </>
     ) : null;

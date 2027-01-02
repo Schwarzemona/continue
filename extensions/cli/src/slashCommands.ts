@@ -20,6 +20,7 @@ import type { CliReasoningEffort } from "./services/types.js";
 import { getCurrentSession, updateSessionTitle } from "./session.js";
 import { buildImportSkillPrompt } from "./tools/skills.js";
 import type { SlashCommandResult } from "./ui/hooks/useChat.types.js";
+import { formatError } from "./util/formatError.js";
 import { loadMarkdownSkills } from "./util/loadMarkdownSkills.js";
 
 type CommandHandler = (
@@ -84,11 +85,11 @@ async function handleFork() {
         output: chalk.gray(forkCommand),
       };
     }
-  } catch (error: any) {
+  } catch (error) {
     return {
       exit: false,
       output: chalk.red(
-        `${t("Failed to create fork command:", "フォークコマンドの作成に失敗しました:")} ${error.message}`,
+        `${t("Failed to create fork command:", "フォークコマンドの作成に失敗しました:")} ${formatError(error)}`,
       ),
     };
   }
@@ -116,11 +117,11 @@ function handleTitle(args: string[]) {
         `${t("Session title updated to:", "セッションタイトルを更新しました:")} "${title}"`,
       ),
     };
-  } catch (error: any) {
+  } catch (error) {
     return {
       exit: false,
       output: chalk.red(
-        `${t("Failed to update title:", "タイトルの更新に失敗しました:")} ${error.message}`,
+        `${t("Failed to update title:", "タイトルの更新に失敗しました:")} ${formatError(error)}`,
       ),
     };
   }
@@ -208,10 +209,24 @@ function handleReasoning(args: string[]): SlashCommandResult {
   const provider = modelSvc
     ? (modelSvc.getState().model?.provider ?? null)
     : null;
-  const supported =
+  // core/dist の型宣言経由では ReasoningEffort が解決できないため、
+  // 既知の強度一覧に含まれる文字列だけを採用する
+  const supportedRaw: unknown =
     provider !== null && provider !== ""
-      ? getSupportedReasoningEfforts({ underlyingProviderName: provider })
+      ? getSupportedReasoningEfforts({
+          title: provider,
+          provider,
+          underlyingProviderName: provider,
+          model: provider,
+        })
       : [];
+  const supported: CliReasoningEffort[] = (
+    Array.isArray(supportedRaw) ? supportedRaw : []
+  ).filter(
+    (effort): effort is CliReasoningEffort =>
+      typeof effort === "string" &&
+      (CLI_REASONING_EFFORTS as readonly string[]).includes(effort),
+  );
   const options: CliReasoningEffort[] = supported.length
     ? ["none", ...supported]
     : CLI_REASONING_EFFORTS;
@@ -275,7 +290,7 @@ function handleReasoning(args: string[]): SlashCommandResult {
     provider !== null &&
     provider !== "" &&
     supported.length > 0 &&
-    !supported.includes(arg)
+    !(supported as readonly string[]).includes(arg)
   ) {
     notes.push(
       chalk.yellow(
@@ -369,8 +384,13 @@ function handleImport(args: string[]): SlashCommandResult {
 
     let session = exportedData.session;
 
-    const existing = historyManager.load(session.sessionId);
-    const sessionExists = existing.history.length > 0;
+    const existing: unknown = historyManager.load(session.sessionId);
+    const existingHistory: unknown =
+      typeof existing === "object" && existing !== null && "history" in existing
+        ? existing.history
+        : undefined;
+    const sessionExists =
+      Array.isArray(existingHistory) && existingHistory.length > 0;
 
     if (sessionExists) {
       const originalId = session.sessionId;
@@ -396,11 +416,11 @@ function handleImport(args: string[]): SlashCommandResult {
         `${t("Session imported:", "セッションをインポートしました:")} ${session.sessionId} (${session.title})`,
       ),
     };
-  } catch (error: any) {
+  } catch (error) {
     return {
       exit: false,
       output: chalk.red(
-        `${t("Failed to import session:", "セッションのインポートに失敗しました:")} ${error.message}`,
+        `${t("Failed to import session:", "セッションのインポートに失敗しました:")} ${formatError(error)}`,
       ),
     };
   }
@@ -544,12 +564,18 @@ export async function handleSlashCommands(
     if (typeof candidate !== "object" || candidate === null) {
       return false;
     }
-    const ruleObj = candidate as any;
-    return ruleObj.invokable === true && ruleObj.name === command;
+    const invokable: unknown =
+      "invokable" in candidate ? candidate.invokable : undefined;
+    const name: unknown = "name" in candidate ? candidate.name : undefined;
+    return invokable === true && name === command;
   });
   if (invokableRule !== undefined) {
-    const ruleObj = invokableRule as any;
-    const newInput = `${ruleObj.rule} ${args.join(" ")}`;
+    const ruleValue: unknown = invokableRule;
+    const ruleText: unknown =
+      typeof ruleValue === "object" && ruleValue !== null && "rule" in ruleValue
+        ? ruleValue.rule
+        : undefined;
+    const newInput = `${typeof ruleText === "string" ? ruleText : String(ruleText)} ${args.join(" ")}`;
     return { newInput };
   }
 

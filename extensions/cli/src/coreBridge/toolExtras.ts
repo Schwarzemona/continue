@@ -77,7 +77,10 @@ export interface CliWebSearchSettings {
  * GUIの「ウェブ検索」タブと共通の置き場で、CLI側に別の設定手段は持たない。
  */
 export function getCliWebSearchSettings(): CliWebSearchSettings {
-  const sharedConfig = new GlobalContext().getSharedConfig();
+  // core/dist の .d.ts が ../config/sharedConfig を解決できず error 型に
+  // なるため、読む2フィールドだけの形として境界で型付けする
+  const sharedConfig =
+    new GlobalContext().getSharedConfig() as unknown as CliWebSearchSettings;
   return {
     webSearchUrl: sharedConfig.webSearchUrl,
     webSearchQueryParam: sharedConfig.webSearchQueryParam,
@@ -136,11 +139,16 @@ function createUnavailableLlm(
       "このツールは CLI で LLM 接続を必要とします。現在の CLI 設定では利用できません",
     );
   };
+  // ReadTokenLimitModel は core/dist の .d.ts 未解決で error 型のため unknown で受ける
+  const title: unknown = tokenLimitModel?.title;
+  const contextLength: unknown = tokenLimitModel?.contextLength;
   return new Proxy(
     {
-      title: tokenLimitModel?.title ?? "unavailable",
+      title: typeof title === "string" ? title : "unavailable",
       contextLength:
-        tokenLimitModel?.contextLength ?? DEFAULT_LLM_CONTEXT_LENGTH,
+        typeof contextLength === "number"
+          ? contextLength
+          : DEFAULT_LLM_CONTEXT_LENGTH,
     } as ILLM,
     {
       get(target, prop) {

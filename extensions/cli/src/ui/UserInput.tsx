@@ -457,7 +457,11 @@ const UserInput: React.FC<UserInputProps> = ({
           onFileAttached(absolutePath, content);
         } catch (error) {
           // If file doesn't exist, just attach the filename without content
-          if (error instanceof Error && (error as any).code === "ENOENT") {
+          const errorCode: unknown =
+            typeof error === "object" && error !== null && "code" in error
+              ? error.code
+              : undefined;
+          if (error instanceof Error && errorCode === "ENOENT") {
             const path = await import("path");
             const absolutePath = path.resolve(filePath);
             onFileAttached(absolutePath, filePath);

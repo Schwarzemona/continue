@@ -25,6 +25,7 @@ import { resolveWritableLocalPath } from "../coreBridge/paths.js";
 import { t } from "../i18n.js";
 import { truncateOutputFromEnd } from "../util/truncateOutput.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool, ToolCallPreview } from "./types.js";
 
 export function generateDiff(
@@ -46,7 +47,7 @@ export function generateDiff(
 export const writeFileTool: Tool = {
   name: "Write",
   displayName: "Write",
-  description: coreCreateNewFileTool.function.description,
+  description: asCoreTool(coreCreateNewFileTool).function.description ?? "",
   parameters: {
     type: "object",
     required: ["filepath", "contents"],
@@ -64,9 +65,9 @@ export const writeFileTool: Tool = {
   readonly: false,
   isBuiltIn: true,
   preprocess: async (args) => {
-    const filepath = args?.filepath;
+    const filepath = args.filepath;
     // 旧名 `content` は argAliases で `contents` へ正規化されるが、直接呼び出し向けに吸収を残す
-    const content = args?.contents ?? args?.content ?? "";
+    const content = args.contents ?? args.content ?? "";
     if (typeof filepath !== "string") {
       throw new Error(
         t("Filepath must be a string", "filepath は文字列である必要があります"),
@@ -118,15 +119,15 @@ export const writeFileTool: Tool = {
     contents: string;
   }): Promise<string> => {
     try {
-      const items = await createNewFileImpl(
+      const items = await asCoreToolImpl(createNewFileImpl)(
         { filepath: args.filepath, contents: args.contents },
         createCoreToolExtras({
-          tool: coreCreateNewFileTool,
+          tool: asCoreTool(coreCreateNewFileTool),
           ide: getCliIde(),
         }),
       );
 
-      const first = items[0];
+      const first = items.at(0);
       const createdPath =
         first?.uri?.type === "file" ? fileURLToPath(first.uri.value) : "";
       const pathLine = createdPath

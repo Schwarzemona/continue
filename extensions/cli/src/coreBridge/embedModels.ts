@@ -121,7 +121,9 @@ async function instantiateViaCore(
     // 証明書設定が CLI の埋め込みだけ効かなくなる。
     config: { requestOptions: globalRequestOptions } as ContinueConfig,
   });
-  return llms[0];
+  // core/dist の .d.ts が ../../llm を解決できず error 型になるため境界で型付けする
+  const llm: unknown = llms[0];
+  return llm as ILLM | undefined;
 }
 
 // 同じ設定のモデルをツール呼び出しごとに作り直さないためのキャッシュ。

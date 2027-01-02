@@ -17,6 +17,7 @@ import {
 } from "../../services/index.js";
 import type { ModelServiceState } from "../../services/types.js";
 import { streamChatResponse } from "../../stream/streamChatResponse.js";
+import { formatError } from "../../util/formatError.js";
 
 import type { DiffContext } from "./diffContext.js";
 import { captureWorktreeDiff } from "./worktree.js";
@@ -194,15 +195,12 @@ export async function runReviewWorker(): Promise<void> {
         };
 
         process.send?.({ type: "result", result });
-      } catch (e: any) {
+      } catch (e) {
         const result: WorkerResult = {
           patch: "",
           agentOutput: "",
           duration: (Date.now() - startTime) / 1000,
-          error:
-            typeof e.message === "string" && e.message !== ""
-              ? e.message
-              : String(e),
+          error: formatError(e) !== "" ? formatError(e) : String(e),
         };
 
         process.send?.({ type: "result", result });

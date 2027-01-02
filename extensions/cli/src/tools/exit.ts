@@ -25,7 +25,7 @@ export const exitTool: Tool = {
       // Non-critical: log but don't block exit
       logger.debug(
         "完了メタデータの更新に失敗しました（致命的ではありません）",
-        err as any,
+        err,
       );
     }
 

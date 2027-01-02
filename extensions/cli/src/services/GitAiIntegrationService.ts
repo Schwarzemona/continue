@@ -246,7 +246,7 @@ export class GitAiIntegrationService extends BaseService<GitAiIntegrationService
     ) {
       return args.resolvedPath;
     } else if (toolCall.name === "MultiEdit") {
-      const multiEditPath = args.filepath ?? args.file_path;
+      const multiEditPath: unknown = args.filepath ?? args.file_path;
       if (typeof multiEditPath === "string" && multiEditPath !== "") {
         return multiEditPath;
       }

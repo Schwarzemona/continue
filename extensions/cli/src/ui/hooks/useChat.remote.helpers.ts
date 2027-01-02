@@ -3,6 +3,7 @@ import type { ChatHistoryItem } from "core/index.js";
 
 import { bearerAuthHeaders } from "../../commands/serve.auth.js";
 import { services } from "../../services/index.js";
+import { formatError } from "../../util/formatError.js";
 import { logger } from "../../util/logger.js";
 
 import type { RemoteServerState } from "./useChat.types.js";
@@ -28,7 +29,23 @@ async function pollRemoteServerState(
     if (!response.ok) {
       throw new Error(`Failed to fetch state: ${response.statusText}`);
     }
-    return await response.json();
+    const data: unknown = await response.json();
+    // リモート応答 JSON の最低限の形(session / isProcessing / messageQueueLength)を検証する
+    if (
+      typeof data !== "object" ||
+      data === null ||
+      !("session" in data) ||
+      typeof data.session !== "object" ||
+      data.session === null ||
+      !("isProcessing" in data) ||
+      typeof data.isProcessing !== "boolean" ||
+      !("messageQueueLength" in data) ||
+      typeof data.messageQueueLength !== "number"
+    ) {
+      logger.error("Failed to poll server state: invalid response shape");
+      return null;
+    }
+    return data as RemoteServerState;
   } catch (error) {
     logger.error("Failed to poll server state:", error);
     return null;
@@ -284,11 +301,11 @@ export async function handleRemoteDiff(remoteUrl: string): Promise<void> {
     } catch {
       /* noop */
     }
-  } catch (error: any) {
+  } catch (error) {
     logger.error("Failed to fetch diff from remote server:", error);
     try {
       services.chatHistory.addSystemMessage(
-        `Failed to fetch diff: ${error.message}`,
+        `Failed to fetch diff: ${formatError(error)}`,
       );
     } catch {
       /* noop */
@@ -336,20 +353,20 @@ export async function handleRemoteApply(remoteUrl: string): Promise<void> {
       } catch {
         /* noop */
       }
-    } catch (gitError: any) {
+    } catch (gitError) {
       try {
         services.chatHistory.addSystemMessage(
-          `Failed to apply diff: ${gitError.message}`,
+          `Failed to apply diff: ${formatError(gitError)}`,
         );
       } catch {
         /* noop */
       }
     }
-  } catch (error: any) {
+  } catch (error) {
     logger.error("Failed to fetch diff from remote server:", error);
     try {
       services.chatHistory.addSystemMessage(
-        `Failed to fetch diff: ${error.message}`,
+        `Failed to fetch diff: ${formatError(error)}`,
       );
     } catch {
       /* noop */

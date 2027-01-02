@@ -9,12 +9,13 @@ import { readGrepFileImpl } from "core/tools/implementations/readGrepFile.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildReadGrepFileTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreReadGrepFile,
-    impl: readGrepFileImpl,
+    coreTool: asCoreTool(coreReadGrepFile),
+    impl: asCoreToolImpl(readGrepFileImpl),
     name: "ReadGrepFile",
     preview: (args) =>
       `一致行取得予定: ${String(args.filepath)} / ${String(args.pattern)}`,

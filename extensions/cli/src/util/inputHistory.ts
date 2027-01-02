@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { isRecord } from "core/context/unknownValue.js";
 import fs from "fs";
 import path from "path";
 
@@ -30,7 +31,16 @@ export class InputHistory {
 
       if (fs.existsSync(HISTORY_FILE)) {
         const data = fs.readFileSync(HISTORY_FILE, "utf8");
-        this.history = JSON.parse(data);
+        const parsed: unknown = JSON.parse(data);
+        // 壊れた履歴ファイルの不正な要素は落とし、後段で例外にしない
+        this.history = Array.isArray(parsed)
+          ? parsed.filter(
+              (entry): entry is InputHistoryEntry =>
+                isRecord(entry) &&
+                typeof entry.text === "string" &&
+                typeof entry.timestamp === "number",
+            )
+          : [];
       }
     } catch (error) {
       console.error("Failed to load input history:", error);

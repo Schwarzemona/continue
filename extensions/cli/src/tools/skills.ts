@@ -17,6 +17,7 @@ import {
 import { t } from "../i18n.js";
 import { logger } from "../util/logger.js";
 
+import { asCoreToolImpl, asGetCoreTool } from "./coreBoundary.js";
 import type { Tool, ToolParametersSchema } from "./types.js";
 
 const SKILLS_PARAMETERS: ToolParametersSchema = {
@@ -46,7 +47,7 @@ export const SKILLS_TOOL_META: Tool = {
 
 export const skillsTool = async (): Promise<Tool> => {
   const ide = getCliIde();
-  const coreReadSkillTool = await getCoreReadSkillTool({
+  const coreReadSkillTool = await asGetCoreTool(getCoreReadSkillTool)({
     rules: [],
     enableExperimentalTools: false,
     isRemote: false,
@@ -60,9 +61,9 @@ export const skillsTool = async (): Promise<Tool> => {
 
     // 一覧は core の read_skill 定義側で生成する（readSkillImpl が解決できる
     // スキルと同じ集合・同じ順序を LLM へ告知するため）。
-    description: coreReadSkillTool.function.description,
+    description: coreReadSkillTool.function.description ?? "",
 
-    preprocess: async (args: any) => {
+    preprocess: async (args: Record<string, unknown>) => {
       // 旧名 `skill_name` は argAliases で `skillName` へ正規化されるが、直接呼び出し向けに吸収を残す
       const skillName = args.skillName ?? args.skill_name;
 
@@ -75,20 +76,23 @@ export const skillsTool = async (): Promise<Tool> => {
           {
             type: "text",
             content: t(
-              `Reading skill: ${skillName}`,
-              `スキルを読み込み中: ${skillName}`,
+              `Reading skill: ${String(skillName)}`,
+              `スキルを読み込み中: ${String(skillName)}`,
             ),
           },
         ],
       };
     },
 
-    run: async (args: any, context?: { toolCallId: string }) => {
+    run: async (
+      args: Record<string, unknown>,
+      context?: { toolCallId: string },
+    ) => {
       const skillName = args.skillName ?? args.skill_name;
 
       logger.debug(t("skill args", "スキル引数"), { args, context });
 
-      const items = await readSkillImpl(
+      const items = await asCoreToolImpl(readSkillImpl)(
         { skillName },
         createCoreToolExtras({
           tool: coreReadSkillTool,

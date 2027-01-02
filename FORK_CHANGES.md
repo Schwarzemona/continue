@@ -603,11 +603,13 @@ extensions/cli/src/hooks/useService.ts
 extensions/cli/src/hubLoader.ts
 extensions/cli/src/index.ts
 extensions/cli/src/infoScreen.ts
+extensions/cli/src/init.ts
 extensions/cli/src/integration/model-persistence-e2e.test.ts
 extensions/cli/src/integration/model-persistence-unauthenticated.test.ts
 extensions/cli/src/integration/model-persistence-user-flow.test.ts
 extensions/cli/src/integration/model-persistence.test.ts
 extensions/cli/src/integration/rule-duplication.test.ts
+extensions/cli/src/logger.ts
 extensions/cli/src/logging.ts
 extensions/cli/src/messageConversion.test.ts
 extensions/cli/src/onboarding.test.ts
@@ -650,6 +652,7 @@ extensions/cli/src/services/index.ts
 extensions/cli/src/services/MCPService.test.ts
 extensions/cli/src/services/MCPService.ts
 extensions/cli/src/services/mcpTransports.ts
+extensions/cli/src/services/ModelService.direct.test.ts
 extensions/cli/src/services/ModelService.test.ts
 extensions/cli/src/services/ModelService.ts
 extensions/cli/src/services/ModelService.workflow-priority.test.ts
@@ -717,6 +720,7 @@ extensions/cli/src/tools/edit.ts
 extensions/cli/src/tools/exit.ts
 extensions/cli/src/tools/fetch.test.ts
 extensions/cli/src/tools/fetch.ts
+extensions/cli/src/tools/formatters.ts
 extensions/cli/src/tools/gitAiIntegration.test.ts
 extensions/cli/src/tools/index.tsx
 extensions/cli/src/tools/listFiles.ts
@@ -735,6 +739,7 @@ extensions/cli/src/tools/subagent.test.ts
 extensions/cli/src/tools/subagent.ts
 extensions/cli/src/tools/ToolCallTitle.tsx
 extensions/cli/src/tools/toolsConfig.ts
+extensions/cli/src/tools/types.ts
 extensions/cli/src/tools/writeChecklist.ts
 extensions/cli/src/tools/writeFile.ts
 extensions/cli/src/ui/__tests__/BottomStatusBarCtrlC.test.tsx
@@ -2147,6 +2152,7 @@ extensions/cli/src/tools/argAliases.ts
 extensions/cli/src/tools/codebase.test.ts
 extensions/cli/src/tools/codebase.ts
 extensions/cli/src/tools/coreBackedTools.test.ts
+extensions/cli/src/tools/coreBoundary.ts
 extensions/cli/src/tools/countLines.ts
 extensions/cli/src/tools/createDir.ts
 extensions/cli/src/tools/createRuleBlock.ts

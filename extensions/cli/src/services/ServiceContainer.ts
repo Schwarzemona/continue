@@ -10,8 +10,8 @@ import type { ServiceResult, ServiceState } from "./types.js";
  * Uses EventEmitter for reactive updates across the application
  */
 export class ServiceContainer extends EventEmitter {
-  private readonly services = new Map<string, ServiceResult<any>>();
-  private readonly factories = new Map<string, () => Promise<any>>();
+  private readonly services = new Map<string, ServiceResult<unknown>>();
+  private readonly factories = new Map<string, () => Promise<unknown>>();
   private readonly dependencies = new Map<string, string[]>();
 
   constructor() {
@@ -80,7 +80,8 @@ export class ServiceContainer extends EventEmitter {
         error: new Error(`Service '${serviceName}' not registered`),
       };
     }
-    return result;
+    // 登録時の型は名前で引く境界のため、呼び出し側の T へ寄せる
+    return result as ServiceResult<T>;
   }
 
   /**
@@ -150,10 +151,15 @@ export class ServiceContainer extends EventEmitter {
       this.setServiceValue(serviceName, value);
       logger.debug(`Service loaded successfully: ${serviceName}`);
 
-      return value;
-    } catch (error: any) {
+      // factory の戻り値型は名前で引く境界のため、呼び出し側の T へ寄せる
+      return value as T;
+    } catch (error) {
       logger.debug(`Failed to load service '${serviceName}':`, error);
-      this.setServiceError(serviceName, error);
+      // 非 Error の throw は Error へ包んで保存する（再 throw は元の値のまま）
+      this.setServiceError(
+        serviceName,
+        error instanceof Error ? error : new Error(String(error)),
+      );
       throw error;
     }
   }
@@ -308,7 +314,7 @@ export class ServiceContainer extends EventEmitter {
   }
 
   private setServiceError(serviceName: string, error: Error): void {
-    const result: ServiceResult<any> = {
+    const result: ServiceResult<unknown> = {
       value: null,
       state: "error",
       error,
@@ -320,7 +326,7 @@ export class ServiceContainer extends EventEmitter {
   }
 
   private resetService(serviceName: string): void {
-    const result: ServiceResult<any> = {
+    const result: ServiceResult<unknown> = {
       value: null,
       state: "idle",
       error: null,

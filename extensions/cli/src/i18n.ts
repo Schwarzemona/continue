@@ -15,11 +15,20 @@ let cached: Lang | undefined;
 /** Safely reads process.env (some tests stub the global `process` object). */
 function readEnv(key: string): string | undefined {
   try {
-    const env = (globalThis as any)?.process?.env;
-    if (env === null || typeof env !== "object") {
+    // テストが global の process を差し替えるため、形を unknown で検証する
+    const root: unknown = globalThis;
+    if (typeof root !== "object" || root === null || !("process" in root)) {
       return undefined;
     }
-    const value = env[key];
+    const proc: unknown = root.process;
+    if (typeof proc !== "object" || proc === null || !("env" in proc)) {
+      return undefined;
+    }
+    const env: unknown = proc.env;
+    if (typeof env !== "object" || env === null || !(key in env)) {
+      return undefined;
+    }
+    const value: unknown = (env as Record<string, unknown>)[key];
     return typeof value === "string" ? value : undefined;
   } catch {
     return undefined;

@@ -5,6 +5,7 @@ import chalk from "chalk";
 import React from "react";
 
 import { configureConsoleForHeadless } from "../init.js";
+import { formatError } from "../util/formatError.js";
 import { logger } from "../util/logger.js";
 
 import type { ExtendedCommandOptions } from "./BaseCommandOptions.js";
@@ -375,7 +376,7 @@ export async function review(options: ReviewOptions = {}): Promise<void> {
         duration,
         error: workerResult.error,
       };
-    } catch (e: any) {
+    } catch (e) {
       const duration = (Date.now() - startTime) / 1000;
 
       // Mark as error
@@ -390,10 +391,7 @@ export async function review(options: ReviewOptions = {}): Promise<void> {
         patch: "",
         output: "",
         duration,
-        error:
-          typeof e.message === "string" && e.message !== ""
-            ? e.message
-            : String(e),
+        error: formatError(e) !== "" ? formatError(e) : String(e),
       };
     } finally {
       if (worktreePath != null && worktreePath !== "") {

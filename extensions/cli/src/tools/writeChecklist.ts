@@ -13,14 +13,21 @@ import {
 
 import { createCoreToolExtras } from "../coreBridge/toolExtras.js";
 
+import {
+  asCoreTool,
+  asCoreToolImpl,
+  coreToolParameters,
+} from "./coreBoundary.js";
 import type { Tool } from "./types.js";
+
+const coreTool = asCoreTool(coreWriteChecklistTool);
 
 export const writeChecklistTool: Tool = {
   name: "Checklist",
   displayName: "Checklist",
-  description: coreWriteChecklistTool.function.description,
-  parameters: coreWriteChecklistTool.function.parameters,
-  readonly: coreWriteChecklistTool.readonly,
+  description: coreTool.function.description ?? "",
+  parameters: coreToolParameters(coreTool),
+  readonly: coreTool.readonly,
   isBuiltIn: true,
   preprocess: async (args: { checklist?: string }) => {
     return {
@@ -34,13 +41,14 @@ export const writeChecklistTool: Tool = {
     };
   },
   run: async (args: { checklist?: string }): Promise<string> => {
-    const items = await writeChecklistImpl(
+    const items = await asCoreToolImpl(writeChecklistImpl)(
       { checklist: args.checklist ?? "" },
       createCoreToolExtras({
-        tool: coreWriteChecklistTool,
+        tool: coreTool,
       }),
     );
 
-    return `Task list status:\n${items[0]?.content ?? args.checklist ?? ""}`;
+    const first = items.at(0);
+    return `Task list status:\n${first?.content ?? args.checklist ?? ""}`;
   },
 };

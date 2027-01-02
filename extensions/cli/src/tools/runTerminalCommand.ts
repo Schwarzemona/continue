@@ -15,6 +15,7 @@ import { runTerminalCommandImpl } from "core/tools/implementations/runTerminalCo
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import { t } from "../i18n.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 function formatPartialOutput(
@@ -36,8 +37,8 @@ function previewCommand(command: unknown): string {
 }
 
 export const runTerminalCommandTool: Tool = createCoreBackedTool({
-  coreTool: coreRunTerminalCommand,
-  impl: runTerminalCommandImpl,
+  coreTool: asCoreTool(coreRunTerminalCommand),
+  impl: asCoreToolImpl(runTerminalCommandImpl),
   name: "Terminal",
   preview: (args) => previewCommand(args.command),
   onPartialOutput: ({ toolCallId, contextItems }) => {

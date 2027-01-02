@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { isRecord } from "core/context/unknownValue.js";
 import { parseDocument } from "yaml";
 
 export interface ModelConfig {
@@ -51,15 +52,12 @@ function getAnthropicModels(apiKey: string): ModelConfig[] {
   ];
 }
 
-function isManagedAnthropicModel(model: any): boolean {
-  if (model === null || typeof model !== "object") {
+function isManagedAnthropicModel(model: unknown): boolean {
+  if (!isRecord(model)) {
     return false;
   }
   // Drop legacy slug-based blocks (e.g. `uses: anthropic/claude-sonnet-4-6`)...
-  if (
-    typeof model.uses === "string" &&
-    model.uses.startsWith("anthropic/") === true
-  ) {
+  if (typeof model.uses === "string" && model.uses.startsWith("anthropic/")) {
     return true;
   }
   // ...as well as the explicit Anthropic models we manage here.
@@ -75,19 +73,28 @@ function isManagedAnthropicModel(model: any): boolean {
  */
 export function hasChatModel(yamlContent: string): boolean {
   try {
-    const config = parseDocument(yamlContent).toJS();
-    return (config?.models ?? []).some(
-      (m: any) =>
-        typeof m?.model === "string" &&
-        m.model !== "" &&
-        (m.roles === undefined ||
-          m.roles === null ||
-          m.roles === false ||
-          m.roles === 0 ||
-          m.roles === "" ||
-          (typeof m.roles === "number" && Number.isNaN(m.roles)) ||
-          m.roles.includes("chat") === true),
-    );
+    const config: unknown = parseDocument(yamlContent).toJS();
+    if (!isRecord(config) || !Array.isArray(config.models)) {
+      return false;
+    }
+    return config.models.some((m: unknown) => {
+      if (!isRecord(m) || typeof m.model !== "string" || m.model === "") {
+        return false;
+      }
+      const roles: unknown = m.roles;
+      // roles の falsy 値（省略含む）は chat 可能とみなす従来判定を保つ。
+      // 文字列 roles の部分一致も従来どおり認める。
+      return (
+        roles === undefined ||
+        roles === null ||
+        roles === false ||
+        roles === 0 ||
+        roles === "" ||
+        (typeof roles === "number" && Number.isNaN(roles)) ||
+        (typeof roles === "string" && roles.includes("chat")) ||
+        (Array.isArray(roles) && roles.includes("chat"))
+      );
+    });
   } catch {
     return false;
   }
@@ -115,10 +122,11 @@ export function setCustomModelInYaml(
     if (!doc.contents) {
       return createSkeleton();
     }
-    const config = doc.toJS();
-    const models = Array.isArray(config.models) ? config.models : [];
+    const config: unknown = doc.toJS();
+    const models: unknown[] =
+      isRecord(config) && Array.isArray(config.models) ? config.models : [];
     doc.set("models", [
-      ...models.filter((m: any) => m?.name !== model.name),
+      ...models.filter((m: unknown) => !(isRecord(m) && m.name === model.name)),
       model,
     ]);
     return doc.toString();
@@ -142,48 +150,7 @@ export function updateAnthropicModelInYaml(
 ): string {
   const newModels = getAnthropicModels(apiKey);
 
-  try {
-    const doc = parseDocument(yamlContent);
-
-    // If document is empty or has no content, create a new config
-    const contents: unknown = doc.contents;
-    if (contents === undefined || contents === null) {
-      const defaultConfig: ConfigStructure = {
-        name: "Main Config",
-        version: "1.0.0",
-        schema: "v1",
-        models: newModels,
-      };
-
-      const newDoc = parseDocument("");
-      Object.keys(defaultConfig).forEach((key) => {
-        newDoc.set(key, (defaultConfig as any)[key]);
-      });
-      return newDoc.toString();
-    }
-
-    // Convert to JS, filter models, and recreate
-    const config = doc.toJS();
-
-    // Make sure models array exists
-    if (!Array.isArray(config.models)) {
-      config.models = [];
-    }
-
-    // Filter out existing Anthropic models (legacy slug blocks + managed models)
-    config.models = config.models.filter(
-      (model: any) => !isManagedAnthropicModel(model),
-    );
-
-    // Add the new explicit Anthropic models
-    config.models.push(...newModels);
-
-    // Update the models array while preserving comments and structure
-    doc.set("models", config.models);
-
-    return doc.toString();
-  } catch {
-    // If parsing fails completely, create a new config
+  const createDefaultConfig = (): string => {
     const defaultConfig: ConfigStructure = {
       name: "Main Config",
       version: "1.0.0",
@@ -192,9 +159,47 @@ export function updateAnthropicModelInYaml(
     };
 
     const doc = parseDocument("");
-    Object.keys(defaultConfig).forEach((key) => {
-      doc.set(key, (defaultConfig as any)[key]);
-    });
+    for (const [key, value] of Object.entries(defaultConfig)) {
+      doc.set(key, value);
+    }
     return doc.toString();
+  };
+
+  try {
+    const doc = parseDocument(yamlContent);
+
+    // If document is empty or has no content, create a new config
+    const contents: unknown = doc.contents;
+    if (contents === undefined || contents === null) {
+      return createDefaultConfig();
+    }
+
+    // Convert to JS, filter models, and recreate.
+    // ルートがマップでない YAML は設定として扱えないため既定設定を作る
+    // （従来は代入例外経由で同じ既定設定へ落ちていた）。
+    const config: unknown = doc.toJS();
+    if (!isRecord(config)) {
+      return createDefaultConfig();
+    }
+
+    const existingModels: unknown[] = Array.isArray(config.models)
+      ? config.models
+      : [];
+
+    // Filter out existing Anthropic models (legacy slug blocks + managed models)
+    const models = existingModels.filter(
+      (model: unknown) => !isManagedAnthropicModel(model),
+    );
+
+    // Add the new explicit Anthropic models
+    models.push(...newModels);
+
+    // Update the models array while preserving comments and structure
+    doc.set("models", models);
+
+    return doc.toString();
+  } catch {
+    // If parsing fails completely, create a new config
+    return createDefaultConfig();
   }
 }

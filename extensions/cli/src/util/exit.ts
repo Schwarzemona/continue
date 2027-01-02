@@ -43,7 +43,7 @@ async function collectDiffStats(
       }
     }
   } catch (err) {
-    logger.debug("Failed to calculate diff stats (non-critical)", err as any);
+    logger.debug("Failed to calculate diff stats (non-critical)", err);
   }
   return false;
 }
@@ -64,10 +64,7 @@ function collectSummary(
       metadata.summary = summary;
     }
   } catch (err) {
-    logger.debug(
-      "Failed to extract conversation summary (non-critical)",
-      err as any,
-    );
+    logger.debug("Failed to extract conversation summary (non-critical)", err);
   }
 }
 
@@ -95,7 +92,7 @@ function collectSessionUsage(metadata: Record<string, any>): void {
       };
     }
   } catch (err) {
-    logger.debug("Failed to get session usage (non-critical)", err as any);
+    logger.debug("Failed to get session usage (non-critical)", err);
   }
 }
 
@@ -137,7 +134,7 @@ export async function updateAgentMetadata(
     }
   } catch (err) {
     // Non-critical: log but don't fail the process
-    logger.debug("Error in updateAgentMetadata (ignored)", err as any);
+    logger.debug("Error in updateAgentMetadata (ignored)", err);
   }
 }
 
@@ -191,7 +188,7 @@ function displaySessionUsage(): void {
     logger.info(`  Total Tokens:      ${totalTokens.toLocaleString()}`);
     logger.info(`${"=".repeat(60)}\n`);
   } catch (err) {
-    logger.debug("Failed to display session usage (non-critical)", err as any);
+    logger.debug("Failed to display session usage (non-critical)", err);
   }
 }
 
@@ -222,7 +219,7 @@ export async function gracefulExit(code: number = 0): Promise<void> {
       );
     }
   } catch (err) {
-    logger.debug("Terminal process cleanup error (ignored)", err as any);
+    logger.debug("Terminal process cleanup error (ignored)", err);
   }
 
   // If we're trying to exit with success (0) but had unhandled errors,

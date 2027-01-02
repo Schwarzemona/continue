@@ -14,6 +14,7 @@ import {
 import { SUBAGENT_TOOL_META } from "../subagent/index.js";
 import { logger } from "../util/logger.js";
 
+import { asCoreToolFactory } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export const subagentTool = async (): Promise<Tool> => {
@@ -25,14 +26,15 @@ export const subagentTool = async (): Promise<Tool> => {
     ...SUBAGENT_TOOL_META,
 
     // 起動可能なエージェント一覧付きの説明は core の spawn_subagent 定義で生成する。
-    description: getSpawnSubagentTool({
-      rules: [],
-      enableExperimentalTools: false,
-      isRemote: false,
-      modelName: undefined,
-      ide: getCliIde(),
-      subagentModelNames: getSubagentNames(modelServiceState),
-    }).function.description,
+    description:
+      asCoreToolFactory(getSpawnSubagentTool)({
+        rules: [],
+        enableExperimentalTools: false,
+        isRemote: false,
+        modelName: undefined,
+        ide: getCliIde(),
+        subagentModelNames: getSubagentNames(modelServiceState),
+      }).function.description ?? "",
 
     parameters: {
       ...SUBAGENT_TOOL_META.parameters,
@@ -47,17 +49,20 @@ export const subagentTool = async (): Promise<Tool> => {
       },
     },
 
-    preprocess: async (args: any) => {
+    preprocess: async (args: Record<string, unknown>) => {
       const { description, subagent_name } = args;
 
-      const agent = getSubagent(modelServiceState, subagent_name);
+      const agent = getSubagent(
+        modelServiceState,
+        typeof subagent_name === "string" ? subagent_name : "",
+      );
       if (!agent) {
         throw new Error(
           t(
-            `Unknown agent type: ${subagent_name}. Available agents: ${getSubagentNames(
+            `Unknown agent type: ${String(subagent_name)}. Available agents: ${getSubagentNames(
               modelServiceState,
             ).join(", ")}`,
-            `不明なエージェント種類: ${subagent_name}。利用可能なエージェント: ${getSubagentNames(
+            `不明なエージェント種類: ${String(subagent_name)}。利用可能なエージェント: ${getSubagentNames(
               modelServiceState,
             ).join(", ")}`,
           ),
@@ -70,15 +75,18 @@ export const subagentTool = async (): Promise<Tool> => {
           {
             type: "text",
             content: t(
-              `Spawning ${agent.model.name} to: ${description}`,
-              `${agent.model.name} を起動します: ${description}`,
+              `Spawning ${agent.model.name} to: ${String(description)}`,
+              `${agent.model.name} を起動します: ${String(description)}`,
             ),
           },
         ],
       };
     },
 
-    run: async (args: any, context?: { toolCallId: string }) => {
+    run: async (
+      args: Record<string, unknown>,
+      context?: { toolCallId: string },
+    ) => {
       const { prompt, subagent_name } = args;
 
       logger.debug(t("subagent args", "サブエージェント引数"), {
@@ -87,12 +95,15 @@ export const subagentTool = async (): Promise<Tool> => {
       });
 
       // get agent configuration
-      const agent = getSubagent(modelServiceState, subagent_name);
+      const agent = getSubagent(
+        modelServiceState,
+        typeof subagent_name === "string" ? subagent_name : "",
+      );
       if (!agent) {
         throw new Error(
           t(
-            `Unknown agent type: ${subagent_name}`,
-            `不明なエージェント種別: ${subagent_name}`,
+            `Unknown agent type: ${String(subagent_name)}`,
+            `不明なエージェント種別: ${String(subagent_name)}`,
           ),
         );
       }
@@ -114,7 +125,7 @@ export const subagentTool = async (): Promise<Tool> => {
       // Execute subagent with output streaming
       const result = await executeSubAgent({
         agent,
-        prompt,
+        prompt: typeof prompt === "string" ? prompt : "",
         parentSessionId,
         abortController: new AbortController(),
         onOutputUpdate:

@@ -15,12 +15,18 @@ interface SessionPreviewProps {
   maxMessages?: number;
 }
 
-function formatMessageContent(content: any): string {
+function formatMessageContent(content: unknown): string {
   if (typeof content === "string") {
     return content;
   } else if (Array.isArray(content)) {
     // For array content, find the first text part
-    const textPart: unknown = content.find((part: any) => part.type === "text");
+    const textPart: unknown = content.find(
+      (part: unknown) =>
+        typeof part === "object" &&
+        part !== null &&
+        "type" in part &&
+        part.type === "text",
+    );
     return typeof textPart === "object" &&
       textPart !== null &&
       "text" in textPart &&

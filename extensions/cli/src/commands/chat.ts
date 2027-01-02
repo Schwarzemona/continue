@@ -76,6 +76,8 @@ function stripThinkTags(response: string): string {
 
 export interface ChatOptions extends ExtendedCommandOptions {
   headless?: boolean;
+  /** パイプ入力を検出して TUI 用に TTY stdin を開く必要があるか */
+  hasPipedInput?: boolean;
   resume?: boolean;
   fork?: string; // Fork from an existing session ID
   format?: "json"; // Output format for headless mode
@@ -514,7 +516,7 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
     );
 
     // Start TUI with skipOnboarding since we already handled it
-    const tuiOptions: any = {
+    const tuiOptions: Parameters<typeof startTUIChat>[0] = {
       initialPrompt,
       resume: options.resume,
       fork: options.fork,
@@ -527,7 +529,7 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
     };
 
     // If we detected piped input, create a custom stdin for TUI
-    if ((options as any).hasPipedInput === true) {
+    if (options.hasPipedInput === true) {
       const fs = await import("fs");
       const { ReadStream } = await import("tty");
       const ttyFd = fs.openSync("/dev/tty", "r");
@@ -538,7 +540,7 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
 
     await startTUIChat(tuiOptions);
     return;
-  } catch (error: any) {
+  } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error));
 
     // In headless mode, output error as JSON to stdout

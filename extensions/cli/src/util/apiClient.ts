@@ -96,7 +96,9 @@ export async function makeAuthenticatedRequest<T = any>(
     let data: T;
     const contentType = response.headers.get("content-type");
     if (contentType?.includes("application/json") === true) {
-      data = await response.json();
+      // 応答 JSON の形は呼び出し側が T で宣言する境界のため、unknown で受けて寄せる
+      const json: unknown = await response.json();
+      data = json as T;
     } else {
       data = (await response.text()) as T;
     }

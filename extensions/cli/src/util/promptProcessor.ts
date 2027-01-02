@@ -1,6 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { processRule } from "../hubLoader.js";
 
+import { formatError } from "./formatError.js";
 import { logger } from "./logger.js";
 
 /**
@@ -23,8 +24,10 @@ export async function processAndCombinePrompts(
     try {
       const processed = await processRule(promptSpec);
       processedPrompts.push(processed);
-    } catch (error: any) {
-      logger.warn(`Failed to process prompt "${promptSpec}": ${error.message}`);
+    } catch (error) {
+      logger.warn(
+        `Failed to process prompt "${promptSpec}": ${formatError(error)}`,
+      );
     }
   }
 

@@ -8,10 +8,15 @@ import { logger } from "src/util/logger.js";
 import { services } from "../../services/index.js";
 import { generateAndApplySessionTitle } from "../../sessionTitle.js";
 import type { StreamCallbacks } from "../../stream/streamChatResponse.types.js";
+import type { ToolCallPreview } from "../../tools/types.js";
+
+import type { ActivePermissionRequest } from "./useChat.types.js";
 
 interface CreateStreamCallbacksOptions {
   setChatHistory: React.Dispatch<React.SetStateAction<ChatHistoryItem[]>>;
-  setActivePermissionRequest: React.Dispatch<React.SetStateAction<any>>;
+  setActivePermissionRequest: React.Dispatch<
+    React.SetStateAction<ActivePermissionRequest | null>
+  >;
   llmApi?: BaseLlmApi;
   model?: ModelConfig;
 }
@@ -20,13 +25,16 @@ interface CreateStreamCallbacksOptions {
 // 型が保証する形を unknown 経由で検証してから ready 判定する
 function isChatHistoryServiceReady(): boolean {
   const svc: unknown = services.chatHistory;
-  return (
-    typeof svc === "object" &&
-    svc !== null &&
-    "isReady" in svc &&
-    typeof svc.isReady === "function" &&
-    svc.isReady() === true
-  );
+  if (
+    typeof svc !== "object" ||
+    svc === null ||
+    !("isReady" in svc) ||
+    typeof svc.isReady !== "function"
+  ) {
+    return false;
+  }
+  const isReady = svc.isReady as () => unknown;
+  return isReady.call(svc) === true;
 }
 
 /**
@@ -86,7 +94,7 @@ export function createStreamCallbacks(
       void handleContentComplete(content);
     },
 
-    onToolStart: (toolName: string, toolArgs?: any) => {
+    onToolStart: (toolName: string, toolArgs?: unknown) => {
       // TODO service should always be ready, get rid of this code. If it's not ready throw error
 
       // When ChatHistoryService is ready, let handleToolCalls add entries
@@ -228,13 +236,20 @@ export function createStreamCallbacks(
 
     onToolPermissionRequest: (
       toolName: string,
-      toolArgs: any,
+      toolArgs: unknown,
       requestId: string,
-      toolCallPreview?: any[],
+      toolCallPreview?: ToolCallPreview[],
     ) => {
       // Check if this tool has dynamic evaluation
-      const tool = ALL_BUILT_IN_TOOLS.find((t: any) => t.name === toolName);
-      const hasDynamicEvaluation = !!tool?.evaluateToolCallPolicy;
+      const tool = ALL_BUILT_IN_TOOLS.find((t) => t.name === toolName);
+      const toolValue: unknown = tool;
+      const evaluate: unknown =
+        typeof toolValue === "object" &&
+        toolValue !== null &&
+        "evaluateToolCallPolicy" in toolValue
+          ? toolValue.evaluateToolCallPolicy
+          : undefined;
+      const hasDynamicEvaluation = typeof evaluate === "function";
 
       setActivePermissionRequest({
         toolName,

@@ -1,7 +1,7 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { ChatHistoryItem } from "core";
 
-import { services } from "../services/index.js";
+import { services, type ServicesType } from "../services/index.js";
 import { serviceContainer } from "../services/ServiceContainer.js";
 import type { ToolPermissionServiceState } from "../services/ToolPermissionService.js";
 import type { ModelServiceState } from "../services/types.js";
@@ -35,15 +35,11 @@ export interface SubAgentResult {
  */
 async function buildAgentSystemMessage(
   agent: ModelServiceState,
-  agentServices: any,
+  agentServices: ServicesType,
 ): Promise<string> {
-  const baseMessage =
-    agentServices.systemMessage !== undefined &&
-    agentServices.systemMessage !== null
-      ? await agentServices.systemMessage.getSystemMessage(
-          agentServices.toolPermissions.getState().currentMode,
-        )
-      : "";
+  const baseMessage = await agentServices.systemMessage.getSystemMessage(
+    agentServices.toolPermissions.getState().currentMode,
+  );
 
   const agentPrompt = agent.model?.chatOptions?.baseSystemMessage ?? "";
 
@@ -198,16 +194,25 @@ export async function executeSubAgent(
         mainAgentPermissionsState,
       );
     }
-  } catch (error: any) {
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" &&
+            error !== null &&
+            "message" in error &&
+            typeof error.message === "string"
+          ? error.message
+          : String(error);
     logger.error("Subagent execution failed", {
       agent: subAgent.model?.name,
-      error: error.message,
+      error: errorMessage,
     });
 
     return {
       success: false,
       response: "",
-      error: error.message,
+      error: errorMessage,
     };
   }
 }

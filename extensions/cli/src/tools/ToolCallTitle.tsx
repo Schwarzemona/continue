@@ -12,18 +12,23 @@ import { getToolDisplayName } from "./index.js";
  * @param args The tool arguments
  * @returns A React node with bolded tool name like "<b>ToolName</b>(arg)" or just "<b>ToolName</b>" if no args
  */
-export function ToolCallTitle(props: { toolName: string; args?: any }) {
+export function ToolCallTitle(props: { toolName: string; args?: unknown }) {
   const { toolName, args } = props;
 
   const displayName = getToolDisplayName(toolName);
 
-  if (args === undefined || args === null || Object.keys(args).length === 0) {
+  // 引数はモデル生成 JSON 由来で、オブジェクトでない形もあり得る
+  if (
+    typeof args !== "object" ||
+    args === null ||
+    Object.keys(args).length === 0
+  ) {
     return <Text bold>{displayName}</Text>;
   }
 
   // Get the first argument value if it's a simple one
   let formattedValue = "";
-  const [key, value] = Object.entries(args)[0];
+  const [key, value] = Object.entries(args as Record<string, unknown>)[0];
   if (
     key.toLowerCase().includes("path") ||
     typeof value === "number" ||

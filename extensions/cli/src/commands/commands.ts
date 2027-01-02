@@ -251,12 +251,22 @@ export function getInvokableRuleSlashCommands(
       return rule.invokable === true;
     })
     .map((rule) => {
-      // TypeScript now knows rule is an object with invokable: true
-      const ruleObj = rule as any;
+      // rule の union には name / description を持たない形も含まれるため、
+      // unknown 経由で文字列フィールドだけを取り出す
+      const ruleObj: unknown = rule;
+      const name: unknown =
+        typeof ruleObj === "object" && ruleObj !== null && "name" in ruleObj
+          ? ruleObj.name
+          : undefined;
+      const description: unknown =
+        typeof ruleObj === "object" &&
+        ruleObj !== null &&
+        "description" in ruleObj
+          ? ruleObj.description
+          : undefined;
       return {
-        name: typeof ruleObj.name === "string" ? ruleObj.name : "",
-        description:
-          typeof ruleObj.description === "string" ? ruleObj.description : "",
+        name: typeof name === "string" ? name : "",
+        description: typeof description === "string" ? description : "",
         category: "assistant" as const,
       };
     });

@@ -4,6 +4,7 @@ import * as path from "path";
 
 import { env } from "../../env.js";
 import { services } from "../../services/index.js";
+import { formatError } from "../../util/formatError.js";
 import { useNavigation } from "../context/NavigationContext.js";
 
 interface ConfigOption {
@@ -103,11 +104,11 @@ export function useConfigSelector({
         content: `Successfully switched to configuration: ${config.name}`,
         messageType: "system" as const,
       });
-    } catch (error: any) {
+    } catch (error) {
       // Show error message
       onMessage({
         role: "system",
-        content: `Failed to switch configuration: ${error.message}`,
+        content: `Failed to switch configuration: ${formatError(error)}`,
         messageType: "system" as const,
       });
     }

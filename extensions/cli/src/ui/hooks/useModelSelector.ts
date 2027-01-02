@@ -9,6 +9,7 @@ import type {
   AuthServiceState,
   ModelServiceState,
 } from "../../services/types.js";
+import { formatError } from "../../util/formatError.js";
 import { useNavigation } from "../context/NavigationContext.js";
 
 interface ModelOption {
@@ -78,10 +79,10 @@ export function useModelSelector({
       if (onRefreshUI) {
         onRefreshUI();
       }
-    } catch (error: any) {
+    } catch (error) {
       onMessage({
         role: "system",
-        content: `Failed to switch model: ${error.message}`,
+        content: `Failed to switch model: ${formatError(error)}`,
         messageType: "system",
       });
     }

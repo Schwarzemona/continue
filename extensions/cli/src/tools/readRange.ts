@@ -9,12 +9,13 @@ import { readFileRangeImpl } from "core/tools/implementations/readFileRange.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildReadRangeTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreReadFileRange,
-    impl: readFileRangeImpl,
+    coreTool: asCoreTool(coreReadFileRange),
+    impl: asCoreToolImpl(readFileRangeImpl),
     name: "ReadRange",
     preview: (args) =>
       `読み込み予定: ${String(args.filepath)} (${String(args.startLine)}-${String(args.endLine)}行目)`,

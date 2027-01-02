@@ -25,14 +25,18 @@ export type NavigationScreen =
 interface NavigationState {
   currentScreen: NavigationScreen;
   // Screen-specific data passed to the active screen
-  screenData?: any;
+  screenData?: Record<string, unknown> | null;
 }
 
 /**
  * Navigation actions
  */
 type NavigationAction =
-  | { type: "NAVIGATE_TO"; screen: NavigationScreen; data?: any }
+  | {
+      type: "NAVIGATE_TO";
+      screen: NavigationScreen;
+      data?: Record<string, unknown>;
+    }
   | { type: "CLOSE_SCREEN" };
 
 /**
@@ -65,7 +69,10 @@ interface NavigationContextValue {
   state: NavigationState;
 
   // Navigation methods
-  navigateTo: (screen: NavigationScreen, data?: any) => void;
+  navigateTo: (
+    screen: NavigationScreen,
+    data?: Record<string, unknown>,
+  ) => void;
   closeCurrentScreen: () => void;
 
   // Check if a specific screen is active
@@ -94,9 +101,12 @@ export function NavigationProvider({ children }: NavigationProviderProps) {
     screenData: null,
   });
 
-  const navigateTo = useCallback((screen: NavigationScreen, data?: any) => {
-    dispatch({ type: "NAVIGATE_TO", screen, data });
-  }, []);
+  const navigateTo = useCallback(
+    (screen: NavigationScreen, data?: Record<string, unknown>) => {
+      dispatch({ type: "NAVIGATE_TO", screen, data });
+    },
+    [],
+  );
 
   const closeCurrentScreen = useCallback(() => {
     dispatch({ type: "CLOSE_SCREEN" });

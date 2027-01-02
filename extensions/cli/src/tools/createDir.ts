@@ -8,12 +8,13 @@ import { createDirImpl } from "core/tools/implementations/createDir.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildCreateDirTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreCreateDir,
-    impl: createDirImpl,
+    coreTool: asCoreTool(coreCreateDir),
+    impl: asCoreToolImpl(createDirImpl),
     name: "CreateDir",
     preview: (args) => `作成予定: ${String(args.dirpath)}`,
     ide,

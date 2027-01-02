@@ -15,6 +15,27 @@ import { AppRoot } from "./AppRoot.js";
 
 export { MarkdownRenderer } from "./MarkdownRenderer.js";
 
+/**
+ * stdin が raw mode へ入れるか試す。setRawMode は tty.ReadStream にしか無いため、
+ * unknown 経由で関数の存在を検証してから呼ぶ。戻り値は「試せたか」。
+ */
+function tryRawMode(stdin: NodeJS.ReadStream): boolean {
+  const candidate: unknown = stdin;
+  const setRawMode: unknown =
+    typeof candidate === "object" &&
+    candidate !== null &&
+    "setRawMode" in candidate
+      ? candidate.setRawMode
+      : undefined;
+  if (typeof setRawMode !== "function") {
+    return false;
+  }
+  const setRawModeFn = setRawMode as (mode: boolean) => void;
+  setRawModeFn.call(stdin, true);
+  setRawModeFn.call(stdin, false);
+  return true;
+}
+
 interface StartTUIChatOptions {
   initialPrompt?: string;
   initialSession?: Session;
@@ -88,15 +109,14 @@ export async function startTUIChat(
   const stdinToUse = customStdin ?? process.stdin;
 
   // Test raw mode capability (required by Ink)
-  if (
-    stdinToUse.isTTY &&
-    typeof (stdinToUse as any).setRawMode === "function"
-  ) {
+  if (stdinToUse.isTTY) {
     try {
       // Test that we can enter raw mode (Ink requirement)
-      (stdinToUse as any).setRawMode(true);
-      (stdinToUse as any).setRawMode(false);
-      logger.debug("Raw mode test passed - TTY is suitable for Ink");
+      if (tryRawMode(stdinToUse)) {
+        logger.debug("Raw mode test passed - TTY is suitable for Ink");
+      } else if (!customStdin) {
+        logger.warn("stdin is not a TTY or does not support setRawMode");
+      }
     } catch {
       throw new Error(
         "Terminal does not support raw mode required for interactive UI.\n" +
@@ -156,14 +176,11 @@ export async function startRemoteTUIChat(
   }
 
   // Test raw mode capability for remote TUI
-  if (
-    process.stdin.isTTY &&
-    typeof (process.stdin as any).setRawMode === "function"
-  ) {
+  if (process.stdin.isTTY) {
     try {
-      (process.stdin as any).setRawMode(true);
-      (process.stdin as any).setRawMode(false);
-      logger.debug("Raw mode test passed for remote TUI");
+      if (tryRawMode(process.stdin)) {
+        logger.debug("Raw mode test passed for remote TUI");
+      }
     } catch {
       throw new Error(
         "Terminal does not support raw mode required for interactive UI.",

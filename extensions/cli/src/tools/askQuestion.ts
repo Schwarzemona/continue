@@ -3,12 +3,13 @@ import { askQuestionTool as coreAskQuestionTool } from "core/tools/definitions/a
 
 import { quizService } from "../services/QuizService.js";
 
+import { asCoreTool } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export const askQuestionTool: Tool = {
   name: "AskQuestion",
   displayName: "Ask Question",
-  description: coreAskQuestionTool.function.description,
+  description: asCoreTool(coreAskQuestionTool).function.description ?? "",
   parameters: {
     type: "object",
     // core 定義に揃え、`question` のみ必須とする（自由記述の質問を許す）

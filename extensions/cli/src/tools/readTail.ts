@@ -8,12 +8,13 @@ import { readFileTailImpl } from "core/tools/implementations/readFileTail.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildReadTailTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreReadFileTail,
-    impl: readFileTailImpl,
+    coreTool: asCoreTool(coreReadFileTail),
+    impl: asCoreToolImpl(readFileTailImpl),
     name: "ReadTail",
     preview: (args) =>
       `読み込み予定: ${String(args.filepath)} (末尾${String(args.lines)}行)`,

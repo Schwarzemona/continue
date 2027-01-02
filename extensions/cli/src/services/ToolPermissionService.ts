@@ -249,7 +249,7 @@ export class ToolPermissionService
       modePolicyCount: modePolicies.length,
     });
 
-    (this as any).isInitialized = true;
+    this.markInitialized();
 
     return this.getState();
   }

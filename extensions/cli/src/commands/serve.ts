@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import chalk from "chalk";
 import { fireUserPromptSubmit } from "core/hooks/index.js";
 import type { ChatHistoryItem } from "core/index.js";
@@ -100,7 +101,7 @@ import {
 } from "./serve.tls.js";
 import { startServeTui } from "./serve.tui.js";
 
-interface ServeOptions extends ExtendedCommandOptions {
+export interface ServeOptions extends ExtendedCommandOptions {
   timeout?: string;
   port?: string;
   /** Host/interface to bind the HTTP server to (default: loopback) */
@@ -122,6 +123,13 @@ interface ServeOptions extends ExtendedCommandOptions {
 // 外部入力(リクエストボディ等)も含め、空でない文字列だけを「ある」とみなす
 function isPresentString(value: unknown): value is string {
   return typeof value === "string" && value !== "";
+}
+
+/** express の req.body は any のため、フィールドを unknown で取り出す */
+function bodyField(body: unknown, field: string): unknown {
+  return typeof body === "object" && body !== null && field in body
+    ? (body as Record<string, unknown>)[field]
+    : undefined;
 }
 
 /**
@@ -421,7 +429,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
   app.post("/message", async (req: Request, res: Response) => {
     state.lastActivity = Date.now();
 
-    const { message } = req.body;
+    const message: unknown = bodyField(req.body, "message");
     if (!isPresentString(message)) {
       return res.status(400).json({ error: "Message field is required" });
     }
@@ -444,13 +452,17 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
   app.post("/permission", async (req: Request, res: Response) => {
     state.lastActivity = Date.now();
 
-    const { requestId, approved } = req.body;
+    const requestId: unknown = bodyField(req.body, "requestId");
+    const approved: unknown = bodyField(req.body, "approved");
 
     if (!state.pendingPermission) {
       return res.status(400).json({ error: "No pending permission request" });
     }
 
-    if (state.pendingPermission.requestId !== requestId) {
+    if (
+      typeof requestId !== "string" ||
+      state.pendingPermission.requestId !== requestId
+    ) {
       return res.status(400).json({ error: "Invalid request ID" });
     }
 
@@ -583,10 +595,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
             const history = services.chatHistory.getHistory();
             await updateAgentMetadata({ history, isComplete: true });
           } catch (err) {
-            logger.debug(
-              "Failed to update metadata (non-critical)",
-              err as any,
-            );
+            logger.debug("Failed to update metadata (non-critical)", err);
           }
 
           gracefulExit(0).catch((err) => {
@@ -1045,7 +1054,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
   async function processMessages(
     serverState: ServerState,
-    fallbackLlmApi: any,
+    fallbackLlmApi: BaseLlmApi,
   ) {
     let processedMessage = false;
     while (serverState.serverRunning) {
@@ -1124,11 +1133,15 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         } catch (metadataErr) {
           logger.debug(
             "Failed to update metadata after turn (non-critical)",
-            metadataErr as any,
+            metadataErr,
           );
         }
-      } catch (e: any) {
-        if (e.name === "AbortError") {
+      } catch (e) {
+        const errorName: unknown =
+          typeof e === "object" && e !== null && "name" in e
+            ? e.name
+            : undefined;
+        if (errorName === "AbortError") {
           logger.debug("Response interrupted");
           removePartialAssistantMessage(serverState.session.history);
         } else {
@@ -1200,10 +1213,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
             const history = services.chatHistory.getHistory();
             await updateAgentMetadata({ history, isComplete: true });
           } catch (err) {
-            logger.debug(
-              "Failed to update metadata (non-critical)",
-              err as any,
-            );
+            logger.debug("Failed to update metadata (non-critical)", err);
           }
 
           gracefulExit(0).catch((err) => {
@@ -1244,7 +1254,7 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
           const history = services.chatHistory.getHistory();
           await updateAgentMetadata({ history, isComplete: true });
         } catch (err) {
-          logger.debug("Failed to update metadata (non-critical)", err as any);
+          logger.debug("Failed to update metadata (non-critical)", err);
         }
 
         gracefulExit(0).catch((err) => {

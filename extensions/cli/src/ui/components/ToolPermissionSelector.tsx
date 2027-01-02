@@ -23,7 +23,7 @@ interface PermissionOption {
 
 interface ToolPermissionSelectorProps {
   toolName: string;
-  toolArgs: any;
+  toolArgs: unknown;
   requestId: string;
   toolCallPreview?: ToolCallPreview[];
   hasDynamicEvaluation?: boolean;

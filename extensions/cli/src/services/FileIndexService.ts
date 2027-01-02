@@ -1,6 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { fdir } from "fdir";
-import type { FzfResultItem } from "fzf";
 import { AsyncFzf } from "fzf";
 
 import { FILE_IGNORE_PATTERNS } from "../util/filePatterns.js";
@@ -16,6 +15,16 @@ export interface FileItem {
   positions?: Set<number>;
 }
 
+/**
+ * fzf の .d.ts は拡張子なしの相対 import を含み、NodeNext 解決では
+ * 型が error 型になるため、使う形だけをここで宣言し直す。
+ */
+interface FzfFinder {
+  find: (
+    query: string,
+  ) => Promise<{ item: FileItem; positions: Set<number> }[]>;
+}
+
 export interface FileIndexServiceState {
   files: FileItem[];
   isIndexing: boolean;
@@ -23,7 +32,7 @@ export interface FileIndexServiceState {
 }
 
 export class FileIndexService extends BaseService<FileIndexServiceState> {
-  private fzf: AsyncFzf<FileItem[]> | null = null;
+  private fzf: FzfFinder | null = null;
 
   // Helper to check if a file should be included based on FILE_PATTERNS
   private shouldIncludeFile(filePath: string): boolean {
@@ -258,7 +267,7 @@ export class FileIndexService extends BaseService<FileIndexServiceState> {
     }
 
     const results = await this.fzf.find(filterText);
-    return results.slice(0, limit).map((entry: FzfResultItem<FileItem>) => ({
+    return results.slice(0, limit).map((entry) => ({
       path: entry.item.path,
       displayName: entry.item.displayName,
       positions: entry.positions,

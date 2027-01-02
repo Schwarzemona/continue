@@ -128,7 +128,7 @@ export function useChat({
   > = (value) => {
     const svc = services.chatHistory;
     const current = svc.getHistory();
-    const next = typeof value === "function" ? (value as any)(current) : value;
+    const next = typeof value === "function" ? value(current) : value;
     svc.setHistory(next);
   };
 
@@ -150,7 +150,7 @@ export function useChat({
         serviceListenerCleanupRef.current = () =>
           svc.off("stateChanged", listener);
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         logger.error("Failed to initialize ChatHistoryService", { error });
       });
 
@@ -548,16 +548,23 @@ export function useChat({
     return newInput !== null && newInput !== "" ? newInput : null;
   };
 
-  const convertMessageContentToString = (content: any): string => {
+  const convertMessageContentToString = (content: unknown): string => {
     if (typeof content === "string") {
       return content;
+    }
+    if (!Array.isArray(content)) {
+      return "";
     }
 
     // Convert MessagePart[] to string (extracting text, noting images)
     return content
-      .map((part: any) => {
+      .map((part: unknown) => {
+        if (typeof part !== "object" || part === null || !("type" in part)) {
+          return "";
+        }
         if (part.type === "text") {
-          return part.text;
+          const text: unknown = "text" in part ? part.text : undefined;
+          return typeof text === "string" ? text : "";
         } else if (part.type === "imageUrl") {
           return "[Image]";
         }

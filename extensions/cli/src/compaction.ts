@@ -11,7 +11,7 @@ import {
   AUTO_COMPACT_THRESHOLD,
   availableTokensForCompaction,
   findLatestSummaryIndex,
-  getLlmHistory,
+  getLlmHistory as getCoreLlmHistory,
   selectCompactionCutoffIndex,
   selectManualCompactionCutoffIndex,
 } from "core/util/compactionCutoff.js";
@@ -68,9 +68,15 @@ export function findCompactionIndex(
 
 /**
  * LLM へ実際に送る履歴ビュー(最新要約より後ろ + 復元された要約 user 項目)。
- * 規則自体は core/gui と共有しているため、ここでは再エクスポートのみ行う。
+ * 規則自体は core/gui と共有する。core/dist の型宣言が参照する
+ * ChatHistoryItem は解決できないため、境界で配列であることだけ検証して型付けする。
  */
-export { getLlmHistory };
+export function getLlmHistory(
+  chatHistory: ChatHistoryItem[],
+): ChatHistoryItem[] {
+  const result: unknown = getCoreLlmHistory(chatHistory);
+  return Array.isArray(result) ? (result as ChatHistoryItem[]) : [];
+}
 
 /**
  * 要約依頼として送る品数を contextLength に収めるため、古い項目から順に落としていく。
@@ -269,9 +275,10 @@ export function pruneLastMessage(
   const secondToLastIndex = chatHistory.length - 2;
   const secondToLastItem = chatHistory[secondToLastIndex];
 
+  const secondToLastMessage = secondToLastItem.message;
   if (
-    secondToLastItem.message.role === "assistant" &&
-    (secondToLastItem.message as any).toolCalls?.length > 0
+    secondToLastMessage.role === "assistant" &&
+    (secondToLastMessage.toolCalls?.length ?? 0) > 0
   ) {
     return chatHistory.slice(0, -2);
   } else if (secondToLastItem.message.role === "user") {

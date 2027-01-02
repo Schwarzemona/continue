@@ -22,7 +22,12 @@
  *   全ファイル走査を毎回行うと大きなリポジトリでツール呼び出しが重くなるため。
  *   セッション中のファイル変更は次回セッション（または VSCode 側の更新）で反映される。
  */
-import type { ContinueConfig, ILLM } from "core/index.js";
+import type {
+  ContinueConfig,
+  ILLM,
+  IndexingProgressUpdate,
+  Tool,
+} from "core/index.js";
 import type { CodebaseIndexer as CodebaseIndexerClass } from "core/indexing/CodebaseIndexer.js";
 import { codebaseTool as coreCodebaseTool } from "core/tools/definitions/codebaseTool.js";
 
@@ -49,11 +54,13 @@ function buildIndexerConfig(
   includeCodebaseTool: boolean,
 ): ContinueConfig {
   const config = createCliToolConfig(null, [], {}, { embed, rerank });
+  // core/dist の .d.ts が ../.. を解決できず error 型になるため境界で型付けする
+  const codebaseTool: unknown = coreCodebaseTool;
   // CodebaseIndexer は config.tools に codebase が含まれる場合に
   // embeddings + chunk 索引を作る（VSCode 側と同じ判定）。
   return {
     ...config,
-    tools: includeCodebaseTool ? [coreCodebaseTool] : [],
+    tools: includeCodebaseTool ? [codebaseTool as Tool] : [],
   };
 }
 
@@ -90,7 +97,9 @@ async function refreshIndexOnce(
   const workspaceDirs = await ide.getWorkspaceDirs();
   await indexer.refreshCodebaseIndex(workspaceDirs);
 
-  const state = indexer.currentIndexingState;
+  // 同上（.d.ts の ../index.js 未解決）で error 型になるため境界で型付けする
+  const state =
+    indexer.currentIndexingState as unknown as IndexingProgressUpdate;
   if (state.status === "failed") {
     throw new CodebaseIndexError(
       `索引の作成・更新に失敗しました: ${state.desc}`,

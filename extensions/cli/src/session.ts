@@ -26,6 +26,30 @@ export interface ExtendedSessionMetadata extends BaseSessionMetadata {
   remoteId?: string; // For remote sessions, this is the agent ID
 }
 
+/**
+ * セッションJSON / historyManager の戻り値は形が保証されないため、
+ * 最低限 sessionId と history 配列を持つことだけを境界で検証する。
+ * title / workspaceDirectory は旧ファイルで欠ける場合があるため必須にしない。
+ */
+function isSessionLike(value: unknown): value is Session {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "sessionId" in value &&
+    typeof value.sessionId === "string" &&
+    "history" in value &&
+    Array.isArray(value.history)
+  );
+}
+
+function parseSessionJson(content: string): Session {
+  const parsed: unknown = JSON.parse(content);
+  if (!isSessionLike(parsed)) {
+    throw new Error("Invalid session file: missing sessionId or history");
+  }
+  return parsed;
+}
+
 // Note: We now use UUID-based session IDs instead of terminal-based IDs.
 // Each new chat session gets a unique UUID.
 // The --resume flag loads the most recent session.
@@ -266,14 +290,14 @@ export interface StateSnapshot {
   session: Session;
   isProcessing: boolean;
   messageQueueLength: number;
-  pendingPermission: any;
+  pendingPermission: unknown;
 }
 
 export function getCompleteStateSnapshot(
   session: Session,
   isProcessing: boolean = false,
   messageQueueLength: number = 0,
-  pendingPermission: any = null,
+  pendingPermission: unknown = null,
 ): StateSnapshot {
   return {
     session: getSessionPersistenceSnapshot(session),
@@ -349,7 +373,7 @@ export function loadSession(): Session | null {
     }
 
     // Load the most recent session
-    const session: Session = JSON.parse(fs.readFileSync(files[0].path, "utf8"));
+    const session = parseSessionJson(fs.readFileSync(files[0].path, "utf8"));
     // Set this as the current session for future saves
     SessionManager.getInstance().setSession(session);
     return session;
@@ -428,7 +452,7 @@ function getSessionMetadataWithPreview(
   filePath: string,
 ): ExtendedSessionMetadata | null {
   try {
-    const sessionData: Session = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const sessionData = parseSessionJson(fs.readFileSync(filePath, "utf8"));
     const stats = fs.statSync(filePath);
 
     // Find the first user message for preview
@@ -485,7 +509,37 @@ export async function listSessions(
 ): Promise<ExtendedSessionMetadata[]> {
   try {
     // Get local sessions
-    const localSessions = historyManager.list({ limit });
+    // core/dist の型宣言経由では BaseSessionMetadata が解決できないため unknown で受ける
+    const localSessionsRaw: unknown = historyManager.list({ limit });
+    const localSessions: BaseSessionMetadata[] = (
+      Array.isArray(localSessionsRaw) ? localSessionsRaw : []
+    ).flatMap((entry: unknown) => {
+      if (
+        typeof entry !== "object" ||
+        entry === null ||
+        !("sessionId" in entry) ||
+        typeof entry.sessionId !== "string"
+      ) {
+        return [];
+      }
+      const title: unknown = "title" in entry ? entry.title : undefined;
+      const dateCreated: unknown =
+        "dateCreated" in entry ? entry.dateCreated : undefined;
+      const workspaceDirectory: unknown =
+        "workspaceDirectory" in entry ? entry.workspaceDirectory : undefined;
+      const messageCount: unknown =
+        "messageCount" in entry ? entry.messageCount : undefined;
+      return [
+        {
+          sessionId: entry.sessionId,
+          title: typeof title === "string" ? title : DEFAULT_SESSION_TITLE,
+          dateCreated: typeof dateCreated === "string" ? dateCreated : "",
+          workspaceDirectory:
+            typeof workspaceDirectory === "string" ? workspaceDirectory : "",
+          ...(typeof messageCount === "number" ? { messageCount } : {}),
+        },
+      ];
+    });
 
     // Add first user message preview to each local session
     const localSessionsWithPreview: ExtendedSessionMetadata[] = [];
@@ -536,8 +590,8 @@ export async function listSessions(
  */
 export function loadSessionById(sessionId: string): Session | null {
   try {
-    const session = historyManager.load(sessionId);
-    return session;
+    const session: unknown = historyManager.load(sessionId);
+    return isSessionLike(session) ? session : null;
   } catch (error) {
     logger.error("Error loading session by ID:", error);
     return null;

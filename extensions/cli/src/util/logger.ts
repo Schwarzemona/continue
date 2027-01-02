@@ -51,9 +51,9 @@ function getLogFilePath(): string {
 
 // Simple replacer for JSON.stringify to handle common issues
 function createReplacer() {
-  const seen = new Set();
+  const seen = new Set<object>();
 
-  return (key: string, value: any) => {
+  return (key: string, value: unknown): unknown => {
     // Handle circular references
     if (typeof value === "object" && value !== null) {
       if (seen.has(value)) {
@@ -64,7 +64,7 @@ function createReplacer() {
 
     // Handle Error objects explicitly - extract useful properties
     if (value instanceof Error) {
-      const errorObj: any = {
+      const errorObj: Record<string, unknown> = {
         name: value.name,
         message: value.message,
         stack: value.stack,
@@ -168,22 +168,29 @@ export function configureHeadlessMode(headless: boolean) {
   }
 }
 
+/** meta の spread 用ガード。配列 meta の添字展開も従来どおり保つ。 */
+function isSpreadableMeta(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 // Export winstonLogger methods
 export const logger = {
-  debug: (message: string, meta?: any) => winstonLogger.debug(message, meta),
-  info: (message: string, meta?: any) => winstonLogger.info(message, meta),
-  warn: (message: string, meta?: any) => {
+  debug: (message: string, meta?: unknown) =>
+    winstonLogger.debug(message, meta),
+  info: (message: string, meta?: unknown) => winstonLogger.info(message, meta),
+  warn: (message: string, meta?: unknown) => {
     winstonLogger.warn(message, meta);
   },
-  error: (message: string, error?: any, meta?: any) => {
+  error: (message: string, error?: unknown, meta?: unknown) => {
+    const metaRecord = isSpreadableMeta(meta) ? meta : {};
     if (error instanceof Error) {
       winstonLogger.error(message, {
-        ...meta,
+        ...metaRecord,
         error: error.message,
         stack: error.stack,
       });
     } else if (hasTruthyValue(error)) {
-      winstonLogger.error(message, { ...meta, error });
+      winstonLogger.error(message, { ...metaRecord, error });
     } else {
       winstonLogger.error(message, meta);
     }
@@ -193,7 +200,7 @@ export const logger = {
       if (error instanceof Error) {
         console.error(chalk.red(`${message}: ${error.message}`));
       } else if (hasTruthyValue(error)) {
-        console.error(chalk.red(`${message}: ${error}`));
+        console.error(chalk.red(`${message}: ${String(error)}`));
       } else {
         console.error(chalk.red(message));
       }

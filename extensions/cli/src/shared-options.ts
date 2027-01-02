@@ -147,9 +147,14 @@ export function addCommonOptions(command: Command): Command {
 }
 
 // Function to merge parent options into subcommand options
-export function mergeParentOptions(parentCommand: Command, options: any): any {
-  const parentOpts = parentCommand.opts();
-  const mergedOptions = { ...options };
+export function mergeParentOptions<T extends object>(
+  parentCommand: Command,
+  options: T,
+): T & Record<string, unknown> {
+  const parentOpts: Record<string, unknown> = parentCommand.opts();
+  const mergedOptions: Record<string, unknown> = {
+    ...(options as Record<string, unknown>),
+  };
 
   // List of options to inherit from parent if not present in subcommand
   const inheritableOptions = [
@@ -179,5 +184,6 @@ export function mergeParentOptions(parentCommand: Command, options: any): any {
     }
   }
 
-  return mergedOptions;
+  // 継承対象キーは呼び出し側の options 型に含まれるものだけを補う
+  return mergedOptions as T & Record<string, unknown>;
 }

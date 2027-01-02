@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import path from "path";
 
 /**
@@ -5,7 +6,7 @@ import path from "path";
  * @param value The argument value
  * @returns A formatted string representation of the value
  */
-export function formatToolArgument(value: any): string {
+export function formatToolArgument(value: unknown): string {
   if (value === null || value === undefined) {
     return "";
   }
@@ -18,6 +19,20 @@ export function formatToolArgument(value: any): string {
     return (relativePath || value).replace(/\\/g, "/");
   }
 
+  if (typeof value === "string") {
+    return value;
+  }
+
   // Return other values as strings
-  return String(value);
+  if (
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+  ) {
+    return String(value);
+  }
+  if (typeof value === "function" || typeof value === "symbol") {
+    return "";
+  }
+  return JSON.stringify(value);
 }

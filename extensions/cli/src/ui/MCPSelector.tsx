@@ -11,6 +11,7 @@ import type {
   MCPServiceState,
 } from "../services/types.js";
 import { SERVICE_NAMES } from "../services/types.js";
+import { formatError } from "../util/formatError.js";
 import { logger } from "../util/logger.js";
 
 import { defaultBoxStyles } from "./styles.js";
@@ -279,8 +280,8 @@ export const MCPSelector: React.FC<MCPSelectorProps> = ({ onCancel }) => {
               await handleServerAction(selectedItem.value);
               break;
           }
-        } catch (error: any) {
-          setMessage(`${t("Error:", "エラー:")} ${error.message}`);
+        } catch (error) {
+          setMessage(`${t("Error:", "エラー:")} ${formatError(error)}`);
         } finally {
           setIsLoading(false);
         }

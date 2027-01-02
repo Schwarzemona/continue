@@ -1,4 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { AssistantUnrolled, ModelConfig } from "@continuedev/config-yaml";
+import type { BaseLlmApi } from "@continuedev/openai-adapters";
 import type { ChatHistoryItem, Session } from "core/index.js";
 
 import { services } from "../services/index.js";
@@ -41,7 +43,7 @@ export function removePartialAssistantMessage(
 // Modified version of streamChatResponse that supports interruption
 export async function streamChatResponseWithInterruption(
   state: ServerState,
-  llmApi: any,
+  llmApi: BaseLlmApi,
   abortController: AbortController,
   shouldInterrupt: () => boolean,
 ): Promise<string> {
@@ -60,10 +62,10 @@ export async function streamChatResponseWithInterruption(
   // Create callbacks for state updates driven by the stream
   const callbacks: StreamCallbacks = {
     onToolPermissionRequest: (
-      toolName: string,
-      toolArgs: any,
-      requestId: string,
-      toolCallPreview?: any[],
+      toolName,
+      toolArgs,
+      requestId,
+      toolCallPreview,
     ) => {
       // Set pending permission state
       state.pendingPermission = {
@@ -120,16 +122,16 @@ export async function streamChatResponseWithInterruption(
 
 export interface PendingPermission {
   toolName: string;
-  toolArgs: any;
+  toolArgs: unknown;
   requestId: string;
   timestamp: number;
-  toolCallPreview?: any[];
+  toolCallPreview?: unknown[];
 }
 
 export interface ServerState {
   session: Session;
-  config: any;
-  model: any;
+  config: AssistantUnrolled;
+  model: ModelConfig;
   isProcessing: boolean;
   lastActivity: number;
   currentAbortController: AbortController | null;
@@ -143,7 +145,7 @@ export interface ServerState {
  * The agent is complete if the last message is from the assistant and has no tool calls.
  */
 export function checkAgentComplete(
-  history: { message?: { role: string; tool_calls?: any[] } }[] | undefined,
+  history: { message?: { role: string; tool_calls?: unknown[] } }[] | undefined,
 ): boolean {
   if (!history || history.length === 0) {
     return false;

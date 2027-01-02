@@ -168,7 +168,11 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
     () =>
       systemMessageService.initialize({
         additionalRules: commandOptions.rule,
-        format: (commandOptions as any).format, // format option from CLI
+        // format は BaseCommandOptions に無い CLI オプションのため検証して渡す
+        format:
+          (commandOptions as { format?: unknown }).format === "json"
+            ? "json"
+            : undefined,
         headless: initOptions.headless,
       }),
     [SERVICE_NAMES.TOOL_PERMISSIONS],

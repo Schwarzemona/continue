@@ -10,12 +10,13 @@ import { fileGlobSearchImpl } from "core/tools/implementations/globSearch.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildGlobTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreGlobSearch,
-    impl: fileGlobSearchImpl,
+    coreTool: asCoreTool(coreGlobSearch),
+    impl: asCoreToolImpl(fileGlobSearchImpl),
     name: "Glob",
     preview: (args) => {
       const dirpath = typeof args.dirpath === "string" ? args.dirpath : "";

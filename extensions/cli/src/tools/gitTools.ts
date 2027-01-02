@@ -30,6 +30,7 @@ import { gitStatusImpl } from "core/tools/implementations/gitStatus.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 /** git ツールを出すかの capability 判定（systemMessage.ts の isGitRepo と同じ照会方法） */
@@ -49,32 +50,32 @@ export function isGitWorkspace(dir: string = process.cwd()): boolean {
 export function buildGitReadTools(ide?: CliIde): Tool[] {
   return [
     createCoreBackedTool({
-      coreTool: coreGitStatus,
-      impl: gitStatusImpl,
+      coreTool: asCoreTool(coreGitStatus),
+      impl: asCoreToolImpl(gitStatusImpl),
       name: "GitStatus",
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitLog,
-      impl: gitLogImpl,
+      coreTool: asCoreTool(coreGitLog),
+      impl: asCoreToolImpl(gitLogImpl),
       name: "GitLog",
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitDiff,
-      impl: gitDiffImpl,
+      coreTool: asCoreTool(coreGitDiff),
+      impl: asCoreToolImpl(gitDiffImpl),
       name: "GitDiff",
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitShow,
-      impl: gitShowImpl,
+      coreTool: asCoreTool(coreGitShow),
+      impl: asCoreToolImpl(gitShowImpl),
       name: "GitShow",
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitBranch,
-      impl: gitBranchImpl,
+      coreTool: asCoreTool(coreGitBranch),
+      impl: asCoreToolImpl(gitBranchImpl),
       name: "GitBranch",
       ide,
     }),
@@ -85,16 +86,16 @@ export function buildGitReadTools(ide?: CliIde): Tool[] {
 export function buildGitWriteTools(ide?: CliIde): Tool[] {
   return [
     createCoreBackedTool({
-      coreTool: coreGitCheckout,
-      impl: gitCheckoutImpl,
+      coreTool: asCoreTool(coreGitCheckout),
+      impl: asCoreToolImpl(gitCheckoutImpl),
       name: "GitCheckout",
       preview: (args) =>
         `切り替え予定: ${String(args.ref)}${args.create === true ? " (新規作成)" : ""}`,
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitCommit,
-      impl: gitCommitImpl,
+      coreTool: asCoreTool(coreGitCommit),
+      impl: asCoreToolImpl(gitCommitImpl),
       name: "GitCommit",
       preview: (args) => {
         const message = typeof args.message === "string" ? args.message : "";
@@ -104,14 +105,14 @@ export function buildGitWriteTools(ide?: CliIde): Tool[] {
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitPull,
-      impl: gitPullImpl,
+      coreTool: asCoreTool(coreGitPull),
+      impl: asCoreToolImpl(gitPullImpl),
       name: "GitPull",
       ide,
     }),
     createCoreBackedTool({
-      coreTool: coreGitPush,
-      impl: gitPushImpl,
+      coreTool: asCoreTool(coreGitPush),
+      impl: asCoreToolImpl(gitPushImpl),
       name: "GitPush",
       ide,
     }),

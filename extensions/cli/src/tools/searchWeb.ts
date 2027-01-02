@@ -11,11 +11,12 @@ import { searchWebImpl } from "core/tools/implementations/searchWeb.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export const searchWebCliTool: Tool = createCoreBackedTool({
-  coreTool: coreSearchWebTool,
-  impl: searchWebImpl,
+  coreTool: asCoreTool(coreSearchWebTool),
+  impl: asCoreToolImpl(searchWebImpl),
   name: "SearchWeb",
   preview: (args) => {
     const query = typeof args.query === "string" ? args.query : "";

@@ -37,11 +37,16 @@ import {
   calculateStreamCost,
   excludeSystemHistoryItems,
   extractReasoningDeltaText,
+  isRecord,
+  parseStreamUsage,
   processChunkContent,
   processToolCallDelta,
   trackFirstTokenTime,
 } from "./streamChatResponse.helpers.js";
-import type { StreamCallbacks } from "./streamChatResponse.types.js";
+import type {
+  StreamCallbacks,
+  StreamUsage,
+} from "./streamChatResponse.types.js";
 import { getDefaultCompletionOptions } from "./streamChatResponse.types.js";
 
 /**
@@ -131,7 +136,7 @@ function refreshChatHistoryFromService(
 
 // Helper function to process a single chunk
 interface ProcessChunkOptions {
-  chunk: any;
+  chunk: unknown;
   aiResponse: string;
   aiReasoning: string;
   aiSignature?: string;
@@ -158,13 +163,10 @@ function processChunk(options: ProcessChunkOptions): {
     isHeadless,
   } = options;
   // Safety check: ensure chunk has the expected structure
-  const firstChoice: unknown = chunk.choices?.[0];
-  if (firstChoice === undefined || firstChoice === null) {
-    return { aiResponse, aiReasoning, aiSignature, shouldContinue: true };
-  }
-
-  const choice = chunk.choices[0];
-  if (choice.delta === undefined || choice.delta === null) {
+  const choices: unknown = isRecord(chunk) ? chunk.choices : undefined;
+  const firstChoice: unknown = Array.isArray(choices) ? choices[0] : undefined;
+  const delta: unknown = isRecord(firstChoice) ? firstChoice.delta : undefined;
+  if (!isRecord(delta)) {
     return { aiResponse, aiReasoning, aiSignature, shouldContinue: true };
   }
 
@@ -173,9 +175,9 @@ function processChunk(options: ProcessChunkOptions): {
   let updatedSignature = aiSignature;
 
   // Handle content streaming
-  if (typeof choice.delta.content === "string" && choice.delta.content !== "") {
+  if (typeof delta.content === "string" && delta.content !== "") {
     updatedResponse = processChunkContent(
-      choice.delta.content,
+      delta.content,
       aiResponse,
       callbacks,
       isHeadless,
@@ -185,11 +187,11 @@ function processChunk(options: ProcessChunkOptions): {
   // Handle reasoning content streaming (llama.cpp/Geminiのreasoning_contentチャネル、
   // またはResponses APIブリッジのdelta.reasoning.contentチャネル)
   // 推論文は可視contentと分離して蓄積し、履歴ではthinkingアイテムとして保存する
-  const reasoningContent: unknown = choice.delta.reasoning_content;
+  const reasoningContent: unknown = delta.reasoning_content;
   const reasoningDelta =
     typeof reasoningContent === "string" && reasoningContent !== ""
       ? reasoningContent
-      : extractReasoningDeltaText(choice.delta);
+      : extractReasoningDeltaText(delta);
   if (reasoningDelta !== "") {
     updatedReasoning = aiReasoning + reasoningDelta;
     callbacks?.onReasoning?.(reasoningDelta);
@@ -197,15 +199,15 @@ function processChunk(options: ProcessChunkOptions): {
 
   // Anthropic等のsignatureチャネル。thinkingブロックの往復(signature検証)に必要
   if (
-    typeof choice.delta.reasoning_signature === "string" &&
-    choice.delta.reasoning_signature !== ""
+    typeof delta.reasoning_signature === "string" &&
+    delta.reasoning_signature !== ""
   ) {
-    updatedSignature = choice.delta.reasoning_signature;
+    updatedSignature = delta.reasoning_signature;
   }
 
   // Handle tool calls
-  if (Array.isArray(choice.delta.tool_calls)) {
-    for (const toolCallDelta of choice.delta.tool_calls) {
+  if (Array.isArray(delta.tool_calls)) {
+    for (const toolCallDelta of delta.tool_calls) {
       processToolCallDelta(toolCallDelta, toolCallsMap, indexToIdMap);
     }
   }
@@ -242,7 +244,7 @@ export async function processStreamingResponse(
   finalContent: string; // Added field for final content only
   toolCalls: ToolCall[];
   shouldContinue: boolean;
-  usage?: any;
+  usage?: StreamUsage | null;
 }> {
   const {
     model,
@@ -257,7 +259,9 @@ export async function processStreamingResponse(
   let chatHistory = options.chatHistory;
 
   // 圧縮済み履歴は cutoff 以降 + 復元された要約のみを送る(gui の constructMessages と同じ規則)
-  chatHistory = getLlmHistory(chatHistory);
+  // core/dist の .d.ts が ../index.js を解決できず戻り値が error 型になるため境界で型付けする
+  const llmHistory: unknown = getLlmHistory(chatHistory);
+  chatHistory = llmHistory as ChatHistoryItem[];
 
   // Safety buffer to account for tokenization estimation errors
   const SAFETY_BUFFER = 100;
@@ -334,7 +338,7 @@ export async function processStreamingResponse(
   let firstTokenTime: number | null = null;
   let inputTokens = 0;
   let outputTokens = 0;
-  let fullUsage: any = null;
+  let fullUsage: StreamUsage | null = null;
 
   try {
     const streamWithBackoff = withExponentialBackoff(
@@ -343,24 +347,20 @@ export async function processStreamingResponse(
     );
 
     let chunkCount = 0;
-    for await (const chunk of streamWithBackoff) {
+    for await (const rawChunk of streamWithBackoff) {
       chunkCount++;
+      const chunk: unknown = rawChunk;
 
       logger.debug("Received chunk", { chunkCount, chunk });
 
       // Track token usage if available
-      if (typeof chunk.usage === "object" && chunk.usage !== null) {
-        inputTokens =
-          typeof chunk.usage.prompt_tokens === "number" &&
-          !Number.isNaN(chunk.usage.prompt_tokens)
-            ? chunk.usage.prompt_tokens
-            : 0;
-        outputTokens =
-          typeof chunk.usage.completion_tokens === "number" &&
-          !Number.isNaN(chunk.usage.completion_tokens)
-            ? chunk.usage.completion_tokens
-            : 0;
-        fullUsage = chunk.usage; // Capture full usage including cache details
+      const chunkUsage = parseStreamUsage(
+        isRecord(chunk) ? chunk.usage : undefined,
+      );
+      if (chunkUsage !== null) {
+        inputTokens = chunkUsage.prompt_tokens ?? 0;
+        outputTokens = chunkUsage.completion_tokens ?? 0;
+        fullUsage = chunkUsage; // Capture full usage including cache details
       }
 
       // Check if we should abort
@@ -398,7 +398,7 @@ export async function processStreamingResponse(
     const totalDuration = responseEndTime - requestStartTime;
 
     // Enhance fullUsage with model and cost for saving to session
-    if (typeof fullUsage === "object" && fullUsage !== null) {
+    if (fullUsage !== null) {
       fullUsage.model = model.model;
       fullUsage.cost_cents = Math.round(cost * 100); // Convert dollars to cents
     }
@@ -414,8 +414,9 @@ export async function processStreamingResponse(
       cost,
       duration: totalDuration,
     });
-  } catch (error: any) {
-    if (error.name === "AbortError" || abortController.signal.aborted) {
+  } catch (error) {
+    const errorName: unknown = isRecord(error) ? error.name : undefined;
+    if (errorName === "AbortError" || abortController.signal.aborted) {
       logger.debug("Stream aborted by user");
       return {
         content: aiResponse,
@@ -430,11 +431,12 @@ export async function processStreamingResponse(
 
     // Handle context length errors with helpful message
     if (isContextLengthError(error)) {
-      logger.debug(`Context length exceeded: ${error}`);
+      const errorText = error instanceof Error ? error.message : String(error);
+      logger.debug(`Context length exceeded: ${errorText}`);
       throw new Error(
         t(
-          `Context length exceeded: ${error}`,
-          `コンテキスト長を超えています: ${error}`,
+          `Context length exceeded: ${errorText}`,
+          `コンテキスト長を超えています: ${errorText}`,
         ),
         { cause: error },
       );

@@ -22,12 +22,12 @@ export abstract class BaseService<TState> extends EventEmitter {
    * Initialize the service (must be implemented by subclasses)
    * This is automatically wrapped with initialization logic
    */
-  abstract doInitialize(...args: any[]): Promise<TState>;
+  abstract doInitialize(...args: unknown[]): Promise<TState>;
 
   /**
    * Public initialization method that wraps the implementation
    */
-  async initialize(...args: any[]): Promise<TState> {
+  async initialize(...args: unknown[]): Promise<TState> {
     logger.debug(`Initializing ${this.serviceName}`, {
       wasInitialized: this.isInitialized,
       hadPreviousState: this.currentState != null,
@@ -44,7 +44,7 @@ export abstract class BaseService<TState> extends EventEmitter {
       });
       this.emit("initialized", state);
       return state;
-    } catch (error: any) {
+    } catch (error) {
       logger.debug(`Failed to initialize ${this.serviceName}:`, error);
       if (this.listenerCount("error") > 0) {
         this.emit("error", error);
@@ -74,6 +74,14 @@ export abstract class BaseService<TState> extends EventEmitter {
   }
 
   /**
+   * 同期初期化など、initialize() を経由しない初期化完了を記録する。
+   * サブクラスが private フィールドへ any 経由で触れないようにするための口。
+   */
+  protected markInitialized(): void {
+    this.isInitialized = true;
+  }
+
+  /**
    * Check if service is ready for use
    */
   isReady(): boolean {
@@ -83,7 +91,7 @@ export abstract class BaseService<TState> extends EventEmitter {
   /**
    * Reload/refresh the service
    */
-  async reload(...args: any[]): Promise<TState> {
+  async reload(...args: unknown[]): Promise<TState> {
     logger.debug(`Reloading ${this.serviceName}`);
     this.isInitialized = false;
     return this.initialize(...args);
@@ -110,7 +118,12 @@ export interface ServiceWithDependencies {
  * Helper to check if a service has dependencies
  */
 export function hasDependencies(
-  service: any,
+  service: unknown,
 ): service is ServiceWithDependencies {
-  return service != null && typeof service.getDependencies === "function";
+  return (
+    ((typeof service === "object" && service !== null) ||
+      typeof service === "function") &&
+    typeof (service as { getDependencies?: unknown }).getDependencies ===
+      "function"
+  );
 }

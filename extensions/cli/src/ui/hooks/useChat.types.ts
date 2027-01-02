@@ -42,7 +42,7 @@ export interface AttachedFile {
 
 export interface ActivePermissionRequest {
   toolName: string;
-  toolArgs: any;
+  toolArgs: unknown;
   requestId: string;
   toolCallPreview?: ToolCallPreview[];
   hasDynamicEvaluation?: boolean;
@@ -56,9 +56,9 @@ export interface RemoteServerState {
   messageQueueLength: number;
   pendingPermission?: {
     toolName: string;
-    toolArgs: any;
+    toolArgs: unknown;
     requestId: string;
-    toolCallPreview?: any[];
+    toolCallPreview?: unknown[];
   };
 }
 

@@ -93,8 +93,9 @@ export class CLIPlatformClient implements PlatformClient {
       return [];
     }
 
-    const results: (SecretResult | undefined)[] = new Array(fqsns.length).fill(
-      undefined,
+    const results: (SecretResult | undefined)[] = Array.from(
+      { length: fqsns.length },
+      () => undefined,
     );
 
     // First, check local env files for secrets (highest priority for CLI)
@@ -114,7 +115,9 @@ export class CLIPlatformClient implements PlatformClient {
     if (unresolvedIndices.length > 0) {
       try {
         const unresolvedFqsns = unresolvedIndices.map((i) => fqsns[i]);
-        const apiResults: any = await this.apiClient.syncSecrets({
+        // SDK の戻り値型は (object | null)[] で SecretResult の形を保証しないため、
+        // 境界で unknown として受け、found / fqsn / secretLocation を検証する
+        const apiResults: unknown = await this.apiClient.syncSecrets({
           syncSecretsRequest: {
             fqsns: unresolvedFqsns,
             orgScopeId: this.orgScopeId,
@@ -122,9 +125,23 @@ export class CLIPlatformClient implements PlatformClient {
         });
 
         // Merge API results - keep all found results (with or without value)
-        for (let j = 0; j < apiResults.length; j++) {
-          if (apiResults[j]?.found === true) {
-            results[unresolvedIndices[j]] = apiResults[j];
+        if (Array.isArray(apiResults)) {
+          for (let j = 0; j < apiResults.length; j++) {
+            const candidate: unknown = apiResults[j];
+            if (
+              typeof candidate === "object" &&
+              candidate !== null &&
+              "found" in candidate &&
+              candidate.found === true &&
+              "fqsn" in candidate &&
+              typeof candidate.fqsn === "object" &&
+              candidate.fqsn !== null &&
+              "secretLocation" in candidate &&
+              typeof candidate.secretLocation === "object" &&
+              candidate.secretLocation !== null
+            ) {
+              results[unresolvedIndices[j]] = candidate as SecretResult;
+            }
           }
         }
       } catch (error) {

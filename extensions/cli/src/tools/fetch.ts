@@ -9,6 +9,7 @@ import {
   truncateOutputFromEnd,
 } from "../util/truncateOutput.js";
 
+import { asCoreTool } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 // Output truncation defaults
@@ -24,7 +25,7 @@ function getFetchMaxChars(): number {
 export const fetchTool: Tool = {
   name: "Fetch",
   displayName: "Fetch",
-  description: coreFetchUrlContentTool.function.description,
+  description: asCoreTool(coreFetchUrlContentTool).function.description ?? "",
   parameters: {
     type: "object",
     required: ["url"],
@@ -42,7 +43,7 @@ export const fetchTool: Tool = {
       preview: [
         {
           type: "text",
-          content: `取得予定: ${args.url}`,
+          content: `取得予定: ${String(args.url)}`,
         },
       ],
       args,
@@ -56,8 +57,13 @@ export const fetchTool: Tool = {
       const originalConsoleError = console.error;
       console.error = () => {};
 
-      // Use the core fetchUrlContent implementation
-      const contextItems = await fetchUrlContentImpl({ url }, { fetch });
+      // core 実装は extras.fetch しか参照しないため、必要分だけ渡す
+      // （core/dist の .d.ts が error 型になる境界は coreBoundary.ts 参照）
+      const impl = fetchUrlContentImpl as (
+        args: { url: string },
+        extras: { fetch: typeof fetch },
+      ) => Promise<ContextItem[]>;
+      const contextItems = await impl({ url }, { fetch });
 
       // Restore console.error
       console.error = originalConsoleError;

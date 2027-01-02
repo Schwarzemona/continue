@@ -76,16 +76,15 @@ const loggerSpies: { mockRestore: () => void }[] = [];
 function watchLogger(): void {
   for (const level of ["debug", "info", "warn", "error"] as const) {
     const method = logger[level];
-    const spy = vi.spyOn(logger, level).mockImplementation(((
-      message: unknown,
-      ...rest: unknown[]
-    ) => {
-      loggedMessages.push(
-        `${level}: ${String(message)} ${JSON.stringify(rest)}`,
-      );
-      void method;
-      return undefined;
-    }) as never);
+    const spy = vi
+      .spyOn(logger, level)
+      .mockImplementation((message: unknown, ...rest: unknown[]) => {
+        loggedMessages.push(
+          `${level}: ${String(message)} ${JSON.stringify(rest)}`,
+        );
+        void method;
+        return undefined;
+      });
     loggerSpies.push(spy);
   }
 }

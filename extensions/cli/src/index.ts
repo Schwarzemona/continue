@@ -11,11 +11,11 @@ import { inspect } from "util";
 
 import { Command } from "commander";
 
-import { chat } from "./commands/chat.js";
+import { chat, type ChatOptions } from "./commands/chat.js";
 import { checks } from "./commands/checks.js";
 import { listSessionsCommand } from "./commands/ls.js";
-import { review } from "./commands/review.js";
-import { serve } from "./commands/serve.js";
+import { review, type ReviewOptions } from "./commands/review.js";
+import { serve, type ServeOptions } from "./commands/serve.js";
 import {
   handleValidationErrors,
   validateFlags,
@@ -177,6 +177,12 @@ process.on("SIGINT", () => {
   void gracefulExit(130);
 });
 
+/** ルートコマンドの commander options(--format は検証前なので string) */
+interface RootCommandOptions extends Omit<ChatOptions, "format"> {
+  print?: boolean;
+  format?: string;
+}
+
 const program = new Command();
 
 program
@@ -239,7 +245,7 @@ addCommonOptions(program)
       "サブエージェント呼び出し用のベータ版 Subagent ツールを有効化する",
     ),
   )
-  .action(async (prompt, options) => {
+  .action(async (prompt: string | undefined, options: RootCommandOptions) => {
     // Handle piped input - detect it early and decide on mode
     let stdinInput: string | null = null;
 
@@ -263,7 +269,7 @@ addCommonOptions(program)
     }
 
     // Configure console overrides FIRST, before any other logging
-    const isHeadless = options.print;
+    const isHeadless = options.print === true;
     configureConsoleForHeadless(isHeadless);
     logger.configureHeadlessMode(isHeadless);
 
@@ -293,7 +299,7 @@ addCommonOptions(program)
       const logPath = logger.getLogPath();
       const sessionId = logger.getSessionId();
       // In headless mode, suppress these verbose logs
-      if (isHeadless !== true) {
+      if (!isHeadless) {
         console.log(
           t(
             `Verbose logging enabled (session: ${sessionId})`,
@@ -350,9 +356,13 @@ addCommonOptions(program)
     }
 
     // Map --print to headless mode
-    options.headless = options.print;
-    options.print = undefined;
-    await chat(prompt, options);
+    const { print, format, ...chatOptions } = options;
+    await chat(prompt, {
+      ...chatOptions,
+      headless: print,
+      // --format は validateFlags で "json" 以外を弾いている
+      format: format === "json" ? "json" : undefined,
+    });
   });
 
 // List sessions subcommand
@@ -365,7 +375,7 @@ program
     ),
   )
   .option("--json", t("Output in JSON format", "JSON形式で出力する"))
-  .action(async (options) => {
+  .action(async (options: { json?: boolean }) => {
     await listSessionsCommand({
       format: options.json === true ? "json" : undefined,
     });
@@ -446,7 +456,7 @@ program
       "指定の識別子を用いて、Continue管理のストレージへセッションスナップショットをアップロードする",
     ),
   )
-  .action(async (prompt, options) => {
+  .action(async (prompt: string | undefined, options: ServeOptions) => {
     // Merge parent options with subcommand options
     const mergedOptions = mergeParentOptions(program, options);
 
@@ -502,7 +512,7 @@ program
     ),
   )
   .option("--verbose", t("Enable verbose logging", "詳細ログを有効化する"))
-  .action(async (options) => {
+  .action(async (options: ReviewOptions) => {
     await review(options);
   });
 

@@ -8,12 +8,13 @@ import { countLinesImpl } from "core/tools/implementations/countLines.js";
 
 import { createCoreBackedTool } from "../coreBridge/coreTool.js";
 import type { CliIde } from "../coreBridge/cliIde.js";
+import { asCoreTool, asCoreToolImpl } from "./coreBoundary.js";
 import type { Tool } from "./types.js";
 
 export function buildCountLinesTool(ide?: CliIde): Tool {
   return createCoreBackedTool({
-    coreTool: coreCountLines,
-    impl: countLinesImpl,
+    coreTool: asCoreTool(coreCountLines),
+    impl: asCoreToolImpl(countLinesImpl),
     name: "CountLines",
     preview: (args) => `行数取得予定: ${String(args.filepath)}`,
     ide,

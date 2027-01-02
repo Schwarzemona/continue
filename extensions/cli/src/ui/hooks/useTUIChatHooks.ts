@@ -1,4 +1,5 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import type { ChatHistoryItem } from "core/index.js";
 import { useEffect, useState } from "react";
 
 import { getGitBranch, getGitRemoteUrl, isGitRepo } from "../../util/git.js";
@@ -111,7 +112,7 @@ export function getRepoUrlText(remoteUrl?: string): string {
 // Custom hook for intro message
 export function useIntroMessage(
   isRemoteMode: boolean,
-  _services: any,
+  _services: unknown,
   _allServicesReady: boolean,
 ) {
   const [showIntroMessage, setShowIntroMessage] = useState(false);
@@ -128,7 +129,7 @@ export function useIntroMessage(
 // Custom hook to combine all selector logic
 export function useSelectors(
   configPath: string | undefined,
-  setChatHistory: React.Dispatch<React.SetStateAction<any[]>>,
+  setChatHistory: React.Dispatch<React.SetStateAction<ChatHistoryItem[]>>,
   handleClear: () => void,
   setStaticRefreshTrigger?: React.Dispatch<React.SetStateAction<number>>,
 ): {
@@ -142,7 +143,7 @@ export function useSelectors(
       setChatHistory((prev) => [
         ...prev,
         {
-          message: { role: message.role, content: message.content },
+          message: { role: "system" as const, content: message.content },
           contextItems: [],
         },
       ]);
