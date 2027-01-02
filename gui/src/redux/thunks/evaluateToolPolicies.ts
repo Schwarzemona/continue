@@ -29,8 +29,14 @@ async function evaluateToolPolicy(
     return { policy: "allowedWithoutPermission", toolCallState };
   }
 
+  const userPolicy = Object.hasOwn(
+    toolPolicies,
+    toolCallState.toolCall.function.name,
+  )
+    ? toolPolicies[toolCallState.toolCall.function.name]
+    : undefined;
   const basePolicy =
-    toolPolicies[toolCallState.toolCall.function.name] ??
+    userPolicy ??
     activeTools.find(
       (tool) => tool.function.name === toolCallState.toolCall.function.name,
     )?.defaultToolPolicy ??
@@ -40,7 +46,8 @@ async function evaluateToolPolicy(
   const result = await ideMessenger.request("tools/evaluatePolicy", {
     toolName,
     basePolicy,
-    parsedArgs: toolCallState.parsedArgs,
+    // parsedArgs は core 型で any。core へはそのまま渡す既存挙動を保つ
+    parsedArgs: toolCallState.parsedArgs as Record<string, unknown>,
     processedArgs: toolCallState.processedArgs,
   });
 

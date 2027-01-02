@@ -120,12 +120,14 @@ export const callToolById = createAsyncThunk<
     } else {
       output = result.content.contextItems;
       mcpUiState = result.content.mcpUiState;
-      error = result.content.errorMessage
-        ? new ContinueError(
-            result.content.errorReason || ContinueErrorReason.Unspecified,
-            result.content.errorMessage,
-          )
-        : undefined;
+      error =
+        result.content.errorMessage !== undefined &&
+        result.content.errorMessage !== ""
+          ? new ContinueError(
+              result.content.errorReason ?? ContinueErrorReason.Unspecified,
+              result.content.errorMessage,
+            )
+          : undefined;
     }
     streamResponse = true;
   }
@@ -145,7 +147,7 @@ export const callToolById = createAsyncThunk<
         ],
       }),
     );
-  } else if (output?.length) {
+  } else if (output !== undefined && output.length > 0) {
     dispatch(
       updateToolCallOutput({
         toolCallId,

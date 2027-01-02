@@ -31,23 +31,20 @@ const renderTabButton = (
     );
   }
 
-  if (tabTitle === OnboardingModes.LOCAL) {
-    return (
-      <button
-        className={baseButtonClass}
-        key={tabTitle}
-        onClick={() => {
-          onTabClick(tabTitle);
-        }}
-        data-testid={`onboarding-tab-${tabTitle}`}
-      >
-        <ComputerDesktopIcon className="mr-2 -mb-0.5 h-4 w-4" />
-        {tabTitle}
-      </button>
-    );
-  }
-
-  return null;
+  // OnboardingModes は API_KEY / LOCAL の2値のみのため、ここは LOCAL
+  return (
+    <button
+      className={baseButtonClass}
+      key={tabTitle}
+      onClick={() => {
+        onTabClick(tabTitle);
+      }}
+      data-testid={`onboarding-tab-${tabTitle}`}
+    >
+      <ComputerDesktopIcon className="mr-2 -mb-0.5 h-4 w-4" />
+      {tabTitle}
+    </button>
+  );
 };
 
 /**

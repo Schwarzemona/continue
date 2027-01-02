@@ -54,7 +54,7 @@ export const PlainTextPaste = Extension.create({
           handleDOMEvents: {
             paste(view, event) {
               const text = event.clipboardData?.getData("text/plain");
-              if (!text) {
+              if (text === undefined || text === "") {
                 // No plain-text representation (e.g. image clipboard):
                 // leave it to the other paste handlers.
                 return false;

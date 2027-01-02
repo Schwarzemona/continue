@@ -109,10 +109,10 @@ export function FindAndReplaceDisplay({
   const config = useAppSelector((state) => state.config.config);
 
   const displayName = useMemo(() => {
-    if (fileUri) {
+    if (fileUri !== undefined && fileUri !== "") {
       return getUriPathBasename(fileUri);
     }
-    if (relativeFilePath) {
+    if (relativeFilePath !== undefined && relativeFilePath !== "") {
       return getLastNPathParts(relativeFilePath, 1);
     }
     return "";
@@ -120,11 +120,11 @@ export function FindAndReplaceDisplay({
 
   // Get file content from tool call state instead of reading file
   const currentFileContent = useMemo(() => {
-    if (editingFileContents) {
+    if (editingFileContents !== undefined && editingFileContents !== "") {
       return editingFileContents;
     }
     if (Array.isArray(edits)) {
-      return edits.map((edit) => edit.old_string ?? "").join("\n");
+      return edits.map((edit) => edit.old_string).join("\n");
     }
     return "";
   }, [editingFileContents, edits]);
@@ -145,7 +145,7 @@ export function FindAndReplaceDisplay({
             contentsAfterReplace,
             oldString,
             newString,
-            !!replaceAll,
+            replaceAll === true,
             i,
           );
         }
@@ -163,7 +163,7 @@ export function FindAndReplaceDisplay({
   }, [currentFileContent, newFileContents, edits]);
 
   const diffStats = useMemo(() => {
-    if (!diffResult?.diff) {
+    if (diffResult.diff === null) {
       return { added: 0, removed: 0 };
     }
 
@@ -184,7 +184,7 @@ export function FindAndReplaceDisplay({
     });
 
     return { added, removed };
-  }, [diffResult?.diff]);
+  }, [diffResult.diff]);
 
   const statusIcon = useMemo(() => {
     const status = toolCallState?.status;
@@ -230,7 +230,7 @@ export function FindAndReplaceDisplay({
             <FileInfo
               filepath={displayName || "..."}
               onClick={(e) => {
-                if (!fileUri) {
+                if (fileUri === undefined || fileUri === "") {
                   return;
                 }
                 e.stopPropagation();
@@ -264,7 +264,7 @@ export function FindAndReplaceDisplay({
     </div>
   );
 
-  if (diffResult?.error) {
+  if (diffResult.error !== null && diffResult.error !== "") {
     return (
       <div className="text-description mt-2 px-3">
         文字列はファイル内に見つかりません
@@ -273,7 +273,7 @@ export function FindAndReplaceDisplay({
   }
 
   if (
-    !diffResult?.diff ||
+    diffResult.diff === null ||
     (diffResult.diff.length === 1 &&
       !diffResult.diff[0].added &&
       !diffResult.diff[0].removed)
@@ -287,12 +287,12 @@ export function FindAndReplaceDisplay({
 
   return renderContainer(
     <div
-      className={`${(config?.ui?.showChatScrollbar ?? true) ? "thin-scrollbar" : "no-scrollbar"} max-h-72 overflow-auto`}
+      className={`${(config.ui?.showChatScrollbar ?? true) ? "thin-scrollbar" : "no-scrollbar"} max-h-72 overflow-auto`}
     >
       <pre
-        className={`bg-editor m-0 w-fit min-w-full leading-tight ${(config?.ui?.codeWrap ?? true) ? "whitespace-pre-wrap" : "whitespace-pre"}`}
+        className={`bg-editor m-0 w-fit min-w-full leading-tight ${(config.ui?.codeWrap ?? true) ? "whitespace-pre-wrap" : "whitespace-pre"}`}
       >
-        {diffResult.diff?.map((part, index) => {
+        {diffResult.diff.map((part, index) => {
           if (part.removed) {
             return (
               <DiffLines

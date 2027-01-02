@@ -107,8 +107,10 @@ export default function MermaidDiagram({ code }: { code: string }) {
         try {
           await mermaid.parse(code);
           const renderedSVG = await mermaid.render(diagramId, code);
-          const container = mermaidRenderContainerRef.current;
-          if (!container) {
+          // await 中に unmount されると ref は null に戻るため、型を広げて受ける
+          const container =
+            mermaidRenderContainerRef.current as HTMLDivElement | null;
+          if (container === null) {
             return;
           }
           container.innerHTML = renderedSVG.svg;

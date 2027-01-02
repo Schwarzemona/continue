@@ -65,7 +65,7 @@ export const streamResponseThunk = createAsyncThunk<
           // symbols for both context items AND selected codeblocks
           const filesForSymbols = [
             ...selectedContextItems.flatMap((item) =>
-              item.uri?.type === "file" && item?.uri?.value
+              item.uri?.type === "file" && item.uri.value !== ""
                 ? [item.uri.value]
                 : [],
             ),

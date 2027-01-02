@@ -32,7 +32,7 @@ export function TabGroup({
     <div className={className}>
       {showTopDivider && <Divider />}
 
-      {label && (
+      {label !== undefined && label !== "" && (
         <div className="text-description-muted mb-1 ml-1.5 hidden font-medium md:block md:pt-1">
           {label}
         </div>

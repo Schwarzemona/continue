@@ -25,7 +25,7 @@ export function ToolCallDisplay({
   const ideMessenger = use(IdeMessengerContext);
   const shownContextItems = useMemo(() => {
     const contextItems = toolCallStateToContextItems(toolCallState);
-    return contextItems.filter((item) => !item.hidden);
+    return contextItems.filter((item) => item.hidden !== true);
   }, [toolCallState]);
 
   const isClickable = shownContextItems.length > 0;
@@ -46,12 +46,12 @@ export function ToolCallDisplay({
             onClick={isClickable ? handleClick : undefined}
           >
             <div className="mt-px h-4 w-4 shrink-0 font-semibold">{icon}</div>
-            {tool?.faviconUrl && (
+            {tool?.faviconUrl !== undefined && tool.faviconUrl !== "" && (
               <img src={tool.faviconUrl} className="h-4 w-4 rounded-sm" />
             )}
             <ToolCallStatusMessage tool={tool} toolCallState={toolCallState} />
           </div>
-          {!!toolCallState.output?.length && (
+          {(toolCallState.output?.length ?? 0) > 0 && (
             <ToolTruncateHistoryIcon historyIndex={historyIndex} />
           )}
         </div>

@@ -28,7 +28,7 @@ const ThemeTailwindClassExample = ({
         {colorName}
       </div>
       <div
-        className={`line-clamp-1 p-1 text-[9px] break-all ${isMissing ? "text-error" : ""}`}
+        className={`line-clamp-1 p-1 text-[9px] break-all ${isMissing === true ? "text-error" : ""}`}
         style={{
           backgroundColor: varWithFallback(
             colorName as keyof typeof THEME_COLORS,

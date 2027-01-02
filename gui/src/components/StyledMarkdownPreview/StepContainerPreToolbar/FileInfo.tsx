@@ -23,7 +23,7 @@ export const FileInfo = ({ filepath, range, onClick }: FileInfoProps) => {
       place="top-end"
     >
       <div
-        className={`flex flex-row items-center gap-0.5 select-none ${onClick && "cursor-pointer hover:underline"}`}
+        className={`flex flex-row items-center gap-0.5 select-none ${onClick !== undefined ? "cursor-pointer hover:underline" : ""}`}
         onClick={onClick}
       >
         <div>
@@ -31,7 +31,7 @@ export const FileInfo = ({ filepath, range, onClick }: FileInfoProps) => {
         </div>
         <span className="line-clamp-1 break-all">
           {getLastNPathParts(filepath, 1)}
-          {range && ` ${range}`}
+          {range !== undefined && range !== "" && ` ${range}`}
         </span>
       </div>
     </ToolTip>

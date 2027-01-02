@@ -2,6 +2,7 @@
 import type { Editor, JSONContent } from "@tiptap/react";
 import type {
   ContextItemWithId,
+  ContextProviderDescription,
   InputModifiers,
   RuleMetadata,
   SlashCommandSource,
@@ -58,8 +59,11 @@ function ContinueInputBox(props: ContinueInputBoxProps) {
   const availableSlashCommands = useAppSelector(
     selectSlashCommandComboBoxInputs,
   );
+  // core のシリアライズ経路によっては欠ける可能性があるため、型上必須でも
+  // undefined を含めて受けて防御を残す。
   const availableContextProviders = useAppSelector(
-    (state) => state.config.config.contextProviders,
+    (state): ContextProviderDescription[] | undefined =>
+      state.config.config.contextProviders,
   );
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
   const editModeState = useAppSelector((state) => state.editModeState);
@@ -110,13 +114,13 @@ function ContinueInputBox(props: ContinueInputBoxProps) {
 
   return (
     <div
-      className={props.hidden ? "hidden" : ""}
+      className={props.hidden === true ? "hidden" : ""}
       data-testid={`continue-input-box-${props.inputId}`}
       // e2e テストが編集モードの確定信号として使う（言語に依存しない）
       data-in-edit={isInEdit ? "true" : "false"}
     >
       <div className={`relative flex flex-col px-2`}>
-        {props.isMainInput && <Lump />}
+        {props.isMainInput === true && <Lump />}
         <GradientBorder
           loading={isStreaming && (props.isLastUserInput || isInEdit) ? 1 : 0}
           borderColor={

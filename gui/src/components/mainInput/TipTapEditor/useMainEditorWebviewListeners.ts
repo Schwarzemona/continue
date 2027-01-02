@@ -26,8 +26,15 @@ function focusWhenReady(
     if (editor.isDestroyed) {
       return;
     }
-    const dom = editor.view?.dom;
-    if (dom?.isConnected) {
+    // editor.view は未マウント時に dom アクセスで throw するため、
+    // リトライ判定に使えるよう受け止める。
+    let dom: HTMLElement | undefined;
+    try {
+      dom = editor.view.dom;
+    } catch {
+      dom = undefined;
+    }
+    if (dom?.isConnected === true) {
       if (blurFirst) {
         editor.commands.blur();
       }
@@ -73,7 +80,7 @@ export function useMainEditorWebviewListeners({
   useWebviewListener(
     "isContinueInputFocused",
     () => {
-      return !!editorFocusedRef.current;
+      return editorFocusedRef.current === true;
     },
     [editorFocusedRef],
   );
@@ -140,9 +147,15 @@ export function useMainEditorWebviewListeners({
       );
 
       let index = 0;
-      for (const el of editor.getJSON()?.content ?? []) {
+      for (const el of editor.getJSON().content) {
         // Prevent exact duplicate code blocks
-        if (el.attrs?.item?.name === contextItem.name) {
+        const existingItem: unknown = el.attrs?.item;
+        if (
+          typeof existingItem === "object" &&
+          existingItem !== null &&
+          "name" in existingItem &&
+          existingItem.name === contextItem.name
+        ) {
           return;
         }
 
@@ -171,12 +184,12 @@ export function useMainEditorWebviewListeners({
         }),
       );
 
-      if (data.prompt) {
+      if (data.prompt !== undefined && data.prompt !== "") {
         editor.commands.focus("end");
         editor.commands.insertContent(data.prompt);
       }
 
-      if (data.shouldRun) {
+      if (data.shouldRun === true) {
         onEnterRef.current({ useCodebase: false, noContext: true });
       }
 
@@ -188,7 +201,7 @@ export function useMainEditorWebviewListeners({
   useWebviewListener(
     "isContinueInputFocused",
     () => {
-      return !!editorFocusedRef.current;
+      return editorFocusedRef.current === true;
     },
     [editorFocusedRef],
   );
@@ -196,7 +209,7 @@ export function useMainEditorWebviewListeners({
   useWebviewListener(
     "focusContinueSessionId",
     async (data) => {
-      if (!data.sessionId) return;
+      if (data.sessionId === undefined || data.sessionId === "") return;
 
       await dispatch(
         loadSession({
@@ -212,7 +225,7 @@ export function useMainEditorWebviewListeners({
     "newSession",
     () => {
       // do not insert current file context mention if we are in edit mode or if addFileContext is disabled
-      if (!editor || isInEdit || !useCurrentFileAsContext) return;
+      if (!editor || isInEdit || useCurrentFileAsContext !== true) return;
       insertCurrentFileContextMention(editor, activeContextProviders);
     },
     [editor, activeContextProviders, isInEdit, useCurrentFileAsContext],

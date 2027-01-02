@@ -19,16 +19,25 @@ export function AskQuestion({ toolCallState }: AskQuestionProps) {
   const dispatch = useAppDispatch();
   const [customAnswer, setCustomAnswer] = useState("");
 
-  const question: string = toolCallState.parsedArgs?.question ?? "";
-  const options: string[] = Array.isArray(toolCallState.parsedArgs?.options)
-    ? (toolCallState.parsedArgs.options as string[])
+  // parsedArgs は LLM 応答由来で型が any のため、unknown として検証する
+  const parsedArgs: unknown = toolCallState.parsedArgs;
+  const args: Record<string, unknown> =
+    typeof parsedArgs === "object" && parsedArgs !== null
+      ? (parsedArgs as Record<string, unknown>)
+      : {};
+  const question = typeof args.question === "string" ? args.question : "";
+  const options: string[] = Array.isArray(args.options)
+    ? args.options.filter(
+        (option): option is string => typeof option === "string",
+      )
     : [];
-  const defaultAnswer: string | undefined =
-    toolCallState.parsedArgs?.defaultAnswer;
+  const defaultAnswer =
+    typeof args.defaultAnswer === "string" ? args.defaultAnswer : undefined;
 
   const waitingForAnswer =
-    toolCallState.status === "calling" && !toolCallState.output?.length;
-  const answered = !!toolCallState.output?.length;
+    toolCallState.status === "calling" &&
+    (toolCallState.output?.length ?? 0) === 0;
+  const answered = (toolCallState.output?.length ?? 0) > 0;
 
   const submitAnswer = (answer: string) => {
     if (!answer.trim()) {
@@ -43,8 +52,9 @@ export function AskQuestion({ toolCallState }: AskQuestionProps) {
   };
 
   const submitCustomOrDefault = () => {
-    const answer = customAnswer.trim() || defaultAnswer;
-    if (answer) {
+    const trimmed = customAnswer.trim();
+    const answer = trimmed !== "" ? trimmed : defaultAnswer;
+    if (answer !== undefined && answer !== "") {
       submitAnswer(answer);
     }
   };
@@ -88,7 +98,7 @@ export function AskQuestion({ toolCallState }: AskQuestionProps) {
               type="text"
               className="text-foreground bg-input border-description min-w-0 flex-1 rounded border border-solid px-2 py-1"
               placeholder={
-                defaultAnswer
+                defaultAnswer !== undefined && defaultAnswer !== ""
                   ? `自由記述で回答(空で送信: "${defaultAnswer}")`
                   : "自由記述で回答"
               }
@@ -107,7 +117,10 @@ export function AskQuestion({ toolCallState }: AskQuestionProps) {
               variant="primary"
               size="sm"
               data-testid="ask-question-submit"
-              disabled={!(customAnswer.trim() || defaultAnswer)}
+              disabled={
+                customAnswer.trim() === "" &&
+                (defaultAnswer === undefined || defaultAnswer === "")
+              }
               onClick={() => {
                 submitCustomOrDefault();
               }}

@@ -26,7 +26,11 @@ const PreviewDiv = styled.div<{
 }>`
   background-color: ${vscEditorBackground};
   border-radius: ${defaultBorderRadius};
-  border: 0.5px solid ${(props) => props.borderColor || lightGray};
+  border: 0.5px solid
+    ${(props) =>
+      props.borderColor !== undefined && props.borderColor !== ""
+        ? props.borderColor
+        : lightGray};
   margin-top: 4px;
   margin-bottom: 4px;
   overflow: hidden;
@@ -97,7 +101,7 @@ interface ExpandableToolbarPreviewProps {
 export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
   // Get toolbar visibility state from Redux if inputId and itemId are provided
   const newestCodeblockForInputId = useAppSelector((store) =>
-    props.inputId
+    props.inputId !== undefined && props.inputId !== ""
       ? store.session.newestToolbarPreviewForInput[props.inputId]
       : undefined,
   );
@@ -109,7 +113,12 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
     }
 
     // Otherwise, use the inputId/itemId logic
-    if (props.inputId && props.itemId) {
+    if (
+      props.inputId !== undefined &&
+      props.inputId !== "" &&
+      props.itemId !== undefined &&
+      props.itemId !== ""
+    ) {
       return newestCodeblockForInputId !== props.itemId;
     }
     return props.initiallyHidden ?? false;
@@ -161,7 +170,9 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
     <PreviewDiv
       spellCheck={false}
       borderColor={
-        props.isSelected ? vscBadgeBackground : vscCommandCenterInactiveBorder
+        props.isSelected === true
+          ? vscBadgeBackground
+          : vscCommandCenterInactiveBorder
       }
       className="find-widget-skip my-0!"
       contentEditable={false}
@@ -189,7 +200,11 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
         </div>
         <div className="flex items-center gap-1">
           <HeaderButtonWithToolTip text={hidden ? "表示" : "隠す"}>
-            {!!props.children &&
+            {props.children !== undefined &&
+              props.children !== null &&
+              props.children !== false &&
+              props.children !== "" &&
+              props.children !== 0 &&
               (hidden ? (
                 <EyeIcon className="h-2.5 w-2.5" />
               ) : (
@@ -210,32 +225,37 @@ export function ExpandableToolbarPreview(props: ExpandableToolbarPreviewProps) {
         </div>
       </div>
 
-      {!hidden && !!props.children && (
-        <ContentContainer expanded={isExpanded}>
-          <ScrollableContent
-            ref={setContentElement}
-            shouldShowChevron={contentDims.height > MAX_PREVIEW_HEIGHT}
-          >
-            {props.children}
-          </ScrollableContent>
+      {!hidden &&
+        props.children !== undefined &&
+        props.children !== null &&
+        props.children !== false &&
+        props.children !== "" &&
+        props.children !== 0 && (
+          <ContentContainer expanded={isExpanded}>
+            <ScrollableContent
+              ref={setContentElement}
+              shouldShowChevron={contentDims.height > MAX_PREVIEW_HEIGHT}
+            >
+              {props.children}
+            </ScrollableContent>
 
-          {contentDims.height > MAX_PREVIEW_HEIGHT && (
-            <ChevronContainer>
-              <HeaderButtonWithToolTip text={isExpanded ? "収納" : "展開"}>
-                <ChevronDownIcon
-                  className="h-3 w-3 transition-all"
-                  style={{
-                    transform: isExpanded ? "rotate(180deg)" : "",
-                  }}
-                  onClick={() => {
-                    setIsExpanded((v) => !v);
-                  }}
-                />
-              </HeaderButtonWithToolTip>
-            </ChevronContainer>
-          )}
-        </ContentContainer>
-      )}
+            {contentDims.height > MAX_PREVIEW_HEIGHT && (
+              <ChevronContainer>
+                <HeaderButtonWithToolTip text={isExpanded ? "収納" : "展開"}>
+                  <ChevronDownIcon
+                    className="h-3 w-3 transition-all"
+                    style={{
+                      transform: isExpanded ? "rotate(180deg)" : "",
+                    }}
+                    onClick={() => {
+                      setIsExpanded((v) => !v);
+                    }}
+                  />
+                </HeaderButtonWithToolTip>
+              </ChevronContainer>
+            )}
+          </ContentContainer>
+        )}
     </PreviewDiv>
   );
 }

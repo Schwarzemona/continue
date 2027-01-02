@@ -29,7 +29,9 @@ const ErrorPage: React.FC = () => {
       <h1 className="mb-4 font-bold">Oops! Something went wrong</h1>
 
       <code className="whitespace-wrap mx-2 mb-4 max-w-full py-2 wrap-break-word">
-        {err.statusText || err.message}
+        {err.statusText !== undefined && err.statusText !== ""
+          ? err.statusText
+          : err.message}
       </code>
 
       <Button

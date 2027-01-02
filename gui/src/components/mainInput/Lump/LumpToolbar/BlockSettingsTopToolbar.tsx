@@ -35,7 +35,7 @@ export function BlockSettingsTopToolbar() {
   const hasActiveContent =
     pendingToolCalls.length > 0 || callingToolCalls.length > 0;
 
-  const shouldShowError = configError && configError?.length > 0;
+  const shouldShowError = configError !== undefined && configError.length > 0;
 
   const handleRulesClick = () => {
     if (selectedProfile) {

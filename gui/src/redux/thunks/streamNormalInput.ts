@@ -6,6 +6,7 @@ import type {
   ModelDescription,
   ReasoningEffort,
   RuleMetadata,
+  Tool,
 } from "core";
 import type { ToCoreProtocol } from "core/protocol";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
@@ -25,7 +26,7 @@ import {
   setToolGenerated,
   streamUpdate,
 } from "../slices/sessionSlice";
-import type { ThunkApiType } from "../store";
+import type { RootState, ThunkApiType } from "../store";
 import { constructMessages } from "../util/constructMessages";
 
 import { getSupportedReasoningEfforts } from "core/llm/reasoningEfforts";
@@ -89,6 +90,15 @@ export function buildReasoningCompletionOptions(
   return reasoningOptions;
 }
 
+// await 中に aborted / isStreaming が変わりうるため、
+// 型の絞り込みに頼らず都度読み直す
+function shouldStopToolSequence(
+  streamAborter: AbortController,
+  getState: () => RootState,
+): boolean {
+  return streamAborter.signal.aborted || !getState().session.isStreaming;
+}
+
 export const streamNormalInput = createAsyncThunk<
   void,
   {
@@ -124,7 +134,7 @@ export const streamNormalInput = createAsyncThunk<
 
     // Get tools and apply model-level overrides (disabled, description, etc.)
     let activeTools = selectActiveTools(state);
-    if (selectedChatModel.toolOverrides?.length) {
+    if ((selectedChatModel.toolOverrides?.length ?? 0) > 0) {
       const { tools: overriddenTools, errors } = applyToolOverrides(
         activeTools,
         selectedChatModel.toolOverrides,
@@ -138,10 +148,10 @@ export const streamNormalInput = createAsyncThunk<
     }
 
     // Use the centralized selector to determine if system message tools should be used
-    const useNativeTools = state.config.config.experimental
-      ?.onlyUseSystemMessageTools
-      ? false
-      : modelSupportsNativeTools(selectedChatModel);
+    const useNativeTools =
+      state.config.config.experimental?.onlyUseSystemMessageTools === true
+        ? false
+        : modelSupportsNativeTools(selectedChatModel);
     const systemToolsFramework = !useNativeTools
       ? new SystemMessageToolCodeblocksFramework()
       : undefined;
@@ -262,7 +272,11 @@ export const streamNormalInput = createAsyncThunk<
       sessionId: string,
     ): Promise<boolean> => {
       const contextLength = selectedChatModel.contextLength;
-      if (!contextLength) {
+      if (
+        contextLength === undefined ||
+        contextLength === 0 ||
+        Number.isNaN(contextLength)
+      ) {
         return false;
       }
       const cutoffIndex = selectCompactionCutoffIndex({
@@ -360,7 +374,7 @@ export const streamNormalInput = createAsyncThunk<
       }
 
       let next = await gen.next();
-      while (!next.done) {
+      while (next.done !== true) {
         if (!getState().session.isStreaming) {
           dispatch(abortStream());
           break;
@@ -371,7 +385,7 @@ export const streamNormalInput = createAsyncThunk<
       }
 
       // Attach prompt log and end thinking for reasoning models
-      if (next.done && next.value) {
+      if (next.done === true && next.value) {
         dispatch(addPromptCompletionPair([next.value]));
       }
     } catch (e) {
@@ -411,18 +425,20 @@ export const streamNormalInput = createAsyncThunk<
     const generatingCalls = originalToolCalls.filter(
       (tc) => tc.status === "generating",
     );
+    // core の tools 型は Omit の引数誤りで any[] になるため Tool[] として扱う
+    const allTools = state1.config.config.tools as unknown as Tool[];
     for (const { toolCallId } of generatingCalls) {
       dispatch(
         setToolGenerated({
           toolCallId,
-          tools: state1.config.config.tools,
+          tools: allTools,
         }),
       );
     }
 
     // 2. Pre-process args to catch invalid args before checking policies
     const state2 = getState();
-    if (streamAborter.signal.aborted || !state2.session.isStreaming) {
+    if (shouldStopToolSequence(streamAborter, getState)) {
       return;
     }
     const generatedCalls2 = selectPendingToolCalls(state2);
@@ -430,7 +446,7 @@ export const streamNormalInput = createAsyncThunk<
 
     // 3. Security check: evaluate updated policies based on args
     const state3 = getState();
-    if (streamAborter.signal.aborted || !state3.session.isStreaming) {
+    if (shouldStopToolSequence(streamAborter, getState)) {
       return;
     }
     const generatedCalls3 = selectPendingToolCalls(state3);
@@ -456,12 +472,11 @@ export const streamNormalInput = createAsyncThunk<
       const builtInReadonlyAutoApproved = autoApprovedPolicies.filter(
         ({ toolCallState }) =>
           toolCallState.tool?.group === BUILT_IN_GROUP_NAME &&
-          toolCallState.tool?.readonly,
+          toolCallState.tool.readonly,
       );
 
       if (builtInReadonlyAutoApproved.length > 0) {
-        const state4 = getState();
-        if (streamAborter.signal.aborted || !state4.session.isStreaming) {
+        if (shouldStopToolSequence(streamAborter, getState)) {
           return;
         }
         await Promise.all(
@@ -484,7 +499,7 @@ export const streamNormalInput = createAsyncThunk<
       // auto stream cases increase thunk depth by 1 for debugging
       const state4 = getState();
       const generatedCalls4 = selectPendingToolCalls(state4);
-      if (streamAborter.signal.aborted || !state4.session.isStreaming) {
+      if (shouldStopToolSequence(streamAborter, getState)) {
         return;
       }
       if (generatedCalls4.length > 0) {

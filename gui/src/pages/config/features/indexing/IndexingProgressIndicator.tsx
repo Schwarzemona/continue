@@ -11,9 +11,9 @@ export interface IndexingProgressIndicatorProps {
   update: IndexingProgressUpdate;
 }
 
-const STATUS_TO_ICON: Record<
-  IndexingProgressUpdate["status"],
-  React.ElementType | null
+// 未知の status が来た場合に備え Partial で受ける（添字アクセスが undefined を返しうる）
+const STATUS_TO_ICON: Partial<
+  Record<IndexingProgressUpdate["status"], React.ElementType | null>
 > = {
   disabled: null,
   loading: null,
@@ -36,7 +36,7 @@ function IndexingProgressIndicator({ update }: IndexingProgressIndicatorProps) {
     <div className="text-lightgray flex items-center justify-between gap-1">
       {showProgress && <span className="">{progressPercentage}%</span>}
 
-      {Icon && (
+      {Icon !== null && Icon !== undefined && (
         <div className="flex items-center">
           <Icon
             className={`text-lightgray inline-block h-4 w-4 align-top ${

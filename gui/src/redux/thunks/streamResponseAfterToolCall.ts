@@ -29,7 +29,7 @@ function areAllToolsDoneStreaming(
     (tc) =>
       tc.status === "done" ||
       tc.status === "errored" ||
-      (continueAfterToolRejection && tc.status === "canceled"),
+      (continueAfterToolRejection === true && tc.status === "canceled"),
   );
 
   return completedToolCalls.length === assistantMessage.toolCallStates.length;
@@ -79,7 +79,10 @@ export const streamResponseAfterToolCall = createAsyncThunk<
           const assistantMessage = history.findLast(
             (item) =>
               item.message.role === "assistant" &&
-              item.toolCallStates?.some((tc) => tc.toolCallId === toolCallId),
+              (item.toolCallStates?.some(
+                (tc) => tc.toolCallId === toolCallId,
+              ) ??
+                false),
           );
 
           if (

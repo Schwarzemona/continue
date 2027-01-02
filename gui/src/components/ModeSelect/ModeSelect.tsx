@@ -50,7 +50,7 @@ export function ModeSelect() {
       dispatch(setMode("chat"));
     }
     // Only focus main editor if another one doesn't already have focus
-    if (!document.activeElement?.classList?.contains("ProseMirror")) {
+    if (document.activeElement?.classList.contains("ProseMirror") !== true) {
       mainEditor?.commands.focus();
     }
     // dispatch は参照安定
@@ -156,7 +156,7 @@ export function ModeSelect() {
                 <InformationCircleIcon className="h-3 w-3 shrink-0" />
               </ToolTip>
             </div>
-            {!isGoodAtAgentMode && notGreatAtAgent("計画")}
+            {isGoodAtAgentMode !== true && notGreatAtAgent("計画")}
             <CheckIcon
               className={`ml-auto h-3 w-3 ${mode === "plan" ? "" : "opacity-0"}`}
             />
@@ -178,7 +178,7 @@ export function ModeSelect() {
                 <InformationCircleIcon className="h-3 w-3 shrink-0" />
               </ToolTip>
             </div>
-            {!isGoodAtAgentMode && notGreatAtAgent("自律")}
+            {isGoodAtAgentMode !== true && notGreatAtAgent("自律")}
             <CheckIcon
               className={`ml-auto h-3 w-3 ${mode === "agent" ? "" : "opacity-0"}`}
             />

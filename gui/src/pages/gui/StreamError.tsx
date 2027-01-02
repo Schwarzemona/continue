@@ -40,17 +40,18 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
     void navigator.clipboard.writeText(parsedError);
   };
 
-  const checkKeysButton = apiKeyUrl ? (
-    <GhostButton
-      className="flex items-center"
-      onClick={() => {
-        void ideMessenger.ide.openUrl(apiKeyUrl);
-      }}
-    >
-      <KeyIcon className="mr-1.5 h-3.5 w-3.5" />
-      <span>APIキーを確認</span>
-    </GhostButton>
-  ) : null;
+  const checkKeysButton =
+    apiKeyUrl !== undefined && apiKeyUrl !== "" ? (
+      <GhostButton
+        className="flex items-center"
+        onClick={() => {
+          void ideMessenger.ide.openUrl(apiKeyUrl);
+        }}
+      >
+        <KeyIcon className="mr-1.5 h-3.5 w-3.5" />
+        <span>APIキーを確認</span>
+      </GhostButton>
+    ) : null;
 
   const handleEditModel = useEditModel();
 
@@ -71,10 +72,13 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
       <div className="m-0 p-0">
         <p className="m-0 mb-2 p-0">
           応答の処理中にエラーが発生しました
-          {selectedModel?.title ? `（${selectedModel.title}）` : ""}。
+          {selectedModel?.title !== undefined && selectedModel.title !== ""
+            ? `（${selectedModel.title}）`
+            : ""}
+          。
         </p>
         <p className="m-0 p-0">
-          {mainEditor?.getText().trim()
+          {(mainEditor?.getText().trim() ?? "") !== ""
             ? "送信したメッセージは入力欄に戻しました。内容を確認して、もう一度送信してください。"
             : "メッセージを確認して、もう一度送信してください。"}
         </p>
@@ -151,7 +155,8 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   }
 
   if (
-    message &&
+    message !== undefined &&
+    message !== "" &&
     (message.toLowerCase().includes("overloaded") ||
       message.toLowerCase().includes("malformed json"))
   ) {
@@ -169,12 +174,12 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   }
 
   // Custom error message from error analysis (e.g. invalid API key, insufficient balance)
-  if (customErrorMessage) {
+  if (customErrorMessage !== undefined && customErrorMessage !== "") {
     errorContent = (
       <div className="flex flex-col gap-2">
         <span>{customErrorMessage}</span>
         <div className="flex flex-row flex-wrap justify-start gap-3 py-2">
-          {helpUrl && (
+          {helpUrl !== undefined && helpUrl !== "" && (
             <GhostButton
               className="flex items-center"
               onClick={() => {
@@ -185,7 +190,7 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
               <span>ヘルプドキュメントを表示</span>
             </GhostButton>
           )}
-          {apiKeyUrl && (
+          {apiKeyUrl !== undefined && apiKeyUrl !== "" && (
             <GhostButton
               className="flex items-center"
               onClick={() => {
@@ -210,7 +215,7 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
       {errorContent}
 
       {/* Expandable technical details using ToggleDiv */}
-      {message && (
+      {message !== undefined && message !== "" && (
         <div className="mb-2">
           <ToggleDiv
             title="エラー出力を表示"

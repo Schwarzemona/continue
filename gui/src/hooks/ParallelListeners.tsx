@@ -71,7 +71,10 @@ function ParallelListeners() {
       dispatch(setSelectedProfile(profileId));
       dispatch(setConfigResult(configResult));
 
-      const isNewProfileId = profileId && profileId !== selectedProfileId;
+      const isNewProfileId =
+        profileId !== null &&
+        profileId !== "" &&
+        profileId !== selectedProfileId;
 
       if (isNewProfileId) {
         dispatch(
@@ -83,18 +86,25 @@ function ParallelListeners() {
       }
 
       // Perform any actions needed with the config
-      if (configResult.config?.ui?.fontSize) {
-        setLocalStorage("fontSize", configResult.config.ui.fontSize);
-        document.body.style.fontSize = `${configResult.config.ui.fontSize}px`;
+      const configFontSize = configResult.config.ui?.fontSize;
+      if (
+        configFontSize !== undefined &&
+        configFontSize !== 0 &&
+        !Number.isNaN(configFontSize)
+      ) {
+        setLocalStorage("fontSize", configFontSize);
+        document.body.style.fontSize = `${configFontSize}px`;
       }
 
-      const chatModel = configResult.config?.selectedModelByRole.chat;
+      const chatModel = configResult.config.selectedModelByRole.chat;
       const supportsReasoning = modelSupportsReasoning(chatModel);
       const isReasoningDisabled =
         chatModel?.completionOptions?.reasoning === false;
-      const wasReasoningPreviouslyEnabled = chatModel?.title
-        ? (reasoningSettings[chatModel.title] ?? true)
-        : true;
+      const chatModelTitle = chatModel?.title;
+      const wasReasoningPreviouslyEnabled =
+        chatModelTitle !== undefined && chatModelTitle !== ""
+          ? (reasoningSettings[chatModelTitle] ?? true)
+          : true;
       dispatch(
         setHasReasoningEnabled(
           supportsReasoning &&
@@ -105,9 +115,10 @@ function ParallelListeners() {
 
       // 強度はモデル単位で永続化しており、対応外の値に戻さない
       const supportedEfforts = getSupportedReasoningEfforts(chatModel);
-      const savedEffort = chatModel?.title
-        ? reasoningEffortSettings[chatModel.title]
-        : undefined;
+      const savedEffort =
+        chatModelTitle !== undefined && chatModelTitle !== ""
+          ? reasoningEffortSettings[chatModelTitle]
+          : undefined;
       dispatch(
         setReasoningEffort(
           savedEffort && supportedEfforts.includes(savedEffort)
@@ -142,7 +153,7 @@ function ParallelListeners() {
         handleConfigUpdateRef.current(true, result.content);
       }
       dispatch(setConfigLoading(false));
-      if (initialSessionId) {
+      if (initialSessionId !== undefined && initialSessionId !== "") {
         await dispatch(
           loadSession({
             sessionId: initialSessionId,
@@ -180,8 +191,9 @@ function ParallelListeners() {
 
   useWebviewListener(
     "configUpdate",
-    (update) => {
-      if (!update) {
+    (update: FromCoreProtocol["configUpdate"][0] | null | undefined) => {
+      // 外部メッセージ由来のため、型上は必須でも欠落があり得る
+      if (update == null) {
         return;
       }
       handleConfigUpdate(false, update);

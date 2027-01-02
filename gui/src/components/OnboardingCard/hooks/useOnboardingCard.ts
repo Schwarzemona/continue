@@ -38,14 +38,14 @@ export function useOnboardingCard(): UseOnboardingCard {
   let show: boolean;
 
   // Always show if we explicitly want to, e.g. setting up keys
-  if (onboardingCard.show) {
+  if (onboardingCard.show === true) {
     show = true;
   } else {
     // 設定読み込み中はモデル選択の有無がまだ分からないため出さない
     show =
       !configLoading &&
       onboardingStatus !== "Completed" &&
-      !hasDismissedOnboardingCard &&
+      hasDismissedOnboardingCard !== true &&
       !hasSelectedChatModel;
   }
 

@@ -14,7 +14,7 @@ export async function renderMcpPrompt(
       args[arg.name] = "";
     });
   }
-  if (!command.mcpServerName) {
+  if (command.mcpServerName === undefined || command.mcpServerName === "") {
     throw new Error(
       `MCP プロンプト ${command.name} にサーバー名が設定されていません`,
     );
@@ -26,7 +26,7 @@ export async function renderMcpPrompt(
   });
   if (response.status === "success") {
     let renderedPrompt = response.content.prompt;
-    if (userInput) {
+    if (userInput !== undefined && userInput !== "") {
       renderedPrompt += `\n\n${userInput}`;
     }
     return renderedPrompt;

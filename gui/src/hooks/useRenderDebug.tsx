@@ -61,7 +61,7 @@ export function RenderCountBadge(props: {
   const { count, title = `Renders: ${count}`, style, className } = props;
   return (
     <span
-      className={`render-count ${className || ""}`}
+      className={`render-count ${className ?? ""}`}
       title={title}
       style={style}
     >

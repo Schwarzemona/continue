@@ -37,7 +37,9 @@ export function ConfigHeader({
     >
       <div className="flex flex-col">
         <HeadingTag className={`my-0 ${titleSize}`}>{title}</HeadingTag>
-        {subtext && <p className="text-description mt-1">{subtext}</p>}
+        {subtext !== undefined && subtext !== "" && (
+          <p className="text-description mt-1">{subtext}</p>
+        )}
       </div>
       {showAddButton && onAddClick && (
         <ToolTip content={addButtonTooltip}>

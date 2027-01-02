@@ -192,6 +192,25 @@ export default defineConfig(
       // 2027-01-01 実測は全11configで3件（ここでは0件）で、全件是正済み。
       "@typescript-eslint/consistent-type-exports": "error",
 
+      // any 経由の代入・メンバーアクセス・呼び出し・引数・戻り値は、型検査を
+      // 素通りして実行時エラーになるため禁止する。外部境界では unknown で
+      // 受けて型ガードで検証する。テストは mock 前提のため下の上書きで off。
+      // 2027-01-02 実測は gui の本番で261件で、全件是正済み。
+      "@typescript-eslint/no-unsafe-assignment": "error",
+      "@typescript-eslint/no-unsafe-member-access": "error",
+      "@typescript-eslint/no-unsafe-call": "error",
+      "@typescript-eslint/no-unsafe-argument": "error",
+      "@typescript-eslint/no-unsafe-return": "error",
+      // 条件式は boolean だけを許し、文字列の空・数値の 0・nullish の
+      // 取り違えを明示させる（オプションは既定のまま全て厳格）。
+      // 2027-01-02 実測は gui で524件で、全件是正済み。
+      "@typescript-eslint/strict-boolean-expressions": "error",
+      // 型の上で到達不能な条件・optional chain は、型と実装のどちらかが
+      // ずれている兆候のため残さない。外部入力の防御として必要な箇所は
+      // 型を unknown 化して検証するか、理由付きで個別に許容する。
+      // 2027-01-02 実測は gui で258件で、全件是正済み。
+      "@typescript-eslint/no-unnecessary-condition": "error",
+
       // 未使用の変数・引数・catch 引数・型パラメータを検出する。
       // `_` 接頭辞は「意図的な未使用」（rest 除外の destructuring など）を示す
       // 慣習として認める。プリセット既定には `_` 除外がないため、このオプションのみ明示する。
@@ -296,6 +315,14 @@ export default defineConfig(
       // テストのスタブ関数は mock 対象の interface 契約に合わせて async を付ける
       // （async を外すと mock の型契約が変わる）。読みやすさの基準には寄与しないため off。
       "@typescript-eslint/require-await": "off",
+      // テストは mock / any 前提の書き方が中心のため、no-unsafe 系は off にする
+      // （2027-01-02 実測でテスト由来518件）。strict-boolean-expressions と
+      // no-unnecessary-condition はテストにも適用する。
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
     },
   },
   {

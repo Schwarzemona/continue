@@ -28,22 +28,32 @@ function migrateToolPolicies(dispatch: AppDispatch) {
     [BuiltInToolNames.CodebaseTool]: ["builtin_codebase"],
   };
   const persistedRedux = localStorage.getItem("persist:root");
-  if (persistedRedux) {
-    const uiState = JSON.parse(persistedRedux)?.ui;
-    if (uiState) {
-      const parsedSettings = JSON.parse(uiState)?.toolSettings;
-      if (parsedSettings) {
+  if (persistedRedux !== null && persistedRedux !== "") {
+    // localStorage の旧形式は外部入力のため、unknown で受けて形を検証する
+    const persisted: unknown = JSON.parse(persistedRedux);
+    const uiState =
+      typeof persisted === "object" && persisted !== null
+        ? (persisted as Record<string, unknown>).ui
+        : undefined;
+    if (typeof uiState === "string" && uiState !== "") {
+      const parsedUi: unknown = JSON.parse(uiState);
+      const parsedSettings =
+        typeof parsedUi === "object" && parsedUi !== null
+          ? (parsedUi as Record<string, unknown>).toolSettings
+          : undefined;
+      if (typeof parsedSettings === "object" && parsedSettings !== null) {
+        const settings = parsedSettings as Record<string, unknown>;
         let migratedToolSettings = 0;
         Object.entries(toFromMap).forEach(([newToolName, oldToolNames]) => {
           for (const tool of oldToolNames) {
-            if (
-              tool in parsedSettings &&
-              validPolicyValues.includes(parsedSettings[tool])
-            ) {
+            const policy = validPolicyValues.find(
+              (value) => value === settings[tool],
+            );
+            if (tool in settings && policy !== undefined) {
               dispatch(
                 setToolPolicy({
                   toolName: newToolName,
-                  policy: parsedSettings[tool],
+                  policy,
                 }),
               );
               dispatch(clearToolPolicy(tool));

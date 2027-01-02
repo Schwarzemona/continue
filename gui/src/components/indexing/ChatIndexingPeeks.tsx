@@ -76,10 +76,11 @@ function ChatIndexingPeeks() {
   const mergedIndexingStates: MergedIndexingState[] = useMemo(() => {
     const mergedStates: MergedIndexingState[] = [];
 
-    const configDocs = config?.docs ?? [];
+    const configDocs = config.docs ?? [];
     const docsIndexing: IndexingStatus[] = [];
     configDocs.forEach((doc) => {
-      const status = indexingStatuses[doc.startUrl];
+      const status = indexingStatuses[doc.startUrl] as
+        IndexingStatus | undefined;
       if (status?.status === "indexing") {
         docsIndexing.push(status);
       }

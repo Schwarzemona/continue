@@ -42,9 +42,7 @@ function SymbolLink({ symbol, content }: SymbolLinkProps) {
     <ToolTip
       place="top"
       className="m-0 p-0"
-      content={
-        <pre className="text-left">{processedContent ?? symbol.filepath}</pre>
-      }
+      content={<pre className="text-left">{processedContent}</pre>}
     >
       <span
         className="mx-[0.1em] mb-[0.15em] inline-flex cursor-pointer flex-row items-center gap-[0.2rem] rounded-md align-middle hover:ring-1"

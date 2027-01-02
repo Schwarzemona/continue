@@ -23,7 +23,7 @@ function ConfirmationDialog(props: ConfirmationDialogProps) {
       </p>
 
       <div className="w/1/2 flex justify-end gap-2">
-        {!!props.hideCancelButton || (
+        {props.hideCancelButton === true || (
           <Button
             variant="outline"
             onClick={() => {

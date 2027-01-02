@@ -33,8 +33,9 @@ const CostChart: React.FC<{ llmLog: LLMLog }> = ({ llmLog }) => {
       // Calculate cost for this interaction if we have the necessary data
       if (
         interaction?.end?.usage &&
-        interaction.start?.provider &&
-        interaction.start?.options?.model
+        interaction.start?.provider !== undefined &&
+        interaction.start.provider !== "" &&
+        interaction.start.options.model !== ""
       ) {
         const costBreakdown = calculateRequestCost(
           interaction.start.provider,

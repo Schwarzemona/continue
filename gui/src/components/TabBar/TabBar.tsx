@@ -190,7 +190,7 @@ export const TabBar = ({ ref }: { ref?: Ref<HTMLDivElement> }) => {
     const targetTab = tabs.find((tab) => tab.id === id);
     if (!targetTab) return;
 
-    if (targetTab.sessionId) {
+    if (targetTab.sessionId !== undefined && targetTab.sessionId !== "") {
       // Switch to existing session
       await dispatch(
         loadSession({
@@ -209,7 +209,7 @@ export const TabBar = ({ ref }: { ref?: Ref<HTMLDivElement> }) => {
     const isClosingActive = tabs.find((t) => t.id === id)?.isActive;
     const filtered = tabs.filter((t) => t.id !== id);
 
-    if (isClosingActive) {
+    if (isClosingActive === true) {
       const lastTab = filtered[filtered.length - 1];
       if (filtered.length) {
         await handleTabClick(lastTab.id);

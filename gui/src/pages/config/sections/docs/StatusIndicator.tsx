@@ -27,7 +27,10 @@ export function StatusIndicator({
   if (!status) return null;
 
   return (
-    <ToolTip hidden={!hoverMessage} content={hoverMessage}>
+    <ToolTip
+      hidden={hoverMessage === undefined || hoverMessage === ""}
+      content={hoverMessage}
+    >
       <div
         className={`h-${size} w-${size} rounded-full ${STATUS_TO_COLOR[status]} ${
           status === "indexing" ? "animate-pulse" : ""

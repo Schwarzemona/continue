@@ -39,8 +39,12 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
       const response = await ideMessenger.request("models/fetch", {
         provider: "llama.cpp",
       });
-      if (response.status === "success" && response.content) {
-        setServedModels(response.content.map((model) => model.name));
+      const content =
+        response.status === "success"
+          ? (response.content as { name: string }[] | null | undefined)
+          : undefined;
+      if (content != null) {
+        setServedModels(content.map((model) => model.name));
       } else {
         setServedModels([]);
       }
@@ -56,7 +60,7 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
   }, [ideMessenger]);
 
   const onClickCloseDialog = () => {
-    if (isDialog) {
+    if (isDialog === true) {
       dispatch(setDialogMessage(undefined));
       dispatch(setShowDialog(false));
     }

@@ -27,7 +27,7 @@ export function OnboardingCard({ isDialog }: OnboardingCardProps) {
   }
 
   useEffect(() => {
-    if (!activeTab) {
+    if (activeTab === undefined) {
       setActiveTab(OnboardingModes.API_KEY);
     }
   }, [activeTab, setActiveTab]);
@@ -44,11 +44,11 @@ export function OnboardingCard({ isDialog }: OnboardingCardProps) {
     }
   }
 
-  const currentTab = activeTab || OnboardingModes.API_KEY;
+  const currentTab = activeTab ?? OnboardingModes.API_KEY;
 
   return (
     <ReusableCard
-      showCloseButton={!isDialog && !!config.modelsByRole.chat.length}
+      showCloseButton={isDialog !== true && config.modelsByRole.chat.length > 0}
       onClose={close}
       testId="onboarding-card"
     >

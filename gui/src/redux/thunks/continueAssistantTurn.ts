@@ -35,7 +35,7 @@ export const continueAssistantTurn = createAsyncThunk<
     // クリックされた item が会話末尾であること(途中の assistant は続行対象にしない)
     index !== history.length - 1 ||
     lastItem?.message.role !== "assistant" ||
-    lastItem?.toolCallStates?.length
+    (lastItem.toolCallStates?.length ?? 0) > 0
   ) {
     return false;
   }

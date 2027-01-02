@@ -9,14 +9,17 @@ import DocsIndexingStatus from "./DocsIndexingStatus";
 
 function DocsIndexingStatuses() {
   const config = useAppSelector((store) => store.config.config);
+  // Record の添字アクセスは未登録時に undefined を返す（型は含まない）
   const indexingStatuses = useAppSelector(
-    (store) => store.indexing.indexing.statuses,
+    (store): Record<string, IndexingStatus | undefined> =>
+      store.indexing.indexing.statuses,
   );
   const { selectedProfile } = useAuth();
   const mergedDocs = useMemo(() => {
-    const parsed = selectedProfile?.rawYaml
-      ? parseConfigYaml(selectedProfile?.rawYaml ?? "")
-      : undefined;
+    const parsed =
+      selectedProfile?.rawYaml !== undefined && selectedProfile.rawYaml !== ""
+        ? parseConfigYaml(selectedProfile.rawYaml)
+        : undefined;
     return (config.docs ?? []).map((doc, index) => ({
       doc,
       docFromYaml: parsed?.docs?.[index],
@@ -24,7 +27,8 @@ function DocsIndexingStatuses() {
   }, [config.docs, selectedProfile?.rawYaml]);
 
   const sortedConfigDocs = useMemo(() => {
-    const sorter = (status: IndexingStatus["status"]) => {
+    // 未知の status 文字列は末尾（4）に落とすため string で受ける
+    const sorter = (status: string) => {
       if (status === "complete") return 0;
       if (status === "indexing" || status === "paused") return 1;
       if (status === "failed") return 2;
@@ -42,8 +46,10 @@ function DocsIndexingStatuses() {
       if (statusCompare !== 0) return statusCompare;
 
       // If status is the same, sort by presence of icon
-      const hasIconA = !!a.doc.faviconUrl;
-      const hasIconB = !!b.doc.faviconUrl;
+      const hasIconA =
+        a.doc.faviconUrl !== undefined && a.doc.faviconUrl !== "";
+      const hasIconB =
+        b.doc.faviconUrl !== undefined && b.doc.faviconUrl !== "";
       return hasIconB === hasIconA ? 0 : hasIconB ? 1 : -1;
     });
     return docs;

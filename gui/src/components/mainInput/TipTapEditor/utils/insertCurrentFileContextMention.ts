@@ -6,7 +6,7 @@ import { Mention } from "../extensions/Mention";
 function isEditorContentEmpty(editor: Editor): boolean {
   const editorContent = editor.getJSON();
 
-  if (!editorContent.content || editorContent.content.length === 0) {
+  if (editorContent.content.length === 0) {
     return true;
   }
 

@@ -21,7 +21,7 @@ export const cancelToolCallThunk = createAsyncThunk<
   const continueAfterToolRejection =
     state.config.config.ui?.continueAfterToolRejection;
 
-  if (continueAfterToolRejection) {
+  if (continueAfterToolRejection === true) {
     // Update tool call output with rejection message
     dispatch(
       updateToolCallOutput({

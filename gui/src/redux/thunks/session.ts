@@ -114,7 +114,11 @@ export const loadSession = createAsyncThunk<
     void dispatch(updateFileSymbolsFromHistory());
 
     // Restore selected chat model from session, if present
-    if (session.chatModelTitle) {
+    if (
+      session.chatModelTitle !== undefined &&
+      session.chatModelTitle !== null &&
+      session.chatModelTitle !== ""
+    ) {
       void dispatch(selectChatModelForProfile(session.chatModelTitle));
     }
   },
@@ -128,7 +132,7 @@ export const selectChatModelForProfile = createAsyncThunk<
   "session/selectModelForCurrentProfile",
   async (modelTitle, { extra: _extra, dispatch, getState }) => {
     const state = getState();
-    const modelMatch = state.config.config?.modelsByRole?.chat?.find(
+    const modelMatch = state.config.config.modelsByRole.chat.find(
       (m) => m.title === modelTitle,
     );
     const selectedProfile = selectSelectedProfile(state);
@@ -156,7 +160,7 @@ export const loadLastSession = createAsyncThunk<void, void, ThunkApiType>(
     //   lastSessionId = lastSessionResult.content.at(0)?.sessionId;
     // }
 
-    if (!lastSessionId) {
+    if (lastSessionId === undefined || lastSessionId === "") {
       dispatch(newSession());
       return;
     }
@@ -170,7 +174,11 @@ export const loadLastSession = createAsyncThunk<void, void, ThunkApiType>(
       session = await getSession(extra.ideMessenger, lastSessionId);
     }
     dispatch(newSession(session));
-    if (session.chatModelTitle) {
+    if (
+      session.chatModelTitle !== undefined &&
+      session.chatModelTitle !== null &&
+      session.chatModelTitle !== ""
+    ) {
       void dispatch(selectChatModelForProfile(session.chatModelTitle));
     }
   },
@@ -213,7 +221,7 @@ export const saveCurrentSession = createAsyncThunk<
     let title = session.title;
     if (isNewSessionTitle(title)) {
       if (
-        !getState().config.config?.disableSessionTitles &&
+        getState().config.config.disableSessionTitles !== true &&
         selectedChatModel
       ) {
         const conversationSummary = session.history
@@ -235,7 +243,11 @@ export const saveCurrentSession = createAsyncThunk<
                 text: conversationSummary,
               },
             );
-            if (result.status === "success" && result.content) {
+            if (
+              result.status === "success" &&
+              result.content !== undefined &&
+              result.content !== ""
+            ) {
               title = result.content;
             }
           } catch (e) {
@@ -255,7 +267,7 @@ export const saveCurrentSession = createAsyncThunk<
       const metadata = session.allSessionMetadata.find(
         (m) => m.sessionId === session.id,
       );
-      if (metadata?.title) {
+      if (metadata?.title !== undefined && metadata.title !== "") {
         title = metadata.title;
       }
     }
@@ -273,7 +285,12 @@ export const saveCurrentSession = createAsyncThunk<
       sessionId: session.id,
       title,
       workspaceDirectory:
-        savedWorkspaceDirectory || window.workspacePaths?.[0] || "",
+        savedWorkspaceDirectory !== undefined && savedWorkspaceDirectory !== ""
+          ? savedWorkspaceDirectory
+          : window.workspacePaths?.[0] !== undefined &&
+              window.workspacePaths[0] !== ""
+            ? window.workspacePaths[0]
+            : "",
       history: session.history,
       mode: session.mode,
       chatModelTitle: selectedChatModel?.title ?? null,

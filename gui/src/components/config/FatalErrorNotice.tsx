@@ -26,14 +26,11 @@ export const FatalErrorIndicator = () => {
 
   const { selectedProfile } = useAuth();
 
-  if (!hasFatalErrors) {
+  if (hasFatalErrors !== true) {
     return null;
   }
 
-  const displayName = selectedProfile
-    ? (selectedProfile.title ??
-      `${selectedProfile.fullSlug?.ownerSlug}/${selectedProfile.fullSlug?.packageSlug}`)
-    : "設定";
+  const displayName = selectedProfile ? selectedProfile.title : "設定";
 
   return (
     <Alert type="error" className="mx-2 my-1 px-2">

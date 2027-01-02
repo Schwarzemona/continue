@@ -80,8 +80,8 @@ const ImageContainer = styled.div`
 `;
 
 interface SecureImageComponentProps {
-  src?: string;
-  alt?: string;
+  src?: string | null;
+  alt?: string | null;
   title?: string;
   className?: string;
 }
@@ -95,7 +95,7 @@ export const SecureImageComponent: React.FC<SecureImageComponentProps> = ({
   const [showImage, setShowImage] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  if (!src) {
+  if (src === undefined || src === null || src === "") {
     return <span>[Invalid image: no source]</span>;
   }
 
@@ -127,7 +127,7 @@ export const SecureImageComponent: React.FC<SecureImageComponentProps> = ({
       <ImageContainer className={className}>
         <img
           src={src}
-          alt={alt || ""}
+          alt={alt ?? ""}
           title={title}
           onError={() => {
             setImageError(true);

@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
-import type { ToolCallState } from "core";
+import type { Tool, ToolCallState } from "core";
 import { BuiltInToolNames } from "core/tools/builtIn";
 import { memo, useState } from "react";
 import { useAppSelector } from "../../../redux/hooks";
@@ -21,11 +21,14 @@ interface ToolCallDivProps {
 export const ToolCallDiv = memo(
   ({ toolCallStates, historyIndex }: ToolCallDivProps) => {
     const [open, setOpen] = useState(false);
+    // core の BrowserSerializedContinueConfig.tools は Omit の引数が
+    // 3つあり型解決に失敗して any[] になるため、Tool[] として扱う
     const availableTools = useAppSelector(
-      (state: RootState) => state.config.config.tools,
+      (state: RootState): Tool[] =>
+        state.config.config.tools as unknown as Tool[],
     );
 
-    if (!toolCallStates?.length) return null;
+    if (toolCallStates.length === 0) return null;
 
     // 複数コールなら生成中からグループ化する。
     // 生成完了境界で切り替えると、ユーザーが見守る実行開始の瞬間に
@@ -42,14 +45,17 @@ export const ToolCallDiv = memo(
       // 外側の `tool`（find の結果）を shadow しないため、candidate と呼ぶ。
       const tool = availableTools.find(
         (candidate) =>
-          toolCallState.toolCall.function?.name === candidate.function.name,
+          toolCallState.toolCall.function.name === candidate.function.name,
       );
       // 組み込みツール名との比較に使うため、LLM 応答由来のツール名 (string) を enum へ絞る。
       const functionName = toolCallState.toolCall.function
-        ?.name as BuiltInToolNames;
+        .name as BuiltInToolNames;
+      const toolCallIcon = tool?.toolCallIcon;
       const icon =
-        functionName && tool?.toolCallIcon
-          ? getIconByName(tool.toolCallIcon)
+        functionName.length > 0 &&
+        toolCallIcon !== undefined &&
+        toolCallIcon !== ""
+          ? getIconByName(toolCallIcon)
           : undefined;
 
       if (toolCallState.mcpUiState) {

@@ -35,7 +35,9 @@ export const LocalStorageProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Listen for current tab changes using CustomEvent
   useEffect(() => {
-    const handleLocalStorageChange = (event: CustomEvent) => {
+    const handleLocalStorageChange = (
+      event: CustomEvent<{ key?: unknown } | null>,
+    ) => {
       if (event.detail?.key === "fontSize") {
         syncWithLocalStorage();
       }

@@ -21,10 +21,20 @@ interface MentionAttrs {
   id: string;
   itemType?: string;
   query?: string;
+  renderInlineAs?: string;
 }
 
 function resolvePromptBlock(p: JSONContent): string | undefined {
-  return p.attrs?.item.name;
+  const item: unknown = p.attrs?.item;
+  if (
+    typeof item === "object" &&
+    item !== null &&
+    "name" in item &&
+    typeof item.name === "string"
+  ) {
+    return item.name;
+  }
+  return undefined;
 }
 
 function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
@@ -44,7 +54,7 @@ function resolveParagraph(p: JSONContent): [string, GetContextRequest[]] {
                 : (attrs.itemType ?? attrs.id),
             query: attrs.query,
           });
-          return child.attrs?.renderInlineAs ?? child.attrs?.label;
+          return attrs.renderInlineAs ?? attrs.label;
         }
 
         case undefined:
@@ -65,7 +75,7 @@ export function processEditorContent(editorState: JSONContent) {
   let slashCommandName: string | undefined;
 
   const parts: MessagePart[] = [];
-  for (const p of editorState?.content ?? []) {
+  for (const p of editorState.content ?? []) {
     switch (p.type) {
       case PromptBlock.name:
         slashCommandName = resolvePromptBlock(p);
@@ -86,17 +96,18 @@ export function processEditorContent(editorState: JSONContent) {
         break;
       }
       case CodeBlock.name: {
-        if (!p.attrs?.item) {
+        const codeItem: unknown = p.attrs?.item;
+        if (typeof codeItem !== "object" || codeItem === null) {
           console.warn("codeBlock has no item attribute");
           break;
         }
 
-        const contextItem = p.attrs.item as ContextItemWithId;
+        const contextItem = codeItem as ContextItemWithId;
         const rif = ctxItemToRifWithContents(contextItem, true);
         selectedCode.push(rif);
 
         // If editing, only include in selectedCode
-        if (contextItem.editing) {
+        if (contextItem.editing === true) {
           break;
         }
 
@@ -113,12 +124,14 @@ export function processEditorContent(editorState: JSONContent) {
         }
         break;
       }
-      case Image.name:
+      case Image.name: {
+        const src: unknown = p.attrs?.src;
         parts.push({
           type: "imageUrl",
-          imageUrl: { url: p.attrs?.src },
+          imageUrl: { url: typeof src === "string" ? src : "" },
         });
         break;
+      }
       case undefined:
       default: {
         console.warn("Unexpected content type", p.type);

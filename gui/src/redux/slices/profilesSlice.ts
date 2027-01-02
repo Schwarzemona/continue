@@ -71,7 +71,7 @@ export const profilesSlice = createSlice({
       });
 
       // Then initialize preferences for the new profile if needed
-      if (!state.preferencesByProfileId[profileId]) {
+      if (!Object.hasOwn(state.preferencesByProfileId, profileId)) {
         state.preferencesByProfileId[profileId] = {
           bookmarkedSlashCommands: defaultSlashCommandNames.slice(
             0,
@@ -85,10 +85,11 @@ export const profilesSlice = createSlice({
       action: PayloadAction<{ commandName: string }>,
     ) => {
       const { commandName } = action.payload;
-      const preferences =
-        state.preferencesByProfileId[state.selectedProfileId ?? ""];
-
-      if (!preferences) return;
+      const selectedProfileId = state.selectedProfileId ?? "";
+      if (!Object.hasOwn(state.preferencesByProfileId, selectedProfileId)) {
+        return;
+      }
+      const preferences = state.preferencesByProfileId[selectedProfileId];
 
       if (!preferences.bookmarkedSlashCommands.includes(commandName)) {
         preferences.bookmarkedSlashCommands.push(commandName);
@@ -101,10 +102,10 @@ export const profilesSlice = createSlice({
       const { commandName } = action.payload;
       const profileId = state.selectedProfileId;
 
-      if (!profileId) return;
+      if (profileId === null || profileId === "") return;
 
+      if (!Object.hasOwn(state.preferencesByProfileId, profileId)) return;
       const preferences = state.preferencesByProfileId[profileId];
-      if (!preferences) return;
 
       preferences.bookmarkedSlashCommands =
         preferences.bookmarkedSlashCommands.filter(
@@ -115,20 +116,26 @@ export const profilesSlice = createSlice({
   selectors: {
     selectSelectedProfile: (state) => {
       return (
-        (state.profiles ?? []).find(
+        state.profiles.find(
           (profile) => profile.id === state.selectedProfileId,
         ) ?? null
       );
     },
 
     selectProfiles: (state) => {
-      return state.profiles ?? [];
+      return state.profiles;
     },
 
     selectBookmarkedSlashCommands: (state) => {
-      if (!state.selectedProfileId) return [];
-      const preferences = state.preferencesByProfileId[state.selectedProfileId];
-      return preferences?.bookmarkedSlashCommands || [];
+      if (state.selectedProfileId === null || state.selectedProfileId === "")
+        return [];
+      return Object.hasOwn(
+        state.preferencesByProfileId,
+        state.selectedProfileId,
+      )
+        ? state.preferencesByProfileId[state.selectedProfileId]
+            .bookmarkedSlashCommands
+        : [];
     },
 
     selectPreferencesByProfileId: (state) => state.preferencesByProfileId,

@@ -55,7 +55,7 @@ export function constructMessages(
 
   for (let i = history.length - 1; i >= 0; i--) {
     const summary = history[i].conversationSummary;
-    if (summary) {
+    if (summary !== undefined && summary !== "") {
       summaryContent = summary;
       historyOffset = i + 1;
       // Only include messages that come AFTER the message with the summary
@@ -107,9 +107,13 @@ export function constructMessages(
         ctxItems: item.contextItems,
         message: item.message,
       });
-    } else if (item.message.role === "assistant") {
+    } else {
+      // 残る role は assistant のみ（system / tool は上で continue 済み）
       // When using system message tools, convert tool calls/states to text content
-      if (item.toolCallStates?.length && useSystemToolsFramework) {
+      if (
+        (item.toolCallStates?.length ?? 0) > 0 &&
+        useSystemToolsFramework !== undefined
+      ) {
         const { userMessage, assistantMessage } =
           convertToolCallStatesToSystemCallsAndOutput(
             item.message,
@@ -133,7 +137,7 @@ export function constructMessages(
       });
 
       // Add a tool message for each tool call
-      if (item.toolCallStates?.length) {
+      if (item.toolCallStates !== undefined && item.toolCallStates.length > 0) {
         // If the assistant message has tool calls, we need to insert tool messages
         for (const toolCallState of item.toolCallStates) {
           const { output, resolvedOutput, status, toolCall } = toolCallState;
@@ -142,7 +146,7 @@ export function constructMessages(
           if (status === "canceled") {
             content = CANCELLED_TOOL_CALL_MESSAGE;
           } else if (
-            (toolCall.function?.name as BuiltInToolNames) ===
+            (toolCall.function.name as BuiltInToolNames) ===
             BuiltInToolNames.RunTerminalCommand
           ) {
             // バックグラウンド実行では resolve 後の完走 partial output で output が
@@ -177,7 +181,7 @@ export function constructMessages(
             toolCallIds: item.toolCallStates.map((s) => s.toolCallId),
             messageContent:
               typeof item.message.content === "string"
-                ? `${item.message.content?.substring(0, 50)}...`
+                ? `${item.message.content.substring(0, 50)}...`
                 : "Non-string content",
           },
         );

@@ -35,7 +35,7 @@ export function ApplyActions(props: ApplyActionsProps) {
       // show accept/reject buttons. The apply is already progressing toward
       // its post-save "closed", so keep showing the in-progress state instead
       // of a manual decision window.
-      if (props.disableManualApply) {
+      if (props.disableManualApply === true) {
         return (
           <div className="bg-badge flex items-center rounded pr-1 pl-2 select-none">
             <span className="text-lightgray inline-flex items-center gap-2 text-center">
@@ -78,7 +78,7 @@ export function ApplyActions(props: ApplyActionsProps) {
     case null:
     case undefined:
     default:
-      if (props.disableManualApply) {
+      if (props.disableManualApply === true) {
         return null;
       }
 

@@ -34,7 +34,7 @@ export async function renderSlashCommandPrompt(
     legacyCommandWithInput: undefined,
     contextRequests: [],
   };
-  if (!commandName) {
+  if (commandName === undefined || commandName === "") {
     return NO_COMMAND;
   }
   const command = availableSlashCommands.find((c) => c.name === commandName);
@@ -66,7 +66,7 @@ export async function renderSlashCommandPrompt(
        */
       slashedParts.push({
         type: "text",
-        text: `/${command.name}${command.prompt ? ` ${command.prompt}` : ""}${userInput ? ` ${userInput}` : ""}`,
+        text: `/${command.name}${command.prompt !== undefined && command.prompt !== "" ? ` ${command.prompt}` : ""}${userInput !== "" ? ` ${userInput}` : ""}`,
       });
       break;
     case "mcp-prompt": {
@@ -85,7 +85,7 @@ export async function renderSlashCommandPrompt(
     case "prompt-file-v2":
     case "yaml-prompt-block":
     case "invokable-rule": {
-      if (!command.prompt) {
+      if (command.prompt === undefined || command.prompt === "") {
         console.warn(`Invalid/empty prompt from slash command ${command.name}`);
         break;
       }
@@ -124,7 +124,7 @@ export async function renderSlashCommandPrompt(
     }
     case "built-in":
     case "json-custom-command": {
-      if (!command.prompt) {
+      if (command.prompt === undefined || command.prompt === "") {
         console.warn(`Slash command ${command.name} is missing prompt`);
         break;
       }

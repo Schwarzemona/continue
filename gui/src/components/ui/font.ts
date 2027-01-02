@@ -7,7 +7,9 @@ export type FontSizeModifier = number | ((fontSize: number) => number);
 export const useFontSize = (modifier?: FontSizeModifier) => {
   const { fontSize } = useLocalStorage();
   return useMemo(() => {
-    return !modifier
+    return modifier === undefined ||
+      modifier === 0 ||
+      (typeof modifier === "number" && Number.isNaN(modifier))
       ? fontSize
       : typeof modifier === "number"
         ? fontSize + modifier

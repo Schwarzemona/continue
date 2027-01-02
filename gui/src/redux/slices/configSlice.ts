@@ -90,16 +90,19 @@ export const configSlice = createSlice({
   },
   selectors: {
     selectSelectedChatModelContextLength: (state): number => {
-      return (
-        state.config.selectedModelByRole.chat?.contextLength ||
-        DEFAULT_CONTEXT_LENGTH
-      );
+      const contextLength =
+        state.config.selectedModelByRole.chat?.contextLength;
+      return contextLength !== undefined &&
+        contextLength !== 0 &&
+        !Number.isNaN(contextLength)
+        ? contextLength
+        : DEFAULT_CONTEXT_LENGTH;
     },
     selectSelectedChatModel: (state) => {
       return state.config.selectedModelByRole.chat;
     },
     selectUIConfig: (state) => {
-      return state.config?.ui ?? null;
+      return state.config.ui ?? null;
     },
   },
 });

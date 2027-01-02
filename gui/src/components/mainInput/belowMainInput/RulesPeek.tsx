@@ -17,7 +17,8 @@ interface RulesPeekItemProps {
 }
 
 export function RulesPeekItem({ rule }: RulesPeekItemProps) {
-  const isGlobal = rule.alwaysApply ?? !rule.globs;
+  const isGlobal =
+    rule.alwaysApply ?? (rule.globs === undefined || rule.globs === "");
   const openRule = useOpenRule();
 
   return (
@@ -37,7 +38,9 @@ export function RulesPeekItem({ rule }: RulesPeekItemProps) {
 
         <div className="flex min-w-0 flex-1 gap-2">
           <div className="max-w-[50%] shrink-0 truncate font-medium">
-            {rule.name || "エージェントルール"}
+            {rule.name !== undefined && rule.name !== ""
+              ? rule.name
+              : "エージェントルール"}
           </div>
 
           <div className="min-w-0 flex-1 truncate overflow-hidden whitespace-nowrap text-gray-500">
@@ -62,7 +65,7 @@ export function RulesPeek({
     return appliedRules ?? [];
   }, [appliedRules]);
 
-  if (!rules || rules.length === 0) {
+  if (rules.length === 0) {
     return null;
   }
 

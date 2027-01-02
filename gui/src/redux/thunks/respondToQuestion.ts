@@ -50,9 +50,16 @@ export const respondToQuestionThunk = createAsyncThunk<
       return;
     }
 
-    const parsedOptions = toolCallState.parsedArgs?.options;
+    // parsedArgs は LLM 応答由来で型が any のため、unknown として検証する
+    const parsedArgs: unknown = toolCallState.parsedArgs;
+    const parsedOptions =
+      typeof parsedArgs === "object" && parsedArgs !== null
+        ? (parsedArgs as Record<string, unknown>).options
+        : undefined;
     const options: string[] | undefined = Array.isArray(parsedOptions)
-      ? (parsedOptions as string[])
+      ? parsedOptions.filter(
+          (option): option is string => typeof option === "string",
+        )
       : undefined;
 
     const contextItem: ContextItem = {

@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import styled, { keyframes } from "styled-components";
 
 const gradient = keyframes`
@@ -14,10 +15,13 @@ export const GradientBorder = styled.div<{
   borderColor?: string;
   loading: 0 | 1;
 }>`
-  border-radius: ${(props) => props.borderRadius || "0"};
+  border-radius: ${(props) =>
+    props.borderRadius !== undefined && props.borderRadius !== ""
+      ? props.borderRadius
+      : "0"};
   padding: 1px;
   background: ${(props) =>
-    props.borderColor
+    props.borderColor !== undefined && props.borderColor !== ""
       ? props.borderColor
       : `repeating-linear-gradient(
       101.79deg,

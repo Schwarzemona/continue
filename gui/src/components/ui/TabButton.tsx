@@ -25,7 +25,9 @@ export function TabButton({
             : "text-description px-2 py-2"
         }`}
         onClick={onClick}
-        data-testid={tabId ? `tab-${tabId}` : undefined}
+        data-testid={
+          tabId !== undefined && tabId !== "" ? `tab-${tabId}` : undefined
+        }
       >
         {icon}
         <span className="text-description hidden md:inline">{label}</span>

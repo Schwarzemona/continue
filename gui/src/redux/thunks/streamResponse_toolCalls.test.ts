@@ -415,7 +415,7 @@ describe("streamResponseThunk - tool calls", () => {
 
     // Check that the tool was executed (status should be 'done' if auto-approved and executed)
     const toolCallState = finalState.session.history.find(
-      (item) => item.toolCallStates && item.toolCallStates.length > 0,
+      (item) => (item.toolCallStates?.length ?? 0) > 0,
     )?.toolCallStates?.[0];
 
     // With proper mocking, the tool should be auto-executed
@@ -1908,7 +1908,7 @@ describe("streamResponseThunk - tool calls", () => {
         if (
           "command" in data.parsedArgs &&
           typeof data.parsedArgs.command === "string" &&
-          data.parsedArgs.command?.toLowerCase().startsWith("echo")
+          data.parsedArgs.command.toLowerCase().startsWith("echo")
         ) {
           return { policy: "allowedWithPermission" };
         }
@@ -2228,12 +2228,12 @@ describe("streamResponseThunk - tool calls", () => {
       let numCalls = 0;
       mockTerminalIdeMessenger.responseHandlers["tools/evaluatePolicy"] =
         async (data) => {
-          const args = data.parsedArgs || {};
+          const args: Record<string, unknown> = data.parsedArgs;
           numCalls++;
           if (
             numCalls <= 1 &&
-            args.command &&
             typeof args.command === "string" &&
+            args.command !== "" &&
             args.command.includes("eval")
           ) {
             return { policy: "disabled" };

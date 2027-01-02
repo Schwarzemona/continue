@@ -35,11 +35,11 @@ export default function ResponseActions({
 
   const percent = Math.round((contextPercentage ?? 0) * 100);
   const buttonColorClass =
-    isLast && (isPruned || percent > 80)
+    isLast && (isPruned === true || percent > 80)
       ? "text-warning"
       : "text-description-muted";
 
-  const showLabel = isLast && (isPruned || percent >= 60);
+  const showLabel = isLast && (isPruned === true || percent >= 60);
 
   const compactConversation = useCompactConversation();
 
@@ -54,15 +54,9 @@ export default function ResponseActions({
         }}
       >
         <div className="flex items-center space-x-1">
-          <ArrowsPointingInIcon
-            className={`h-3.5 w-3.5 ${buttonColorClass || "text-description-muted"}`}
-          />
+          <ArrowsPointingInIcon className={`h-3.5 w-3.5 ${buttonColorClass}`} />
           {showLabel && (
-            <span
-              className={` ${buttonColorClass || "text-description-muted"}`}
-            >
-              会話を圧縮
-            </span>
+            <span className={` ${buttonColorClass}`}>会話を圧縮</span>
           )}
         </div>
       </HeaderButtonWithToolTip>

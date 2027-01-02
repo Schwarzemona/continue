@@ -1,7 +1,13 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { Transition as HLTransition } from "@headlessui/react";
 import { cn } from "../../util/cn";
 
-type TransitionProps = React.ComponentProps<typeof HLTransition>;
+type TransitionProps = Omit<
+  React.ComponentProps<typeof HLTransition>,
+  "className"
+> & {
+  className?: string;
+};
 function Transition(props: TransitionProps) {
   return (
     <HLTransition

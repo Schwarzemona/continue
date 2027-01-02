@@ -997,6 +997,7 @@ gui/src/components/gui/Tooltip.tsx
 gui/src/components/History/HistoryTableRow.tsx
 gui/src/components/History/index.tsx
 gui/src/components/History/util.ts
+gui/src/components/index.ts
 gui/src/components/indexing/ChatIndexingPeeks.tsx
 gui/src/components/InfoHover.tsx
 gui/src/components/Layout.tsx
@@ -1009,6 +1010,7 @@ gui/src/components/mainInput/belowMainInput/RulesPeek.tsx
 gui/src/components/mainInput/belowMainInput/ThinkingBlockPeek.tsx
 gui/src/components/mainInput/ContextStatus.tsx
 gui/src/components/mainInput/ContinueInputBox.tsx
+gui/src/components/mainInput/GradientBorder.tsx
 gui/src/components/mainInput/icons.ts
 gui/src/components/mainInput/InlineErrorMessage.tsx
 gui/src/components/mainInput/InputToolbar.tsx
@@ -1070,6 +1072,7 @@ gui/src/components/OnboardingCard/hooks/useOnboardingCard.ts
 gui/src/components/OnboardingCard/hooks/useSubmitOnboarding.ts
 gui/src/components/OnboardingCard/OnboardingCard.tsx
 gui/src/components/OnboardingCard/utils.ts
+gui/src/components/PageHeader.tsx
 gui/src/components/ReusableCard.tsx
 gui/src/components/SafeImg.tsx
 gui/src/components/StepContainer/ConversationSummary.tsx
@@ -1101,12 +1104,14 @@ gui/src/components/TabBar/TabBar.tsx
 gui/src/components/ToggleDiv.tsx
 gui/src/components/ui/Button.tsx
 gui/src/components/ui/Card.tsx
+gui/src/components/ui/Divider.tsx
 gui/src/components/ui/EmptyState.tsx
 gui/src/components/ui/font.ts
 gui/src/components/ui/Listbox.tsx
 gui/src/components/ui/TabButton.tsx
 gui/src/components/ui/TabGroup.tsx
 gui/src/components/ui/Toggle.tsx
+gui/src/components/ui/Transition.tsx
 gui/src/components/UnifiedTerminal/UnifiedTerminal.test.tsx
 gui/src/components/UnifiedTerminal/UnifiedTerminal.tsx
 gui/src/console.tsx
@@ -1184,6 +1189,7 @@ gui/src/pages/gui/EmptyChatBody.tsx
 gui/src/pages/gui/ExploreDialogWatcher.tsx
 gui/src/pages/gui/index.tsx
 gui/src/pages/gui/StreamError.tsx
+gui/src/pages/gui/ToolCallDiv/CreateFile.tsx
 gui/src/pages/gui/ToolCallDiv/EditFile.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.test.tsx
 gui/src/pages/gui/ToolCallDiv/FindAndReplace.tsx
@@ -1255,6 +1261,8 @@ gui/src/util/compactConversation.ts
 gui/src/util/errorAnalysis.test.ts
 gui/src/util/errorAnalysis.ts
 gui/src/util/index.ts
+gui/src/util/isContinueTeamMember.ts
+gui/src/util/localStorage.test.ts
 gui/src/util/localStorage.ts
 gui/src/util/migrateLocalStorage.ts
 gui/src/util/navigation.ts

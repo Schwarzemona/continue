@@ -117,7 +117,7 @@ function matchesCamelCaseOrAbbreviation(
   query: string,
 ): boolean {
   // Extract capital letters for camel case matching
-  const capitals = fileName.match(/[A-Z]/g)?.join("").toLowerCase() || "";
+  const capitals = fileName.match(/[A-Z]/g)?.join("").toLowerCase() ?? "";
 
   // Check if query matches the capital letters pattern
   if (capitals.length > 0 && capitals.includes(query)) {
@@ -146,11 +146,12 @@ export const SubmenuContextProvidersProvider = ({
   const submenuContextProviders = useAppSelector(selectSubmenuContextProviders);
   const lastProvidersRef = useRef(submenuContextProviders);
 
+  // Record のインデックスアクセスは未登録キーで undefined になるため明示する
   const [minisearches, setMinisearches] = useState<
-    Record<string, MiniSearch<ContextSubmenuItemWithProvider>>
+    Record<string, MiniSearch<ContextSubmenuItemWithProvider> | undefined>
   >({});
   const [fallbackResults, setFallbackResults] = useState<
-    Record<string, ContextSubmenuItemWithProvider[]>
+    Record<string, ContextSubmenuItemWithProvider[] | undefined>
   >({});
 
   // Update open files for file provider on an interval
@@ -328,27 +329,30 @@ export const SubmenuContextProvidersProvider = ({
           // Include results from all providers
           // 外側の引数 `providerTitle` を shadow しないため、provider と呼ぶ。
           searchResults = Object.keys(minisearches).flatMap((provider) =>
-            minisearches[provider]
-              .search(query, MINISEARCH_OPTIONS)
-              .map((result) => {
-                return {
-                  ...result,
-                  providerTitle: provider,
-                  title: result.title,
-                  description: result.description,
-                };
-              }),
+            (
+              minisearches[provider]?.search(query, MINISEARCH_OPTIONS) ?? []
+            ).map((result) => {
+              // SearchResult の保存フィールドは any のため、アイテム型で読み直す
+              const item = result as unknown as ContextSubmenuItemWithProvider;
+              return {
+                ...result,
+                providerTitle: provider,
+                title: item.title,
+                description: item.description,
+              };
+            }),
           );
-        } else if (minisearches[providerTitle]) {
+        } else if (minisearches[providerTitle] !== undefined) {
           // Only include results from the specified provider
           searchResults = minisearches[providerTitle]
             .search(query, MINISEARCH_OPTIONS)
             .map((result) => {
+              const item = result as unknown as ContextSubmenuItemWithProvider;
               return {
                 ...result,
                 providerTitle,
-                title: result.title,
-                description: result.description,
+                title: item.title,
+                description: item.description,
               };
             });
         }
@@ -356,13 +360,13 @@ export const SubmenuContextProvidersProvider = ({
         // 2. Enhanced sorting for file provider
         if (
           providerTitle === "file" ||
-          (!providerTitle &&
+          ((providerTitle === undefined || providerTitle === "") &&
             searchResults.some((r) => r.providerTitle === "file"))
         ) {
           const enhancedResults: EnhancedSearchResult[] = searchResults.map(
             (result): EnhancedSearchResult => ({
               ...result,
-              id: result.id,
+              id: (result as ContextSubmenuItemWithProvider).id,
               title: result.title,
               description: result.description,
               providerTitle: result.providerTitle,
@@ -404,14 +408,20 @@ export const SubmenuContextProvidersProvider = ({
 
         // 3. Add fallback results if no search results
         if (searchResults.length === 0) {
+          const fallbackProviderTitle =
+            providerTitle !== undefined && providerTitle !== ""
+              ? providerTitle
+              : "unknown";
           const fallbackItems = (
-            providerTitle ? (fallbackResults[providerTitle] ?? []) : []
+            providerTitle !== undefined && providerTitle !== ""
+              ? (fallbackResults[providerTitle] ?? [])
+              : []
           )
             .slice(0, limit)
             .map((result) => {
               return {
                 ...result,
-                providerTitle: providerTitle || "unknown",
+                providerTitle: fallbackProviderTitle,
               };
             });
 
@@ -421,12 +431,12 @@ export const SubmenuContextProvidersProvider = ({
                 id: "loading",
                 title: "読み込み中...",
                 description: "アイテムの読み込み中はお待ちください",
-                providerTitle: providerTitle || "unknown",
+                providerTitle: fallbackProviderTitle,
               },
             ];
 
             // If getting for all providers
-            if (!providerTitle) {
+            if (providerTitle === undefined || providerTitle === "") {
               // then show loading if ANY loading
               if (providersLoading.size > 0) {
                 return loadingFiller;
@@ -440,10 +450,11 @@ export const SubmenuContextProvidersProvider = ({
           return fallbackItems;
         }
         const limitedResults = searchResults.slice(0, limit).map((result) => {
+          const item = result as unknown as ContextSubmenuItemWithProvider;
           return {
-            id: result.id,
-            title: result.title,
-            description: result.description,
+            id: item.id,
+            title: item.title,
+            description: item.description,
             providerTitle: result.providerTitle,
           };
         });
@@ -474,8 +485,7 @@ export const SubmenuContextProvidersProvider = ({
                 providers === "all"
                   ? true
                   : providers === "dependsOnIndexing"
-                    ? description.dependsOnIndexing &&
-                      description.dependsOnIndexing?.length > 0
+                    ? (description.dependsOnIndexing?.length ?? 0) > 0
                     : providers.includes(description.title);
 
               if (!refreshProvider) {
@@ -527,9 +537,12 @@ export const SubmenuContextProvidersProvider = ({
                   storeFields: ["id", "title", "description", "providerTitle"],
                   tokenize: (text) =>
                     deduplicateArray(
-                      MiniSearch.getDefault("tokenize")(text).concat(
-                        splitCamelCaseAndNonAlphaNumeric(text),
-                      ),
+                      // getDefault の戻り値は型上 any のため、tokenize の形で読み直す
+                      (
+                        MiniSearch.getDefault("tokenize") as (
+                          text: string,
+                        ) => string[]
+                      )(text).concat(splitCamelCaseAndNonAlphaNumeric(text)),
                       (a, b) => a === b,
                     ),
                 },

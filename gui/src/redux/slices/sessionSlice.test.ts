@@ -38,14 +38,25 @@ describe("sessionSlice streamUpdate", () => {
       return {
         status: "generating" as const,
         toolCall: {
-          id: delta.id || "mock-tool-id",
+          id:
+            delta.id !== undefined && delta.id !== ""
+              ? delta.id
+              : "mock-tool-id",
           type: "function" as const,
           function: {
-            name: delta.function?.name || "mock-function",
-            arguments: delta.function?.arguments || "{}",
+            name:
+              delta.function?.name !== undefined && delta.function.name !== ""
+                ? delta.function.name
+                : "mock-function",
+            arguments:
+              delta.function?.arguments !== undefined &&
+              delta.function.arguments !== ""
+                ? delta.function.arguments
+                : "{}",
           },
         },
-        toolCallId: delta.id || "mock-tool-id",
+        toolCallId:
+          delta.id !== undefined && delta.id !== "" ? delta.id : "mock-tool-id",
         parsedArgs: {},
       };
     });

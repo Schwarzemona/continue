@@ -36,8 +36,8 @@ const AnsiSpan = styled.span<{
   fg?: string;
   decoration?: string;
 }>`
-  ${({ bg }) => bg && `background-color: rgb(${bg});`}
-  ${({ fg }) => fg && `color: rgb(${fg});`}
+  ${({ bg }) => bg !== undefined && bg !== "" && `background-color: rgb(${bg});`}
+  ${({ fg }) => fg !== undefined && fg !== "" && `color: rgb(${fg});`}
   ${({ decoration }) => {
     switch (decoration) {
       case "bold":
@@ -84,7 +84,12 @@ const StyledTerminalContainer = styled.div<{
     Arial,
     "Noto Sans",
     sans-serif;
-  font-size: ${(props) => props.fontSize || getFontSize()}px;
+  font-size: ${(props) =>
+    props.fontSize !== undefined &&
+    props.fontSize !== 0 &&
+    !Number.isNaN(props.fontSize)
+      ? props.fontSize
+      : getFontSize()}px;
   color: var(--foreground);
   line-height: 1.5;
 
@@ -169,7 +174,9 @@ function convertBundleIntoReact(
     return (
       <AnsiSpan
         key={key}
-        className={className || undefined}
+        className={
+          className !== null && className !== "" ? className : undefined
+        }
         bg={useClasses ? undefined : bundle.bg}
         fg={useClasses ? undefined : bundle.fg}
         decoration={decorationProp}
@@ -210,7 +217,7 @@ function convertBundleIntoReact(
   return (
     <AnsiSpan
       key={key}
-      className={className || undefined}
+      className={className !== null && className !== "" ? className : undefined}
       bg={useClasses ? undefined : bundle.bg}
       fg={useClasses ? undefined : bundle.fg}
       decoration={decorationProp}
@@ -394,12 +401,12 @@ export function UnifiedTerminalCommand({
     statusType = "running";
   } else if (TERMINAL_FAILED_STATUS.test(statusMessage)) {
     statusType = "failed";
-  } else if (statusMessage?.includes(TERMINAL_BACKGROUND_STATUS)) {
+  } else if (statusMessage.includes(TERMINAL_BACKGROUND_STATUS)) {
     statusType = "background";
   }
 
   const handleMoveToBackground = () => {
-    if (toolCallId) {
+    if (toolCallId !== undefined && toolCallId !== "") {
       void dispatch(
         moveTerminalProcessToBackground({
           toolCallId,
@@ -521,7 +528,7 @@ export function UnifiedTerminalCommand({
           >
             <StatusIcon status={statusType} />
             {isRunning ? "実行中" : statusMessage}
-            {isRunning && toolCallId && (
+            {isRunning && toolCallId !== undefined && toolCallId !== "" && (
               <a
                 href="#"
                 onClick={(e) => {

@@ -24,7 +24,12 @@ const CollapsedDiv = styled.div<{ fontSize?: number }>`
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: ${(props) => props.fontSize || getFontSize()}px;
+  font-size: ${(props) =>
+    props.fontSize !== undefined &&
+    props.fontSize !== 0 &&
+    !Number.isNaN(props.fontSize)
+      ? props.fontSize
+      : getFontSize()}px;
   min-height: 16px;
 `;
 

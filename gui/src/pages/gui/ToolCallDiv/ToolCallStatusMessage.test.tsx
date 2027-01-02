@@ -52,8 +52,7 @@ function renderTitle(tool: Tool | undefined, state: ToolCallState): string {
   // tool 未解決のケースはdivを返さないので、描画結果そのものを参照する
   const text =
     container.querySelector("[data-testid='tool-call-title']")?.textContent ??
-    container.textContent ??
-    "";
+    container.textContent;
   // 同一テスト内で複数回呼び出すため、描画を明示的に取り除く
   unmount();
   return text;

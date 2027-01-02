@@ -2,22 +2,28 @@
 import type { Editor } from "@tiptap/react";
 import { ReactRenderer } from "@tiptap/react";
 import type {
+  SuggestionKeyDownProps,
+  SuggestionProps,
+} from "@tiptap/suggestion";
+import type {
   ContextProviderDescription,
   ContextSubmenuItem,
   ContextSubmenuItemWithProvider,
 } from "core";
 import type { RefObject } from "react";
-import tippy from "tippy.js";
+import tippy, { type Instance } from "tippy.js";
 import type { IIdeMessenger } from "../../../../context/IdeMessenger";
 import type { AppDispatch } from "../../../../redux/store";
-import AtMentionDropdown from "../../AtMentionDropdown";
+import AtMentionDropdown, {
+  type AtMentionDropdownHandle,
+  type AtMentionDropdownProps,
+} from "../../AtMentionDropdown";
 import type {
   ComboBoxItem,
   ComboBoxItemType,
   ComboBoxSubAction,
 } from "../../types";
 import { TIPPY_DIV_ID } from "../TipTapEditor";
-import { SlashCommand } from "../extensions/SlashCommand";
 
 function getSuggestion(
   // TipTap の suggestion.items は同期配列と Promise の両方を受け付ける
@@ -36,8 +42,10 @@ function getSuggestion(
     items,
     allowSpaces: true,
     render: () => {
-      let component: any;
-      let popup: any;
+      let component:
+        | ReactRenderer<AtMentionDropdownHandle, AtMentionDropdownProps>
+        | undefined;
+      let popup: Instance[] | undefined;
 
       const onExit = () => {
         popup?.[0]?.destroy();
@@ -45,14 +53,25 @@ function getSuggestion(
         onClose();
       };
 
+      const toDropdownProps = (
+        props: SuggestionProps<ComboBoxItem, ComboBoxItem>,
+      ): AtMentionDropdownProps => ({
+        items: props.items,
+        command: props.command,
+        editor: props.editor,
+        enterSubmenu,
+        onClose: onExit,
+      });
+
       return {
-        onStart: (props: any) => {
+        onStart: (props: SuggestionProps<ComboBoxItem, ComboBoxItem>) => {
           component = new ReactRenderer(AtMentionDropdown, {
-            props: { ...props, enterSubmenu, onClose: onExit },
+            props: toDropdownProps(props),
             editor: props.editor,
           });
 
-          if (!props.clientRect) {
+          const clientRect = props.clientRect;
+          if (clientRect === undefined || clientRect === null) {
             console.log("no client rect");
             return;
           }
@@ -65,7 +84,9 @@ function getSuggestion(
           }
 
           popup = tippy("body", {
-            getReferenceClientRect: props.clientRect,
+            // clientRect は装飾ノード消失時に null を返し得る。tippy は
+            // null を扱えないため、空の矩形へフォールバックする。
+            getReferenceClientRect: () => clientRect() ?? new DOMRect(),
             appendTo: () => container,
             content: component.element,
             showOnCreate: true,
@@ -78,26 +99,27 @@ function getSuggestion(
           onOpen();
         },
 
-        onUpdate(props: any) {
-          component.updateProps({ ...props, enterSubmenu });
+        onUpdate(props: SuggestionProps<ComboBoxItem, ComboBoxItem>) {
+          component?.updateProps(toDropdownProps(props));
 
-          if (!props.clientRect) {
+          const clientRect = props.clientRect;
+          if (clientRect === undefined || clientRect === null) {
             return;
           }
 
-          popup[0].setProps({
-            getReferenceClientRect: props.clientRect,
+          popup?.[0]?.setProps({
+            getReferenceClientRect: () => clientRect() ?? new DOMRect(),
           });
         },
 
-        onKeyDown(props: any) {
+        onKeyDown(props: SuggestionKeyDownProps) {
           if (props.event.key === "Escape") {
-            popup[0].hide();
+            popup?.[0]?.hide();
 
             return true;
           }
 
-          return component.ref?.onKeyDown(props);
+          return component?.ref?.onKeyDown(props) ?? false;
         },
 
         onExit,
@@ -140,7 +162,7 @@ export function getContextProviderDropdownOptions(
   ideMessenger: IIdeMessenger,
 ) {
   const items = ({ query }: { query: string }) => {
-    if (inSubmenu.current) {
+    if (inSubmenu.current !== undefined && inSubmenu.current !== "") {
       const results = getSubmenuContextItemsRef.current(
         inSubmenu.current,
         query,
@@ -158,7 +180,7 @@ export function getContextProviderDropdownOptions(
 
     const contextProviderMatches: ComboBoxItem[] =
       availableContextProvidersRef.current
-        ?.filter(
+        .filter(
           (provider) =>
             provider.title.toLowerCase().startsWith(query.toLowerCase()) ||
             provider.displayTitle.toLowerCase().startsWith(query.toLowerCase()),
@@ -172,7 +194,7 @@ export function getContextProviderDropdownOptions(
           type: "contextProvider",
           contextProvider: provider,
         }))
-        .sort((c, _) => (c.id === "file" ? -1 : 1)) || [];
+        .sort((c, _) => (c.id === "file" ? -1 : 1));
 
     if (contextProviderMatches.length) {
       contextProviderMatches.push({
@@ -225,17 +247,15 @@ export function getSlashCommandDropdownOptions(
           })
         : options;
 
-    const commandItems = (filteredCommands || []).map(
-      (provider): ComboBoxItem => ({
-        description: provider.description,
-        id: provider.title,
-        title: provider.title,
-        label: provider.title,
-        type: provider.type ?? SlashCommand.name,
-        content: provider.content,
-        action: provider.action,
-      }),
-    );
+    const commandItems = filteredCommands.map((provider): ComboBoxItem => ({
+      description: provider.description,
+      id: provider.title,
+      title: provider.title,
+      label: provider.title,
+      type: provider.type,
+      content: provider.content,
+      action: provider.action,
+    }));
 
     if (query.length === 0 && commandItems.length === 0) {
       commandItems.push({

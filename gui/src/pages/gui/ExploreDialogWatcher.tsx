@@ -10,7 +10,7 @@ import {
 
 const useTutorialListener = (onTutorialClosed: () => void) => {
   useWebviewListener("didCloseFiles", (data) => {
-    const uris = data?.uris ?? [];
+    const uris = data.uris;
 
     const isTutorial = uris.some((uri) => {
       const lowercaseUri = uri.toLowerCase();
@@ -33,7 +33,7 @@ export const ExploreDialogWatcher = () => {
   useTutorialListener(() => {
     setLocalStorage(LocalStorageKey.IsExploreDialogOpen, true);
 
-    if (!getLocalStorage(LocalStorageKey.HasDismissedExploreDialog)) {
+    if (getLocalStorage(LocalStorageKey.HasDismissedExploreDialog) !== true) {
       dispatch(setIsExploreDialogOpen(true));
     }
   });

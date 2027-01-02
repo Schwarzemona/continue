@@ -23,10 +23,11 @@ export function resolveStaticToolPolicy(
   toolCallState: ToolCallState,
 ): ToolPolicy {
   const toolName = toolCallState.toolCall.function.name;
+  const userPolicy = Object.hasOwn(toolSettings, toolName)
+    ? toolSettings[toolName]
+    : undefined;
   return (
-    toolSettings[toolName] ??
-    toolCallState.tool?.defaultToolPolicy ??
-    DEFAULT_TOOL_SETTING
+    userPolicy ?? toolCallState.tool?.defaultToolPolicy ?? DEFAULT_TOOL_SETTING
   );
 }
 
@@ -53,7 +54,8 @@ export const selectFirstPendingToolCall = createSelector(
   (store: RootState) => store.session.history,
   (history) => {
     const pendingToolCalls = findAllCurToolCallsByStatus(history, "generated");
-    return pendingToolCalls[0] || undefined;
+    const first: ToolCallState | undefined = pendingToolCalls[0];
+    return first;
   },
 );
 
@@ -108,7 +110,7 @@ export const selectPendingManualApplyStates = createSelector(
       if (applyState.status !== "done") {
         return false;
       }
-      if (!applyState.toolCallId) {
+      if (applyState.toolCallId === undefined || applyState.toolCallId === "") {
         return true;
       }
       const toolCallState = findToolCallById(history, applyState.toolCallId);

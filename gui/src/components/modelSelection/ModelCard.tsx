@@ -105,14 +105,17 @@ function ModelCard(props: ModelCardProps) {
   );
   if (props.providerOptions !== prevProviderOptions) {
     setPrevProviderOptions(props.providerOptions);
-    if (props.providerOptions?.length) {
+    if (
+      props.providerOptions !== undefined &&
+      props.providerOptions.length > 0
+    ) {
       setSelectedProvider(props.providerOptions[0]);
     }
   }
 
   return (
     <Div
-      disabled={props.disabled || false}
+      disabled={props.disabled ?? false}
       color={greenButtonColor}
       hovered={hovered}
     >
@@ -125,7 +128,7 @@ function ModelCard(props: ModelCardProps) {
         }}
         className="px-2 py-1"
         onClick={
-          props.disabled
+          props.disabled === true
             ? undefined
             : (e) => {
                 if ((e.target as Element).closest("a")) {
@@ -142,19 +145,21 @@ function ModelCard(props: ModelCardProps) {
             alignItems: "center",
           }}
         >
-          {window.vscMediaUrl && props.icon && (
-            <img
-              src={`${window.vscMediaUrl}/logos/${props.icon}`}
-              width="24px"
-              height="24px"
-              style={{
-                borderRadius: "2px",
-                padding: "4px",
-                marginRight: "10px",
-                objectFit: "contain",
-              }}
-            />
-          )}
+          {window.vscMediaUrl &&
+            props.icon !== undefined &&
+            props.icon !== "" && (
+              <img
+                src={`${window.vscMediaUrl}/logos/${props.icon}`}
+                width="24px"
+                height="24px"
+                style={{
+                  borderRadius: "2px",
+                  padding: "4px",
+                  marginRight: "10px",
+                  objectFit: "contain",
+                }}
+              />
+            )}
           <h3>{props.title}</h3>
         </div>
 
@@ -164,7 +169,7 @@ function ModelCard(props: ModelCardProps) {
 
         <p>{props.description}</p>
 
-        {props.refUrl && (
+        {props.refUrl !== undefined && props.refUrl !== "" && (
           <a
             style={{
               position: "absolute",
@@ -181,7 +186,8 @@ function ModelCard(props: ModelCardProps) {
         )}
       </div>
 
-      {(props.dimensions?.length || props.providerOptions?.length) && (
+      {((props.dimensions?.length ?? 0) > 0 ||
+        (props.providerOptions?.length ?? 0) > 0) && (
         <DimensionsDiv>
           {props.dimensions?.map((dimension, i) => {
             return (
@@ -217,7 +223,7 @@ function ModelCard(props: ModelCardProps) {
               </Fragment>
             );
           })}
-          {props.providerOptions?.length && (
+          {(props.providerOptions?.length ?? 0) > 0 && (
             <div className="rtl flex flex-wrap items-center justify-end">
               <div className="flex items-center">
                 <InfoHover
@@ -228,7 +234,7 @@ function ModelCard(props: ModelCardProps) {
                 />
               </div>
               <div className="rtl flex flex-wrap items-center justify-end">
-                {props.providerOptions?.map((option, i) => {
+                {(props.providerOptions ?? []).map((option, i) => {
                   const info = providers[option];
                   if (!info) {
                     return null;
@@ -250,12 +256,14 @@ function ModelCard(props: ModelCardProps) {
                         setSelectedProvider(option);
                       }}
                     >
-                      {window.vscMediaUrl && info.icon && (
-                        <img
-                          src={`${window.vscMediaUrl}/logos/${info.icon}`}
-                          height="24px"
-                        />
-                      )}
+                      {window.vscMediaUrl &&
+                        info.icon !== undefined &&
+                        info.icon !== "" && (
+                          <img
+                            src={`${window.vscMediaUrl}/logos/${info.icon}`}
+                            height="24px"
+                          />
+                        )}
                     </HeaderButtonWithToolTip>
                   );
                 })}

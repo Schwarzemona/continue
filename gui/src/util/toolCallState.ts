@@ -15,7 +15,8 @@ export function addToolCallDeltaToState(
   // If we have a current state and the delta has a different ID, ignore the delta
   if (
     currentState &&
-    toolCallDelta.id &&
+    toolCallDelta.id !== undefined &&
+    toolCallDelta.id !== "" &&
     currentCall?.id !== toolCallDelta.id
   ) {
     return currentState;
@@ -23,7 +24,12 @@ export function addToolCallDeltaToState(
 
   // These will/should not be partially streamed
   const callType = toolCallDelta.type ?? "function";
-  const callId = currentCall?.id || toolCallDelta.id || "";
+  const callId =
+    currentCall?.id !== undefined && currentCall.id !== ""
+      ? currentCall.id
+      : toolCallDelta.id !== undefined && toolCallDelta.id !== ""
+        ? toolCallDelta.id
+        : "";
 
   // These may be streamed in chunks
   const currentName = currentCall?.function.name ?? "";
@@ -94,9 +100,10 @@ export function mergeToolCallDeltas(
   );
 
   for (const delta of incomingDeltas) {
-    const existingIndex = delta.id
-      ? states.findIndex((state) => state.toolCallId === delta.id)
-      : states.length - 1;
+    const existingIndex =
+      delta.id !== undefined && delta.id !== ""
+        ? states.findIndex((state) => state.toolCallId === delta.id)
+        : states.length - 1;
 
     if (existingIndex >= 0) {
       states[existingIndex] = addToolCallDeltaToState(

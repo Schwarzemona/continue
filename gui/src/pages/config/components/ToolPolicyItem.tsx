@@ -29,8 +29,10 @@ interface ToolPolicyItemProps {
 
 export function ToolPolicyItem(props: ToolPolicyItemProps) {
   const dispatch = useDispatch();
+  // Record の添字アクセスは未登録時に undefined を返す（型は含まない）
   const policy = useAppSelector(
-    (state) => state.ui.toolSettings[props.tool.function.name],
+    (state): ToolPolicy | undefined =>
+      state.ui.toolSettings[props.tool.function.name],
   );
   const [isExpanded, setIsExpanded] = useState(false);
   const mode = useAppSelector((state) => state.session.mode);
@@ -43,13 +45,37 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
   }, [props.tool.function.name, policy, props.tool, dispatch]);
 
   const parameters = useMemo(() => {
-    if (props.tool.function.parameters?.properties) {
-      return Object.entries(props.tool.function.parameters.properties).map(
-        ([name, schema]) =>
-          [name, schema] as [string, { description: string; type: string }],
-      );
+    // parameters は Record<string, any> の JSON Schema。properties の形を検証してから使う
+    const rawProperties: unknown = props.tool.function.parameters?.properties;
+    if (typeof rawProperties !== "object" || rawProperties === null) {
+      return undefined;
     }
-    return undefined;
+    return Object.entries(rawProperties).map(
+      ([name, schema]): [string, { description?: string; type?: string }] => {
+        const record =
+          typeof schema === "object" && schema !== null
+            ? (schema as Record<string, unknown>)
+            : {};
+        return [
+          name,
+          {
+            description:
+              typeof record.description === "string"
+                ? record.description
+                : undefined,
+            // JSON Schema では type が配列（["string", "null"] 等）の場合がある
+            type:
+              typeof record.type === "string"
+                ? record.type
+                : Array.isArray(record.type)
+                  ? record.type
+                      .filter((t): t is string => typeof t === "string")
+                      .join(",")
+                  : undefined,
+          },
+        ];
+      },
+    );
   }, [props.tool.function.parameters]);
 
   const fontSize = useFontSize(-2);
@@ -104,13 +130,14 @@ export function ToolPolicyItem(props: ToolPolicyItemProps) {
                     <InformationCircleIcon className="h-3 w-3 shrink-0 cursor-help text-yellow-500" />
                   </ToolTip>
                 ) : null}
-                {props.tool.faviconUrl && (
-                  <img
-                    src={props.tool.faviconUrl}
-                    alt={props.tool.displayTitle}
-                    className="h-3 w-3 shrink-0"
-                  />
-                )}
+                {props.tool.faviconUrl !== undefined &&
+                  props.tool.faviconUrl !== "" && (
+                    <img
+                      src={props.tool.faviconUrl}
+                      alt={props.tool.displayTitle}
+                      className="h-3 w-3 shrink-0"
+                    />
+                  )}
                 <span className="line-clamp-1 break-all">
                   {props.tool.originalFunctionName ?? props.tool.function.name}
                 </span>

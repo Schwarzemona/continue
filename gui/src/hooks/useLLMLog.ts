@@ -92,7 +92,9 @@ function appendItemToInteractionResult(
   interaction: LLMInteraction,
   item: LLMInteractionMessage | LLMInteractionChunk,
 ) {
-  const lastGroup = interaction.results[interaction.results.length - 1];
+  // 空配列では undefined になる（型上は要素型のため明示する）
+  const lastGroup = interaction.results[interaction.results.length - 1] as
+    LLMResult[] | null | undefined;
 
   if (lastGroup == null || lastGroup.length === MAX_GROUP_LENGTH) {
     interaction.results.push([item]);
@@ -177,17 +179,19 @@ function mergeToolCallMessageIntoInteraction(
 ): boolean {
   if (
     !isToolCallCapableMessage(item.message) ||
-    !item.message.toolCalls?.length
+    (item.message.toolCalls?.length ?? 0) === 0
   ) {
     return false;
   }
 
-  const lastGroup = interaction.results[interaction.results.length - 1];
+  const lastGroup = interaction.results[interaction.results.length - 1] as
+    LLMResult[] | null | undefined;
   const lastItem = lastGroup?.[lastGroup.length - 1];
   if (
+    lastGroup == null ||
     lastItem?.kind !== "message" ||
     !isToolCallCapableMessage(lastItem.message) ||
-    !lastItem.message.toolCalls?.length
+    (lastItem.message.toolCalls?.length ?? 0) === 0
   ) {
     return false;
   }

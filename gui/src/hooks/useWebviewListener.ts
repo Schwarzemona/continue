@@ -20,7 +20,7 @@ export function useWebviewListener<T extends keyof ToWebviewProtocol>(
   handlerRef.current = handler;
 
   useEffect(() => {
-    if (skip) {
+    if (skip === true) {
       return;
     }
 

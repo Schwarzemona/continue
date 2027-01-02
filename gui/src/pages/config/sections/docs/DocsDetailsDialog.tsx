@@ -69,10 +69,12 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
       );
     }
     if (data) {
+      // 型上は必須だが、欠けた応答でも描画が落ちないよう undefined を含めて受ける
+      const chunks = data.chunks as DocsIndexingDetails["chunks"] | undefined;
       comp = (
         <div className="flex flex-col gap-0.5">
           <p className="m-0 mt-2 p-0 text-stone-500">{`タイトル: ${data.config.title}`}</p>
-          {!data.chunks?.length ? (
+          {chunks === undefined || chunks.length === 0 ? (
             <div>記事のチャンクがありません</div>
           ) : (
             <div className="relative mt-2 h-[300px] overflow-auto">
@@ -84,7 +86,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                   </tr>
                 </thead>
                 <tbody className="h-20 overflow-y-scroll">
-                  {data.chunks.map((chunk, i) => {
+                  {chunks.map((chunk, i) => {
                     const contentToolTipId = `docs-content-peek-${i}`;
                     const urlToolTipId = `docs-url-peek-${i}`;
                     return (
@@ -119,7 +121,7 @@ function DocsDetailsDialog({ startUrl }: DocsDetailsDialogProps) {
                 </tbody>
               </table>
               {/* Rending tooltips here because div can't be child of tbody apparently */}
-              {data.chunks.map((chunk, i) => {
+              {chunks.map((chunk, i) => {
                 const contentToolTipId = `docs-content-peek-${i}`;
                 const urlToolTipId = `docs-url-peek-${i}`;
                 return (

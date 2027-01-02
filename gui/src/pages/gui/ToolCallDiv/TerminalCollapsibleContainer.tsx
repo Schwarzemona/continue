@@ -26,8 +26,7 @@ export function TerminalCollapsibleContainer({
   return (
     <div className={`relative ${className}`}>
       {/* Indicator bar - shows for both collapsed and expanded states */}
-      {((!isExpanded && hiddenLinesCount > 0) ||
-        (isExpanded && collapsible)) && (
+      {((!isExpanded && hiddenLinesCount > 0) || isExpanded) && (
         <IndicatorBar
           text={isExpanded ? "格納" : `+${hiddenLinesCount}行表示`}
           isExpanded={isExpanded}
@@ -35,7 +34,7 @@ export function TerminalCollapsibleContainer({
       )}
 
       {/* Clickable overlay covering the entire content area */}
-      {collapsible && (
+      {
         <div
           onClick={(e) => {
             e.preventDefault();
@@ -44,12 +43,10 @@ export function TerminalCollapsibleContainer({
           }}
           className="absolute inset-0 z-20 cursor-pointer"
         />
-      )}
+      }
 
       {/* Content container with proper constraint for gradient */}
-      <div
-        className={`relative overflow-hidden rounded-lg ${collapsible ? "cursor-pointer" : ""}`}
-      >
+      <div className="relative cursor-pointer overflow-hidden rounded-lg">
         {/* Gradient overlay on top of content - only when collapsed */}
         {!isExpanded && hiddenLinesCount > 0 && (
           <div className="from-editor pointer-events-none absolute top-4 right-[9px] left-[9px] z-5 h-[100px] rounded-t-md bg-linear-to-b to-transparent" />

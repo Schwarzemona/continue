@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 
 export interface PageHeaderProps {
@@ -20,7 +21,9 @@ export function PageHeader({
         onClick={onTitleClick}
       >
         <ArrowLeftIcon className="ml-3 inline-block h-3 w-3" />
-        {title && <span className="mx-2 inline-block font-bold">{title}</span>}
+        {title !== undefined && title !== "" && (
+          <span className="mx-2 inline-block font-bold">{title}</span>
+        )}
       </div>
     </div>
   );

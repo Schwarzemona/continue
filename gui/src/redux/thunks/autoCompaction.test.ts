@@ -114,7 +114,7 @@ describe("streamNormalInput automatic compaction", () => {
       const compacted = (store.getState() as RootState).session.history.map(
         (item) => ({ ...item }),
       );
-      if (compactIndex >= 0 && compacted[compactIndex]) {
+      if (compactIndex >= 0 && compactIndex < compacted.length) {
         compacted[compactIndex].conversationSummary = "自動生成された要約";
       }
       return {
@@ -226,7 +226,7 @@ describe("streamNormalInput automatic compaction", () => {
       const compacted = (store.getState() as RootState).session.history.map(
         (item) => ({ ...item }),
       );
-      if (compactIndex >= 0 && compacted[compactIndex]) {
+      if (compactIndex >= 0 && compactIndex < compacted.length) {
         compacted[compactIndex].conversationSummary = "自動生成された要約";
       }
       return {
@@ -364,7 +364,7 @@ describe("streamNormalInput automatic compaction", () => {
       const compacted = (store.getState() as RootState).session.history.map(
         (item) => ({ ...item }),
       );
-      if (compactIndex >= 0 && compacted[compactIndex]) {
+      if (compactIndex >= 0 && compactIndex < compacted.length) {
         compacted[compactIndex].conversationSummary = "自動生成された要約";
       }
       return {

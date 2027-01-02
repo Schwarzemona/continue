@@ -18,6 +18,7 @@ import type {
   McpUiState,
   MessageModes,
   PromptLog,
+  RangeInFileWithContents,
   ReasoningEffort,
   RuleMetadata,
   Session,
@@ -56,7 +57,12 @@ function filterMultipleEditToolCalls(
   let hasSeenEditTool = false;
 
   return toolCalls.filter((toolCall) => {
-    if (toolCall.function?.name && isEditTool(toolCall.function?.name)) {
+    const functionName = toolCall.function?.name;
+    if (
+      functionName !== undefined &&
+      functionName !== "" &&
+      isEditTool(functionName)
+    ) {
       if (hasSeenEditTool) {
         return false; // Skip this duplicate edit tool
       }
@@ -82,7 +88,8 @@ export function handleToolCallsInMessage(
 ): void {
   if (
     (message.role === "assistant" || message.role === "thinking") &&
-    message.toolCalls?.length
+    message.toolCalls !== undefined &&
+    message.toolCalls.length > 0
   ) {
     // Filter out duplicate edit/search-replace tool calls - only keep the first one
     const filteredToolCalls = filterMultipleEditToolCalls(message.toolCalls);
@@ -122,7 +129,7 @@ function applyToolCallDelta(
   // the correct tool call even when multiple tool calls are being streamed
   let existingStateIndex: number;
 
-  if (toolCallDelta.id) {
+  if (toolCallDelta.id !== undefined && toolCallDelta.id !== "") {
     // Tool call has an ID - find by exact match
     // This handles: new tool calls or explicit updates to existing ones
     existingStateIndex = toolCallStates.findIndex(
@@ -170,7 +177,8 @@ export function handleStreamingToolCallUpdates(
 ): void {
   if (
     message.role === "assistant" &&
-    message.toolCalls?.length &&
+    message.toolCalls !== undefined &&
+    message.toolCalls.length > 0 &&
     lastItem.message.role === "assistant"
   ) {
     // Start with existing tool call states or empty array if none exist
@@ -276,7 +284,7 @@ export const sessionSlice = createSlice({
         : payload;
 
       // Inactive thinking for reasoning models when '</think>' tag is not received on request completion
-      if (lastMessage.reasoning?.active) {
+      if (lastMessage.reasoning?.active === true) {
         lastMessage.reasoning.active = false;
         lastMessage.reasoning.endAt = Date.now();
       }
@@ -310,7 +318,12 @@ export const sessionSlice = createSlice({
         const hasGeneratedMsg = message.toolCallStates?.some(
           (toolCallState) => toolCallState.status !== "generating",
         );
-        if (message.message.content || hasGeneratedMsg) {
+        const content = message.message.content;
+        if (
+          typeof content !== "string" ||
+          content !== "" ||
+          hasGeneratedMsg === true
+        ) {
           validAssistantMessageIdx = i;
           // Cancel any tool calls that are dangling and generated
           if (message.toolCallStates) {
@@ -331,7 +344,10 @@ export const sessionSlice = createSlice({
         const lastMsg = state.history[lastUserOrToolIdx];
         const lastRole = lastMsg.message.role as "user" | "tool";
         if (lastRole === "user") {
-          state.mainEditorContentTrigger = lastMsg.editorState;
+          // editorState は core 型で any のため unknown 経由で渡す
+          const editorState: unknown = lastMsg.editorState;
+          state.mainEditorContentTrigger = editorState as
+            JSONContent | undefined;
           state.history = state.history.slice(0, lastUserOrToolIdx);
         } else {
           state.history = state.history.slice(0, lastUserOrToolIdx + 1);
@@ -362,7 +378,11 @@ export const sessionSlice = createSlice({
         contextItems: ChatHistoryItem["contextItems"];
       }>,
     ) => {
-      if (state.history[index]) {
+      if (
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < state.history.length
+      ) {
         state.history[index].contextItems = contextItems;
       }
     },
@@ -459,8 +479,16 @@ export const sessionSlice = createSlice({
     },
     deleteCompaction: (state, action: PayloadAction<number>) => {
       // Removes the conversation summary from the specified message
+      if (
+        !Number.isInteger(action.payload) ||
+        action.payload < 0 ||
+        action.payload >= state.history.length
+      ) {
+        return;
+      }
       const historyItem = state.history[action.payload];
-      if (historyItem?.conversationSummary) {
+      const summary = historyItem.conversationSummary;
+      if (summary !== undefined && summary !== "") {
         state.history[action.payload] = {
           ...historyItem,
           conversationSummary: undefined,
@@ -477,7 +505,10 @@ export const sessionSlice = createSlice({
       }>,
     ) => {
       const { index, updates } = payload;
-      if (index !== 0 && !state.history[index]) {
+      if (
+        index !== 0 &&
+        !(Number.isInteger(index) && index >= 0 && index < state.history.length)
+      ) {
         console.error(
           `attempting to update history item at nonexistent index ${index}`,
           updates,
@@ -498,11 +529,14 @@ export const sessionSlice = createSlice({
         contextItems: ContextItemWithId[];
       }>,
     ) => {
-      const historyItem = state.history[payload.index];
-
-      if (!historyItem) {
+      if (
+        !Number.isInteger(payload.index) ||
+        payload.index < 0 ||
+        payload.index >= state.history.length
+      ) {
         return;
       }
+      const historyItem = state.history[payload.index];
 
       historyItem.contextItems = [
         ...historyItem.contextItems,
@@ -518,7 +552,11 @@ export const sessionSlice = createSlice({
         appliedRules: RuleMetadata[];
       }>,
     ) => {
-      if (state.history[payload.index]) {
+      if (
+        Number.isInteger(payload.index) &&
+        payload.index >= 0 &&
+        payload.index < state.history.length
+      ) {
         state.history[payload.index].appliedRules = payload.appliedRules;
       }
     },
@@ -544,7 +582,11 @@ export const sessionSlice = createSlice({
           let lastItem = state.history[state.history.length - 1];
           let lastMessage = lastItem.message;
 
-          if (message.role === "thinking" && message.redactedThinking) {
+          if (
+            message.role === "thinking" &&
+            message.redactedThinking !== undefined &&
+            message.redactedThinking !== ""
+          ) {
             state.history.push({
               message: {
                 role: "thinking",
@@ -557,9 +599,10 @@ export const sessionSlice = createSlice({
             continue;
           }
 
-          const messageContent = message.content
-            ? renderChatMessage(message)
-            : "";
+          const messageContent =
+            typeof message.content !== "string" || message.content !== ""
+              ? renderChatMessage(message)
+              : "";
 
           // OpenAI-compatible models in agent mode sometimes send
           // all of their data in one message, so we handle that case early.
@@ -628,7 +671,7 @@ export const sessionSlice = createSlice({
                 text: messageContent.replace("<think>", "").trim(),
               };
             } else if (
-              lastItem.reasoning?.active &&
+              lastItem.reasoning?.active === true &&
               messageContent.includes("</think>")
             ) {
               const [reasoningEnd, answerStart] =
@@ -640,7 +683,7 @@ export const sessionSlice = createSlice({
               // 許容するため stripImages でテキストへ揃えてから連結する
               lastMessage.content =
                 contentToText(lastMessage.content) + answerStart.trimStart();
-            } else if (lastItem.reasoning?.active) {
+            } else if (lastItem.reasoning?.active === true) {
               if (
                 lastItem.reasoning.text.length > 0 ||
                 messageContent.trim().length > 0
@@ -656,13 +699,17 @@ export const sessionSlice = createSlice({
               lastMessage.content =
                 contentToText(lastMessage.content) + messageContent;
             }
-          } else if (message.role === "thinking" && message.signature) {
+          } else if (
+            message.role === "thinking" &&
+            message.signature !== undefined &&
+            message.signature !== ""
+          ) {
             if (lastMessage.role === "thinking") {
               lastMessage.signature = message.signature;
             }
           } else if (
             message.role === "assistant" &&
-            message.toolCalls?.length &&
+            (message.toolCalls?.length ?? 0) > 0 &&
             lastMessage.role === "assistant"
           ) {
             handleStreamingToolCallUpdates(message, lastItem);
@@ -670,22 +717,27 @@ export const sessionSlice = createSlice({
 
           // Attach Responses API output item id to the current assistant message if present
           // fromResponsesChunk sets message.metadata.responsesOutputItemId when it sees output_item.added for messages
+          const responsesOutputItemId: unknown =
+            message.role === "assistant"
+              ? message.metadata?.responsesOutputItemId
+              : undefined;
           if (
             message.role === "assistant" &&
             lastMessage.role === "assistant" &&
-            message.metadata?.responsesOutputItemId
+            typeof responsesOutputItemId === "string" &&
+            responsesOutputItemId !== ""
           ) {
             lastMessage.metadata = lastMessage.metadata ?? {};
             // Accumulate fc_ IDs for parallel tool calls (OpenAI Responses API)
-            if (!lastMessage.metadata.responsesOutputItemIds) {
-              lastMessage.metadata.responsesOutputItemIds = [];
-            }
-            (lastMessage.metadata.responsesOutputItemIds as string[]).push(
-              message.metadata.responsesOutputItemId as string,
-            );
+            const existingIds: unknown =
+              lastMessage.metadata.responsesOutputItemIds;
+            const ids: string[] = Array.isArray(existingIds)
+              ? existingIds.filter((id): id is string => typeof id === "string")
+              : [];
+            ids.push(responsesOutputItemId);
+            lastMessage.metadata.responsesOutputItemIds = ids;
             // Also keep singular for backwards compatibility
-            lastMessage.metadata.responsesOutputItemId =
-              message.metadata.responsesOutputItemId;
+            lastMessage.metadata.responsesOutputItemId = responsesOutputItemId;
           }
 
           if (
@@ -770,7 +822,11 @@ export const sessionSlice = createSlice({
             }
           : session,
       );
-      if (payload.title && payload.sessionId === state.id) {
+      if (
+        payload.title !== undefined &&
+        payload.title !== "" &&
+        payload.sessionId === state.id
+      ) {
         state.title = payload.title;
       }
     },
@@ -786,12 +842,11 @@ export const sessionSlice = createSlice({
       {
         payload,
       }: PayloadAction<{
-        rangeInFileWithContents: any;
+        rangeInFileWithContents: RangeInFileWithContents;
         edit: boolean;
       }>,
     ) => {
-      let contextItems =
-        state.history[state.history.length - 1].contextItems ?? [];
+      let contextItems = state.history[state.history.length - 1].contextItems;
 
       contextItems = contextItems.map((item) => {
         return { ...item, editing: false };
@@ -1065,7 +1120,7 @@ export const sessionSlice = createSlice({
   selectors: {
     selectIsGatheringContext: (state) => {
       const curHistoryItem = state.history.at(-1);
-      return curHistoryItem?.isGatheringContext || false;
+      return curHistoryItem?.isGatheringContext ?? false;
     },
   },
   extraReducers: (builder) => {
@@ -1108,7 +1163,7 @@ export const selectApplyStateByToolCallId = createSelector(
     (_state: RootState, toolCallId?: string) => toolCallId,
   ],
   (states, toolCallId) => {
-    if (toolCallId) {
+    if (toolCallId !== undefined && toolCallId !== "") {
       return states.find((state) => state.toolCallId === toolCallId);
     }
   },

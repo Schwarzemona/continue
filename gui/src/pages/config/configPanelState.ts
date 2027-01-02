@@ -92,7 +92,7 @@ export function saveConfigPanelOpenState(
  */
 export function getConfigPanelInitialRoute(): string {
   const cache = getConfigPanelCache();
-  if (!cache?.open) {
+  if (cache?.open !== true) {
     return ROUTES.HOME;
   }
   return buildConfigRoute(cache.tab);

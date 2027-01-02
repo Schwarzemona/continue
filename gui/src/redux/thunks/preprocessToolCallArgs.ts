@@ -23,7 +23,8 @@ export async function preprocessToolCalls(
       let preprocessedArgs: Record<string, unknown> | undefined = undefined;
       const result = await ideMessenger.request("tools/preprocessArgs", {
         toolName: tcState.toolCall.function.name,
-        args: tcState.parsedArgs,
+        // parsedArgs は core 型で any。core へはそのまま渡す既存挙動を保つ
+        args: tcState.parsedArgs as Record<string, unknown>,
       });
       if (result.status === "success") {
         preprocessedArgs = result.content.preprocessedArgs;
@@ -33,7 +34,7 @@ export async function preprocessToolCalls(
         errorMessage = result.error;
         errorReason = ContinueErrorReason.Unknown;
       }
-      if (errorReason) {
+      if (errorReason !== undefined) {
         dispatch(
           errorToolCall({
             toolCallId: tcState.toolCallId,

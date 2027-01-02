@@ -22,8 +22,9 @@ const InfoHover = ({
   msg: ReactNode;
   size?: string;
 }) => {
+  // size は任意文字列のため、表にない値では undefined になる
   const sizeClasses =
-    sizeMap[size as keyof typeof sizeMap] ||
+    (sizeMap[size as keyof typeof sizeMap] as string | undefined) ??
     sizeMap[DEFAULT_SIZE as keyof typeof sizeMap];
 
   return (

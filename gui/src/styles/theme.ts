@@ -215,8 +215,10 @@ export const getRecursiveVar = (vars: string[], defaultColor: string) => {
 };
 
 export const varWithFallback = (colorName: keyof typeof THEME_COLORS) => {
-  const themeVals = THEME_COLORS[colorName];
-  if (!themeVals) {
+  // 呼び出し側で任意文字列を cast して渡す箇所があるため、未登録名があり得る
+  const themeVals = THEME_COLORS[colorName] as
+    (typeof THEME_COLORS)[keyof typeof THEME_COLORS] | undefined;
+  if (themeVals === undefined) {
     throw new Error(`無効なテーマカラー名です: ${colorName}`);
   }
   return getRecursiveVar(themeVals.vars, themeVals.default);
@@ -227,8 +229,9 @@ export const setDocumentStylesFromTheme = (
 ) => {
   // Check for extraneous theme items
   Object.entries(theme).forEach(([colorName, _value]) => {
-    const themeVals = THEME_COLORS[colorName as keyof typeof THEME_COLORS];
-    if (!themeVals) {
+    const themeVals = THEME_COLORS[colorName as keyof typeof THEME_COLORS] as
+      (typeof THEME_COLORS)[keyof typeof THEME_COLORS] | undefined;
+    if (themeVals === undefined) {
       console.warn(
         `Receieved theme color ${colorName} which is not used by the theme`,
       );
@@ -241,7 +244,7 @@ export const setDocumentStylesFromTheme = (
   Object.entries(THEME_COLORS).forEach(([colorName, settings]) => {
     let colorVal = settings.default;
     const newColor = theme[colorName];
-    if (newColor) {
+    if (newColor !== undefined && newColor !== null && newColor !== "") {
       colorVal = newColor;
       // Remove alpha channel from all hex colors (seems to cause bad colors)
       if (newColor.startsWith("#") && newColor.length > 7) {
@@ -270,7 +273,7 @@ export const setDocumentStylesFromLocalStorage = (checkCache: boolean) => {
       // Get cached values (for non-vscode IDEs)
       if (checkCache) {
         const cached = localStorage.getItem(colorName);
-        if (cached) {
+        if (cached !== null && cached !== "") {
           document.body.style.setProperty(cssVar, cached);
         }
       }

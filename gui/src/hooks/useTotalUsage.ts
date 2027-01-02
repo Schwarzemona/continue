@@ -48,14 +48,22 @@ export default function useTotalUsage(llmLog: LLMLog): TotalUsage {
         // Add cache-related tokens from usage if available
         if (interaction.end.usage) {
           const usage = interaction.end.usage;
-          totalCachedTokens += usage.promptTokensDetails?.cachedTokens || 0;
+          const cachedTokens = usage.promptTokensDetails?.cachedTokens;
+          totalCachedTokens +=
+            cachedTokens !== undefined && !Number.isNaN(cachedTokens)
+              ? cachedTokens
+              : 0;
+          const cacheWriteTokens = usage.promptTokensDetails?.cacheWriteTokens;
           totalCacheWriteTokens +=
-            usage.promptTokensDetails?.cacheWriteTokens || 0;
+            cacheWriteTokens !== undefined && !Number.isNaN(cacheWriteTokens)
+              ? cacheWriteTokens
+              : 0;
 
           // Calculate cost if we have the necessary information
           if (
-            interaction.start?.provider &&
-            interaction.start?.options?.model
+            interaction.start?.provider !== undefined &&
+            interaction.start.provider !== "" &&
+            interaction.start.options.model !== ""
           ) {
             const costBreakdown = calculateRequestCost(
               interaction.start.provider,

@@ -28,7 +28,7 @@ export function SimpleToolCallUI({
   const ideMessenger = use(IdeMessengerContext);
   const shownContextItems = useMemo(() => {
     const contextItems = toolCallStateToContextItems(toolCallState);
-    return contextItems.filter((item) => !item.hidden);
+    return contextItems.filter((item) => item.hidden !== true);
   }, [toolCallState]);
 
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ export function SimpleToolCallUI({
           )}
         </div>
 
-        {!!toolCallState.output?.length && (
+        {(toolCallState.output?.length ?? 0) > 0 && (
           <ToolTruncateHistoryIcon historyIndex={historyIndex} />
         )}
       </div>

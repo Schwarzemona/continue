@@ -97,7 +97,7 @@ export const MainEditorProvider: React.FC<{ children: React.ReactNode }> = ({
     onEnterRef,
     dispatch,
     historyLength,
-    inputId: inputId || "",
+    inputId: inputId ?? "",
     editorFocusedRef,
   });
 

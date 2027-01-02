@@ -89,7 +89,9 @@ export const tabsSlice = createSlice({
         // Remove any unassigned tabs
         state.tabs = state.tabs
           .filter(
-            (tab) => tab.sessionId || tab.id === existingTabWithSession.id,
+            (tab) =>
+              (tab.sessionId !== undefined && tab.sessionId !== "") ||
+              tab.id === existingTabWithSession.id,
           )
           .map((tab) => ({
             ...tab,
@@ -103,7 +105,7 @@ export const tabsSlice = createSlice({
       }
 
       // Active tab has no session ID
-      if (!activeTab.sessionId) {
+      if (activeTab.sessionId === undefined || activeTab.sessionId === "") {
         state.tabs = state.tabs.map((tab) =>
           tab.id === activeTab.id
             ? {
@@ -119,8 +121,10 @@ export const tabsSlice = createSlice({
           .map((tab) => ({ ...tab, isActive: false }))
           .concat({
             id:
-              newTabId ||
-              Date.now().toString(36) + Math.random().toString(36).substring(2),
+              newTabId !== undefined && newTabId !== ""
+                ? newTabId
+                : Date.now().toString(36) +
+                  Math.random().toString(36).substring(2),
             title: currentSessionTitle,
             isActive: true,
             sessionId: currentSessionId,

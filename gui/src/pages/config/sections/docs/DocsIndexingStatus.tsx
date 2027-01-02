@@ -5,7 +5,7 @@ import {
   PencilIcon,
   StopIcon,
 } from "@heroicons/react/24/outline";
-import type { SiteIndexingConfig } from "core";
+import type { IndexingStatus, SiteIndexingConfig } from "core";
 import { use, useEffect, useMemo, useState } from "react";
 import { ToolTip } from "../../../../components/gui/Tooltip";
 import { useEditDoc } from "../../../../components/mainInput/Lump/useEditBlock";
@@ -32,9 +32,13 @@ function DocsIndexingStatus({
   const [indexedPages, setIndexedPages] = useState<null | string[]>(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
+  // Record の添字アクセスは未登録時に undefined を返す（型は含まない）
   const status = useAppSelector(
-    (store) => store.indexing.indexing.statuses[docConfig.startUrl],
+    (store): IndexingStatus | undefined =>
+      store.indexing.indexing.statuses[docConfig.startUrl],
   );
+  // title は型上必須だが、欠けた config でも startUrl 表示へ落とせるよう広げて受ける
+  const docTitle = docConfig.title as string | undefined;
 
   const isComplete = status?.status === "complete";
 
@@ -106,7 +110,7 @@ function DocsIndexingStatus({
         <div
           className={`flex flex-row items-center gap-1`}
           onClick={() => {
-            if (status?.url) {
+            if (status?.url !== undefined && status.url !== "") {
               ideMessenger.post("openUrl", status.url);
             }
           }}
@@ -115,9 +119,9 @@ function DocsIndexingStatus({
             style={{
               fontSize: fontSize(-1),
             }}
-            className={`m-0 line-clamp-1 p-0 text-left ${status?.url ? "cursor-pointer hover:underline" : ""}`}
+            className={`m-0 line-clamp-1 p-0 text-left ${status?.url !== undefined && status.url !== "" ? "cursor-pointer hover:underline" : ""}`}
           >
-            {docConfig.title ?? docConfig.startUrl}
+            {docTitle ?? docConfig.startUrl}
           </p>
         </div>
 
@@ -164,7 +168,7 @@ function DocsIndexingStatus({
             <StatusIndicator
               status={status?.status}
               hoverMessage={
-                status?.status === "failed" ? status?.debugInfo : undefined
+                status?.status === "failed" ? status.debugInfo : undefined
               }
             />
           </div>
@@ -212,7 +216,7 @@ function DocsIndexingStatus({
           content={
             <IndexedPagesTooltip
               pages={indexedPages}
-              siteTitle={docConfig.title ?? docConfig.startUrl}
+              siteTitle={docTitle ?? docConfig.startUrl}
               baseUrl={docConfig.startUrl}
             />
           }

@@ -38,7 +38,7 @@ export async function renderWithProviders(
 ) {
   setupMocks();
   const ideMessenger =
-    extendedRenderOptions?.mockIdeMessenger ?? new MockIdeMessenger();
+    extendedRenderOptions.mockIdeMessenger ?? new MockIdeMessenger();
 
   const {
     // Automatically create a store instance if no store was passed in

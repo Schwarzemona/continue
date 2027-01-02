@@ -28,7 +28,11 @@ export default function AcceptRejectAllButtons({
     // For reject operations, cancel all tool calls associated with pending apply states
     if (status === "rejectDiff") {
       for (const applyState of pendingApplyStates) {
-        if (applyState.toolCallId && applyState.status === "done") {
+        if (
+          applyState.toolCallId !== undefined &&
+          applyState.toolCallId !== "" &&
+          applyState.status === "done"
+        ) {
           dispatch(
             cancelToolCall({
               toolCallId: applyState.toolCallId,

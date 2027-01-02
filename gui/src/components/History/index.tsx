@@ -102,9 +102,17 @@ export function History() {
       }
     >();
     allResults.forEach((result) => {
-      const existing = uniqueResultsMap.get(result.id);
+      const resultId: unknown = result.id;
+      if (typeof resultId !== "string") {
+        return;
+      }
+      const existing = uniqueResultsMap.get(resultId);
       if (!existing || existing.priority < result.priority) {
-        uniqueResultsMap.set(result.id, result);
+        uniqueResultsMap.set(resultId, {
+          id: resultId,
+          score: result.score,
+          priority: result.priority,
+        });
       }
     });
     const uniqueResults = Array.from(uniqueResultsMap.values());

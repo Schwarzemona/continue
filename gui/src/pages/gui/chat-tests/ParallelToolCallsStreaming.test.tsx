@@ -34,7 +34,7 @@ describe("Parallel Tool Calls - Streaming", () => {
         modelsByRole: {
           ...currentConfig.modelsByRole,
           chat: [
-            ...(currentConfig.modelsByRole.chat || []),
+            ...currentConfig.modelsByRole.chat,
             {
               model: "mock",
               provider: "mock",
