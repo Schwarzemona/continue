@@ -186,10 +186,4 @@ keys
 .copy-status
 .copy-log
 
-# continue
-.continue/adrs/
-.continue/knowledge/
-.continue/logs/
-.continue/themes/
-.continue/tmp/
-.continue/scripts/
+tmp/
