@@ -40,9 +40,10 @@ class RepoMapContextProvider extends BaseContextProvider {
           dirUris: query === ENTIRE_PROJECT_ITEM.id ? undefined : [query],
           outputRelativeUriPaths: true,
           // Doesn't ALWAYS depend on indexing, so not setting dependsOnIndexing = true, just checking for it
-          includeSignatures: extras.config.disableIndexing
-            ? false
-            : (this.options?.includeSignatures ?? true),
+          includeSignatures:
+            extras.config.disableIndexing === true
+              ? false
+              : (this.options?.includeSignatures ?? true),
         }),
       },
     ];

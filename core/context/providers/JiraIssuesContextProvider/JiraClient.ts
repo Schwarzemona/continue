@@ -43,12 +43,14 @@ export class JiraClient {
   private readonly authHeader;
   constructor(options: JiraClientOptions) {
     this.options = {
-      issueQuery:
-        "assignee = currentUser() AND resolution = Unresolved order by updated DESC",
-      apiVersion: "3",
-      requestOptions: {},
-      maxResults: "50",
       ...options,
+      // 呼び出し側が明示的に undefined を渡しても既定値が残るようにする
+      issueQuery:
+        options.issueQuery ??
+        "assignee = currentUser() AND resolution = Unresolved order by updated DESC",
+      apiVersion: options.apiVersion ?? "3",
+      requestOptions: options.requestOptions ?? {},
+      maxResults: options.maxResults ?? "50",
     };
     this.baseUrl = `https://${this.options.domain}/rest/api/${this.options.apiVersion}`;
     this.authHeader = this.options.username
@@ -88,7 +90,10 @@ export class JiraClient {
 
     if (typeof issue.fields.description === "string") {
       result.description = issue.fields.description;
-    } else if (issue.fields.description) {
+    } else if (
+      typeof issue.fields.description === "object" &&
+      issue.fields.description !== null
+    ) {
       result.description = adf2md.validate(issue.fields.description).result;
     } else {
       result.description = "";
@@ -119,10 +124,7 @@ export class JiraClient {
   ): Promise<QueryResult[]> {
     const response = await customFetch(
       new URL(
-        `${this.baseUrl}/search?fields=summary&jql=${
-          this.options.issueQuery ??
-          "assignee = currentUser() AND resolution = Unresolved order by updated DESC"
-        }&maxResults=${this.options.maxResults ?? "50"}`,
+        `${this.baseUrl}/search?fields=summary&jql=${this.options.issueQuery}&maxResults=${this.options.maxResults}`,
       ),
       {
         method: "GET",

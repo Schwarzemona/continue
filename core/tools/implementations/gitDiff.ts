@@ -29,7 +29,7 @@ export const gitDiffImpl: ToolImpl = async (args, extras) => {
     label = ref;
   }
 
-  if (filepath) {
+  if (filepath !== undefined && filepath !== "") {
     gitArgs.push("--", filepath);
   }
 

@@ -41,7 +41,7 @@ export const fetchSearchResults = async (
     body: JSON.stringify({ [param]: query }),
   });
 
-  if (!resp.ok) {
+  if (resp.ok !== true) {
     const text = await resp.text();
     throw new Error(`ウェブのコンテキスト取得に失敗しました: ${text}`);
   }
@@ -61,7 +61,7 @@ export const fetchSearchResults = async (
 function getWebProviderOptions(
   config: ContinueConfig,
 ): Record<string, unknown> | undefined {
-  const provider = config.contextProviders?.find(
+  const provider = config.contextProviders.find(
     (p) => p.description.title === "web",
   );
   return (provider as any)?.options;
@@ -116,7 +116,7 @@ export default class WebContextProvider extends BaseContextProvider {
     // sharedConfig（GUIの「ウェブ検索」タブ）が正で、providerのparamsは後方互換
     const url =
       getWebSearchUrl(extras.config) ?? nonEmptyString(this.options.url);
-    if (!url) {
+    if (url === undefined || url === "") {
       throw new Error(
         "ウェブ検索サーバーのURLが未設定です。設定画面の「ウェブ検索」タブで、自前で用意した検索サーバーのURLを指定してください",
       );

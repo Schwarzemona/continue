@@ -29,7 +29,11 @@ class DebugLocalsProvider extends BaseContextProvider {
     );
     const callStacksSources = await extras.ide.getTopLevelCallStackSources(
       threadIndex,
-      this.options?.stackDepth || 3,
+      typeof this.options?.stackDepth === "number" &&
+        this.options.stackDepth !== 0 &&
+        !Number.isNaN(this.options.stackDepth)
+        ? this.options.stackDepth
+        : 3,
     );
     const callStackContents = callStacksSources.reduce(
       (acc, source, index) =>

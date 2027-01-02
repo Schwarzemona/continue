@@ -39,7 +39,7 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
   let dirUri: string | undefined;
   // 旧名 dirPath は移行期の暫定受理（ADR 118）
   const dirPath = (args?.dirpath ?? args?.dirPath) as string | undefined;
-  if (dirPath) {
+  if (dirPath !== undefined && dirPath !== "") {
     const resolved = await resolveInputPath(extras.ide, dirPath);
     // resolveInputPath skips the existence check for absolute/tilde/file:// paths,
     // and ripgrep then fails with an opaque spawn ENOENT on a missing cwd
@@ -87,15 +87,16 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
     DEFAULT_GREP_SEARCH_CHAR_LIMIT,
   );
 
-  const queryWarning: ContextItem[] = warning
-    ? [
-        {
-          name: "クエリ警告",
-          description: "",
-          content: `クエリをripgrep向けに調整しました。${warning}`,
-        },
-      ]
-    : [];
+  const queryWarning: ContextItem[] =
+    warning !== undefined && warning !== ""
+      ? [
+          {
+            name: "クエリ警告",
+            description: "",
+            content: `クエリをripgrep向けに調整しました。${warning}`,
+          },
+        ]
+      : [];
 
   if (numResults === 0) {
     return [
@@ -120,7 +121,7 @@ export const grepSearchImpl: ToolImpl = async (args, extras) => {
 
   let contextItems: ContextItem[];
 
-  const splitByFile: boolean = args?.splitByFile || false;
+  const splitByFile: boolean = args?.splitByFile === true;
   if (splitByFile) {
     contextItems = splitGrepResultsByFile(formatted);
   } else {

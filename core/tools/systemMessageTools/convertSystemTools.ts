@@ -19,10 +19,11 @@ function toolCallStateToSystemToolOutput(state: ToolCallState): string {
   let output = `Tool output for ${state.toolCall.function.name} tool call:\n\n`;
   // TODO - include tool call id for parallel. Confuses dumb models
   // let output = `Tool output for tool call ${state.toolCallId} (${state.toolCall.function.name}):\n\n`;
+  const stateOutput = state.output;
   if (state.status === "canceled") {
     output += CANCELLED_TOOL_CALL_MESSAGE;
-  } else if (state.output?.length) {
-    output += renderContextItems(state.output);
+  } else if (stateOutput !== undefined && stateOutput.length > 0) {
+    output += renderContextItems(stateOutput);
   } else {
     output += NO_TOOL_CALL_OUTPUT_MESSAGE;
   }
@@ -55,13 +56,11 @@ export function convertToolCallStatesToSystemCallsAndOutput(
   };
 
   const userParts: MessagePart[] = [];
-  if (toolCallStates) {
-    for (const state of toolCallStates) {
-      userParts.push({
-        type: "text",
-        text: toolCallStateToSystemToolOutput(state),
-      });
-    }
+  for (const state of toolCallStates) {
+    userParts.push({
+      type: "text",
+      text: toolCallStateToSystemToolOutput(state),
+    });
   }
   if (userParts.length === 0) {
     userParts.push({

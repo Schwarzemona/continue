@@ -33,7 +33,7 @@ class RulesContextProvider extends BaseContextProvider {
   }
 
   private getUriFromRule(rule: RuleWithSource): ContextItemUri | undefined {
-    if (rule.sourceFile) {
+    if (rule.sourceFile !== undefined && rule.sourceFile !== "") {
       return {
         type: "file",
         value: rule.sourceFile,

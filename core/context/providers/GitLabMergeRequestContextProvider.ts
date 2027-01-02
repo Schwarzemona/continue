@@ -28,7 +28,8 @@ interface GitLabMergeRequest {
   iid: number;
   project_id: number;
   title: string;
-  description: string;
+  // GitLab API では未入力時に null が返る
+  description: string | null;
 }
 
 interface GitLabComment {
@@ -88,7 +89,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
     const domain = this.options.domain ?? "gitlab.com";
     const token = this.options.token;
 
-    if (!token) {
+    if (typeof token !== "string" || token === "") {
       throw new Error("GitLab プライベートトークンが必要です！");
     }
 
@@ -155,7 +156,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
     const result = [] as ContextItem[];
 
     try {
-      if (!project) {
+      if (project === null || project === "") {
         throw new Error("GitLab のプロジェクトを特定できませんでした");
       }
       const mergeRequests = await api
@@ -194,19 +195,24 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
           (x) => x.type === "DiffNote",
         );
 
-        const locations = {} as Record<string, GitLabComment[]>;
+        const locations: Record<string, GitLabComment[] | undefined> = {};
 
         for (const comment of filteredComments) {
           const filename = comment.position?.new_path ?? "general";
 
-          if (!locations[filename]) {
-            locations[filename] = [];
+          let locationComments = locations[filename];
+          if (locationComments === undefined) {
+            locationComments = [];
+            locations[filename] = locationComments;
           }
 
-          locations[filename].push(comment);
+          locationComments.push(comment);
         }
 
-        if (extras.selectedCode.length && this.options.filterComments) {
+        if (
+          extras.selectedCode.length > 0 &&
+          this.options.filterComments === true
+        ) {
           const toRemove = Object.keys(locations).filter(
             (filename) =>
               !extras.selectedCode.find((selection) =>
@@ -226,10 +232,14 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
           let commentBlock = `#### ${commentLabel}\nauthor: "${
             comment.author.name
           }"\ndate: "${comment.created_at}"\nresolved: ${
-            comment.resolved ? "はい" : "いいえ"
+            comment.resolved === true ? "はい" : "いいえ"
           }`;
 
-          if (comment.position?.new_line) {
+          if (
+            comment.position?.new_line !== undefined &&
+            comment.position.new_line !== 0 &&
+            !Number.isNaN(comment.position.new_line)
+          ) {
             commentBlock += `\nline: ${comment.position.new_line}`;
 
             if (comment.position.head_sha) {
@@ -244,7 +254,7 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
                   ? sourceLines[comment.position.new_line - 1]
                   : null;
 
-              if (line) {
+              if (line !== null && line !== "") {
                 commentBlock += `\nsource: \`${line}\``;
               }
             }
@@ -256,6 +266,9 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
         };
 
         for (const [filename, locationComments] of Object.entries(locations)) {
+          if (locationComments === undefined) {
+            continue;
+          }
           if (filename === "general") {
             parts.push("### General");
           } else {
@@ -285,9 +298,23 @@ class GitLabMergeRequestContextProvider extends BaseContextProvider {
         "# GitLab マージリクエスト\n\nマージリクエストの取得中にエラーが発生しました。 ";
       if (ex instanceof AxiosError) {
         if (ex.response) {
-          const errorMessage = ex.response?.data
-            ? (ex.response.data.message ?? JSON.stringify(ex.response?.data))
-            : `${ex.response.status}: ${ex.response.statusText}`;
+          const responseData: unknown = ex.response.data;
+          const dataMessage =
+            typeof responseData === "object" && responseData !== null
+              ? (responseData as { message?: unknown }).message
+              : undefined;
+          const errorMessage =
+            responseData !== null &&
+            responseData !== undefined &&
+            responseData !== "" &&
+            responseData !== false &&
+            responseData !== 0
+              ? typeof dataMessage === "string" ||
+                typeof dataMessage === "number" ||
+                typeof dataMessage === "boolean"
+                ? String(dataMessage)
+                : JSON.stringify(responseData)
+              : `${ex.response.status}: ${ex.response.statusText}`;
           content += `GitLab エラー: ${errorMessage}`;
         } else {
           content += `GitLab リクエストエラー ${ex.request}`;

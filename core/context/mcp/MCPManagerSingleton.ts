@@ -6,7 +6,7 @@ import type { MCPExtras } from "./MCPConnection";
 import MCPConnection from "./MCPConnection";
 
 export class MCPManagerSingleton {
-  private static instance: MCPManagerSingleton;
+  private static instance: MCPManagerSingleton | undefined;
 
   public onConnectionsRefreshed?: () => void;
   public connections = new Map<string, MCPConnection>();
@@ -18,9 +18,7 @@ export class MCPManagerSingleton {
   }
 
   public static getInstance(): MCPManagerSingleton {
-    if (!MCPManagerSingleton.instance) {
-      MCPManagerSingleton.instance = new MCPManagerSingleton();
-    }
+    MCPManagerSingleton.instance ??= new MCPManagerSingleton();
     return MCPManagerSingleton.instance;
   }
 
@@ -74,26 +72,26 @@ export class MCPManagerSingleton {
     forceRefresh: boolean,
     extras?: MCPExtras,
   ) {
-    let refresh = false;
-
     // Remove any connections that are no longer in config
-    Array.from(this.connections.entries()).forEach(([id, connection]) => {
-      if (
+    const removedEntries = Array.from(this.connections.entries()).filter(
+      ([id, connection]) =>
         !servers.find(
           // Refresh the connection if TransportOptions changed
           (s) =>
             s.id === id && this.compareTransportOptions(connection.options, s),
-        )
-      ) {
-        refresh = true;
-        // disconnect() also closes the transport, so the server process started
-        // for a removed/changed entry does not keep running.
-        void connection.disconnect();
-        this.connections.delete(id);
-      }
+        ),
+    );
+    removedEntries.forEach(([id, connection]) => {
+      // disconnect() also closes the transport, so the server process started
+      // for a removed/changed entry does not keep running.
+      void connection.disconnect();
+      this.connections.delete(id);
     });
 
     // Add any connections that are not yet in manager
+    const hasNewServer = servers.some(
+      (server) => !this.connections.has(server.id),
+    );
     servers.forEach((server) => {
       if (this.connections.has(server.id)) {
         const conn = this.connections.get(server.id);
@@ -102,13 +100,12 @@ export class MCPManagerSingleton {
           conn.options = server;
         }
       } else {
-        refresh = true;
         this.connections.set(server.id, new MCPConnection(server, extras));
       }
     });
 
     // NOTE the id is made by stringifying the options
-    if (refresh) {
+    if (removedEntries.length > 0 || hasNewServer) {
       void this.refreshConnections(forceRefresh);
     }
   }

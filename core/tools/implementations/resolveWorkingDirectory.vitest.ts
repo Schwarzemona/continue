@@ -15,7 +15,7 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
   const wslWorkspaceDir = workspaceDirs.find((dir) =>
     dir.startsWith("vscode-remote://wsl"),
   );
-  if (wslWorkspaceDir) {
+  if (wslWorkspaceDir !== undefined && wslWorkspaceDir !== "") {
     try {
       const url = new URL(wslWorkspaceDir);
       return decodeURIComponent(url.pathname);
@@ -28,7 +28,7 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
   const fileWorkspaceDir = workspaceDirs.find((dir) =>
     dir.startsWith("file:/"),
   );
-  if (fileWorkspaceDir) {
+  if (fileWorkspaceDir !== undefined && fileWorkspaceDir !== "") {
     try {
       return fileURLToPath(fileWorkspaceDir);
     } catch {
@@ -38,7 +38,11 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
 
   // Default to user's home directory with fallbacks
   try {
-    return process.env.HOME || process.env.USERPROFILE || process.cwd();
+    return process.env.HOME !== undefined && process.env.HOME !== ""
+      ? process.env.HOME
+      : process.env.USERPROFILE !== undefined && process.env.USERPROFILE !== ""
+        ? process.env.USERPROFILE
+        : process.cwd();
   } catch {
     return "/tmp";
   }

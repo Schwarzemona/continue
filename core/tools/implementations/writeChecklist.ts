@@ -60,8 +60,12 @@ export function normalizeChecklist(checklist: string): string {
   return itemsToMarkdown(parsed) ?? checklist;
 }
 
-export const writeChecklistImpl: ToolImpl = (args: WriteChecklistArgs) => {
-  const checklist = normalizeChecklist(args?.checklist ?? "");
+export const writeChecklistImpl: ToolImpl = (
+  args: WriteChecklistArgs | undefined,
+) => {
+  const checklist = normalizeChecklist(
+    typeof args?.checklist === "string" ? args.checklist : "",
+  );
   return Promise.resolve([
     {
       name: "Checklist",

@@ -50,7 +50,16 @@ export async function retrieveContextItemsFromEmbeddings(
     options?.nFinal ??
     Math.min(DEFAULT_N_FINAL, contextLength / tokensPerSnippet / 2);
   const useReranking = options?.useReranking ?? !!extras.reranker;
-  const nRetrieve = useReranking ? options?.nRetrieve || 2 * nFinal : nFinal;
+  const requestedNRetrieve = options?.nRetrieve;
+  const nRetrieve =
+    useReranking &&
+    requestedNRetrieve !== undefined &&
+    requestedNRetrieve !== 0 &&
+    !Number.isNaN(requestedNRetrieve)
+      ? requestedNRetrieve
+      : useReranking
+        ? 2 * nFinal
+        : nFinal;
 
   const branches = (await Promise.race([
     Promise.all(workspaceDirs.map((dir) => extras.ide.getBranch(dir))),
@@ -90,7 +99,7 @@ export async function retrieveContextItemsFromEmbeddings(
   });
 
   if (results.length === 0) {
-    if (extras.config.disableIndexing) {
+    if (extras.config.disableIndexing === true) {
       void extras.ide.showToast("warning", "索引作成が無効です");
       return [];
     }

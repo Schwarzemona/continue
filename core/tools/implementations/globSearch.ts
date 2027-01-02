@@ -14,7 +14,7 @@ export const fileGlobSearchImpl: ToolImpl = async (args, extras) => {
   let dirUri: string | undefined;
   // 旧名 dirPath は移行期の暫定受理（ADR 118）
   const dirPath = (args?.dirpath ?? args?.dirPath) as string | undefined;
-  if (dirPath) {
+  if (dirPath !== undefined && dirPath !== "") {
     const resolved = await resolveInputPath(extras.ide, dirPath);
     if (!resolved) {
       throw new ContinueError(

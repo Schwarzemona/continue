@@ -68,7 +68,7 @@ async function callHttpTool(
 
   const data = await response.json();
 
-  if (!response.ok) {
+  if (response.ok !== true) {
     throw new Error(
       `ツール呼び出しに失敗しました (${url}):\n${JSON.stringify(data)}`,
     );
@@ -106,7 +106,7 @@ async function callToolFromUri(
   }
   const parsedUri = new URL(uri);
 
-  switch (parsedUri?.protocol) {
+  switch (parsedUri.protocol) {
     case "http:":
     case "https:":
       return {
@@ -125,7 +125,7 @@ async function callToolFromUri(
       }
       const coercedArgs = coerceArgsToSchema(
         args,
-        extras.tool?.function?.parameters,
+        extras.tool.function.parameters,
       );
       const response = await client.client.callTool(
         {
@@ -142,13 +142,15 @@ async function callToolFromUri(
 
       let mcpUiState: McpUiState | undefined = undefined;
       const uiResourceUri =
-        extras.tool?.mcpMeta?.ui?.resourceUri ||
-        extras.tool?.mcpMeta?.["ui/resourceUri"];
-      if (uiResourceUri) {
+        extras.tool.mcpMeta?.ui?.resourceUri !== undefined &&
+        extras.tool.mcpMeta.ui.resourceUri !== ""
+          ? extras.tool.mcpMeta.ui.resourceUri
+          : extras.tool.mcpMeta?.["ui/resourceUri"];
+      if (uiResourceUri !== undefined && uiResourceUri !== "") {
         try {
           const resource = await client.getResource(uiResourceUri);
           // only single content supported for UI for now
-          if (resource.contents?.length) {
+          if (resource.contents.length > 0) {
             for (const c of resource.contents) {
               if ("text" in c && typeof c.text === "string") {
                 mcpUiState = {
@@ -180,7 +182,10 @@ async function callToolFromUri(
           });
         } else if (item.type === "resource") {
           // TODO resource change subscribers https://modelcontextprotocol.io/docs/concepts/resources
-          if (item.resource?.blob) {
+          if (
+            typeof item.resource?.blob === "string" &&
+            item.resource.blob !== ""
+          ) {
             contextItems.push({
               name: extras.tool.displayTitle,
               description: "MCP Item Error",
@@ -210,7 +215,7 @@ async function callToolFromUri(
     }
     default:
       throw new Error(
-        `サポートされていないプロトコルです: ${parsedUri?.protocol}`,
+        `サポートされていないプロトコルです: ${parsedUri.protocol}`,
       );
   }
 }
@@ -326,13 +331,15 @@ export async function callTool(
     hookArgs = args;
 
     if (isHooksEnabled()) {
-      const [workspaceDir] = await extras.ide.getWorkspaceDirs();
+      const workspaceDirs = await extras.ide.getWorkspaceDirs();
+      // ワークスペースが無いと undefined になる
+      const workspaceDir = workspaceDirs.at(0);
       hookCtx = { cwd: workspaceDir ?? process.cwd() };
       const pre = await firePreToolUse(
         hookCtx,
         tool.function.name,
         args,
-        extras.toolCallId ?? toolCall.id ?? "",
+        extras.toolCallId ?? toolCall.id,
       );
       if (pre.blocked) {
         return {
@@ -346,11 +353,16 @@ export async function callTool(
       }
     }
 
-    const { contextItems, mcpUiState } = tool.uri
-      ? await callToolFromUri(tool.uri, args, extras)
-      : {
-          contextItems: await callBuiltInTool(tool.function.name, args, extras),
-        };
+    const { contextItems, mcpUiState } =
+      tool.uri !== undefined && tool.uri !== ""
+        ? await callToolFromUri(tool.uri, args, extras)
+        : {
+            contextItems: await callBuiltInTool(
+              tool.function.name,
+              args,
+              extras,
+            ),
+          };
 
     if (hookCtx) {
       const post = await firePostToolUse(
@@ -358,9 +370,12 @@ export async function callTool(
         tool.function.name,
         args,
         contextItems.map((item) => item.content).join("\n"),
-        extras.toolCallId ?? toolCall.id ?? "",
+        extras.toolCallId ?? toolCall.id,
       );
-      if (post.additionalContext) {
+      if (
+        post.additionalContext !== undefined &&
+        post.additionalContext !== ""
+      ) {
         contextItems.push({
           name: "フック",
           description: "Hook additional context",
@@ -368,7 +383,7 @@ export async function callTool(
         });
       }
     }
-    if (tool.faviconUrl) {
+    if (tool.faviconUrl !== undefined && tool.faviconUrl !== "") {
       contextItems.forEach((item) => {
         item.icon = tool.faviconUrl;
       });
@@ -391,7 +406,7 @@ export async function callTool(
         hookCtx,
         tool.function.name,
         hookArgs,
-        extras.toolCallId ?? toolCall.id ?? "",
+        extras.toolCallId ?? toolCall.id,
         errorMessage,
       );
     }

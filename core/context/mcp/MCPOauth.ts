@@ -35,17 +35,18 @@ let serverInstance: http.Server | null = null;
 const createServerForOAuth = () =>
   http.createServer((req, res) => {
     try {
-      if (!req.url) {
+      if (req.url === undefined || req.url === "") {
         throw new Error("URLが見つかりませんでした");
       }
 
       const parsedUrl = url.parse(req.url, true);
-      if (!parsedUrl.query.code) {
+      const code = parsedUrl.query.code;
+      if (typeof code !== "string" || code === "") {
         throw new Error("クエリパラメータが見つかりませんでした");
       }
 
-      const code = parsedUrl.query.code as string;
-      const state = parsedUrl.query.state as string | undefined;
+      const stateParam = parsedUrl.query.state;
+      const state = typeof stateParam === "string" ? stateParam : undefined;
 
       void handleMCPOauthCode(code, state);
 
@@ -121,9 +122,10 @@ class MCPConnectionOauthProvider implements OAuthClientProvider {
   get clientMetadata() {
     // Generate state parameter if needed
     const state = authenticatingContexts.get(this.oauthServerUrl)?.state;
-    const redirectUri = state
-      ? this.getRedirectUrlWithState(state)
-      : this.redirectUrl;
+    const redirectUri =
+      state !== undefined && state !== ""
+        ? this.getRedirectUrlWithState(state)
+        : this.redirectUrl;
 
     return {
       redirect_uris: [redirectUri],
@@ -190,7 +192,7 @@ class MCPConnectionOauthProvider implements OAuthClientProvider {
 
   codeVerifier(): string | Promise<string> {
     const existingCodeVerifier = this._getOauthStorage("codeVerifier");
-    if (!existingCodeVerifier) {
+    if (existingCodeVerifier === undefined || existingCodeVerifier === "") {
       return "";
     }
     return existingCodeVerifier;
@@ -282,10 +284,10 @@ async function handleMCPOauthCode(authorizationCode: string, state?: string) {
   let serverUrl: string | undefined;
   let context: MCPOauthContext | undefined;
 
-  if (state) {
+  if (state !== undefined && state !== "") {
     // Use state parameter to find the correct server
     serverUrl = stateToServerUrl.get(state);
-    if (serverUrl) {
+    if (serverUrl !== undefined && serverUrl !== "") {
       context = authenticatingContexts.get(serverUrl);
     }
   } else {
@@ -296,7 +298,7 @@ async function handleMCPOauthCode(authorizationCode: string, state?: string) {
     }
   }
 
-  if (!context || !serverUrl) {
+  if (context === undefined || serverUrl === undefined || serverUrl === "") {
     console.error("No matching authenticating context found for state:", state);
     return;
   }
@@ -339,13 +341,11 @@ async function handleMCPOauthCode(authorizationCode: string, state?: string) {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("OAuth authorization failed:", errorMessage);
-    if (context?.ide) {
-      await context.ide.showToast("error", `OAuth failed: ${errorMessage}`);
-    }
+    await context.ide.showToast("error", `OAuth failed: ${errorMessage}`);
   } finally {
     // Always clean up the context and state mapping
     authenticatingContexts.delete(serverUrl);
-    if (state) {
+    if (state !== undefined && state !== "") {
       stateToServerUrl.delete(state);
     }
   }

@@ -22,7 +22,8 @@ export interface DiscordChannel {
 interface DiscordMessage {
   id: string;
   content: string;
-  author: {
+  // Discord API の応答由来のため欠損があり得る
+  author?: {
     id: string;
     username: string;
   };
@@ -61,7 +62,7 @@ class DiscordContextProvider extends BaseContextProvider {
       },
     });
 
-    if (!response.ok) {
+    if (response.ok !== true) {
       throw new Error(`メッセージの取得に失敗しました: ${response.statusText}`);
     }
 
@@ -77,7 +78,7 @@ class DiscordContextProvider extends BaseContextProvider {
       },
     });
 
-    if (!response.ok) {
+    if (response.ok !== true) {
       throw new Error(`チャンネルの取得に失敗しました: ${response.statusText}`);
     }
 
@@ -137,7 +138,10 @@ class DiscordContextProvider extends BaseContextProvider {
 
     return channels.map((channel) => ({
       id: channel.id,
-      title: channel.name || `Channel ${channel.id}`,
+      title:
+        channel.name !== undefined && channel.name !== ""
+          ? channel.name
+          : `Channel ${channel.id}`,
       description: channel.topic ?? "",
     }));
   }

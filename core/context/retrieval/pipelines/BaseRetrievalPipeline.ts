@@ -67,6 +67,10 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
     );
   }
 
+  private hasLanceDbIndex(): boolean {
+    return this.lanceDbIndex !== null;
+  }
+
   protected async ensureLanceDbInitialized(): Promise<boolean> {
     if (this.lanceDbIndex) {
       return true;
@@ -74,14 +78,14 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
 
     if (this.lanceDbInitPromise) {
       await this.lanceDbInitPromise;
-      return this.lanceDbIndex !== null;
+      return this.hasLanceDbIndex();
     }
 
     this.lanceDbInitPromise = this.initLanceDb();
     await this.lanceDbInitPromise;
     this.lanceDbInitPromise = null; // clear after init
 
-    return this.lanceDbIndex !== null;
+    return this.hasLanceDbIndex();
   }
 
   protected async retrieveEmbeddings(
@@ -115,17 +119,33 @@ export default class BaseRetrievalPipeline implements IRetrievalPipeline {
 
 使用可能なツール:
 ${AVAILABLE_TOOLS.map((tool) => {
-  const requiredParams = tool.function.parameters?.required || [];
-  const properties = tool.function.parameters?.properties || {};
+  const requiredValue: unknown = tool.function.parameters?.required;
+  const requiredParams: string[] = Array.isArray(requiredValue)
+    ? requiredValue.filter(
+        (param): param is string => typeof param === "string",
+      )
+    : [];
+  const propertiesValue: unknown = tool.function.parameters?.properties;
+  const properties: Record<string, { description?: unknown } | undefined> =
+    typeof propertiesValue === "object" && propertiesValue !== null
+      ? (propertiesValue as Record<
+          string,
+          { description?: unknown } | undefined
+        >)
+      : {};
   const paramDescriptions = requiredParams
-    .map(
-      (param: string) =>
-        `${param}: ${properties[param]?.description || "string"}`,
-    )
+    .map((param: string) => {
+      const description = properties[param]?.description;
+      return `${param}: ${
+        typeof description === "string" && description !== ""
+          ? description
+          : "string"
+      }`;
+    })
     .join(", ");
 
   return `- ${tool.function.name}: ${tool.function.description}
-  必須引数: ${paramDescriptions || "なし"}`;
+  必須引数: ${paramDescriptions !== "" ? paramDescriptions : "なし"}`;
 }).join("\n")}
 
 次に示す内容を含む JSON オブジェクトのみで応答し、それ以外は何も出力しないでください:
@@ -157,8 +177,14 @@ ${AVAILABLE_TOOLS.map((tool) => {
           responseContent += renderChatMessage(chunk);
         }
       }
-      const parsed = JSON.parse(responseContent);
-      toolCalls = parsed.tools || [];
+      const parsed: unknown = JSON.parse(responseContent);
+      const parsedTools =
+        typeof parsed === "object" && parsed !== null
+          ? (parsed as { tools?: unknown }).tools
+          : undefined;
+      toolCalls = Array.isArray(parsedTools)
+        ? (parsedTools as { name: string; args: Record<string, unknown> }[])
+        : [];
     } catch (e) {
       console.log(
         `Failed to parse tool selection response: ${responseContent}\n\n`,
@@ -209,7 +235,12 @@ ${AVAILABLE_TOOLS.map((tool) => {
     // Transform ContextItem[] to Chunk[]
     for (let i = 0; i < allContextItems.length; i++) {
       const contextItem = allContextItems[i];
-      const filepath = contextItem.uri?.value || contextItem.name || "unknown";
+      const filepath =
+        contextItem.uri?.value !== undefined && contextItem.uri.value !== ""
+          ? contextItem.uri.value
+          : contextItem.name !== ""
+            ? contextItem.name
+            : "unknown";
       const cleanedFilepath = filepath.replace(/^file:\/\/\//, "");
 
       chunks.push({

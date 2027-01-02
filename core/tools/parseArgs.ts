@@ -4,19 +4,21 @@ import type { ToolCallDelta } from "..";
 export function safeParseToolCallArgs(
   toolCall: ToolCallDelta,
 ): Record<string, unknown> {
-  const args = toolCall.function?.arguments;
+  // 型上は string だが、パーサ経由でオブジェクトのまま届くことがある
+  const args: unknown = toolCall.function?.arguments;
 
   if (
-    args &&
     typeof args === "object" &&
+    args !== null &&
     !Array.isArray(args) &&
     Object.keys(args).length > 0
   ) {
-    return args;
+    return args as Record<string, unknown>;
   }
 
   try {
-    return JSON.parse(toolCall.function?.arguments?.trim() || "{}");
+    const trimmed = typeof args === "string" ? args.trim() : "";
+    return JSON.parse(trimmed === "" ? "{}" : trimmed);
   } catch (_e) {
     //console.error(
     //  `Failed to parse tool call arguments:\nTool call: ${toolCall.function?.name + " " + toolCall.id}\nArgs:${toolCall.function?.arguments}\n`,
@@ -36,19 +38,20 @@ export function coerceArgsToSchema(
   args: any,
   schema?: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (!schema?.properties) {
+  const properties: unknown = schema?.properties;
+  if (typeof properties !== "object" || properties === null) {
     return args;
   }
 
   const coerced = { ...args };
   for (const [key, value] of Object.entries(coerced)) {
-    const propSchema = (schema.properties as any)[key];
-    if (!propSchema) {
+    const propSchema: unknown = (properties as Record<string, unknown>)[key];
+    if (typeof propSchema !== "object" || propSchema === null) {
       continue;
     }
 
     if (
-      propSchema.type === "string" &&
+      (propSchema as { type?: unknown }).type === "string" &&
       typeof value === "object" &&
       value !== null
     ) {
@@ -63,18 +66,26 @@ export function coerceArgsToSchema(
   return coerced;
 }
 
+// ツール引数はモデル由来の外部入力のため、オブジェクトでない値も受けて弾く
+function hasArg(
+  args: unknown,
+  argName: string,
+): args is Record<string, unknown> {
+  return typeof args === "object" && args !== null && argName in args;
+}
+
 export function getStringArg(
   args: any,
   argName: string,
   allowEmpty = false,
 ): string {
-  if (!args || !(argName in args)) {
+  if (!hasArg(args, argName)) {
     throw new Error(
       `引数「${argName}」が必要です${allowEmpty ? "" : "（空欄や空白のみは不可）"}。型: string`,
     );
   }
 
-  let value = args[argName];
+  const value: unknown = args[argName];
 
   // Handle case where JSON was parsed into an object by the tool call parser.
   // If the arguments to the tool call are valid JSON (e.g. the model attempts to create a .json file)
@@ -82,8 +93,7 @@ export function getStringArg(
   // If that has happened, convert back to string.
   if (typeof value === "object" && value !== null) {
     try {
-      value = JSON.stringify(value);
-      return value;
+      return JSON.stringify(value);
     } catch (_e) {
       //Swallow this, because it might be fine later.
     }
@@ -182,7 +192,7 @@ export function getOptionalStringOrStringArrayArg(
 }
 
 export function getNumberArg(args: any, argName: string): number {
-  if (!args || !(argName in args)) {
+  if (!hasArg(args, argName)) {
     throw new Error(`引数「${argName}」が必要です（型: number）`);
   }
   const value = args[argName];
@@ -200,7 +210,7 @@ export function getNumberArg(args: any, argName: string): number {
 }
 
 export function getBooleanArg(args: any, argName: string, required = false) {
-  if (!args || !(argName in args)) {
+  if (!hasArg(args, argName)) {
     if (required) {
       throw new Error(`引数「${argName}」が必要です（型: boolean）`);
     } else {

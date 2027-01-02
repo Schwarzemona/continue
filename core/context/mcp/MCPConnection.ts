@@ -230,7 +230,7 @@ class MCPConnection {
         this.options.url,
         this.extras.ide,
       );
-      if (accessToken) {
+      if (accessToken !== undefined && accessToken !== "") {
         this.isProtectedResource = true;
         this.options.requestOptions.headers = {
           ...this.options.requestOptions.headers,
@@ -501,11 +501,12 @@ class MCPConnection {
     if (this.options.type === "websocket") {
       return openTransport(this.constructWebsocketTransport(this.options));
     }
-    if (this.options.type) {
-      // 全 transport を処理済みで型上は never。ただし config 由来の未知値は
-      // 実行時に届いうるため、文字列化してメッセージへ残す。
+    // 全 transport を処理済みで型上は never。ただし config 由来の未知値は
+    // 実行時に届いうるため、unknown として受けて検証する。
+    const transportType: unknown = this.options.type;
+    if (typeof transportType === "string" && transportType !== "") {
       throw new Error(
-        `サポートされていないトランスポートタイプです: ${String(this.options.type)}`,
+        `サポートされていないトランスポートタイプです: ${transportType}`,
       );
     }
 
@@ -555,7 +556,7 @@ class MCPConnection {
     originalArgs: string[],
   ): Promise<{ command: string; args: string[] }> {
     // Check if we're on Windows host connected to WSL remote
-    const ideInfo = await this.extras?.ide?.getIdeInfo();
+    const ideInfo = await this.extras?.ide.getIdeInfo();
     const isWindowsHostWithWslRemote =
       process.platform === "win32" && ideInfo?.remoteName === "wsl";
 
@@ -582,7 +583,7 @@ class MCPConnection {
    * @returns Current working directory (user-provided cwd or workspace root).
    */
   private async resolveCwd(cwd?: string) {
-    if (!cwd) {
+    if (cwd === undefined || cwd === "") {
       return this.resolveWorkspaceCwd(undefined);
     }
 
@@ -603,7 +604,7 @@ class MCPConnection {
     if (IDE) {
       const target = cwd ?? ".";
       const resolved = await resolveRelativePathInDir(target, IDE);
-      if (resolved) {
+      if (resolved !== undefined && resolved !== "") {
         if (resolved.startsWith("file://")) {
           return fileURLToPath(resolved);
         }
@@ -638,7 +639,9 @@ class MCPConnection {
     // Merge apiKey into headers if provided
     const headers = {
       ...options.requestOptions?.headers,
-      ...(options.apiKey && { Authorization: `Bearer ${options.apiKey}` }),
+      ...(options.apiKey !== undefined && options.apiKey !== ""
+        ? { Authorization: `Bearer ${options.apiKey}` }
+        : {}),
     };
 
     return new SSEClientTransport(new URL(options.url), {
@@ -647,7 +650,7 @@ class MCPConnection {
           fetch(input, {
             ...init,
             headers: {
-              ...init?.headers,
+              ...init.headers,
               ...headers,
             },
             ...(sseAgent && { agent: sseAgent }),
@@ -672,7 +675,9 @@ class MCPConnection {
     // Merge apiKey into headers if provided
     const headers = {
       ...requestOptions?.headers,
-      ...(options.apiKey && { Authorization: `Bearer ${options.apiKey}` }),
+      ...(options.apiKey !== undefined && options.apiKey !== ""
+        ? { Authorization: `Bearer ${options.apiKey}` }
+        : {}),
     };
 
     return new StreamableHTTPClientTransport(new URL(url), {
@@ -702,7 +707,7 @@ class MCPConnection {
       env.PATH = process.env.PATH;
 
       // For non-Windows platforms or WSL remotes, try to get the PATH from user shell
-      const ideInfo = await this.extras?.ide?.getIdeInfo();
+      const ideInfo = await this.extras?.ide.getIdeInfo();
       const isWindowsHostWithWslRemote =
         process.platform === "win32" && ideInfo?.remoteName === "wsl";
       if (process.platform !== "win32" || isWindowsHostWithWslRemote) {
@@ -710,7 +715,11 @@ class MCPConnection {
           const shellEnvPath = await getEnvPathFromUserShell(
             ideInfo?.remoteName,
           );
-          if (shellEnvPath && shellEnvPath !== process.env.PATH) {
+          if (
+            shellEnvPath !== undefined &&
+            shellEnvPath !== "" &&
+            shellEnvPath !== process.env.PATH
+          ) {
             env.PATH = shellEnvPath;
           }
         } catch (err) {

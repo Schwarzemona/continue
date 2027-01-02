@@ -77,7 +77,7 @@ function buildTerminalOutputItems(
 ): ContextItem[] {
   const toolCallId = getOptionalStringArg(args, "toolCallId");
 
-  if (!toolCallId) {
+  if (toolCallId === undefined || toolCallId === "") {
     return [listProcessesItem()];
   }
 

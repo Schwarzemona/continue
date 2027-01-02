@@ -43,7 +43,7 @@ class GoogleContextProvider extends BaseContextProvider {
       body: payload,
     });
 
-    if (!response.ok) {
+    if (response.ok !== true) {
       throw new Error(
         `Google 検索結果の取得に失敗しました: ${response.statusText}`,
       );
@@ -52,10 +52,14 @@ class GoogleContextProvider extends BaseContextProvider {
     try {
       const parsed = JSON.parse(results);
       let content = `Google 検索: ${query}\n\n`;
-      const answerBox = parsed.answerBox;
+      const answerBox: unknown = parsed.answerBox;
 
-      if (answerBox) {
-        content += `Answer Box (${answerBox.title}): ${answerBox.answer}\n\n`;
+      if (typeof answerBox === "object" && answerBox !== null) {
+        const { title, answer } = answerBox as {
+          title?: unknown;
+          answer?: unknown;
+        };
+        content += `Answer Box (${String(title)}): ${String(answer)}\n\n`;
       }
 
       for (const result of parsed.organic) {

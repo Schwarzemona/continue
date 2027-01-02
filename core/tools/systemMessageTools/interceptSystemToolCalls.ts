@@ -27,9 +27,9 @@ export async function* interceptSystemToolCalls(
   let buffer = "";
   let parseState: ToolCallParseState | undefined;
 
-  while (true) {
+  for (;;) {
     const result = await messageGenerator.next();
-    if (result.done) {
+    if (result.done === true) {
       // Case: non-standard tool termination causes hanging args
       if (parseState && !parseState.done && parseState.processedArgNames.size) {
         yield [
@@ -81,7 +81,9 @@ export async function* interceptSystemToolCalls(
           }
         }
 
-        if (parseState && !parseState.done) {
+        // done が立った parseState は直後のリセットで破棄されるため、
+        // ここに残っている parseState は未完了のものだけである
+        if (parseState) {
           const delta = systemToolFramework.handleToolCallBuffer(
             buffer,
             parseState,

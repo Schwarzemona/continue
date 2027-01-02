@@ -32,7 +32,10 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
   toolToSystemToolDefinition(tool: Tool): string {
     let toolDefinition = `\`\`\`tool_definition\nTOOL_NAME: ${tool.function.name}\n`;
 
-    if (tool.function.description) {
+    if (
+      tool.function.description !== undefined &&
+      tool.function.description !== ""
+    ) {
       toolDefinition += `TOOL_DESCRIPTION:\n${tool.function.description}\n`;
     }
 
@@ -40,7 +43,9 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
       for (const [key, value] of Object.entries(
         tool.function.parameters.properties as object,
       )) {
-        const isRequired = tool.function.parameters.required?.includes(key);
+        const requiredValue: unknown = tool.function.parameters.required;
+        const isRequired =
+          Array.isArray(requiredValue) && requiredValue.includes(key);
         const requiredText = isRequired ? "必須" : "任意";
 
         let argType = "string";

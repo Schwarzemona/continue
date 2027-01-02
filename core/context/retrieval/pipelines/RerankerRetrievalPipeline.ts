@@ -24,7 +24,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
       console.error("Error retrieving embeddings chunks:", error);
     }
 
-    if (config.experimental?.codebaseToolCallingOnly) {
+    if (config.experimental?.codebaseToolCallingOnly === true) {
       let toolBasedChunks: Chunk[] = [];
       try {
         toolBasedChunks = await this.retrieveWithTools(input);
@@ -36,12 +36,14 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
       retrievalResults.push(...embeddingsChunks);
     }
 
-    if (filterDirectory) {
+    if (filterDirectory !== undefined && filterDirectory !== "") {
       // Backup if the individual retrieval methods don't listen
-      retrievalResults = retrievalResults.filter(
-        (chunk) =>
-          !!findUriInDirs(chunk.filepath, [filterDirectory]).foundInDir,
-      );
+      retrievalResults = retrievalResults.filter((chunk) => {
+        const foundInDir = findUriInDirs(chunk.filepath, [
+          filterDirectory,
+        ]).foundInDir;
+        return foundInDir !== null && foundInDir !== "";
+      });
     }
 
     const deduplicatedRetrievalResults: Chunk[] =
@@ -83,7 +85,7 @@ export default class RerankerRetrievalPipeline extends BaseRetrievalPipeline {
         const idx = chunkIndexMap.get(chunk);
         return idx === undefined ? Number.NEGATIVE_INFINITY : scores[idx];
       };
-      results?.sort((a, b) => scoreOf(b) - scoreOf(a));
+      results.sort((a, b) => scoreOf(b) - scoreOf(a));
       results = results.slice(0, this.options.nFinal);
       return results;
     } catch (e) {

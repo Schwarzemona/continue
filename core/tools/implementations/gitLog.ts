@@ -12,7 +12,9 @@ import {
 export const DEFAULT_GIT_LOG_LIMIT = 20;
 export const MAX_GIT_LOG_LIMIT = 200;
 
-export function getGitLogLimit(args: Record<string, unknown>): number {
+export function getGitLogLimit(
+  args: Record<string, unknown> | undefined,
+): number {
   if (args?.limit === undefined) {
     return DEFAULT_GIT_LOG_LIMIT;
   }
@@ -36,7 +38,7 @@ export const gitLogImpl: ToolImpl = async (args, extras) => {
     "--date=short",
     ref,
   ];
-  if (filepath) {
+  if (filepath !== undefined && filepath !== "") {
     gitArgs.push("--", filepath);
   }
 

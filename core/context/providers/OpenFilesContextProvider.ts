@@ -22,9 +22,10 @@ class OpenFilesContextProvider extends BaseContextProvider {
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const ide = extras.ide;
-    const openFiles = this.options?.onlyPinned
-      ? await ide.getPinnedFiles()
-      : await ide.getOpenFiles();
+    const openFiles =
+      this.options?.onlyPinned === true
+        ? await ide.getPinnedFiles()
+        : await ide.getOpenFiles();
     const workspaceDirs = await extras.ide.getWorkspaceDirs();
 
     return Promise.all(

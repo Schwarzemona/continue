@@ -97,7 +97,7 @@ describe("runTerminalCommandImpl", () => {
     }> = {},
   ): ToolExtras => {
     // Update IDE info if remoteName is provided
-    if (overrides.remoteName) {
+    if (overrides.remoteName !== undefined && overrides.remoteName !== "") {
       mockGetIdeInfo.mockReturnValue(
         Promise.resolve({ remoteName: overrides.remoteName }),
       );
@@ -134,7 +134,7 @@ describe("runTerminalCommandImpl", () => {
     } as ToolExtras;
 
     // Apply overrides
-    if (overrides.onPartialOutput) {
+    if (overrides.onPartialOutput !== undefined) {
       baseExtras.onPartialOutput = overrides.onPartialOutput;
     }
 
@@ -237,9 +237,9 @@ describe("runTerminalCommandImpl", () => {
 
     // Verify that initial streaming updates have empty status for regular commands
     const firstCall = mockOutputFn.mock.calls[0][0];
-    if (firstCall && typeof firstCall === "object") {
+    if (typeof firstCall === "object" && firstCall !== null) {
       const contextItems = firstCall.contextItems;
-      if (contextItems && Array.isArray(contextItems) && contextItems[0]) {
+      if (Array.isArray(contextItems) && contextItems.length > 0) {
         // For commands with waitForCompletion=true, status should be empty while streaming
         expect(contextItems[0].status).toBe("");
       }
@@ -281,9 +281,9 @@ describe("runTerminalCommandImpl", () => {
     expect(mockOutputFn).toHaveBeenCalled();
     // Check the first call contains background running message
     const firstCallData = mockOutputFn.mock.calls[0][0];
-    if (firstCallData && typeof firstCallData === "object") {
+    if (typeof firstCallData === "object" && firstCallData !== null) {
       const contextItems = firstCallData.contextItems;
-      if (contextItems && Array.isArray(contextItems) && contextItems[0]) {
+      if (Array.isArray(contextItems) && contextItems.length > 0) {
         expect(contextItems[0].content).toBe("");
         expect(contextItems[0].status).toMatch(/バックグラウンドで実行中/);
       }

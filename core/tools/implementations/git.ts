@@ -182,7 +182,7 @@ export function toGitError(err: unknown): ContinueError {
   const hint = GIT_ERROR_HINTS.find(([pattern]) => pattern.test(message))?.[1];
   return new ContinueError(
     ContinueErrorReason.CommandExecutionFailed,
-    hint ? `${message}\n→ ${hint}` : message,
+    hint !== undefined && hint !== "" ? `${message}\n→ ${hint}` : message,
   );
 }
 
@@ -198,7 +198,7 @@ export async function runGit(
 ): Promise<GitResult> {
   try {
     const [stdout, stderr] = await ide.subprocess(buildGitCommand(args), cwd);
-    return { stdout: stdout ?? "", stderr: stderr ?? "" };
+    return { stdout, stderr };
   } catch (e) {
     throw toGitError(e);
   }
@@ -217,7 +217,7 @@ export async function resolveGitRepoDir(
   ide: IDE,
   path?: string,
 ): Promise<GitRepoDir> {
-  if (!path) {
+  if (path === undefined || path === "") {
     const [workspaceDir] = await ide.getWorkspaceDirs();
     if (!workspaceDir) {
       throw new ContinueError(

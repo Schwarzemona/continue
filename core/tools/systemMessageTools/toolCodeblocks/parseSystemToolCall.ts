@@ -15,17 +15,19 @@ export function handleToolCallBuffer(
 ): ToolCallDelta | undefined {
   // Add chunks
   const lineIndex = state.currentLineIndex;
-  if (!state.lineChunks[lineIndex]) {
-    state.lineChunks[lineIndex] = [];
+  let lineChunks = state.lineChunks[lineIndex];
+  if (lineChunks === undefined) {
+    lineChunks = [];
+    state.lineChunks[lineIndex] = lineChunks;
   }
-  state.lineChunks[lineIndex].push(chunk);
+  lineChunks.push(chunk);
 
   const isNewLine = chunk === "\n";
   if (isNewLine) {
     state.currentLineIndex++;
   }
 
-  const line = state.lineChunks[lineIndex].join("");
+  const line = lineChunks.join("");
 
   switch (lineIndex) {
     // The first line will be skipped (e.g. ```tool\n)
@@ -65,7 +67,10 @@ export function handleToolCallBuffer(
           const argPrefix = state.processedArgNames.size === 0 ? "{" : ",";
           return createDelta("", `${argPrefix}"${argName}":`, state.toolCallId);
         }
-      } else if (state.currentArgName) {
+      } else if (
+        state.currentArgName !== undefined &&
+        state.currentArgName !== ""
+      ) {
         if (isNewLine) {
           const isEndArgTag = /end_?arg/i.exec(line);
           if (isEndArgTag) {

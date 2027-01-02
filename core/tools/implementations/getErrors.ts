@@ -17,9 +17,10 @@ export function formatProblems(problems: Problem[]): string {
 export const getErrorsImpl: ToolImpl = async (args, extras) => {
   const filepath: string | undefined = args?.filepath;
 
-  const fileUri = filepath
-    ? await resolveFileUri(extras.ide, filepath)
-    : undefined;
+  const fileUri =
+    filepath !== undefined && filepath !== ""
+      ? await resolveFileUri(extras.ide, filepath)
+      : undefined;
   const problems = await extras.ide.getProblems(fileUri);
 
   const target = filepath ?? "アクティブエディタ";

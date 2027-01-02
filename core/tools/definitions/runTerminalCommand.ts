@@ -17,10 +17,14 @@ function getPreferredShell(): string {
     // 実 spawn と同じ解決結果を返す（説明文が実環境と乖離しないため）
     return getWindowsShellLabel();
   } else if (platform === "darwin") {
-    return process.env.SHELL || "/bin/zsh";
+    return process.env.SHELL !== undefined && process.env.SHELL !== ""
+      ? process.env.SHELL
+      : "/bin/zsh";
   }
   // Linux and other Unix-like systems
-  return process.env.SHELL || "/bin/bash";
+  return process.env.SHELL !== undefined && process.env.SHELL !== ""
+    ? process.env.SHELL
+    : "/bin/bash";
 }
 
 const PLATFORM_INFO = `${getPreferredShell()}での実行結果を返します。環境は${os.platform()}の${os.arch()}です。`;

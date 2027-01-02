@@ -25,7 +25,7 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
       console.error("Error retrieving embeddings:", error);
     }
 
-    if (this.options.config.experimental?.codebaseToolCallingOnly) {
+    if (this.options.config.experimental?.codebaseToolCallingOnly === true) {
       let toolBasedChunks: Chunk[] = [];
       try {
         toolBasedChunks = await this.retrieveWithTools(input);
@@ -37,12 +37,14 @@ export default class NoRerankerRetrievalPipeline extends BaseRetrievalPipeline {
       retrievalResults.push(...embeddingsChunks);
     }
 
-    if (filterDirectory) {
+    if (filterDirectory !== undefined && filterDirectory !== "") {
       // Backup if the individual retrieval methods don't listen
-      retrievalResults = retrievalResults.filter(
-        (chunk) =>
-          !!findUriInDirs(chunk.filepath, [filterDirectory]).foundInDir,
-      );
+      retrievalResults = retrievalResults.filter((chunk) => {
+        const foundInDir = findUriInDirs(chunk.filepath, [
+          filterDirectory,
+        ]).foundInDir;
+        return foundInDir !== null && foundInDir !== "";
+      });
     }
 
     const deduplicatedRetrievalResults: Chunk[] =

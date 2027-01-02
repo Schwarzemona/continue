@@ -20,7 +20,7 @@ export const gitPushImpl: ToolImpl = async (args, extras) => {
   const dryRun = getBooleanArg(args, "dryRun") ?? false;
 
   // --set-upstream はブランチ名が必須のため、現在のブランチを解決する
-  if (setUpstream && !branch) {
+  if (setUpstream && (branch === undefined || branch === "")) {
     branch = await getCurrentBranch(extras.ide, repo.cwd);
   }
 
@@ -29,10 +29,10 @@ export const gitPushImpl: ToolImpl = async (args, extras) => {
     ...(dryRun ? ["--dry-run"] : []),
     ...(setUpstream ? ["--set-upstream"] : []),
   ];
-  if (remote) {
+  if (remote !== undefined && remote !== "") {
     gitArgs.push(assertValidRef(remote));
   }
-  if (branch) {
+  if (branch !== undefined && branch !== "") {
     gitArgs.push(assertValidRef(branch));
   }
 

@@ -29,9 +29,10 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
 
     const octokit = new Octokit({
       auth: this.options?.githubToken,
-      baseUrl: this.options?.domain
-        ? `https://${this.options.domain as string}/api/v3`
-        : undefined,
+      baseUrl:
+        typeof this.options?.domain === "string" && this.options.domain !== ""
+          ? `https://${this.options.domain}/api/v3`
+          : undefined,
       request: {
         fetch: extras.fetch,
       },
@@ -54,7 +55,9 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
     });
 
     const parts = [
-      issue.data.body || "説明なし",
+      issue.data.body !== null && issue.data.body !== ""
+        ? issue.data.body
+        : "説明なし",
       ...comments.data.map((comment) => comment.body),
     ];
     content += `\n\n${parts.join("\n\n---\n\n")}`;
@@ -88,7 +91,10 @@ class GitHubIssuesContextProvider extends BaseContextProvider {
       const issues = await octokit.issues.listForRepo({
         owner: repo.owner,
         repo: repo.repo,
-        state: repo.type || "open",
+        state:
+          typeof repo.type === "string" && repo.type !== ""
+            ? repo.type
+            : "open",
       });
       allIssues.push(
         ...issues.data.map((issue) => ({

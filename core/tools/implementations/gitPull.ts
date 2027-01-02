@@ -45,9 +45,9 @@ export const gitPullImpl: ToolImpl = async (args, extras) => {
   const dirty = trackedChanges(parsePorcelainStatus(status));
 
   const gitArgs = ["pull", ...MODE_ARGS[mode]];
-  if (remote) {
+  if (remote !== undefined && remote !== "") {
     gitArgs.push(assertValidRef(remote));
-    if (branch) {
+    if (branch !== undefined && branch !== "") {
       gitArgs.push(assertValidRef(branch));
     }
   }

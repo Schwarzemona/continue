@@ -27,17 +27,17 @@ class GreptileContextProvider extends BaseContextProvider {
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
     const greptileToken = this.getGreptileToken();
-    if (!greptileToken) {
+    if (greptileToken === undefined || greptileToken === "") {
       throw new Error("Greptile トークンが見つかりません。");
     }
 
     const githubToken = this.getGithubToken();
-    if (!githubToken) {
+    if (githubToken === undefined || githubToken === "") {
       throw new Error("GitHub トークンが見つかりません。");
     }
 
     const absPath = await this.getWorkspaceDir(extras);
-    if (!absPath) {
+    if (absPath === null || absPath === "") {
       throw new Error("ワークスペースディレクトリの特定に失敗しました。");
     }
 
@@ -66,7 +66,11 @@ class GreptileContextProvider extends BaseContextProvider {
             repository: repoName,
           },
         ],
-        sessionId: extras.config.userToken || "default-session",
+        sessionId:
+          extras.config.userToken !== undefined &&
+          extras.config.userToken !== ""
+            ? extras.config.userToken
+            : "default-session",
         stream: false,
         genius: true,
       }),
@@ -80,7 +84,7 @@ class GreptileContextProvider extends BaseContextProvider {
       const rawText = await response.text();
 
       // Check for HTTP errors
-      if (!response.ok) {
+      if (response.ok !== true) {
         throw new Error(
           `HTTP エラーが発生しました！ステータス: ${response.status}`,
         );
@@ -111,11 +115,17 @@ class GreptileContextProvider extends BaseContextProvider {
   }
 
   private getGreptileToken(): string | undefined {
-    return this.options.GreptileToken || process.env.GREPTILE_AUTH_TOKEN;
+    const token: unknown = this.options.GreptileToken;
+    return typeof token === "string" && token !== ""
+      ? token
+      : process.env.GREPTILE_AUTH_TOKEN;
   }
 
   private getGithubToken(): string | undefined {
-    return this.options.GithubToken || process.env.GITHUB_TOKEN;
+    const token: unknown = this.options.GithubToken;
+    return typeof token === "string" && token !== ""
+      ? token
+      : process.env.GITHUB_TOKEN;
   }
 
   private async getWorkspaceDir(
@@ -123,7 +133,7 @@ class GreptileContextProvider extends BaseContextProvider {
   ): Promise<string | null> {
     try {
       const workspaceDirs = await extras.ide.getWorkspaceDirs();
-      if (workspaceDirs && workspaceDirs.length > 0) {
+      if (workspaceDirs.length > 0) {
         return workspaceDirs[0];
       }
       console.warn(

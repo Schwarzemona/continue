@@ -12,7 +12,7 @@ function makeExtras(
 ) {
   const getSearchResults = vi.fn(
     async (_query: string, _maxResults: number, _dirUri?: string) => {
-      if (searchError) {
+      if (searchError !== undefined && searchError !== "") {
         throw new Error(searchError);
       }
       return searchOutput;

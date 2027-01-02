@@ -112,15 +112,16 @@ export async function loadJsonMcpConfigs(
       const claudeCodeFileParsed =
         claudeCodeLikeConfigFileSchema.safeParse(json);
       if (claudeCodeFileParsed.success) {
-        if (claudeCodeFileParsed.data.mcpServers) {
+        // zod の record 推論で any になるため、検証済みスキーマの型を付け直す
+        const topLevelServers = claudeCodeFileParsed.data.mcpServers as
+          McpServersJsonConfigRecord | undefined;
+        if (topLevelServers !== undefined) {
           validJsonConfigs.push(
-            ...Object.entries(claudeCodeFileParsed.data.mcpServers).map(
-              ([name, mcpJson]) => ({
-                name,
-                mcpJson,
-                uri,
-              }),
-            ),
+            ...Object.entries(topLevelServers).map(([name, mcpJson]) => ({
+              name,
+              mcpJson,
+              uri,
+            })),
           );
         }
         const projectServers = Object.values(

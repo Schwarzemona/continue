@@ -39,7 +39,7 @@ export async function getUrlContextItems(
   const resp = await fetchFn(url);
 
   // Check if the response is not OK
-  if (!resp.ok) {
+  if (resp.ok !== true) {
     throw new Error(
       `HTTPエラーが発生しました: ${resp.status} ${resp.statusText}`,
     );
@@ -50,7 +50,7 @@ export async function getUrlContextItems(
   const dom = new JSDOM(html);
   const reader = new Readability(dom.window.document);
   const article = reader.parse();
-  const content = article?.content || "";
+  const content = article?.content ?? "";
   const markdown = NodeHtmlMarkdown.translate(
     content,
     {},
@@ -58,7 +58,12 @@ export async function getUrlContextItems(
     undefined,
   );
 
-  const title = article?.title || url.pathname;
+  const title =
+    article?.title !== undefined &&
+    article.title !== null &&
+    article.title !== ""
+      ? article.title
+      : url.pathname;
 
   return [
     {

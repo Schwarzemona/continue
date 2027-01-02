@@ -16,7 +16,7 @@ export function applyToolOverrides(
   tools: Tool[],
   overrides: ToolOverride[] | undefined,
 ): ApplyToolOverridesResult {
-  if (!overrides?.length) {
+  if (overrides === undefined || overrides.length === 0) {
     return { tools, errors: [] };
   }
 
@@ -34,7 +34,7 @@ export function applyToolOverrides(
       continue;
     }
 
-    if (override.disabled) {
+    if (override.disabled === true) {
       toolsByName.delete(override.name);
       continue;
     }

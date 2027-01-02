@@ -13,7 +13,7 @@ export const searchWebImpl: ToolImpl = async (args, extras) => {
   const query = getStringArg(args, "query");
 
   const url = getWebSearchUrl(extras.config);
-  if (!url) {
+  if (url === undefined || url === "") {
     throw new Error(
       "ウェブ検索サーバーのURLが未設定です。設定画面の「ウェブ検索」タブで、自前で用意した検索サーバーのURLを指定してください",
     );

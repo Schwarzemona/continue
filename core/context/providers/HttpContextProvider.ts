@@ -9,6 +9,11 @@ import type {
 import { getErrorMessage } from "../../util/errors";
 import { BaseContextProvider } from "../index.js";
 
+// options は設定由来の any のため、文字列として使える値だけを取り出す
+function optionString(value: unknown): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
 class HttpContextProvider extends BaseContextProvider {
   static description: ContextProviderDescription = {
     title: "http",
@@ -24,7 +29,7 @@ class HttpContextProvider extends BaseContextProvider {
       // `isLocalhost` actually also returns true for other local addresses, not just localhost
       return (await isLocalhost(url.hostname))
         ? (await ide.getWorkspaceDirs()).find((workspaceDirectory) => {
-            return currentFile?.path.startsWith(workspaceDirectory);
+            return currentFile?.path.startsWith(workspaceDirectory) === true;
           })
         : undefined;
     } catch (_e) {
@@ -34,16 +39,19 @@ class HttpContextProvider extends BaseContextProvider {
 
   override get description(): ContextProviderDescription {
     return {
-      title: this.options.title || HttpContextProvider.description.title,
+      title:
+        optionString(this.options.title) ??
+        HttpContextProvider.description.title,
       displayTitle:
-        this.options.displayTitle ||
-        this.options.name ||
+        optionString(this.options.displayTitle) ??
+        optionString(this.options.name) ??
         HttpContextProvider.description.displayTitle,
       description:
-        this.options.description || HttpContextProvider.description.description,
+        optionString(this.options.description) ??
+        HttpContextProvider.description.description,
       type: HttpContextProvider.description.type,
       renderInlineAs:
-        this.options.renderInlineAs ||
+        optionString(this.options.renderInlineAs) ??
         HttpContextProvider.description.renderInlineAs,
     };
   }
@@ -57,7 +65,10 @@ class HttpContextProvider extends BaseContextProvider {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(this.options.headers || {}),
+        ...(typeof this.options.headers === "object" &&
+        this.options.headers !== null
+          ? this.options.headers
+          : {}),
       },
       body: JSON.stringify({
         query: query || "",
@@ -74,10 +85,14 @@ class HttpContextProvider extends BaseContextProvider {
         description: item.description ?? "HTTP コンテキスト項目",
         content: item.content ?? "",
         name: item.name ?? this.options.title ?? "HTTP",
-        uri: item.uri && {
-          type: item.uri.type,
-          value: item.uri.value,
-        },
+        // uri が null / 未設定のときはそのまま残す（従来の `item.uri && {...}` と同じ）
+        uri:
+          typeof item.uri === "object" && item.uri !== null
+            ? {
+                type: item.uri.type,
+                value: item.uri.value,
+              }
+            : item.uri,
       });
 
       return Array.isArray(json)

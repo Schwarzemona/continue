@@ -7,7 +7,7 @@ import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { resolveInputPath } from "../../util/pathResolver";
 
 export function resolveLsToolDirPath(dirPath: string | undefined) {
-  if (!dirPath || dirPath === ".") {
+  if (dirPath === undefined || dirPath === "" || dirPath === ".") {
     return ".";
   }
   return dirPath.replace(/\\/g, "/");
@@ -51,7 +51,7 @@ export const lsToolImpl: ToolImpl = async (args, extras) => {
 
   if (entries.length > MAX_LS_TOOL_LINES) {
     let warningContent = `${entries.length - MAX_LS_TOOL_LINES}個のlsエントリが切り詰められました`;
-    if (args?.recursive) {
+    if (args?.recursive === true) {
       warningContent += "。非再帰的な検索を試してください";
     }
     contextItems.push({

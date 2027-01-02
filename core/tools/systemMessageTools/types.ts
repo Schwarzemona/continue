@@ -36,7 +36,8 @@ export interface ToolCallParseState {
   currentArgChunks: string[];
   processedArgNames: Set<string>;
   currentLineIndex: number;
-  lineChunks: string[][];
+  // 行番号で引くため未初期化の行は undefined になる
+  lineChunks: (string[] | undefined)[];
   done: boolean;
 }
 

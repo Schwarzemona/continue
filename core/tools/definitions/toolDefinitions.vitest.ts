@@ -40,7 +40,7 @@ describe("Tool Definitions", () => {
       const parameters = tool.function.parameters;
 
       // If there are required parameters, they should be defined in properties
-      if (parameters?.required && Array.isArray(parameters.required)) {
+      if (Array.isArray(parameters?.required)) {
         expect(parameters).toHaveProperty("properties");
         expect(typeof parameters.properties).toBe("object");
 

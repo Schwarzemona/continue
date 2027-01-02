@@ -407,7 +407,7 @@ describe("interceptSystemToolCalls", () => {
     result = await generator.next();
 
     expect(
-      (result?.value as AssistantChatMessage[])[0].toolCalls?.[0].function
+      (result.value as AssistantChatMessage[])[0].toolCalls?.[0].function
         ?.arguments,
     ).toBe("123");
 
@@ -416,7 +416,7 @@ describe("interceptSystemToolCalls", () => {
     result = await generator.next();
 
     expect(
-      (result?.value as AssistantChatMessage[])[0].toolCalls?.[0].function
+      (result.value as AssistantChatMessage[])[0].toolCalls?.[0].function
         ?.arguments,
     ).toBe("true");
   });

@@ -42,7 +42,7 @@ export const createRuleBlockImpl: ToolImpl = async (args, extras) => {
   return [
     {
       name: "新しいルールブロック",
-      description: description || "",
+      description: description ?? "",
       uri: {
         type: "file",
         value: ruleFilePath,

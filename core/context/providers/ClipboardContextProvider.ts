@@ -31,7 +31,7 @@ class ClipboardContextProvider extends BaseContextProvider {
     const id = query.trim();
     const content = clipboardCache.get(id);
 
-    if (content) {
+    if (content !== undefined && content !== "") {
       clipboardCache.select(id);
       return Promise.resolve([
         {

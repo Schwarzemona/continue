@@ -102,7 +102,7 @@ class DocsContextProvider extends BaseContextProvider {
       query,
       nRetrieve,
     );
-    if (!chunks?.length) {
+    if (chunks.length === 0) {
       return [];
     }
 
@@ -110,7 +110,7 @@ class DocsContextProvider extends BaseContextProvider {
     const favicon = await docsService.getFavicon(query);
 
     // Rerank if there's a reranker
-    if (useReranking && extras.reranker) {
+    if (useReranking === true && extras.reranker !== null) {
       chunks = await this._rerankChunks(
         chunks,
         extras.reranker,
@@ -131,7 +131,10 @@ class DocsContextProvider extends BaseContextProvider {
                 .split("/tree/main/")
                 .slice(1)
                 .join("/")
-            : chunk.otherMetadata?.title || chunk.filepath,
+            : typeof chunk.otherMetadata?.title === "string" &&
+                chunk.otherMetadata.title !== ""
+              ? chunk.otherMetadata.title
+              : chunk.filepath,
           description: chunk.filepath,
           content: chunk.content,
           uri: {
@@ -171,7 +174,7 @@ class DocsContextProvider extends BaseContextProvider {
     const submenuItems: ContextSubmenuItem[] = [];
 
     // Get all indexed docs from the database
-    const docs = (await docsService.listMetadata()) ?? [];
+    const docs = await docsService.listMetadata();
     for (const { startUrl, title, favicon } of docs) {
       if (configDocsSet.has(startUrl)) {
         submenuItems.push({

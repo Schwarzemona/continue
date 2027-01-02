@@ -2,7 +2,11 @@
 import iconv from "iconv-lite";
 import childProcess from "node:child_process";
 import os from "node:os";
-import { ContinueError, ContinueErrorReason } from "../../util/errors";
+import {
+  ContinueError,
+  ContinueErrorReason,
+  getErrorMessage,
+} from "../../util/errors";
 
 // Default timeout for terminal commands (30 seconds)
 // 既定超の timeoutSeconds は「完走を待たない」合図としてバックグラウンド実行になる
@@ -149,7 +153,10 @@ function getShellCommand(command: string): { shell: string; args: string[] } {
     };
   }
   // Unix/macOS: Use login shell to source .bashrc/.zshrc etc.
-  const userShell = process.env.SHELL || "/bin/bash";
+  const userShell =
+    process.env.SHELL !== undefined && process.env.SHELL !== ""
+      ? process.env.SHELL
+      : "/bin/bash";
   return { shell: userShell, args: ["-l", "-c", command] };
 }
 
@@ -269,7 +276,7 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
   const fileWorkspaceDir = workspaceDirs.find((dir) =>
     dir.startsWith("file:/"),
   );
-  if (fileWorkspaceDir) {
+  if (fileWorkspaceDir !== undefined && fileWorkspaceDir !== "") {
     try {
       return fileURLToPath(fileWorkspaceDir);
     } catch {
@@ -282,7 +289,7 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
   const remoteWorkspaceDir = workspaceDirs.find(
     (dir) => dir.includes("://") && !dir.startsWith("file:/"),
   );
-  if (remoteWorkspaceDir) {
+  if (remoteWorkspaceDir !== undefined && remoteWorkspaceDir !== "") {
     try {
       const url = new URL(remoteWorkspaceDir);
       return decodeURIComponent(url.pathname);
@@ -293,7 +300,11 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
 
   // Default to user's home directory with fallbacks
   try {
-    return process.env.HOME || process.env.USERPROFILE || process.cwd();
+    return process.env.HOME !== undefined && process.env.HOME !== ""
+      ? process.env.HOME
+      : process.env.USERPROFILE !== undefined && process.env.USERPROFILE !== ""
+        ? process.env.USERPROFILE
+        : process.cwd();
   } catch {
     // Final fallback if even process.cwd() fails - use system temp directory
     return os.tmpdir();
@@ -346,13 +357,13 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
   };
 
   const ideInfo = await extras.ide.getIdeInfo();
-  const toolCallId = extras.toolCallId || "";
+  const toolCallId = extras.toolCallId ?? "";
 
   if (LOCAL_ONLY.includes(ideInfo.remoteName)) {
     // workingDir は呼び出しごとに解決する（セッション間で cwd は覚えない設計のまま明示指定のみ許容）
     let cwd: string;
-    const workingDir = args?.workingDir as string | undefined;
-    if (workingDir?.trim()) {
+    const workingDir: unknown = args?.workingDir;
+    if (typeof workingDir === "string" && workingDir.trim() !== "") {
       const resolved = await resolveInputPath(extras.ide, workingDir);
       // resolveInputPath は絶対/チルダ/file:// の存在確認をしないため、ここで確認する
       // （存在しない cwd だと spawn が分かりにくい ENOENT で落ちる）
@@ -443,7 +454,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           }, timeoutMs);
         }
 
-        childProc.stdout?.on("data", (data) => {
+        childProc.stdout.on("data", (data) => {
           const newOutput = getDecodedOutput(data);
           terminalOutput += newOutput;
 
@@ -472,7 +483,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           );
         });
 
-        childProc.stderr?.on("data", (data) => {
+        childProc.stderr.on("data", (data) => {
           const newOutput = getDecodedOutput(data);
           terminalOutput += newOutput;
 
@@ -636,19 +647,17 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               }
             }, timeoutMs);
 
-            childProc.stdout?.on("data", (data) => {
+            childProc.stdout.on("data", (data) => {
               stdout += getDecodedOutput(data);
             });
 
-            childProc.stderr?.on("data", (data) => {
+            childProc.stderr.on("data", (data) => {
               stderr += getDecodedOutput(data);
             });
 
             childProc.on("close", (code, signal) => {
               // Clear outer timeout
-              if (timeoutHandle) {
-                clearTimeout(timeoutHandle);
-              }
+              clearTimeout(timeoutHandle);
 
               // Clear inner SIGKILL timeout if process exits before grace period
               if (sigkillTimeoutId) {
@@ -681,9 +690,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
 
             childProc.on("error", (error) => {
               // Clear timeout on error
-              if (timeoutHandle) {
-                clearTimeout(timeoutHandle);
-              }
+              clearTimeout(timeoutHandle);
 
               // Clear SIGKILL timeout to prevent delayed kill after rejection
               if (sigkillTimeoutId) {
@@ -705,7 +712,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             name: "端末",
             description: "端末コマンドの出力",
             content: filterOutput(
-              output.stdout ?? "",
+              output.stdout,
               includeRegex,
               tailLines,
               maxOutputBytes,
@@ -714,7 +721,10 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           },
         ];
       } catch (error) {
-        const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
+        const errorMessage = getErrorMessage(error);
+        const status = `コマンドが失敗しました: ${
+          errorMessage !== "" ? errorMessage : String(error)
+        }`;
         return [
           {
             name: "端末",
@@ -762,7 +772,10 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
         childProc.unref();
         return [backgroundToolItem(toolCallId)];
       } catch (error) {
-        const status = `コマンドが失敗しました: ${(error as any).message || (error as any).toString()}`;
+        const errorMessage = getErrorMessage(error);
+        const status = `コマンドが失敗しました: ${
+          errorMessage !== "" ? errorMessage : String(error)
+        }`;
         return [
           {
             name: "端末",

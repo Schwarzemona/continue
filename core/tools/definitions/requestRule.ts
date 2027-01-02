@@ -11,7 +11,10 @@ function getAvailableRules(rules: ConfigDependentToolParams["rules"]) {
   // Must be explicitly false and no globs
   const seenNames = new Set<string>();
   const agentRequestedRules = rules.filter((rule) => {
-    if (rule.alwaysApply !== false || rule.globs) {
+    if (
+      rule.alwaysApply !== false ||
+      (rule.globs !== undefined && rule.globs !== "")
+    ) {
       return false;
     }
     // 同名ルールが複数の登録経路から並ぶと一覧に重複表示されるため、

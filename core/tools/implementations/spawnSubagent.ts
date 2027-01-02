@@ -32,18 +32,23 @@ const EXCLUDED_SUBAGENT_TOOLS: BuiltInToolNames[] = [
  * 完了時の最終回答を一括で返す。
  */
 export const spawnSubagentImpl: ToolImpl = async (
-  args: SpawnSubagentArgs,
+  args: SpawnSubagentArgs | undefined,
   extras,
 ) => {
-  const prompt = args?.prompt;
-  const subagentName = args?.subagent_name;
-  if (!prompt || !subagentName) {
+  const prompt: unknown = args?.prompt;
+  const subagentName: unknown = args?.subagent_name;
+  if (
+    typeof prompt !== "string" ||
+    prompt === "" ||
+    typeof subagentName !== "string" ||
+    subagentName === ""
+  ) {
     throw new Error(
       "`prompt` と `subagent_name` 引数はサブエージェント起動に必要です",
     );
   }
 
-  const subagentModels = extras.config.modelsByRole?.subagent ?? [];
+  const subagentModels = extras.config.modelsByRole.subagent;
   const model = subagentModels.find(
     (candidate) =>
       candidate.title === subagentName || candidate.model === subagentName,
@@ -65,7 +70,10 @@ export const spawnSubagentImpl: ToolImpl = async (
   );
 
   const messages: ChatMessage[] = [];
-  if (model.baseChatSystemMessage) {
+  if (
+    model.baseChatSystemMessage !== undefined &&
+    model.baseChatSystemMessage !== ""
+  ) {
     messages.push({ role: "system", content: model.baseChatSystemMessage });
   }
   messages.push({ role: "user", content: prompt });
@@ -82,14 +90,15 @@ export const spawnSubagentImpl: ToolImpl = async (
     });
     for (;;) {
       const next = await generator.next();
-      if (next.done) {
+      if (next.done === true) {
         break;
       }
       const chunk = next.value;
       if (chunk.role === "assistant") {
         content += renderChatMessage(chunk);
-        if (chunk.toolCalls?.length) {
-          accumulateToolCallDeltas(chunk.toolCalls, toolCalls);
+        const chunkToolCalls = chunk.toolCalls;
+        if (chunkToolCalls !== undefined && chunkToolCalls.length > 0) {
+          accumulateToolCallDeltas(chunkToolCalls, toolCalls);
         }
       }
     }
