@@ -33,20 +33,30 @@ export function loadConfigContextProviders(
   if (configContext) {
     for (const config of configContext) {
       const cls = contextProviderClassFromName(config.provider);
-      if (
-        !cls &&
-        !defaultProviders.find((p) => p.description.title === config.provider)
-      ) {
-        errors.push({
-          fatal: false,
-          message: `Unknown context provider ${config.provider}`,
-        });
+      if (!cls) {
+        if (
+          !defaultProviders.find((p) => p.description.title === config.provider)
+        ) {
+          errors.push({
+            fatal: false,
+            message: `Unknown context provider ${config.provider}`,
+          });
+        }
         continue;
       }
+      // cls は abstract な BaseContextProvider の typeof。実体は具象サブクラスで、
+      // コンストラクタ引数は options オブジェクト 1 つという契約で生成する
+      const ProviderClass = cls as unknown as new (
+        options: Record<string, unknown>,
+      ) => IContextProvider;
+      // params は設定由来で形が保証されないため、オブジェクトの場合だけ展開する
+      const params: unknown = config.params;
       providers.push(
-        new (cls as any)({
+        new ProviderClass({
           name: config.name,
-          ...config.params,
+          ...(typeof params === "object" && params !== null
+            ? (params as Record<string, unknown>)
+            : {}),
         }),
       );
     }

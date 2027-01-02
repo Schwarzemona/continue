@@ -21,6 +21,7 @@ import type {
   GeminiChatContentPart,
   GeminiChatRequestBody,
   GeminiChatResponse,
+  GeminiFunctionCallContentPart,
   GeminiGenerationConfig,
   GeminiToolFunctionDeclaration,
 } from "./gemini-types";
@@ -275,7 +276,10 @@ class Gemini extends BaseLLM {
                     assistantMsg.parts.push({
                       functionCall: {
                         name: toolCall.function.name,
-                        args: safeParseToolCallArgs(toolCall) as any,
+                        // パース済み引数オブジェクトを Gemini の args 形として渡す
+                        args: safeParseToolCallArgs(
+                          toolCall,
+                        ) as GeminiFunctionCallContentPart["functionCall"]["args"],
                       },
                       ...(thoughtSignature !== undefined &&
                       thoughtSignature !== ""

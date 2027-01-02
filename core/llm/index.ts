@@ -108,6 +108,21 @@ interface ResponsesApiCapable {
   isOSeriesOrGpt5PlusModel(model?: string): boolean;
 }
 
+// catch した unknown から診断用フィールドを文字列で取り出す。
+// 無い場合は従来どおり "undefined" と表示する
+function errorField(error: unknown, key: string): string {
+  if (typeof error !== "object" || error === null) {
+    return "undefined";
+  }
+  const value = (error as Record<string, unknown>)[key];
+  return typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+    ? String(value)
+    : "undefined";
+}
+
 export abstract class BaseLLM implements ILLM {
   static providerName: string;
   static defaultOptions: Partial<LLMOptions> | undefined = undefined;
@@ -444,7 +459,9 @@ export abstract class BaseLLM implements ILLM {
       try {
         const resp = await fetchwithRequestOptions(
           typeof input === "string" ? new URL(input) : (input as URL),
-          { ...fetchInit } as any,
+          // DOM の RequestInit と fetchwithRequestOptions が受ける node-fetch 側の
+          // RequestInit は型が異なるため、受け側の型で渡す
+          { ...fetchInit } as Parameters<typeof fetchwithRequestOptions>[1],
           { ...this.requestOptions },
         );
 
@@ -481,13 +498,19 @@ export abstract class BaseLLM implements ILLM {
         if (!isAbortError(e)) {
           // Don't pollute console with abort errors. Check on name instead of instanceof, to avoid importing node-fetch here
           console.debug(
-            `${(e as any).message}\n\nCode: ${(e as any).code}\nError number: ${(e as any).errno}\nSyscall: ${(e as any).erroredSysCall}\nType: ${(e as any).type}\n\n${(e as any).stack}`,
+            `${errorField(e, "message")}\n\nCode: ${errorField(e, "code")}\nError number: ${errorField(e, "errno")}\nSyscall: ${errorField(e, "erroredSysCall")}\nType: ${errorField(e, "type")}\n\n${errorField(e, "stack")}`,
           );
         }
         throw e;
       }
     };
-    return withExponentialBackoff<any>(() => customFetch(url, init), 5, 0.5);
+    // fetchwithRequestOptions は node-fetch の Response を返すが、本メソッドの
+    // 契約は DOM の Response。実体は互換として扱われてきたため境界で受ける
+    return withExponentialBackoff(
+      () => customFetch(url, init),
+      5,
+      0.5,
+    ) as unknown as Promise<Response>;
   }
 
   private _parseCompletionOptions(options: LLMFullCompletionOptions) {
@@ -495,10 +518,11 @@ export abstract class BaseLLM implements ILLM {
     const raw = options.raw ?? false;
     options.log = undefined;
 
-    const completionOptions: CompletionOptions = mergeJson(
+    // mergeJson の戻り値は any のため、境界で CompletionOptions として受ける
+    const completionOptions = mergeJson(
       this.completionOptions,
       options,
-    );
+    ) as CompletionOptions;
 
     return { completionOptions, logEnabled: log, raw };
   }

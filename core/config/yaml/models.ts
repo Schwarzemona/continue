@@ -34,8 +34,10 @@ function applyEnvOptions(
     options.useLegacyCompletionsEndpoint = env.useLegacyCompletionsEndpoint;
   }
   for (const key of ENV_STRING_KEYS) {
-    if (key in env && typeof env[key] === "string") {
-      (options as any)[key] = env[key];
+    const value: unknown = env[key];
+    if (typeof value === "string") {
+      // ENV_STRING_KEYS は全て LLMOptions の string フィールド
+      options[key] = value;
     }
   }
 }

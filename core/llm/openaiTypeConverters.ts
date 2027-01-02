@@ -67,6 +67,10 @@ function firstNonEmptyString(
   return values.find((value) => value !== undefined && value !== "");
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function optionalStringField(obj: unknown, key: string): string | undefined {
   if (typeof obj !== "object" || obj === null) {
     return undefined;
@@ -402,9 +406,14 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
 }
 
 export function fromChatCompletionChunk(
-  chunk: ChatCompletionChunk,
+  // SSE / API 応答由来で形が保証されないため unknown で受け、境界で検証する
+  chunk: unknown,
 ): ChatMessage | undefined {
-  const delta = chunk.choices[0]?.delta as
+  if (!isRecord(chunk) || !Array.isArray(chunk.choices)) {
+    return undefined;
+  }
+  const firstChoice: unknown = chunk.choices[0];
+  const delta = (isRecord(firstChoice) ? firstChoice.delta : undefined) as
     | (ChatCompletionChunk.Choice.Delta & {
         reasoning?: string;
         reasoning_content?: string;
@@ -724,60 +733,81 @@ function handleResponsesStreamEvent(
   return undefined;
 }
 
+function handleResponsesReasoningItem(
+  item: Record<string, unknown>,
+): ThinkingChatMessage {
+  const details: ReasoningDetailItem[] = [];
+  if (typeof item.id === "string") {
+    details.push({ type: "reasoning_id", id: item.id });
+  }
+  if (Array.isArray(item.summary)) {
+    for (const s of item.summary as unknown[]) {
+      if (
+        isRecord(s) &&
+        s.type === "summary_text" &&
+        typeof s.text === "string"
+      ) {
+        details.push({ type: "summary_text", text: s.text });
+      }
+    }
+  }
+  if (Array.isArray(item.content)) {
+    for (const c of item.content as unknown[]) {
+      if (
+        isRecord(c) &&
+        c.type === "reasoning_text" &&
+        typeof c.text === "string"
+      ) {
+        details.push({ type: "reasoning_text", text: c.text });
+      }
+    }
+  }
+  if (
+    typeof item.encrypted_content === "string" &&
+    item.encrypted_content !== ""
+  ) {
+    details.push({
+      type: "encrypted_content",
+      encrypted_content: item.encrypted_content,
+    });
+  }
+  const thinking: ThinkingChatMessage = {
+    role: "thinking",
+    content: "",
+    reasoning_details: details,
+    metadata: {
+      reasoningId: typeof item.id === "string" ? item.id : undefined,
+      encrypted_content:
+        typeof item.encrypted_content === "string"
+          ? item.encrypted_content
+          : undefined,
+    },
+  };
+  return thinking;
+}
+
 function handleResponsesFinal(
   resp: OpenAIResponse,
 ): ChatMessage | ChatMessage[] | undefined {
   // Prefer structured output items when present
-  if (Array.isArray(resp.output) && resp.output.length > 0) {
+  // API 応答由来のため output の中身は SDK 型どおりとは限らない。unknown で検証する
+  const output: unknown = resp.output;
+  if (Array.isArray(output) && output.length > 0) {
     const result: ChatMessage[] = [];
-    for (const raw of resp.output as any[]) {
+    for (const raw of output as unknown[]) {
+      if (!isRecord(raw)) continue;
       const item = raw;
-      if (typeof item !== "object" || item === null) continue;
       if (item.type === "reasoning") {
-        const details: any[] = [];
-        if (typeof item.id === "string") {
-          details.push({ type: "reasoning_id", id: item.id });
-        }
-        if (Array.isArray(item.summary)) {
-          for (const s of item.summary) {
-            if (s?.type === "summary_text" && typeof s.text === "string") {
-              details.push({ type: "summary_text", text: s.text });
-            }
-          }
-        }
-        if (Array.isArray(item.content)) {
-          for (const c of item.content) {
-            if (c?.type === "reasoning_text" && typeof c.text === "string") {
-              details.push({ type: "reasoning_text", text: c.text });
-            }
-          }
-        }
-        if (
-          typeof item.encrypted_content === "string" &&
-          item.encrypted_content !== ""
-        ) {
-          details.push({
-            type: "encrypted_content",
-            encrypted_content: item.encrypted_content,
-          });
-        }
-        const thinking: ThinkingChatMessage = {
-          role: "thinking",
-          content: "",
-          reasoning_details: details,
-          metadata: {
-            reasoningId: item.id as string,
-            encrypted_content: item.encrypted_content as string | undefined,
-          },
-        };
-        result.push(thinking);
+        result.push(handleResponsesReasoningItem(item));
         continue;
       }
       if (item.type === "message") {
         let text = "";
         if (Array.isArray(item.content)) {
-          text = (item.content as Record<string, unknown>[])
-            .map((c) => (typeof c.text === "string" ? c.text : ""))
+          text = (item.content as unknown[])
+            .map((c) =>
+              isRecord(c) && typeof c.text === "string" ? c.text : "",
+            )
             .join("");
         } else if (typeof item.content === "string") {
           text = item.content;
@@ -794,15 +824,15 @@ function handleResponsesFinal(
         continue;
       }
       if (item.type === "function_call") {
-        const name = item.name as string | undefined;
+        const name = typeof item.name === "string" ? item.name : undefined;
         const args =
           typeof item.arguments === "string"
             ? item.arguments
             : JSON.stringify(item.arguments ?? "");
         const call_id =
           firstNonEmptyString(
-            item.call_id as string | undefined,
-            item.id as string | undefined,
+            typeof item.call_id === "string" ? item.call_id : undefined,
+            typeof item.id === "string" ? item.id : undefined,
           ) ?? "";
         const toolCalls: ToolCallDelta[] =
           name !== undefined && name !== ""
@@ -839,14 +869,16 @@ function handleResponsesFinal(
 }
 
 export function fromResponsesChunk(
-  event: ResponseStreamEvent | OpenAIResponse,
+  // SSE / API 応答由来で形が保証されないため unknown で受け、境界で検証する
+  event: unknown,
 ): ChatMessage | ChatMessage[] | undefined {
-  // 呼び出し側はパース済み JSON を渡すため、null 等の防御を残す
-  const rawEvent: unknown = event;
-  if (typeof rawEvent === "object" && rawEvent !== null && "type" in rawEvent) {
-    return handleResponsesStreamEvent(event as ResponseStreamEvent);
+  if (!isRecord(event)) {
+    return undefined;
   }
-  return handleResponsesFinal(event as OpenAIResponse);
+  if (typeof event.type === "string") {
+    return handleResponsesStreamEvent(event as unknown as ResponseStreamEvent);
+  }
+  return handleResponsesFinal(event as unknown as OpenAIResponse);
 }
 
 export function mergeReasoningDetails(

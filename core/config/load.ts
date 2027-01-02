@@ -98,6 +98,13 @@ export function resolveSerializedConfig(
   return JSONC.parse(content) as unknown as SerializedContinueConfig;
 }
 
+// 設定ファイル由来のため params の形は保証されない。unknown で検証する
+function paramsUrl(params: unknown): unknown {
+  return typeof params === "object" && params !== null
+    ? (params as Record<string, unknown>).url
+    : undefined;
+}
+
 const configMergeKeys = {
   models: (a: { title: string }, b: { title: string }) => a.title === b.title,
   contextProviders: (
@@ -109,7 +116,7 @@ const configMergeKeys = {
       return a.name === b.name;
     }
     // For HTTP providers, consider them different if they have different URLs
-    return (a.params as any)?.url === (b.params as any)?.url;
+    return paramsUrl(a.params) === paramsUrl(b.params);
   },
   slashCommands: (a: { name: string }, b: { name: string }) =>
     a.name === b.name,
@@ -161,7 +168,12 @@ function loadSerializedConfig(
       const remoteConfigJson = resolveSerializedConfig(
         getConfigJsonPathForRemote(ideSettings.remoteConfigServerUrl),
       );
-      config = mergeJson(config, remoteConfigJson, "merge", configMergeKeys);
+      config = mergeJson(
+        config,
+        remoteConfigJson,
+        "merge",
+        configMergeKeys,
+      ) as SerializedContinueConfig;
     } catch (e) {
       console.warn("Error loading remote config: ", e);
     }
@@ -173,7 +185,7 @@ function loadSerializedConfig(
       workspaceConfig,
       workspaceConfig.mergeBehavior,
       configMergeKeys,
-    );
+    ) as SerializedContinueConfig;
   }
 
   if (os.platform() === "linux" && !isSupportedLanceDbCpuTargetForLinux(ide)) {
@@ -454,22 +466,33 @@ async function intermediateToFinalConfig({
       return rerankingConfig;
     }
     const { name, params } = config.reranker as RerankerDescription;
+    // params は設定ファイル由来で値の型が保証されないため unknown で検証する
+    const rerankerParams: Record<string, unknown> = params ?? {};
+    const modelTitle =
+      typeof rerankerParams.modelTitle === "string"
+        ? rerankerParams.modelTitle
+        : undefined;
     if (name === "llm") {
-      const llm = models.find((model) => model.title === params?.modelTitle);
+      const llm = models.find((model) => model.title === modelTitle);
       if (llm) {
         return new LLMReranker(llm);
       }
       errors.push({
         fatal: false,
-        message: `Unknown reranking model ${params?.modelTitle}`,
+        message: `Unknown reranking model ${modelTitle}`,
       });
       return null;
     }
     const cls = LLMClasses.find((c) => c.providerName === name);
     if (cls) {
       const llmOptions: LLMOptions = {
-        model: params?.model ?? "UNSPECIFIED",
-        ...params,
+        // プロバイダ固有フィールドも含め params をそのまま LLMOptions として渡す。
+        // model だけは文字列であることを検証し、params 側の不正値で上書きさせない
+        ...(rerankerParams as Partial<LLMOptions>),
+        model:
+          typeof rerankerParams.model === "string"
+            ? rerankerParams.model
+            : "UNSPECIFIED",
       };
       return new cls(llmOptions);
     }
@@ -811,6 +834,28 @@ async function buildConfigTsandReadConfigJs(ide: IDE, ideType: IdeType) {
   return readConfigJs();
 }
 
+// config.ts / リモート config.js はユーザーコードのため、export の形と
+// 戻り値を境界で検証する
+function applyModifyConfig(
+  module: Record<string, unknown>,
+  config: Config,
+): Config {
+  if (typeof module.modifyConfig !== "function") {
+    throw new Error(
+      "config.ts が modifyConfig 関数をエクスポートしていません。",
+    );
+  }
+  const result: unknown = (module.modifyConfig as (config: Config) => unknown)(
+    config,
+  );
+  if (typeof result !== "object" || result === null) {
+    throw new Error(
+      "config.ts の modifyConfig が設定オブジェクトを返しませんでした。",
+    );
+  }
+  return result as Config;
+}
+
 async function loadContinueConfigFromJson(
   ide: IDE,
   ideSettings: IdeSettings,
@@ -857,14 +902,17 @@ async function loadContinueConfigFromJson(
       let module: Record<string, unknown>;
 
       try {
-        module = await import(configJsPath);
+        module = (await import(configJsPath)) as Record<string, unknown>;
       } catch (e) {
         console.log(e);
         console.log(
           "Could not load config.ts as absolute path, retrying as file url ...",
         );
         try {
-          module = await import(localPathToUri(configJsPath));
+          module = (await import(localPathToUri(configJsPath))) as Record<
+            string,
+            unknown
+          >;
         } catch (fileUrlError) {
           throw new Error(
             "ファイル URL としての config.ts の読み込みにも失敗しました",
@@ -878,14 +926,7 @@ async function loadContinueConfigFromJson(
       if (typeof require !== "undefined") {
         delete require.cache[require.resolve(configJsPath)];
       }
-      if (typeof module.modifyConfig !== "function") {
-        throw new Error(
-          "config.ts が modifyConfig 関数をエクスポートしていません。",
-        );
-      }
-      intermediate = (module.modifyConfig as (config: Config) => Config)(
-        intermediate,
-      );
+      intermediate = applyModifyConfig(module, intermediate);
     } catch (e) {
       console.log("Error loading config.ts: ", e);
     }
@@ -900,18 +941,14 @@ async function loadContinueConfigFromJson(
       const configJsPathForRemote = getConfigJsPathForRemote(
         ideSettings.remoteConfigServerUrl,
       );
-      const module = await import(configJsPathForRemote);
+      const module = (await import(configJsPathForRemote)) as Record<
+        string,
+        unknown
+      >;
       if (typeof require !== "undefined") {
         delete require.cache[require.resolve(configJsPathForRemote)];
       }
-      if (typeof module.modifyConfig !== "function") {
-        throw new Error(
-          "config.ts が modifyConfig 関数をエクスポートしていません。",
-        );
-      }
-      intermediate = (module.modifyConfig as (config: Config) => Config)(
-        intermediate,
-      );
+      intermediate = applyModifyConfig(module, intermediate);
     } catch (e) {
       console.log("Error loading remotely set config.js: ", e);
     }

@@ -7,6 +7,23 @@ import type { IMessenger, Message } from "../protocol/messenger";
 
 import { TTS } from "../util/tts";
 
+// FetchFunction の init は any のため、fetchwithRequestOptions が受ける
+// node-fetch 側の RequestInit で受ける
+type FetchInit = Parameters<typeof fetchwithRequestOptions>[1];
+
+function isPromptLog(value: unknown): value is PromptLog {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const log = value as Record<string, unknown>;
+  return (
+    typeof log.modelTitle === "string" &&
+    typeof log.modelProvider === "string" &&
+    typeof log.prompt === "string" &&
+    typeof log.completion === "string"
+  );
+}
+
 export async function* llmStreamChat(
   configHandler: ConfigHandler,
   abortController: AbortController,
@@ -81,7 +98,7 @@ export async function* llmStreamChat(
       },
       selectedCode,
       config,
-      fetch: (url, init) =>
+      fetch: (url: string | URL, init?: FetchInit) =>
         fetchwithRequestOptions(
           url,
           {
@@ -111,7 +128,10 @@ export async function* llmStreamChat(
       throw new Error("ここには到達しないはずです");
     }
 
-    return next.value;
+    // SlashCommand.run の AsyncGenerator は戻り値型が any で、PromptLog を
+    // 返さない実装もあり得る。形が合わなければエラー用ログで代替する
+    const promptLog: unknown = next.value;
+    return isPromptLog(promptLog) ? promptLog : errorPromptLog;
   }
   const gen = model.streamChat(
     messages,

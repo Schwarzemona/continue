@@ -26,6 +26,64 @@ interface GeminiModelEntry {
   supportedGenerationMethods?: string[];
 }
 
+// API 応答は形が保証されないため、unknown からフィールド単位で検証して取り出す
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  return typeof value === "number" ? value : undefined;
+}
+
+function parseAnthropicModels(data: unknown): AnthropicModelEntry[] {
+  if (!isRecord(data) || !Array.isArray(data.data)) {
+    return [];
+  }
+  return data.data.flatMap((entry): AnthropicModelEntry[] => {
+    if (!isRecord(entry) || typeof entry.id !== "string") {
+      return [];
+    }
+    return [
+      {
+        id: entry.id,
+        display_name: optionalString(entry.display_name),
+        max_input_tokens: optionalNumber(entry.max_input_tokens),
+        max_tokens: optionalNumber(entry.max_tokens),
+      },
+    ];
+  });
+}
+
+function parseGeminiModels(data: unknown): GeminiModelEntry[] {
+  if (!isRecord(data) || !Array.isArray(data.models)) {
+    return [];
+  }
+  return data.models.flatMap((entry): GeminiModelEntry[] => {
+    if (!isRecord(entry)) {
+      return [];
+    }
+    return [
+      {
+        name: optionalString(entry.name),
+        displayName: optionalString(entry.displayName),
+        inputTokenLimit: optionalNumber(entry.inputTokenLimit),
+        outputTokenLimit: optionalNumber(entry.outputTokenLimit),
+        supportedGenerationMethods: Array.isArray(
+          entry.supportedGenerationMethods,
+        )
+          ? entry.supportedGenerationMethods.filter(
+              (method): method is string => typeof method === "string",
+            )
+          : undefined,
+      },
+    ];
+  });
+}
+
 async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
   const response = await fetch(
     "https://api.anthropic.com/v1/models?limit=100",
@@ -39,8 +97,8 @@ async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
   if (!response.ok) {
     throw new Error(`Anthropic モデルの取得に失敗しました: ${response.status}`);
   }
-  const data: { data?: AnthropicModelEntry[] } = await response.json();
-  return (data.data ?? []).map((m) => ({
+  const data: unknown = await response.json();
+  return parseAnthropicModels(data).map((m) => ({
     name: m.display_name ?? m.id,
     modelId: m.id,
     icon: "anthropic.png",
@@ -64,8 +122,8 @@ async function fetchGeminiModels(
   if (!response.ok) {
     throw new Error(`Gemini モデルの取得に失敗しました: ${response.status}`);
   }
-  const data: { models?: GeminiModelEntry[] } = await response.json();
-  return (data.models ?? [])
+  const data: unknown = await response.json();
+  return parseGeminiModels(data)
     .filter((m) => {
       const id: string = m.name?.replace("models/", "") ?? "";
       const methods: string[] = m.supportedGenerationMethods ?? [];

@@ -17,7 +17,7 @@ import { editConfigFile } from "../util/paths";
 function stringify(obj: unknown, indentation?: number): string {
   return JSON.stringify(
     obj,
-    (key, value) => {
+    (_key: string, value: unknown): unknown => {
       return value === null ? undefined : value;
     },
     indentation,

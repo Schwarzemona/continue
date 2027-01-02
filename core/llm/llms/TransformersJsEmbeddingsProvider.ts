@@ -7,42 +7,66 @@ import { BaseLLM } from "../../llm/index.js";
 // prettier-ignore
 import type { PipelineType } from "../../vendor/modules/@huggingface/transformers/src/transformers.js";
 
+// vendored transformers.js の型は解決できない（上の import が @ts-ignore）ため、
+// 本ファイルで使う範囲だけを構造型として宣言し、動的 import の境界で受ける
+interface FeatureExtractionOutput {
+  tolist(): number[][];
+}
+
+type FeatureExtractor = (
+  input: string[],
+  options: { pooling: string; normalize: boolean },
+) => Promise<FeatureExtractionOutput>;
+
+interface TransformersModule {
+  env: {
+    allowLocalModels: boolean;
+    allowRemoteModels: boolean;
+    localModelPath: string;
+  };
+  pipeline: (
+    task: PipelineType,
+    model: string,
+    options: { dtype: string },
+  ) => Promise<FeatureExtractor>;
+}
+
 class EmbeddingsPipeline {
   static task: PipelineType = "feature-extraction";
   static model = "all-MiniLM-L6-v2";
-  // vendored transformers.js の pipeline の戻り値。vendor 側の型は解決できない
-  // （上の import が @ts-ignore）ため any。`any` は null を含むため union は不要。
-  static instance: any = null;
+  static instance: FeatureExtractor | null = null;
 
-  static async getInstance() {
-    if (EmbeddingsPipeline.instance === null) {
-      process.env.ORT_DISABLE_TELEMETRY = "1";
-      // @ts-ignore
-      // prettier-ignore
-      const { env, pipeline } = await import("../../vendor/modules/@huggingface/transformers/src/transformers.js");
-
-      env.allowLocalModels = true;
-      env.allowRemoteModels = false;
-      env.localModelPath = path.join(
-        typeof __dirname === "undefined"
-          ? // @ts-ignore
-            path.dirname(new URL(import.meta.url).pathname)
-          : __dirname,
-        "..",
-        "models",
-      );
-
-      EmbeddingsPipeline.instance = await pipeline(
-        EmbeddingsPipeline.task,
-        EmbeddingsPipeline.model,
-        {
-          // The bundled model is quantized (onnx/model_quantized.onnx).
-          dtype: "q8",
-        },
-      );
+  static async getInstance(): Promise<FeatureExtractor> {
+    if (EmbeddingsPipeline.instance !== null) {
+      return EmbeddingsPipeline.instance;
     }
+    process.env.ORT_DISABLE_TELEMETRY = "1";
+    const { env, pipeline } = (await import(
+      // @ts-ignore
+      "../../vendor/modules/@huggingface/transformers/src/transformers.js"
+    )) as TransformersModule;
 
-    return EmbeddingsPipeline.instance;
+    env.allowLocalModels = true;
+    env.allowRemoteModels = false;
+    env.localModelPath = path.join(
+      typeof __dirname === "undefined"
+        ? // @ts-ignore
+          path.dirname(new URL(import.meta.url).pathname)
+        : __dirname,
+      "..",
+      "models",
+    );
+
+    const extractor = await pipeline(
+      EmbeddingsPipeline.task,
+      EmbeddingsPipeline.model,
+      {
+        // The bundled model is quantized (onnx/model_quantized.onnx).
+        dtype: "q8",
+      },
+    );
+    EmbeddingsPipeline.instance = extractor;
+    return extractor;
   }
 }
 
@@ -63,7 +87,7 @@ export class TransformersJsEmbeddingsProvider extends BaseLLM {
     });
   }
 
-  async embed(chunks: string[]) {
+  async embed(chunks: string[]): Promise<number[][]> {
     // Workaround to ignore testing issues in Jest
     if (process.env.NODE_ENV === "test") {
       return chunks.map(() => TransformersJsEmbeddingsProvider.mockVector);
@@ -71,17 +95,11 @@ export class TransformersJsEmbeddingsProvider extends BaseLLM {
 
     const extractor = await EmbeddingsPipeline.getInstance();
 
-    if (extractor === null || extractor === undefined) {
-      throw new Error(
-        "TransformerJS 埋め込みパイプラインが初期化されていません",
-      );
-    }
-
     if (chunks.length === 0) {
       return [];
     }
 
-    const outputs = [];
+    const outputs: number[][] = [];
     for (
       let i = 0;
       i < chunks.length;

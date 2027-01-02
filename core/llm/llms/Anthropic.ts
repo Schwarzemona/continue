@@ -4,10 +4,7 @@ import type {
   ContentBlockParam,
   MessageCreateParams,
   MessageParam,
-  RawContentBlockDeltaEvent,
-  RawContentBlockStartEvent,
   RawMessageDeltaEvent,
-  RawMessageStartEvent,
   RawMessageStreamEvent,
   ToolUseBlockParam,
 } from "@anthropic-ai/sdk/resources/messages.mjs";
@@ -32,6 +29,37 @@ import { renderChatMessage, stripImages } from "../../util/messageContent.js";
 import { extractBase64FromDataUrl } from "../../util/url.js";
 import { BaseLLM } from "../index.js";
 import { resolveReasoningEffort } from "../reasoningEfforts.js";
+
+type AnthropicErrorResponse = Parameters<typeof getAnthropicErrorMessage>[0];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// API エラー応答の形（type: "error" と error.type / error.message）を検証する
+function isAnthropicErrorResponse(
+  value: unknown,
+): value is AnthropicErrorResponse {
+  return (
+    isRecord(value) &&
+    value.type === "error" &&
+    isRecord(value.error) &&
+    typeof value.error.type === "string" &&
+    typeof value.error.message === "string"
+  );
+}
+
+// 非ストリーム応答の content 先頭がテキストブロックとは限らないため、
+// テキストを持つブロックを探す
+function anthropicResponseText(json: unknown): string | undefined {
+  const contentBlocks: unknown =
+    isRecord(json) && Array.isArray(json.content) ? json.content : [];
+  const textBlock = (contentBlocks as unknown[]).find(
+    (block): block is { text: string } =>
+      isRecord(block) && typeof block.text === "string",
+  );
+  return textBlock?.text;
+}
 
 class Anthropic extends BaseLLM {
   static providerName = "anthropic";
@@ -294,8 +322,8 @@ class Anthropic extends BaseLLM {
     }
 
     if (!response.ok) {
-      const json: any = await response.json();
-      if (json.type === "error") {
+      const json: unknown = await response.json();
+      if (isAnthropicErrorResponse(json)) {
         throw new Error(getAnthropicErrorMessage(json));
       }
       throw new Error(
@@ -304,9 +332,9 @@ class Anthropic extends BaseLLM {
     }
 
     if (stream === false) {
-      const json: any = await response.json();
-      // API 応答のため usage の有無・形は保証されない。unknown で検証する
-      const usage: unknown = json.usage;
+      const json: unknown = await response.json();
+      // API 応答のため usage / content の有無・形は保証されない。unknown で検証する
+      const usage: unknown = isRecord(json) ? json.usage : undefined;
       const cost =
         typeof usage === "object" &&
         usage !== null &&
@@ -321,9 +349,15 @@ class Anthropic extends BaseLLM {
                 (usage as { output_tokens: number }).output_tokens,
             }
           : {};
+      const text = anthropicResponseText(json);
+      if (text === undefined) {
+        throw new Error(
+          `Anthropic API 応答にテキストが含まれていません (${response.status}): ${JSON.stringify(json)}`,
+        );
+      }
       yield {
         role: "assistant",
-        content: json.content[0].text,
+        content: text,
         ...(Object.keys(cost).length > 0 ? { cost } : {}),
       };
       return;
@@ -340,13 +374,18 @@ class Anthropic extends BaseLLM {
       },
     };
 
-    for await (const event of streamSse(response)) {
+    for await (const sseEvent of streamSse(response)) {
       // https://docs.anthropic.com/en/api/messages-streaming#event-types
-      const rawEvent = event as RawMessageStreamEvent;
-      switch (event.type) {
+      // streamSse は any を yield するため、type を持つオブジェクトだけ受ける
+      const event: unknown = sseEvent;
+      if (!isRecord(event) || typeof event.type !== "string") {
+        continue;
+      }
+      const rawEvent = event as unknown as RawMessageStreamEvent;
+      switch (rawEvent.type) {
         case "message_start": {
           // Capture initial usage information
-          const startEvent = rawEvent as RawMessageStartEvent;
+          const startEvent = rawEvent;
           usage.promptTokens = startEvent.message.usage.input_tokens;
           // usage は初期化済みだが Usage 型では promptTokensDetails が optional。
           // 参照をまとめて代入し、非 null アサーションを省く。
@@ -360,7 +399,7 @@ class Anthropic extends BaseLLM {
         }
         case "message_delta": {
           // Update usage information during streaming
-          const deltaEvent = rawEvent as RawMessageDeltaEvent;
+          const deltaEvent = rawEvent;
           // SDK 型では usage 必須だが、実際のイベントでは欠ける場合がある
           const deltaUsage = deltaEvent.usage as
             RawMessageDeltaEvent["usage"] | undefined;
@@ -370,7 +409,7 @@ class Anthropic extends BaseLLM {
           break;
         }
         case "content_block_start": {
-          const blockStartEvent = rawEvent as RawContentBlockStartEvent;
+          const blockStartEvent = rawEvent;
           if (blockStartEvent.content_block.type === "tool_use") {
             lastToolUseId = blockStartEvent.content_block.id;
             lastToolUseName = blockStartEvent.content_block.name;
@@ -387,7 +426,7 @@ class Anthropic extends BaseLLM {
         }
         case "content_block_delta": {
           // https://docs.anthropic.com/en/api/messages-streaming#delta-types
-          const blockDeltaEvent = rawEvent as RawContentBlockDeltaEvent;
+          const blockDeltaEvent = rawEvent;
           switch (blockDeltaEvent.delta.type) {
             case "text_delta":
               yield { role: "assistant", content: blockDeltaEvent.delta.text };
@@ -438,6 +477,8 @@ class Anthropic extends BaseLLM {
         case "content_block_stop":
           lastToolUseId = undefined;
           lastToolUseName = undefined;
+          break;
+        case "message_stop":
           break;
         default:
           break;

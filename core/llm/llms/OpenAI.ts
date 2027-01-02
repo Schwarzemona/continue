@@ -57,6 +57,48 @@ const formatMessageForO1OrGpt5 = (messages: ChatCompletionMessageParam[]) => {
   });
 };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * 非ストリーム応答の message を ChatMessage へ変換する。
+ * API の tool_calls は ChatMessage の toolCalls と名前が異なるため付け替える。
+ */
+function chatMessageFromApiMessage(message: unknown): ChatMessage | undefined {
+  if (!isRecord(message)) {
+    return undefined;
+  }
+  const content = typeof message.content === "string" ? message.content : "";
+  const toolCalls = Array.isArray(message.tool_calls)
+    ? (message.tool_calls as unknown[]).flatMap((toolCall) => {
+        if (!isRecord(toolCall) || !isRecord(toolCall.function)) {
+          return [];
+        }
+        const name = toolCall.function.name;
+        const args = toolCall.function.arguments;
+        if (typeof name !== "string") {
+          return [];
+        }
+        return [
+          {
+            id: typeof toolCall.id === "string" ? toolCall.id : undefined,
+            type: "function" as const,
+            function: {
+              name,
+              arguments: typeof args === "string" ? args : undefined,
+            },
+          },
+        ];
+      })
+    : [];
+  return {
+    role: "assistant",
+    content,
+    ...(toolCalls.length > 0 ? { toolCalls } : {}),
+  };
+}
+
 class OpenAI extends BaseLLM {
   public useLegacyCompletionsEndpoint: boolean | undefined = undefined;
 
@@ -385,15 +427,15 @@ class OpenAI extends BaseLLM {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<string> {
-    const args: any = this._convertArgs(options, []);
-    args.prompt = prompt;
-    args.messages = undefined;
+    // legacy completions では messages を送らず prompt を送る
+    const { messages: _messages, ...args } = this._convertArgs(options, []);
 
     const response = await this.fetch(this._getEndpoint("completions"), {
       method: "POST",
       headers: this._getHeaders(),
       body: JSON.stringify({
         ...args,
+        prompt,
         stream: true,
         ...this.extraBodyProperties(),
       }),
@@ -466,12 +508,21 @@ class OpenAI extends BaseLLM {
       if (response.status === 499) {
         return; // Aborted by user
       }
-      const data = await response.json();
-      yield data.choices[0].message;
+      const data: unknown = await response.json();
+      const choices =
+        isRecord(data) && Array.isArray(data.choices) ? data.choices : [];
+      const firstChoice: unknown = choices[0];
+      const message = chatMessageFromApiMessage(
+        isRecord(firstChoice) ? firstChoice.message : undefined,
+      );
+      if (message) {
+        yield message;
+      }
       return;
     }
 
-    for await (const value of streamSse(response)) {
+    for await (const sseValue of streamSse(response)) {
+      const value: unknown = sseValue;
       const chunk = fromChatCompletionChunk(value);
       if (chunk) {
         yield chunk;
@@ -489,7 +540,7 @@ class OpenAI extends BaseLLM {
       return;
     }
 
-    const body: any = this._convertArgsResponses(options, messages);
+    const body = this._convertArgsResponses(options, messages);
 
     // o1 does not support streaming
     if (body.model === "o1") {
@@ -515,7 +566,8 @@ class OpenAI extends BaseLLM {
       signal,
     });
 
-    for await (const evt of streamSse(response)) {
+    for await (const sseEvent of streamSse(response)) {
+      const evt: unknown = sseEvent;
       try {
         const msg = fromResponsesChunk(evt);
         if (Array.isArray(msg)) {
@@ -541,7 +593,7 @@ class OpenAI extends BaseLLM {
       return { role: "assistant", content: "" };
     }
 
-    const body: any = this._convertArgsResponses(options, messages);
+    const body = this._convertArgsResponses(options, messages);
 
     const response = await this.fetch(this._getEndpoint("responses"), {
       method: "POST",
@@ -558,7 +610,7 @@ class OpenAI extends BaseLLM {
       return { role: "assistant", content: "" };
     }
 
-    const data: any = await response.json().catch(() => ({}));
+    const data: unknown = await response.json().catch(() => ({}));
     const msg = fromResponsesChunk(data);
     if (msg) return msg;
     return { role: "assistant", content: "" };
@@ -594,8 +646,17 @@ class OpenAI extends BaseLLM {
       },
       signal,
     });
-    for await (const chunk of streamSse(resp)) {
-      yield chunk.choices[0].delta.content;
+    for await (const sseChunk of streamSse(resp)) {
+      const chunk: unknown = sseChunk;
+      // SSE イベントは API 応答のため形が保証されない。unknown で検証する
+      const choices =
+        isRecord(chunk) && Array.isArray(chunk.choices) ? chunk.choices : [];
+      const firstChoice: unknown = choices[0];
+      const delta = isRecord(firstChoice) ? firstChoice.delta : undefined;
+      const content = isRecord(delta) ? delta.content : undefined;
+      if (typeof content === "string") {
+        yield content;
+      }
     }
   }
 
@@ -605,9 +666,15 @@ class OpenAI extends BaseLLM {
       headers: this._getHeaders(),
     });
 
-    const data = await response.json();
-    const models = Array.isArray(data) ? data : (data.data ?? []);
-    return models.map((m: { id: string }) => m.id);
+    const data: unknown = await response.json();
+    const models: unknown[] = Array.isArray(data)
+      ? data
+      : isRecord(data) && Array.isArray(data.data)
+        ? data.data
+        : [];
+    return models.flatMap((m) =>
+      isRecord(m) && typeof m.id === "string" ? [m.id] : [],
+    );
   }
 
   private _getEmbedEndpoint() {
@@ -645,8 +712,22 @@ class OpenAI extends BaseLLM {
       throw new Error(await resp.text());
     }
 
-    const data = await resp.json();
-    return data.data.map((result: { embedding: number[] }) => result.embedding);
+    const data: unknown = await resp.json();
+    if (!isRecord(data) || !Array.isArray(data.data)) {
+      throw new Error("埋め込み API 応答に data 配列が含まれていません");
+    }
+    return (data.data as unknown[]).map((result) => {
+      const embedding = isRecord(result) ? result.embedding : undefined;
+      if (
+        !Array.isArray(embedding) ||
+        !embedding.every((value) => typeof value === "number")
+      ) {
+        throw new Error(
+          "埋め込み API 応答の embedding が数値配列ではありません",
+        );
+      }
+      return embedding;
+    });
   }
 }
 

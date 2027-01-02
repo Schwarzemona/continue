@@ -9,6 +9,37 @@ import { BaseLLM } from "../index.js";
 type MockMessage =
   ChatMessage | "REPEAT_LAST_MSG" | "REPEAT_SYSTEM_MSG" | "ERROR";
 
+// extraBodyProperties 由来で形が保証されないため、unknown から検証する
+function isMockMessage(value: unknown): value is MockMessage {
+  if (
+    value === "REPEAT_LAST_MSG" ||
+    value === "REPEAT_SYSTEM_MSG" ||
+    value === "ERROR"
+  ) {
+    return true;
+  }
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const message = value as Record<string, unknown>;
+  return (
+    typeof message.role === "string" &&
+    (typeof message.content === "string" || Array.isArray(message.content))
+  );
+}
+
+function parseChatStreams(value: unknown): MockMessage[][] | undefined {
+  if (
+    !Array.isArray(value) ||
+    !value.every(
+      (stream) => Array.isArray(stream) && stream.every(isMockMessage),
+    )
+  ) {
+    return undefined;
+  }
+  return value;
+}
+
 class MockLLM extends BaseLLM {
   public completion = "Test Completion";
   public chatStreams: MockMessage[][] | undefined;
@@ -17,7 +48,9 @@ class MockLLM extends BaseLLM {
   constructor(options: LLMOptions) {
     super(options);
     this.templateMessages = undefined;
-    this.chatStreams = options.requestOptions?.extraBodyProperties?.chatStream;
+    this.chatStreams = parseChatStreams(
+      options.requestOptions?.extraBodyProperties?.chatStream,
+    );
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- AsyncGenerator 契約のため async を維持、await は意味を持たない

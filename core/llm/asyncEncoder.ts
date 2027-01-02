@@ -9,6 +9,34 @@ export interface AsyncEncoder {
   close(): Promise<void>;
 }
 
+// workerpool の exec は Promise<any> を返すため、ワーカー応答の形を境界で検証する
+async function execEncode(
+  pool: workerpool.Pool,
+  text: string,
+): Promise<number[]> {
+  const result: unknown = await pool.exec("encode", [text]);
+  if (
+    !Array.isArray(result) ||
+    !result.every((token) => typeof token === "number")
+  ) {
+    throw new Error(
+      "トークナイザワーカーの encode 応答が数値配列ではありません",
+    );
+  }
+  return result;
+}
+
+async function execDecode(
+  pool: workerpool.Pool,
+  tokens: number[],
+): Promise<string> {
+  const result: unknown = await pool.exec("decode", [tokens]);
+  if (typeof result !== "string") {
+    throw new Error("トークナイザワーカーの decode 応答が文字列ではありません");
+  }
+  return result;
+}
+
 export class LlamaAsyncEncoder implements AsyncEncoder {
   private readonly workerPool: workerpool.Pool;
 
@@ -19,11 +47,11 @@ export class LlamaAsyncEncoder implements AsyncEncoder {
   }
 
   async encode(text: string): Promise<number[]> {
-    return this.workerPool.exec("encode", [text]);
+    return execEncode(this.workerPool, text);
   }
 
   async decode(tokens: number[]): Promise<string> {
-    return this.workerPool.exec("decode", [tokens]);
+    return execDecode(this.workerPool, tokens);
   }
 
   // TODO: this should be called somewhere before exit or potentially with a shutdown hook
@@ -43,11 +71,11 @@ export class GPTAsyncEncoder implements AsyncEncoder {
   }
 
   async encode(text: string): Promise<number[]> {
-    return this.workerPool.exec("encode", [text]);
+    return execEncode(this.workerPool, text);
   }
 
   async decode(tokens: number[]): Promise<string> {
-    return this.workerPool.exec("decode", [tokens]);
+    return execDecode(this.workerPool, tokens);
   }
 
   // TODO: this should be called somewhere before exit or potentially with a shutdown hook
