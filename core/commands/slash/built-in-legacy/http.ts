@@ -11,7 +11,9 @@ const HttpSlashCommand: SlashCommand = {
     if (typeof url !== "string" || url === "") {
       throw new Error("パラメータに URL が定義されていません");
     }
-    const response = await fetch(url, {
+    // ContinueSDK.fetch は index.d.ts で Promise<any> と定義されているため、
+    // 境界で unknown を経て Response として受け直す。
+    const response = (await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -19,7 +21,7 @@ const HttpSlashCommand: SlashCommand = {
       body: JSON.stringify({
         input: removeQuotesAndEscapes(input),
       }),
-    });
+    })) as unknown as Response;
 
     // Stream the response
     if (response.body === null) {

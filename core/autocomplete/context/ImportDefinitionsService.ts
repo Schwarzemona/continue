@@ -1,5 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type { IDE, RangeInFileWithContents } from "../..";
+import { getErrorMessage } from "../../util/errors";
 import { PrecalculatedLruCache } from "../../util/LruCache";
 import {
   getFullLanguageName,
@@ -23,9 +24,9 @@ export class ImportDefinitionsService {
 
   constructor(private readonly ide: IDE) {
     ide.onDidChangeActiveTextEditor((filepath) => {
-      this.cache.initKey(filepath).catch((e) => {
+      this.cache.initKey(filepath).catch((e: unknown) => {
         console.warn(
-          `Failed to initialize ImportDefinitionService: ${e.message}`,
+          `Failed to initialize ImportDefinitionService: ${getErrorMessage(e)}`,
         );
       });
     });
@@ -33,6 +34,11 @@ export class ImportDefinitionsService {
 
   get(filepath: string): FileInfo | undefined {
     return this.cache.get(filepath);
+  }
+
+  /** 指定ファイルの import 定義を事前に計算してキャッシュへ入れる。 */
+  initializeForFile(filepath: string): Promise<void> {
+    return this.cache.initKey(filepath);
   }
 
   private async _getFileInfo(filepath: string): Promise<FileInfo | null> {

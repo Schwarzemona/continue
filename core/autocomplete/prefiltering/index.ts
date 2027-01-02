@@ -1,5 +1,4 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
-import type { Ignore } from "ignore";
 import ignore from "ignore";
 
 import type { IDE } from "../..";
@@ -24,8 +23,7 @@ async function isDisabledForFile(
       workspaceDirs,
     );
 
-    // @ts-expect-error: ignore.default() has incorrect typings
-    const pattern: Ignore = ignore.default().add(disableInFiles);
+    const pattern = ignore().add(disableInFiles);
     if (pattern.ignores(relativePathOrBasename)) {
       return true;
     }

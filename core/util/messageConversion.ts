@@ -6,7 +6,10 @@
  * format and the unified ChatHistoryItem format from the core package.
  */
 
-import type { ChatCompletionMessageParam } from "openai/resources.mjs";
+import type {
+  ChatCompletionAssistantMessageParam,
+  ChatCompletionMessageParam,
+} from "openai/resources.mjs";
 import type {
   AssistantChatMessage,
   ChatHistoryItem,
@@ -124,15 +127,15 @@ export function convertFromUnifiedMessage(
       };
 
     case "assistant": {
-      const assistantMessage: ChatCompletionMessageParam = {
+      const assistantMessage: ChatCompletionAssistantMessageParam = {
         role: "assistant",
         content: convertFromMessageContent(message.content),
       };
 
       // Convert tool calls if present
       if (message.toolCalls && message.toolCalls.length > 0) {
-        (assistantMessage as any).tool_calls = message.toolCalls.map((tc) => ({
-          id: tc.id,
+        assistantMessage.tool_calls = message.toolCalls.map((tc) => ({
+          id: tc.id ?? "",
           type: "function",
           function: {
             name: tc.function?.name ?? "",
@@ -157,10 +160,12 @@ export function convertFromUnifiedMessage(
       // 後続のassistantメッセージの `reasoning_content` としてマージする。
       return null;
 
-    default:
+    default: {
+      const role: unknown = (message as { role?: unknown }).role;
       throw new Error(
-        `サポートされていないメッセージロールです: ${(message as any).role}`,
+        `サポートされていないメッセージロールです: ${String(role)}`,
       );
+    }
   }
 }
 
@@ -193,7 +198,7 @@ function convertMessageContent(
         };
       }
       throw new Error(
-        `サポートされていないコンテンツパートタイプです: ${(part as any).type}`,
+        `サポートされていないコンテンツパートタイプです: ${String(part.type)}`,
       );
     });
   }
@@ -228,7 +233,7 @@ function convertFromMessageContent(content: MessageContent): string | any[] {
         };
       }
       throw new Error(
-        `サポートされていないコンテンツパートタイプです: ${(part as any).type}`,
+        `サポートされていないコンテンツパートタイプです: ${String(partType)}`,
       );
     });
   }

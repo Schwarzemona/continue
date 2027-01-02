@@ -17,7 +17,8 @@ const MAX_LS_TOOL_LINES = 200;
 
 export const lsToolImpl: ToolImpl = async (args, extras) => {
   // 旧名 dirPath は移行期の暫定受理（ADR 118）
-  const requested = (args?.dirpath ?? args?.dirPath) as string | undefined;
+  const requestedArg: unknown = args?.dirpath ?? args?.dirPath;
+  const requested = typeof requestedArg === "string" ? requestedArg : undefined;
   const dirPath = resolveLsToolDirPath(requested);
   const resolvedPath = await resolveInputPath(extras.ide, dirPath);
   if (!resolvedPath) {
@@ -30,7 +31,7 @@ export const lsToolImpl: ToolImpl = async (args, extras) => {
   const entries = await walkDir(resolvedPath.uri, extras.ide, {
     returnRelativeUrisPaths: true,
     include: "both",
-    recursive: args?.recursive ?? false,
+    recursive: args?.recursive === true,
     overrideDefaultIgnores: ignore(), // Show all directories including dist/, build/, etc.
   });
 

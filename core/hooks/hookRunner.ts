@@ -126,13 +126,16 @@ function executeCommandHook(
 }
 
 function interpolateEnvVars(value: string, allowedVars: string[]): string {
-  return value.replace(/\$\{(\w+)\}|\$(\w+)/g, (_, braced, bare) => {
-    const varName = braced ?? bare;
-    if (allowedVars.includes(varName)) {
-      return process.env[varName] ?? "";
-    }
-    return "";
-  });
+  return value.replace(
+    /\$\{(\w+)\}|\$(\w+)/g,
+    (_match: string, braced: string | undefined, bare: string | undefined) => {
+      const varName = braced ?? bare;
+      if (varName !== undefined && allowedVars.includes(varName)) {
+        return process.env[varName] ?? "";
+      }
+      return "";
+    },
+  );
 }
 
 async function executeHttpHook(

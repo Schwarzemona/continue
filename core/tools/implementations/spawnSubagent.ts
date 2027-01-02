@@ -13,7 +13,6 @@ import {
   INTERACTIVE_CLIENT_TOOLS,
 } from "../builtIn";
 import { callBuiltInTool } from "../callTool";
-import type { SpawnSubagentArgs } from "../definitions/spawnSubagent";
 import { getBaseToolDefinitions } from "../index";
 
 /** ツール往復の上限(暴走防止) */
@@ -31,10 +30,7 @@ const EXCLUDED_SUBAGENT_TOOLS: BuiltInToolNames[] = [
  * core 内で自己完結のエージェントループ(ツール往復)を実行して、
  * 完了時の最終回答を一括で返す。
  */
-export const spawnSubagentImpl: ToolImpl = async (
-  args: SpawnSubagentArgs | undefined,
-  extras,
-) => {
+export const spawnSubagentImpl: ToolImpl = async (args, extras) => {
   const prompt: unknown = args?.prompt;
   const subagentName: unknown = args?.subagent_name;
   if (
@@ -113,9 +109,13 @@ export const spawnSubagentImpl: ToolImpl = async (
     for (const toolCall of toolCalls) {
       let toolContent: string;
       try {
-        const parsedArgs: Record<string, unknown> = JSON.parse(
-          toolCall.function.arguments || "{}",
-        );
+        const parsed: unknown = JSON.parse(toolCall.function.arguments || "{}");
+        const parsedArgs: Record<string, unknown> =
+          typeof parsed === "object" &&
+          parsed !== null &&
+          !Array.isArray(parsed)
+            ? (parsed as Record<string, unknown>)
+            : {};
         const contextItems = await callBuiltInTool(
           toolCall.function.name,
           parsedArgs,

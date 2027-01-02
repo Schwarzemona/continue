@@ -56,7 +56,9 @@ async function callHttpTool(
   args: Record<string, unknown>,
   extras: ToolExtras,
 ): Promise<ContextItem[]> {
-  const response = await extras.fetch(url, {
+  // ToolExtras.fetch は index.d.ts で Promise<any> と定義されているため、
+  // 境界で unknown を経て Response として受け直す。
+  const response = (await extras.fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -64,17 +66,27 @@ async function callHttpTool(
     body: JSON.stringify({
       arguments: args,
     }),
-  });
+  })) as unknown as Response;
 
-  const data = await response.json();
+  const data: unknown = await response.json();
 
-  if (response.ok !== true) {
+  if (!response.ok) {
     throw new Error(
       `ツール呼び出しに失敗しました (${url}):\n${JSON.stringify(data)}`,
     );
   }
 
-  return data.output;
+  const output: unknown =
+    typeof data === "object" && data !== null && "output" in data
+      ? data.output
+      : undefined;
+  if (!Array.isArray(output)) {
+    throw new Error(
+      `ツール呼び出しの応答形式が不正です (${url}): output が配列ではありません`,
+    );
+  }
+  // output の各要素までは検証しない（HTTP ツール応答の境界として型を付ける）。
+  return output as ContextItem[];
 }
 
 export function encodeMCPToolUri(mcpId: string, toolName: string): string {
@@ -172,20 +184,29 @@ async function callToolFromUri(
       }
 
       const contextItems: ContextItem[] = [];
-      (response.content as any[]).forEach((item) => {
+      // MCP SDK の callTool 応答では content が unknown になるため、
+      // 要素ごとに形を検証してから取り出す。
+      const content: unknown = response.content;
+      const items: unknown[] = Array.isArray(content) ? content : [];
+      for (const rawItem of items) {
+        const item: Record<string, unknown> =
+          typeof rawItem === "object" && rawItem !== null
+            ? (rawItem as Record<string, unknown>)
+            : {};
         if (item.type === "text") {
           contextItems.push({
             name: extras.tool.displayTitle,
             description: "Tool output",
-            content: item.text,
+            content: typeof item.text === "string" ? item.text : "",
             icon: extras.tool.faviconUrl,
           });
         } else if (item.type === "resource") {
           // TODO resource change subscribers https://modelcontextprotocol.io/docs/concepts/resources
-          if (
-            typeof item.resource?.blob === "string" &&
-            item.resource.blob !== ""
-          ) {
+          const resource: Record<string, unknown> =
+            typeof item.resource === "object" && item.resource !== null
+              ? (item.resource as Record<string, unknown>)
+              : {};
+          if (typeof resource.blob === "string" && resource.blob !== "") {
             contextItems.push({
               name: extras.tool.displayTitle,
               description: "MCP Item Error",
@@ -194,23 +215,25 @@ async function callToolFromUri(
               icon: extras.tool.faviconUrl,
             });
           }
-          // TODO account for mimetype? // const mimeType = item.resource.mimeType
-          // const uri = item.resource.uri;
+          // TODO account for mimetype? // const mimeType = resource.mimeType
+          // const uri = resource.uri;
           contextItems.push({
             name: extras.tool.displayTitle,
             description: "Tool output",
-            content: item.resource.text,
+            // blob リソースには text が無いため空文字に落とす
+            // （従来は undefined が content に入っていた）。
+            content: typeof resource.text === "string" ? resource.text : "",
             icon: extras.tool.faviconUrl,
           });
         } else {
           contextItems.push({
             name: extras.tool.displayTitle,
             description: "MCP Item Error",
-            content: `Error: tool call received unsupported item of type "${item.type}"`,
+            content: `Error: tool call received unsupported item of type "${String(item.type)}"`,
             icon: extras.tool.faviconUrl,
           });
         }
-      });
+      }
       return { contextItems, mcpUiState };
     }
     default:

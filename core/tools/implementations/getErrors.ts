@@ -15,7 +15,8 @@ export function formatProblems(problems: Problem[]): string {
 }
 
 export const getErrorsImpl: ToolImpl = async (args, extras) => {
-  const filepath: string | undefined = args?.filepath;
+  const filepathArg: unknown = args?.filepath;
+  const filepath = typeof filepathArg === "string" ? filepathArg : undefined;
 
   const fileUri =
     filepath !== undefined && filepath !== ""

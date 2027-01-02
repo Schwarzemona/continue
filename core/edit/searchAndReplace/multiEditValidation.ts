@@ -26,7 +26,7 @@ export function validateMultiEdit(args: unknown): {
       "edits配列が必要です",
     );
   }
-  const { edits } = args;
+  const edits: unknown[] = args.edits;
 
   if (edits.length === 0) {
     throw new ContinueError(
@@ -36,20 +36,36 @@ export function validateMultiEdit(args: unknown): {
   }
 
   // Validate each individual edit
+  const validatedEdits: EditOperation[] = [];
   for (let i = 0; i < edits.length; i++) {
-    const edit = edits[i];
+    const edit: unknown = edits[i];
+    const fields: Record<string, unknown> =
+      typeof edit === "object" && edit !== null
+        ? (edit as Record<string, unknown>)
+        : {};
 
     // Use existing single edit validation
-    validateSingleEdit(edit.old_string, edit.new_string, edit.replace_all, i);
+    const { oldString, newString, replaceAll } = validateSingleEdit(
+      fields.old_string,
+      fields.new_string,
+      fields.replace_all,
+      i,
+    );
 
     // Only the first edit can have empty old_string (for insertion at beginning)
-    if (i > 0 && edit.old_string === "") {
+    if (i > 0 && oldString === "") {
       throw new ContinueError(
         ContinueErrorReason.FindAndReplaceNonFirstEmptyOldString,
         `old_stringを空にすることはできません`,
       );
     }
+
+    validatedEdits.push({
+      old_string: oldString,
+      new_string: newString,
+      replace_all: replaceAll,
+    });
   }
 
-  return { edits };
+  return { edits: validatedEdits };
 }

@@ -35,6 +35,7 @@ import { getSymbolsForManyFiles } from "./util/treeSitter";
 import { TTS } from "./util/tts";
 
 import type {
+  CompiledMessagesResult,
   CompleteOnboardingPayload,
   ContextItemId,
   ContextItemWithId,
@@ -544,8 +545,12 @@ export class Core {
           ?.loadSubmenuItems({
             config,
             ide: this.ide,
-            fetch: (url, init) =>
-              fetchwithRequestOptions(url, init, config.requestOptions),
+            fetch: (url: string | URL, init?: unknown) =>
+              fetchwithRequestOptions(
+                url,
+                init as Parameters<typeof fetchwithRequestOptions>[1],
+                config.requestOptions,
+              ),
           });
         return items ?? [];
       } catch (e) {
@@ -607,7 +612,13 @@ export class Core {
         throw new Error("チャットモデルが選択されていません");
       }
 
-      return model.compileChatMessages(messages, options);
+      // ILLM.compileChatMessages の戻り値型は index.d.ts で未定義型
+      // （CompiledChatMessagesReport）を指しており error 型になるため、
+      // プロトコルの戻り値型（CompiledMessagesResult）へ境界で付け直す。
+      return model.compileChatMessages(
+        messages,
+        options,
+      ) as unknown as CompiledMessagesResult;
     });
 
     // Provide messenger to utils so they can interact with GUI + state
@@ -1159,7 +1170,7 @@ export class Core {
           msg.data.apiBase,
         );
       } catch (error) {
-        void this.ide.showToast("error", (error as any).message);
+        void this.ide.showToast("error", getErrorMessage(error));
         return [];
       }
     });
@@ -1197,8 +1208,12 @@ export class Core {
       config,
       ide: this.ide,
       llm: config.selectedModelByRole.chat,
-      fetch: (url, init) =>
-        fetchwithRequestOptions(url, init, config.requestOptions),
+      fetch: (url: string | URL, init?: unknown) =>
+        fetchwithRequestOptions(
+          url,
+          init as Parameters<typeof fetchwithRequestOptions>[1],
+          config.requestOptions,
+        ),
       tool,
       toolCallId: toolCall.id,
       onPartialOutput,
@@ -1280,7 +1295,8 @@ export class Core {
           const showToast =
             this.globalContext.get("showConfigUpdateToast") ?? true;
           if (showToast) {
-            const selection = await this.ide.showToast(
+            // IDE.showToast は index.d.ts で Promise<any> のため unknown で受ける。
+            const selection: unknown = await this.ide.showToast(
               "info",
               "Config updated",
               "Don't show again",
@@ -1357,7 +1373,10 @@ export class Core {
   }
 
   private handleCompleteOnboarding(msg: Message<CompleteOnboardingPayload>) {
-    const { mode, provider, apiKey } = msg.data;
+    // CompleteOnboardingPayload.mode は index.d.ts で未定義の OnboardingModes を
+    // 指しており error 型になるため、protocol/core の enum へ境界で付け直す。
+    const mode = msg.data.mode as unknown as OnboardingModes;
+    const { provider, apiKey } = msg.data;
 
     let editConfigYamlCallback: (config: ConfigYaml) => ConfigYaml;
 
@@ -1381,7 +1400,7 @@ export class Core {
         break;
 
       default:
-        Logger.error(`Invalid mode: ${mode}`);
+        Logger.error(`Invalid mode: ${String(mode)}`);
         editConfigYamlCallback = (config) => config;
     }
 
@@ -1449,10 +1468,14 @@ export class Core {
         ide: this.ide,
         selectedCode,
         reranker: config.selectedModelByRole.rerank,
-        fetch: (url, init) =>
+        fetch: (url: string | URL, init?: unknown) =>
           // Important note: context providers fetch uses global request options not LLM request options
           // Because LLM calls are handled separately
-          fetchwithRequestOptions(url, init, config.requestOptions),
+          fetchwithRequestOptions(
+            url,
+            init as Parameters<typeof fetchwithRequestOptions>[1],
+            config.requestOptions,
+          ),
         isInAgentMode: msg.data.isInAgentMode,
       });
 

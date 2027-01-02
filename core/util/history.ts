@@ -108,7 +108,17 @@ export class HistoryManager {
       if (!fs.existsSync(sessionFile)) {
         throw new Error(`セッションファイル ${sessionFile} が存在しません`);
       }
-      const session: Session = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
+      const parsed: unknown = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
+      if (
+        typeof parsed !== "object" ||
+        parsed === null ||
+        !("history" in parsed) ||
+        !Array.isArray(parsed.history)
+      ) {
+        throw new Error(`セッションファイル ${sessionFile} の形式が不正です`);
+      }
+      // ファイル形式の境界として型を付ける。
+      const session = parsed as Session;
       session.sessionId = sessionId;
       return session;
     } catch (e) {
@@ -154,7 +164,11 @@ export class HistoryManager {
 
       let sessionsList: BaseSessionMetadata[];
       try {
-        sessionsList = JSON.parse(rawSessionsList);
+        const parsedList: unknown = JSON.parse(rawSessionsList);
+        if (!Array.isArray(parsedList)) {
+          throw new Error("sessions.json の形式が不正です");
+        }
+        sessionsList = parsedList as BaseSessionMetadata[];
       } catch (e) {
         if (rawSessionsList.trim() === "") {
           fs.writeFileSync(sessionsListFilePath, JSON.stringify([]));

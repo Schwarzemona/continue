@@ -2,6 +2,7 @@
 import type { ConfigHandler } from "../config/ConfigHandler.js";
 import type { IDE, ILLM } from "../index.js";
 import OpenAI from "../llm/llms/OpenAI.js";
+import { getErrorMessage } from "../util/errors.js";
 import { DEFAULT_AUTOCOMPLETE_OPTS } from "../util/parameters.js";
 
 import { shouldCompleteMultiline } from "./classification/shouldCompleteMultiline.js";
@@ -285,9 +286,11 @@ export class CompletionProvider {
       }
 
       if (!outcome.cacheHit && helper.options.useCache) {
-        void cache.put(outcome.prefix, outcome.completion).catch((e) => {
-          console.warn(`Failed to save to cache: ${e.message}`);
-        });
+        void cache
+          .put(outcome.prefix, outcome.completion)
+          .catch((e: unknown) => {
+            console.warn(`Failed to save to cache: ${getErrorMessage(e)}`);
+          });
       }
 
       const ideType = (await this.ide.getIdeInfo()).ideType;

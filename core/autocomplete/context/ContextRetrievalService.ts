@@ -88,14 +88,15 @@ export class ContextRetrievalService {
    * but needs to be called manually when using context fetching outside the normal flow.
    */
   public initializeForFile(filepath: string): Promise<void> {
-    try {
-      (this.importDefinitionsService as any).cache?.initKey?.(filepath);
-    } catch (e) {
-      console.warn(
-        `Failed to initialize import definitions cache for ${filepath}:`,
-        e,
-      );
-    }
-    return Promise.resolve();
+    // initKey は非同期のため、同期 try/catch では失敗を拾えない。
+    // rejection をここで受けて警告に留める（呼び出し側へは投げない）。
+    return this.importDefinitionsService
+      .initializeForFile(filepath)
+      .catch((e: unknown) => {
+        console.warn(
+          `Failed to initialize import definitions cache for ${filepath}:`,
+          e,
+        );
+      });
   }
 }

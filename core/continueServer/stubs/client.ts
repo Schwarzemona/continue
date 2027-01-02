@@ -45,8 +45,16 @@ export class ContinueServerClient implements IContinueServerClient {
         `リモート設定の同期に失敗しました (HTTP ${response.status}): ${response.statusText}`,
       );
     }
-    const data = await response.json();
-    return data;
+    const data: unknown = await response.json();
+    if (
+      typeof data !== "object" ||
+      data === null ||
+      !("configJson" in data) ||
+      typeof data.configJson !== "string"
+    ) {
+      throw new Error("リモート設定の応答形式が不正です");
+    }
+    return { configJson: data.configJson };
   }
 
   public async getFromIndexCache<T extends ArtifactType>(
@@ -89,8 +97,19 @@ export class ContinueServerClient implements IContinueServerClient {
           files: {},
         };
       }
-      const data = await response.json();
-      return data;
+      const data: unknown = await response.json();
+      if (
+        typeof data !== "object" ||
+        data === null ||
+        !("files" in data) ||
+        typeof data.files !== "object" ||
+        data.files === null
+      ) {
+        console.warn("Invalid response from remote cache", data);
+        return { files: {} };
+      }
+      // files の中身までは検証しない（サーバー応答の境界として型を付ける）。
+      return data as EmbeddingsCacheResponse<T>;
     } catch (e) {
       console.warn("Failed to retrieve from remote cache", e);
       return {

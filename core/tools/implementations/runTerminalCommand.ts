@@ -177,7 +177,7 @@ function getOptionalNumberArg(
   return Math.floor(num);
 }
 
-function getTimeoutSeconds(args: Record<string, unknown>): number {
+function getTimeoutSeconds(args: Record<string, unknown> | undefined): number {
   const seconds = getOptionalNumberArg(args, "timeoutSeconds");
   if (seconds === undefined) {
     return DEFAULT_TOOL_TIMEOUT_SECONDS;
@@ -412,7 +412,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           markProcessAsRunning(
             toolCallId,
             childProc,
-            extras.onPartialOutput as any,
+            extras.onPartialOutput,
             terminalOutput,
           );
         } else if (toolCallId) {
@@ -454,7 +454,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           }, timeoutMs);
         }
 
-        childProc.stdout.on("data", (data) => {
+        childProc.stdout.on("data", (data: Buffer) => {
           const newOutput = getDecodedOutput(data);
           terminalOutput += newOutput;
 
@@ -483,7 +483,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
           );
         });
 
-        childProc.stderr.on("data", (data) => {
+        childProc.stderr.on("data", (data: Buffer) => {
           const newOutput = getDecodedOutput(data);
           terminalOutput += newOutput;
 
@@ -647,11 +647,11 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
               }
             }, timeoutMs);
 
-            childProc.stdout.on("data", (data) => {
+            childProc.stdout.on("data", (data: Buffer) => {
               stdout += getDecodedOutput(data);
             });
 
-            childProc.stderr.on("data", (data) => {
+            childProc.stderr.on("data", (data: Buffer) => {
               stderr += getDecodedOutput(data);
             });
 
@@ -683,7 +683,7 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
                   ContinueErrorReason.CommandExecutionFailed,
                   completion.status,
                 );
-                (error as any).stderr = stderr;
+                (error as ContinueError & { stderr: string }).stderr = stderr;
                 reject(error);
               }
             });
@@ -730,7 +730,9 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
             name: "端末",
             description: "端末コマンドの出力",
             content: filterOutput(
-              (error as any).stderr ?? (error as any).toString(),
+              typeof (error as { stderr?: unknown }).stderr === "string"
+                ? (error as { stderr: string }).stderr
+                : String(error),
               includeRegex,
               tailLines,
               maxOutputBytes,

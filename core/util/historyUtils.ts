@@ -30,7 +30,7 @@ function reformatCodeBlocks(msgText: string): string {
   const codeBlockFenceRegex = /```((.*?\.(\w+))\s*.*)\n/g;
   msgText = msgText.replace(
     codeBlockFenceRegex,
-    (match, metadata, filename, extension) => {
+    (match: string, metadata: string, filename: string, extension: string) => {
       const lang = languageForFilepath(filename);
       return `\`\`\`${extension}\n${lang.singleLineComment} ${metadata}\n`;
     },

@@ -33,8 +33,16 @@ function loadSettingsFile(filePath: string): HookSettingsFile | null {
       return null;
     }
     const content = fs.readFileSync(filePath, "utf-8");
-    const parsed = JSON.parse(content);
-    return parsed as HookSettingsFile;
+    const parsed: unknown = JSON.parse(content);
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return null;
+    }
+    // 中身の検証は利用側の型ガードに委ねる。
+    return parsed;
   } catch (error) {
     Logger.warn(
       `Failed to load hooks settings from ${filePath}: ${String(error)}`,

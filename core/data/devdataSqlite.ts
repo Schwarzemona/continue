@@ -32,11 +32,11 @@ export class DevDataSqliteDb {
     );
 
     // Add tokens_prompt column if it doesn't exist
-    const columnCheckResult = await db.all(
+    const columnCheckResult = await db.all<{ name: string }[]>(
       "PRAGMA table_info(tokens_generated);",
     );
     const columnExists = columnCheckResult.some(
-      (col: { name: string }) => col.name === "tokens_prompt",
+      (col) => col.name === "tokens_prompt",
     );
     if (!columnExists) {
       await db.exec(
@@ -58,9 +58,13 @@ export class DevDataSqliteDb {
     );
   }
 
-  public static async getTokensPerDay() {
+  public static async getTokensPerDay(): Promise<
+    { day: string; promptTokens: number; generatedTokens: number }[]
+  > {
     const db = await DevDataSqliteDb.get();
-    const result = await db.all(
+    const result = await db.all<
+      { day: string; promptTokens: number; generatedTokens: number }[]
+    >(
       // Return a sum of tokens_generated and tokens_prompt columns aggregated by day
       `SELECT date(timestamp) as day, sum(tokens_prompt) as promptTokens, sum(tokens_generated) as generatedTokens
         FROM tokens_generated
@@ -69,9 +73,13 @@ export class DevDataSqliteDb {
     return result;
   }
 
-  public static async getTokensPerModel() {
+  public static async getTokensPerModel(): Promise<
+    { model: string; promptTokens: number; generatedTokens: number }[]
+  > {
     const db = await DevDataSqliteDb.get();
-    const result = await db.all(
+    const result = await db.all<
+      { model: string; promptTokens: number; generatedTokens: number }[]
+    >(
       // Return a sum of tokens_generated and tokens_prompt columns aggregated by model
       `SELECT model, sum(tokens_prompt) as promptTokens, sum(tokens_generated) as generatedTokens
         FROM tokens_generated

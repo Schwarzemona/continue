@@ -14,10 +14,15 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
     const parts = ["```tool"];
     parts.push(`TOOL_NAME: ${state.toolCall.function.name}`);
     try {
-      for (const arg in state.parsedArgs) {
-        parts.push(`BEGIN_ARG: ${arg}`);
-        parts.push(JSON.stringify(state.parsedArgs[arg]));
-        parts.push(`END_ARG`);
+      const parsedArgs: unknown = state.parsedArgs;
+      if (typeof parsedArgs === "object" && parsedArgs !== null) {
+        for (const [arg, value] of Object.entries(
+          parsedArgs as Record<string, unknown>,
+        )) {
+          parts.push(`BEGIN_ARG: ${arg}`);
+          parts.push(JSON.stringify(value));
+          parts.push(`END_ARG`);
+        }
       }
     } catch (_e) {
       console.log("Failed to stringify json args", state.parsedArgs);
@@ -41,21 +46,21 @@ export class SystemMessageToolCodeblocksFramework implements SystemMessageToolsF
 
     if (tool.function.parameters && "properties" in tool.function.parameters) {
       for (const [key, value] of Object.entries(
-        tool.function.parameters.properties as object,
+        tool.function.parameters.properties as Record<string, unknown>,
       )) {
         const requiredValue: unknown = tool.function.parameters.required;
         const isRequired =
           Array.isArray(requiredValue) && requiredValue.includes(key);
         const requiredText = isRequired ? "必須" : "任意";
 
-        let argType = "string";
-        if ("type" in value) {
-          argType = value.type;
-        }
-        let argDescription = "";
-        if ("description" in value) {
-          argDescription = value.description;
-        }
+        const fields: Record<string, unknown> =
+          typeof value === "object" && value !== null
+            ? (value as Record<string, unknown>)
+            : {};
+        const argType =
+          typeof fields.type === "string" ? fields.type : "string";
+        const argDescription =
+          typeof fields.description === "string" ? fields.description : "";
 
         toolDefinition += `TOOL_ARG: ${key} (${argType}, ${requiredText})\n`;
         if (argDescription) {

@@ -1,7 +1,6 @@
 // File name: writeChecklist.ts
 // © 2026 Schwarzemona All rights reserved.
 import type { ToolImpl } from ".";
-import type { WriteChecklistArgs } from "../definitions/writeChecklist";
 
 /** 「完了」とみなす status 値(大文字小文字は区別しない)。 */
 const CHECKLIST_DONE_STATUSES = new Set(["done", "complete", "completed"]);
@@ -60,9 +59,7 @@ export function normalizeChecklist(checklist: string): string {
   return itemsToMarkdown(parsed) ?? checklist;
 }
 
-export const writeChecklistImpl: ToolImpl = (
-  args: WriteChecklistArgs | undefined,
-) => {
+export const writeChecklistImpl: ToolImpl = (args) => {
   const checklist = normalizeChecklist(
     typeof args?.checklist === "string" ? args.checklist : "",
   );

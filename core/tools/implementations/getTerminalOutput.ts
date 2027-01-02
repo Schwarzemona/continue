@@ -73,7 +73,7 @@ function listProcessesItem(): ContextItem {
 
 /** 参照する実行状態はメモリ内のみで完結する */
 function buildTerminalOutputItems(
-  args: Record<string, unknown>,
+  args: Record<string, unknown> | undefined,
 ): ContextItem[] {
   const toolCallId = getOptionalStringArg(args, "toolCallId");
 

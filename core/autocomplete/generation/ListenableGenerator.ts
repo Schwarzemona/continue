@@ -1,4 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { getErrorMessage } from "../../util/errors";
+
 export class ListenableGenerator<T> {
   private readonly _source: AsyncGenerator<T>;
   private readonly _buffer: T[] = [];
@@ -13,8 +15,8 @@ export class ListenableGenerator<T> {
   ) {
     this._source = source;
     this._abortController = abortController;
-    this._start().catch((e) => {
-      console.log(`Listenable generator failed: ${e.message}`);
+    this._start().catch((e: unknown) => {
+      console.log(`Listenable generator failed: ${getErrorMessage(e)}`);
     });
   }
 

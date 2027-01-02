@@ -9,7 +9,12 @@ const ShareSlashCommand: SlashCommand = {
   name: "share",
   description: "Export the current chat session to markdown",
   async *run({ ide, history, params }) {
-    const fileUrl = await shareSession(ide, history, params?.outputDir);
+    const outputDir: unknown = params?.outputDir;
+    const fileUrl = await shareSession(
+      ide,
+      history,
+      typeof outputDir === "string" ? outputDir : undefined,
+    );
     const filePath = fileURLToPath(fileUrl);
     // output path is the parent directory of the filePath
     const outPath = path.dirname(filePath);

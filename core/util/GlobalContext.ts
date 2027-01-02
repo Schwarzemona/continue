@@ -65,7 +65,7 @@ export class GlobalContext {
     if (fs.existsSync(filepath)) {
       const data = fs.readFileSync(filepath, "utf-8");
 
-      let parsed;
+      let parsed: unknown;
       try {
         parsed = JSON.parse(data);
       } catch (e) {
@@ -79,8 +79,12 @@ export class GlobalContext {
           // Try to partially parse the corrupted data to extract sharedConfig
           const match = /"sharedConfig"\s*:\s*({[^}]*})/.exec(data);
           if (match) {
-            const sharedConfigObj = JSON.parse(match[1]);
-            const salvagedSharedConfig = salvageSharedConfig(sharedConfigObj);
+            const sharedConfigObj: unknown = JSON.parse(match[1]);
+            const salvagedSharedConfig = salvageSharedConfig(
+              typeof sharedConfigObj === "object" && sharedConfigObj !== null
+                ? sharedConfigObj
+                : {},
+            );
             if (Object.keys(salvagedSharedConfig).length > 0) {
               salvaged.sharedConfig = salvagedSharedConfig;
             }
@@ -105,8 +109,14 @@ export class GlobalContext {
         return;
       }
 
-      parsed[key] = value;
-      fs.writeFileSync(filepath, JSON.stringify(parsed, null, 2));
+      // ファイル内容がオブジェクトでない場合は破損として扱い、
+      // 新規オブジェクトへ今回の値だけを書く。
+      const record: Record<string, unknown> =
+        typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+          ? (parsed as Record<string, unknown>)
+          : {};
+      record[key] = value;
+      fs.writeFileSync(filepath, JSON.stringify(record, null, 2));
     } else {
       fs.writeFileSync(filepath, JSON.stringify({ [key]: value }, null, 2));
     }
@@ -122,8 +132,17 @@ export class GlobalContext {
 
     const data = fs.readFileSync(filepath, "utf-8");
     try {
-      const parsed = JSON.parse(data);
-      return parsed[key];
+      const parsed: unknown = JSON.parse(data);
+      if (
+        typeof parsed !== "object" ||
+        parsed === null ||
+        Array.isArray(parsed)
+      ) {
+        return undefined;
+      }
+      // ファイル形式の境界として型を付ける（値の検証は利用側に委ねる）。
+      return (parsed as Record<string, unknown>)[key] as
+        GlobalContextType[T] | undefined;
     } catch (e) {
       console.warn(
         `Error parsing global context, deleting corrupted file: ${getErrorMessage(e)}`,

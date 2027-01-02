@@ -23,7 +23,12 @@ export function registerHelpers(
   for (const [name, helper] of helpers) {
     handlebars.registerHelper(name, (...args) => {
       const id = uuidv4();
-      promises[id] = helper(...args);
+      // HelperDelegate の戻り値は any。string / Promise<string> /
+      // SafeString のいずれも文字列化して Promise<string> に揃える。
+      const result: unknown = helper(...args);
+      promises[id] = Promise.resolve(result).then((value) =>
+        typeof value === "string" ? value : String(value),
+      );
       return `__${id}__`;
     });
   }

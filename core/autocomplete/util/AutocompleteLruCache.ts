@@ -60,7 +60,9 @@ export class AutocompleteLruCache {
 
   /** Loads all cached entries from SQLite into memory on initialization. */
   private async loadFromDb() {
-    const rows = await this.db.all("SELECT key, value, timestamp FROM cache");
+    const rows = await this.db.all<
+      { key: string; value: string; timestamp: number }[]
+    >("SELECT key, value, timestamp FROM cache");
     for (const row of rows) {
       this.cache.set(row.key, {
         value: row.value,

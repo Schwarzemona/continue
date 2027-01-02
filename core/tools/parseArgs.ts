@@ -18,7 +18,15 @@ export function safeParseToolCallArgs(
 
   try {
     const trimmed = typeof args === "string" ? args.trim() : "";
-    return JSON.parse(trimmed === "" ? "{}" : trimmed);
+    const parsed: unknown = JSON.parse(trimmed === "" ? "{}" : trimmed);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      !Array.isArray(parsed)
+    ) {
+      return parsed as Record<string, unknown>;
+    }
+    return {};
   } catch (_e) {
     //console.error(
     //  `Failed to parse tool call arguments:\nTool call: ${toolCall.function?.name + " " + toolCall.id}\nArgs:${toolCall.function?.arguments}\n`,
@@ -35,7 +43,7 @@ export function safeParseToolCallArgs(
  * any values that should be strings.
  */
 export function coerceArgsToSchema(
-  args: any,
+  args: Record<string, unknown>,
   schema?: Record<string, unknown>,
 ): Record<string, unknown> {
   const properties: unknown = schema?.properties;
@@ -43,7 +51,7 @@ export function coerceArgsToSchema(
     return args;
   }
 
-  const coerced = { ...args };
+  const coerced: Record<string, unknown> = { ...args };
   for (const [key, value] of Object.entries(coerced)) {
     const propSchema: unknown = (properties as Record<string, unknown>)[key];
     if (typeof propSchema !== "object" || propSchema === null) {
@@ -75,7 +83,7 @@ function hasArg(
 }
 
 export function getStringArg(
-  args: any,
+  args: unknown,
   argName: string,
   allowEmpty = false,
 ): string {
@@ -113,11 +121,15 @@ export function getStringArg(
 }
 
 export function getOptionalStringArg(
-  args: any,
+  args: unknown,
   argName: string,
   allowEmpty = false,
-) {
-  if (typeof args?.[argName] === "undefined") {
+): string | undefined {
+  const value =
+    typeof args === "object" && args !== null
+      ? (args as Record<string, unknown>)[argName]
+      : undefined;
+  if (typeof value === "undefined") {
     return undefined;
   }
   return getStringArg(args, argName, allowEmpty);
@@ -191,11 +203,11 @@ export function getOptionalStringOrStringArrayArg(
   return trimmed;
 }
 
-export function getNumberArg(args: any, argName: string): number {
+export function getNumberArg(args: unknown, argName: string): number {
   if (!hasArg(args, argName)) {
     throw new Error(`引数「${argName}」が必要です（型: number）`);
   }
-  const value = args[argName];
+  const value: unknown = args[argName];
   if (typeof value === "string") {
     const parsed = parseInt(value, 10);
     if (isNaN(parsed)) {
@@ -209,7 +221,11 @@ export function getNumberArg(args: any, argName: string): number {
   return Math.floor(value); // 行番号用に整数へ丸める（負数もサポート）
 }
 
-export function getBooleanArg(args: any, argName: string, required = false) {
+export function getBooleanArg(
+  args: unknown,
+  argName: string,
+  required = false,
+): boolean | undefined {
   if (!hasArg(args, argName)) {
     if (required) {
       throw new Error(`引数「${argName}」が必要です（型: boolean）`);
@@ -217,18 +233,19 @@ export function getBooleanArg(args: any, argName: string, required = false) {
       return undefined;
     }
   }
-  if (typeof args[argName] === "string") {
-    if (args[argName].toLowerCase() === "false") {
+  const value: unknown = args[argName];
+  if (typeof value === "string") {
+    if (value.toLowerCase() === "false") {
       return false;
     }
-    if (args[argName].toLowerCase() === "true") {
+    if (value.toLowerCase() === "true") {
       return true;
     }
   }
-  if (typeof args[argName] !== "boolean") {
+  if (typeof value !== "boolean") {
     throw new Error(
       `引数「${argName}」はtrueまたはfalseのブール値でなければなりません`,
     );
   }
-  return args[argName];
+  return value;
 }

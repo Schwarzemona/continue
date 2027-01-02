@@ -267,11 +267,12 @@ function editConfigJson(
   callback: (config: SerializedContinueConfig) => SerializedContinueConfig,
 ): void {
   const config = fs.readFileSync(getConfigJsonPath(), "utf8");
-  let configJson = JSONC.parse(config);
+  const configJson: unknown = JSONC.parse(config);
   // Check if it's an object
   if (typeof configJson === "object" && configJson !== null) {
-    configJson = callback(configJson as any) as any;
-    fs.writeFileSync(getConfigJsonPath(), JSONC.stringify(configJson, null, 2));
+    // 設定ファイルの境界として型を付ける。
+    const updated = callback(configJson as SerializedContinueConfig);
+    fs.writeFileSync(getConfigJsonPath(), JSONC.stringify(updated, null, 2));
   } else {
     console.warn("config.json is not a valid object");
   }
@@ -280,11 +281,12 @@ function editConfigJson(
 function editConfigYaml(callback: (config: ConfigYaml) => ConfigYaml): void {
   const configPath = getConfigYamlPath();
   const config = fs.readFileSync(configPath, "utf8");
-  let configYaml = YAML.parse(config);
+  const configYaml: unknown = YAML.parse(config);
   // Check if it's an object
   if (typeof configYaml === "object" && configYaml !== null) {
-    configYaml = callback(configYaml) as any;
-    fs.writeFileSync(configPath, YAML.stringify(configYaml));
+    // 設定ファイルの境界として型を付ける。
+    const updated = callback(configYaml as ConfigYaml);
+    fs.writeFileSync(configPath, YAML.stringify(updated));
     setConfigFilePermissions(configPath);
   } else {
     console.warn("config.yaml is not a valid object");

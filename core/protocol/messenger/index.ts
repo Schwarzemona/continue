@@ -54,15 +54,17 @@ export class InProcessMessenger<
   FromProtocol extends IProtocol,
 > implements IMessenger<ToProtocol, FromProtocol> {
   // Listeners for the entity that owns this messenger (right now, always Core)
+  // listener の戻り値はプロトコルごとに異なるため unknown で保持し、
+  // 取り出す境界（invoke / request / externalRequest）で型を付け直す。
   protected myTypeListeners = new Map<
     keyof ToProtocol,
-    (message: Message) => any
+    (message: Message) => unknown
   >();
 
   // Listeners defined by the other side of the protocol (right now, always IDE)
   protected externalTypeListeners = new Map<
     keyof FromProtocol,
-    (message: Message) => any
+    (message: Message) => unknown
   >();
 
   protected _onErrorHandlers: ((message: Message, error: Error) => void)[] = [];
@@ -101,7 +103,7 @@ export class InProcessMessenger<
 
   send<T extends keyof FromProtocol>(
     messageType: T,
-    message: any,
+    message: FromProtocol[T][0],
     _messageId?: string,
   ): string {
     const messageId = _messageId ?? uuidv4();
@@ -134,7 +136,7 @@ export class InProcessMessenger<
     }
 
     try {
-      const response = await listener({
+      const response: unknown = await listener({
         messageType: messageType as string,
         data,
         messageId,
@@ -152,7 +154,7 @@ export class InProcessMessenger<
 
   externalOn<T extends keyof FromProtocol>(
     messageType: T,
-    handler: (message: Message) => any,
+    handler: (message: Message) => unknown,
   ) {
     this.externalTypeListeners.set(messageType, handler);
   }
@@ -171,12 +173,12 @@ export class InProcessMessenger<
     }
 
     try {
-      const response = listener({
+      const response: unknown = listener({
         messageType: messageType as string,
         data,
         messageId,
       });
-      return Promise.resolve(response);
+      return Promise.resolve(response as ToProtocol[T][1]);
     } catch (error) {
       Logger.error(error, {
         messageType: String(messageType),

@@ -2,6 +2,8 @@
 import type { ChildProcess } from "child_process";
 import { spawn } from "node:child_process";
 
+import type { ContextItem } from "..";
+
 // background 化後の出力と完了状態を保持する
 // （get_terminal_output で入手するための足場。UI へは流さない）
 export interface BackgroundCompletion {
@@ -52,7 +54,7 @@ interface RunningProcessInfo {
   startedAt: number;
   onPartialOutput?: (params: {
     toolCallId: string;
-    contextItems: unknown[];
+    contextItems: ContextItem[];
   }) => void;
   currentOutput: string;
 }
@@ -139,7 +141,7 @@ export function markProcessAsRunning(
   process: ChildProcess,
   onPartialOutput?: (params: {
     toolCallId: string;
-    contextItems: unknown[];
+    contextItems: ContextItem[];
   }) => void,
   currentOutput = "",
   command?: string,

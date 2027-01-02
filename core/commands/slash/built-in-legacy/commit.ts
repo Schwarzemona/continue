@@ -6,8 +6,9 @@ const CommitMessageCommand: SlashCommand = {
   name: "commit",
   description: "Generate a commit message for current changes",
   async *run({ ide, llm, params, abortController }) {
-    const includeUnstaged = params?.includeUnstaged ?? false;
-    const diff = await ide.getDiff(includeUnstaged);
+    const includeUnstaged: unknown = params?.includeUnstaged;
+    const includeUnstagedFlag = includeUnstaged === true;
+    const diff = await ide.getDiff(includeUnstagedFlag);
 
     if (diff.length === 0) {
       yield "No changes detected. Make sure you are in a git repository with current changes.";

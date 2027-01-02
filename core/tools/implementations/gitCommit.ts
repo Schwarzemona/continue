@@ -26,7 +26,8 @@ export function getCommitPaths(
     );
   }
   return args.paths.filter(
-    (path: unknown) => typeof path === "string" && path.trim().length > 0,
+    (path: unknown): path is string =>
+      typeof path === "string" && path.trim().length > 0,
   );
 }
 

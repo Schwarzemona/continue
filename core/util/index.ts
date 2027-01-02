@@ -121,7 +121,8 @@ export function copyOf<T>(obj: T): T {
   if (obj === null || obj === undefined) {
     return obj;
   }
-  return JSON.parse(JSON.stringify(obj));
+  // JSON 経由の深いコピーのため、境界で T として受け直す。
+  return JSON.parse(JSON.stringify(obj)) as T;
 }
 
 export function deduplicateArray<T>(
