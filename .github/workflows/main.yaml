@@ -68,8 +68,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # Needed for git diff to work
       - name: Setup packages
         uses: ./.github/actions/setup-packages
       - name: Setup core component
@@ -78,13 +76,8 @@ jobs:
           component: core
           include-root: true
 
-      - name: Check if LLM-related files changed
-        id: llm-changes
-        uses: ./.github/actions/check-llm-changes
-        with:
-          is_fork: ${{ github.event.pull_request.head.repo.fork == true }}
-          is_dependabot: ${{ github.actor == 'dependabot[bot]' }}
-
+      # APIキーを要するテストは常時スキップ（IGNORE_API_KEY_TESTS=true）。
+      # 変更ファイル種別による条件分けは行わないので、変更検出ステップは置かない。
       - name: Type check and lint
         run: |
           cd core
