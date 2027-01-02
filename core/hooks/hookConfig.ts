@@ -71,8 +71,11 @@ function mergeHooksConfigs(
  */
 function getSettingsFilePaths(cwd: string, homeDir?: string): string[] {
   const home = homeDir ?? os.homedir();
+  const envContinueHome = process.env.CONTINUE_GLOBAL_DIR;
   const continueHome =
-    process.env.CONTINUE_GLOBAL_DIR || path.join(home, ".continue");
+    envContinueHome !== undefined && envContinueHome !== ""
+      ? envContinueHome
+      : path.join(home, ".continue");
 
   return [
     // User-global (lowest precedence)
@@ -109,7 +112,7 @@ export function loadHooksConfig(
     const settings = loadSettingsFile(filePath);
     if (!settings) continue;
 
-    if (settings.disableAllHooks) {
+    if (settings.disableAllHooks === true) {
       disabled = true;
     }
 
@@ -139,7 +142,11 @@ export function getMatchingHookGroups(
 
   return groups.filter((group) => {
     // No matcher, empty matcher, or "*" = match all
-    if (!group.matcher || group.matcher === "" || group.matcher === "*") {
+    if (
+      group.matcher === undefined ||
+      group.matcher === "" ||
+      group.matcher === "*"
+    ) {
       return true;
     }
 

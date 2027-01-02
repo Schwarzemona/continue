@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as Diff from "diff";
 
 interface SingleLineCompletionResult {
@@ -26,7 +27,11 @@ function diffPatternMatches(
   for (let i = 0; i < diffs.length; i++) {
     const diff = diffs[i];
     const diffPartType: DiffPartType =
-      !diff.added && !diff.removed ? "=" : diff.added ? "+" : "-";
+      diff.added !== true && diff.removed !== true
+        ? "="
+        : diff.added === true
+          ? "+"
+          : "-";
 
     if (diffPartType !== pattern[i]) {
       return false;
@@ -80,7 +85,7 @@ export function processSingleLineCompletion(
   }
 
   // For any other diff pattern, just use the first added part if available
-  if (diffs[0]?.added) {
+  if (diffs[0]?.added === true) {
     return {
       completionText: diffs[0].value,
     };

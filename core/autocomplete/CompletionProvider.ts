@@ -72,8 +72,14 @@ export class CompletionProvider {
     }
 
     // Temporary fix for JetBrains autocomplete bug as described in https://github.com/continuedev/continue/pull/3022
-    if (llm.model === undefined && llm.completionOptions?.model !== undefined) {
-      llm.model = llm.completionOptions.model;
+    // 型上は model / completionOptions.model とも必須だが、外部ホストが欠いた
+    // オブジェクトを渡す経路があるため unknown 経由で防御を残す。
+    const modelValue: unknown = llm.model;
+    if (modelValue === undefined) {
+      const completionModel: unknown = llm.completionOptions.model;
+      if (typeof completionModel === "string") {
+        llm.model = completionModel;
+      }
     }
 
     // Set temperature (but don't override)
@@ -127,7 +133,7 @@ export class CompletionProvider {
     };
 
     // Enable static contextualization if defined.
-    if (config?.experimental?.enableStaticContextualization) {
+    if (config?.experimental?.enableStaticContextualization === true) {
       options.experimental_enableStaticContextualization = true;
     }
 
@@ -161,7 +167,7 @@ export class CompletionProvider {
       const options = await this._getAutocompleteOptions(llm);
 
       // Debounce
-      if (!force) {
+      if (force !== true) {
         if (
           await this.debouncer.delayAndShouldDebounce(options.debounceDelay)
         ) {
@@ -169,8 +175,9 @@ export class CompletionProvider {
         }
       }
 
-      if (llm.promptTemplates?.autocomplete) {
-        options.template = llm.promptTemplates.autocomplete as string;
+      const autocompleteTemplate = llm.promptTemplates?.autocomplete;
+      if (autocompleteTemplate !== undefined) {
+        options.template = autocompleteTemplate as string;
       }
 
       const helper = await HelperVars.create(
@@ -209,12 +216,12 @@ export class CompletionProvider {
         ? await cache.get(helper.prunedPrefix)
         : undefined;
       let cacheHit = false;
-      if (cachedCompletion) {
+      if (cachedCompletion !== undefined && cachedCompletion !== "") {
         cacheHit = true;
         completion = cachedCompletion;
       } else {
         const multiline =
-          !helper.options.transform || shouldCompleteMultiline(helper);
+          helper.options.transform !== true || shouldCompleteMultiline(helper);
 
         const completionStream =
           this.completionStreamer.streamCompletionWithFilters(
@@ -237,19 +244,20 @@ export class CompletionProvider {
           return undefined;
         }
 
-        const processedCompletion = helper.options.transform
-          ? postprocessCompletion({
-              completion,
-              prefix: helper.prunedPrefix,
-              suffix: helper.prunedSuffix,
-              llm,
-            })
-          : completion;
+        const processedCompletion =
+          helper.options.transform === true
+            ? postprocessCompletion({
+                completion,
+                prefix: helper.prunedPrefix,
+                suffix: helper.prunedSuffix,
+                llm,
+              })
+            : completion;
 
         completion = processedCompletion;
       }
 
-      if (!completion) {
+      if (completion === undefined || completion === "") {
         return undefined;
       }
 

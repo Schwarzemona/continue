@@ -6,8 +6,11 @@ export function convertRuleBlockToSlashCommand(
 ): SlashCommandWithSource {
   return {
     name:
-      rule.name ||
-      (rule.rule.length > 20 ? `${rule.rule.substring(0, 20)}...` : rule.rule),
+      rule.name !== undefined && rule.name !== ""
+        ? rule.name
+        : rule.rule.length > 20
+          ? `${rule.rule.substring(0, 20)}...`
+          : rule.rule,
     description: rule.description ?? "",
     prompt: rule.rule,
     source: "invokable-rule",

@@ -18,7 +18,10 @@ const continueGlobalDir = path.resolve(
   workerId,
 );
 process.env.CONTINUE_GLOBAL_DIR = continueGlobalDir;
-if (!(globalThis as Record<string, unknown>).__continueGlobalDirInitialized) {
+if (
+  (globalThis as Record<string, unknown>).__continueGlobalDirInitialized !==
+  true
+) {
   (globalThis as Record<string, unknown>).__continueGlobalDirInitialized = true;
   fs.rmSync(continueGlobalDir, { recursive: true, force: true });
   fs.mkdirSync(continueGlobalDir, { recursive: true });

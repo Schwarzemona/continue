@@ -133,8 +133,14 @@ export class NextEditProvider {
     }
 
     // Temporary fix for JetBrains autocomplete bug as described in https://github.com/continuedev/continue/pull/3022
-    if (llm.model === undefined && llm.completionOptions?.model !== undefined) {
-      llm.model = llm.completionOptions.model;
+    // 型上は model / completionOptions.model とも必須だが、外部ホストが欠いた
+    // オブジェクトを渡す経路があるため unknown 経由で防御を残す。
+    const modelValue: unknown = llm.model;
+    if (modelValue === undefined) {
+      const completionModel: unknown = llm.completionOptions.model;
+      if (typeof completionModel === "string") {
+        llm.model = completionModel;
+      }
     }
 
     // Set temperature (but don't override)
@@ -148,12 +154,17 @@ export class NextEditProvider {
   }
 
   private onError(e: unknown) {
+    const errorMessage =
+      typeof e === "string"
+        ? e
+        : e instanceof Error
+          ? e.message
+          : typeof (e as { message?: unknown } | null)?.message === "string"
+            ? (e as { message: string }).message
+            : undefined;
     if (
-      ERRORS_TO_IGNORE.some((err) =>
-        typeof e === "string"
-          ? e.includes(err)
-          : (e as any)?.message?.includes(err),
-      )
+      errorMessage !== undefined &&
+      ERRORS_TO_IGNORE.some((err) => errorMessage.includes(err))
     ) {
       return;
     }
@@ -330,8 +341,9 @@ export class NextEditProvider {
       filepath: input.filepath,
     });
 
-    if (llm.promptTemplates?.autocomplete) {
-      options.template = llm.promptTemplates.autocomplete as string;
+    const autocompleteTemplate = llm.promptTemplates?.autocomplete;
+    if (autocompleteTemplate !== undefined) {
+      options.template = autocompleteTemplate as string;
     }
 
     const helper = await HelperVars.create(input, options, llm.model, this.ide);
@@ -385,7 +397,7 @@ export class NextEditProvider {
       const inProgressDiff = EditAggregator.getInstance().getInProgressDiff(
         helper.filepath,
       );
-      if (inProgressDiff) {
+      if (inProgressDiff !== null && inProgressDiff !== "") {
         combinedDiffContext.push(inProgressDiff);
       }
     } catch (_e) {
@@ -442,9 +454,12 @@ export class NextEditProvider {
     // Inject unique token if needed (for Mercury models).
     if (this.modelProvider.shouldInjectUniqueToken()) {
       const uniqueToken = this.modelProvider.getUniqueToken();
-      if (uniqueToken) {
-        const lastPrompt = prompts[prompts.length - 1];
-        if (lastPrompt && typeof lastPrompt.content === "string") {
+      if (uniqueToken !== null && uniqueToken !== "") {
+        const lastPrompt = prompts.at(-1);
+        if (
+          lastPrompt !== undefined &&
+          typeof lastPrompt.content === "string"
+        ) {
           lastPrompt.content += uniqueToken;
         }
       }
@@ -478,7 +493,7 @@ export class NextEditProvider {
     });
 
     // Return early if postprocessing filtered out the completion.
-    if (!postprocessed) {
+    if (postprocessed === undefined || postprocessed === "") {
       return undefined;
     }
 

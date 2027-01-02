@@ -97,7 +97,10 @@ export class PrefetchQueue {
           this.processedQueue.length,
         );
       } catch (error) {
-        if (!this.abortController.signal.aborted) {
+        // await の間に abort() され得るため、while 条件の narrowing を
+        // 引き継がない形で signal を読み直して判定する
+        const { signal } = this.abortController;
+        if (!signal.aborted) {
           // Handle error
           console.error("Error processing item:", error);
         }

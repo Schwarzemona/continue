@@ -52,7 +52,7 @@ export class DevDataSqliteDb {
     generatedTokens: number,
   ) {
     const db = await DevDataSqliteDb.get();
-    await db?.run(
+    await db.run(
       "INSERT INTO tokens_generated (model, provider, tokens_prompt, tokens_generated) VALUES (?, ?, ?, ?)",
       [model, provider, promptTokens, generatedTokens],
     );
@@ -60,24 +60,24 @@ export class DevDataSqliteDb {
 
   public static async getTokensPerDay() {
     const db = await DevDataSqliteDb.get();
-    const result = await db?.all(
+    const result = await db.all(
       // Return a sum of tokens_generated and tokens_prompt columns aggregated by day
       `SELECT date(timestamp) as day, sum(tokens_prompt) as promptTokens, sum(tokens_generated) as generatedTokens
         FROM tokens_generated
         GROUP BY date(timestamp)`,
     );
-    return result ?? [];
+    return result;
   }
 
   public static async getTokensPerModel() {
     const db = await DevDataSqliteDb.get();
-    const result = await db?.all(
+    const result = await db.all(
       // Return a sum of tokens_generated and tokens_prompt columns aggregated by model
       `SELECT model, sum(tokens_prompt) as promptTokens, sum(tokens_generated) as generatedTokens
         FROM tokens_generated
         GROUP BY model`,
     );
-    return result ?? [];
+    return result;
   }
 
   static async get() {

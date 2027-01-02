@@ -40,8 +40,12 @@ export class PromptTemplateRenderer {
 
 // Keep for backward compatibility or remove if not needed
 export function getTemplateForModel(modelName: NEXT_EDIT_MODELS): string {
-  const template = NEXT_EDIT_MODEL_TEMPLATES[modelName];
-  if (!template) {
+  const template = (
+    NEXT_EDIT_MODEL_TEMPLATES as Partial<
+      Record<NEXT_EDIT_MODELS, NextEditTemplate>
+    >
+  )[modelName];
+  if (template === undefined) {
     throw new Error(
       `モデル ${modelName} は next edit でサポートされていません。`,
     );

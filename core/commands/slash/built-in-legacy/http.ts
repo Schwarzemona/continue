@@ -7,8 +7,8 @@ const HttpSlashCommand: SlashCommand = {
   name: "http",
   description: "Call an HTTP endpoint to serve response",
   async *run({ ide: _ide, llm: _llm, input, params, fetch }) {
-    const url = params?.url;
-    if (!url) {
+    const url: unknown = params?.url;
+    if (typeof url !== "string" || url === "") {
       throw new Error("パラメータに URL が定義されていません");
     }
     const response = await fetch(url, {

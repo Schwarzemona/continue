@@ -1,7 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import type {
   AutocompleteClipboardSnippet,
-  AutocompleteCodeSnippet,
   AutocompleteSnippet,
 } from "../snippets/types";
 import { AutocompleteSnippetType } from "../snippets/types";
@@ -28,9 +27,8 @@ export const isValidSnippet = (snippet: AutocompleteSnippet): boolean => {
   }
 
   if (
-    (snippet as AutocompleteCodeSnippet).filepath?.startsWith(
-      "output:extension-output-schwarzemona.continue",
-    )
+    "filepath" in snippet &&
+    snippet.filepath.startsWith("output:extension-output-schwarzemona.continue")
   ) {
     return false;
   }

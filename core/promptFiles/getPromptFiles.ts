@@ -44,7 +44,7 @@ export async function getAllPromptFiles(
   if (checkV1DefaultFolder) {
     dirsToCheck.push(DEFAULT_PROMPTS_FOLDER_V1);
   }
-  if (overridePromptFolder) {
+  if (overridePromptFolder !== undefined && overridePromptFolder !== "") {
     dirsToCheck = [overridePromptFolder];
   }
 

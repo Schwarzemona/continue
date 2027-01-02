@@ -130,7 +130,11 @@ export class EditAggregator {
     const filePath = edit.filepath;
 
     // If we're switching to a different file, finalize all clusters from the previous file
-    if (this.lastProcessedFilePath && this.lastProcessedFilePath !== filePath) {
+    if (
+      this.lastProcessedFilePath !== null &&
+      this.lastProcessedFilePath !== "" &&
+      this.lastProcessedFilePath !== filePath
+    ) {
       await this.finalizeClustersForFile(this.lastProcessedFilePath);
     }
 
@@ -237,7 +241,7 @@ export class EditAggregator {
     if (!suitableCluster) {
       // Use fileContentsBefore if available (tracked by VS Code extension),
       // otherwise fall back to current content
-      const beforeState = edit.fileContentsBefore ?? fileState.currentContent;
+      const beforeState = edit.fileContentsBefore;
 
       suitableCluster = {
         beforeState,

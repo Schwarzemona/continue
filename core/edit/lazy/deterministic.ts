@@ -116,7 +116,7 @@ function nodeSurroundedInLazyBlocks(
 ): { newTree: Tree; newFile: string } | undefined {
   const ext = path.extname(filename).slice(1);
   const language = LANGUAGES[ext];
-  if (language) {
+  if (language !== undefined) {
     const newFile = `${language.singleLineComment} ... existing code ...\n\n${file}\n\n${language.singleLineComment} ... existing code...`;
     const newTree = parser.parse(newFile);
     // web-tree-sitter 0.27 returns `null` when parsing fails.
@@ -182,7 +182,7 @@ export async function deterministicApplyLazyEdit({
     const firstSimilarNode = findInAst(oldTree.rootNode, (node) =>
       nodesAreSimilar(node, newTree.rootNode.children[0]),
     );
-    if (firstSimilarNode?.parent?.equals(oldTree.rootNode)) {
+    if (firstSimilarNode?.parent?.equals(oldTree.rootNode) === true) {
       // If so, we tack lazy blocks to start and end, and run the usual algorithm
       const result = nodeSurroundedInLazyBlocks(parser, newLazyFile, filename);
       if (result) {
@@ -217,7 +217,7 @@ export async function deterministicApplyLazyEdit({
     }
   }
 
-  if (!reconstructedNewFile) {
+  if (reconstructedNewFile === undefined || reconstructedNewFile === "") {
     const replacements: AstReplacements = [];
     findLazyBlockReplacements(oldTree.rootNode, newTree.rootNode, replacements);
 

@@ -23,7 +23,7 @@ import { formatSnippets } from "./formatting";
 import { getStopTokens } from "./getStopTokens";
 
 function getTemplate(helper: HelperVars): AutocompleteTemplate {
-  if (helper.options.template) {
+  if (helper.options.template !== undefined && helper.options.template !== "") {
     return {
       template: helper.options.template,
       completionOptions: {},
@@ -72,8 +72,15 @@ function preparePromptContext({
   snippets: AutocompleteSnippet[];
 } {
   // Determine base prefix/suffix, accounting for any manually supplied prefix.
-  const prefix = helper.input.manuallyPassPrefix || helper.prunedPrefix;
-  let suffix = helper.input.manuallyPassPrefix ? "" : helper.prunedSuffix;
+  const manuallyPassPrefix = helper.input.manuallyPassPrefix;
+  const prefix =
+    manuallyPassPrefix !== undefined && manuallyPassPrefix !== ""
+      ? manuallyPassPrefix
+      : helper.prunedPrefix;
+  let suffix =
+    manuallyPassPrefix !== undefined && manuallyPassPrefix !== ""
+      ? ""
+      : helper.prunedSuffix;
   if (suffix === "") {
     suffix = "\n";
   }

@@ -1,9 +1,12 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
 
 import { getLastNPathParts } from "../util/uri";
 
 export function parsePromptFile(path: string, content: string) {
-  let [preambleRaw, prompt] = content.split("\n---\n");
+  const parts = content.split("\n---\n");
+  let preambleRaw = parts[0] ?? "";
+  let prompt: string | undefined = parts.at(1);
   if (prompt === undefined) {
     prompt = preambleRaw;
     preambleRaw = "";

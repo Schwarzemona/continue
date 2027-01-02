@@ -17,7 +17,7 @@ export async function* recursiveStream(
   currentBuffer = "",
   _isContinuation = false,
 ): AsyncGenerator<string | ChatMessage> {
-  const maxTokens = llm.completionOptions?.maxTokens ?? DEFAULT_MAX_TOKENS;
+  const maxTokens = llm.completionOptions.maxTokens ?? DEFAULT_MAX_TOKENS;
   const safeTokens = maxTokens * INFINITE_STREAM_SAFETY;
   let totalTokens = 0;
   let _buffer = currentBuffer;
@@ -108,7 +108,7 @@ export async function* recursiveStream(
 }
 
 function shouldInjectApplyToken(llm: ILLM): boolean {
-  const model = llm.model?.toLowerCase() ?? "";
+  const model = llm.model.toLowerCase();
   return (
     llm.underlyingProviderName === "inception" && model.includes("mercury")
   );

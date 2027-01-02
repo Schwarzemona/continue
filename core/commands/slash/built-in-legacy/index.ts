@@ -29,10 +29,13 @@ export function getLegacyBuiltInSlashCommandFromDescription(
   if (!cmd) {
     return undefined;
   }
+  // desc は設定ファイル由来で、型上必須の description が欠けることがある
+  const descDescription: unknown = desc.description;
   return {
     ...cmd,
     params: desc.params,
-    description: desc.description ?? cmd.description,
+    description:
+      typeof descDescription === "string" ? descDescription : cmd.description,
     source: "built-in-legacy",
   };
 }

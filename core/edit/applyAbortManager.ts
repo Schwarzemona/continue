@@ -1,6 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export class ApplyAbortManager {
-  private static instance: ApplyAbortManager;
+  private static instance: ApplyAbortManager | undefined;
   private readonly controllers: Map<string, AbortController>;
 
   private constructor() {
@@ -8,9 +8,7 @@ export class ApplyAbortManager {
   }
 
   public static getInstance(): ApplyAbortManager {
-    if (!ApplyAbortManager.instance) {
-      ApplyAbortManager.instance = new ApplyAbortManager();
-    }
+    ApplyAbortManager.instance ??= new ApplyAbortManager();
     return ApplyAbortManager.instance;
   }
 

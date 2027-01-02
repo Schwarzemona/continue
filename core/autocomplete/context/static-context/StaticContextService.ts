@@ -551,7 +551,7 @@ export class StaticContextService {
 
       if (node.type === "function_type") {
         const retTypeNode = node.namedChildren.find(
-          (c) => c?.type === "return_type",
+          (c) => c.type === "return_type",
         );
         if (retTypeNode) {
           await this.extractRelevantHeadersHelper(
@@ -636,15 +636,13 @@ export class StaticContextService {
 
     if (node.type === "tuple_type") {
       for (const child of node.namedChildren) {
-        if (child) {
-          targetTypes.add(child);
-          await this.generateTargetTypesHelper(
-            relevantTypes,
-            currType,
-            targetTypes,
-            child,
-          );
-        }
+        targetTypes.add(child);
+        await this.generateTargetTypesHelper(
+          relevantTypes,
+          currType,
+          targetTypes,
+          child,
+        );
       }
     }
 
@@ -690,9 +688,6 @@ export class StaticContextService {
     relevantTypes: Map<string, TypeSpanAndSourceFileAndAst>,
     foundNormalForms: Map<string, string>,
   ): Promise<boolean> {
-    if (!node || !typ) {
-      return false;
-    }
     let normT1: string;
     let normT2: string;
     const cachedNormT1 = foundNormalForms.get(node.text);

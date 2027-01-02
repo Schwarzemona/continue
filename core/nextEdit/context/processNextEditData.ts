@@ -45,12 +45,18 @@ export const processNextEditData = async ({
   // ハードコードされており、モデル未設定時に例外となっていた）
   const { config } = await configHandler.loadConfig();
   const autocompleteModel =
-    modelNameOrInstance || config?.selectedModelByRole.autocomplete;
+    modelNameOrInstance !== undefined && modelNameOrInstance !== ""
+      ? modelNameOrInstance
+      : config?.selectedModelByRole.autocomplete;
 
   // モデルがまったく設定されていない場合は、コンテキスト生成をスキップする。
   // 例外をスローすると nextEdit の編集ごとに unhandled rejection となり、
   // 未捕捉エラー通知が氾濫する（問題5）
-  if (!autocompleteModel) {
+  if (
+    autocompleteModel === undefined ||
+    autocompleteModel === null ||
+    autocompleteModel === ""
+  ) {
     return;
   }
 

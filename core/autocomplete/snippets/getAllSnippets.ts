@@ -14,8 +14,6 @@ import type {
 } from "./types";
 import { AutocompleteSnippetType } from "./types";
 
-const IDE_SNIPPETS_ENABLED = false; // ideSnippets is not used, so it's temporarily disabled
-
 export interface SnippetPayload {
   rootPathSnippets: AutocompleteCodeSnippet[];
   importDefinitionSnippets: AutocompleteCodeSnippet[];
@@ -40,7 +38,9 @@ function racePromise<T>(promise: Promise<T[]>, timeout = 100): Promise<T[]> {
 
 // Some IDEs might have special ways of finding snippets (e.g. JetBrains and VS Code have different "LSP-equivalent" systems,
 // or they might separately track recently edited ranges)
-async function getIdeSnippets(
+// ideSnippets は未使用のため一時的に無効化中（呼び出し側は空配列を返す）。
+// 再有効化時は getAllSnippets / getAllSnippetsWithoutRace の該当箇所を戻す。
+export async function getIdeSnippets(
   helper: HelperVars,
   ide: IDE,
   getDefinitionsFromLsp: GetLspDefinitionsFunction,
@@ -57,9 +57,10 @@ async function getIdeSnippets(
     const workspaceDirs = await ide.getWorkspaceDirs();
 
     return ideSnippets.filter((snippet) =>
-      workspaceDirs.some(
-        (dir) => !!findUriInDirs(snippet.filepath, [dir]).foundInDir,
-      ),
+      workspaceDirs.some((dir) => {
+        const { foundInDir } = findUriInDirs(snippet.filepath, [dir]);
+        return foundInDir !== null && foundInDir !== "";
+      }),
     );
   }
 
@@ -162,7 +163,7 @@ const getSnippetsFromRecentlyOpenedFiles = async (
 export const getAllSnippets = async ({
   helper,
   ide,
-  getDefinitionsFromLsp,
+  getDefinitionsFromLsp: _getDefinitionsFromLsp,
   contextRetrievalService,
 }: {
   helper: HelperVars;
@@ -186,9 +187,7 @@ export const getAllSnippets = async ({
     racePromise(
       contextRetrievalService.getSnippetsFromImportDefinitions(helper),
     ),
-    IDE_SNIPPETS_ENABLED
-      ? racePromise(getIdeSnippets(helper, ide, getDefinitionsFromLsp))
-      : Promise.resolve([]),
+    Promise.resolve([]), // ideSnippets は一時的に無効化中（getIdeSnippets 参照）
     Promise.resolve([]), // racePromise(getDiffSnippets(ide)) // temporarily disabled, see https://github.com/continuedev/continue/pull/5882,
     racePromise(getClipboardSnippets(ide)),
     racePromise(getSnippetsFromRecentlyOpenedFiles(helper, ide)), // giving this one a little more time to complete
@@ -213,7 +212,7 @@ export const getAllSnippets = async ({
 export const getAllSnippetsWithoutRace = async ({
   helper,
   ide,
-  getDefinitionsFromLsp,
+  getDefinitionsFromLsp: _getDefinitionsFromLsp,
   contextRetrievalService,
 }: {
   helper: HelperVars;
@@ -235,9 +234,7 @@ export const getAllSnippetsWithoutRace = async ({
   ] = await Promise.all([
     contextRetrievalService.getRootPathSnippets(helper),
     contextRetrievalService.getSnippetsFromImportDefinitions(helper),
-    IDE_SNIPPETS_ENABLED
-      ? getIdeSnippets(helper, ide, getDefinitionsFromLsp)
-      : Promise.resolve([]),
+    Promise.resolve([]), // ideSnippets は一時的に無効化中（getIdeSnippets 参照）
     Promise.resolve([]), // racePromise(getDiffSnippets(ide)) // temporarily disabled, see https://github.com/continuedev/continue/pull/5882,
     getClipboardSnippets(ide),
     getSnippetsFromRecentlyOpenedFiles(helper, ide),

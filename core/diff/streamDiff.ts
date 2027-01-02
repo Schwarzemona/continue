@@ -24,7 +24,7 @@ export async function* streamDiff(
 
   let newLineResult = await newLines.next();
 
-  while (oldLinesCopy.length > 0 && !newLineResult.done) {
+  while (oldLinesCopy.length > 0 && newLineResult.done !== true) {
     const { matchIndex, isPerfectMatch, newLine } = matchLine(
       newLineResult.value,
       oldLinesCopy,
@@ -86,13 +86,13 @@ export async function* streamDiff(
   }
 
   // Once at the edge, only one choice
-  if (newLineResult.done && oldLinesCopy.length > 0) {
+  if (newLineResult.done === true && oldLinesCopy.length > 0) {
     for (const oldLine of oldLinesCopy) {
       yield { type: "old", line: oldLine };
     }
   }
 
-  if (!newLineResult.done && oldLinesCopy.length === 0) {
+  if (newLineResult.done !== true && oldLinesCopy.length === 0) {
     yield { type: "new", line: newLineResult.value };
     for await (const newLine of newLines) {
       yield { type: "new", line: newLine };

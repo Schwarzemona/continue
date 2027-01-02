@@ -146,7 +146,7 @@ export function hasNestedMarkdownBlocks(
   return (
     (firstLine.startsWith("```") &&
       headerIsMarkdown(firstLine.replace(/`/g, ""))) ||
-    Boolean(filepath && isMarkdownFile(filepath))
+    (filepath !== undefined && filepath !== "" && isMarkdownFile(filepath))
   );
 }
 
@@ -253,7 +253,7 @@ export async function* avoidEmptyComments(
 ): LineStream {
   // Filter lines that are empty comments
   for await (const line of stream) {
-    if (!comment || line.trim() !== comment) {
+    if (comment === undefined || comment === "" || line.trim() !== comment) {
       yield line;
     }
   }
@@ -422,7 +422,7 @@ export async function* skipPrefixes(lines: LineStream): LineStream {
   for await (const line of lines) {
     if (isFirstLine) {
       const match = PREFIXES_TO_SKIP.find((prefix) => line.startsWith(prefix));
-      if (match) {
+      if (match !== undefined && match !== "") {
         yield line.slice(match.length);
         continue;
       }

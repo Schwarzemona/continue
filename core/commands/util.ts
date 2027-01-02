@@ -50,7 +50,7 @@ export function ctxItemToRifWithContents(
   }
 
   const rif: RangeInFileWithContents = {
-    filepath: item.uri?.value || "",
+    filepath: item.uri?.value ?? "",
     range: {
       start: {
         line: startLine,

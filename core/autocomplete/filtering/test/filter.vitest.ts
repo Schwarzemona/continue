@@ -11,8 +11,8 @@ import type { AutocompleteFileringTestInput } from "./util";
 import { testAutocompleteFiltering } from "./util";
 
 const filterTestCases = (tests: AutocompleteFileringTestInput[]) => {
-  if (tests.some((test) => test.options?.only)) {
-    return tests.filter((test) => test.options?.only);
+  if (tests.some((test) => test.options?.only === true)) {
+    return tests.filter((test) => test.options?.only === true);
   }
 
   return tests;

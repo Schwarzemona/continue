@@ -16,7 +16,7 @@ function rewritesLineAbove(completion: string, prefix: string): boolean {
   const firstLineOfCompletion = completion
     .split("\n")
     .find((line) => line.trim().length > 0);
-  if (!firstLineOfCompletion) {
+  if (firstLineOfCompletion === undefined || firstLineOfCompletion === "") {
     return false;
   }
   return lineIsRepeated(lineAbove, firstLineOfCompletion);
@@ -154,13 +154,17 @@ export function postprocessCompletion({
   if (llm.model.includes("granite")) {
     // Granite tends to repeat the start of the line in the completion output
     const prefixEnd = prefix.split("\n").pop();
-    if (prefixEnd) {
+    if (prefixEnd !== undefined && prefixEnd !== "") {
       if (completion.startsWith(prefixEnd)) {
         completion = completion.slice(prefixEnd.length);
       } else {
         const trimmedPrefix = prefixEnd.trim();
         const lastWord = trimmedPrefix.split(/\s+/).pop();
-        if (lastWord && completion.startsWith(lastWord)) {
+        if (
+          lastWord !== undefined &&
+          lastWord !== "" &&
+          completion.startsWith(lastWord)
+        ) {
           completion = completion.slice(lastWord.length);
         } else if (completion.startsWith(trimmedPrefix)) {
           completion = completion.slice(trimmedPrefix.length);

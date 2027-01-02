@@ -21,7 +21,6 @@ export function getOffsetPositionAtLastNewLine(
   let lastNewLineContent = "";
   let lineOffset = -1;
   let currentResultLine = 0;
-  let hasChanges = false;
 
   // Build the string while tracking line numbers in the result
   diffLines.reduce((acc, curr, i) => {
@@ -39,7 +38,6 @@ export function getOffsetPositionAtLastNewLine(
         // If it's a new line, update our tracking
         lastNewLineContent = curr.line;
         lineOffset = currentResultLine;
-        hasChanges = true;
       }
       // Increment our position in the result
       currentResultLine++;
@@ -49,7 +47,7 @@ export function getOffsetPositionAtLastNewLine(
   }, "");
 
   // If nothing has changed, return the original position
-  if (!hasChanges) {
+  if (!diffLines.some((diffLine) => diffLine.type === "new")) {
     lineOffset = lineOffsetAtCursorPos;
     lastNewLineContent = lineContentAtCursorPos;
   }
@@ -74,7 +72,6 @@ export function getRenderableDiffWithGutterAnnotations(
   let lastNewLineContent = "";
   let lineOffset = -1;
   let currentResultLine = 0;
-  let hasChanges = false;
 
   // Build the string while tracking line numbers in the result
   diffLines.reduce((acc, curr, i) => {
@@ -92,7 +89,6 @@ export function getRenderableDiffWithGutterAnnotations(
         // If it's a new line, update our tracking
         lastNewLineContent = curr.line;
         lineOffset = currentResultLine;
-        hasChanges = true;
       }
       // Increment our position in the result
       currentResultLine++;
@@ -102,7 +98,7 @@ export function getRenderableDiffWithGutterAnnotations(
   }, "");
 
   // If nothing has changed, return the original position
-  if (!hasChanges) {
+  if (!diffLines.some((diffLine) => diffLine.type === "new")) {
     lineOffset = lineOffsetAtCursorPos;
     lastNewLineContent = lineContentAtCursorPos;
   }

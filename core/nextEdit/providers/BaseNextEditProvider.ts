@@ -361,7 +361,9 @@ export abstract class BaseNextEditModelProvider {
       modelName: outcomeCtx.llm.model,
       completionOptions: undefined as any,
       completionId:
-        outcomeCtx.completionId || outcomeCtx.helper.input.completionId,
+        outcomeCtx.completionId !== undefined && outcomeCtx.completionId !== ""
+          ? outcomeCtx.completionId
+          : outcomeCtx.helper.input.completionId,
       gitRepo: await outcomeCtx.ide.getRepoName(outcomeCtx.helper.filepath),
       uniqueId: await outcomeCtx.ide.getUniqueId(),
       requestId: outcomeCtx.llm.lastRequestId,
@@ -371,9 +373,9 @@ export abstract class BaseNextEditModelProvider {
         outcomeCtx.helper.workspaceUris[0] ??
         path.dirname(outcomeCtx.helper.filepath),
       prompt: outcomeCtx.promptContent,
-      userEdits: outcomeCtx.userEdits ?? "",
-      userExcerpts: outcomeCtx.userExcerpts ?? "",
-      originalEditableRange: outcomeCtx.originalEditableRange ?? "",
+      userEdits: outcomeCtx.userEdits,
+      userExcerpts: outcomeCtx.userExcerpts,
+      originalEditableRange: outcomeCtx.originalEditableRange,
       completion: outcomeCtx.completion,
       cursorPosition: outcomeCtx.cursorPosition ?? outcomeCtx.helper.pos,
       finalCursorPosition: outcomeCtx.finalCursorPosition,

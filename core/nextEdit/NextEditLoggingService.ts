@@ -4,7 +4,7 @@ import { COUNT_COMPLETION_REJECTED_AFTER } from "../util/parameters";
 import type { NextEditOutcome } from "./types";
 
 export class NextEditLoggingService {
-  private static instance: NextEditLoggingService;
+  private static instance: NextEditLoggingService | undefined;
 
   // Key is completionId
   private readonly _abortControllers = new Map<string, AbortController>();
@@ -28,9 +28,7 @@ export class NextEditLoggingService {
   }
 
   public static getInstance(): NextEditLoggingService {
-    if (!NextEditLoggingService.instance) {
-      NextEditLoggingService.instance = new NextEditLoggingService();
-    }
+    NextEditLoggingService.instance ??= new NextEditLoggingService();
     return NextEditLoggingService.instance;
   }
 

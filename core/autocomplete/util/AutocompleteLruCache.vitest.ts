@@ -52,8 +52,11 @@ describe("AutocompleteLruCache", () => {
 
   afterEach(async () => {
     // Clean up any running timers
-    if ((cache as any).flushTimer) {
-      clearInterval((cache as any).flushTimer);
+    const { flushTimer } = cache as unknown as {
+      flushTimer: ReturnType<typeof setInterval> | undefined;
+    };
+    if (flushTimer !== undefined) {
+      clearInterval(flushTimer);
     }
     vi.restoreAllMocks();
   });

@@ -159,7 +159,9 @@ core/autocomplete/types.ts
 core/autocomplete/util/ast.ts
 core/autocomplete/util/AutocompleteLoggingService.ts
 core/autocomplete/util/AutocompleteLruCache.ts
+core/autocomplete/util/completionTestUtils.ts
 core/autocomplete/util/HelperVars.ts
+core/autocomplete/util/processSingleLineCompletion.ts
 core/autocomplete/util/types.ts
 core/codeRenderer/CodeRenderer.ts
 core/commands/slash/built-in-legacy/cmd.ts
@@ -401,6 +403,7 @@ core/promptFiles/createNewPromptFile.ts
 core/promptFiles/getPromptFiles.ts
 core/promptFiles/index.ts
 core/promptFiles/initPrompt.ts
+core/promptFiles/parsePromptFile.ts
 core/protocol/core.ts
 core/protocol/coreWebview.ts
 core/protocol/ide.ts

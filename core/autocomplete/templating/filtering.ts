@@ -128,7 +128,12 @@ export const getSnippets = (
 
   // Create a readable order of enabled snippets
   const snippetOrder = snippetConfigs
-    .filter(({ enabledOrPriority }) => enabledOrPriority)
+    .filter(
+      ({ enabledOrPriority }) =>
+        enabledOrPriority !== false &&
+        enabledOrPriority !== 0 &&
+        !Number.isNaN(enabledOrPriority),
+    )
     .map(({ key, enabledOrPriority, defaultPriority }) => ({
       key,
       priority:

@@ -7,14 +7,14 @@ export async function validateSearchAndReplaceFilepath(
   filepath: unknown,
   ide: IDE,
 ) {
-  if (!filepath || typeof filepath !== "string") {
+  if (typeof filepath !== "string" || filepath === "") {
     throw new ContinueError(
       ContinueErrorReason.FindAndReplaceMissingFilepath,
       "filepathが必要です",
     );
   }
   const resolvedFilepath = await resolveRelativePathInDir(filepath, ide);
-  if (!resolvedFilepath) {
+  if (resolvedFilepath === undefined || resolvedFilepath === "") {
     throw new ContinueError(
       ContinueErrorReason.FileNotFound,
       `ファイル「${filepath}」は存在しません`,

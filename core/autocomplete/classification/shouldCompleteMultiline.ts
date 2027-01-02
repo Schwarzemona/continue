@@ -30,7 +30,8 @@ export function shouldCompleteMultiline(helper: HelperVars) {
 
   // Don't complete multi-line for single-line comments
   if (
-    helper.lang.singleLineComment &&
+    helper.lang.singleLineComment !== undefined &&
+    helper.lang.singleLineComment !== "" &&
     helper.fullPrefix
       .split("\n")
       .slice(-1)[0]

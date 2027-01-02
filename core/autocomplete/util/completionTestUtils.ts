@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 export interface CompletionTestCase {
   original: string; // Text with |cur| and |till| markers
   completion: string; // Text to insert/overwrite
@@ -81,7 +82,10 @@ export function processTestCase({
       cursorPosition: cursorPos,
     },
     expectedResult: {
-      completionText: appliedCompletion || completion,
+      completionText:
+        appliedCompletion !== null && appliedCompletion !== ""
+          ? appliedCompletion
+          : completion,
       range:
         cursorPos === tillPos
           ? undefined

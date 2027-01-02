@@ -55,7 +55,7 @@ export class BracketMatchingService {
       } else {
         this.lastCompletionFile = undefined;
       }
-    } else if (!multiline) {
+    } else {
       // If single line completion, then allow completing bracket pairs that are
       // started on the current line but not finished on the current line
       const currentLine =

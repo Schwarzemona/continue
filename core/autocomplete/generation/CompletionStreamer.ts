@@ -45,7 +45,7 @@ export class CompletionStreamer {
          * not using streamTransformPipeline because we want to capture and stop
          * the request even if the generator is being reused.
          */
-        return helper.options.transform
+        return helper.options.transform === true
           ? stopAfterMaxProcessingTime(
               rawGenerator,
               helper.options.modelTimeout * 2.5,
@@ -67,17 +67,18 @@ export class CompletionStreamer {
     };
 
     const initialGenerator = generatorWithCancellation();
-    const transformedGenerator = helper.options.transform
-      ? this.streamTransformPipeline.transform(
-          initialGenerator,
-          prefix,
-          suffix,
-          multiline,
-          completionOptions?.stop ?? [],
-          fullStop,
-          helper,
-        )
-      : initialGenerator;
+    const transformedGenerator =
+      helper.options.transform === true
+        ? this.streamTransformPipeline.transform(
+            initialGenerator,
+            prefix,
+            suffix,
+            multiline,
+            completionOptions?.stop ?? [],
+            fullStop,
+            helper,
+          )
+        : initialGenerator;
 
     for await (const update of transformedGenerator) {
       yield update;

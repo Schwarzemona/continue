@@ -42,7 +42,7 @@ interface Dimensions {
 type DataUri = string;
 
 export class CodeRenderer {
-  private static instance: CodeRenderer;
+  private static instance: CodeRenderer | undefined;
   private currentTheme = "dark-plus";
   private editorBackground = "#000000";
   private editorForeground = "#FFFFFF";
@@ -54,9 +54,7 @@ export class CodeRenderer {
   }
 
   static getInstance(): CodeRenderer {
-    if (!CodeRenderer.instance) {
-      CodeRenderer.instance = new CodeRenderer();
-    }
+    CodeRenderer.instance ??= new CodeRenderer();
     return CodeRenderer.instance;
   }
 
@@ -171,13 +169,11 @@ export class CodeRenderer {
     const lines = code.split("\n");
     const newDiffLineMap = new Set();
 
-    if (newDiffLines) {
-      newDiffLines.forEach((diffLine) => {
-        if (diffLine.type === "new") {
-          newDiffLineMap.add(diffLine.line);
-        }
-      });
-    }
+    newDiffLines.forEach((diffLine) => {
+      if (diffLine.type === "new") {
+        newDiffLineMap.add(diffLine.line);
+      }
+    });
 
     const annotatedLines = [];
 
@@ -333,9 +329,9 @@ export class CodeRenderer {
           }
 
           const el = node as HTMLElement;
-          const style = el.getAttribute("style") || "";
+          const style = el.getAttribute("style") ?? "";
           const colorMatch = /color:\s*(#[0-9a-fA-F]{6})/.exec(style);
-          const classes = el.getAttribute("class") || "";
+          const classes = el.getAttribute("class") ?? "";
           let fill = colorMatch ? ` fill="${colorMatch[1]}"` : "";
           if (classes.includes("highlighted")) {
             fill = ` fill="${this.editorLineHighlight}"`;
@@ -365,7 +361,7 @@ export class CodeRenderer {
 
     const lineBackgrounds = lines
       .map((line, index) => {
-        const classes = line?.getAttribute("class") || "";
+        const classes = line.getAttribute("class") ?? "";
         const y = index * options.lineHeight;
         const segments = additionSegmentsByLine.get(index) ?? [];
         const backgrounds: string[] = [];
@@ -406,7 +402,7 @@ export class CodeRenderer {
     const preElement = document.querySelector("pre");
     let backgroundColor = "#333333"; // Default white background
     if (preElement) {
-      const style = preElement.getAttribute("style") || "";
+      const style = preElement.getAttribute("style") ?? "";
       const bgColorMatch = /background-color:\s*(#[0-9a-fA-F]{6})/.exec(style);
       if (bgColorMatch) {
         backgroundColor = bgColorMatch[1];
@@ -424,28 +420,15 @@ export class CodeRenderer {
     newDiffLines: DiffLine[],
     newDiffChars: DiffChar[],
   ): Promise<DataUri> {
-    switch (options.imageType) {
-      // case "png":
-      //   const pngBuffer = await this.convertToPNG(
-      //     code,
-      //     language,
-      //     fontSize,
-      //     dimensions,
-      //     lineHeight,
-      //     options,
-      //   );
-      //   return `data:image/png;base64,${pngBuffer.data.toString("base64")}`;
-      case "svg": {
-        const svgBuffer = await this.convertToSVG(
-          code,
-          language,
-          options,
-          currLineOffsetFromTop,
-          newDiffLines,
-          newDiffChars,
-        );
-        return `data:image/svg+xml;base64,${svgBuffer.toString("base64")}`;
-      }
-    }
+    // imageType は現状 "svg" のみ（png は未実装のため型にも無い）
+    const svgBuffer = await this.convertToSVG(
+      code,
+      language,
+      options,
+      currLineOffsetFromTop,
+      newDiffLines,
+      newDiffChars,
+    );
+    return `data:image/svg+xml;base64,${svgBuffer.toString("base64")}`;
   }
 }

@@ -136,7 +136,7 @@ export class RootPathContextService {
             (pattern) => pattern.test(definition.filepath),
           );
 
-          return !isIgnoredPath;
+          return isIgnoredPath !== true;
         })
         .map(async (def) => ({
           ...def,

@@ -9,7 +9,9 @@ import { applyUnifiedDiff, isUnifiedDiffFormat } from "./unifiedDiffApply";
 
 function canUseInstantApply(filename: string) {
   const fileExtension = getUriFileExtension(filename);
-  return supportedLanguages[fileExtension] !== undefined;
+  // supportedLanguages は Record 型で索引が常に存在する前提だが、実際は
+  // 未対応拡張子では欠けるため `in` で存在を判定する
+  return fileExtension in supportedLanguages;
 }
 
 export async function applyCodeBlock(

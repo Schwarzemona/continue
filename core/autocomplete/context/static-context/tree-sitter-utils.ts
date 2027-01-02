@@ -134,8 +134,8 @@ export async function extractTopLevelDeclsWithFormatting(
         item.declaration = node.text;
 
         // Attempt to get the declared type (e.g., const x: string = ...)
-        const typeNode = node.descendantsOfType("type_annotation")[0];
-        if (typeNode) {
+        const typeNode = node.descendantsOfType("type_annotation").at(0);
+        if (typeNode !== undefined) {
           item.declaredType = typeNode.text.replace(/^:\s*/, "");
         }
       } else if (name === "top.var.name" || name === "top.fn.name") {

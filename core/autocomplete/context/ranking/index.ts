@@ -72,19 +72,23 @@ function deduplicateSnippets(
   snippets: Required<AutocompleteSnippetDeprecated>[],
 ): Required<AutocompleteSnippetDeprecated>[] {
   // Group by file
-  const fileGroups: Record<string, Required<AutocompleteSnippetDeprecated>[]> =
-    {};
+  const fileGroups: Record<
+    string,
+    Required<AutocompleteSnippetDeprecated>[] | undefined
+  > = {};
   for (const snippet of snippets) {
-    if (!fileGroups[snippet.filepath]) {
-      fileGroups[snippet.filepath] = [];
+    const group = fileGroups[snippet.filepath];
+    if (group === undefined) {
+      fileGroups[snippet.filepath] = [snippet];
+    } else {
+      group.push(snippet);
     }
-    fileGroups[snippet.filepath].push(snippet);
   }
 
   // Merge overlapping ranges
   const allRanges = [];
   for (const file of Object.keys(fileGroups)) {
-    allRanges.push(...mergeSnippetsByRange(fileGroups[file]));
+    allRanges.push(...mergeSnippetsByRange(fileGroups[file] ?? []));
   }
   return allRanges;
 }

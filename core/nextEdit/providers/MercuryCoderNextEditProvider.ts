@@ -55,7 +55,7 @@ export class MercuryCoderProvider extends BaseNextEditModelProvider {
         context.snippetPayload.recentlyVisitedRangesSnippets.map((snip) => ({
           filepath: snip.filepath,
           content: snip.content,
-        })) ?? [],
+        })),
       currentFileContent: context.helper.fileContents,
       editableRegionStartLine: context.editableRegionStartLine,
       editableRegionEndLine: context.editableRegionEndLine,

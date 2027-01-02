@@ -154,8 +154,8 @@ function jaroSimilarity(s1: string, s2: string): number {
   const matchDistance = Math.floor(Math.max(s1.length, s2.length) / 2) - 1;
   if (matchDistance < 0) return 0.0;
 
-  const s1Matches = new Array(s1.length).fill(false);
-  const s2Matches = new Array(s2.length).fill(false);
+  const s1Matches: boolean[] = new Array<boolean>(s1.length).fill(false);
+  const s2Matches: boolean[] = new Array<boolean>(s2.length).fill(false);
 
   let matches = 0;
   let transpositions = 0;

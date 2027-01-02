@@ -38,8 +38,8 @@ export const getAutocompleteContext = async (
   ide: IDE,
   configHandler: ConfigHandler,
   getDefinitionsFromLsp: GetLspDefinitionsFunction = () => Promise.resolve([]),
-  recentlyEditedRanges: RecentlyEditedRange[],
-  recentlyVisitedRanges: AutocompleteCodeSnippet[],
+  recentlyEditedRanges: RecentlyEditedRange[] | undefined,
+  recentlyVisitedRanges: AutocompleteCodeSnippet[] | undefined,
   maxPromptTokens: number,
   manuallyPassFileContents: string,
   autocompleteModel?: ILLM | string,
@@ -47,8 +47,8 @@ export const getAutocompleteContext = async (
   // object 化は呼び出し側全箇所の変更を要するため、閾値超過を明示して許容する。
   // eslint-disable-next-line max-params
 ): Promise<string> => {
-  if (!recentlyEditedRanges) recentlyEditedRanges = [];
-  if (!recentlyVisitedRanges) recentlyVisitedRanges = [];
+  recentlyEditedRanges ??= [];
+  recentlyVisitedRanges ??= [];
 
   const input: AutocompleteInput = {
     isUntitledFile: false,
@@ -75,7 +75,7 @@ export const getAutocompleteContext = async (
   let finalModel: ILLM;
   let modelNameForTemplating: string;
 
-  if (autocompleteModel) {
+  if (autocompleteModel !== undefined && autocompleteModel !== "") {
     if (typeof autocompleteModel === "string") {
       // Try to find the model in config first
       const foundModel = config.modelsByRole.autocomplete.find(
@@ -117,8 +117,9 @@ export const getAutocompleteContext = async (
     ...(maxPromptTokens && { maxPromptTokens }),
   };
 
-  if (finalModel.promptTemplates?.autocomplete) {
-    options.template = finalModel.promptTemplates.autocomplete as string;
+  const autocompleteTemplate = finalModel.promptTemplates?.autocomplete;
+  if (autocompleteTemplate !== undefined) {
+    options.template = autocompleteTemplate as string;
   }
 
   const helper = await HelperVars.create(

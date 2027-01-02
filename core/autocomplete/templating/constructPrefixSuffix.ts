@@ -26,7 +26,7 @@ export function constructInitialPrefixSuffix(
       end: input.selectedCompletionInfo?.range.start ?? input.pos,
     }) + (input.selectedCompletionInfo?.text ?? "");
 
-  if (input.injectDetails) {
+  if (input.injectDetails !== undefined && input.injectDetails !== "") {
     const lines = prefix.split("\n");
     prefix = `${lines.slice(0, -1).join("\n")}\n${
       lang.singleLineComment

@@ -106,7 +106,7 @@ function createMockSyntaxNode(
     children,
     childCount: children.length,
     child: (index: number) => {
-      return children[index] || null;
+      return children.at(index) ?? null;
     },
   };
   return node as SyntaxNode;

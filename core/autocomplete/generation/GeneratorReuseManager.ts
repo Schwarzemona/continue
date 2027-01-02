@@ -29,13 +29,14 @@ export class GeneratorReuseManager {
 
   private shouldReuseExistingGenerator(prefix: string): boolean {
     return (
-      !!this.currentGenerator &&
-      !!this.pendingGeneratorPrefix &&
+      this.currentGenerator !== undefined &&
+      this.pendingGeneratorPrefix !== undefined &&
+      this.pendingGeneratorPrefix !== "" &&
       (this.pendingGeneratorPrefix + this.pendingCompletion).startsWith(
         prefix,
       ) &&
       // for e.g. backspace
-      this.pendingGeneratorPrefix?.length <= prefix?.length
+      this.pendingGeneratorPrefix.length <= prefix.length
     );
   }
 

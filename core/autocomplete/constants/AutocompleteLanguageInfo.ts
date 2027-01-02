@@ -350,7 +350,7 @@ export const Markdown: AutocompleteLanguageInfo = {
   useMultiline: ({ prefix, suffix: _suffix }) => {
     const singleLineStarters = ["- ", "* ", /^\d+\. /, "> ", "```", /^#{1,6} /];
     let currentLine = prefix.split("\n").pop();
-    if (!currentLine) {
+    if (currentLine === undefined || currentLine === "") {
       return true;
     }
     currentLine = currentLine.trim();
@@ -367,7 +367,7 @@ export const Markdown: AutocompleteLanguageInfo = {
   },
 };
 
-export const LANGUAGES: Record<string, AutocompleteLanguageInfo> = {
+export const LANGUAGES: Record<string, AutocompleteLanguageInfo | undefined> = {
   ts: Typescript,
   js: JavaScript,
   tsx: Typescript,
@@ -414,5 +414,5 @@ export const LANGUAGES: Record<string, AutocompleteLanguageInfo> = {
 
 export function languageForFilepath(fileUri: string): AutocompleteLanguageInfo {
   const extension = getUriFileExtension(fileUri);
-  return LANGUAGES[extension] || Typescript;
+  return LANGUAGES[extension] ?? Typescript;
 }

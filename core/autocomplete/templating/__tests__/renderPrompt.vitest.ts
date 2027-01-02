@@ -7,14 +7,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("handlebars", () => {
   return {
     default: {
-      compile: (template: string) => (ctx: Record<string, string>) => {
-        return template
-          .replace(/{{prefix}}/g, ctx.prefix)
-          .replace(/{{suffix}}/g, ctx.suffix)
-          .replace(/{{filename}}/g, ctx.filename ?? "")
-          .replace(/{{reponame}}/g, ctx.reponame ?? "")
-          .replace(/{{language}}/g, ctx.language ?? "");
-      },
+      compile:
+        (template: string) => (ctx: Record<string, string | undefined>) => {
+          return template
+            .replace(/{{prefix}}/g, ctx.prefix ?? "")
+            .replace(/{{suffix}}/g, ctx.suffix ?? "")
+            .replace(/{{filename}}/g, ctx.filename ?? "")
+            .replace(/{{reponame}}/g, ctx.reponame ?? "")
+            .replace(/{{language}}/g, ctx.language ?? "");
+        },
     },
   };
 });
@@ -271,6 +272,6 @@ describe("stop-token merging", () => {
       helper,
     });
 
-    expect(completionOptions?.stop).toEqual(stopTokenReturn);
+    expect(completionOptions.stop).toEqual(stopTokenReturn);
   });
 });

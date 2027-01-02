@@ -105,7 +105,7 @@ export class AutocompleteLruCache {
     if (
       bestMatch?.entry.value.startsWith(
         truncatedPrefix.slice(bestMatch.key.length),
-      )
+      ) === true
     ) {
       bestMatch.entry.timestamp = Date.now();
       this.dirty.add(bestMatch.key);
@@ -156,7 +156,7 @@ export class AutocompleteLruCache {
           }
         }
 
-        if (oldestKey) {
+        if (oldestKey !== null && oldestKey !== "") {
           this.cache.delete(oldestKey);
           this.dirty.add(oldestKey);
         }

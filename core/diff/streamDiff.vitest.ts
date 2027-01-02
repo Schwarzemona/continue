@@ -34,16 +34,19 @@ async function collectDiffs(
   return { streamDiffs, myersDiffs };
 }
 
+// myers-diff には型定義が無いため、changed の形だけをここで付ける
+const isChanged: (value: unknown) => boolean = changed;
+
 function getMyersDiffType(diff: any): MyersDiffTypes | undefined {
-  if (changed(diff.rhs) && !changed(diff.lhs)) {
+  if (isChanged(diff.rhs) && !isChanged(diff.lhs)) {
     return "new";
   }
 
-  if (!changed(diff.rhs) && changed(diff.lhs)) {
+  if (!isChanged(diff.rhs) && isChanged(diff.lhs)) {
     return "old";
   }
 
-  if (changed(diff.rhs) && changed(diff.lhs)) {
+  if (isChanged(diff.rhs) && isChanged(diff.lhs)) {
     return "modification";
   }
 

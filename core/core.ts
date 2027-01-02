@@ -192,8 +192,13 @@ export class Core {
             await this.configHandler.getSerializedConfig();
           this.messenger.send("configUpdate", {
             result: serializedResult,
-            profileId:
-              this.configHandler.currentProfile?.profileDescription.id || null,
+            profileId: (() => {
+              const profileId =
+                this.configHandler.currentProfile?.profileDescription.id;
+              return profileId !== undefined && profileId !== ""
+                ? profileId
+                : null;
+            })(),
             profiles: this.configHandler.profileDescriptions,
           });
 
@@ -230,7 +235,7 @@ export class Core {
 
           // Check for disableIndexing to prevent race condition
           const { config } = await this.configHandler.loadConfig();
-          if (!config || config.disableIndexing) {
+          if (config === undefined || config.disableIndexing === true) {
             void this.messenger.request("indexProgress", {
               progress: 0,
               desc: "索引作成は無効になっています",
@@ -299,7 +304,12 @@ export class Core {
     });
 
     on("abort", (msg) => {
-      this.abortById(msg.data ?? msg.messageId);
+      // 型上 data は undefined で messageId が正だが、data に id を載せる
+      // 旧ホスト向けの防御として unknown 経由で拾う
+      const abortId: unknown = msg.data;
+      this.abortById(
+        typeof abortId === "string" && abortId !== "" ? abortId : msg.messageId,
+      );
     });
 
     on("ping", (msg) => {
@@ -312,7 +322,7 @@ export class Core {
     // History
     on("history/list", (msg) => {
       const sessions = historyManager.list(msg.data);
-      const limit = msg.data?.limit ?? 100;
+      const limit = msg.data.limit ?? 100;
       return sessions.slice(0, limit);
     });
 
@@ -440,7 +450,7 @@ export class Core {
 
       const { selectProfileId, reason } = msg.data ?? {};
       await this.configHandler.refreshAll(reason);
-      if (selectProfileId) {
+      if (selectProfileId !== undefined && selectProfileId !== "") {
         await this.configHandler.setSelectedProfileId(selectProfileId);
       }
     });
@@ -530,7 +540,7 @@ export class Core {
 
       try {
         const items = await config.contextProviders
-          ?.find((provider) => provider.description.title === msg.data.title)
+          .find((provider) => provider.description.title === msg.data.title)
           ?.loadSubmenuItems({
             config,
             ide: this.ide,
@@ -796,11 +806,11 @@ export class Core {
 
     on("index/forceReIndex", async ({ data }) => {
       const { config } = await this.configHandler.loadConfig();
-      if (!config || config.disableIndexing) {
+      if (config === undefined || config.disableIndexing === true) {
         return; // TODO silent in case of commands?
       }
       walkDirCache.invalidate();
-      if (data?.shouldClearIndexes) {
+      if (data?.shouldClearIndexes === true) {
         await this.codeBaseIndexer.clearIndexes();
       }
       const dirs = data?.dirs ?? (await this.ide.getWorkspaceDirs());
@@ -836,14 +846,14 @@ export class Core {
           providers: ["file"],
         });
         const { config } = await this.configHandler.loadConfig();
-        if (config && !config.disableIndexing) {
+        if (config !== undefined && config.disableIndexing !== true) {
           await this.codeBaseIndexer.refreshCodebaseIndexFiles(toRefresh);
         }
       }
     };
 
     on("files/created", async ({ data }) => {
-      if (!data?.uris?.length) {
+      if (data.uris === undefined || data.uris.length === 0) {
         return;
       }
 
@@ -854,14 +864,14 @@ export class Core {
       const nonColocatedRuleUris = data.uris.filter(
         (uri) => !isColocatedRulesFile(uri),
       );
-      if (colocatedRulesUris) {
-        const rulesCache = CodebaseRulesCache.getInstance();
-        void Promise.all(
-          colocatedRulesUris.map((uri) => rulesCache.update(this.ide, uri)),
-        ).then(() => {
-          void this.configHandler.reloadConfig("Codebase rule file created");
-        });
-      }
+      // colocatedRulesUris は filter 結果で常に配列のため、元の真偽判定は
+      // 常時真だった。等価性を保つため無条件に実行する（空でも reload する）
+      const rulesCache = CodebaseRulesCache.getInstance();
+      void Promise.all(
+        colocatedRulesUris.map((uri) => rulesCache.update(this.ide, uri)),
+      ).then(() => {
+        void this.configHandler.reloadConfig("Codebase rule file created");
+      });
 
       // If it's a local config being created, we want to reload all configs so it shows up in the list
       if (nonColocatedRuleUris.some(isContinueAgentConfigFile)) {
@@ -874,7 +884,7 @@ export class Core {
     });
 
     on("files/deleted", async ({ data }) => {
-      if (!data?.uris?.length) {
+      if (data.uris === undefined || data.uris.length === 0) {
         return;
       }
 
@@ -910,24 +920,22 @@ export class Core {
 
       try {
         const fileUris = await this.ide.getOpenFiles();
-        if (fileUris) {
-          const filepaths = fileUris.map((uri) => uri.toString());
+        const filepaths = fileUris.map((uri) => uri.toString());
 
-          if (!prevFilepaths.filepaths.length) {
-            prevFilepaths.filepaths = filepaths;
-          }
-
-          // If there is a removal, including if the number of tabs is the same (which can happen with temp tabs)
-          if (filepaths.length <= prevFilepaths.filepaths.length) {
-            // Remove files from cache that are no longer open (i.e. in the cache but not in the list of opened tabs)
-            for (const [key, _] of openedFilesLruCache.entriesDescending()) {
-              if (!filepaths.includes(key)) {
-                openedFilesLruCache.delete(key);
-              }
-            }
-          }
+        if (!prevFilepaths.filepaths.length) {
           prevFilepaths.filepaths = filepaths;
         }
+
+        // If there is a removal, including if the number of tabs is the same (which can happen with temp tabs)
+        if (filepaths.length <= prevFilepaths.filepaths.length) {
+          // Remove files from cache that are no longer open (i.e. in the cache but not in the list of opened tabs)
+          for (const [key, _] of openedFilesLruCache.entriesDescending()) {
+            if (!filepaths.includes(key)) {
+              openedFilesLruCache.delete(key);
+            }
+          }
+        }
+        prevFilepaths.filepaths = filepaths;
       } catch (_e) {
         Logger.error(
           `didChangeVisibleTextEditors: failed to update openedFilesLruCache`,
@@ -1069,8 +1077,12 @@ export class Core {
 
         // Extract display value for specific tools
         let displayValue: string | undefined;
-        if (toolName === "runTerminalCommand" && parsedArgs.command) {
-          displayValue = parsedArgs.command as string;
+        if (
+          toolName === "runTerminalCommand" &&
+          typeof parsedArgs.command === "string" &&
+          parsedArgs.command !== ""
+        ) {
+          displayValue = parsedArgs.command;
         }
 
         if (tool.evaluateToolCallPolicy) {
@@ -1091,7 +1103,7 @@ export class Core {
         throw new Error("設定が読み込まれていません");
       }
 
-      const tool = config?.tools.find((t) => t.function.name === toolName);
+      const tool = config.tools.find((t) => t.function.name === toolName);
       if (!tool) {
         throw new Error(`ツール ${toolName} が見つかりませんでした`);
       }
@@ -1202,7 +1214,7 @@ export class Core {
       return false;
     }
 
-    const llm = config?.selectedModelByRole.chat;
+    const llm = config.selectedModelByRole.chat;
     if (!llm) {
       throw new Error("チャットモデルが選択されていません");
     }
@@ -1256,7 +1268,7 @@ export class Core {
   }: Message<{
     uris?: string[];
   }>): Promise<void> {
-    if (data?.uris?.length) {
+    if (data.uris !== undefined && data.uris.length > 0) {
       const diffCache = GitDiffCache.getInstance(createGetDiffFn(this.ide));
       diffCache.invalidate();
       walkDirCache.invalidate(); // safe approach for now - TODO - only invalidate on relevant changes
@@ -1307,7 +1319,7 @@ export class Core {
           });
         } else {
           const { config } = await this.configHandler.loadConfig();
-          if (config && !config.disableIndexing) {
+          if (config !== undefined && config.disableIndexing !== true) {
             // Reindex the file
             const ignore = await shouldIgnore(uri, this.ide);
             if (!ignore) {
@@ -1329,8 +1341,8 @@ export class Core {
       config.modelsByRole.chat.find(
         (candidate) => candidate.title === msg.data.title,
       ) ??
-      config.modelsByRole.chat.find((candidate) =>
-        candidate.title?.startsWith(msg.data.title),
+      config.modelsByRole.chat.find(
+        (candidate) => candidate.title?.startsWith(msg.data.title) === true,
       );
 
     try {
@@ -1355,7 +1367,12 @@ export class Core {
         break;
 
       case OnboardingModes.API_KEY:
-        if (provider && apiKey) {
+        if (
+          provider !== undefined &&
+          provider !== "" &&
+          apiKey !== undefined &&
+          apiKey !== ""
+        ) {
           editConfigYamlCallback = (config: ConfigYaml) =>
             setupProviderConfig(config, provider, apiKey);
         } else {
@@ -1416,7 +1433,7 @@ export class Core {
     }
 
     const provider =
-      config.contextProviders?.find(
+      config.contextProviders.find(
         (candidate) => candidate.description.title === name,
       ) ?? this.getImplicitContextProvider(name);
     if (!provider) {
@@ -1448,35 +1465,10 @@ export class Core {
         return { ...item, id };
       });
     } catch (e) {
-      const knownError = false;
-
-      if (e instanceof Error) {
-        // After removing transformers JS embeddings provider from jetbrains
-        // Should no longer see this error
-        // if (e.message.toLowerCase().includes("embeddings provider")) {
-        //   knownError = true;
-        //   const toastOption = "See Docs";
-        //   void this.ide
-        //     .showToast(
-        //       "error",
-        //       `Set up an embeddings model to use @${name}`,
-        //       toastOption,
-        //     )
-        //     .then((userSelection) => {
-        //       if (userSelection === toastOption) {
-        //         void this.ide.openUrl(
-        //           "https://docs.continue.dev/customize/model-roles/embeddings",
-        //         );
-        //       }
-        //     });
-        // }
-      }
-      if (!knownError) {
-        void this.ide.showToast(
-          "error",
-          `Error getting context items from ${name}: ${getErrorMessage(e)}`,
-        );
-      }
+      void this.ide.showToast(
+        "error",
+        `Error getting context items from ${name}: ${getErrorMessage(e)}`,
+      );
       return [];
     }
   };

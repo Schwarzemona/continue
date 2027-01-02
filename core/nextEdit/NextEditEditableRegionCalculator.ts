@@ -19,9 +19,27 @@ export enum EditableRegionStrategy {
  * This was an attempt to find next edit locations deterministically.
  * I was intending to use this in tandem with the prefetching logic, but we are not using it anymore.
  */
+// 戦略ごとに必要なフィールドが異なるため、全て任意として受け取り
+// 各 jump 側で不足を判定する（旧 ctx: any の型付け）
+interface EditableRegionContext {
+  fileLines?: string[];
+  filepath?: string;
+  modelName?: string;
+  currentCursorPos?: Position;
+  fileContent?: string;
+  query?: string;
+  reranker?: ILLM;
+  chunkSize?: number;
+  oldFileContent?: string;
+  newFileContent?: string;
+  completionRange?: Range;
+  ide?: IDE;
+  cursorPosition?: { line: number; character: number };
+}
+
 export async function getNextEditableRegion(
   strategy: EditableRegionStrategy,
-  ctx: any,
+  ctx: EditableRegionContext,
 ): Promise<RangeInFile[] | null> {
   switch (strategy) {
     case EditableRegionStrategy.Naive:
@@ -41,9 +59,9 @@ export async function getNextEditableRegion(
 
 // Naive assumes that the entire file is editable.
 // This relies on the next edit model to figure out where to jump next.
-function naiveJump(ctx: any): RangeInFile[] | null {
+function naiveJump(ctx: EditableRegionContext): RangeInFile[] | null {
   const { fileLines, filepath } = ctx;
-  if (!fileLines || !filepath) {
+  if (fileLines === undefined || filepath === undefined || filepath === "") {
     console.warn("Missing required context for naive jump");
     return null;
   }
@@ -55,7 +73,7 @@ function naiveJump(ctx: any): RangeInFile[] | null {
         start: { line: 0, character: 0 },
         end: {
           line: fileLines.length - 1,
-          character: fileLines.at(-1).length,
+          character: fileLines.at(-1)?.length ?? 0,
         },
       },
     },
@@ -63,9 +81,16 @@ function naiveJump(ctx: any): RangeInFile[] | null {
 }
 
 // Sliding splits the file using into sliding window.
-function slidingJump(ctx: any): RangeInFile[] | null {
+function slidingJump(ctx: EditableRegionContext): RangeInFile[] | null {
   const { fileLines, filepath, modelName, currentCursorPos } = ctx;
-  if (!fileLines || !filepath || !modelName || !currentCursorPos) {
+  if (
+    fileLines === undefined ||
+    filepath === undefined ||
+    filepath === "" ||
+    modelName === undefined ||
+    modelName === "" ||
+    currentCursorPos === undefined
+  ) {
     console.warn("Missing required context for sliding jump");
     return null;
   }
@@ -166,23 +191,27 @@ function slidingJump(ctx: any): RangeInFile[] | null {
 
 // A rerank jump splits the current file into chunks.
 // Then it uses a rerank model to get the most relevant chunks and their positions.
-async function rerankJump(ctx: {
-  fileContent: string;
-  query: string;
-  filepath: string;
-  reranker: ILLM;
-  chunkSize?: number;
-}): Promise<RangeInFile[] | null> {
+async function rerankJump(
+  ctx: EditableRegionContext,
+): Promise<RangeInFile[] | null> {
   try {
     const { fileContent, query, filepath, reranker, chunkSize = 5 } = ctx;
 
-    if (!fileContent || !query || !filepath || !reranker) {
+    if (
+      fileContent === undefined ||
+      fileContent === "" ||
+      query === undefined ||
+      query === "" ||
+      filepath === undefined ||
+      filepath === "" ||
+      reranker === undefined
+    ) {
       console.warn(
         "Missing required context for rerank jump:",
-        !fileContent,
-        !query,
-        !filepath,
-        !reranker,
+        fileContent === undefined || fileContent === "",
+        query === undefined || query === "",
+        filepath === undefined || filepath === "",
+        reranker === undefined,
       );
       return null;
     }
@@ -246,33 +275,30 @@ async function rerankJump(ctx: {
 
 // A static rerank jump runs a lightweight static analysis on the file
 // and uses the reranker to jump to relevant locations.
-async function staticRerankJump(ctx: {
-  oldFileContent: string;
-  newFileContent: string;
-  completionRange: Range;
-  filepath: string;
-  ide: IDE;
-  reranker?: ILLM;
-  chunkSize?: number;
-}): Promise<RangeInFile[] | null> {
+async function staticRerankJump(
+  ctx: EditableRegionContext,
+): Promise<RangeInFile[] | null> {
   try {
     const { oldFileContent, newFileContent, completionRange, filepath, ide } =
       ctx;
 
     if (
-      !oldFileContent ||
-      !newFileContent ||
-      !completionRange ||
-      !filepath ||
-      !ide
+      oldFileContent === undefined ||
+      oldFileContent === "" ||
+      newFileContent === undefined ||
+      newFileContent === "" ||
+      completionRange === undefined ||
+      filepath === undefined ||
+      filepath === "" ||
+      ide === undefined
     ) {
       console.warn(
         "Missing required context for static rerank jump:",
-        !oldFileContent,
-        !newFileContent,
-        !completionRange,
-        !filepath,
-        !ide,
+        oldFileContent === undefined || oldFileContent === "",
+        newFileContent === undefined || newFileContent === "",
+        completionRange === undefined,
+        filepath === undefined || filepath === "",
+        ide === undefined,
       );
       return null;
     }
@@ -298,7 +324,7 @@ async function staticRerankJump(ctx: {
 
     // Compare the two trees and find which nodes have changed.
     const changedNodes = compareAsts(oldAst, newAst);
-    if (!changedNodes || changedNodes.length === 0) return null;
+    if (changedNodes.length === 0) return null;
 
     // Save the queue of changed nodes.
     // The queue should contain the old node and the new node.
@@ -317,10 +343,10 @@ async function staticRerankJump(ctx: {
     console.log(
       "nodeQueue:",
       nodeQueue.map((node) => ({
-        oldText: node.oldNode?.text || "",
-        newText: node.newNode?.text || "",
-        oldType: node.oldNode?.type || "",
-        newType: node.newNode?.type || "",
+        oldText: node.oldNode?.text ?? "",
+        newText: node.newNode?.text ?? "",
+        oldType: node.oldNode?.type ?? "",
+        newType: node.newNode?.type ?? "",
         depth: node.depth,
       })),
     );
@@ -451,19 +477,22 @@ async function staticRerankJump(ctx: {
 
 // Static jump relies purely on static analysis
 // to determine where to edit next.
-async function staticJump(ctx: {
-  cursorPosition: { line: number; character: number };
-  filepath: string;
-  ide: IDE;
-}): Promise<RangeInFile[] | null> {
+async function staticJump(
+  ctx: EditableRegionContext,
+): Promise<RangeInFile[] | null> {
   try {
     const { cursorPosition, filepath, ide } = ctx;
-    if (!cursorPosition || !filepath || !ide) {
+    if (
+      cursorPosition === undefined ||
+      filepath === undefined ||
+      filepath === "" ||
+      ide === undefined
+    ) {
       console.warn(
         "Missing required context for static jump:",
-        !cursorPosition,
-        !filepath,
-        !ide,
+        cursorPosition === undefined,
+        filepath === undefined || filepath === "",
+        ide === undefined,
       );
       return null;
     }
@@ -506,7 +535,7 @@ async function staticJump(ctx: {
       },
     });
 
-    if (!references || references.length === 0) {
+    if (references.length === 0) {
       console.log(`No references found for identifier: ${identifierNode.text}`);
       return null;
     }
@@ -725,8 +754,8 @@ function compareAsts(oldAst: Tree, newAst: Tree) {
     }
 
     // Recursively compare children.
-    const oldChildCount = oldNode?.childCount || 0;
-    const newChildCount = newNode?.childCount || 0;
+    const oldChildCount = oldNode?.childCount ?? 0;
+    const newChildCount = newNode?.childCount ?? 0;
 
     const maxLength = Math.max(oldChildCount, newChildCount);
     for (let i = 0; i < maxLength; i++) {
@@ -742,15 +771,11 @@ function compareAsts(oldAst: Tree, newAst: Tree) {
 
 // Helper function to get a node's text.
 function getNodeText(node: SyntaxNode): string {
-  if (!node) return "";
-
   return node.text;
 }
 
 // Helper function to get a node's position.
 function getNodePosition(node: SyntaxNode): Position | null {
-  if (!node) return null;
-
   // Tree-sitter nodes have startPosition property that contains row and column.
   return {
     line: node.startPosition.row,

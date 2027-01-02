@@ -65,9 +65,13 @@ const createUnifiedDiff = (
 
   // Use relative path if workspace directory is provided
   let displayPath = filePath;
-  if (workspaceDir && filePath.startsWith(workspaceDir)) {
+  if (
+    workspaceDir !== undefined &&
+    workspaceDir !== "" &&
+    filePath.startsWith(workspaceDir)
+  ) {
     displayPath = filePath.slice(workspaceDir.length).replace(/^\//, "");
-  } else if (workspaceDir) {
+  } else if (workspaceDir !== undefined && workspaceDir !== "") {
     // Fallback to just the basename if we can't determine relative path
     displayPath = getUriPathBasename(filePath);
   }
@@ -173,8 +177,10 @@ export function extractMetadataFromUnifiedDiff(
 
     // Check if this is a rename (different old and new names)
     if (
-      metadata.oldFilename &&
-      metadata.newFilename &&
+      metadata.oldFilename !== undefined &&
+      metadata.oldFilename !== "" &&
+      metadata.newFilename !== undefined &&
+      metadata.newFilename !== "" &&
       metadata.oldFilename !== "/dev/null" &&
       metadata.newFilename !== "/dev/null" &&
       metadata.oldFilename !== metadata.newFilename

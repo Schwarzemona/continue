@@ -21,7 +21,7 @@ const DEFAULT_HTTP_TIMEOUT_SECONDS = 30;
 
 function tryParseJson(str: string): HookOutput | null {
   const trimmed = str.trim();
-  if (!trimmed?.startsWith("{")) return null;
+  if (!trimmed.startsWith("{")) return null;
   try {
     return JSON.parse(trimmed) as HookOutput;
   } catch {
@@ -96,7 +96,10 @@ function executeCommandHook(
         blockReason = stderr.trim() || "Blocked by hook";
       } else if (output?.decision === "block") {
         blocked = true;
-        blockReason = output.reason || stderr.trim() || "Blocked by hook";
+        blockReason =
+          output.reason !== undefined && output.reason !== ""
+            ? output.reason
+            : stderr.trim() || "Blocked by hook";
       }
 
       resolve({
@@ -184,7 +187,10 @@ async function executeHttpHook(
 
     if (output?.decision === "block") {
       blocked = true;
-      blockReason = output.reason || "Blocked by hook";
+      blockReason =
+        output.reason !== undefined && output.reason !== ""
+          ? output.reason
+          : "Blocked by hook";
     }
 
     return {
@@ -268,7 +274,7 @@ function getMatcherValue(input: HookInput): string | undefined {
   }
 
   const field = MATCHER_FIELD_MAP[eventName];
-  if (!field) return undefined;
+  if (field === undefined || field === "") return undefined;
 
   return (input as unknown as Record<string, unknown>)[field] as
     string | undefined;
@@ -311,7 +317,7 @@ export async function runHooks(
   const asyncHandlers: HookHandler[] = [];
 
   for (const handler of handlers) {
-    if (handler.type === "command" && handler.async) {
+    if (handler.type === "command" && handler.async === true) {
       asyncHandlers.push(handler);
     } else {
       syncHandlers.push(handler);
@@ -349,7 +355,10 @@ function aggregateResults(
     // Check for blocking
     if (result.blocked) {
       eventResult.blocked = true;
-      if (!eventResult.blockReason) {
+      if (
+        eventResult.blockReason === undefined ||
+        eventResult.blockReason === ""
+      ) {
         eventResult.blockReason = result.blockReason;
       }
     }
@@ -371,7 +380,11 @@ function aggregateResults(
     const specific = output.hookSpecificOutput;
 
     // Extract additionalContext from any hook that supports it
-    if ("additionalContext" in specific && specific.additionalContext) {
+    if (
+      "additionalContext" in specific &&
+      specific.additionalContext !== undefined &&
+      specific.additionalContext !== ""
+    ) {
       additionalContextParts.push(specific.additionalContext);
     }
 
@@ -385,9 +398,12 @@ function aggregateResults(
           if (specific.permissionDecision === "deny") {
             eventResult.blocked = true;
             eventResult.blockReason =
-              specific.permissionDecisionReason ||
-              output.reason ||
-              "Blocked by hook";
+              specific.permissionDecisionReason !== undefined &&
+              specific.permissionDecisionReason !== ""
+                ? specific.permissionDecisionReason
+                : output.reason !== undefined && output.reason !== ""
+                  ? output.reason
+                  : "Blocked by hook";
           }
         }
         if (specific.updatedInput) {
@@ -401,7 +417,10 @@ function aggregateResults(
           eventResult.blocked = true;
           eventResult.blockReason =
             "message" in specific.decision
-              ? specific.decision.message || "Denied by hook"
+              ? specific.decision.message !== undefined &&
+                specific.decision.message !== ""
+                ? specific.decision.message
+                : "Denied by hook"
               : "Denied by hook";
         }
         break;
