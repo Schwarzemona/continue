@@ -1,4 +1,6 @@
 // Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
+import { getErrorMessage } from "./errors.js";
+
 export interface APIError extends Error {
   response?: Response;
 }
@@ -15,19 +17,21 @@ const withExponentialBackoff = async <T>(
       const result = await apiCall();
       return result;
     } catch (error) {
-      const lowerMessage = ((error as Error).message ?? "").toLowerCase();
+      const errorMessage = getErrorMessage(error);
+      const lowerMessage = errorMessage.toLowerCase();
       if (
         (error as APIError).response?.status === 429 ||
-        /"code"\s*:\s*429/.test((error as Error).message ?? "") ||
+        /"code"\s*:\s*429/.test(errorMessage) ||
         lowerMessage.includes("overloaded") ||
         lowerMessage.includes("malformed json")
       ) {
         const retryAfter = (error as APIError).response?.headers.get(
           RETRY_AFTER_HEADER,
         );
-        const delay = retryAfter
-          ? parseInt(retryAfter, 10)
-          : initialDelaySeconds * 2 ** attempt;
+        const delay =
+          retryAfter !== null && retryAfter !== undefined && retryAfter !== ""
+            ? parseInt(retryAfter, 10)
+            : initialDelaySeconds * 2 ** attempt;
         console.log(
           `Hit rate limit. Retrying in ${delay} seconds (attempt ${
             attempt + 1

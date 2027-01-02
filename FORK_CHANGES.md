@@ -318,6 +318,7 @@ core/indexing/LanceDbIndex.test.skip.ts
 core/indexing/LanceDbIndex.ts
 core/indexing/README.md
 core/indexing/refreshIndex.ts
+core/indexing/shouldIgnore.ts
 core/indexing/test/indexing.ts
 core/indexing/TestCodebaseIndex.ts
 core/indexing/types.ts
@@ -502,6 +503,7 @@ core/util/ideUtils.ts
 core/util/incrementalParseJson.ts
 core/util/index.ts
 core/util/isAbortError.ts
+core/util/isContinueTeamMember.ts
 core/util/Logger.ts
 core/util/LruCache.ts
 core/util/merge.ts

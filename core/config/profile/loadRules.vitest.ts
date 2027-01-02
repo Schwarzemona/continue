@@ -86,7 +86,9 @@ describe("loadRules", () => {
   it("registers no source file twice", async () => {
     const { rules } = await loadRules(testIde);
 
-    const sourceFiles = rules.filter((rule) => rule.sourceFile);
+    const sourceFiles = rules.filter(
+      (rule) => rule.sourceFile !== undefined && rule.sourceFile !== "",
+    );
     const unique = new Set(sourceFiles.map((rule) => rule.sourceFile));
     expect(unique.size).toBe(sourceFiles.length);
   });

@@ -53,8 +53,9 @@ function historyItemTokens(item: ChatHistoryItem): number {
       : estimateTokens(renderChatMessage(item.message));
 
   for (const toolCallState of item.toolCallStates ?? []) {
-    if (toolCallState.output?.length) {
-      tokens += estimateTokens(renderContextItems(toolCallState.output));
+    const output = toolCallState.output;
+    if (output !== undefined && output.length > 0) {
+      tokens += estimateTokens(renderContextItems(output));
     }
   }
   return tokens;
@@ -82,7 +83,11 @@ export function availableTokensForCompaction(contextLength: number): number {
 export function findLatestSummaryIndex(
   history: ChatHistoryItem[],
 ): number | undefined {
-  const index = findLastIndex(history, (item) => !!item.conversationSummary);
+  const index = findLastIndex(
+    history,
+    (item) =>
+      item.conversationSummary !== undefined && item.conversationSummary !== "",
+  );
   return index === -1 ? undefined : index;
 }
 
@@ -97,7 +102,7 @@ function isSelectableCutoff(
   index: number,
 ): boolean {
   return (
-    history[index] !== undefined &&
+    index >= 0 &&
     index < history.length - 1 &&
     history[index + 1]?.message.role !== "tool"
   );

@@ -83,7 +83,7 @@ describe("LocalPlatformClient", () => {
       expect(getContinueDotEnv).toHaveBeenCalled();
       expect(resolvedFQSNs.length).toBe(1);
       expect(
-        (resolvedFQSNs[0] as SecretResult & { value: unknown })?.value,
+        (resolvedFQSNs[0] as SecretResult & { value: unknown }).value,
       ).toBe(secretValue);
     });
   });
@@ -101,11 +101,11 @@ describe("LocalPlatformClient", () => {
 
       testIde.readFile = vi.fn(async (fileUri: string) => {
         // fileUri should contain .continue/.env and not .env
-        if (fileUri.match(/.*\.continue\/\.env.*/gi)?.length) {
+        if (fileUri.match(/.*\.continue\/\.env.*/gi) !== null) {
           return `TEST_CONTINUE_SECRET_KEY=${secretValue}${randomValueForContinueDirDotEnv}`;
         }
         // filUri should contain .env and not .continue/.env
-        else if (fileUri.match(/.*(?<!\.continue\/)\.env.*/gi)?.length) {
+        else if (fileUri.match(/.*(?<!\.continue\/)\.env.*/gi) !== null) {
           return `TEST_WORKSPACE_SECRET_KEY=${secretValue}-workspace${randomValueForWorkspaceDotEnv}`;
         }
         return originalIdeReadFile(fileUri);
@@ -123,10 +123,10 @@ describe("LocalPlatformClient", () => {
 
       const continueDirSecretValue = (
         resolvedFQSNs[0] as SecretResult & { value: unknown }
-      )?.value;
+      ).value;
       const dotEnvSecretValue = (
         resolvedFQSNs[1] as SecretResult & { value: unknown }
-      )?.value;
+      ).value;
       expect(continueDirSecretValue).toContain(secretValue);
       expect(continueDirSecretValue).toContain(randomValueForContinueDirDotEnv);
       expect(dotEnvSecretValue).toContain(`${secretValue}-workspace`);
@@ -145,13 +145,13 @@ describe("LocalPlatformClient", () => {
       const originalIdeReadFile = testIde.readFile;
       testIde.readFile = vi.fn(async (fileUri: string) => {
         // fileUri should contain .continue/.env and not .env
-        if (fileUri.match(/.*\.continue\/\.env.*/gi)?.length) {
+        if (fileUri.match(/.*\.continue\/\.env.*/gi) !== null) {
           return (
             envKeyValuesString.split("\n")[0] + randomValueForContinueDirDotEnv
           );
         }
         // filUri should contain .env and not .continue/.env
-        else if (fileUri.match(/.*(?<!\.continue\/)\.env.*/gi)?.length) {
+        else if (fileUri.match(/.*(?<!\.continue\/)\.env.*/gi) !== null) {
           return (
             envKeyValuesString.split("\n")[0] + randomValueForWorkspaceDotEnv
           );
@@ -164,14 +164,14 @@ describe("LocalPlatformClient", () => {
 
       expect(resolvedFQSNs.length).toBe(1);
       expect(
-        (resolvedFQSNs[0] as SecretResult & { value: unknown })?.value,
+        (resolvedFQSNs[0] as SecretResult & { value: unknown }).value,
       ).toContain(secretValue);
       // we check that workspace <workspace>.continue/.env does not override the <workspace>/.env secret
       expect(
-        (resolvedFQSNs[0] as SecretResult & { value: unknown })?.value,
+        (resolvedFQSNs[0] as SecretResult & { value: unknown }).value,
       ).toContain(randomValueForWorkspaceDotEnv);
       expect(
-        (resolvedFQSNs[0] as SecretResult & { value: unknown })?.value,
+        (resolvedFQSNs[0] as SecretResult & { value: unknown }).value,
       ).not.toContain(randomValueForContinueDirDotEnv);
     });
   });
@@ -208,10 +208,10 @@ describe("LocalPlatformClient", () => {
       expect(resolvedFQSNs.length).toBe(1);
       const result = resolvedFQSNs[0];
       expect(result?.found).toBe(true);
-      expect((result as SecretResult & { value: unknown })?.value).toBe(
+      expect((result as SecretResult & { value: unknown }).value).toBe(
         processEnvSecretValue,
       );
-      expect(result?.secretLocation?.secretType).toBe(SecretType.ProcessEnv);
+      expect(result?.secretLocation.secretType).toBe(SecretType.ProcessEnv);
       // Check if the specific ProcessEnvSecretLocation is correctly formed
       expect(result?.secretLocation).toEqual(
         expect.objectContaining({
@@ -248,10 +248,10 @@ describe("LocalPlatformClient", () => {
       expect(resolvedFQSNs.length).toBe(1);
       const result = resolvedFQSNs[0];
       expect(result?.found).toBe(true);
-      expect((result as SecretResult & { value: unknown })?.value).toBe(
+      expect((result as SecretResult & { value: unknown }).value).toBe(
         localEnvFileValue,
       );
-      expect(result?.secretLocation?.secretType).toBe(SecretType.LocalEnv);
+      expect(result?.secretLocation.secretType).toBe(SecretType.LocalEnv);
     });
 
     test("should prioritize workspace .env files over process.env", async () => {
@@ -276,11 +276,11 @@ describe("LocalPlatformClient", () => {
       expect(resolvedFQSNs.length).toBe(1);
       const result = resolvedFQSNs[0];
       expect(result?.found).toBe(true);
-      expect((result as SecretResult & { value: unknown })?.value).toBe(
+      expect((result as SecretResult & { value: unknown }).value).toBe(
         workspaceContinueEnvValue,
       );
       // This should be LocalEnv because findSecretInEnvFiles returns LocalEnv for workspace files too
-      expect(result?.secretLocation?.secretType).toBe(SecretType.LocalEnv);
+      expect(result?.secretLocation.secretType).toBe(SecretType.LocalEnv);
     });
   });
 });

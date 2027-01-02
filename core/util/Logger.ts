@@ -2,7 +2,7 @@
 import winston from "winston";
 
 class LoggerClass {
-  private static instance: LoggerClass;
+  private static instance: LoggerClass | undefined;
   private readonly winston: winston.Logger;
 
   private constructor() {
@@ -39,9 +39,7 @@ class LoggerClass {
   }
 
   public static getInstance(): LoggerClass {
-    if (!LoggerClass.instance) {
-      LoggerClass.instance = new LoggerClass();
-    }
+    LoggerClass.instance ??= new LoggerClass();
     return LoggerClass.instance;
   }
 

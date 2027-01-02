@@ -79,7 +79,7 @@ export async function updateIndexAndAwaitGenerator(
   );
 
   // 生成器を最後まで消費する
-  while (!(await computeGenerator.next()).done) {
+  while ((await computeGenerator.next()).done !== true) {
     // noop
   }
 }

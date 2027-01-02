@@ -28,7 +28,7 @@ export function setConfigFilePermissions(filePath: string): void {
 
 const CONTINUE_GLOBAL_DIR = (() => {
   const configPath = process.env.CONTINUE_GLOBAL_DIR;
-  if (configPath) {
+  if (configPath !== undefined && configPath !== "") {
     // Convert relative path to absolute paths based on current working directory
     return path.isAbsolute(configPath)
       ? configPath
@@ -483,8 +483,11 @@ export const isFileWithinFolder = (
     }
 
     const fileUriParsed = URI.parse(fileUri);
-    const fileScheme = fileUriParsed.scheme || "file";
-    let filePath = fileUriParsed.path || "";
+    const fileScheme =
+      fileUriParsed.scheme !== undefined && fileUriParsed.scheme !== ""
+        ? fileUriParsed.scheme
+        : "file";
+    let filePath = fileUriParsed.path ?? "";
     filePath = decodeURIComponent(filePath);
 
     let folderWithScheme = folderPath;
@@ -493,7 +496,7 @@ export const isFileWithinFolder = (
     }
     const folderUriParsed = URI.parse(folderWithScheme);
 
-    let folderPathClean = folderUriParsed.path || "";
+    let folderPathClean = folderUriParsed.path ?? "";
     folderPathClean = decodeURIComponent(folderPathClean);
 
     filePath = filePath.replace(/\/$/, "");

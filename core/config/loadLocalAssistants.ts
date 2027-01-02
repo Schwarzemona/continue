@@ -18,7 +18,7 @@ export function isContinueConfigRelatedUri(uri: string): boolean {
   return (
     uri.endsWith(".continuerc.json") ||
     uri.endsWith(".prompt") ||
-    !!SUPPORTED_AGENT_FILES.find((file) => uri.endsWith(`/${file}`)) ||
+    SUPPORTED_AGENT_FILES.some((file) => uri.endsWith(`/${file}`)) ||
     uri.endsWith(SYSTEM_PROMPT_DOT_FILE) ||
     (uri.includes(".continue") &&
       (uri.endsWith(".yaml") ||

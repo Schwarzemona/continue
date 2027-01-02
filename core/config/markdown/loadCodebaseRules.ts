@@ -54,7 +54,7 @@ export class CodebaseRulesCache {
       uri,
       workspaceDirs,
     );
-    if (!foundInDir) {
+    if (foundInDir === null || foundInDir === "") {
       console.warn(
         `Failed to load codebase rule ${uri}: URI not found in workspace`,
       );
@@ -112,7 +112,7 @@ export async function loadCodebaseRules(ide: IDE): Promise<{
           filePath,
           await ide.getWorkspaceDirs(),
         );
-        if (foundInDir) {
+        if (foundInDir !== null && foundInDir !== "") {
           const lastSlashIndex = relativePathOrBasename.lastIndexOf("/");
           const parentDir = relativePathOrBasename.substring(0, lastSlashIndex);
           const rule = markdownToRule(

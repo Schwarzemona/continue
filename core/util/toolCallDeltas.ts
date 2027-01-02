@@ -16,13 +16,14 @@ export function accumulateToolCallDeltas(
   accumulated: ToolCall[],
 ): void {
   for (const delta of deltas) {
-    const target = delta.id
-      ? accumulated.find((tc) => tc.id === delta.id)
-      : accumulated[accumulated.length - 1];
+    const target =
+      delta.id !== undefined && delta.id !== ""
+        ? accumulated.find((tc) => tc.id === delta.id)
+        : accumulated[accumulated.length - 1];
 
     if (!target) {
       // id を伴わないチャンクが最初に届いた場合は対応先が無いので無視する
-      if (!delta.id) {
+      if (delta.id === undefined || delta.id === "") {
         continue;
       }
       accumulated.push({

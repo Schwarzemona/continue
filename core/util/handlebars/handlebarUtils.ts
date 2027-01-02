@@ -85,7 +85,7 @@ export async function prepareTemplatedFilepaths(
   for (const [letter, filepath] of filepathLetters.entries()) {
     try {
       const uri = await getUriFromPath(filepath);
-      if (uri) {
+      if (uri !== undefined && uri !== "") {
         const fileContents = await readFile(uri);
         templateData[letter] = fileContents;
       } else {

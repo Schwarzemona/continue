@@ -47,7 +47,7 @@ export function uniqueRulesBySourceFile(
 ): RuleWithSource[] {
   const seenSourceFiles = new Set<string>();
   return rules.filter((rule) => {
-    if (!rule.sourceFile) {
+    if (rule.sourceFile === undefined || rule.sourceFile === "") {
       return true;
     }
     if (seenSourceFiles.has(rule.sourceFile)) {
@@ -116,7 +116,9 @@ export default async function doLoadConfig(options: {
   }
 
   const configYamlPath = localPathOrUriToPath(
-    overrideConfigYamlByPath || getConfigYamlPath(ideInfo.ideType),
+    overrideConfigYamlByPath !== undefined && overrideConfigYamlByPath !== ""
+      ? overrideConfigYamlByPath
+      : getConfigYamlPath(ideInfo.ideType),
   );
 
   let newConfig: ContinueConfig | undefined;
@@ -180,10 +182,15 @@ export default async function doLoadConfig(options: {
 
   // Convert invokable rules to slash commands
   for (const rule of newConfig.rules) {
-    if (rule.invokable) {
+    if (rule.invokable === true) {
       try {
         const slashCommand = convertRuleBlockToSlashCommand(rule);
-        (newConfig.slashCommands ??= []).push(slashCommand);
+        // 型は必須だが読み込み経路によっては undefined になり得るため防御する。
+        const existingSlashCommands: unknown = newConfig.slashCommands;
+        if (!Array.isArray(existingSlashCommands)) {
+          newConfig.slashCommands = [];
+        }
+        newConfig.slashCommands.push(slashCommand);
       } catch (e) {
         errors.push({
           message: `Error converting invokable rule ${rule.name} to slash command: ${getErrorMessage(e)}`,
@@ -198,7 +205,10 @@ export default async function doLoadConfig(options: {
   // Show deprecation warnings for providers
   const globalContext = new GlobalContext();
   newConfig.contextProviders.forEach((provider) => {
-    if (provider.deprecationMessage) {
+    if (
+      provider.deprecationMessage !== null &&
+      provider.deprecationMessage !== ""
+    ) {
       const providerTitle = provider.description.title;
       const shownWarnings =
         globalContext.get("shownDeprecatedProviderWarnings") ?? {};
@@ -312,6 +322,8 @@ export default async function doLoadConfig(options: {
     }
   }
 
+  // 型は必須だが、古い形の config では subagent ロールが欠けることがある。
+  const subagentModels: unknown = newConfig.modelsByRole.subagent;
   newConfig.tools.push(
     ...(await getConfigDependentToolDefinitions({
       rules: newConfig.rules,
@@ -320,9 +332,10 @@ export default async function doLoadConfig(options: {
       isRemote: await ide.isWorkspaceRemote(),
       modelName: newConfig.selectedModelByRole.chat?.model,
       ide,
-      subagentModelNames: (newConfig.modelsByRole?.subagent ?? []).map(
-        (model) => model.title ?? model.model,
-      ),
+      subagentModelNames: (Array.isArray(subagentModels)
+        ? (subagentModels as ContinueConfig["modelsByRole"]["subagent"])
+        : []
+      ).map((model) => model.title ?? model.model),
     })),
   );
 
@@ -347,7 +360,7 @@ export default async function doLoadConfig(options: {
 
   const ruleCounts: Record<string, number> = {};
   newConfig.rules.forEach((rule) => {
-    if (rule.name) {
+    if (rule.name !== undefined && rule.name !== "") {
       if (ruleCounts[rule.name]) {
         ruleCounts[rule.name] = ruleCounts[rule.name] + 1;
       } else {

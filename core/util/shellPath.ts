@@ -12,7 +12,7 @@ export async function getEnvPathFromUserShell(
     return undefined;
   }
 
-  if (!process.env.SHELL) {
+  if (process.env.SHELL === undefined || process.env.SHELL === "") {
     return undefined;
   }
 

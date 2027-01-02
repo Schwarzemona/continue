@@ -140,7 +140,12 @@ export function htmlPageToArticleWithChunks(
       return Promise.resolve(undefined);
     }
 
-    const title = readability.title || subpath;
+    const title =
+      readability.title !== null &&
+      readability.title !== undefined &&
+      readability.title !== ""
+        ? readability.title
+        : subpath;
 
     const titles = Array.from(dom.window.document.querySelectorAll("h2"));
 
@@ -207,7 +212,11 @@ export async function markdownPageToArticleWithChunks(
         url: page.url,
         subpath: page.path,
         article_components: [], // TODO: markdown chunker just skips this for now since not used outside, only for html chunker
-        title: chunks[0]?.otherMetadata?.title || page.path,
+        title:
+          typeof chunks[0]?.otherMetadata?.title === "string" &&
+          chunks[0].otherMetadata.title !== ""
+            ? chunks[0].otherMetadata.title
+            : page.path,
       },
       chunks,
     };

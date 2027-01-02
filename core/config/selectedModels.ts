@@ -33,7 +33,7 @@ export function rectifySelectedModelsFromGlobalContext(
     let newModel: ILLM | null = null;
     const currentSelection = currentForProfile[role] ?? null;
 
-    if (currentSelection) {
+    if (currentSelection !== null && currentSelection !== "") {
       const match = continueConfig.modelsByRole[role].find(
         (m) => m.title === currentSelection,
       );

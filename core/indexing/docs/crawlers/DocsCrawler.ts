@@ -31,7 +31,7 @@ class DocsCrawler {
 
   private shouldUseChromium() {
     return (
-      this.config.experimental?.useChromiumForDocsCrawling &&
+      this.config.experimental?.useChromiumForDocsCrawling === true &&
       this.chromiumInstaller.isInstalled()
     );
   }

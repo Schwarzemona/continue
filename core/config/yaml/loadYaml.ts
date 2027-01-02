@@ -127,7 +127,7 @@ async function loadConfigYaml(options: {
     errors.push(...validateConfigYaml(nonNullifyConfigYaml(config)));
   }
 
-  if (errors?.some((error) => error.fatal)) {
+  if (errors.some((error) => error.fatal)) {
     return {
       errors,
       config: undefined,
@@ -155,7 +155,7 @@ function nonNullifyConfigYaml(
     prompts: unrolledAssistant.prompts?.filter((k) => !!k),
     // 暗黙の型述語は要素の truthiness を narrow しないため、明示する。
     rules: unrolledAssistant.rules?.filter(
-      (k): k is NonNullable<typeof k> => !!k,
+      (k): k is NonNullable<typeof k> => k !== null,
     ),
   };
 }
@@ -226,7 +226,7 @@ export async function configYamlToContinueConfig(options: {
           file.content,
         );
         if (slashCommand) {
-          continueConfig.slashCommands?.push(slashCommand);
+          continueConfig.slashCommands.push(slashCommand);
         }
       } catch (e) {
         // If the file is in a rules directory, we can provide a more helpful error message
@@ -240,7 +240,7 @@ export async function configYamlToContinueConfig(options: {
         if (isRuleFile) {
           const isYamlError =
             e instanceof Error &&
-            (e.name?.includes("YAML") || e.message.includes("flow sequence"));
+            (e.name.includes("YAML") || e.message.includes("flow sequence"));
 
           const prefix = isYamlError
             ? "Failed to parse rule definition"
@@ -266,7 +266,7 @@ export async function configYamlToContinueConfig(options: {
   config.prompts?.forEach((prompt) => {
     try {
       const slashCommand = convertPromptBlockToSlashCommand(prompt);
-      continueConfig.slashCommands?.push(slashCommand);
+      continueConfig.slashCommands.push(slashCommand);
     } catch (e) {
       localErrors.push({
         message: `Error loading prompt ${prompt.name}: ${getErrorMessage(e)}`,
@@ -288,27 +288,27 @@ export async function configYamlToContinueConfig(options: {
         config: continueConfig,
       });
 
-      if (model.roles?.includes("chat")) {
+      if (model.roles.includes("chat")) {
         continueConfig.modelsByRole.chat.push(...llms);
       }
 
-      if (model.roles?.includes("summarize")) {
+      if (model.roles.includes("summarize")) {
         continueConfig.modelsByRole.summarize.push(...llms);
       }
 
-      if (model.roles?.includes("apply")) {
+      if (model.roles.includes("apply")) {
         continueConfig.modelsByRole.apply.push(...llms);
       }
 
-      if (model.roles?.includes("edit")) {
+      if (model.roles.includes("edit")) {
         continueConfig.modelsByRole.edit.push(...llms);
       }
 
-      if (model.roles?.includes("autocomplete")) {
+      if (model.roles.includes("autocomplete")) {
         continueConfig.modelsByRole.autocomplete.push(...llms);
       }
 
-      if (model.roles?.includes("embed")) {
+      if (model.roles.includes("embed")) {
         const { provider } = model;
         if (provider === "transformers.js") {
           if (ideInfo.ideType === "vscode") {
@@ -326,11 +326,11 @@ export async function configYamlToContinueConfig(options: {
         }
       }
 
-      if (model.roles?.includes("rerank")) {
+      if (model.roles.includes("rerank")) {
         continueConfig.modelsByRole.rerank.push(...llms);
       }
 
-      if (model.roles?.includes("subagent")) {
+      if (model.roles.includes("subagent")) {
         continueConfig.modelsByRole.subagent.push(...llms);
       }
     } catch (e) {
@@ -355,7 +355,7 @@ export async function configYamlToContinueConfig(options: {
 
   const { providers, errors: contextErrors } = loadConfigContextProviders(
     config.context,
-    !!config.docs?.length,
+    (config.docs?.length ?? 0) > 0,
     ideInfo.ideType,
   );
 

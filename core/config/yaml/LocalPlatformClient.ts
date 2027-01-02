@@ -24,7 +24,7 @@ export class LocalPlatformClient implements PlatformClient {
       (await this.findSecretInWorkspaceEnvFiles(fqsn, true)) ??
       this.findSecretInLocalEnvFile(fqsn);
 
-    if (secretValue) {
+    if (secretValue !== undefined && secretValue !== "") {
       return {
         found: true,
         fqsn,
@@ -99,7 +99,7 @@ export class LocalPlatformClient implements PlatformClient {
       let secretResult = await this.findSecretInEnvFiles(fqsns[i]);
 
       // If not found in .env files, try process.env
-      if (!secretResult?.found) {
+      if (secretResult?.found !== true) {
         const secretValueFromProcessEnv = process.env[fqsns[i].secretName];
         if (secretValueFromProcessEnv !== undefined) {
           secretResult = {

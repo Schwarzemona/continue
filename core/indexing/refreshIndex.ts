@@ -248,7 +248,7 @@ async function getAddRemoveForTag(
 
   // Now process each unique path
   for (const [path, group] of pathGroups) {
-    if (files[path] === undefined) {
+    if (!Object.hasOwn(files, path)) {
       // Was indexed, but no longer exists. Remove all versions
       for (const version of group.allVersions) {
         remove.push({ path, cacheKey: version.cacheKey });
@@ -312,12 +312,6 @@ async function getAddRemoveForTag(
   ) {
     const addRemoveResultType =
       mapIndexResultTypeToAddRemoveResultType(resultType);
-
-    const actionItems = itemToAction[addRemoveResultType];
-    if (!actionItems) {
-      console.warn(`No action items found for result type: ${resultType}`);
-      return;
-    }
 
     for (const item of items) {
       const { path, cacheKey } = item;

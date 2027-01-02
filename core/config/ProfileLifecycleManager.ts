@@ -86,7 +86,7 @@ export class ProfileLifecycleManager {
 
           const message =
             e instanceof Error
-              ? `${e.message}\n${e.stack ? e.stack : ""}`
+              ? `${e.message}\n${e.stack !== undefined && e.stack !== "" ? e.stack : ""}`
               : "Error loading config";
           result = {
             errors: [
@@ -102,8 +102,13 @@ export class ProfileLifecycleManager {
 
         if (result.config) {
           // Add registered context providers
+          // ContinueConfig の型は必須だが、読み込み経路によっては
+          // undefined になり得るため、防御を残して空配列から始める。
+          const existingProviders: unknown = result.config.contextProviders;
           result.config.contextProviders = (
-            result.config.contextProviders ?? []
+            Array.isArray(existingProviders)
+              ? (existingProviders as IContextProvider[])
+              : []
           ).concat(additionalContextProviders);
         }
 

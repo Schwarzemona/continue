@@ -29,9 +29,11 @@ export default class LocalProfileLoader implements IProfileLoader {
         versionSlug: "",
       },
       iconUrl: "",
-      title: overrideAssistantFile?.path
-        ? getUriPathBasename(overrideAssistantFile.path)
-        : "設定",
+      title:
+        overrideAssistantFile?.path !== undefined &&
+        overrideAssistantFile.path !== ""
+          ? getUriPathBasename(overrideAssistantFile.path)
+          : "設定",
       errors: undefined,
       uri:
         overrideAssistantFile?.path ??
@@ -59,7 +61,7 @@ export default class LocalProfileLoader implements IProfileLoader {
 
     // Use the config name from the loaded config (avoids duplicate file reads
     // and works in environments like WSL where paths may differ)
-    if (result.configName) {
+    if (result.configName !== undefined && result.configName !== "") {
       this.description.title = result.configName;
     }
 

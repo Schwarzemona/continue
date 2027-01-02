@@ -20,7 +20,7 @@ export class ChatDescriber {
     completionOptions: LLMFullCompletionOptions,
     message: string,
   ): Promise<string | undefined> {
-    if (!ChatDescriber.prompt) {
+    if (ChatDescriber.prompt === undefined || ChatDescriber.prompt === "") {
       return;
     }
 
@@ -65,7 +65,7 @@ export class ChatDescriber {
     modelConfig: { model: string },
     message: string,
   ): Promise<string | undefined> {
-    if (!ChatDescriber.prompt) {
+    if (ChatDescriber.prompt === undefined || ChatDescriber.prompt === "") {
       return;
     }
 
@@ -106,9 +106,11 @@ export class ChatDescriber {
       );
 
       // Extract and clean up the response
-      if (titleResponse.choices && titleResponse.choices.length > 0) {
+      // API 応答由来で、型が必須でも choices が欠けることがある。
+      const choices: unknown = titleResponse.choices;
+      if (Array.isArray(choices) && choices.length > 0) {
         const content = titleResponse.choices[0].message.content;
-        if (content) {
+        if (content !== null && content !== "") {
           return removeQuotesAndEscapes(content);
         }
       }

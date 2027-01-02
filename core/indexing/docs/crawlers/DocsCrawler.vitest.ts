@@ -40,7 +40,7 @@ describe.skip("DocsCrawler", () => {
     let crawler: DocsCrawlerType = "cheerio";
     while (!done) {
       const result = await generator.next();
-      if (result.done) {
+      if (result.done === true) {
         done = true;
         crawler = result.value;
       } else {

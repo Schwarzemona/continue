@@ -19,6 +19,24 @@ import type {
 import { stripImages } from "./messageContent.js";
 
 /**
+ * OpenAI 形式の tool call に付く extra_content（型に無い拡張フィールド）を、
+ * truthy なときだけ spread できる形で返す。
+ */
+function extraContentSpread(
+  tc: unknown,
+): { extra_content: unknown } | Record<string, never> {
+  const extraContent = (tc as { extra_content?: unknown }).extra_content;
+  return extraContent !== undefined &&
+    extraContent !== null &&
+    extraContent !== false &&
+    extraContent !== 0 &&
+    extraContent !== "" &&
+    !(typeof extraContent === "number" && Number.isNaN(extraContent))
+    ? { extra_content: extraContent }
+    : {};
+}
+
+/**
  * Convert ChatCompletionMessageParam to ChatMessage
  */
 export function convertToUnifiedMessage(
@@ -40,7 +58,7 @@ export function convertToUnifiedMessage(
     case "assistant": {
       const assistantMessage: AssistantChatMessage = {
         role: "assistant",
-        content: convertMessageContent(message.content || ""),
+        content: convertMessageContent(message.content ?? ""),
       };
 
       // Convert tool calls if present
@@ -55,12 +73,10 @@ export function convertToUnifiedMessage(
             id: tc.id,
             type: "function" as const,
             function: {
-              name: func?.name || "",
-              arguments: func?.arguments || "",
+              name: func?.name ?? "",
+              arguments: func?.arguments ?? "",
             },
-            ...((tc as any).extra_content && {
-              extra_content: (tc as any).extra_content,
-            }),
+            ...extraContentSpread(tc),
           };
         });
       }
@@ -119,12 +135,10 @@ export function convertFromUnifiedMessage(
           id: tc.id,
           type: "function",
           function: {
-            name: tc.function?.name || "",
-            arguments: tc.function?.arguments || "",
+            name: tc.function?.name ?? "",
+            arguments: tc.function?.arguments ?? "",
           },
-          ...((tc as any).extra_content && {
-            extra_content: (tc as any).extra_content,
-          }),
+          ...extraContentSpread(tc),
         }));
       }
 
@@ -204,7 +218,10 @@ function convertFromMessageContent(content: MessageContent): string | any[] {
           type: "text",
           text: part.text,
         };
-      } else if (part.type === "imageUrl") {
+      }
+      // セッションファイル由来で union 外の type が来ることがある。
+      const partType: unknown = part.type;
+      if (partType === "imageUrl") {
         return {
           type: "image_url",
           image_url: { url: part.imageUrl.url },
@@ -290,15 +307,13 @@ export function convertToUnifiedHistory(
       const toolCallStates: ToolCallState[] = unifiedMessage.toolCalls.map(
         (tc) => {
           const toolCall: ToolCall = {
-            id: tc.id || "",
+            id: tc.id ?? "",
             type: "function",
             function: {
-              name: tc.function?.name || "",
-              arguments: tc.function?.arguments || "",
+              name: tc.function?.name ?? "",
+              arguments: tc.function?.arguments ?? "",
             },
-            ...((tc as any).extra_content && {
-              extra_content: (tc as any).extra_content,
-            }),
+            ...extraContentSpread(tc),
           };
           pendingToolCalls.set(toolCall.id, toolCall);
 
@@ -348,16 +363,18 @@ export function convertFromUnifiedHistory(
       };
       merged.reasoning_content = stripImages(prevMessage.content);
       // Anthropic等は signature 付きの thinking ブロック再送を要求するため一緒に送る
-      if (prevMessage.signature) {
+      if (prevMessage.signature !== undefined && prevMessage.signature !== "") {
         merged.reasoning_signature = prevMessage.signature;
       }
     }
 
     // If this is a user message with context items, expand the content
+    // セッションファイル由来で contextItems が欠けることがある。
+    const contextItems: unknown = item.contextItems;
     if (
       item.message.role === "user" &&
-      item.contextItems &&
-      item.contextItems.length > 0
+      Array.isArray(contextItems) &&
+      contextItems.length > 0
     ) {
       const contextContent = item.contextItems
         .map(

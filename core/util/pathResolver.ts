@@ -72,7 +72,7 @@ export async function resolveInputPath(
 
   // Handle relative paths...
   const workspaceUri = await resolveRelativePathInDir(expandedPath, ide);
-  if (workspaceUri) {
+  if (workspaceUri !== undefined && workspaceUri !== "") {
     return {
       uri: workspaceUri,
       displayPath: expandedPath,

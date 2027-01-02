@@ -33,7 +33,7 @@ class ClipboardCache {
     // Remove the oldest entry if the cache exceeds the maximum size
     if (this.order.length >= this.maxSize) {
       const oldest = this.order.pop();
-      if (oldest) {
+      if (oldest !== undefined && oldest !== "") {
         this.cache.delete(oldest);
       }
     }
@@ -47,7 +47,7 @@ class ClipboardCache {
   getNItems(count: number): { id: string; content: string }[] {
     return this.order.slice(0, count).map((id) => ({
       id,
-      content: this.cache.get(id) || "",
+      content: this.cache.get(id) ?? "",
     }));
   }
 

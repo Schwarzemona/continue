@@ -296,8 +296,8 @@ describe("llmsFromModelConfig requestOptions merging", () => {
 
     // Should preserve model properties
     expect(llm.title).toBe("test-anthropic");
-    expect(llm.completionOptions?.temperature).toBe(0.7);
-    expect(llm.completionOptions?.maxTokens).toBe(1000);
+    expect(llm.completionOptions.temperature).toBe(0.7);
+    expect(llm.completionOptions.maxTokens).toBe(1000);
     expect(llm.capabilities?.tools).toBe(true);
     expect(llm.capabilities?.uploadImage).toBe(true);
 

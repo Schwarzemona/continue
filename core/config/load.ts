@@ -20,6 +20,7 @@ import type {
   ContinueRcJson,
   CustomContextProvider,
   EmbeddingsProviderDescription,
+  IContextProvider,
   IDE,
   IdeInfo,
   IdeSettings,
@@ -108,9 +109,7 @@ const configMergeKeys = {
       return a.name === b.name;
     }
     // For HTTP providers, consider them different if they have different URLs
-    return (
-      a.name === b.name && (a.params as any)?.url === (b.params as any)?.url
-    );
+    return (a.params as any)?.url === (b.params as any)?.url;
   },
   slashCommands: (a: { name: string }, b: { name: string }) =>
     a.name === b.name,
@@ -146,7 +145,7 @@ function loadSerializedConfig(
 
   const errors = validateConfig(config);
 
-  if (errors?.some((error) => error.fatal)) {
+  if (errors?.some((error) => error.fatal) === true) {
     return {
       errors,
       config: undefined,
@@ -154,7 +153,10 @@ function loadSerializedConfig(
     };
   }
 
-  if (ideSettings.remoteConfigServerUrl) {
+  if (
+    ideSettings.remoteConfigServerUrl !== undefined &&
+    ideSettings.remoteConfigServerUrl !== ""
+  ) {
     try {
       const remoteConfigJson = resolveSerializedConfig(
         getConfigJsonPathForRemote(ideSettings.remoteConfigServerUrl),
@@ -396,7 +398,7 @@ async function intermediateToFinalConfig({
           provider: cp.name,
           params: cp.params,
         })),
-      !!config.docs?.length,
+      (config.docs?.length ?? 0) > 0,
       ideInfo.ideType,
     );
 
@@ -520,7 +522,7 @@ async function intermediateToFinalConfig({
     }
   }
 
-  if (config.systemMessage) {
+  if (config.systemMessage !== undefined && config.systemMessage !== "") {
     continueConfig.rules.unshift({
       rule: config.systemMessage,
       source: "json-systemMessage",
@@ -556,7 +558,7 @@ async function intermediateToFinalConfig({
 
   // Handle experimental modelRole config values for apply and edit
   const inlineEditModel = getModelByRole(continueConfig, "inlineEdit")?.title;
-  if (inlineEditModel) {
+  if (inlineEditModel !== undefined && inlineEditModel !== "") {
     const match = continueConfig.modelsByRole.chat.find(
       (m) => m.title === inlineEditModel,
     );
@@ -575,7 +577,7 @@ async function intermediateToFinalConfig({
     continueConfig,
     "applyCodeBlock",
   )?.title;
-  if (applyBlockModel) {
+  if (applyBlockModel !== undefined && applyBlockModel !== "") {
     const match = continueConfig.modelsByRole.chat.find(
       (m) => m.title === applyBlockModel,
     );
@@ -636,13 +638,24 @@ function finalToBrowserConfig(
   final: ContinueConfig,
   _ide: IDE,
 ): Promise<BrowserSerializedContinueConfig> {
+  // ContinueConfig / BrowserSerializedContinueConfig の型はどちらも必須だが、
+  // 読み込み経路によっては undefined になり得る。GUI 側は必須として読むため、
+  // ここで空配列へ寄せて型どおりの形を保証する。
+  const finalSlashCommands: unknown = final.slashCommands;
+  const finalContextProviders: unknown = final.contextProviders;
   const browserConfig: BrowserSerializedContinueConfig = {
     completionOptions: final.completionOptions,
-    slashCommands: final.slashCommands?.map(({ run, ...rest }) => ({
+    slashCommands: (Array.isArray(finalSlashCommands)
+      ? (finalSlashCommands as SlashCommandWithSource[])
+      : []
+    ).map(({ run, ...rest }) => ({
       ...rest,
-      isLegacy: !!run,
+      isLegacy: run !== undefined,
     })),
-    contextProviders: final.contextProviders?.map((c) => c.description),
+    contextProviders: (Array.isArray(finalContextProviders)
+      ? (finalContextProviders as IContextProvider[])
+      : []
+    ).map((c) => c.description),
     disableIndexing: final.disableIndexing,
     disableSessionTitles: final.disableSessionTitles,
     userToken: final.userToken,
@@ -837,7 +850,7 @@ async function loadContinueConfigFromJson(
     ide,
     ideInfo.ideType,
   );
-  if (configJsContents) {
+  if (configJsContents !== undefined && configJsContents !== "") {
     try {
       // Try config.ts first
       const configJsPath = getConfigJsPath();
@@ -865,7 +878,7 @@ async function loadContinueConfigFromJson(
       if (typeof require !== "undefined") {
         delete require.cache[require.resolve(configJsPath)];
       }
-      if (!module.modifyConfig) {
+      if (typeof module.modifyConfig !== "function") {
         throw new Error(
           "config.ts が modifyConfig 関数をエクスポートしていません。",
         );
@@ -879,7 +892,10 @@ async function loadContinueConfigFromJson(
   }
 
   // Apply remote config.js to modify intermediate config
-  if (ideSettings.remoteConfigServerUrl) {
+  if (
+    ideSettings.remoteConfigServerUrl !== undefined &&
+    ideSettings.remoteConfigServerUrl !== ""
+  ) {
     try {
       const configJsPathForRemote = getConfigJsPathForRemote(
         ideSettings.remoteConfigServerUrl,
@@ -888,7 +904,7 @@ async function loadContinueConfigFromJson(
       if (typeof require !== "undefined") {
         delete require.cache[require.resolve(configJsPathForRemote)];
       }
-      if (!module.modifyConfig) {
+      if (typeof module.modifyConfig !== "function") {
         throw new Error(
           "config.ts が modifyConfig 関数をエクスポートしていません。",
         );

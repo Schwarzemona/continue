@@ -24,7 +24,7 @@ function findShellFileInPath(
   fileName: string,
   pathValue: string | undefined,
 ): string | undefined {
-  if (!pathValue) {
+  if (pathValue === undefined || pathValue === "") {
     return undefined;
   }
   return pathValue
@@ -44,7 +44,7 @@ function findShellInPath(pathValue: string | undefined): string | undefined {
 
 function findPowerShellInSystemRoot(): string | undefined {
   const systemRoot = process.env.SystemRoot ?? process.env.windir;
-  if (!systemRoot) {
+  if (systemRoot === undefined || systemRoot === "") {
     return undefined;
   }
   const candidate = path.join(systemRoot, WINDOWS_POWERSHELL_SUBPATH);

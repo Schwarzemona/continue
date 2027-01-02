@@ -233,7 +233,7 @@ class DFSWalker {
         }
 
         if (this.entryIsDirectory(entry)) {
-          if (this.options.recursive) {
+          if (this.options.recursive === true) {
             childContexts.push({
               walkableEntry,
               ignoreContexts,
@@ -242,14 +242,14 @@ class DFSWalker {
           if (this.options.include !== "files") {
             // if yielding dirs or both, walker includes relative paths
             const trailingSlash = this.options.include === "dirs" ? "" : "/";
-            if (this.options.returnRelativeUrisPaths) {
+            if (this.options.returnRelativeUrisPaths === true) {
               yield walkableEntry.relativeUriPath + trailingSlash;
             } else {
               yield walkableEntry.uri + trailingSlash;
             }
           }
         } else if (this.options.include !== "dirs") {
-          if (this.options.returnRelativeUrisPaths) {
+          if (this.options.returnRelativeUrisPaths === true) {
             yield walkableEntry.relativeUriPath;
           } else {
             yield walkableEntry.uri;

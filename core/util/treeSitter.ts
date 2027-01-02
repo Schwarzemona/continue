@@ -38,7 +38,8 @@ export enum LanguageName {
   SOLIDITY = "solidity",
 }
 
-export const supportedLanguages: Record<string, LanguageName> = {
+// 未登録の拡張子では undefined になるため Partial とする。
+export const supportedLanguages: Partial<Record<string, LanguageName>> = {
   cpp: LanguageName.CPP,
   hpp: LanguageName.CPP,
   cc: LanguageName.CPP,
@@ -178,7 +179,7 @@ export async function getLanguageForFile(
     const extension = getUriFileExtension(filepath);
 
     const languageName = supportedLanguages[extension];
-    if (!languageName) {
+    if (languageName === undefined) {
       return undefined;
     }
     let language = nameToLanguage.get(languageName);
@@ -196,7 +197,9 @@ export async function getLanguageForFile(
   }
 }
 
-export const getFullLanguageName = (filepath: string) => {
+export const getFullLanguageName = (
+  filepath: string,
+): LanguageName | undefined => {
   const extension = getUriFileExtension(filepath);
   return supportedLanguages[extension];
 };
@@ -336,7 +339,7 @@ export async function getSymbolsForFile(
         }
       }
 
-      if (identifier?.text) {
+      if (identifier?.text !== undefined && identifier.text !== "") {
         symbols.push({
           filepath,
           type: node.type,

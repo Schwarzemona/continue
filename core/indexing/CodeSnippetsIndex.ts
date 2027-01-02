@@ -195,7 +195,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     }
 
     const language = getFullLanguageName(filepath);
-    if (!language) {
+    if (language === undefined) {
       return [];
     }
     const query = await getQueryForFile(
@@ -272,7 +272,8 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
         [del.path, del.cacheKey],
       );
 
-      if (snippets) {
+      // 空配列で IN () になると SQL 構文エラーになるため、件数で判定する。
+      if (snippets.length > 0) {
         const snippetIds = snippets.map((row) => row.id).join(",");
 
         await db.run(`DELETE FROM code_snippets WHERE id IN (${snippetIds})`);
@@ -324,20 +325,14 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     for (let i = 0; i < results.removeTag.length; i++) {
       const removeTag = results.removeTag[i];
 
-      let snippets = await db.get(
+      const snippet: { id: string } | undefined = await db.get(
         `SELECT id FROM code_snippets
             WHERE cacheKey = ? AND path = ?`,
         [removeTag.cacheKey, removeTag.path],
       );
 
-      if (snippets) {
-        if (!Array.isArray(snippets)) {
-          snippets = [snippets];
-        }
-
-        const snippetIds = snippets
-          .map((row: { id: string }) => row.id)
-          .join(",");
+      if (snippet !== undefined) {
+        const snippetIds = snippet.id;
 
         await db.run(
           `
@@ -435,7 +430,7 @@ export class CodeSnippetsCodebaseIndex implements CodebaseIndex {
     const groupedByUri: Record<string, string[]> = {};
 
     for (const { path, signature } of rows) {
-      if (!groupedByUri[path]) {
+      if (!Object.hasOwn(groupedByUri, path)) {
         groupedByUri[path] = [];
       }
       groupedByUri[path].push(signature);

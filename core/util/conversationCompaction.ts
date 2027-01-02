@@ -55,14 +55,15 @@ export async function compactConversation({
 
   // First, check if the target message already has a summary and ignore it
   const targetMessageHasSummary = historyUpToIndex[index].conversationSummary;
-  const searchHistory = targetMessageHasSummary
-    ? historyUpToIndex.slice(0, index)
-    : historyUpToIndex;
+  const searchHistory =
+    targetMessageHasSummary !== undefined && targetMessageHasSummary !== ""
+      ? historyUpToIndex.slice(0, index)
+      : historyUpToIndex;
 
   // Find the most recent conversation summary (excluding target if it has one)
   for (let i = searchHistory.length - 1; i >= 0; i--) {
     const summary = searchHistory[i].conversationSummary;
-    if (summary) {
+    if (summary !== undefined && summary !== "") {
       summaryContent = summary;
       // Only include messages that come AFTER the message with the summary
       filteredHistory = historyUpToIndex.slice(i + 1);

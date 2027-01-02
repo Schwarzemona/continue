@@ -63,7 +63,7 @@ export function loadConfigContextProviders(
     }
   }
 
-  if (hasDocs && !providers?.some((cp) => cp.description.title === "docs")) {
+  if (hasDocs && !providers.some((cp) => cp.description.title === "docs")) {
     providers.push(new DocsContextProvider({}));
   }
 

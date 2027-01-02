@@ -16,7 +16,7 @@ export function findLastIndex<T = unknown>(
 
 export function findLast<T>(
   arr: T[],
-  criterion: (item: T) => unknown,
+  criterion: (item: T) => boolean,
 ): T | undefined {
   for (let i = arr.length - 1; i >= 0; i--) {
     if (criterion(arr[i])) {

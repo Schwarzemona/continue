@@ -188,7 +188,7 @@ if (process.platform !== "win32") {
         }).trim();
       } catch (error: any) {
         // If command fails (non-zero exit), return the error output
-        return error.stdout?.trim() || "";
+        return typeof error.stdout === "string" ? error.stdout.trim() : "";
       }
     };
 

@@ -157,7 +157,11 @@ export function prepareQueryForRipgrep(query: string): {
   const validation = validateAndSanitizeRegex(query);
 
   return {
-    query: validation.sanitizedQuery || query,
+    query:
+      validation.sanitizedQuery !== undefined &&
+      validation.sanitizedQuery !== ""
+        ? validation.sanitizedQuery
+        : query,
     warning: validation.warning,
   };
 }

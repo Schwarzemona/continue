@@ -30,11 +30,16 @@ export function addModel(
 ) {
   editConfigFile(
     (config) => {
-      if (config.models?.some((m) => stringify(m) === stringify(model))) {
+      // config.json 由来で、型が必須でも models が欠けていることがある。
+      const existingModels: unknown = config.models;
+      const models = Array.isArray(existingModels)
+        ? (existingModels as typeof config.models)
+        : undefined;
+      if (models?.some((m) => stringify(m) === stringify(model)) === true) {
         return config;
       }
 
-      const numMatches = config.models?.reduce(
+      const numMatches = models?.reduce(
         (prev, curr) => (curr.title.startsWith(model.title) ? prev + 1 : prev),
         0,
       );
@@ -66,8 +71,9 @@ export function addModel(
       config.models ??= [];
 
       const capabilities: string[] = [];
-      if (model.capabilities?.tools) capabilities.push("tool_use");
-      if (model.capabilities?.uploadImage) capabilities.push("image_input");
+      if (model.capabilities?.tools === true) capabilities.push("tool_use");
+      if (model.capabilities?.uploadImage === true)
+        capabilities.push("image_input");
 
       const desc: ModelConfig = {
         name: model.title,
@@ -107,7 +113,7 @@ export function getModelByRole<T extends keyof ExperimentalModelRoles>(
 ): ILLM | undefined {
   const roleTitle = config.experimental?.modelRoles?.[role];
 
-  if (!roleTitle) {
+  if (roleTitle === undefined || roleTitle === "") {
     return undefined;
   }
 
@@ -175,13 +181,14 @@ export function isSupportedLanceDbCpuTargetForLinux(ide?: IDE) {
 }
 
 async function showUnsupportedCpuToast(ide: IDE) {
-  const shouldOpenLink = await ide.showToast(
+  // showToast の型は Promise<any> だが、実物は選択された項目名か undefined。
+  const shouldOpenLink: unknown = await ide.showToast(
     "warning",
     "Codebase indexing disabled - Your Linux system lacks required CPU features (AVX2, FMA)",
     "Learn more",
   );
 
-  if (shouldOpenLink) {
+  if (typeof shouldOpenLink === "string" && shouldOpenLink !== "") {
     void ide.openUrl(
       "https://docs.continue.dev/troubleshooting#i-received-a-codebase-indexing-disabled---your-linux-system-lacks-required-cpu-features-avx2-fma-notification",
     );

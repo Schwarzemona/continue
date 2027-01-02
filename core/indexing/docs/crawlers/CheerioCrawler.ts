@@ -122,7 +122,7 @@ export default class CheerioCrawler {
 
     $("a").each((_i, element) => {
       const href = $(element).attr("href");
-      if (!href) {
+      if (href === undefined || href === "") {
         return;
       }
 

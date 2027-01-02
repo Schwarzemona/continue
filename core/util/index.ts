@@ -35,7 +35,8 @@ export function dedentAndGetCommonWhitespace(s: string): [string, string] {
   }
 
   // Longest common whitespace prefix
-  let lcp = lines[0].split(lines[0].trim())[0];
+  // 先頭行が空だと split の結果が空配列になり undefined になる。
+  let lcp: string | undefined = lines[0].split(lines[0].trim())[0];
   // Iterate through the lines
   for (let i = 1; i < lines.length; i++) {
     // Empty lines are wildcards
@@ -58,11 +59,16 @@ export function dedentAndGetCommonWhitespace(s: string): [string, string] {
     }
   }
 
-  if (lcp === undefined) {
+  // 全行が空行だと lcp は未設定のままになる。
+  const commonWhitespace: unknown = lcp;
+  if (typeof commonWhitespace !== "string") {
     return [s, ""];
   }
 
-  return [lines.map((x) => x.replace(lcp, "")).join("\n"), lcp];
+  return [
+    lines.map((x) => x.replace(commonWhitespace, "")).join("\n"),
+    commonWhitespace,
+  ];
 }
 
 export function getMarkdownLanguageTagForFile(filepath: string): string {
@@ -97,11 +103,11 @@ export function getMarkdownLanguageTagForFile(filepath: string): string {
   };
 
   const ext = sanitizeExtension(filepath.split(".").pop());
-  return ext ? (extToLangMap[ext] ?? ext) : "";
+  return ext !== undefined && ext !== "" ? (extToLangMap[ext] ?? ext) : "";
 }
 
 function sanitizeExtension(ext?: string): string | undefined {
-  if (ext) {
+  if (ext !== undefined && ext !== "") {
     //ignore ranges in extension eg. "java (11-23)"
     const match = /^(\S+)\s*(\(.*\))?$/.exec(ext);
     if (match) {

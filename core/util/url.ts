@@ -5,8 +5,9 @@ import {
 } from "@continuedev/openai-adapters";
 
 export function canParseUrl(url: string): boolean {
-  if ((URL as any)?.canParse) {
-    return (URL as any).canParse(url);
+  const canParse = (URL as { canParse?: unknown }).canParse;
+  if (typeof canParse === "function") {
+    return (canParse as (url: string) => boolean).call(URL, url);
   }
   try {
     new URL(url);

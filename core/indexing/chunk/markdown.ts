@@ -7,7 +7,7 @@ import { basicChunker } from "./basic";
 export function cleanFragment(
   fragment: string | undefined,
 ): string | undefined {
-  if (!fragment) {
+  if (fragment === undefined || fragment === "") {
     return undefined;
   }
 
@@ -33,7 +33,7 @@ export function cleanFragment(
 }
 
 export function cleanHeader(header: string | undefined): string | undefined {
-  if (!header) {
+  if (header === undefined || header === "") {
     return undefined;
   }
 
@@ -130,7 +130,10 @@ export async function* markdownChunker(
   for (const section of sections) {
     for await (const chunk of markdownChunker(
       section.content,
-      maxChunkSize - (section.header ? countTokens(section.header) : 0),
+      maxChunkSize -
+        (section.header !== undefined && section.header !== ""
+          ? countTokens(section.header)
+          : 0),
       hLevel + 1,
     )) {
       yield {
@@ -139,8 +142,15 @@ export async function* markdownChunker(
         endLine: section.startLine + chunk.endLine,
         otherMetadata: {
           fragment:
-            chunk.otherMetadata?.fragment || cleanFragment(section.header),
-          title: chunk.otherMetadata?.title || cleanHeader(section.header),
+            typeof chunk.otherMetadata?.fragment === "string" &&
+            chunk.otherMetadata.fragment !== ""
+              ? chunk.otherMetadata.fragment
+              : cleanFragment(section.header),
+          title:
+            typeof chunk.otherMetadata?.title === "string" &&
+            chunk.otherMetadata.title !== ""
+              ? chunk.otherMetadata.title
+              : cleanHeader(section.header),
         },
       };
     }

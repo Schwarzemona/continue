@@ -25,7 +25,7 @@ const BLOCK_TYPE_CONFIG: Record<
 
 function getContentsForNewBlock(blockType: BlockType): ConfigYaml {
   const configYaml: ConfigYaml = {
-    name: `New ${BLOCK_TYPE_CONFIG[blockType]?.singular}`,
+    name: `New ${BLOCK_TYPE_CONFIG[blockType].singular}`,
     version: "0.0.1",
     schema: "v1",
   };
@@ -121,7 +121,7 @@ export async function findAvailableFilename(
   let baseFilename = "";
 
   const trimmedOverride = baseFilenameOverride?.trim();
-  if (trimmedOverride) {
+  if (trimmedOverride !== undefined && trimmedOverride !== "") {
     if (blockType === "rules") {
       const withoutExtension = trimmedOverride.replace(/\.[^./\\]+$/, "");
       const sanitized = sanitizeRuleName(withoutExtension);
@@ -132,9 +132,9 @@ export async function findAvailableFilename(
   }
   if (!baseFilename) {
     baseFilename =
-      blockType === "rules" && isGlobal
+      blockType === "rules" && isGlobal === true
         ? "global-rule"
-        : `new-${BLOCK_TYPE_CONFIG[blockType]?.filename}`;
+        : `new-${BLOCK_TYPE_CONFIG[blockType].filename}`;
   }
 
   let counter = 0;

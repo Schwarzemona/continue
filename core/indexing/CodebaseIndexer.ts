@@ -5,6 +5,7 @@ import type { ConfigHandler } from "../config/ConfigHandler.js";
 import type {
   ContextIndexingType,
   ContinueConfig,
+  IContextProvider,
   IDE,
   IndexingProgressUpdate,
   IndexTag,
@@ -60,7 +61,8 @@ export class CodebaseIndexer {
   // We normally allow this to run in the background,
   // and only need to `await` it for tests.
   public initPromise: Promise<void>;
-  private config!: ContinueConfig;
+  // init 完了前は未設定。definite assignment で隠さず undefined を型に含める。
+  private config: ContinueConfig | undefined;
   private indexingCancellationController: AbortController;
   private codebaseIndexingState: IndexingProgressUpdate;
   private readonly pauseToken: PauseToken;
@@ -176,16 +178,10 @@ export class CodebaseIndexer {
     }
 
     const ideSettings = await this.ide.getIdeSettings();
-    if (!ideSettings) {
-      return [];
-    }
     const continueServerClient = new ContinueServerClient(
       ideSettings.remoteConfigServerUrl,
       ideSettings.userToken,
     );
-    if (!continueServerClient) {
-      return [];
-    }
 
     const indexTypesToBuild = new Set(
       // use set to remove duplicates
@@ -228,7 +224,7 @@ export class CodebaseIndexer {
     const indexes: CodebaseIndex[] = [];
     // not parallelizing to avoid race conditions in sqlite
     for (const indexType of indexTypesToBuild) {
-      if (indexType && indexType in indexTypeToIndexerMapping) {
+      if (indexType in indexTypeToIndexerMapping) {
         const index = await indexTypeToIndexerMapping[indexType]();
         if (index) {
           indexes.push(index);
@@ -279,7 +275,7 @@ export class CodebaseIndexer {
       return;
     }
     const { foundInDir } = findUriInDirs(file, workspaceDirs);
-    if (!foundInDir) {
+    if (foundInDir === null || foundInDir === "") {
       return;
     }
     const branch = await this.ide.getBranch(foundInDir);
@@ -383,7 +379,7 @@ export class CodebaseIndexer {
     if (!config) {
       return;
     }
-    if (config.disableIndexing) {
+    if (config.disableIndexing === true) {
       yield {
         progress,
         desc: "索引作成は無効になっています",
@@ -709,7 +705,7 @@ export class CodebaseIndexer {
    */
   private async *waitForDBIndex(): AsyncGenerator<IndexingProgressUpdate> {
     let foundLock = await IndexLock.isLocked();
-    while (foundLock?.locked) {
+    while (foundLock?.locked === true) {
       if ((Date.now() - foundLock.timestamp) / 1000 > 10) {
         console.log(`${foundLock.dirs} is not being indexed... unlocking`);
         await IndexLock.unlock();
@@ -843,10 +839,15 @@ export class CodebaseIndexer {
   private hasCodebaseTool(config?: ContinueConfig): boolean {
     // `tool.function.name` は設定 / MCP 由来の文字列。組み込みツール名との比較は
     // enum 同士に絞る（一致するかだけを問う比較であり、名前の値には依存しない）。
-    return !!config?.tools?.some(
-      (tool) =>
-        (tool.function.name as BuiltInToolNames) ===
-        BuiltInToolNames.CodebaseTool,
+    // 型は必須だが読み込み経路によっては undefined になり得るため防御する。
+    const tools: unknown = config?.tools;
+    return (
+      Array.isArray(tools) &&
+      (tools as ContinueConfig["tools"]).some(
+        (tool) =>
+          (tool.function.name as BuiltInToolNames) ===
+          BuiltInToolNames.CodebaseTool,
+      )
     );
   }
 
@@ -857,10 +858,15 @@ export class CodebaseIndexer {
       return false;
     }
 
+    // 型は必須だが読み込み経路によっては undefined になり得るため防御する。
+    const providers: unknown = config.contextProviders;
     return (
-      !!config.contextProviders?.some(
-        ({ description: { dependsOnIndexing } }) => dependsOnIndexing,
-      ) || this.hasCodebaseTool(config)
+      (Array.isArray(providers) &&
+        (providers as IContextProvider[]).some(
+          (provider) =>
+            (provider.description.dependsOnIndexing?.length ?? 0) > 0,
+        )) ||
+      this.hasCodebaseTool(config)
     );
   }
 
@@ -899,7 +905,7 @@ export class CodebaseIndexer {
 
       // Skip codebase indexing if not supported
       // No warning message here because would show on ANY config update
-      if (!this.config.selectedModelByRole.embed) {
+      if (!newConfig.selectedModelByRole.embed) {
         return;
       }
 

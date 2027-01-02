@@ -65,11 +65,11 @@ class RepoMapGenerator {
     // Initialize
     await this.writeToStream(this.PREAMBLE);
 
-    if (this.options.includeSignatures) {
+    if (this.options.includeSignatures === true) {
       // Process uris and signatures
       let snippetOffset = 0;
       let uriOffset = 0;
-      while (true) {
+      for (;;) {
         const { groupedByUri, hasMoreSnippets, hasMoreUris } =
           await CodeSnippetsCodebaseIndex.getPathsAndSignatures(
             this.allUris,

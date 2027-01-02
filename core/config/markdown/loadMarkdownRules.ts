@@ -80,7 +80,7 @@ export async function loadMarkdownRules(ide: IDE): Promise<{
             uriType: "file",
             fileUri: file.path,
           });
-          if (!rule.invokable) {
+          if (rule.invokable !== true) {
             rules.push({
               ...rule,
               source: "rules-block",

@@ -37,7 +37,12 @@ export function formatGrepSearchResults(
   const numResults = keepLines.length;
   const formatted = keepLines.join("\n");
 
-  if (maxChars && formatted.length > maxChars) {
+  if (
+    maxChars !== undefined &&
+    maxChars !== 0 &&
+    !Number.isNaN(maxChars) &&
+    formatted.length > maxChars
+  ) {
     return {
       formatted: formatted.substring(0, maxChars),
       numResults,

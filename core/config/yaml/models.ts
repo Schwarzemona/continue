@@ -111,24 +111,32 @@ function modelConfigToBaseLLM({
 
   // Model capabilities - need to be undefined if not found
   // To fallback to our autodetection
-  if (capabilities?.includes("tool_use")) {
+  if (capabilities?.includes("tool_use") === true) {
     options.capabilities = {
       ...options.capabilities,
       tools: true,
     };
   }
 
-  if (capabilities?.includes("image_input")) {
+  if (capabilities?.includes("image_input") === true) {
     options.capabilities = {
       ...options.capabilities,
       uploadImage: true,
     };
   }
 
-  if (model.embedOptions?.maxBatchSize) {
+  if (
+    model.embedOptions?.maxBatchSize !== undefined &&
+    model.embedOptions.maxBatchSize !== 0 &&
+    !Number.isNaN(model.embedOptions.maxBatchSize)
+  ) {
     options.maxEmbeddingBatchSize = model.embedOptions.maxBatchSize;
   }
-  if (model.embedOptions?.maxChunkSize) {
+  if (
+    model.embedOptions?.maxChunkSize !== undefined &&
+    model.embedOptions.maxChunkSize !== 0 &&
+    !Number.isNaN(model.embedOptions.maxChunkSize)
+  ) {
     options.maxEmbeddingChunkSize = model.embedOptions.maxChunkSize;
   }
   if (model.embedOptions?.embeddingPrefixes) {

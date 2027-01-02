@@ -138,9 +138,9 @@ async function constructFunctionDefinitionChunk(
   const funcText = signature + collapsedBody;
 
   const isInClass =
-    node.parent &&
+    node.parent !== null &&
     ["block", "declaration_list"].includes(node.parent.type) &&
-    node.parent.parent &&
+    node.parent.parent !== null &&
     ["class_definition", "impl_item"].includes(node.parent.parent.type);
 
   if (isInClass) {

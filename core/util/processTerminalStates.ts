@@ -216,7 +216,12 @@ export function killProcessTree(
   stopRequestedProcesses.add(childProc);
 
   // taskkill /T は生存中の親からプロセスツリーを列挙して全体を停止する
-  const treeKill = childProc.pid ? getTreeKillCommand(childProc.pid) : null;
+  const treeKill =
+    childProc.pid !== undefined &&
+    childProc.pid !== 0 &&
+    !Number.isNaN(childProc.pid)
+      ? getTreeKillCommand(childProc.pid)
+      : null;
   if (treeKill) {
     const killer = spawn(treeKill.command, treeKill.args, { stdio: "ignore" });
     // taskkill自体の失敗(既に終ったPID等)で停止処理を壊さない

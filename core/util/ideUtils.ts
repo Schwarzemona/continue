@@ -85,7 +85,7 @@ export async function inferResolvedUriFromRelativePath(
   // Sometimes the model will decide to only output the base name or small number of path parts
   // in which case we shouldn't create a new file if it matches the current file
   const activeFile = await ide.getCurrentFile();
-  if (activeFile?.path.endsWith(relativePath)) {
+  if (activeFile?.path.endsWith(relativePath) === true) {
     return activeFile.path;
   }
 

@@ -26,11 +26,11 @@ export function headerIsMarkdown(header: string): boolean {
  * Determines if a file is a markdown file based on its filepath.
  */
 export function isMarkdownFile(filepath?: string): boolean {
-  if (!filepath) {
+  if (filepath === undefined || filepath === "") {
     return false;
   }
 
-  const ext = filepath.split(".").pop()?.toLowerCase() || "";
+  const ext = filepath.split(".").pop()?.toLowerCase() ?? "";
   return ["md", "markdown", "gfm"].includes(ext);
 }
 

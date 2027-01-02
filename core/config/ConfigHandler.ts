@@ -94,12 +94,13 @@ export class ConfigHandler {
       const workspaceId = await this.getWorkspaceId();
       const selectedProfiles =
         this.globalContext.get("lastSelectedProfileForWorkspace") ?? {};
-      const currentSelection = selectedProfiles[workspaceId];
+      // Record の索引は未登録キーで undefined になる（型は string | null）。
+      const currentSelection: unknown = selectedProfiles[workspaceId];
 
       const fallback = profiles.length > 0 ? profiles[0] : null;
 
       let selectedProfile: ProfileLifecycleManager | null;
-      if (currentSelection) {
+      if (typeof currentSelection === "string" && currentSelection !== "") {
         const match = profiles.find(
           (profile) => profile.profileDescription.id === currentSelection,
         );
@@ -327,8 +328,10 @@ export class ConfigHandler {
     element?: { sourceFile?: string },
   ) {
     const openProfileId =
-      profileId || this.currentProfile?.profileDescription.id;
-    if (!openProfileId) {
+      profileId !== undefined && profileId !== ""
+        ? profileId
+        : this.currentProfile?.profileDescription.id;
+    if (openProfileId === undefined || openProfileId === "") {
       return;
     }
     const profile = this.profiles.find(

@@ -80,7 +80,7 @@ export class TTS {
 
     void TTS.messenger.request("setTTSActive", true);
 
-    TTS.handle?.once("exit", () => {
+    TTS.handle.once("exit", () => {
       void TTS.messenger.request("setTTSActive", false);
     });
   }

@@ -44,7 +44,7 @@ export function findUriInDirs(
   foundInDir: string | null;
 } {
   const uriComps = URI.parse(uri);
-  if (!uriComps.scheme) {
+  if (uriComps.scheme === undefined || uriComps.scheme === "") {
     throw new Error(`無効な URI です: ${uri}`);
   }
   const uriPathParts = getCleanUriPath(uri).split("/");
@@ -52,7 +52,7 @@ export function findUriInDirs(
   for (const dir of dirUriCandidates) {
     const dirComps = URI.parse(dir);
 
-    if (!dirComps.scheme) {
+    if (dirComps.scheme === undefined || dirComps.scheme === "") {
       throw new Error(`無効な URI です: ${dir}`);
     }
 
@@ -99,7 +99,7 @@ export function findUriInDirs(
 */
 export function getUriPathBasename(uri: string): string {
   const path = getCleanUriPath(uri);
-  const basename = path.split("/").pop() || "";
+  const basename = path.split("/").pop() ?? "";
   return decodeURIComponent(basename);
 }
 
@@ -169,7 +169,7 @@ export function getShortestUniqueRelativeUriPaths(
       // Count occurrences of each suffix
       segmentCombinationsMap.set(
         suffix,
-        (segmentCombinationsMap.get(suffix) || 0) + 1,
+        (segmentCombinationsMap.get(suffix) ?? 0) + 1,
       );
     }
 

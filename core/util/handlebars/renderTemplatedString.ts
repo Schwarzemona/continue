@@ -14,11 +14,9 @@ export async function renderTemplatedString(
   readFile: (filepath: string) => Promise<string>,
   getUriFromPath: (path: string) => Promise<string | undefined>,
 ): Promise<string> {
-  const helperPromises = availableHelpers
-    ? registerHelpers(handlebars, availableHelpers)
-    : {};
+  const helperPromises = registerHelpers(handlebars, availableHelpers);
 
-  const ctxProviderNames = availableHelpers?.map((h) => h[0]) ?? [];
+  const ctxProviderNames = availableHelpers.map((h) => h[0]);
 
   const { withLetterKeys, templateData } = await prepareTemplatedFilepaths(
     handlebars,

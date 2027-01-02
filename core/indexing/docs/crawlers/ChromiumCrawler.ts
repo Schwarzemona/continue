@@ -191,7 +191,7 @@ export class ChromiumCrawler {
     const groups = links.reduce<string[][]>((acc, link, i) => {
       const groupIndex = Math.floor(i / this.LINK_GROUP_SIZE);
 
-      if (!acc[groupIndex]) {
+      if (groupIndex >= acc.length) {
         acc.push([]);
       }
 
@@ -224,7 +224,7 @@ export class ChromiumInstaller {
   shouldInstallOnStartup() {
     return (
       !this.isInstalled() &&
-      this.config.experimental?.useChromiumForDocsCrawling
+      this.config.experimental?.useChromiumForDocsCrawling === true
     );
   }
 
@@ -244,6 +244,7 @@ export class ChromiumInstaller {
       const didInstall = await this.install();
       return didInstall;
     }
+    return false;
   }
 
   async install() {

@@ -160,6 +160,8 @@ declare global {
   }
   
   export type ContextProviderType = "normal" | "query" | "submenu";
+
+  export type ContextIndexingType = "chunk" | "embeddings" | "codeSnippets";
   
   export interface ContextProviderDescription {
     title: ContextProviderName;
@@ -167,7 +169,7 @@ declare global {
     description: string;
     renderInlineAs?: string;
     type: ContextProviderType;
-    dependsOnIndexing?: boolean;
+    dependsOnIndexing?: ContextIndexingType[];
   }
   
   export type FetchFunction = (

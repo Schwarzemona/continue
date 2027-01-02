@@ -23,7 +23,7 @@ export async function findFaviconPath(url: URL): Promise<string | undefined> {
 
     for (const link of linkTags) {
       const href = link.getAttribute("href");
-      if (href) {
+      if (href !== null && href !== "") {
         return new URL(href, baseUrl).toString();
       }
     }
@@ -56,7 +56,9 @@ export async function getFaviconBase64(
         "",
       ),
     );
-    const mimeType = response.headers.get("content-type") || "image/x-icon";
+    const contentType = response.headers.get("content-type");
+    const mimeType =
+      contentType !== null && contentType !== "" ? contentType : "image/x-icon";
 
     return `data:${mimeType};base64,${base64}`;
   } catch (error) {
@@ -69,7 +71,7 @@ export async function getFaviconBase64(
 
 export async function fetchFavicon(url: URL): Promise<string | undefined> {
   const faviconPath = await findFaviconPath(url);
-  if (faviconPath) {
+  if (faviconPath !== undefined && faviconPath !== "") {
     return getFaviconBase64(faviconPath);
   }
   return undefined;

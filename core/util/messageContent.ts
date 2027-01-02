@@ -17,7 +17,7 @@ export function stripImages(messageContent: MessageContent): string {
     .join("\n");
 }
 
-export function renderChatMessage(message: ChatMessage): string {
+export function renderChatMessage(message: ChatMessage | undefined): string {
   switch (message?.role) {
     case "user":
     case "assistant":
@@ -26,6 +26,7 @@ export function renderChatMessage(message: ChatMessage): string {
       return stripImages(message.content);
     case "tool":
       return message.content;
+    case undefined:
     default:
       return "";
   }
@@ -43,7 +44,7 @@ export function renderContextItemsWithStatus(
       let result = item.content;
 
       // If this item has a status, append it directly after the content
-      if (item.status) {
+      if (item.status !== undefined && item.status !== "") {
         result += `\n[Status: ${item.status}]`;
       }
 

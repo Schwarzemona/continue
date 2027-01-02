@@ -48,7 +48,7 @@ describe("Full session lifecycle", () => {
     historyManager.save(testSession);
     const sessions = historyManager.list({});
     const sessionExists = sessions.some(
-      (session) => session?.sessionId === testSession.sessionId,
+      (session) => session.sessionId === testSession.sessionId,
     );
     expect(sessionExists).toBe(true);
   });
@@ -71,7 +71,7 @@ describe("Full session lifecycle", () => {
     historyManager.delete(testSession.sessionId);
     const sessions = historyManager.list({});
     const sessionWasDeleted = sessions.every(
-      (session) => session?.sessionId !== testSession.sessionId,
+      (session) => session.sessionId !== testSession.sessionId,
     );
     expect(sessionWasDeleted).toEqual(true);
   });

@@ -317,7 +317,9 @@ class FileSystemIde implements IDE {
         (error, stdout, stderr) => {
           // 実IDE(VsCodeIde)と同様、コマンド失敗時はstderrでrejectする
           if (error) {
-            reject(new Error(stderr?.trim() || error.message));
+            reject(
+              new Error(stderr.trim() !== "" ? stderr.trim() : error.message),
+            );
             return;
           }
           resolve([stdout, stderr]);

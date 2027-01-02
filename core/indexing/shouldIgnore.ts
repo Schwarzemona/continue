@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import ignore from "ignore";
 import type { FileType, IDE } from "../";
 import { findUriInDirs, getUriPathBasename } from "../util/uri";
@@ -20,7 +21,7 @@ export async function shouldIgnore(
   const rootDirUris = rootDirCandidates ?? (await ide.getWorkspaceDirs());
   const { foundInDir: rootDir, uri } = findUriInDirs(fileUri, rootDirUris);
 
-  if (!rootDir) {
+  if (rootDir === null || rootDir === "") {
     return true;
   }
 

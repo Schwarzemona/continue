@@ -137,9 +137,11 @@ export async function loadMarkdownSkills(ide: IDE) {
         skills.push({
           ...validatedFrontmatter,
           content: markdown,
-          path: foundRelativeUri.foundInDir
-            ? foundRelativeUri.relativePathOrBasename
-            : fileUri,
+          path:
+            foundRelativeUri.foundInDir !== null &&
+            foundRelativeUri.foundInDir !== ""
+              ? foundRelativeUri.relativePathOrBasename
+              : fileUri,
           files: filesInSkillsDirectory,
         });
       } catch (error) {

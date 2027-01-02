@@ -86,7 +86,7 @@ export async function shareSession(
     // associated directory or to use multi-root workspaces in which multiple
     // folders are included. We default to using the first item in the list, if
     // it exists.
-    const workspaceDirectory = workspaceDirs?.[0] || "";
+    const workspaceDirectory = workspaceDirs[0] ?? "";
     outputDir = outputDir.replace(/^./, fileURLToPath(workspaceDirectory));
   }
 

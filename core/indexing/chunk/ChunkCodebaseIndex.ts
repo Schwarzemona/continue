@@ -14,6 +14,7 @@ import type {
 } from "../types.js";
 import { IndexResultType, type CodebaseIndex } from "../types.js";
 
+import { getErrorMessage } from "../../util/errors.js";
 import { getUriPathBasename } from "../../util/uri.js";
 import { tagToString } from "../utils.js";
 import { chunkDocument, shouldChunk } from "./chunk.js";
@@ -53,7 +54,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
           await this.insertChunks(db, tagString, chunks);
         }
         results.compute = results.compute.filter(
-          (item) => !resp.files[item.cacheKey],
+          (item) => !Object.hasOwn(resp.files, item.cacheKey),
         );
       } catch (e) {
         console.error("Failed to fetch from remote cache: ", e);
@@ -88,7 +89,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
           [tagString, item.cacheKey],
         );
       } catch (e) {
-        if (!(e as any).message.includes("UNIQUE constraint")) {
+        if (!getErrorMessage(e).includes("UNIQUE constraint")) {
           // Throw any errors other than duplicate tag
           // Possible the changes were already added by another instance of the extension
           // For example vscode running side by side with intellij
@@ -128,12 +129,12 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
 
     // Delete
     for (const item of results.del) {
-      const chunkToDelete = await db.get(
+      const chunkToDelete: { id: number } | undefined = await db.get(
         "SELECT id FROM chunks WHERE cacheKey = ?",
         [item.cacheKey],
       );
 
-      if (chunkToDelete) {
+      if (chunkToDelete !== undefined) {
         await db.run("DELETE FROM chunks WHERE id = ?", [chunkToDelete.id]);
 
         // Delete from chunk_tags
@@ -217,7 +218,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
           db.db.run(
             chunksSQL,
             [c.digest, c.filepath, c.index, c.startLine, c.endLine, c.content],
-            (result: RunResult, err: Error) => {
+            (result: RunResult, err: Error | null) => {
               if (err) {
                 reject(
                   new Error("error inserting into chunks table", {
@@ -232,7 +233,7 @@ export class ChunkCodebaseIndex implements CodebaseIndex {
           db.db.run(
             chunkTagsSQL,
             [tagString],
-            (result: RunResult, err: Error) => {
+            (result: RunResult, err: Error | null) => {
               if (err) {
                 reject(
                   new Error("error inserting into chunk_tags table", {

@@ -7,6 +7,7 @@ import type {
   Chunk,
   ContinueConfig,
   DocsIndexingDetails,
+  IContextProvider,
   IDE,
   IdeInfo,
   ILLM,
@@ -246,12 +247,18 @@ export default class DocsService {
 
   // A way for gui to retrieve initial statuses
   async initStatuses(): Promise<void> {
-    if (!this.config?.docs) {
+    // config は init 完了前は未設定になり得る（型は definite assignment）。
+    const currentConfig: unknown = this.config;
+    if (currentConfig === undefined || currentConfig === null) {
+      return;
+    }
+    const docs = this.config.docs;
+    if (docs === undefined) {
       return;
     }
     const metadata = await this.listMetadata();
 
-    this.config.docs?.forEach((doc) => {
+    docs.forEach((doc) => {
       if (!doc.startUrl) {
         console.error("Invalid config docs entry, no start url", doc.title);
         return;
@@ -394,13 +401,13 @@ export default class DocsService {
       return false;
     }
     const db = await this.getOrCreateSqliteDb();
-    const title = await db.get(
+    const title: unknown = await db.get(
       `SELECT title FROM ${DocsService.sqlitebTableName} WHERE startUrl = ? AND embeddingsProviderId = ?`,
       startUrl,
       this.config.selectedModelByRole.embed.embeddingId,
     );
 
-    return !!title;
+    return title !== undefined && title !== null;
   }
 
   async listMetadata() {
@@ -551,7 +558,7 @@ export default class DocsService {
 
       while (!done) {
         const result = await crawlerGen.next();
-        if (result.done) {
+        if (result.done === true) {
           done = true;
           usedCrawler = result.value;
         } else {
@@ -673,8 +680,9 @@ export default class DocsService {
       }
 
       const favicon =
-        faviconUrl ||
-        (await fetchFavicon(new URL(siteIndexingConfig.startUrl)));
+        faviconUrl !== undefined && faviconUrl !== ""
+          ? faviconUrl
+          : await fetchFavicon(new URL(siteIndexingConfig.startUrl));
 
       if (this.shouldCancel(startUrl, startedWithEmbedder)) {
         return;
@@ -781,13 +789,14 @@ export default class DocsService {
         throw new Error("埋め込みモデルが設定されていません");
       }
 
-      const result = await db.get(
-        `SELECT startUrl, title, favicon FROM ${DocsService.sqlitebTableName} WHERE startUrl = ? AND embeddingsProviderId = ?`,
-        startUrl,
-        provider.embeddingId,
-      );
+      const result: { favicon: string; title: string } | undefined =
+        await db.get(
+          `SELECT startUrl, title, favicon FROM ${DocsService.sqlitebTableName} WHERE startUrl = ? AND embeddingsProviderId = ?`,
+          startUrl,
+          provider.embeddingId,
+        );
 
-      if (!result) {
+      if (result === undefined) {
         throw new Error(`${startUrl} が sqlite 内で見つかりませんでした`);
       }
       const siteIndexingConfig: SiteIndexingConfig = {
@@ -905,13 +914,13 @@ export default class DocsService {
       return;
     }
     const db = await this.getOrCreateSqliteDb();
-    const result = await db.get(
+    const result: { favicon: string } | undefined = await db.get(
       `SELECT favicon FROM ${DocsService.sqlitebTableName} WHERE startUrl = ? AND embeddingsProviderId = ?`,
       startUrl,
       this.config.selectedModelByRole.embed.embeddingId,
     );
 
-    if (!result) {
+    if (result === undefined) {
       return;
     }
     return result.favicon;
@@ -1014,9 +1023,14 @@ export default class DocsService {
   }
 
   private hasDocsContextProvider() {
-    return !!this.config.contextProviders?.some(
-      (provider) =>
-        provider.description.title === DocsContextProvider.description.title,
+    // 型は必須だが読み込み経路によっては undefined になり得るため防御する。
+    const providers: unknown = this.config.contextProviders;
+    return (
+      Array.isArray(providers) &&
+      (providers as IContextProvider[]).some(
+        (provider) =>
+          provider.description.title === DocsContextProvider.description.title,
+      )
     );
   }
 
@@ -1066,7 +1080,7 @@ export default class DocsService {
     initializationVector,
     startUrl: _startUrl,
   }: {
-    initializationVector: number[];
+    initializationVector: number[] | undefined;
     startUrl: string;
   }) {
     const lance = await this.initLanceDb();
@@ -1088,7 +1102,10 @@ export default class DocsService {
       await this.getLanceTableName(provider);
 
     if (!tableNames.includes(tableNameFromEmbeddingsProvider)) {
-      if (initializationVector) {
+      if (
+        initializationVector !== undefined &&
+        initializationVector.length > 0
+      ) {
         await this.createLanceDocsTable(
           conn,
           initializationVector,
@@ -1126,7 +1143,11 @@ export default class DocsService {
     const rows: LanceDbDocsRow[] = chunks.map((chunk, i) => ({
       vector: embeddings[i],
       starturl: startUrl,
-      title: chunk.otherMetadata?.title || siteIndexingConfig.title,
+      title:
+        typeof chunk.otherMetadata?.title === "string" &&
+        chunk.otherMetadata.title !== ""
+          ? chunk.otherMetadata.title
+          : siteIndexingConfig.title,
       content: chunk.content,
       path: chunk.filepath,
       startline: chunk.startLine,
@@ -1158,7 +1179,10 @@ export default class DocsService {
 
   private async updateMetadataInSqlite(siteIndexingConfig: SiteIndexingConfig) {
     const { startUrl, title, faviconUrl } = siteIndexingConfig;
-    const favicon = faviconUrl || (await fetchFavicon(new URL(startUrl)));
+    const favicon =
+      faviconUrl !== undefined && faviconUrl !== ""
+        ? faviconUrl
+        : await fetchFavicon(new URL(startUrl));
     if (!this.config.selectedModelByRole.embed) {
       console.warn(
         `Attempting to add metadata for ${startUrl} without embeddings provider specified`,
@@ -1184,7 +1208,7 @@ export default class DocsService {
       docConfigsAreEqual(doc, siteIndexingConfig),
     );
 
-    if (!doesEquivalentDocExist) {
+    if (doesEquivalentDocExist !== true) {
       editConfigFile(
         (config) => ({
           ...config,
@@ -1253,7 +1277,7 @@ export default class DocsService {
     const doesDocExist = this.config.docs?.some(
       (doc) => doc.startUrl === startUrl,
     );
-    if (doesDocExist) {
+    if (doesDocExist === true) {
       editConfigFile(
         (config) => ({
           ...config,

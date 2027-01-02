@@ -27,7 +27,14 @@ export function validateConfig(config: SerializedContinueConfig) {
         });
       }
 
-      if (model.contextLength && model.completionOptions?.maxTokens) {
+      if (
+        model.contextLength !== undefined &&
+        model.contextLength !== 0 &&
+        !Number.isNaN(model.contextLength) &&
+        model.completionOptions?.maxTokens !== undefined &&
+        model.completionOptions.maxTokens !== 0 &&
+        !Number.isNaN(model.completionOptions.maxTokens)
+      ) {
         const difference =
           model.contextLength - model.completionOptions.maxTokens;
 

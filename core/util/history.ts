@@ -41,7 +41,10 @@ export class HistoryManager {
       .reverse();
 
     // Filter by workspace directory if provided
-    if (options.workspaceDirectory) {
+    if (
+      options.workspaceDirectory !== undefined &&
+      options.workspaceDirectory !== ""
+    ) {
       const target = options.workspaceDirectory.toLowerCase();
       sessions = sessions.filter(
         (session) =>
@@ -51,8 +54,17 @@ export class HistoryManager {
     }
 
     // Apply limit and offset
-    if (options.limit) {
-      const offset = options.offset || 0;
+    if (
+      options.limit !== undefined &&
+      options.limit !== 0 &&
+      !Number.isNaN(options.limit)
+    ) {
+      const offset =
+        options.offset !== undefined &&
+        options.offset !== 0 &&
+        !Number.isNaN(options.offset)
+          ? options.offset
+          : 0;
       sessions = sessions.slice(offset, offset + options.limit);
     }
 

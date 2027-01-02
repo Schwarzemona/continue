@@ -49,7 +49,7 @@ export class LanceDbIndex implements CodebaseIndex {
 
   relativeExpectedTime = 13;
   get artifactId(): string {
-    return `vectordb::${this.embeddingsProvider?.embeddingId}`;
+    return `vectordb::${this.embeddingsProvider.embeddingId}`;
   }
 
   /**
@@ -139,7 +139,9 @@ export class LanceDbIndex implements CodebaseIndex {
     const embeddings = await this.getEmbeddings(allChunks);
 
     for (let i = embeddings.length - 1; i >= 0; i--) {
-      if (embeddings[i] === undefined) {
+      // プロバイダーが欠けた埋め込みを返すことがある（型は number[][]）。
+      const embedding: unknown = embeddings[i];
+      if (embedding === undefined) {
         const chunk = allChunks[i];
         const chunks = chunkMap.get(chunk.filepath)?.chunks;
         if (chunks) {
@@ -183,9 +185,6 @@ export class LanceDbIndex implements CodebaseIndex {
     item: PathAndCacheKey,
     content: string,
   ): Promise<Chunk[]> {
-    if (!this.embeddingsProvider) {
-      return [];
-    }
     const chunks: Chunk[] = [];
 
     const chunkParams = {
@@ -207,9 +206,6 @@ export class LanceDbIndex implements CodebaseIndex {
   }
 
   private async getEmbeddings(chunks: Chunk[]): Promise<number[][]> {
-    if (!this.embeddingsProvider) {
-      return [];
-    }
     try {
       return await this.embeddingsProvider.embed(
         chunks.map((c) => c.content),
@@ -425,15 +421,15 @@ export class LanceDbIndex implements CodebaseIndex {
     db: any,
   ): Promise<LanceDbRow[]> {
     const tableName = this.tableNameForTag(tag);
-    const tableNames = await db.tableNames();
-    if (!tableNames.includes(tableName)) {
+    const tableNames: unknown = await db.tableNames();
+    if (!Array.isArray(tableNames) || !tableNames.includes(tableName)) {
       console.warn("Table not found in LanceDB", tableName);
       return [];
     }
 
     const table = await db.openTable(tableName);
     let query = table.search(vector);
-    if (directory) {
+    if (directory !== undefined && directory !== "") {
       query = query.where(`path LIKE '${directory}%'`).limit(300);
     } else {
       query = query.limit(n);
@@ -452,10 +448,6 @@ export class LanceDbIndex implements CodebaseIndex {
     if (!lance) {
       throw new Error("LanceDB が初期化されていません");
     }
-    if (!this.embeddingsProvider) {
-      return [];
-    }
-
     // Use just the first chunk of the user query in case it is too long
     const chunks = [];
     for await (const chunk of basicChunker(
@@ -541,7 +533,7 @@ export class LanceDbIndex implements CodebaseIndex {
               r.endLine,
               r.contents,
             ],
-            (result: RunResult, err: Error) => {
+            (result: RunResult, err: Error | null) => {
               if (err) {
                 reject(
                   new Error("error inserting into lance_db_cache table", {
