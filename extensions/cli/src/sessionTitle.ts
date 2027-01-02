@@ -24,12 +24,6 @@ import { logger } from "./util/logger.js";
 /** 失敗がこの回数に達したら、そのセッションでは生成を諦める */
 export const MAX_TITLE_GENERATION_FAILURES = 3;
 
-/**
- * タイトル材料の上限（文字数）。会話全体を材料にするが、
- * 長い履歴で無制限に膨らまないよう末尾側を切り詰める。
- */
-export const MAX_TITLE_MATERIAL_CHARS = 4000;
-
 interface TitleGenerationState {
   inFlight: boolean;
   failures: number;
@@ -68,7 +62,8 @@ export function isSessionTitleGenerationDisabled(): boolean {
 
 /**
  * タイトル生成の材料を会話全体（user＋assistant）から組み立てる。
- * GUI側（saveCurrentSession）と同じ形。assistantResponse は履歴へ
+ * GUI側（saveCurrentSession）と同じ形で、tool/system/thinking は含めず
+ * 文字数制限も設けない。assistantResponse は履歴へ
  * まだ入っていない場合があるため、末尾に無ければ補う。
  */
 export function buildSessionTitleMaterial(
@@ -92,10 +87,7 @@ export function buildSessionTitleMaterial(
     lines.push(`assistant: ${trimmedResponse}`);
   }
 
-  const material = lines.join("\n");
-  return material.length > MAX_TITLE_MATERIAL_CHARS
-    ? material.slice(-MAX_TITLE_MATERIAL_CHARS)
-    : material;
+  return lines.join("\n");
 }
 
 export interface GenerateAndApplySessionTitleOptions {

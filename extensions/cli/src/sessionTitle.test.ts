@@ -92,6 +92,18 @@ describe("buildSessionTitleMaterial", () => {
     const material = buildSessionTitleMaterial(withAssistant, "直しました");
     expect(material.match(/assistant: 直しました/g)).toHaveLength(1);
   });
+
+  it("長い材料も切り詰めず先頭の依頼を残す", () => {
+    const longHistory: ChatHistoryItem[] = [
+      {
+        message: { role: "user", content: `最初の依頼${"あ".repeat(5000)}` },
+        contextItems: [],
+      },
+    ];
+    const material = buildSessionTitleMaterial(longHistory, "直しました");
+    expect(material.startsWith("user: 最初の依頼")).toBe(true);
+    expect(material.length).toBeGreaterThan(5000);
+  });
 });
 
 describe("generateAndApplySessionTitle", () => {
