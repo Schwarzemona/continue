@@ -48,7 +48,18 @@ export interface ParsedAgentTools {
 export function parseAgentFile(content: string): AgentFile {
   const { frontmatter, markdown } = parseMarkdownRule(content);
 
-  if (!frontmatter.name) {
+  // YAML 由来のため name は型に反して null 等になりうる。従来の truthiness
+  // 判定（null / 空文字 / false / 0 は名前なし、真値の非文字列は zod 側で
+  // 無効として扱う）をそのまま保つ
+  const rawName: unknown = frontmatter.name;
+  if (
+    rawName === undefined ||
+    rawName === null ||
+    rawName === "" ||
+    rawName === false ||
+    rawName === 0 ||
+    (typeof rawName === "number" && Number.isNaN(rawName))
+  ) {
     throw new Error(
       "エージェントファイルには 'name' フィールドを含む YAML フロントマターが必要です",
     );
@@ -78,8 +89,12 @@ export function serializeAgentFile(agentFile: AgentFile): string {
   const { prompt, ...frontmatter } = agentFile;
 
   // Filter out undefined values from frontmatter
+  // 明示的に undefined が入った任意項目を除く（entries の型では値が string に
+  // 推論され undefined が見えないため unknown として扱う）
   const cleanFrontmatter = Object.fromEntries(
-    Object.entries(frontmatter).filter(([, value]) => value !== undefined),
+    (Object.entries(frontmatter) as [string, unknown][]).filter(
+      ([, value]) => value !== undefined,
+    ),
   );
 
   const yamlFrontmatter = YAML.stringify(cleanFrontmatter).trim();
@@ -102,7 +117,7 @@ export function serializeAgentFile(agentFile: AgentFile): string {
  * @returns Parsed tools configuration
  */
 export function parseAgentFileTools(toolsString?: string): ParsedAgentTools {
-  if (!toolsString?.trim()) {
+  if (toolsString === undefined || toolsString.trim() === "") {
     return { tools: [], mcpServers: [], allBuiltIn: false };
   }
 

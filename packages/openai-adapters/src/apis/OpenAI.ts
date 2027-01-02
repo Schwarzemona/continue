@@ -41,6 +41,15 @@ import {
  */
 const PLACEHOLDER_API_KEY = "unused";
 
+// API 応答 JSON は外部入力のため、unknown で受けて必要なフィールドだけ検証する。
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function numberOrZero(value: unknown): number {
+  return typeof value === "number" && !Number.isNaN(value) ? value : 0;
+}
+
 export class OpenAIApi implements BaseLlmApi {
   openai: OpenAI;
   apiBase: string = "https://api.openai.com/v1/";
@@ -48,25 +57,35 @@ export class OpenAIApi implements BaseLlmApi {
   constructor(protected config: z.infer<typeof OpenAIConfigSchema>) {
     this.apiBase = config.apiBase ?? this.apiBase;
 
+    const timeout = config.requestOptions?.timeout;
     // Always create the original OpenAI client for fallback
     this.openai = new OpenAI({
       // openai v7 rejects an empty or missing `apiKey` at construction time.
-      apiKey: config.apiKey || PLACEHOLDER_API_KEY,
+      apiKey:
+        typeof config.apiKey === "string" && config.apiKey !== ""
+          ? config.apiKey
+          : PLACEHOLDER_API_KEY,
       baseURL: this.apiBase,
       fetch: customFetch(config.requestOptions),
-      timeout: config?.requestOptions?.timeout || undefined,
+      timeout:
+        typeof timeout === "number" && timeout !== 0 && !Number.isNaN(timeout)
+          ? timeout
+          : undefined,
     });
   }
   modifyChatBody<T extends ChatCompletionCreateParams>(body: T): T {
     // Add stream_options to include usage in streaming responses
-    if (body.stream) {
+    if (body.stream === true) {
       body.stream_options = { include_usage: true };
     }
 
     // DeepSeek reasoner models use max_completion_tokens instead of max_tokens
     if (
-      body.max_tokens &&
-      (this.apiBase?.includes("api.deepseek.com") ||
+      body.max_tokens !== undefined &&
+      body.max_tokens !== null &&
+      body.max_tokens !== 0 &&
+      !Number.isNaN(body.max_tokens) &&
+      (this.apiBase.includes("api.deepseek.com") ||
         body.model.includes("deepseek-reasoner"))
     ) {
       body.max_completion_tokens = body.max_tokens;
@@ -89,7 +108,11 @@ export class OpenAIApi implements BaseLlmApi {
           return message;
         });
       }
-      if (body.tools?.length && !body.model.startsWith("o3")) {
+      if (
+        body.tools?.length !== undefined &&
+        body.tools.length > 0 &&
+        !body.model.startsWith("o3")
+      ) {
         body.parallel_tool_calls = false;
       }
     }
@@ -232,8 +255,15 @@ export class OpenAIApi implements BaseLlmApi {
       signal,
     });
     for await (const chunk of streamSse(resp)) {
-      if (chunk.choices && chunk.choices.length > 0) {
-        yield chunk;
+      // FIM の SSE ペイロードはサーバー応答由来のため、choices の有無を
+      // 検証してからチャンクとして渡す。
+      const chunkRecord: unknown = chunk;
+      if (
+        isRecord(chunkRecord) &&
+        Array.isArray(chunkRecord.choices) &&
+        chunkRecord.choices.length > 0
+      ) {
+        yield chunkRecord as unknown as ChatCompletionChunk;
       }
     }
   }
@@ -255,8 +285,29 @@ export class OpenAIApi implements BaseLlmApi {
       body: JSON.stringify(modifiedBody),
       headers: this.getHeaders(),
     });
-    const data = await response.json();
-    return data;
+    const data: unknown = await response.json();
+    const dataRecord: Record<string, unknown> = isRecord(data) ? data : {};
+    const dataField: unknown = dataRecord.data;
+    if (!Array.isArray(dataField)) {
+      throw new Error("rerank 応答に data 配列がありません");
+    }
+    const usageField: unknown = dataRecord.usage;
+    return {
+      object: "list",
+      data: dataField.filter(isRecord).map((item) => ({
+        relevance_score: numberOrZero(item.relevance_score),
+        index: numberOrZero(item.index),
+      })),
+      model:
+        typeof dataRecord.model === "string"
+          ? dataRecord.model
+          : modifiedBody.model,
+      usage: {
+        total_tokens: isRecord(usageField)
+          ? numberOrZero(usageField.total_tokens)
+          : 0,
+      },
+    };
   }
 
   async list(): Promise<Model[]> {

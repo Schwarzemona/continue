@@ -52,7 +52,7 @@ export function convertJsonMcpConfigToYamlMcpConfig(
 
   // STDIO
   if ("command" in jsonConfig) {
-    if (jsonConfig.envFile) {
+    if (jsonConfig.envFile !== undefined && jsonConfig.envFile !== "") {
       warnings.push(
         `envFile is not supported in Continue MCP configuration (server "${name}"). Environment variables from file will not be used.`,
       );
@@ -110,7 +110,7 @@ export function convertYamlMcpConfigToJsonMcpConfig(yamlConfig: MCPServer): {
   const { name, faviconUrl } = yamlConfig;
 
   const warnings: string[] = [];
-  if (faviconUrl) {
+  if (faviconUrl !== undefined && faviconUrl !== "") {
     warnings.push(
       `\`faviconUrl\` from YAML MCP config not supported in Claude-style JSON, will be removed from server ${name}`,
     );
@@ -123,7 +123,7 @@ export function convertYamlMcpConfigToJsonMcpConfig(yamlConfig: MCPServer): {
   if ("command" in yamlConfig) {
     const { command, args, env, cwd } = yamlConfig;
 
-    if (cwd) {
+    if (cwd !== undefined && cwd !== "") {
       warnings.push(
         `\`cwd\` from YAML MCP config not supported in Claude-style JSON, will be removed from server ${name}`,
       );
@@ -181,7 +181,10 @@ export function converMcpServersJsonConfigFileToYamlBlocks(
   warnings: string[];
 } {
   const allWarnings: string[] = [];
-  const jsonEntries = Object.entries(jsonFile.mcpServers ?? {});
+  // 外部 JSON 由来のため、型上必須でも mcpServers が欠けている場合に備える
+  const mcpServers = jsonFile.mcpServers as
+    McpServersJsonConfigFile["mcpServers"] | undefined;
+  const jsonEntries = Object.entries(mcpServers ?? {});
   const yamlConfigs = jsonEntries.map(([name, config]) => {
     const { warnings, yamlConfig } = convertJsonMcpConfigToYamlMcpConfig(
       name,

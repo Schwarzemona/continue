@@ -52,7 +52,7 @@ export class RegistryClient implements Registry {
       return fs.readFileSync(resolvedPath, "utf8");
     }
     // Fall back to rootPath if file doesn't exist relative to cwd
-    if (this.rootPath) {
+    if (this.rootPath !== undefined && this.rootPath !== "") {
       return fs.readFileSync(path.join(this.rootPath, filepath), "utf8");
     }
     throw new Error("相対ファイルパスに対する rootPath が指定されていません");

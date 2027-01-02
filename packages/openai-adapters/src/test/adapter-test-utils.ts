@@ -65,7 +65,8 @@ function setupReadableStreamPolyfill() {
   const originalFrom = ReadableStream.from;
   // @ts-expect-error ReadableStream.from は DOM lib の型にまだない
   ReadableStream.from = (body) => {
-    if (body?.source) {
+    const hasSource = Boolean(body?.source);
+    if (hasSource) {
       return body;
     }
     return originalFrom(body);
@@ -86,7 +87,8 @@ async function executeAdapterMethod(
   const result = await (api as any)[methodToTest](...params);
 
   // If it's a generator/async iterator, consume it to trigger the HTTP request
-  if (result?.next) {
+  const hasNext = Boolean(result?.next);
+  if (hasNext) {
     for await (const _ of result) {
       // Just consume the generator to trigger the request
     }
@@ -100,11 +102,12 @@ function assertFetchCall(mockFetch: any, expectedRequest: any) {
   expect(url.toString()).toBe(expectedRequest.url);
   expect(options.method).toBe(expectedRequest.method);
 
-  if (expectedRequest.headers) {
+  const hasExpectedHeaders = Boolean(expectedRequest.headers);
+  if (hasExpectedHeaders) {
     // Handle both plain objects and Headers objects
     const actualHeaders = options.headers;
     if (
-      actualHeaders &&
+      Boolean(actualHeaders) &&
       typeof actualHeaders === "object" &&
       "get" in actualHeaders
     ) {
@@ -126,7 +129,8 @@ function assertFetchCall(mockFetch: any, expectedRequest: any) {
     }
   }
 
-  if (expectedRequest.body) {
+  const hasExpectedBody = Boolean(expectedRequest.body);
+  if (hasExpectedBody) {
     const actualBody = JSON.parse(options.body as string);
     expect(actualBody).toEqual(expectedRequest.body);
   }
@@ -150,11 +154,9 @@ export async function runAdapterTest(testCase: AdapterTestCase) {
 
   // For non-OpenAI adapters, mock the fetch package
   const fetchPackage = await import("@continuedev/fetch");
-  if (fetchPackage.fetchwithRequestOptions) {
-    vi.mocked(fetchPackage.fetchwithRequestOptions).mockImplementation(
-      mockFetch as any,
-    );
-  }
+  vi.mocked(fetchPackage.fetchwithRequestOptions).mockImplementation(
+    mockFetch as any,
+  );
 
   const api = constructLlmApi(config);
   if (!api) {
@@ -164,7 +166,8 @@ export async function runAdapterTest(testCase: AdapterTestCase) {
   }
 
   // For OpenAI adapters, we need to replace the fetch on the OpenAI client
-  if ((api as any).openai) {
+  const hasOpenAiClient = Boolean((api as any).openai);
+  if (hasOpenAiClient) {
     (api as any).openai.fetch = mockFetch;
   }
 

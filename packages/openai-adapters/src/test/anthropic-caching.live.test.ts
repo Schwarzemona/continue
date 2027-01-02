@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 /**
  * Live API test for Anthropic prompt caching.
  *
@@ -17,6 +18,7 @@ import { describe, expect, test } from "vitest";
 import { constructLlmApi } from "../index.js";
 
 const API_KEY = process.env.ANTHROPIC_API_KEY;
+const SKIP_LIVE_TESTS = API_KEY === undefined || API_KEY === "";
 const MODEL = "claude-haiku-4-5-20251001";
 
 // Realistic tool definitions mimicking CLI's builtin tools
@@ -549,7 +551,7 @@ function totalInputTokens(usage: any): number {
   return cacheRead + cacheWrite + usage.prompt_tokens;
 }
 
-describe.skipIf(!API_KEY)("Anthropic Prompt Caching - Live API", () => {
+describe.skipIf(SKIP_LIVE_TESTS)("Anthropic Prompt Caching - Live API", () => {
   const api = constructLlmApi({
     provider: "anthropic",
     apiKey: API_KEY!,

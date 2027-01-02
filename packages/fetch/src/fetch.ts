@@ -51,12 +51,12 @@ function logRequest(
   }
 
   // Log proxy information
-  if (proxy && !shouldBypass) {
+  if (proxy !== undefined && proxy !== "" && shouldBypass !== true) {
     console.log(`Proxy: ${proxy}`);
   }
 
   // Log body
-  if (body) {
+  if (body !== null && body !== undefined && body !== "") {
     console.log(`Body: ${formatBodyForLog(body)}`);
   }
 
@@ -65,10 +65,10 @@ function logRequest(
   for (const [key, value] of Object.entries(headers)) {
     curlCommand += ` -H '${key}: ${value}'`;
   }
-  if (body) {
+  if (body !== null && body !== undefined && body !== "") {
     curlCommand += ` -d '${formatBodyForLog(body)}'`;
   }
-  if (proxy && !shouldBypass) {
+  if (proxy !== undefined && proxy !== "" && shouldBypass !== true) {
     curlCommand += ` --proxy '${proxy}'`;
   }
   curlCommand += ` '${url.toString()}'`;
@@ -114,7 +114,11 @@ function normalizeIpv6(address: string): string | undefined {
   const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
   const groups =
     halves.length === 2
-      ? [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail]
+      ? [
+          ...head,
+          ...Array<string>(8 - head.length - tail.length).fill("0"),
+          ...tail,
+        ]
       : head;
   if (groups.length !== 8) {
     return undefined;
@@ -139,7 +143,12 @@ export function checkServerIdentityForHost(
 ): Error | undefined {
   const host = hostname.replace(/^\[|\]$/g, "");
   const result = tls.checkServerIdentity(host, cert);
-  if (!result || !net.isIP(host) || !cert.subjectaltname) {
+  if (
+    !result ||
+    !net.isIP(host) ||
+    cert.subjectaltname === undefined ||
+    cert.subjectaltname === ""
+  ) {
     return result;
   }
   const normalizedHost = net.isIPv6(host)
@@ -153,7 +162,11 @@ export function checkServerIdentityForHost(
     const normalizedSan = net.isIPv6(sanIp)
       ? normalizeIpv6(sanIp)
       : sanIp.toLowerCase();
-    if (normalizedSan && normalizedSan === normalizedHost) {
+    if (
+      normalizedSan !== undefined &&
+      normalizedSan !== "" &&
+      normalizedSan === normalizedHost
+    ) {
       return undefined;
     }
   }
@@ -168,7 +181,7 @@ export function createFetchAgent(
 ) {
   const protocol = url.protocol === "https:" ? https : http;
   const agent =
-    proxy && !shouldBypass
+    proxy !== undefined && proxy !== "" && !shouldBypass
       ? protocol === https
         ? new HttpsProxyAgent(proxy, agentOptions)
         : new HttpProxyAgent(proxy, agentOptions)
@@ -210,6 +223,65 @@ export function createFetchAgent(
   return agent;
 }
 
+// Handle different header formats.
+// node-fetch の HeadersInit (Headers / [key, value][] / plain object) に加え、
+// OpenAI v5 の HeadersList のような forEach を持つオブジェクトも受け付ける。
+function resolveHeaders(
+  initHeaders: RequestInit["headers"],
+): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (initHeaders) {
+    const headersSource: unknown = initHeaders;
+
+    if (Array.isArray(headersSource)) {
+      // This is an array of [key, value] tuples.
+      // 配列も forEach を持つため、Headers-like 判定より先に見る。
+      for (const [key, value] of headersSource as [string, string][]) {
+        headers[key] = value;
+      }
+    } else if (
+      ((typeof headersSource === "object" && headersSource !== null) ||
+        typeof headersSource === "function") &&
+      typeof (headersSource as HeadersLike).forEach === "function"
+    ) {
+      // Check if it's a Headers-like object (OpenAI v5 HeadersList, standard Headers)
+      // Use forEach method which works reliably on Headers objects
+      (headersSource as HeadersLike).forEach((value, key) => {
+        headers[key] = value;
+      });
+    } else if (typeof headersSource === "object" && headersSource !== null) {
+      // This is a plain object
+      for (const [key, value] of Object.entries(
+        headersSource as Record<string, string>,
+      )) {
+        headers[key] = value;
+      }
+    }
+  }
+  return headers;
+}
+
+// node-fetch-patch.js は型なし (JSDoc の any) のため、その戻り値は
+// unknown で受けて Response の形をしているか検証する。公開型の
+// patchedFetch 自体を node-fetch 型へ変えると、利用側
+// (openai-adapters) の DOM 型 Request/Response との受け渡しが
+// 型エラーになるため、検証はこの呼び出し側に閉じる。
+function isResponseLike(value: unknown): value is Response {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "ok" in value &&
+    typeof value.ok === "boolean" &&
+    "status" in value &&
+    typeof value.status === "number" &&
+    "headers" in value &&
+    typeof value.headers === "object" &&
+    value.headers !== null &&
+    "get" in value.headers &&
+    typeof value.headers.get === "function"
+  );
+}
+
 export async function fetchwithRequestOptions(
   url_: URL | string,
   init?: RequestInit,
@@ -230,41 +302,8 @@ export async function fetchwithRequestOptions(
 
   const agent = createFetchAgent(url, agentOptions, proxy, shouldBypass);
 
-  let headers: Record<string, string> = {};
-
-  // Handle different header formats.
-  // node-fetch の HeadersInit (Headers / [key, value][] / plain object) に加え、
-  // OpenAI v5 の HeadersList のような forEach を持つオブジェクトも受け付ける。
-  if (init?.headers) {
-    const headersSource: unknown = init.headers;
-
-    if (Array.isArray(headersSource)) {
-      // This is an array of [key, value] tuples.
-      // 配列も forEach を持つため、Headers-like 判定より先に見る。
-      for (const [key, value] of headersSource as [string, string][]) {
-        headers[key] = value;
-      }
-    } else if (
-      headersSource &&
-      typeof (headersSource as HeadersLike).forEach === "function"
-    ) {
-      // Check if it's a Headers-like object (OpenAI v5 HeadersList, standard Headers)
-      // Use forEach method which works reliably on Headers objects
-      (headersSource as HeadersLike).forEach((value, key) => {
-        headers[key] = value;
-      });
-    } else if (headersSource && typeof headersSource === "object") {
-      // This is a plain object
-      for (const [key, value] of Object.entries(
-        headersSource as Record<string, string>,
-      )) {
-        headers[key] = value;
-      }
-    }
-  }
-
-  headers = {
-    ...headers,
+  const headers: Record<string, string> = {
+    ...resolveHeaders(init?.headers),
     ...requestOptions?.headers,
   };
 
@@ -277,9 +316,17 @@ export async function fetchwithRequestOptions(
   let updatedBody: string | undefined = undefined;
   try {
     if (requestOptions?.extraBodyProperties && typeof init?.body === "string") {
-      const parsedBody = JSON.parse(init.body);
+      const parsedBody: unknown = JSON.parse(init.body);
+      // 従来の `{ ...parsedBody }` と同じ展開になるよう、object と
+      // string (添字展開) 以外の JSON 値 (数値・真偽値・null) は
+      // 空 object として扱う。
+      const baseBody: Record<string, unknown> =
+        (typeof parsedBody === "object" && parsedBody !== null) ||
+        typeof parsedBody === "string"
+          ? Object.fromEntries(Object.entries(parsedBody))
+          : {};
       updatedBody = JSON.stringify({
-        ...parsedBody,
+        ...baseBody,
         ...requestOptions.extraBodyProperties,
       });
     }
@@ -288,30 +335,41 @@ export async function fetchwithRequestOptions(
   }
 
   const finalBody = updatedBody ?? init?.body;
-  const method = init?.method || "GET";
+  const method =
+    init?.method !== undefined && init.method !== "" ? init.method : "GET";
 
   // Verbose logging for debugging - log request details
-  if (process.env.VERBOSE_FETCH) {
+  if (
+    process.env.VERBOSE_FETCH !== undefined &&
+    process.env.VERBOSE_FETCH !== ""
+  ) {
     logRequest(method, url, headers, finalBody, proxy, shouldBypass);
   }
 
   // fetch the request with the provided options
   try {
-    const resp = await patchedFetch(url, {
+    const respUnknown = (await patchedFetch(url, {
       ...init,
       body: finalBody,
       headers,
       agent,
-    });
+    })) as unknown;
+    if (!isResponseLike(respUnknown)) {
+      throw new Error("fetch が Response 以外の値を返しました");
+    }
+    const resp = respUnknown;
 
     // Verbose logging for debugging - log response details
-    if (process.env.VERBOSE_FETCH) {
+    if (
+      process.env.VERBOSE_FETCH !== undefined &&
+      process.env.VERBOSE_FETCH !== ""
+    ) {
       logResponse(resp);
     }
 
     if (!resp.ok) {
       const requestId = resp.headers.get("x-request-id");
-      if (requestId) {
+      if (requestId !== null && requestId !== "") {
         console.log(`Request ID: ${requestId}, Status: ${resp.status}`);
       }
     }
@@ -319,7 +377,10 @@ export async function fetchwithRequestOptions(
     return resp;
   } catch (error) {
     // Verbose logging for errors
-    if (process.env.VERBOSE_FETCH) {
+    if (
+      process.env.VERBOSE_FETCH !== undefined &&
+      process.env.VERBOSE_FETCH !== ""
+    ) {
       logError(error);
     }
 

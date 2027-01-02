@@ -37,14 +37,31 @@ function convertEmbeddingsProvider(
 }
 
 function convertReranker(m: NonNullable<ConfigJson["reranker"]>): ModelYaml {
+  // params は Record<string, any> のため、文字列でない値は採用しない
+  const paramString = (value: unknown): string | undefined =>
+    typeof value === "string" ? value : undefined;
   return {
     name: "Reranker",
     provider: m.name,
-    model: m.params?.model ?? "",
-    apiKey: m.params?.apiKey,
-    apiBase: m.params?.apiBase,
+    model: paramString(m.params?.model) ?? "",
+    apiKey: paramString(m.params?.apiKey),
+    apiBase: paramString(m.params?.apiBase),
     roles: ["rerank"],
   };
+}
+
+function isModelDescription(
+  value: unknown,
+): value is ConfigJson["models"][number] {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.title === "string" &&
+    typeof record.provider === "string" &&
+    typeof record.model === "string"
+  );
 }
 
 function convertContext(configJson: ConfigJson): ContextYaml[] {
@@ -100,7 +117,10 @@ function convertMcp(
     command,
     args,
     env,
-    name: server_name || "MCP Server",
+    name:
+      server_name !== undefined && server_name !== ""
+        ? server_name
+        : "MCP Server",
   };
 }
 
@@ -118,10 +138,14 @@ function convertDoc(
 export function convertJsonToYamlConfig(configJson: ConfigJson): ConfigYaml {
   // models
   const models = configJson.models.map((m) => convertModel(m, ["chat"]));
-  const autocompleteModels = Array.isArray(configJson.tabAutocompleteModel)
-    ? configJson.tabAutocompleteModel
-    : configJson.tabAutocompleteModel
-      ? [configJson.tabAutocompleteModel]
+  // 型上は単一モデルだが、旧形式の配列で渡される場合があるため unknown で受ける
+  const rawAutocompleteModel: unknown = configJson.tabAutocompleteModel;
+  const autocompleteModels: ConfigJson["models"] = Array.isArray(
+    rawAutocompleteModel,
+  )
+    ? rawAutocompleteModel.filter(isModelDescription)
+    : isModelDescription(rawAutocompleteModel)
+      ? [rawAutocompleteModel]
       : [];
   models.push(
     ...autocompleteModels.map((m) => convertModel(m, ["autocomplete"])),
@@ -157,7 +181,10 @@ export function convertJsonToYamlConfig(configJson: ConfigJson): ConfigYaml {
     version: "0.0.1",
     models,
     context,
-    rules: configJson.systemMessage ? [configJson.systemMessage] : undefined,
+    rules:
+      configJson.systemMessage !== undefined && configJson.systemMessage !== ""
+        ? [configJson.systemMessage]
+        : undefined,
     prompts,
     mcpServers,
     docs,

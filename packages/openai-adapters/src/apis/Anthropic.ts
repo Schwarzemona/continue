@@ -62,6 +62,19 @@ interface AnthropicReasoningDelta
   reasoning_signature?: string;
 }
 
+// API 応答 JSON は外部入力のため、unknown で受けて必要なフィールドだけ検証する。
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function numberOrZero(value: unknown): number {
+  return typeof value === "number" ? value : 0;
+}
+
+function stringOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
 export class AnthropicApi implements BaseLlmApi {
   apiBase: string = "https://api.anthropic.com/v1/";
 
@@ -105,7 +118,7 @@ export class AnthropicApi implements BaseLlmApi {
     oaiBody: ChatCompletionCreateParams,
   ): MessageCreateParams {
     let stop = undefined;
-    if (oaiBody.stop && Array.isArray(oaiBody.stop)) {
+    if (Array.isArray(oaiBody.stop)) {
       stop = oaiBody.stop.filter((x) => x.trim() !== "");
     } else if (typeof oaiBody.stop === "string" && oaiBody.stop.trim() !== "") {
       stop = [oaiBody.stop];
@@ -128,9 +141,17 @@ export class AnthropicApi implements BaseLlmApi {
         typeof oaiBody.tool_choice !== "string" &&
         oaiBody.tool_choice?.type === "allowed_tools"
       ) {
-        const allowedToolNames = new Set(
-          oaiBody.tool_choice?.allowed_tools.tools.map((tool) => tool.name) ??
-            [],
+        // 呼び出し側の履歴由来で allowed_tools 自体が欠けた形もあり得るため、
+        // 型の上では必須でも unknown で受けて実行時に検証する。
+        const allowedToolsField: unknown = oaiBody.tool_choice.allowed_tools;
+        const allowedToolNames = new Set<string>(
+          isRecord(allowedToolsField) && Array.isArray(allowedToolsField.tools)
+            ? allowedToolsField.tools.flatMap((tool: unknown) =>
+                isRecord(tool) && typeof tool.name === "string"
+                  ? [tool.name]
+                  : [],
+              )
+            : [],
         );
         const allowedTools = functionTools.filter((t) =>
           allowedToolNames.has(t.function.name),
@@ -191,8 +212,10 @@ export class AnthropicApi implements BaseLlmApi {
     toolCall: OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall,
   ): ToolUseBlockParam | undefined {
     const toolCallId = toolCall.id;
-    const toolName = toolCall.function?.name;
-    if (toolCallId && toolName) {
+    // 履歴由来の tool_call では function 自体が欠けた形もあり得るため、
+    // 型の上では必須でも実行時に存在を確認する。
+    const toolName = (toolCall.function as { name?: string } | undefined)?.name;
+    if (toolCallId !== "" && toolName !== undefined && toolName !== "") {
       return {
         type: "tool_use",
         id: toolCallId,
@@ -230,10 +253,12 @@ export class AnthropicApi implements BaseLlmApi {
       );
       for (const part of supportedParts) {
         if (part.type === "image_url") {
-          const dataUrl = part.image_url.url;
-          if (dataUrl?.startsWith("data:")) {
+          // 履歴由来のパートでは url が欠けた形もあり得るため、
+          // 型の上では必須でも実行時に存在を確認する。
+          const dataUrl = part.image_url.url as string | undefined;
+          if (dataUrl?.startsWith("data:") === true) {
             const base64Data = extractBase64FromDataUrl(dataUrl);
-            if (base64Data) {
+            if (base64Data !== undefined && base64Data !== "") {
               blocks.push({
                 type: "image",
                 source: {
@@ -287,8 +312,10 @@ export class AnthropicApi implements BaseLlmApi {
             reasoning_signature?: string;
           };
         if (
-          assistantWithReasoning.reasoning_content &&
-          assistantWithReasoning.reasoning_signature
+          assistantWithReasoning.reasoning_content !== undefined &&
+          assistantWithReasoning.reasoning_content !== "" &&
+          assistantWithReasoning.reasoning_signature !== undefined &&
+          assistantWithReasoning.reasoning_signature !== ""
         ) {
           blocks.push({
             type: "thinking",
@@ -296,7 +323,11 @@ export class AnthropicApi implements BaseLlmApi {
             signature: assistantWithReasoning.reasoning_signature,
           });
         }
-        if (message.content) {
+        if (
+          message.content !== null &&
+          message.content !== undefined &&
+          message.content !== ""
+        ) {
           blocks.push(...this.convertMessageContentToBlocks(message.content));
         }
         // If any tool calls are present, always put them last
@@ -377,39 +408,53 @@ export class AnthropicApi implements BaseLlmApi {
       return EMPTY_CHAT_COMPLETION;
     }
 
-    const completion = await response.json();
-
-    const usage: Record<string, number> | undefined = completion.usage;
+    const completion: unknown = await response.json();
+    const completionRecord: Record<string, unknown> = isRecord(completion)
+      ? completion
+      : {};
+    const usageField: unknown = completionRecord.usage;
+    const usage: Record<string, unknown> = isRecord(usageField)
+      ? usageField
+      : {};
 
     // thinking ブロックがある場合は最初の text ブロックを本文として扱い、
     // 思考は reasoning_content/reasoning_signature として分離する。
     // signature はブロック単位のため、thinking が複数ある場合は signature を付けない
     // (signature 無し thinking は再送時に strip され、不正な再送を防げる)
+    const contentField: unknown = completionRecord.content;
     const contentBlocks: {
       type?: string;
       text?: string;
       thinking?: string;
       signature?: string;
-    }[] = Array.isArray(completion.content) ? completion.content : [];
-    const textBlock = contentBlocks.find((b) => b?.type === "text");
-    const thinkingBlocks = contentBlocks.filter((b) => b?.type === "thinking");
+    }[] = Array.isArray(contentField)
+      ? contentField.filter(isRecord).map((block) => ({
+          type: stringOrUndefined(block.type),
+          text: stringOrUndefined(block.text),
+          thinking: stringOrUndefined(block.thinking),
+          signature: stringOrUndefined(block.signature),
+        }))
+      : [];
+    const textBlock = contentBlocks.find((b) => b.type === "text");
+    const thinkingBlocks = contentBlocks.filter((b) => b.type === "thinking");
     const reasoningText = thinkingBlocks.map((b) => b.thinking ?? "").join("");
     const singleSignature =
       thinkingBlocks.length === 1 ? thinkingBlocks[0].signature : undefined;
 
     return {
-      id: completion.id,
+      id: stringOrUndefined(completionRecord.id) ?? "",
       object: "chat.completion",
       model: body.model,
       created: Math.floor(Date.now() / 1000),
       usage: {
-        total_tokens: (usage?.input_tokens ?? 0) + (usage?.output_tokens ?? 0),
-        completion_tokens: usage?.output_tokens ?? 0,
-        prompt_tokens: usage?.input_tokens ?? 0,
+        total_tokens:
+          numberOrZero(usage.input_tokens) + numberOrZero(usage.output_tokens),
+        completion_tokens: numberOrZero(usage.output_tokens),
+        prompt_tokens: numberOrZero(usage.input_tokens),
         prompt_tokens_details: {
-          cached_tokens: usage?.cache_read_input_tokens ?? 0,
-          cache_read_tokens: usage?.cache_read_input_tokens ?? 0,
-          cache_write_tokens: usage?.cache_creation_input_tokens ?? 0,
+          cached_tokens: numberOrZero(usage.cache_read_input_tokens),
+          cache_read_tokens: numberOrZero(usage.cache_read_input_tokens),
+          cache_write_tokens: numberOrZero(usage.cache_creation_input_tokens),
         } as PromptTokensDetailsWithCache,
       },
       choices: [
@@ -420,8 +465,12 @@ export class AnthropicApi implements BaseLlmApi {
             role: "assistant",
             content: textBlock?.text ?? "",
             refusal: null,
-            ...(reasoningText && { reasoning_content: reasoningText }),
-            ...(singleSignature && { reasoning_signature: singleSignature }),
+            ...(reasoningText !== ""
+              ? { reasoning_content: reasoningText }
+              : {}),
+            ...(singleSignature !== undefined && singleSignature !== ""
+              ? { reasoning_signature: singleSignature }
+              : {}),
           },
           index: 0,
         },
@@ -453,20 +502,28 @@ export class AnthropicApi implements BaseLlmApi {
         }
         case "message_start": {
           const startEvent = rawEvent;
-          usage.prompt_tokens = startEvent.message.usage?.input_tokens ?? 0;
+          // SSE イベントはサーバー応答由来のため、型の上では必須の usage が
+          // 欠けた形でも落ちないよう実行時に存在を確認する。
+          const startUsage = startEvent.message.usage as
+            | {
+                input_tokens?: number;
+                cache_creation_input_tokens?: number | null;
+                cache_read_input_tokens?: number | null;
+              }
+            | undefined;
+          usage.prompt_tokens = startUsage?.input_tokens ?? 0;
           usage.prompt_tokens_details = {
-            cache_write_tokens:
-              startEvent.message.usage?.cache_creation_input_tokens ?? 0,
-            cache_read_tokens:
-              startEvent.message.usage?.cache_read_input_tokens ?? 0,
-            cached_tokens:
-              startEvent.message.usage?.cache_read_input_tokens ?? 0,
+            cache_write_tokens: startUsage?.cache_creation_input_tokens ?? 0,
+            cache_read_tokens: startUsage?.cache_read_input_tokens ?? 0,
+            cached_tokens: startUsage?.cache_read_input_tokens ?? 0,
           } as CompletionUsage["prompt_tokens_details"];
           break;
         }
         case "message_delta": {
           const deltaEvent = rawEvent;
-          usage.completion_tokens = deltaEvent.usage?.output_tokens ?? 0;
+          const deltaUsage = deltaEvent.usage as
+            { output_tokens?: number } | undefined;
+          usage.completion_tokens = deltaUsage?.output_tokens ?? 0;
           break;
         }
         case "content_block_delta": {
@@ -480,7 +537,12 @@ export class AnthropicApi implements BaseLlmApi {
               });
               break;
             case "input_json_delta":
-              if (!lastToolUseId || !lastToolUseName) {
+              if (
+                lastToolUseId === undefined ||
+                lastToolUseId === "" ||
+                lastToolUseName === undefined ||
+                lastToolUseName === ""
+              ) {
                 throw new Error("ツール使用が見つかりませんでした");
               }
               yield chatChunkFromDelta({
@@ -562,7 +624,7 @@ export class AnthropicApi implements BaseLlmApi {
   }
 
   private getHeaders(): Record<string, string> {
-    const enableCaching = this.config?.cachingStrategy !== "none";
+    const enableCaching = this.config.cachingStrategy !== "none";
     return getAnthropicHeaders(this.config.apiKey, enableCaching, this.apiBase);
   }
 

@@ -92,7 +92,7 @@ function convertJsonSchemaToGeminiSchema(
   jsonSchema: JsonSchemaLike,
 ): GeminiObjectSchema {
   const jsonSchemaType = jsonSchema.type;
-  if (!jsonSchemaType || typeof jsonSchemaType !== "string") {
+  if (typeof jsonSchemaType !== "string" || jsonSchemaType === "") {
     throw new Error(
       `関数宣言の type プロパティが無効です\n${JSON.stringify(jsonSchema, null, 2)}`,
     );
@@ -102,11 +102,15 @@ function convertJsonSchemaToGeminiSchema(
   };
 
   // if (jsonSchema.format) geminiSchema.format = jsonSchema.format;
-  if (jsonSchema.title) geminiSchema.title = jsonSchema.title;
-  if (jsonSchema.description) geminiSchema.description = jsonSchema.description;
+  if (jsonSchema.title !== undefined && jsonSchema.title !== "") {
+    geminiSchema.title = jsonSchema.title;
+  }
+  if (jsonSchema.description !== undefined && jsonSchema.description !== "") {
+    geminiSchema.description = jsonSchema.description;
+  }
 
   // Handle nullable
-  if (jsonSchemaType === "null" || jsonSchema.nullable) {
+  if (jsonSchemaType === "null" || jsonSchema.nullable === true) {
     geminiSchema.nullable = true;
   }
 
@@ -171,7 +175,13 @@ export function convertOpenAIToolToGeminiFunction(
   tool: ChatCompletionTool,
 ): GeminiToolFunctionDeclaration {
   // Type guard for function tools
-  if (tool.type !== "function" || !tool.function) {
+  if (tool.type !== "function") {
+    throw new Error(`サポートされていないツールタイプです: ${tool.type}`);
+  }
+  // 呼び出し側の履歴由来で function フィールド自体が欠けた形もあり得るため、
+  // 型の上では必須でも実行時に存在を確認する。
+  const functionField: unknown = tool.function;
+  if (typeof functionField !== "object" || functionField === null) {
     throw new Error(`サポートされていないツールタイプです: ${tool.type}`);
   }
 

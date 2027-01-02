@@ -61,7 +61,7 @@ export function getLocationsToLook(
       secretName,
     },
     // Organization that owns assistant (org secrets can only be used in assistants owned by that org)
-    ...(orgScopeSlug
+    ...(orgScopeSlug !== null && orgScopeSlug !== ""
       ? [
           {
             secretType: SecretType.Organization as const,
@@ -141,16 +141,14 @@ export function listAvailableSecrets(
       }
 
       // Then we look through that list for the matching secret name
-      if (secretNamesList) {
-        const matchingSecretName = secretNamesList.find(
-          (candidateSecretName) =>
-            candidateSecretName === secretLocation.secretName,
-        );
-        if (matchingSecretName) {
-          // If we find a matching secret name, we add the location to the list
-          secretLocations.push(secretLocation);
-          break;
-        }
+      const matchingSecretName = secretNamesList.find(
+        (candidateSecretName) =>
+          candidateSecretName === secretLocation.secretName,
+      );
+      if (matchingSecretName !== undefined && matchingSecretName !== "") {
+        // If we find a matching secret name, we add the location to the list
+        secretLocations.push(secretLocation);
+        break;
       }
     }
   }
@@ -179,7 +177,7 @@ export async function resolveFQSN(
   for (const secretLocation of locationsToLook) {
     const secret =
       await platformSecretStore.getSecretFromSecretLocation(secretLocation);
-    if (secret) {
+    if (secret !== undefined && secret !== "") {
       if (secretLocation.secretType === SecretType.User) {
         // Only user secret values get sent back to client
         return {

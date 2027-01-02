@@ -60,6 +60,21 @@ type UsageInfo = Pick<
   "total_tokens" | "completion_tokens" | "prompt_tokens"
 >;
 
+// API 応答 JSON は外部入力のため、unknown で受けて必要なフィールドだけ検証する。
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function numberOrZero(value: unknown): number {
+  return typeof value === "number" && !Number.isNaN(value) ? value : 0;
+}
+
+// 履歴由来の tool_call では function フィールド自体が欠けた形もあり得るため、
+// 型の上では必須でも実行時に存在を確認する。
+function hasFunctionField(value: unknown): boolean {
+  return typeof value === "object" && value !== null && "function" in value;
+}
+
 function mapToolChoiceToGeminiConfig(
   toolChoice: ChatCompletionCreateParams["tool_choice"],
 ): GeminiToolConfig | undefined {
@@ -162,7 +177,11 @@ export class GeminiApi implements BaseLlmApi {
         return {
           inlineData: {
             mimeType: "image/jpeg",
-            data: part.image_url?.url.split(",")[1],
+            // 履歴由来のパートでは image_url 自体が欠けた形もあり得るため、
+            // 型の上では必須でも実行時に存在を確認する。
+            data: (part.image_url as { url: string } | undefined)?.url.split(
+              ",",
+            )[1] as string,
           },
         };
     }
@@ -175,16 +194,30 @@ export class GeminiApi implements BaseLlmApi {
   ): GeminiChatRequestBody & { generationConfig: GeminiGenerationConfig } {
     const generationConfig: GeminiGenerationConfig = {};
 
-    if (oaiBody.top_p) {
+    if (
+      oaiBody.top_p !== undefined &&
+      oaiBody.top_p !== null &&
+      oaiBody.top_p !== 0 &&
+      !Number.isNaN(oaiBody.top_p)
+    ) {
       generationConfig.topP = oaiBody.top_p;
     }
     if (oaiBody.temperature !== undefined && oaiBody.temperature !== null) {
       generationConfig.temperature = oaiBody.temperature;
     }
-    if (oaiBody.max_tokens) {
+    if (
+      oaiBody.max_tokens !== undefined &&
+      oaiBody.max_tokens !== null &&
+      oaiBody.max_tokens !== 0 &&
+      !Number.isNaN(oaiBody.max_tokens)
+    ) {
       generationConfig.maxOutputTokens = oaiBody.max_tokens;
     }
-    if (oaiBody.stop) {
+    if (
+      oaiBody.stop !== undefined &&
+      oaiBody.stop !== null &&
+      oaiBody.stop !== ""
+    ) {
       const stop = Array.isArray(oaiBody.stop) ? oaiBody.stop : [oaiBody.stop];
       generationConfig.stopSequences = stop.filter((x) => x.trim() !== "");
     }
@@ -225,7 +258,11 @@ export class GeminiApi implements BaseLlmApi {
           return null; // Don't include system message in contents
         }
 
-        if (msg.role === "assistant" && msg.tool_calls?.length) {
+        if (
+          msg.role === "assistant" &&
+          msg.tool_calls?.length !== undefined &&
+          msg.tool_calls.length > 0
+        ) {
           for (const toolCall of msg.tool_calls) {
             // Type guard for function tool calls
             if (toolCall.type === "function" && "function" in toolCall) {
@@ -237,11 +274,14 @@ export class GeminiApi implements BaseLlmApi {
             role: "model" as const,
             parts: (msg.tool_calls as GeminiToolCall[]).map(
               (toolCall, index) => {
-                if (toolCall.type === "function" && "function" in toolCall) {
+                // 型の上では type は "function" 固定だが、履歴由来で
+                // custom 等の別種が混ざる形もあり得るため文字列として比べる。
+                const toolCallType: string = toolCall.type;
+                if (toolCallType === "function" && hasFunctionField(toolCall)) {
                   let thoughtSignature: string | undefined;
                   if (index === 0) {
                     const rawSignature =
-                      toolCall?.extra_content?.google?.thought_signature;
+                      toolCall.extra_content?.google?.thought_signature;
 
                     if (
                       typeof rawSignature === "string" &&
@@ -264,7 +304,10 @@ export class GeminiApi implements BaseLlmApi {
                         `Call: ${toolCall.function.name} ${toolCall.id}`,
                       ),
                     },
-                    ...(thoughtSignature && { thoughtSignature }),
+                    ...(thoughtSignature !== undefined &&
+                    thoughtSignature !== ""
+                      ? { thoughtSignature }
+                      : {}),
                   };
                 }
                 throw new Error(
@@ -296,7 +339,11 @@ export class GeminiApi implements BaseLlmApi {
           };
         }
 
-        if (!msg.content) {
+        if (
+          msg.content === null ||
+          msg.content === undefined ||
+          msg.content === ""
+        ) {
           return null;
         }
 
@@ -327,7 +374,7 @@ export class GeminiApi implements BaseLlmApi {
     };
 
     // Convert and add tools if present (regardless of API version)
-    if (oaiBody.tools?.length) {
+    if (oaiBody.tools?.length !== undefined && oaiBody.tools.length > 0) {
       const functions: GeminiToolFunctionDeclaration[] = [];
       oaiBody.tools.forEach((tool) => {
         try {
@@ -349,7 +396,12 @@ export class GeminiApi implements BaseLlmApi {
     }
 
     // Map OpenAI tool_choice to Gemini toolConfig
-    if (oaiBody.tool_choice) {
+    const toolChoiceField: unknown = oaiBody.tool_choice;
+    if (
+      toolChoiceField !== undefined &&
+      toolChoiceField !== null &&
+      toolChoiceField !== ""
+    ) {
       const toolConfig = mapToolChoiceToGeminiConfig(oaiBody.tool_choice);
       if (toolConfig) {
         finalBody.toolConfig = toolConfig;
@@ -375,8 +427,8 @@ export class GeminiApi implements BaseLlmApi {
     )) {
       if (chunk.choices.length > 0) {
         const delta = chunk.choices[0].delta as GeminiReasoningDelta;
-        completion += delta.content || "";
-        reasoning += delta.reasoning_content || "";
+        completion += delta.content ?? "";
+        reasoning += delta.reasoning_content ?? "";
       }
       if (chunk.usage) {
         usage = chunk.usage;
@@ -413,18 +465,23 @@ export class GeminiApi implements BaseLlmApi {
     for await (const chunk of response) {
       if (chunk.usageMetadata) {
         usage = {
-          prompt_tokens: chunk.usageMetadata.promptTokenCount || 0,
-          completion_tokens: chunk.usageMetadata.candidatesTokenCount || 0,
-          total_tokens: chunk.usageMetadata.totalTokenCount || 0,
+          prompt_tokens: numberOrZero(chunk.usageMetadata.promptTokenCount),
+          completion_tokens: numberOrZero(
+            chunk.usageMetadata.candidatesTokenCount,
+          ),
+          total_tokens: numberOrZero(chunk.usageMetadata.totalTokenCount),
         };
       }
 
-      const contentParts = chunk?.candidates?.[0]?.content?.parts;
+      // SDK のストリーム要素はサーバー応答由来のため、型の上では必須の
+      // chunk 自体が欠けた形でも落ちないよう実行時に存在を確認する。
+      const contentParts = (chunk as GenerateContentResponse | undefined)
+        ?.candidates?.[0]?.content?.parts;
       if (contentParts) {
         for (const part of contentParts) {
           if (part.text !== undefined) {
             const thoughtSignature = part.thoughtSignature;
-            if (thoughtSignature) {
+            if (thoughtSignature !== undefined && thoughtSignature !== "") {
               yield chatChunkFromDelta({
                 model,
                 delta: {
@@ -438,7 +495,7 @@ export class GeminiApi implements BaseLlmApi {
               });
             }
 
-            if (part.thought) {
+            if (part.thought === true) {
               yield chatChunkFromDelta({
                 model,
                 delta: {
@@ -467,13 +524,16 @@ export class GeminiApi implements BaseLlmApi {
                       name: part.functionCall.name ?? "",
                       arguments: JSON.stringify(part.functionCall.args ?? {}),
                     },
-                    ...(thoughtSignature && {
-                      extra_content: {
-                        google: {
-                          thought_signature: thoughtSignature,
-                        },
-                      },
-                    }),
+                    ...(thoughtSignature !== undefined &&
+                    thoughtSignature !== ""
+                      ? {
+                          extra_content: {
+                            google: {
+                              thought_signature: thoughtSignature,
+                            },
+                          },
+                        }
+                      : {}),
                   },
                 ],
               },
@@ -585,19 +645,27 @@ export class GeminiApi implements BaseLlmApi {
       },
     );
 
-    const data = (await response.json()) as {
-      total_tokens: number;
-      prompt_tokens: number;
-      batchEmbedContents: { values: number[] }[];
-    };
+    const data: unknown = await response.json();
+    const dataRecord: Record<string, unknown> = isRecord(data) ? data : {};
+    const batchField: unknown = dataRecord.batchEmbedContents;
+    if (!Array.isArray(batchField)) {
+      throw new Error(
+        "Gemini の埋め込み応答に batchEmbedContents 配列がありません",
+      );
+    }
+    const batchEmbedContents: unknown[] = batchField;
     return embedding({
       model: body.model,
       usage: {
-        total_tokens: data.total_tokens,
-        prompt_tokens: data.prompt_tokens,
+        total_tokens: numberOrZero(dataRecord.total_tokens),
+        prompt_tokens: numberOrZero(dataRecord.prompt_tokens),
       },
-      data: data.batchEmbedContents.map(
-        (batchEmbedding) => batchEmbedding.values,
+      data: batchEmbedContents.map((batchEmbedding) =>
+        isRecord(batchEmbedding) && Array.isArray(batchEmbedding.values)
+          ? batchEmbedding.values.filter(
+              (value): value is number => typeof value === "number",
+            )
+          : [],
       ),
     });
   }

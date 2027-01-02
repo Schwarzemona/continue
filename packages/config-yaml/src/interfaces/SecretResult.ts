@@ -66,24 +66,27 @@ export type SecretLocation =
   | ProcessEnvSecretLocation;
 
 export function encodeSecretLocation(secretLocation: SecretLocation): string {
-  if (secretLocation.secretType === SecretType.Organization) {
-    return `${SecretType.Organization}:${secretLocation.orgSlug}/${secretLocation.secretName}`;
-  } else if (secretLocation.secretType === SecretType.User) {
-    return `${SecretType.User}:${secretLocation.userSlug}/${secretLocation.secretName}`;
-  } else if (secretLocation.secretType === SecretType.Package) {
-    return `${SecretType.Package}:${encodePackageSlug(secretLocation.packageSlug)}/${secretLocation.secretName}`;
-  } else if (secretLocation.secretType === SecretType.NotFound) {
-    return `${SecretType.NotFound}:${secretLocation.secretName}`;
-  } else if (secretLocation.secretType === SecretType.ModelsAddOn) {
-    return `${SecretType.ModelsAddOn}:${encodePackageSlug(secretLocation.blockSlug)}/${secretLocation.secretName}`;
-  } else if (secretLocation.secretType === SecretType.LocalEnv) {
-    return `${SecretType.LocalEnv}:${secretLocation.secretName}`;
-  } else if (secretLocation.secretType === SecretType.ProcessEnv) {
-    return `${SecretType.ProcessEnv}:${secretLocation.secretName}`;
+  switch (secretLocation.secretType) {
+    case SecretType.Organization:
+      return `${SecretType.Organization}:${secretLocation.orgSlug}/${secretLocation.secretName}`;
+    case SecretType.User:
+      return `${SecretType.User}:${secretLocation.userSlug}/${secretLocation.secretName}`;
+    case SecretType.Package:
+      return `${SecretType.Package}:${encodePackageSlug(secretLocation.packageSlug)}/${secretLocation.secretName}`;
+    case SecretType.NotFound:
+      return `${SecretType.NotFound}:${secretLocation.secretName}`;
+    case SecretType.ModelsAddOn:
+      return `${SecretType.ModelsAddOn}:${encodePackageSlug(secretLocation.blockSlug)}/${secretLocation.secretName}`;
+    case SecretType.LocalEnv:
+      return `${SecretType.LocalEnv}:${secretLocation.secretName}`;
+    case SecretType.ProcessEnv:
+      return `${SecretType.ProcessEnv}:${secretLocation.secretName}`;
+    default:
+      // 型に反する値が渡された場合の防御
+      throw new Error(
+        `無効なシークレットタイプです: ${JSON.stringify(secretLocation)}`,
+      );
   }
-  throw new Error(
-    `無効なシークレットタイプです: ${JSON.stringify(secretLocation)}`,
-  );
 }
 
 export function decodeSecretLocation(secretLocation: string): SecretLocation {

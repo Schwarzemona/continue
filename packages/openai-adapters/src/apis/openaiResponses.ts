@@ -8,7 +8,6 @@ import type {
   ChatCompletionContentPartRefusal,
   ChatCompletionContentPartText,
   ChatCompletionCreateParams,
-  ChatCompletionCreateParamsStreaming,
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources/index.js";
@@ -28,6 +27,16 @@ import type {
   ResponseUsage,
 } from "openai/resources/responses/responses.js";
 
+// 履歴・サーバー応答由来の値は型の上では必須でも欠けている形があり得るため、
+// unknown で受けて必要なフィールドだけ検証する。
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function stringOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
 function convertTextPart(text: string): ResponseInputText {
   return {
     text,
@@ -46,7 +55,7 @@ function convertImagePart(
   const imageUrl = image.image_url as typeof image.image_url & {
     file_id?: string;
   };
-  if (imageUrl.file_id) {
+  if (imageUrl.file_id !== undefined && imageUrl.file_id !== "") {
     converted.file_id = imageUrl.file_id;
   }
   return converted;
@@ -57,12 +66,12 @@ function convertFilePart(
 ): ResponseInputFile {
   return {
     type: "input_file",
-    file_id: part.file.file_id ?? undefined,
-    file_data: part.file.file_data ?? undefined,
-    filename: part.file.filename ?? undefined,
-    file_url:
-      (part.file as typeof part.file & { file_url?: string }).file_url ??
-      undefined,
+    file_id: stringOrUndefined(part.file.file_id),
+    file_data: stringOrUndefined(part.file.file_data),
+    filename: stringOrUndefined(part.file.filename),
+    file_url: stringOrUndefined(
+      (part.file as typeof part.file & { file_url?: string }).file_url,
+    ),
   };
 }
 
@@ -155,34 +164,40 @@ function collectAssistantContentParts(
     for (const rawPart of content) {
       // Content array should be ChatCompletionContentPartText | ChatCompletionContentPartRefusal
       // but we handle "output_text" type which may come from Response API conversions
-      const part = rawPart as
+      const partField: unknown = rawPart;
+      if (!isRecord(partField)) {
+        continue;
+      }
+      const part = partField as unknown as
         | ChatCompletionContentPartText
         | ChatCompletionContentPartRefusal
         | { type: "output_text"; text: string };
-      if (!part) {
-        continue;
-      }
 
-      const partType = part.type;
-      if (partType === "text") {
-        const textPart = part;
-        if (
-          typeof textPart.text === "string" &&
-          textPart.text.trim().length > 0
-        ) {
-          parts.push(createOutputTextPart(textPart.text));
+      switch (part.type) {
+        case "text": {
+          if (typeof part.text === "string" && part.text.trim().length > 0) {
+            parts.push(createOutputTextPart(part.text));
+          }
+          break;
         }
-      } else if (partType === "output_text") {
-        const textValue = part.text;
-        if (typeof textValue === "string" && textValue.trim().length > 0) {
-          parts.push(createOutputTextPart(textValue));
+        case "output_text": {
+          if (typeof part.text === "string" && part.text.trim().length > 0) {
+            parts.push(createOutputTextPart(part.text));
+          }
+          break;
         }
-      } else if (partType === "refusal") {
-        const refusalPart = part;
-        const refusalText = refusalPart.refusal;
-        if (typeof refusalText === "string" && refusalText.trim().length > 0) {
-          parts.push(createRefusalPart(refusalText));
+        case "refusal": {
+          if (
+            typeof part.refusal === "string" &&
+            part.refusal.trim().length > 0
+          ) {
+            parts.push(createRefusalPart(part.refusal));
+          }
+          break;
         }
+        default:
+          // 未知のパート種別は読み飛ばす。
+          break;
       }
     }
   }
@@ -218,7 +233,7 @@ function convertTools(
   tools?: ChatCompletionTool[] | null,
   legacyFunctions?: ChatCompletionCreateParams["functions"],
 ): ResponseCreateParams["tools"] | undefined {
-  if (tools?.length) {
+  if (tools !== undefined && tools !== null && tools.length > 0) {
     return tools.map((tool) => {
       if (tool.type === "function") {
         return {
@@ -236,7 +251,7 @@ function convertTools(
     });
   }
 
-  if (legacyFunctions?.length) {
+  if (legacyFunctions?.length !== undefined && legacyFunctions.length > 0) {
     return legacyFunctions.map((fn) => ({
       type: "function" as const,
       name: fn.name,
@@ -252,23 +267,27 @@ function convertTools(
 function resolveToolChoice(
   params: ChatCompletionCreateParams,
 ): ResponseCreateParams["tool_choice"] | undefined {
-  if (params.tool_choice) {
+  const toolChoiceField: unknown = params.tool_choice;
+  if (
+    toolChoiceField !== undefined &&
+    toolChoiceField !== null &&
+    toolChoiceField !== ""
+  ) {
     return params.tool_choice as ResponseCreateParams["tool_choice"];
   }
-  if (params.function_call) {
-    if (typeof params.function_call === "string") {
-      if (params.function_call === "none") {
-        return "none";
-      }
-      if (params.function_call === "auto") {
-        return "auto";
-      }
-    } else if (params.function_call?.name) {
-      return {
-        type: "function",
-        name: params.function_call.name,
-      };
-    }
+  const functionCallField: unknown = params.function_call;
+  if (functionCallField === "none" || functionCallField === "auto") {
+    return functionCallField;
+  }
+  if (
+    isRecord(functionCallField) &&
+    typeof functionCallField.name === "string" &&
+    functionCallField.name !== ""
+  ) {
+    return {
+      type: "function",
+      name: functionCallField.name,
+    };
   }
   return undefined;
 }
@@ -339,10 +358,14 @@ export function toResponsesInput(
           status: "completed",
         });
       }
-      if (assistantMessage.tool_calls?.length) {
+      if (
+        assistantMessage.tool_calls?.length !== undefined &&
+        assistantMessage.tool_calls.length > 0
+      ) {
         assistantMessage.tool_calls.forEach((toolCall, index) => {
           if (toolCall.type === "function") {
-            const callId = toolCall.id ?? `tool_call_${index}`;
+            const callId =
+              stringOrUndefined(toolCall.id) ?? `tool_call_${index}`;
             const functionCall: {
               type: "function_call";
               call_id: string;
@@ -352,8 +375,8 @@ export function toResponsesInput(
             } = {
               type: "function_call",
               call_id: callId,
-              name: toolCall.function.name ?? "",
-              arguments: toolCall.function.arguments ?? "{}",
+              name: stringOrUndefined(toolCall.function.name) ?? "",
+              arguments: stringOrUndefined(toolCall.function.arguments) ?? "{}",
             };
             if (
               typeof toolCall.id === "string" &&
@@ -380,9 +403,8 @@ export function toResponsesParams(
   const responsesParams: ResponseCreateParams = {
     model: params.model,
     input,
-    stream: (params as ChatCompletionCreateParamsStreaming).stream
-      ? true
-      : false,
+    // params は非ストリーミング形もあり得るため、stream の真偽をそのまま使う。
+    stream: Boolean((params as { stream?: unknown }).stream),
     tool_choice: resolveToolChoice(params),
     tools: convertTools(params.tools, params.functions),
   };
@@ -394,7 +416,7 @@ export function toResponsesParams(
     responsesParams.top_p = params.top_p;
   }
   if (params.metadata !== undefined) {
-    responsesParams.metadata = params.metadata ?? null;
+    responsesParams.metadata = params.metadata;
   }
   if (params.prompt_cache_key !== undefined) {
     responsesParams.prompt_cache_key = params.prompt_cache_key;
@@ -406,7 +428,7 @@ export function toResponsesParams(
   }
   if (params.parallel_tool_calls !== undefined) {
     responsesParams.parallel_tool_calls = params.parallel_tool_calls;
-  } else if (params.tools?.length) {
+  } else if (params.tools?.length !== undefined && params.tools.length > 0) {
     responsesParams.parallel_tool_calls = false;
   }
   if (params.reasoning_effort) {
@@ -540,13 +562,16 @@ function upsertToolCallState(
   item: Extract<ResponseOutputItem, { type: "function_call" }>,
   outputIndex: number,
 ): ToolCallState {
-  const callId = item.call_id ?? item.id ?? `tool_call_${state.toolCalls.size}`;
+  const callId =
+    stringOrUndefined(item.call_id) ??
+    item.id ??
+    `tool_call_${state.toolCalls.size}`;
   const toolState: ToolCallState = {
     id: item.id ?? callId,
     callId,
     index: outputIndex,
-    name: item.name ?? undefined,
-    arguments: item.arguments ?? "",
+    name: stringOrUndefined(item.name),
+    arguments: stringOrUndefined(item.arguments) ?? "",
   };
   state.toolCalls.set(item.id ?? callId, toolState);
   state.indexToToolCallId.set(outputIndex, callId);
@@ -563,7 +588,7 @@ function getToolCallState(
     return existing;
   }
   const byIndex = state.indexToToolCallId.get(outputIndex);
-  if (!byIndex) {
+  if (byIndex === undefined || byIndex === "") {
     return undefined;
   }
   return state.toolCalls.get(byIndex);
@@ -580,8 +605,9 @@ export function fromResponsesChunk(
     case "response.created": {
       state.context.id = event.response.id;
       state.context.created = event.response.created_at;
-      if (event.response.model) {
-        state.context.model = event.response.model;
+      const createdModel = stringOrUndefined(event.response.model);
+      if (createdModel !== undefined && createdModel !== "") {
+        state.context.model = createdModel;
       }
       return undefined;
     }
@@ -681,7 +707,10 @@ export function fromResponsesChunk(
     case "response.completed": {
       state.context.id = event.response.id;
       state.context.created = event.response.created_at;
-      state.context.model = event.response.model ?? state.context.model;
+      const completedModel = stringOrUndefined(event.response.model);
+      if (completedModel !== undefined) {
+        state.context.model = completedModel;
+      }
       const usage = mapUsage(event.response.usage);
       if (usage) {
         return buildChunk(state, {}, null, usage, {
@@ -775,15 +804,21 @@ export function responseToChatCompletion(response: Response): ChatCompletion {
   response.output.forEach((item) => {
     if (item.type === "message") {
       item.content.forEach((contentPart) => {
-        if (contentPart.type === "output_text") {
-          messageContent.push(contentPart.text);
-        } else if (contentPart.type === "refusal") {
-          refusal = (refusal ?? "") + contentPart.refusal;
+        switch (contentPart.type) {
+          case "output_text":
+            messageContent.push(contentPart.text);
+            break;
+          case "refusal":
+            refusal = (refusal ?? "") + contentPart.refusal;
+            break;
+          default:
+            // 未知のパート種別は読み飛ばす。
+            break;
         }
       });
     } else if (item.type === "function_call") {
       toolCalls.push({
-        id: item.call_id ?? item.id,
+        id: stringOrUndefined(item.call_id) ?? item.id ?? "",
         type: "function",
         function: {
           name: item.name,

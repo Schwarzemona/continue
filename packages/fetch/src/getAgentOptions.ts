@@ -49,12 +49,15 @@ export async function getAgentOptions(
     agentOptions.cert = getCertificateContent(cert);
     agentOptions.key = getCertificateContent(key);
 
-    if (requestOptions.clientCertificate.passphrase) {
+    if (passphrase !== undefined && passphrase !== "") {
       agentOptions.passphrase = passphrase;
     }
   }
 
-  if (process.env.VERBOSE_FETCH) {
+  if (
+    process.env.VERBOSE_FETCH !== undefined &&
+    process.env.VERBOSE_FETCH !== ""
+  ) {
     console.log(`Fetch agent options:`);
     console.log(
       `\tTotal CA certs: ${ca ? ca.length : "Node default (no explicit ca)"}`,

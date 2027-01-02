@@ -16,7 +16,7 @@ dotenv.config();
 test.skip("should make a real API call to the Continue service", async () => {
   const apiKey = process.env.CONTINUE_API_KEY;
 
-  if (!apiKey) {
+  if (apiKey === undefined || apiKey === "") {
     throw new Error("CONTINUE_API_KEY not found in environment variables");
   }
 
@@ -42,10 +42,6 @@ test.skip("should make a real API call to the Continue service", async () => {
       { role: "user", content: "Hello!" },
     ],
   });
-
-  if (!response) {
-    throw new Error("No response from the API");
-  }
 
   console.log("Response:", response.choices[0].message);
 

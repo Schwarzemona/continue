@@ -95,7 +95,10 @@ export class Continue {
   static async from(
     options: ContinueClientOptions,
   ): Promise<ContinueClientBase | ContinueClient> {
-    const baseURL = options.baseURL || "https://api.continue.dev/";
+    const baseURL =
+      options.baseURL !== undefined && options.baseURL !== ""
+        ? options.baseURL
+        : "https://api.continue.dev/";
     const apiKey = options.apiKey;
 
     const continueClient = new DefaultApi(
@@ -105,7 +108,7 @@ export class Continue {
       }),
     );
 
-    if (!options.assistant) {
+    if (options.assistant === undefined || options.assistant === "") {
       return { api: continueClient };
     }
 
@@ -140,7 +143,10 @@ export class Continue {
 
     const client = createOpenAIClient({
       models: assistant.config.models,
-      organizationId: options.organizationId || null,
+      organizationId:
+        options.organizationId !== undefined && options.organizationId !== ""
+          ? options.organizationId
+          : null,
       apiKey: options.apiKey,
       baseURL,
     });

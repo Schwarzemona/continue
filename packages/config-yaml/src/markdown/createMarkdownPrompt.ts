@@ -1,3 +1,4 @@
+// Modified in the "Continue非公式日本語版" fork (© Schwarzemona) - see FORK_CHANGES.md
 import * as YAML from "yaml";
 
 export interface PromptFrontmatter {
@@ -32,7 +33,7 @@ export function createPromptMarkdown(
     name: name.trim(),
   };
 
-  if (options.description) {
+  if (options.description !== undefined && options.description !== "") {
     frontmatter.description = options.description.trim();
   }
 

@@ -22,13 +22,15 @@ export const RuleTypeDescriptions: Record<RuleType, string> = {
  */
 export function getRuleType(rule: Partial<RuleObject>): RuleType {
   // Check if globs/regex have meaningful values (not empty arrays/strings)
+  // frontmatter 由来の rule では globs / regex / description が型に反して
+  // null 等になりうるため、型を確認してから判定する
   const hasGlobs =
-    rule.globs &&
+    (typeof rule.globs === "string" || Array.isArray(rule.globs)) &&
     (Array.isArray(rule.globs)
       ? rule.globs.length > 0
       : rule.globs.trim().length > 0);
   const hasRegex =
-    rule.regex &&
+    (typeof rule.regex === "string" || Array.isArray(rule.regex)) &&
     (Array.isArray(rule.regex)
       ? rule.regex.length > 0
       : rule.regex.trim().length > 0);
@@ -39,7 +41,8 @@ export function getRuleType(rule: Partial<RuleObject>): RuleType {
   }
 
   // Check if description has meaningful value
-  const hasDescription = rule.description && rule.description.trim().length > 0;
+  const hasDescription =
+    typeof rule.description === "string" && rule.description.trim().length > 0;
 
   // Agent Requested: has description and alwaysApply is false
   if (hasDescription && rule.alwaysApply === false) {
