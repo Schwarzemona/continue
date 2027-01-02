@@ -611,10 +611,7 @@ export class Core {
         throw new Error("チャットモデルが選択されていません");
       }
 
-      return model.compileChatMessages(
-        messages,
-        options,
-      );
+      return model.compileChatMessages(messages, options);
     });
 
     // Provide messenger to utils so they can interact with GUI + state
